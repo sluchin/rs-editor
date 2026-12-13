@@ -66,7 +66,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10",
     "eslint-plugin-react-hooks": "^7",
     "eslint-plugin-react-refresh": "^0.5",
@@ -78,7 +78,7 @@
     "typescript": "^6",
     "typescript-eslint": "^8",
     "vite": "^8.4.0",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "markdownlint-cli2": {
