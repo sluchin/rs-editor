@@ -176,6 +176,26 @@ It is an error to close the only tab."
     (tab-bar--update)
     #f))
 
+;; 画面のタブの行で, タブをドラッグして並べ替えるときに呼ぶ (Input::MoveTab)
+(define (tab-bar-move-tab-to from to)
+  "Move the tab FROM (from 1) to the place TO (from 1), keeping the current tab current."
+  (tab-bar--ensure)
+  (tab-bar--save-current)
+  (let ((count (length tab-bar--tabs)))
+    (when (or (< from 1) (> from count) (< to 1) (> to count))
+      (error "No such tab"))
+    (let ((tab (tab-bar--list-ref tab-bar--tabs (- from 1)))
+          (current tab-bar--current))
+      (set! tab-bar--tabs
+            (tab-bar--list-insert (tab-bar--list-remove tab-bar--tabs (- from 1)) (- to 1) tab))
+      (set! tab-bar--current
+            (cond ((= current (- from 1)) (- to 1))
+                  ((and (< (- from 1) current) (>= (- to 1) current)) (- current 1))
+                  ((and (> (- from 1) current) (<= (- to 1) current)) (+ current 1))
+                  (else current)))
+      (tab-bar--update)
+      #f)))
+
 ;; バッファを切り替えると, 名前が変わるので, コマンドの後に, 画面へ知らせる
 (add-hook 'post-command-hook
           (lambda () (if (and (pair? tab-bar--tabs) (pair? (cdr tab-bar--tabs))) (tab-bar--update))))

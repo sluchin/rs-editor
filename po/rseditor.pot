@@ -9668,6 +9668,11 @@ msgctxt "function:tab-move"
 msgid "Move the current tab N places ahead (back if N is negative), wrapping around."
 msgstr ""
 
+#: lisp/tab-bar.scm
+msgctxt "function:tab-bar-move-tab-to"
+msgid "Move the tab FROM (from 1) to the place TO (from 1), keeping the current tab current."
+msgstr ""
+
 #: lisp/tutorial.scm
 msgctxt "function:tutorial--read-language"
 msgid "Read the language of the tutorial in the minibuffer; return \"en\" or \"ja\"."

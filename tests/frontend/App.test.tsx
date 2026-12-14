@@ -7,6 +7,12 @@ import * as fileOps from '@/lib/fileOps'
 import type { BufferFrame, Frame, WindowFrame } from '@/lib/session'
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }))
+/** アプリの名前とバージョンを読む関数の偽物. */
+const getAppInfo = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/appInfo', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/appInfo')>()),
+  getAppInfo,
+}))
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn() }))
 /** アプリの窓を閉じる関数の偽物. */
 const close = vi.fn()
@@ -195,6 +201,7 @@ beforeEach(() => {
   mocked.getHomeDir.mockResolvedValue('/home/u')
   mocked.listDirectory.mockResolvedValue(['a.txt', 'b/'])
   mocked.projectRoot.mockResolvedValue('/proj/')
+  getAppInfo.mockResolvedValue({ name: 'rseditor', version: '0.1.0' })
   close.mockResolvedValue(undefined)
 })
 
@@ -250,6 +257,38 @@ describe('App (描く内容)', () => {
     expect(inputs()).toContainEqual({ kind: 'close-tab', number: 2 })
     fireEvent.click(view.container.querySelector('.tab-bar-new') as HTMLElement)
     expect(inputs()).toContainEqual({ kind: 'command', name: 'tab-new' })
+  })
+
+  it('タブをドラッグして動かすと、move-tab を送ること', async () => {
+    const view = await setup()
+    sendFrame({ tabs: ['one', 'two'], tab: 0 })
+    const items = [...view.container.querySelectorAll<HTMLElement>('.tab-bar-item')]
+    items.forEach((el, i) => {
+      el.getBoundingClientRect = () => ({ left: i * 100, right: i * 100 + 100 }) as DOMRect
+    })
+    fireEvent.mouseDown(items[0], { button: 0, clientX: 10 })
+    fireEvent.mouseMove(window, { clientX: 150 })
+    fireEvent.mouseUp(window)
+    expect(inputs()).toContainEqual({ kind: 'move-tab', from: 1, to: 2 })
+  })
+
+  it('「≡」のメニューの「新しいタブ」で tab-new を送り、「rseditor について」でダイアログを出して、閉じられること', async () => {
+    const view = await setup()
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('新しいタブ'))
+    expect(inputs()).toContainEqual({ kind: 'command', name: 'tab-new' })
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('rseditor について'))
+    const dialog = await vi.waitFor(() => view.getByRole('dialog'))
+    expect(dialog.textContent).toContain('0.1.0')
+    fireEvent.click(view.getByText('閉じる'))
+    expect(view.queryByRole('dialog')).toBeNull()
+    // 名前とバージョンを読めなくても、画面は使える
+    getAppInfo.mockRejectedValue(new Error('x'))
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('rseditor について'))
+    await act(async () => {})
+    expect(view.queryByRole('dialog')).toBeNull()
   })
 
   it('見えている行の数を知らせ, 変わらなければ知らせないこと', async () => {

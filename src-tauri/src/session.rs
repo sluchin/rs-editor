@@ -92,6 +92,13 @@ pub enum Input {
         /// タブの番号 (1 から).
         number: usize,
     },
+    /// タブを動かす (タブの行で、ドラッグして).
+    MoveTab {
+        /// 動かすタブの番号 (1 から).
+        from: usize,
+        /// 動かした先の番号 (1 から).
+        to: usize,
+    },
     /// タブを閉じる (タブの行の「×」から).
     CloseTab {
         /// タブの番号 (1 から).
@@ -516,6 +523,12 @@ impl<F: Front> Session<F> {
                 let _ = self
                     .commands
                     .eval(&format!("(tab-bar-select-tab {number})"))
+                    .map_err(|e| self.host().ui().show_message(&e));
+            }
+            Input::MoveTab { from, to } => {
+                let _ = self
+                    .commands
+                    .eval(&format!("(tab-bar-move-tab-to {from} {to})"))
                     .map_err(|e| self.host().ui().show_message(&e));
             }
             Input::CloseTab { number } => {

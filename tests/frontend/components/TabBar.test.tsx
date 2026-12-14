@@ -2,23 +2,41 @@ import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render } from '@testing-library/react'
 import TabBar from '@/components/TabBar'
 
+/** タブの要素を、幅 100 の箱として横に並べる (jsdom は大きさを持たないため). */
+function layout(container: HTMLElement): HTMLElement[] {
+  const items = [...container.querySelectorAll<HTMLElement>('.tab-bar-item')]
+  items.forEach((el, i) => {
+    el.getBoundingClientRect = () => ({ left: i * 100, right: i * 100 + 100 }) as DOMRect
+  })
+  return items
+}
+
+function setup(tabs: string[], current = 0) {
+  const handlers = {
+    onSelect: vi.fn(),
+    onClose: vi.fn(),
+    onMove: vi.fn(),
+    onNew: vi.fn(),
+  }
+  const view = render(<TabBar tabs={tabs} current={current} {...handlers} />)
+  return { ...handlers, view }
+}
+
 describe('TabBar', () => {
-  it('タブが 1 つでも行を出し、閉じるボタンは出さないこと', () => {
-    const view = render(
-      <TabBar tabs={['a']} current={0} onSelect={vi.fn()} onClose={vi.fn()} onNew={vi.fn()} />,
-    )
+  it('タブが 1 つでも行を出し、閉じるボタンは出さず、動かせないこと', () => {
+    const { view, onMove } = setup(['a'])
     expect(view.getAllByRole('tab').map((t) => t.textContent)).toEqual(['a'])
     expect(view.queryByTitle('Close tab')).toBeNull()
     expect(view.getByTitle('New tab')).toBeTruthy()
+    const [item] = layout(view.container)
+    fireEvent.mouseDown(item, { button: 0, clientX: 10 })
+    fireEvent.mouseMove(window, { clientX: 300 })
+    fireEvent.mouseUp(window)
+    expect(onMove).not.toHaveBeenCalled()
   })
 
   it('タブを並べ、選んでいるタブを示し、押すと番号 (1 から) を知らせること', () => {
-    const onSelect = vi.fn()
-    const onNew = vi.fn()
-    const onClose = vi.fn()
-    const view = render(
-      <TabBar tabs={['a', 'b']} current={1} onSelect={onSelect} onClose={onClose} onNew={onNew} />,
-    )
+    const { view, onSelect, onClose, onNew } = setup(['a', 'b'], 1)
     const tabs = view.getAllByRole('tab')
     expect(tabs.map((t) => t.textContent)).toEqual(['a', 'b'])
     expect(tabs[1].getAttribute('aria-selected')).toBe('true')
@@ -32,5 +50,75 @@ describe('TabBar', () => {
     expect(onNew).toHaveBeenCalled()
     // 押してもフォーカスを取らない
     expect(fireEvent.mouseDown(view.getByRole('tablist'))).toBe(false)
+  })
+
+  it('右端に trailing を出すこと (無ければ出さない)', () => {
+    const view = render(
+      <TabBar
+        tabs={['a']}
+        current={0}
+        onSelect={vi.fn()}
+        onClose={vi.fn()}
+        onMove={vi.fn()}
+        onNew={vi.fn()}
+        trailing={<span>メニュー</span>}
+      />,
+    )
+    expect(view.container.querySelector('.tab-bar-trailing')?.textContent).toBe('メニュー')
+    const { view: plain } = setup(['a'])
+    expect(plain.container.querySelector('.tab-bar-trailing')).toBeNull()
+  })
+
+  it('タブをドラッグして放すと、動かすタブと動かした先の番号を知らせ、選ぶ操作にはしないこと', () => {
+    const { view, onMove, onSelect } = setup(['a', 'b', 'c'])
+    const items = layout(view.container)
+    fireEvent.mouseDown(items[0], { button: 0, clientX: 10 })
+    // しきい値より小さい動きは、ドラッグではない
+    fireEvent.mouseMove(window, { clientX: 12 })
+    expect(items[0].classList).not.toContain('tab-bar-dragging')
+    fireEvent.mouseMove(window, { clientX: 250 })
+    expect(items[0].classList).toContain('tab-bar-dragging')
+    expect(items[2].classList).toContain('tab-bar-over')
+    fireEvent.mouseUp(window)
+    expect(onMove).toHaveBeenCalledWith(1, 3)
+    // 放した直後の click は、タブを選ばない。そのあとの click は選ぶ
+    fireEvent.click(view.getAllByRole('tab')[0])
+    expect(onSelect).not.toHaveBeenCalled()
+    fireEvent.click(view.getAllByRole('tab')[0])
+    expect(onSelect).toHaveBeenCalledWith(1)
+  })
+
+  it('同じ場所で放したときと、動かさずに放したときは、何も知らせないこと。右端の外は最後のタブとして扱うこと', () => {
+    const { view, onMove } = setup(['a', 'b', 'c'])
+    const items = layout(view.container)
+    fireEvent.mouseDown(items[1], { button: 0, clientX: 150 })
+    fireEvent.mouseMove(window, { clientX: 160 })
+    fireEvent.mouseUp(window)
+    expect(onMove).not.toHaveBeenCalled()
+    // 動かさずに放す
+    fireEvent.mouseDown(items[1], { button: 0, clientX: 150 })
+    fireEvent.mouseUp(window)
+    expect(onMove).not.toHaveBeenCalled()
+    // 左端の外と右端の外
+    fireEvent.mouseDown(items[1], { button: 0, clientX: 150 })
+    fireEvent.mouseMove(window, { clientX: -50 })
+    fireEvent.mouseUp(window)
+    expect(onMove).toHaveBeenLastCalledWith(2, 1)
+    fireEvent.mouseDown(items[0], { button: 0, clientX: 50 })
+    fireEvent.mouseMove(window, { clientX: 900 })
+    fireEvent.mouseUp(window)
+    expect(onMove).toHaveBeenLastCalledWith(1, 3)
+  })
+
+  it('左ボタン以外と、閉じるボタンからは、ドラッグを始めないこと', () => {
+    const { view, onMove } = setup(['a', 'b'])
+    const items = layout(view.container)
+    fireEvent.mouseDown(items[0], { button: 2, clientX: 10 })
+    fireEvent.mouseMove(window, { clientX: 150 })
+    fireEvent.mouseUp(window)
+    fireEvent.mouseDown(view.getAllByTitle('Close tab')[0], { button: 0, clientX: 10 })
+    fireEvent.mouseMove(window, { clientX: 150 })
+    fireEvent.mouseUp(window)
+    expect(onMove).not.toHaveBeenCalled()
   })
 })

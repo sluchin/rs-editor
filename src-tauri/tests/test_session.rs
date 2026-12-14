@@ -745,3 +745,34 @@ fn test_tabs_are_closed_by_number() {
         "Attempt to delete the sole tab in a frame"
     );
 }
+
+#[test]
+fn test_tabs_are_moved_by_number_and_the_current_tab_follows() {
+    let (mut session, front) = setup();
+    key(&mut session, "C-x t 2");
+    session.eval("(tab-rename \"b\")").unwrap();
+    key(&mut session, "C-x t 2");
+    session.eval("(tab-rename \"c\")").unwrap();
+    session.eval("(tab-switch \"*scratch*\")").unwrap();
+    let frame = last(&front);
+    assert_eq!(
+        (frame.tabs.clone(), frame.tab),
+        (vec!["*scratch*".to_string(), "b".into(), "c".into()], 0)
+    );
+    // 選んでいるタブを動かすと、それについていく
+    session.handle(Input::MoveTab { from: 1, to: 3 });
+    let frame = last(&front);
+    assert_eq!((frame.tabs[2].as_str(), frame.tab), ("*scratch*", 2));
+    // 前のタブを後ろへ動かすと、選んでいるタブの番号が 1 つ減る
+    session.handle(Input::MoveTab { from: 1, to: 3 });
+    assert_eq!(last(&front).tab, 1);
+    // 後ろのタブを前へ動かすと、選んでいるタブの番号が 1 つ増える
+    session.handle(Input::MoveTab { from: 3, to: 1 });
+    assert_eq!(last(&front).tab, 2);
+    // 選んでいるタブと関係のない動きは、番号を変えない
+    session.handle(Input::MoveTab { from: 1, to: 2 });
+    assert_eq!(last(&front).tab, 2);
+    // 範囲の外は、エコー領域に出す
+    session.handle(Input::MoveTab { from: 1, to: 9 });
+    assert_eq!(last(&front).message, "No such tab");
+}

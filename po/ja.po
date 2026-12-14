@@ -10996,6 +10996,11 @@ msgctxt "function:tab-move"
 msgid "Move the current tab N places ahead (back if N is negative), wrapping around."
 msgstr "選んでいるタブを N 個先 (負なら戻る) に動かす。端まで行くと、反対側に回る。"
 
+#: lisp/tab-bar.scm
+msgctxt "function:tab-bar-move-tab-to"
+msgid "Move the tab FROM (from 1) to the place TO (from 1), keeping the current tab current."
+msgstr "タブ FROM (1 から) を, 場所 TO (1 から) へ動かす. 選んでいるタブは, 選んだままにする."
+
 #: lisp/tutorial.scm
 msgctxt "function:tutorial--read-language"
 msgid "Read the language of the tutorial in the minibuffer; return \"en\" or \"ja\"."

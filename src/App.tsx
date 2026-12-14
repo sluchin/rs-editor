@@ -14,6 +14,10 @@ import Minibuffer, {
 import ProjectTree from './components/ProjectTree'
 import { loadTreeRoot, saveTreeRoot, treeSaved } from './lib/treeState'
 import TabBar from './components/TabBar'
+import AppMenu from './components/AppMenu'
+import AboutDialog from './components/AboutDialog'
+import { getAppInfo } from './lib/appInfo'
+import type { AppInfo } from './lib/appInfo'
 import { completeFileName } from './lib/complete'
 import { type DocEntry, DocStore } from './lib/docs'
 import type { Highlight, Token } from './lib/faces'
@@ -161,6 +165,8 @@ function App() {
   }, [treeRoot])
   // ツリーへフォーカスを移す頼みの数 (増えるたびに移す)
   const [treeFocus, setTreeFocus] = useState(0)
+  // 「〜について」のダイアログに出す名前とバージョン (null なら、ダイアログを出さない)
+  const [about, setAbout] = useState<AppInfo | null>(null)
   const views = useRef(new Map<number, WindowHandle>())
   const home = useRef('/')
   const heights = useRef('')
@@ -492,6 +498,17 @@ function App() {
         current={frame.tab}
         onSelect={(number) => send({ kind: 'select-tab', number })}
         onClose={(number) => send({ kind: 'close-tab', number })}
+        onMove={(from, to) => send({ kind: 'move-tab', from, to })}
+        trailing={
+          <AppMenu
+            onNewTab={() => send({ kind: 'command', name: 'tab-new' })}
+            onAbout={() => {
+              getAppInfo()
+                .then(setAbout)
+                .catch(() => undefined)
+            }}
+          />
+        }
         onNew={() => send({ kind: 'command', name: 'tab-new' })}
       />
       <div className="main">
@@ -568,6 +585,7 @@ function App() {
         onCancel={handleCancel}
         onQueryKey={handleQueryKey}
       />
+      {about !== null && <AboutDialog info={about} onClose={() => setAbout(null)} />}
     </div>
   )
 }

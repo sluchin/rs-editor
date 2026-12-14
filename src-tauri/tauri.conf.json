@@ -1,5 +1,5 @@
 {
-  "productName": "Scheme Editor",
+  "productName": "rseditor",
   "version": "0.1.0",
   "identifier": "com.tauri.rseditor",
   "build": {
