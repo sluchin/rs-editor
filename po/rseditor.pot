@@ -2211,6 +2211,11 @@ msgid ""
 msgstr ""
 
 #: lisp/help.scm
+msgctxt "function:about-rseditor"
+msgid "Show the name, the version, the license and the repository of rseditor."
+msgstr ""
+
+#: lisp/help.scm
 msgctxt "function:help-quit"
 msgid "Just exit from the help command's prompt."
 msgstr ""

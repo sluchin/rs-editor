@@ -108,6 +108,11 @@ impl Evaluator {
             "browse-url-generic-program",
             Value::String(system::DEFAULT_BROWSER.to_string()),
         );
+        // エディタのバージョン (Emacs の emacs-version. about-rseditor が出す)
+        global.define(
+            "rseditor-version",
+            Value::String(env!("CARGO_PKG_VERSION").to_string()),
+        );
         // 探すとき, 大文字と小文字を区別しないか (Emacs の case-fold-search)
         global.define("case-fold-search", Value::Boolean(true));
         // 読んだ初期設定ファイル (読む前と, 無いときは #f)

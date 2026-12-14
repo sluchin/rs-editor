@@ -535,6 +535,7 @@ fn test_define_command_and_global_set_key() {
             "view-lossage",
             "view-echo-area-messages",
             "help-for-help",
+            "about-rseditor",
             "help-quit",
             "help-quick-toggle",
             "search-forward-help-for-help",

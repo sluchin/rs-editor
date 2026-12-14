@@ -283,6 +283,7 @@ v           Display the given variable's documentation and value.
 w COMMAND   Display which keystrokes invoke the given command.
 x COMMAND   Display the given command's documentation.
 q           Quit this help.
+C-a         Information about rseditor.
 C-q         Toggle the short help of the common help commands.
 ")
 
@@ -290,6 +291,13 @@ C-q         Toggle the short help of the common help commands.
   "You have typed \\[help-for-help], the help character.  Type a Help option.
 The options are listed in the *Help* buffer."
   (help-show help--for-help-text)
+  #f)
+
+(define-command (about-rseditor . args)
+  "Show the name, the version, the license and the repository of rseditor."
+  (help-show
+   (format "rseditor %s\n\nAn Emacs-like editor with an embedded Scheme interpreter.\n\nLicense: GPL-3.0\nRepository: https://github.com/sluchin/rs-editor\n"
+           rseditor-version))
   #f)
 
 (define-command (help-quit . args)

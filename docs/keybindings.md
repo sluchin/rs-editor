@@ -289,6 +289,7 @@ Emacs との違いは、次のとおりです。
 | `C-h k` | describe-key | 次に押すキーのコマンドを、実行せずにミニバッファに出す |
 | `C-h b` | describe-bindings | キーの割り当ての一覧を `*Help*` バッファに出す (Lisp の割り当てを含む) |
 | `C-h m` | describe-mode | 今のメジャーモードの説明を `*Help*` バッファに出す |
+| `C-h C-a` | about-rseditor | rseditor の名前、バージョン (変数 `rseditor-version`)、ライセンス、リポジトリを `*Help*` バッファに出す (`lisp/help.scm`) |
 | `C-h t` | help-with-tutorial | 操作して覚えるチュートリアルを、バッファ `TUTORIAL` (日本語は `TUTORIAL.ja`) に出す (`lisp/tutorial.scm`)。言語は `help-language` で決め、前置引数 (`C-u C-h t`) があれば聞く。バッファはファイルではなく、書き換えても保存しない。もう一度押すと、書き換えた続きのバッファを選ぶ |
 | `C-h a` | apropos-command | 名前に入力した文字を含むコマンドを、キーと説明の最初の行つきで `*Help*` バッファに出す |
 | `C-h d` | apropos-documentation | 説明に入力した文字を含む関数とコマンドを `*Help*` バッファに出す |
