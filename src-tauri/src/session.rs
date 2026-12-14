@@ -92,6 +92,11 @@ pub enum Input {
         /// タブの番号 (1 から).
         number: usize,
     },
+    /// タブを閉じる (タブの行の「×」から).
+    CloseTab {
+        /// タブの番号 (1 から).
+        number: usize,
+    },
     /// ウィンドウの見えている行の数 (`window-body-height`. ウィンドウの番号と行の数).
     Resize {
         /// ウィンドウごとの行の数.
@@ -511,6 +516,12 @@ impl<F: Front> Session<F> {
                 let _ = self
                     .commands
                     .eval(&format!("(tab-bar-select-tab {number})"))
+                    .map_err(|e| self.host().ui().show_message(&e));
+            }
+            Input::CloseTab { number } => {
+                let _ = self
+                    .commands
+                    .eval(&format!("(tab-close {number})"))
                     .map_err(|e| self.host().ui().show_message(&e));
             }
             Input::Resize { heights } => self.host().ui().state().heights = heights,

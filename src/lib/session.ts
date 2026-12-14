@@ -126,6 +126,7 @@ export type Input =
   | { kind: 'command'; name: string }
   | { kind: 'find-file'; path: string }
   | { kind: 'select-tab'; number: number }
+  | { kind: 'close-tab'; number: number }
   | { kind: 'resize'; heights: [number, number][] }
   | { kind: 'redraw' }
 

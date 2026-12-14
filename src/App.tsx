@@ -12,7 +12,7 @@ import Minibuffer, {
   type MinibufferState,
 } from './components/Minibuffer'
 import ProjectTree from './components/ProjectTree'
-import { loadTreeRoot, saveTreeRoot } from './lib/treeState'
+import { loadTreeRoot, saveTreeRoot, treeSaved } from './lib/treeState'
 import TabBar from './components/TabBar'
 import { completeFileName } from './lib/complete'
 import { type DocEntry, DocStore } from './lib/docs'
@@ -154,7 +154,11 @@ function App() {
   const [histories, setHistories] = useState<Record<string, string[]>>({})
   // 前に出していたツリーは, 起動のときに, 同じ根で出す
   const [treeRoot, setTreeRoot] = useState<string | null>(loadTreeRoot)
-  useEffect(() => saveTreeRoot(treeRoot), [treeRoot])
+  useEffect(() => {
+    // 初めての起動の、まだ出していない間は保存しない (出していないことを、利用者が選んだ印にしないため)
+    if (treeRoot === null && !treeSaved()) return
+    saveTreeRoot(treeRoot)
+  }, [treeRoot])
   // ツリーへフォーカスを移す頼みの数 (増えるたびに移す)
   const [treeFocus, setTreeFocus] = useState(0)
   const views = useRef(new Map<number, WindowHandle>())
@@ -348,6 +352,17 @@ function App() {
     latestPerform.current = perform
   })
 
+  // 初めての起動では、最初のバッファのプロジェクトのツリーを、既定で出す (利用者が出し入れしたあとは、その状態を保つ)
+  const treeDefaulted = useRef(false)
+  useEffect(() => {
+    if (treeDefaulted.current || selectedBuffer === undefined) return
+    treeDefaulted.current = true
+    if (treeSaved()) return
+    projectRoot(defaultDirectory(selectedBuffer))
+      .then((dir) => setTreeRoot(dir.replace(/\/+$/, '') || '/'))
+      .catch(() => undefined)
+  })
+
   // 描く内容と頼みを受け始めてから, エディタに描き直してもらう (エディタは, 初めの入力で動き出す)
   useEffect(() => {
     let stopped = false
@@ -472,9 +487,11 @@ function App() {
   return (
     <div className="app">
       <TabBar
-        tabs={frame.tabs}
+        // タブをまだ作っていなければ、選んでいるバッファの名前の、1 つだけを出す
+        tabs={frame.tabs.length > 0 ? frame.tabs : [selectedBuffer?.name ?? '']}
         current={frame.tab}
         onSelect={(number) => send({ kind: 'select-tab', number })}
+        onClose={(number) => send({ kind: 'close-tab', number })}
         onNew={() => send({ kind: 'command', name: 'tab-new' })}
       />
       <div className="main">

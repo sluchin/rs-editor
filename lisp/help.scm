@@ -296,7 +296,7 @@ The options are listed in the *Help* buffer."
 (define-command (about-rseditor . args)
   "Show the name, the version, the license and the repository of rseditor."
   (help-show
-   (format "rseditor %s\n\nAn Emacs-like editor with an embedded Scheme interpreter.\n\nLicense: GPL-3.0\nRepository: https://github.com/sluchin/rs-editor\n"
+   (format "rseditor %s\n\nAn Emacs-like editor with an embedded Scheme interpreter.\n\nLicense: GPL-3.0-or-later\nRepository: https://github.com/sluchin/rs-editor\n"
            rseditor-version))
   #f)
 

@@ -1,5 +1,5 @@
 /**
- * タブの行 (Emacs の tab-bar). タブが 2 つ以上あるときだけ出す. 押すと, そのタブに切り替える.
+ * タブの行 (Emacs の tab-bar). 常に出す (タブが 1 つなら, 1 つだけ). 押すと, そのタブに切り替える. タブが 2 つ以上あれば, 「×」で閉じる.
  */
 
 import type { ReactElement } from 'react'
@@ -13,6 +13,8 @@ interface TabBarProps {
   current: number
   /** タブを押したときに呼ぶ関数 (番号は 1 から). */
   onSelect: (number: number) => void
+  /** 「×」を押したときに呼びます (番号は 1 から). */
+  onClose: (number: number) => void
   /** 「+」を押したときに呼びます (新しいタブ). */
   onNew: () => void
 }
@@ -21,29 +23,35 @@ interface TabBarProps {
  * タブの行.
  *
  * @param props - 引数.
- * @returns 画面 (タブが 2 つ未満なら何も出さない).
+ * @returns 画面.
  */
 export default function TabBar({
   tabs,
   current,
   onSelect,
+  onClose,
   onNew,
-}: TabBarProps): ReactElement | null {
-  if (tabs.length < 2) return null
+}: TabBarProps): ReactElement {
   return (
     // 押してもフォーカスを取らない (キーは, エディタのまま)
     <div className="tab-bar" role="tablist" onMouseDown={(e) => e.preventDefault()}>
       {tabs.map((name, index) => (
-        <button
-          key={index}
-          role="tab"
-          aria-selected={index === current}
-          className={`tab-bar-tab${index === current ? ' tab-bar-current' : ''}`}
-          title={name}
-          onClick={() => onSelect(index + 1)}
-        >
-          {name}
-        </button>
+        <span key={index} className={`tab-bar-item${index === current ? ' tab-bar-current' : ''}`}>
+          <button
+            role="tab"
+            aria-selected={index === current}
+            className="tab-bar-tab"
+            title={name}
+            onClick={() => onSelect(index + 1)}
+          >
+            {name}
+          </button>
+          {tabs.length > 1 && (
+            <button className="tab-bar-close" title="Close tab" onClick={() => onClose(index + 1)}>
+              ×
+            </button>
+          )}
+        </span>
       ))}
       <button className="tab-bar-new" title="New tab" onClick={onNew}>
         +

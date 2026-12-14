@@ -102,7 +102,7 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-052 | 同上 | `C-h s` | 構文表の説明が出る |
 | IT-053 | `*Help*` が出ている | `q` | `*Help*` の窓が閉じる |
 | IT-164 | 起動直後 | `C-h t` | バッファ `TUTORIAL` (`LANG` が日本語なら `TUTORIAL.ja`) が開き、先頭に `RSEDITOR TUTORIAL` (または `RSEDITOR チュートリアル`) と出る。バッファは変更なしで、文字を打てる |
-| IT-164A | 起動直後 | `C-h C-a` | `*Help*` バッファが開き、`rseditor <バージョン>`、`License: GPL-3.0`、`Repository: https://github.com/sluchin/rs-editor` が出る。`M-x about-rseditor` でも同じ |
+| IT-164A | 起動直後 | `C-h C-a` | `*Help*` バッファが開き、`rseditor <バージョン>`、`License: GPL-3.0-or-later`、`Repository: https://github.com/sluchin/rs-editor` が出る。`M-x about-rseditor` でも同じ |
 | IT-165 | IT-164 の後、チュートリアルで文字を打った | `C-x b` で別のバッファへ、`C-h t` | 打った文字が残る同じバッファに戻る (作り直さない) |
 | IT-166 | 起動直後 | `C-u C-h t`、`Japanese` RET | バッファ `TUTORIAL.ja` が開く |
 | IT-167 | `C-h f` `find-file` RET で、docstring に `名前'` の形でヘルプのある名前が出ている | `*Help*` を見て、その名前を押す | ヘルプのある名前は青い下線で描かれ、押すとその名前のヘルプに替わる。ヘルプの無い名前は、色が付かない。`TAB` と `RET` でも、同じ動きになる |
@@ -136,6 +136,8 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-195 | `lisp/` の `.scm` の関数に、定義していない名前の呼び出しを書き足す | `npm run lint:scheme` を動かす | `ファイル:行: undefined name: 名前` が出て、終了の符号は 1。その行の終わりに `; scmlint:ignore` を足すと出なくなる |
 | IT-196 | 3 コマンドのキーボードマクロ (`C-a` `C-k` `C-e` など) を作る | `C-x C-k SPC` を押し、SPC、`n`、`!` で答える | コマンドごとに `Next: C-k ...` と聞く。SPC で実行、`n` で飛ばし、`!` で残りを全部動かす。`q` で止まる |
 | IT-197 | `lisp/` の `.scm` の関数に、使わない `let` の変数 (`(let ((a 1)) 2)`) を書き足す | `npm run lint:scheme` を動かす | `ファイル:行: unused variable: a` が出て、終了の符号は 1。名前を `_a` にすると出なくなる |
+| IT-198 | 初めての起動 (`localStorage` が空) | アプリを開く | 画面の上にタブの行が出て、選んでいるバッファの名前のタブが 1 つある (「×」は無い)。左のサイドバーに、プロジェクトのツリーが最初から出ている |
+| IT-199 | IT-198 の後 | `C-x t 2` のあと、2 つめのタブの「×」を押す。`F8` でツリーを消して、アプリを開き直す | 「×」でタブが閉じ、1 つに戻る。開き直すと、ツリーは消えたまま (消した状態を保つ) |
 
 ### 4.6 `M-x grep` と `next-error`
 

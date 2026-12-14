@@ -186,6 +186,8 @@ const minibufferInput = (view: ReturnType<typeof render>) =>
 
 beforeEach(() => {
   localStorage.clear()
+  // 既定では、ツリーを出さない状態にする (初めての起動の既定は、専用の試験で確かめる)
+  localStorage.setItem('rseditor.projectTree.root', '')
   vi.clearAllMocks()
   mockedInvoke.mockResolvedValue(undefined)
   mockedListen.mockResolvedValue(unlisten)
@@ -226,14 +228,26 @@ describe('App (描く内容)', () => {
     expect(view.container.querySelector('.minibuffer')?.textContent).toBe('hello')
   })
 
-  it('タブがあれば、タブの行を出し、押すとタブを選び、+ で新しいタブを作ること', async () => {
+  it('タブの行は常に出し、タブが 1 つの間は、選んでいるバッファの名前の 1 つだけを出すこと', async () => {
     const view = await setup()
-    expect(view.container.querySelector('.tab-bar')).toBeNull()
+    const tabs = view.container.querySelectorAll('.tab-bar-tab')
+    expect([...tabs].map((t) => t.textContent)).toEqual(['*scratch*'])
+    // 1 つだけなら、閉じるボタンは出さない
+    expect(view.container.querySelector('.tab-bar-close')).toBeNull()
+    // 選んでいるバッファが無い (描く内容が空の) ときも、行は出す
+    sendFrame({ windows: [], buffers: [] })
+    expect(view.container.querySelectorAll('.tab-bar-tab')[0].textContent).toBe('')
+  })
+
+  it('タブがあれば、タブの行を出し、押すとタブを選び、× で閉じ、+ で新しいタブを作ること', async () => {
+    const view = await setup()
     sendFrame({ tabs: ['one', 'two'], tab: 1 })
     const tabs = view.container.querySelectorAll('.tab-bar-tab')
     expect([...tabs].map((t) => t.textContent)).toEqual(['one', 'two'])
     fireEvent.click(tabs[0])
     expect(inputs()).toContainEqual({ kind: 'select-tab', number: 1 })
+    fireEvent.click(view.container.querySelectorAll('.tab-bar-close')[1])
+    expect(inputs()).toContainEqual({ kind: 'close-tab', number: 2 })
     fireEvent.click(view.container.querySelector('.tab-bar-new') as HTMLElement)
     expect(inputs()).toContainEqual({ kind: 'command', name: 'tab-new' })
   })
@@ -478,6 +492,48 @@ describe('App (画面だけの操作)', () => {
     Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
   })
 
+  it('初めての起動では、最初のバッファのプロジェクトのツリーを、既定で出すこと', async () => {
+    localStorage.clear()
+    mocked.listDirectory.mockResolvedValue(['a.txt'])
+    const view = await setup()
+    await vi.waitFor(() => expect(view.container.querySelector('.project-tree')).not.toBeNull())
+    expect(mocked.projectRoot).toHaveBeenCalledWith('/home/u/')
+    expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/proj')
+  })
+
+  it('ツリーを出していたことと、消したことを、次の起動で保つこと', async () => {
+    // 消した (空の印): 出さない
+    localStorage.setItem('rseditor.projectTree.root', '')
+    let view = await setup()
+    expect(view.container.querySelector('.project-tree')).toBeNull()
+    expect(mocked.projectRoot).not.toHaveBeenCalled()
+    view.unmount()
+    // 出していた: 同じ根で出す
+    localStorage.setItem('rseditor.projectTree.root', '/old')
+    view = await setup()
+    expect(view.container.querySelector('.project-tree-title')?.textContent).toBe('OLD')
+    expect(mocked.projectRoot).not.toHaveBeenCalled()
+  })
+
+  it('既定の根が / なら、そのまま / を根にすること', async () => {
+    localStorage.clear()
+    mocked.projectRoot.mockResolvedValue('/')
+    const view = await setup()
+    await vi.waitFor(() =>
+      expect(view.container.querySelector('.project-tree-title')?.textContent).toBe('/'),
+    )
+    expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/')
+  })
+
+  it('ツリーの既定の根を調べられなくても、使えること', async () => {
+    localStorage.clear()
+    mocked.projectRoot.mockRejectedValue(new Error('x'))
+    const view = await setup()
+    await act(async () => {})
+    expect(view.container.querySelector('.project-tree')).toBeNull()
+    expect(view.container.querySelector('.tab-bar')).not.toBeNull()
+  })
+
   it('サイドバーのツリーを出し, ファイルを選ぶと開き, もう一度で消すこと', async () => {
     mocked.listDirectory.mockResolvedValue(['a.txt'])
     const view = await setup()
@@ -516,7 +572,7 @@ describe('App (画面だけの操作)', () => {
     expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/')
     // 消すと, 覚えているのも消える
     await request('toggle-project-tree')
-    expect(localStorage.getItem('rseditor.projectTree.root')).toBeNull()
+    expect(localStorage.getItem('rseditor.projectTree.root')).toBe('')
   })
 
   it('前に出していたツリーを, 起動のときに出すこと', async () => {

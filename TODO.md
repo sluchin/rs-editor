@@ -312,7 +312,9 @@
       `display-buffer` は、ウィンドウが 2 つ以上あれば分けずに使う (Emacs は、大きい窓なら分けることがある)。
 - [ ] `C-x 5 ...` (フレーム)。
 - [x] `C-x t ...` (タブ): `tab-new` (2)、`tab-close` (0)、`tab-close-other` (1)、`tab-next` (o)、`tab-previous` (O)、`tab-switch` (RET)、`tab-rename` (r)、`tab-move` (m)。`lisp/tab-bar.scm`。画面 (Tauri) はタブの行を出す。ターミナルは出さない。
-- [ ] タブ: ターミナルのタブの行、`tab-undo`、`tab-duplicate`、`tab-detach`、`switch-to-buffer-other-tab` などの `C-x t` のほかのキー、タブの閉じるボタン。
+- [ ] タブ: `tab-undo`、`tab-duplicate`、`tab-detach`、`switch-to-buffer-other-tab` などの `C-x t` のほかのキー。
+- [x] タブの行を常に出す (タブが 1 つでも出す)。タブの閉じるボタン (「×」)。初めての起動では、サイドバーのプロジェクトのツリーを、既定で出す (画面のアプリ)。
+- [ ] ターミナルのアプリ (`tui/`) の、タブの行とプロジェクトのツリー。
 
 ### 前置引数とキーボードマクロ
 

@@ -282,7 +282,7 @@ fn test_describe_bindings_lossage_and_messages() {
 fn test_about_rseditor_shows_the_version_license_and_repository() {
     let text = plain(&eval(&format!("(about-rseditor) {}", text_of("*Help*"))));
     assert!(text.starts_with(&format!("rseditor {}\n", env!("CARGO_PKG_VERSION"))));
-    assert!(text.contains("License: GPL-3.0\n"));
+    assert!(text.contains("License: GPL-3.0-or-later\n"));
     assert!(text.contains("Repository: https://github.com/sluchin/rs-editor\n"));
 }
 

@@ -725,3 +725,23 @@ fn test_kbd_macro_query_reads_the_keyboard_and_stops_the_macro() {
     key(&mut session, "x");
     assert!(text(&session).ends_with("buffer.\nx"));
 }
+
+#[test]
+fn test_tabs_are_closed_by_number() {
+    let (mut session, front) = setup();
+    key(&mut session, "C-x t 2");
+    assert_eq!(last(&front).tabs.len(), 2);
+    // 範囲の外の番号は、エコー領域に出す
+    session.handle(Input::CloseTab { number: 9 });
+    assert_eq!(last(&front).message, "No such tab");
+    // 番号で閉じる
+    session.handle(Input::CloseTab { number: 1 });
+    // 1 つになると、核は名前を送らない (画面が、選んでいるバッファの名前を出す)
+    assert!(last(&front).tabs.is_empty());
+    // 最後の 1 つは閉じられない
+    session.handle(Input::CloseTab { number: 1 });
+    assert_eq!(
+        last(&front).message,
+        "Attempt to delete the sole tab in a frame"
+    );
+}
