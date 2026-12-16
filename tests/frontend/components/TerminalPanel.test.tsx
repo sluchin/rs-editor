@@ -23,7 +23,7 @@ function setup(props: Partial<React.ComponentProps<typeof TerminalPanel>> = {}) 
     <TerminalPanel
       ids={[1, 3]}
       activeId={3}
-      getCwd={() => '/work'}
+      getCwd={() => Promise.resolve('/work')}
       height={240}
       visible
       focusSignal={4}
@@ -95,5 +95,16 @@ describe('TerminalPanel', () => {
     onHeightChange.mockClear()
     fireEvent.mouseMove(window, { clientY: 400 })
     expect(onHeightChange).not.toHaveBeenCalled()
+  })
+
+  it('タブを右クリックすると、「タブを開く」が出て、選ぶと新しいタブを作り、メニューを閉じること', () => {
+    const { view, onNew } = setup()
+    expect(fireEvent.contextMenu(view.getAllByRole('tab')[0], { clientX: 5, clientY: 6 })).toBe(
+      false,
+    )
+    expect(view.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['タブを開く'])
+    fireEvent.click(view.getByText('タブを開く'))
+    expect(onNew).toHaveBeenCalledOnce()
+    expect(view.queryByRole('menu')).toBeNull()
   })
 })

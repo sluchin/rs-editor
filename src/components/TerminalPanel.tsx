@@ -3,9 +3,11 @@
  * 上の縁を、ドラッグして高さを変えられる. 隠しても、シェルは動かしたままにする.
  */
 
+import { useState } from 'react'
 import type { MouseEvent, ReactElement } from 'react'
 import { t } from '../lib/i18n'
 import { MIN_TERMINAL_HEIGHT } from '../lib/terminalState'
+import ContextMenu from './ContextMenu'
 import TerminalView from './TerminalView'
 import '../styles/Terminal.css'
 
@@ -15,8 +17,8 @@ export interface TerminalPanelProps {
   ids: number[]
   /** 選んでいるタブの ID. */
   activeId: number
-  /** シェルを起動するディレクトリを返す関数 (起動のときに 1 回だけ呼ぶ). */
-  getCwd: () => string
+  /** シェルを起動するディレクトリ (プロジェクトの根) を返す関数 (起動のときに 1 回だけ呼ぶ). */
+  getCwd: () => Promise<string>
   /** 高さ (px). */
   height: number
   /** 出しているか. 隠していても、シェルは動かしたままにする. */
@@ -57,6 +59,9 @@ export default function TerminalPanel({
   onLeave,
   onExit,
 }: TerminalPanelProps): ReactElement {
+  // タブの右クリックのメニュー (開いている位置. null なら閉じている)
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
+
   /** 上の縁を押したら、動かした分だけ、高さを変える. */
   const startDrag = (event: MouseEvent<HTMLDivElement>): void => {
     event.preventDefault()
@@ -90,6 +95,10 @@ export default function TerminalPanel({
             aria-selected={id === activeId}
             className={id === activeId ? 'terminal-tab terminal-tab-current' : 'terminal-tab'}
             onClick={() => onSelect(id)}
+            onContextMenu={(event) => {
+              event.preventDefault()
+              setMenu({ x: event.clientX, y: event.clientY })
+            }}
           >
             {t('Terminal {n}', { n: String(id) })}
             <button
@@ -108,6 +117,14 @@ export default function TerminalPanel({
           +
         </button>
       </div>
+      {menu !== null && (
+        <ContextMenu
+          x={menu.x}
+          y={menu.y}
+          onClose={() => setMenu(null)}
+          items={[{ label: t('Open new tab'), onSelect: onNew }]}
+        />
+      )}
       {ids.map((id) => (
         <TerminalView
           key={id}

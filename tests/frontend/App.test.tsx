@@ -819,7 +819,12 @@ describe('App (画面だけの操作)', () => {
     fireEvent.click(view.getByText('ターミナル表示'))
     expect(view.getByTestId('terminal').dataset.visible).toBe('true')
     expect(terminalProps.current?.focusSignal).toBe(1)
-    expect((terminalProps.current?.getCwd as () => string)()).toBe('/home/u/')
+    // シェルは、プロジェクトの根で始める (調べられなければ、バッファのディレクトリ)
+    const getCwd = terminalProps.current?.getCwd as () => Promise<string>
+    await expect(getCwd()).resolves.toBe('/proj/')
+    expect(mocked.projectRoot).toHaveBeenCalledWith('/home/u/')
+    mocked.projectRoot.mockRejectedValue(new Error('x'))
+    await expect(getCwd()).resolves.toBe('/home/u/')
     expect(localStorage.getItem('rseditor.terminal.visible')).toBe('true')
     // ターミナルは、エディタのウィンドウの下 (ミニバッファの上) にある
     const pane = view.container.querySelector('.editor-pane') as HTMLElement

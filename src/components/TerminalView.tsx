@@ -23,8 +23,8 @@ import '@xterm/xterm/css/xterm.css'
 export interface TerminalViewProps {
   /** 疑似端末の ID. 動いているあいだ、変えない. */
   id: number
-  /** シェルを起動するディレクトリを返す関数 (起動のときに 1 回だけ呼ぶ). */
-  getCwd: () => string
+  /** シェルを起動するディレクトリ (プロジェクトの根) を返す関数 (起動のときに 1 回だけ呼ぶ). */
+  getCwd: () => Promise<string>
   /** 出しているか (選んでいるタブで、パネルも出しているとき). 隠していても、シェルは動かしたままにする. */
   visible: boolean
   /** フォーカスを移す頼みの数 (増えるたびに、端末へフォーカスを移す). */
@@ -114,7 +114,9 @@ export default function TerminalView({
       .then(() => {
         if (!disposed) {
           fit.fit()
-          return startTerminal(id, terminal.rows, terminal.cols, getCwdRef.current())
+          return getCwdRef.current().then((cwd) => {
+            if (!disposed) return startTerminal(id, terminal.rows, terminal.cols, cwd)
+          })
         }
       })
       .catch((e) => {

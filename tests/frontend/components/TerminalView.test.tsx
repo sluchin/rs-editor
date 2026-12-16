@@ -79,7 +79,7 @@ function setup(props: Partial<React.ComponentProps<typeof TerminalView>> = {}) {
   const view = render(
     <TerminalView
       id={7}
-      getCwd={() => '/work'}
+      getCwd={() => Promise.resolve('/work')}
       visible
       focusSignal={0}
       onLeave={onLeave}
@@ -91,7 +91,7 @@ function setup(props: Partial<React.ComponentProps<typeof TerminalView>> = {}) {
 }
 
 describe('TerminalView', () => {
-  it('端末を作って、受け取りを登録してから、今のバッファのディレクトリでシェルを起動すること', async () => {
+  it('端末を作って、受け取りを登録してから、シェルを起動するディレクトリで起動すること', async () => {
     setup()
     await vi.waitFor(() => expect(mocks.api.startTerminal).toHaveBeenCalledWith(7, 24, 80, '/work'))
     expect(mocks.terminal.open).toHaveBeenCalled()
@@ -167,7 +167,7 @@ describe('TerminalView', () => {
     view.rerender(
       <TerminalView
         id={7}
-        getCwd={() => '/work'}
+        getCwd={() => Promise.resolve('/work')}
         visible
         focusSignal={0}
         onLeave={vi.fn()}
@@ -185,7 +185,7 @@ describe('TerminalView', () => {
     view.rerender(
       <TerminalView
         id={7}
-        getCwd={() => '/work'}
+        getCwd={() => Promise.resolve('/work')}
         visible
         focusSignal={1}
         onLeave={vi.fn()}
@@ -215,5 +215,17 @@ describe('TerminalView', () => {
     expect(mocks.api.startTerminal).not.toHaveBeenCalled()
     expect(unlistenOutput).toHaveBeenCalled()
     expect(unlistenExit).toHaveBeenCalled()
+  })
+
+  it('起動するディレクトリを待つあいだに消えたときは、起動しないこと', async () => {
+    let resolve: ((cwd: string) => void) | null = null
+    const { view } = setup({ getCwd: () => new Promise<string>((r) => (resolve = r)) })
+    await vi.waitFor(() => expect(resolve).not.toBeNull())
+    view.unmount()
+    ;(resolve as unknown as (cwd: string) => void)('/work')
+    await act(async () => {
+      await Promise.resolve()
+    })
+    expect(mocks.api.startTerminal).not.toHaveBeenCalled()
   })
 })

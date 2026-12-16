@@ -671,7 +671,11 @@ function App() {
             <TerminalPanel
               ids={terminalIds}
               activeId={terminalActive}
-              getCwd={() => defaultDirectory(selectedBuffer)}
+              // 新しいタブは、プロジェクトの根で開く (調べられなければ、バッファのディレクトリ)
+              getCwd={() => {
+                const directory = defaultDirectory(selectedBuffer)
+                return projectRoot(directory).catch(() => directory)
+              }}
               height={terminalHeight}
               visible={terminalVisible}
               focusSignal={terminalFocus}
