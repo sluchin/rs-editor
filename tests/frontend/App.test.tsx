@@ -384,6 +384,17 @@ describe('App (問い)', () => {
     expect(inputs()).toContainEqual({ kind: 'command', name: 'tab-new' })
   })
 
+  it('答えを待っている間に窓を閉じると、問いをやめてから、終わるように頼むこと', async () => {
+    await setup()
+    const id = ask('read-string', ['Name: ', ''])
+    const onClose = onCloseRequested.mock.calls[0][0] as (event: {
+      preventDefault: () => void
+    }) => void
+    onClose({ preventDefault: vi.fn() })
+    expect(await reply(id)).toMatchObject({ error: 'Quit' })
+    expect(inputs()).toContainEqual({ kind: 'command', name: 'save-buffers-kill-terminal' })
+  })
+
   it('答えを待つ間に、ミニバッファの外でキーを打つと、C-g なら問いをやめ、ほかのキーならミニバッファに戻すこと', async () => {
     const view = await setup()
     const id = ask('read-string', ['Name: ', ''])

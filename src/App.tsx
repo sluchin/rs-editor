@@ -397,18 +397,6 @@ function App() {
     }
   }, [])
 
-  // 窓を閉じるときは, エディタに聞く (保存していないバッファがあれば, 終わってよいか聞く)
-  useEffect(() => {
-    const unlisten = getCurrentWindow().onCloseRequested((event) => {
-      if (exitConfirmed.current) return
-      event.preventDefault()
-      void sendInput({ kind: 'command', name: 'save-buffers-kill-terminal' })
-    })
-    return () => {
-      void unlisten.then((f) => f())
-    }
-  }, [])
-
   // ウィンドウのフォーカスが外れていても (モードラインを押したときなど), キーをエディタに送る
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -492,6 +480,24 @@ function App() {
   useEffect(() => {
     cancelRef.current = handleCancel
   })
+  // 窓を閉じるときは, エディタに聞く (保存していないバッファがあれば, 終わってよいか聞く).
+  // ミニバッファで答えを待っているときは, その問いをやめてから頼む (でないと, 答えるまで終われない)
+  const askingRef = useRef(false)
+  useEffect(() => {
+    askingRef.current = asking
+  })
+  useEffect(() => {
+    const unlisten = getCurrentWindow().onCloseRequested((event) => {
+      if (exitConfirmed.current) return
+      event.preventDefault()
+      if (askingRef.current) cancelRef.current()
+      void sendInput({ kind: 'command', name: 'save-buffers-kill-terminal' })
+    })
+    return () => {
+      void unlisten.then((f) => f())
+    }
+  }, [])
+
   useEffect(() => {
     if (!asking) return
     const onKeyDown = (event: KeyboardEvent) => {
