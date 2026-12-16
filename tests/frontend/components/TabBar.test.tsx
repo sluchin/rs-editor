@@ -124,20 +124,63 @@ describe('TabBar', () => {
     expect(onMove).not.toHaveBeenCalled()
   })
 
-  it('タブを右クリックすると、タブを開く・ファイル名をコピーのメニューが出て、選ぶと閉じること', () => {
-    const { view, onNew, onCopyName } = setup(['a.txt', 'b.txt'])
+  it('タブを右クリックすると、タブを開くと、フルパスとファイル名をコピーするメニューが出て、選ぶと閉じること', () => {
+    const onNew = vi.fn()
+    const onCopyName = vi.fn()
+    const view = render(
+      <TabBar
+        tabs={['a.txt', 'b.txt']}
+        files={[null, '/work/b.txt']}
+        current={0}
+        onSelect={vi.fn()}
+        onClose={vi.fn()}
+        onMove={vi.fn()}
+        onNew={onNew}
+        onCopyName={onCopyName}
+      />,
+    )
     const [, second] = view.container.querySelectorAll('.tab-bar-item')
     expect(fireEvent.contextMenu(second, { clientX: 20, clientY: 30 })).toBe(false)
     expect(view.getAllByRole('menuitem').map((i) => i.textContent)).toEqual([
       'タブを開く',
+      'フルパスをコピー',
       'ファイル名をコピー',
     ])
+    fireEvent.click(view.getByText('フルパスをコピー'))
+    expect(onCopyName).toHaveBeenLastCalledWith('/work/b.txt')
+    expect(view.queryByRole('menu')).toBeNull()
+    fireEvent.contextMenu(second)
     fireEvent.click(view.getByText('ファイル名をコピー'))
-    expect(onCopyName).toHaveBeenCalledWith('b.txt')
+    expect(onCopyName).toHaveBeenLastCalledWith('b.txt')
     expect(view.queryByRole('menu')).toBeNull()
     fireEvent.contextMenu(second)
     fireEvent.click(view.getByText('タブを開く'))
     expect(onNew).toHaveBeenCalledOnce()
     expect(view.queryByRole('menu')).toBeNull()
+  })
+
+  it('Windows の区切り (\\) のパスでも、ファイル名だけを取り出すこと', () => {
+    const onCopyName = vi.fn()
+    const view = render(
+      <TabBar
+        tabs={['b.txt']}
+        files={['C:\\work\\b.txt']}
+        current={0}
+        onSelect={vi.fn()}
+        onClose={vi.fn()}
+        onMove={vi.fn()}
+        onNew={vi.fn()}
+        onCopyName={onCopyName}
+      />,
+    )
+    fireEvent.contextMenu(view.getByRole('tab'))
+    fireEvent.click(view.getByText('ファイル名をコピー'))
+    expect(onCopyName).toHaveBeenCalledWith('b.txt')
+  })
+
+  it('ファイルの無いバッファのタブには、ファイル名のコピーを出さないこと (files を省いても同じ)', () => {
+    const { view } = setup(['*scratch*', 'b'])
+    fireEvent.contextMenu(view.getAllByRole('tab')[0])
+    expect(view.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['タブを開く'])
   })
 })

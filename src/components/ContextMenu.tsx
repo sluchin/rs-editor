@@ -1,8 +1,8 @@
 /**
- * 右クリックのメニュー. 項目を選ぶ、外を押す、Esc を押すと、閉じます.
+ * 右クリックのメニュー. 項目を選ぶ、外を押す、キーを押すと、閉じます. 画面の外にはみ出すときは、中に収めます.
  */
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import type { ReactElement } from 'react'
 
 /** メニューの項目. */
@@ -32,9 +32,16 @@ interface ContextMenuProps {
  * @returns メニュー.
  */
 export default function ContextMenu({ x, y, items, onClose }: ContextMenuProps): ReactElement {
+  const ref = useRef<HTMLUListElement>(null)
+  // 右と下の縁からはみ出さないよう、位置を動かす
+  useEffect(() => {
+    const menu = ref.current as HTMLUListElement
+    const { width, height } = menu.getBoundingClientRect()
+    menu.style.left = `${Math.max(0, Math.min(x, window.innerWidth - width))}px`
+    menu.style.top = `${Math.max(0, Math.min(y, window.innerHeight - height))}px`
+  }, [x, y])
   useEffect(() => {
     const close = (event: Event): void => {
-      if (event instanceof KeyboardEvent && event.key !== 'Escape') return
       if (event.target instanceof Element && event.target.closest('.context-menu')) return
       onClose()
     }
@@ -46,7 +53,12 @@ export default function ContextMenu({ x, y, items, onClose }: ContextMenuProps):
     }
   }, [onClose])
   return (
-    <ul role="menu" className="app-menu context-menu" style={{ left: x, top: y, right: 'auto' }}>
+    <ul
+      ref={ref}
+      role="menu"
+      className="app-menu context-menu"
+      style={{ left: x, top: y, right: 'auto' }}
+    >
       {items.map((item) => (
         <li
           key={item.label}

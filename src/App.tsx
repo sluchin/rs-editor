@@ -177,31 +177,36 @@ function App() {
   // 下のターミナル. 出したことがあれば、隠してもシェルは動かしたままにする (シェルが終わったら、片付けて、次に出すとき作り直す)
   const [terminalVisible, setTerminalVisible] = useState(loadTerminalVisible)
   // タブの疑似端末の ID (並べる順) と、選んでいるタブ、次に振る ID
-  const [terminalIds, setTerminalIds] = useState<number[]>(terminalVisible ? [1] : [])
-  const [terminalActive, setTerminalActive] = useState(1)
-  const [terminalNext, setTerminalNext] = useState(terminalVisible ? 2 : 1)
+  const [terminals, setTerminals] = useState({
+    ids: terminalVisible ? [1] : [],
+    active: 1,
+    next: terminalVisible ? 2 : 1,
+  })
+  const terminalIds = terminals.ids
+  // タブが 1 つも無ければ、パネルは出さない (最後のタブを閉じたとき)
+  const terminalShown = terminalVisible && terminalIds.length > 0
   const [terminalHeight, setTerminalHeight] = useState(loadTerminalHeight)
   const [terminalFocus, setTerminalFocus] = useState(0)
   useEffect(() => {
-    saveTerminalVisible(terminalVisible)
-  }, [terminalVisible])
+    saveTerminalVisible(terminalShown)
+  }, [terminalShown])
   useEffect(() => {
     saveTerminalHeight(terminalHeight)
   }, [terminalHeight])
   /** 新しいターミナルのタブを作って、選ぶ. */
   const newTerminal = (): void => {
-    setTerminalIds((ids) => [...ids, terminalNext])
-    setTerminalActive(terminalNext)
-    setTerminalNext((n) => n + 1)
+    setTerminals((t) => ({ ids: [...t.ids, t.next], active: t.next, next: t.next + 1 }))
     setTerminalFocus((n) => n + 1)
   }
-  /** ターミナルのタブを閉じる (選んでいたら、隣を選ぶ. 無くなったら、パネルを隠す). */
+  /** ターミナルのタブを閉じる (選んでいたら、隣を選ぶ). 続けて呼んでも、最新の一覧から作る. */
   const closeTerminal = (id: number): void => {
-    const index = terminalIds.indexOf(id)
-    const rest = terminalIds.filter((x) => x !== id)
-    setTerminalIds(rest)
-    if (rest.length === 0) setTerminalVisible(false)
-    else if (id === terminalActive) setTerminalActive(rest[Math.min(index, rest.length - 1)])
+    setTerminals((t) => {
+      const rest = t.ids.filter((x) => x !== id)
+      const index = t.ids.indexOf(id)
+      const active =
+        id === t.active && rest.length > 0 ? rest[Math.min(index, rest.length - 1)] : t.active
+      return { ...t, ids: rest, active }
+    })
   }
   // ツリーへフォーカスを移す頼みの数 (増えるたびに移す)
   const [treeFocus, setTreeFocus] = useState(0)
@@ -354,12 +359,11 @@ function App() {
         )
         return null
       case 'toggle-project-tree': {
-        // 'focus なら, 消さずに, ツリーへフォーカスを移す. 'toggle なら, 出し入れする (どちらも, 2 つ目は, 設定の根)
+        // 1 つ目は、モード. 'set なら、2 つ目のディレクトリを根にして出す. 'focus なら、消さずに、ツリーへフォーカスを移す.
+        // それ以外 (既定は 'toggle) は、出し入れする (どちらも、2 つ目は、出すときの、設定の根)
         const focus = args[0] === 'focus'
-        const toggling = focus || args[0] === 'toggle'
-        // ディレクトリが渡されたら, それを根にして出す
-        if (typeof args[0] === 'string' && !toggling) {
-          setTreeRoot(args[0].replace(/\/+$/, '') || '/')
+        if (args[0] === 'set') {
+          setTreeRoot(String(args[1]).replace(/\/+$/, '') || '/')
           return null
         }
         if (treeRoot !== null) {
@@ -518,12 +522,16 @@ function App() {
           .catch(() => undefined)
       }}
       treeShown={treeRoot !== null}
-      onToggleTree={() => send({ kind: 'command', name: 'project-tree' })}
+      onToggleTree={() => {
+        // 隠すのは、核に頼まず、すぐに行う. 出すときは、設定の根 (Lisp の変数) を使うため、コマンドで頼む
+        if (treeRoot !== null) setTreeRoot(null)
+        else send({ kind: 'command', name: 'project-tree' })
+      }}
       tabBarShown={tabBarVisible}
       onToggleTabBar={() => setTabBarVisible((visible) => !visible)}
-      terminalShown={terminalVisible}
+      terminalShown={terminalShown}
       onToggleTerminal={() => {
-        if (terminalVisible) {
+        if (terminalShown) {
           setTerminalVisible(false)
           return
         }
@@ -600,14 +608,17 @@ function App() {
             <TabBar
               // タブをまだ作っていなければ、選んでいるバッファの名前の、1 つだけを出す
               tabs={frame.tabs.length > 0 ? frame.tabs : [selectedBuffer?.name ?? '']}
+              files={(frame.tabs.length > 0 ? frame.tabs : [selectedBuffer?.name ?? '']).map(
+                (name) => frame.buffers.find((b) => b.name === name)?.file ?? null,
+              )}
               current={frame.tab}
               onSelect={(number) => send({ kind: 'select-tab', number })}
               onClose={(number) => send({ kind: 'close-tab', number })}
               onMove={(from, to) => send({ kind: 'move-tab', from, to })}
               trailing={menu}
               onNew={() => send({ kind: 'command', name: 'tab-new' })}
-              onCopyName={(name) => {
-                navigator.clipboard.writeText(name).catch(() => undefined)
+              onCopyName={(path) => {
+                navigator.clipboard.writeText(path).catch(() => undefined)
               }}
             />
           ) : (
@@ -677,18 +688,18 @@ function App() {
           {terminalIds.length > 0 && selectedBuffer !== undefined && (
             <TerminalPanel
               ids={terminalIds}
-              activeId={terminalActive}
+              activeId={terminals.active}
               // 新しいタブは、プロジェクトの根で開く (調べられなければ、バッファのディレクトリ)
               getCwd={() => {
                 const directory = defaultDirectory(selectedBuffer)
                 return projectRoot(directory).catch(() => directory)
               }}
               height={terminalHeight}
-              visible={terminalVisible}
+              visible={terminalShown}
               focusSignal={terminalFocus}
               onHeightChange={setTerminalHeight}
               onSelect={(id) => {
-                setTerminalActive(id)
+                setTerminals((t) => ({ ...t, active: id }))
                 setTerminalFocus((n) => n + 1)
               }}
               onNew={newTerminal}

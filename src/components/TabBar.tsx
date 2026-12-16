@@ -13,6 +13,16 @@ import '../styles/TabBar.css'
 /** ドラッグと見なす, マウスの動き (px). これより小さい動きは, クリックとして扱う. */
 const DRAG_THRESHOLD_PX = 5
 
+/**
+ * パスの、最後の名前 (ファイル名) を返します. 区切りは、`/` と `\\` の両方です.
+ *
+ * @param path - パス.
+ * @returns ファイル名.
+ */
+function baseName(path: string): string {
+  return path.split(/[/\\]/).pop() as string
+}
+
 /** タブの行の引数. */
 interface TabBarProps {
   /** タブの名前. */
@@ -27,8 +37,10 @@ interface TabBarProps {
   onMove: (from: number, to: number) => void
   /** 「+」か、右クリックのメニューの「タブを開く」を選んだときに呼びます (新しいタブ). */
   onNew: () => void
-  /** 右クリックのメニューの「ファイル名をコピー」を選んだときに、タブの名前で呼びます. */
-  onCopyName: (name: string) => void
+  /** タブのバッファのファイルのパス (タブと同じ順. ファイルの無いバッファは null. 省くと、どれも無い). */
+  files?: (string | null)[]
+  /** 右クリックのメニューの「フルパスをコピー」と「ファイル名をコピー」を選んだときに、コピーする文字で呼びます. */
+  onCopyName: (text: string) => void
   /** タブの行の右端に置くもの (アプリのメニューのボタン). */
   trailing?: ReactNode
 }
@@ -58,6 +70,7 @@ export default function TabBar({
   onClose,
   onMove,
   onNew,
+  files = [],
   onCopyName,
   trailing,
 }: TabBarProps): ReactElement {
@@ -73,7 +86,7 @@ export default function TabBar({
   }, [onMove])
   const dragging = drag !== null
   // 右クリックのメニュー (開いている位置と, タブの名前. null なら閉じている)
-  const [menu, setMenu] = useState<{ x: number; y: number; name: string } | null>(null)
+  const [menu, setMenu] = useState<{ x: number; y: number; file: string | null } | null>(null)
   const count = tabs.length
 
   const update = (next: Drag | null): void => {
@@ -134,7 +147,7 @@ export default function TabBar({
             }}
             onContextMenu={(event) => {
               event.preventDefault()
-              setMenu({ x: event.clientX, y: event.clientY, name })
+              setMenu({ x: event.clientX, y: event.clientY, file: files[index] ?? null })
             }}
             onClickCapture={(event) => {
               if (dragged.current) {
@@ -175,7 +188,16 @@ export default function TabBar({
           onClose={() => setMenu(null)}
           items={[
             { label: t('Open new tab'), onSelect: onNew },
-            { label: t('Copy file name'), onSelect: () => onCopyName(menu.name) },
+            // ファイルの無いバッファ (*scratch* など) には、コピーするものが無い
+            ...(menu.file === null
+              ? []
+              : [
+                  { label: t('Copy full path'), onSelect: () => onCopyName(menu.file as string) },
+                  {
+                    label: t('Copy file name'),
+                    onSelect: () => onCopyName(baseName(menu.file as string)),
+                  },
+                ]),
           ]}
         />
       )}

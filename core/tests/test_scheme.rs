@@ -1008,4 +1008,7 @@ fn test_project_tree_default_root_comes_from_the_variable() {
         ev.eval("(project-tree--default-root)").unwrap(),
         "\"/work/src\""
     );
+    // 空の文字列は、決めていないのと同じ
+    ev.eval("(set! project-tree-default-root \"\")").unwrap();
+    assert_eq!(ev.eval("(project-tree--default-root)").unwrap(), "\"\"");
 }

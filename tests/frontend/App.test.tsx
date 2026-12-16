@@ -730,9 +730,11 @@ describe('App (画面だけの操作)', () => {
     expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/proj')
     fireEvent.click(view.getByLabelText('Menu'))
     expect(view.getAllByRole('menuitemcheckbox')[0].getAttribute('aria-checked')).toBe('true')
-    // もう一度で、隠す
-    expect((await request('toggle-project-tree', ['toggle', ''])).error).toBeNull()
-    await vi.waitFor(() => expect(view.container.querySelector('.project-tree')).toBeNull())
+    // 隠すのは、核に頼まず、すぐに行う
+    const before = inputs().length
+    fireEvent.click(view.getAllByRole('menuitemcheckbox')[0])
+    expect(view.container.querySelector('.project-tree')).toBeNull()
+    expect(inputs().length).toBe(before)
     expect(localStorage.getItem('rseditor.projectTree.root')).toBe('')
   })
 
@@ -775,19 +777,44 @@ describe('App (画面だけの操作)', () => {
     expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/work/sub')
   })
 
-  it('タブを右クリックして、ファイル名 (タブの名前) をコピーできること。失敗しても落ちないこと', async () => {
+  it('toggle という名前のディレクトリも、根にできること (モードと取り違えない)', async () => {
+    const view = await setup()
+    expect((await request('toggle-project-tree', ['set', 'toggle'])).error).toBeNull()
+    await vi.waitFor(() =>
+      expect(
+        (view.container.querySelector('.project-tree-title') as HTMLElement | null)?.title,
+      ).toBe('toggle'),
+    )
+  })
+
+  it('タブを右クリックして、ファイルのパスをコピーできること (ファイルの無いバッファには出さない)。失敗しても落ちないこと', async () => {
     const clipboard = { writeText: vi.fn().mockResolvedValue(undefined), readText: vi.fn() }
     Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true })
     const view = await setup()
-    sendFrame({ tabs: ['one.txt', 'two.txt'], tab: 0 })
+    sendFrame({
+      tabs: ['one.txt', 'two.txt', '*scratch*'],
+      tab: 0,
+      buffers: [
+        buf('one.txt', { file: '/w/one.txt' }),
+        buf('two.txt', { file: '/w/two.txt' }),
+        buf('*scratch*'),
+      ],
+    })
+    fireEvent.contextMenu(view.getAllByRole('tab')[1])
+    fireEvent.click(view.getByText('フルパスをコピー'))
+    expect(clipboard.writeText).toHaveBeenCalledWith('/w/two.txt')
     fireEvent.contextMenu(view.getAllByRole('tab')[1])
     fireEvent.click(view.getByText('ファイル名をコピー'))
-    expect(clipboard.writeText).toHaveBeenCalledWith('two.txt')
+    expect(clipboard.writeText).toHaveBeenLastCalledWith('two.txt')
+    fireEvent.contextMenu(view.getAllByRole('tab')[2])
+    expect(view.queryByText('ファイル名をコピー')).toBeNull()
+    expect(view.queryByText('フルパスをコピー')).toBeNull()
+    fireEvent.mouseDown(document.body)
     clipboard.writeText.mockRejectedValue(new Error('denied'))
     fireEvent.contextMenu(view.getAllByRole('tab')[0])
     fireEvent.click(view.getByText('ファイル名をコピー'))
     await act(async () => {})
-    expect(clipboard.writeText).toHaveBeenCalledTimes(2)
+    expect(clipboard.writeText).toHaveBeenCalledTimes(3)
   })
 
   it('メニューのチェックで、タブの行を隠し、「≡」だけの行を残し、覚えること', async () => {
@@ -884,6 +911,23 @@ describe('App (画面だけの操作)', () => {
     expect(terminal().ids).toBe('4')
   })
 
+  it('続けて閉じても、最新の一覧から閉じること (シェルが同時に終わるとき)', async () => {
+    const view = await setup()
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('ターミナル表示'))
+    const props = () => terminalProps.current as Record<string, (id?: number) => void>
+    act(() => props().onNew())
+    act(() => props().onNew())
+    // 1 回の描画の中で、2 つ閉じる
+    act(() => {
+      const { onClose } = props()
+      onClose(2)
+      onClose(3)
+    })
+    expect(view.getByTestId('terminal').dataset.ids).toBe('1')
+    expect(view.getByTestId('terminal').dataset.active).toBe('1')
+  })
+
   it('一番右の、選んでいるタブを閉じたら、左隣を選ぶこと', async () => {
     const view = await setup()
     fireEvent.click(view.getByLabelText('Menu'))
@@ -963,10 +1007,10 @@ describe('App (画面だけの操作)', () => {
     await request('toggle-project-tree')
     expect(view.container.querySelector('.project-tree-title')?.textContent).toBe('/')
     // ディレクトリを渡すと, それを根にする (後ろの / は取る. / だけなら /)
-    await request('toggle-project-tree', ['/work/x/'])
+    await request('toggle-project-tree', ['set', '/work/x/'])
     expect(view.container.querySelector('.project-tree-title')?.textContent).toBe('X')
     expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/work/x')
-    await request('toggle-project-tree', ['/'])
+    await request('toggle-project-tree', ['set', '/'])
     expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/')
     // 消すと, 覚えているのも消える
     await request('toggle-project-tree')

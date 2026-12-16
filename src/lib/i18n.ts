@@ -19,6 +19,7 @@ const JA: Catalog = {
   'Open file': 'ファイルを開く',
   'Open new tab': 'タブを開く',
   'Copy file name': 'ファイル名をコピー',
+  'Copy full path': 'フルパスをコピー',
   'Terminal {n}': 'ターミナル {n}',
   'New terminal': '新しいターミナル',
   'Close terminal': 'ターミナルを閉じる',

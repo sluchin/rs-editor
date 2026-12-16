@@ -1,5 +1,5 @@
 /**
- * サイドバーのツリーの状態 (出しているか, 根, 幅) を, 次の起動まで覚えます.
+ * サイドバーのツリーの状態 (根, 幅) を, 次の起動まで覚えます.
  * 保存先 (localStorage) が使えないときは, 覚えないだけで, 失敗しません.
  */
 
@@ -26,7 +26,7 @@ export function loadTreeRoot(): string | null {
  */
 export function saveTreeRoot(root: string | null): void {
   try {
-    // 出していないことは、空の文字列で覚える (保存が無い初めての起動と、区別するため)
+    // 出していないことは、空の文字列で覚える (読むとき、保存が無いのと同じ null になる)
     localStorage.setItem(ROOT_KEY, root ?? '')
   } catch {
     // 保存できなくても, 動きは変わらない

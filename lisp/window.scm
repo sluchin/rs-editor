@@ -424,12 +424,13 @@ With a numeric argument N, put point at the beginning of line N of the window
 
 (define project-tree-default-root #f
   "The directory used as the root of the project tree when it is shown.
-If it is a string (\"~\" is the home directory), the tree starts there; if #f, the root is
+If it is a non-empty string (\"~\" is the home directory), the tree starts there; if #f or \"\", the root is
 the root of the project of the current buffer (the directory with .git).
 Set it in the init file, for example (set! project-tree-default-root \"~/src\").")
 
 (define (project-tree--default-root)
-  (if (string? project-tree-default-root)
+  (if (and (string? project-tree-default-root)
+           (not (string=? project-tree-default-root "")))
       (expand-file-name project-tree-default-root)
       ""))
 
@@ -449,7 +450,7 @@ Interactively, read DIRECTORY in the minibuffer; the default is the directory of
   (let ((directory (if (null? args)
                        (read-file-name "Tree root: " (compile--default-directory))
                        (car args))))
-    (toggle-project-tree directory)
+    (toggle-project-tree 'set directory)
     #f))
 
 (provide 'window)

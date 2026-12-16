@@ -501,11 +501,9 @@ describe('ProjectTree', () => {
     expect(view.queryByRole('menu')).not.toBeNull()
     fireEvent.mouseDown(document.body)
     expect(view.queryByRole('menu')).toBeNull()
-    // Esc でも閉じるが、ほかのキーでは閉じない
+    // どのキーを押しても、閉じる
     fireEvent.contextMenu(view.getByText('src'))
     fireEvent.keyDown(window, { key: 'a' })
-    expect(view.queryByRole('menu')).not.toBeNull()
-    fireEvent.keyDown(window, { key: 'Escape' })
     expect(view.queryByRole('menu')).toBeNull()
     // 選ぶと、そのディレクトリを根にして、閉じる
     fireEvent.contextMenu(view.getByText('src'))
