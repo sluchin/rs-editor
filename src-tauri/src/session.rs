@@ -53,15 +53,10 @@ pub trait Front: Send + Sync {
     /// # Errors
     ///
     /// 画面が失敗を返したとき (`C-g` でやめたときは `Quit`).
-    fn request_idle(&self, op: &str, args: Vec<Value>, idle: &dyn Fn()) -> Result<Value, Error> {
-        let _ = idle;
-        self.request(op, args)
-    }
+    fn request_idle(&self, op: &str, args: Vec<Value>, idle: &dyn Fn()) -> Result<Value, Error>;
 
     /// 答えを待つ間に、画面から届いた入力を取り出します (取り出したものは、忘れる).
-    fn take_waiting_inputs(&self) -> Vec<Input> {
-        Vec::new()
-    }
+    fn take_waiting_inputs(&self) -> Vec<Input>;
 
     /// 画面で `C-g` を押したか (押していれば, 押したことを忘れて `true`).
     /// 入力の列で `C-g` が順番を待っている間も, キーボードマクロの繰り返しを止めるため.
@@ -299,11 +294,8 @@ impl<F: Front> SessionUi<F> {
         }
         for input in inputs {
             let code = match input {
-                Input::Point {
-                    window,
-                    pos,
-                    anchor,
-                } => {
+                #[rustfmt::skip]
+                Input::Point { window, pos, anchor } => {
                     move_point(&mut self.editor.lock_recover(), window, pos, anchor);
                     continue;
                 }
@@ -345,11 +337,6 @@ impl<F: Front> Host for SessionUi<F> {
             "message" => {
                 self.show_message(&text(&args, 0));
                 Ok(Value::Nil)
-            }
-            // 問い: 今の本文を見せてから聞く
-            "read-string" | "read-file-name" | "completing-read" => {
-                self.send_frame();
-                self.front.request(op, args)
             }
             // キーを 1 つ読む (マクロの中ならマクロのキー). C-g は, 許されていなければ, やめる
             "read-key" => {
