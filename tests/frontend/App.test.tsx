@@ -826,11 +826,12 @@ describe('App (画面だけの操作)', () => {
     mocked.projectRoot.mockRejectedValue(new Error('x'))
     await expect(getCwd()).resolves.toBe('/home/u/')
     expect(localStorage.getItem('rseditor.terminal.visible')).toBe('true')
-    // ターミナルは、エディタのウィンドウの下 (ミニバッファの上) にある
+    // ターミナルは、エディタのウィンドウとミニバッファの下にある
     const pane = view.container.querySelector('.editor-pane') as HTMLElement
     const order = [...pane.children].map((c) => c.getAttribute('data-testid') ?? c.className)
     expect(order.indexOf('terminal')).toBeGreaterThan(order.indexOf('windows'))
-    expect(order.indexOf('terminal')).toBeLessThan(order.indexOf('minibuffer'))
+    expect(order.indexOf('terminal')).toBeGreaterThan(order.indexOf('minibuffer'))
+    expect(order.indexOf('minibuffer')).toBeGreaterThan(order.indexOf('windows'))
     // 隠しても、作ったままにする (シェルを止めない)
     fireEvent.click(view.getByLabelText('Menu'))
     fireEvent.click(view.getAllByRole('menuitemcheckbox')[2])

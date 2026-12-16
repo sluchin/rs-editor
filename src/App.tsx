@@ -667,6 +667,13 @@ function App() {
               )
             })}
           </div>
+          <Minibuffer
+            state={minibufferState}
+            onInputChange={(value, state) => setInputState({ ...state, input: value })}
+            onSubmit={handleSubmit}
+            onCancel={handleCancel}
+            onQueryKey={handleQueryKey}
+          />
           {terminalIds.length > 0 && selectedBuffer !== undefined && (
             <TerminalPanel
               ids={terminalIds}
@@ -691,13 +698,6 @@ function App() {
               onExit={closeTerminal}
             />
           )}
-          <Minibuffer
-            state={minibufferState}
-            onInputChange={(value, state) => setInputState({ ...state, input: value })}
-            onSubmit={handleSubmit}
-            onCancel={handleCancel}
-            onQueryKey={handleQueryKey}
-          />
         </div>
       </div>
       {about !== null && <AboutDialog info={about} onClose={() => setAbout(null)} />}
