@@ -8,13 +8,13 @@ const KEY = 'rseditor.tabBar.visible'
 /**
  * 保存した、タブの行の表示を返します.
  *
- * @returns 出していたとき (または、保存が無いとき) は true.
+ * @returns 出していたとき true (保存が無い初めての起動では、false).
  */
 export function loadTabBarVisible(): boolean {
   try {
-    return localStorage.getItem(KEY) !== 'false'
+    return localStorage.getItem(KEY) === 'true'
   } catch {
-    return true
+    return false
   }
 }
 

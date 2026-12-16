@@ -422,15 +422,26 @@ With a numeric argument N, put point at the beginning of line N of the window
                  (else (move-to-window-line -1)))))
     #f))
 
+(define project-tree-default-root #f
+  "The directory used as the root of the project tree when it is shown.
+If it is a string (\"~\" is the home directory), the tree starts there; if #f, the root is
+the root of the project of the current buffer (the directory with .git).
+Set it in the init file, for example (set! project-tree-default-root \"~/src\").")
+
+(define (project-tree--default-root)
+  (if (string? project-tree-default-root)
+      (expand-file-name project-tree-default-root)
+      ""))
+
 (define-command (project-tree . args)
   "Show or hide the tree of the files of the project in the side bar."
-  (toggle-project-tree))
+  (toggle-project-tree 'toggle (project-tree--default-root)))
 
 (define-command (project-tree-focus . args)
   "Show the project tree in the side bar if it is hidden, and move the focus to it.
 In the tree, n and p move, RET opens, f and b open and close a directory,
 g reads again, and q or C-g returns to the editor."
-  (toggle-project-tree 'focus))
+  (toggle-project-tree 'focus (project-tree--default-root)))
 
 (define-command (project-tree-set-root . args)
   "Show the project tree in the side bar with DIRECTORY as its root.

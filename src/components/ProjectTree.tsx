@@ -46,6 +46,8 @@ interface ProjectTreeProps {
   deletePath: (path: string) => Promise<void>
   /** 増えるたびに, キーで動かすために, フォーカスをツリーへ移す. */
   focusSignal?: number
+  /** 右クリックのメニューで, ディレクトリをプロジェクトの根に決めたときに呼びます. */
+  onSetRoot: (path: string) => void
 }
 
 /** 見えている行 (キーで動かす). */
@@ -104,6 +106,7 @@ export default function ProjectTree({
   renamePath,
   deletePath,
   focusSignal = 0,
+  onSetRoot,
 }: ProjectTreeProps) {
   // 読んだディレクトリの中の名前 (読めなければ理由)
   const [entries, setEntries] = useState<Record<string, string[] | { error: string }>>({})
@@ -113,6 +116,22 @@ export default function ProjectTree({
   const [width, setWidth] = useState(() =>
     Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, loadTreeWidth() ?? DEFAULT_WIDTH)),
   )
+  // 右クリックのメニュー (開いている位置と, 対象のディレクトリ. null なら閉じている)
+  const [menu, setMenu] = useState<{ x: number; y: number; path: string } | null>(null)
+  useEffect(() => {
+    if (menu === null) return
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent && event.key !== 'Escape') return
+      if (event.target instanceof Element && event.target.closest('.project-tree-menu')) return
+      setMenu(null)
+    }
+    window.addEventListener('mousedown', close, true)
+    window.addEventListener('keydown', close, true)
+    return () => {
+      window.removeEventListener('mousedown', close, true)
+      window.removeEventListener('keydown', close, true)
+    }
+  }, [menu])
   // 名前を聞いているとき, 失敗の知らせ
   const [prompt, setPrompt] = useState<Prompt | null>(null)
   const [notice, setNotice] = useState('')
@@ -451,6 +470,11 @@ export default function ProjectTree({
             style={{ paddingLeft: depth * 12 + 8 }}
             title={path}
             onClick={() => (isDirectory ? toggle(path) : onOpenFile(path))}
+            onContextMenu={(event) => {
+              if (!isDirectory) return
+              event.preventDefault()
+              setMenu({ x: event.clientX, y: event.clientY, path })
+            }}
           >
             <span className="project-tree-twisty">{isDirectory ? (open ? '▾' : '▸') : ''}</span>
             {isDirectory ? name.slice(0, -1) : name}
@@ -520,6 +544,24 @@ export default function ProjectTree({
         </label>
       )}
       {notice && <div className="project-tree-error">{notice}</div>}
+      {menu !== null && (
+        <ul
+          role="menu"
+          className="app-menu project-tree-menu"
+          style={{ left: menu.x, top: menu.y, right: 'auto' }}
+        >
+          <li
+            role="menuitem"
+            className="app-menu-item"
+            onClick={() => {
+              setMenu(null)
+              onSetRoot(menu.path)
+            }}
+          >
+            プロジェクトルートに設定
+          </li>
+        </ul>
+      )}
       <div className="project-tree-resizer" onMouseDown={startResize} />
     </div>
   )

@@ -313,7 +313,7 @@
 - [ ] `C-x 5 ...` (フレーム)。
 - [x] `C-x t ...` (タブ): `tab-new` (2)、`tab-close` (0)、`tab-close-other` (1)、`tab-next` (o)、`tab-previous` (O)、`tab-switch` (RET)、`tab-rename` (r)、`tab-move` (m)。`lisp/tab-bar.scm`。画面 (Tauri) はタブの行を出す。ターミナルは出さない。
 - [ ] タブ: `tab-undo`、`tab-duplicate`、`tab-detach`、`switch-to-buffer-other-tab` などの `C-x t` のほかのキー。
-- [x] タブの行を常に出す (タブが 1 つでも出す)。タブの閉じるボタン (「×」)。初めての起動では、サイドバーのプロジェクトのツリーを、既定で出す (画面のアプリ)。
+- [x] タブの行を常に出す (タブが 1 つでも出す)。タブの閉じるボタン (「×」)。初めての起動では、サイドバーのツリーとタブの行を出さない (「≡」のメニューで出す)。
 - [ ] ターミナルのアプリ (`tui/`) の、タブの行とプロジェクトのツリー。
 - [x] タブのドラッグでの並べ替え (`tab-bar-move-tab-to`)。タブの行の右端の「≡」メニュー (新しいタブ、プロジェクトツリー表示、タブ表示、〜について。表示はチェックで切り替えて、覚える)。
 
@@ -675,6 +675,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 - [x] Org mode (`lisp/org.scm`)。
 - [x] ミニバッファを `C-g` で抜ける。
 - [x] Rust のテストのファイル名を `test_<対象>.rs` にそろえる (`core/tests/test_evaluator_edge_cases.rs`, `src-tauri/tests/test_integration.rs` に改名)。
+- [x] ツリーの右クリック (ディレクトリを、プロジェクトルートに設定)。初期設定ファイルの `project-tree-default-root` (ツリーを出すときの根)。
 - [x] エディタの下のターミナル (rs-pty の疑似端末と xterm.js。「≡」のメニューで出し入れ、`C-x o` で戻る、高さをドラッグで変える、表示と高さを覚える)
 
 ## Phase 22: 優先度つきの進め方

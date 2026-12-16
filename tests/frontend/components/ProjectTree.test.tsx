@@ -13,6 +13,7 @@ const ops = {
   createPath: vi.fn(async () => {}),
   renamePath: vi.fn(async () => {}),
   deletePath: vi.fn(async () => {}),
+  onSetRoot: vi.fn(),
 }
 
 describe('ProjectTree', () => {
@@ -467,5 +468,45 @@ describe('ProjectTree', () => {
       window.dispatchEvent(new Event('focus'))
     })
     await vi.waitFor(() => expect(listDirectory).toHaveBeenCalledTimes(2))
+  })
+
+  it('ディレクトリを右クリックして、プロジェクトルートに設定でき、ファイルでは出ないこと', async () => {
+    const listDirectory = vi.fn(async (path: string) =>
+      path.startsWith('/p') && !path.includes('src') ? ['src/', 'a.txt'] : [],
+    )
+    const view = render(
+      <ProjectTree
+        {...ops}
+        root="/p"
+        currentFile={null}
+        listDirectory={listDirectory}
+        onOpenFile={vi.fn()}
+      />,
+    )
+    await vi.waitFor(() => expect(view.getByText('src')).toBeTruthy())
+    // ファイルでは、メニューを出さない
+    expect(fireEvent.contextMenu(view.getByText('a.txt'))).toBe(true)
+    expect(view.queryByRole('menu')).toBeNull()
+    // ディレクトリでは、出す
+    expect(fireEvent.contextMenu(view.getByText('src'), { clientX: 30, clientY: 40 })).toBe(false)
+    const menu = view.getByRole('menu')
+    expect(menu.style.left).toBe('30px')
+    expect(menu.style.top).toBe('40px')
+    // メニューの中を押しても、閉じない. 外を押すと、閉じる
+    fireEvent.mouseDown(menu)
+    expect(view.queryByRole('menu')).not.toBeNull()
+    fireEvent.mouseDown(document.body)
+    expect(view.queryByRole('menu')).toBeNull()
+    // Esc でも閉じるが、ほかのキーでは閉じない
+    fireEvent.contextMenu(view.getByText('src'))
+    fireEvent.keyDown(window, { key: 'a' })
+    expect(view.queryByRole('menu')).not.toBeNull()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(view.queryByRole('menu')).toBeNull()
+    // 選ぶと、そのディレクトリを根にして、閉じる
+    fireEvent.contextMenu(view.getByText('src'))
+    fireEvent.click(view.getByText('プロジェクトルートに設定'))
+    expect(ops.onSetRoot).toHaveBeenCalledWith('/p/src')
+    expect(view.queryByRole('menu')).toBeNull()
   })
 })

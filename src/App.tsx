@@ -12,7 +12,7 @@ import Minibuffer, {
   type MinibufferState,
 } from './components/Minibuffer'
 import ProjectTree from './components/ProjectTree'
-import { loadTreeRoot, saveTreeRoot, treeSaved } from './lib/treeState'
+import { loadTreeRoot, saveTreeRoot } from './lib/treeState'
 import { loadTabBarVisible, saveTabBarVisible } from './lib/tabBarState'
 import {
   loadTerminalHeight,
@@ -164,11 +164,9 @@ function App() {
   const [question, setQuestion] = useState<Question | null>(null)
   const [inputState, setInputState] = useState<MinibufferInputState | null>(null)
   const [histories, setHistories] = useState<Record<string, string[]>>({})
-  // 前に出していたツリーは, 起動のときに, 同じ根で出す
+  // 前に出していたツリーは, 起動のときに, 同じ根で出す (初めての起動では、出さない)
   const [treeRoot, setTreeRoot] = useState<string | null>(loadTreeRoot)
   useEffect(() => {
-    // 初めての起動の、まだ出していない間は保存しない (出していないことを、利用者が選んだ印にしないため)
-    if (treeRoot === null && !treeSaved()) return
     saveTreeRoot(treeRoot)
   }, [treeRoot])
   // タブの行を出すか (前の状態を、起動のときに戻す)
@@ -339,10 +337,11 @@ function App() {
         )
         return null
       case 'toggle-project-tree': {
-        // 'focus なら, 消さずに, ツリーへフォーカスを移す
+        // 'focus なら, 消さずに, ツリーへフォーカスを移す. 'toggle なら, 出し入れする (どちらも, 2 つ目は, 設定の根)
         const focus = args[0] === 'focus'
+        const toggling = focus || args[0] === 'toggle'
         // ディレクトリが渡されたら, それを根にして出す
-        if (typeof args[0] === 'string' && !focus) {
+        if (typeof args[0] === 'string' && !toggling) {
           setTreeRoot(args[0].replace(/\/+$/, '') || '/')
           return null
         }
@@ -351,7 +350,13 @@ function App() {
           else setTreeRoot(null)
           return null
         }
-        return projectRoot(defaultDirectory(selectedBuffer)).then((dir) => {
+        // 設定 (project-tree-default-root) があれば、それを根にする. 無ければ、バッファのプロジェクトの根
+        const configured = typeof args[1] === 'string' && args[1] !== '' ? args[1] : null
+        return (
+          configured !== null
+            ? Promise.resolve(configured)
+            : projectRoot(defaultDirectory(selectedBuffer))
+        ).then((dir) => {
           setTreeRoot(dir.replace(/\/+$/, '') || '/')
           if (focus) setTreeFocus((n) => n + 1)
           return null
@@ -381,17 +386,6 @@ function App() {
   const latestPerform = useRef(perform)
   useEffect(() => {
     latestPerform.current = perform
-  })
-
-  // 初めての起動では、最初のバッファのプロジェクトのツリーを、既定で出す (利用者が出し入れしたあとは、その状態を保つ)
-  const treeDefaulted = useRef(false)
-  useEffect(() => {
-    if (treeDefaulted.current || selectedBuffer === undefined) return
-    treeDefaulted.current = true
-    if (treeSaved()) return
-    projectRoot(defaultDirectory(selectedBuffer))
-      .then((dir) => setTreeRoot(dir.replace(/\/+$/, '') || '/'))
-      .catch(() => undefined)
   })
 
   // 描く内容と頼みを受け始めてから, エディタに描き直してもらう (エディタは, 初めの入力で動き出す)
@@ -507,15 +501,7 @@ function App() {
           .catch(() => undefined)
       }}
       treeShown={treeRoot !== null}
-      onToggleTree={() => {
-        if (treeRoot !== null) {
-          setTreeRoot(null)
-          return
-        }
-        projectRoot(defaultDirectory(selectedBuffer))
-          .then((dir) => setTreeRoot(dir.replace(/\/+$/, '') || '/'))
-          .catch(() => undefined)
-      }}
+      onToggleTree={() => send({ kind: 'command', name: 'project-tree' })}
       tabBarShown={tabBarVisible}
       onToggleTabBar={() => setTabBarVisible((visible) => !visible)}
       terminalShown={terminalVisible}
@@ -589,6 +575,7 @@ function App() {
             renamePath={renamePath}
             deletePath={deletePath}
             focusSignal={treeFocus}
+            onSetRoot={setTreeRoot}
           />
         )}
         <div className="editor-pane">

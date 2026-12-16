@@ -204,6 +204,8 @@ beforeEach(() => {
   localStorage.clear()
   // 既定では、ツリーを出さない状態にする (初めての起動の既定は、専用の試験で確かめる)
   localStorage.setItem('rseditor.projectTree.root', '')
+  // タブの行は、初めての起動では出さないが、試験の既定では出す (初めての起動の既定は、専用の試験で確かめる)
+  localStorage.setItem('rseditor.tabBar.visible', 'true')
   vi.clearAllMocks()
   mockedInvoke.mockResolvedValue(undefined)
   mockedListen.mockResolvedValue(unlisten)
@@ -701,44 +703,65 @@ describe('App (画面だけの操作)', () => {
     Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
   })
 
-  it('初めての起動では、最初のバッファのプロジェクトのツリーを、既定で出すこと', async () => {
+  it('初めての起動では、ツリーもタブの行も出さず、「≡」だけの行を出すこと', async () => {
     localStorage.clear()
-    mocked.listDirectory.mockResolvedValue(['a.txt'])
     const view = await setup()
-    await vi.waitFor(() => expect(view.container.querySelector('.project-tree')).not.toBeNull())
-    expect(mocked.projectRoot).toHaveBeenCalledWith('/home/u/')
-    expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/proj')
+    await act(async () => {})
+    expect(mocked.projectRoot).not.toHaveBeenCalled()
+    expect(view.container.querySelector('.project-tree')).toBeNull()
+    expect(view.container.querySelector('.tab-bar')).toBeNull()
+    expect(view.container.querySelector('.app-menu-strip')).not.toBeNull()
+    expect(view.queryByTestId('terminal')).toBeNull()
   })
 
-  it('メニューのチェックで、ツリーを出し入れし、覚えること', async () => {
+  it('メニューのチェックは、project-tree のコマンドを送り、ツリーを出すと、チェックが付くこと', async () => {
     const view = await setup()
-    expect(view.container.querySelector('.project-tree')).toBeNull()
     fireEvent.click(view.getByLabelText('Menu'))
     fireEvent.click(view.getByText('プロジェクトツリー表示'))
+    expect(inputs()).toContainEqual({ kind: 'command', name: 'project-tree' })
+    // コマンドは、核が toggle-project-tree の頼みにする
+    expect((await request('toggle-project-tree', ['toggle', ''])).error).toBeNull()
     await vi.waitFor(() => expect(view.container.querySelector('.project-tree')).not.toBeNull())
     expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/proj')
     fireEvent.click(view.getByLabelText('Menu'))
     expect(view.getAllByRole('menuitemcheckbox')[0].getAttribute('aria-checked')).toBe('true')
-    fireEvent.click(view.getAllByRole('menuitemcheckbox')[0])
-    expect(view.container.querySelector('.project-tree')).toBeNull()
+    // もう一度で、隠す
+    expect((await request('toggle-project-tree', ['toggle', ''])).error).toBeNull()
+    await vi.waitFor(() => expect(view.container.querySelector('.project-tree')).toBeNull())
     expect(localStorage.getItem('rseditor.projectTree.root')).toBe('')
   })
 
-  it('メニューのチェックでツリーを出すとき、根が / なら、/ のままにすること', async () => {
-    mocked.projectRoot.mockResolvedValue('/')
+  it('設定の根 (project-tree-default-root) があれば、プロジェクトの根を調べずに、それを根にすること', async () => {
     const view = await setup()
-    fireEvent.click(view.getByLabelText('Menu'))
-    fireEvent.click(view.getByText('プロジェクトツリー表示'))
-    await vi.waitFor(() => expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/'))
+    expect((await request('toggle-project-tree', ['toggle', '/cfg/root/'])).error).toBeNull()
+    await vi.waitFor(() =>
+      expect(view.container.querySelector('.project-tree-title')?.title).toBe('/cfg/root'),
+    )
+    expect(mocked.projectRoot).not.toHaveBeenCalled()
+    // フォーカスを移すときも、同じ
+    expect((await request('toggle-project-tree', ['focus', '/cfg/root/'])).error).toBeNull()
   })
 
-  it('メニューのチェックでツリーを出すとき、根を調べられなくても、失敗しないこと', async () => {
-    mocked.projectRoot.mockRejectedValue(new Error('x'))
+  it('設定の根が空なら、バッファのプロジェクトの根を使うこと', async () => {
     const view = await setup()
-    fireEvent.click(view.getByLabelText('Menu'))
-    fireEvent.click(view.getByText('プロジェクトツリー表示'))
-    await vi.waitFor(() => expect(mocked.projectRoot).toHaveBeenCalled())
-    expect(view.container.querySelector('.project-tree')).toBeNull()
+    expect((await request('toggle-project-tree', ['focus', ''])).error).toBeNull()
+    await vi.waitFor(() =>
+      expect(view.container.querySelector('.project-tree-title')?.title).toBe('/proj'),
+    )
+    expect(mocked.projectRoot).toHaveBeenCalledWith('/home/u/')
+  })
+
+  it('ツリーのディレクトリを右クリックしてプロジェクトルートに設定すると、その根でツリーを出し直し、覚えること', async () => {
+    mocked.listDirectory.mockResolvedValue(['sub/', 'a.txt'])
+    const view = await setup()
+    expect((await request('toggle-project-tree', ['toggle', '/work'])).error).toBeNull()
+    await vi.waitFor(() => expect(view.getByText('sub')).toBeTruthy())
+    fireEvent.contextMenu(view.getByText('sub'))
+    fireEvent.click(view.getByText('プロジェクトルートに設定'))
+    await vi.waitFor(() =>
+      expect(view.container.querySelector('.project-tree-title')?.title).toBe('/work/sub'),
+    )
+    expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/work/sub')
   })
 
   it('メニューのチェックで、タブの行を隠し、「≡」だけの行を残し、覚えること', async () => {
@@ -837,25 +860,6 @@ describe('App (画面だけの操作)', () => {
     view = await setup()
     expect(view.container.querySelector('.project-tree-title')?.textContent).toBe('OLD')
     expect(mocked.projectRoot).not.toHaveBeenCalled()
-  })
-
-  it('既定の根が / なら、そのまま / を根にすること', async () => {
-    localStorage.clear()
-    mocked.projectRoot.mockResolvedValue('/')
-    const view = await setup()
-    await vi.waitFor(() =>
-      expect(view.container.querySelector('.project-tree-title')?.textContent).toBe('/'),
-    )
-    expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/')
-  })
-
-  it('ツリーの既定の根を調べられなくても、使えること', async () => {
-    localStorage.clear()
-    mocked.projectRoot.mockRejectedValue(new Error('x'))
-    const view = await setup()
-    await act(async () => {})
-    expect(view.container.querySelector('.project-tree')).toBeNull()
-    expect(view.container.querySelector('.tab-bar')).not.toBeNull()
   })
 
   it('サイドバーのツリーを出し, ファイルを選ぶと開き, もう一度で消すこと', async () => {

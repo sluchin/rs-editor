@@ -7,19 +7,6 @@ const ROOT_KEY = 'rseditor.projectTree.root'
 const WIDTH_KEY = 'rseditor.projectTree.width'
 
 /**
- * ツリーの出し入れを、一度でも保存したか. 無ければ (初めての起動), 既定でツリーを出す.
- *
- * @returns 保存してあれば true.
- */
-export function treeSaved(): boolean {
-  try {
-    return localStorage.getItem(ROOT_KEY) !== null
-  } catch {
-    return false
-  }
-}
-
-/**
  * 保存した根を返します.
  *
  * @returns 出していたときの根. 出していなかった (または, 保存が無い) ときは null.

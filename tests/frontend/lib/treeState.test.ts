@@ -1,11 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import {
-  loadTreeRoot,
-  loadTreeWidth,
-  saveTreeRoot,
-  saveTreeWidth,
-  treeSaved,
-} from '@/lib/treeState'
+import { loadTreeRoot, loadTreeWidth, saveTreeRoot, saveTreeWidth } from '@/lib/treeState'
 
 describe('treeState', () => {
   beforeEach(() => localStorage.clear())
@@ -17,15 +11,6 @@ describe('treeState', () => {
     expect(loadTreeRoot()).toBe('/p')
     saveTreeRoot(null)
     expect(loadTreeRoot()).toBeNull()
-  })
-
-  it('初めての起動 (保存が無い) と、消した状態を区別すること', () => {
-    expect(treeSaved()).toBe(false)
-    saveTreeRoot(null)
-    expect(treeSaved()).toBe(true)
-    expect(loadTreeRoot()).toBeNull()
-    saveTreeRoot('/p')
-    expect(treeSaved()).toBe(true)
   })
 
   it('幅を保存して読み, 数でない値は無いものとすること', () => {
@@ -47,7 +32,6 @@ describe('treeState', () => {
       throw new Error('denied')
     })
     expect(loadTreeRoot()).toBeNull()
-    expect(treeSaved()).toBe(false)
     expect(loadTreeWidth()).toBeNull()
     expect(() => saveTreeRoot('/p')).not.toThrow()
     expect(() => saveTreeRoot(null)).not.toThrow()

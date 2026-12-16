@@ -996,3 +996,16 @@ fn test_format_prints_nil_and_t_like_emacs() {
         "(#t #f)"
     );
 }
+
+#[test]
+fn test_project_tree_default_root_comes_from_the_variable() {
+    let ev = Evaluator::new();
+    // 決めていなければ、空 (画面が、バッファのプロジェクトの根を調べる)
+    assert_eq!(ev.eval("(project-tree--default-root)").unwrap(), "\"\"");
+    ev.eval("(set! project-tree-default-root \"/work/src\")")
+        .unwrap();
+    assert_eq!(
+        ev.eval("(project-tree--default-root)").unwrap(),
+        "\"/work/src\""
+    );
+}
