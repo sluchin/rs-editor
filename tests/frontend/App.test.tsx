@@ -27,7 +27,12 @@ vi.mock('@/components/TerminalPanel', () => ({
   default: (props: Record<string, unknown>) => {
     terminalProps.current = props
     return (
-      <div data-testid="terminal" data-id={String(props.id)} data-visible={String(props.visible)} />
+      <div
+        data-testid="terminal"
+        data-ids={(props.ids as number[]).join(',')}
+        data-active={String(props.activeId)}
+        data-visible={String(props.visible)}
+      />
     )
   },
 }))
@@ -829,7 +834,7 @@ describe('App (画面だけの操作)', () => {
     // 出し直すと、同じものを出す
     fireEvent.click(view.getByLabelText('Menu'))
     fireEvent.click(view.getAllByRole('menuitemcheckbox')[2])
-    expect(view.getByTestId('terminal').dataset.id).toBe('1')
+    expect(view.getByTestId('terminal').dataset.ids).toBe('1')
     expect(terminalProps.current?.focusSignal).toBe(2)
   })
 
@@ -837,12 +842,50 @@ describe('App (画面だけの操作)', () => {
     const view = await setup()
     fireEvent.click(view.getByLabelText('Menu'))
     fireEvent.click(view.getByText('ターミナル表示'))
-    act(() => (terminalProps.current?.onExit as () => void)())
+    act(() => (terminalProps.current?.onExit as (id: number) => void)(1))
     expect(view.queryByTestId('terminal')).toBeNull()
     expect(localStorage.getItem('rseditor.terminal.visible')).toBe('false')
     fireEvent.click(view.getByLabelText('Menu'))
     fireEvent.click(view.getByText('ターミナル表示'))
-    expect(view.getByTestId('terminal').dataset.id).toBe('2')
+    expect(view.getByTestId('terminal').dataset.ids).toBe('2')
+  })
+
+  it('ターミナルをタブにして、増やし、選び、閉じること (隣を選び、無くなればパネルを隠す)', async () => {
+    const view = await setup()
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('ターミナル表示'))
+    const props = () => terminalProps.current as Record<string, (id?: number) => void>
+    const terminal = () => view.getByTestId('terminal').dataset
+    act(() => props().onNew())
+    expect([terminal().ids, terminal().active]).toEqual(['1,2', '2'])
+    act(() => props().onNew())
+    expect([terminal().ids, terminal().active]).toEqual(['1,2,3', '3'])
+    act(() => props().onSelect(1))
+    expect(terminal().active).toBe('1')
+    // 選んでいないタブを閉じても、選んだままにする
+    act(() => props().onClose(2))
+    expect([terminal().ids, terminal().active]).toEqual(['1,3', '1'])
+    // 選んでいるタブを閉じると、隣を選ぶ
+    act(() => props().onClose(1))
+    expect([terminal().ids, terminal().active]).toEqual(['3', '3'])
+    // 最後の 1 つを閉じると、パネルを隠す
+    act(() => props().onClose(3))
+    expect(view.queryByTestId('terminal')).toBeNull()
+    expect(localStorage.getItem('rseditor.terminal.visible')).toBe('false')
+    // 閉じた番号は、使い回さない
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('ターミナル表示'))
+    expect(terminal().ids).toBe('4')
+  })
+
+  it('一番右の、選んでいるタブを閉じたら、左隣を選ぶこと', async () => {
+    const view = await setup()
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('ターミナル表示'))
+    const props = () => terminalProps.current as Record<string, (id?: number) => void>
+    act(() => props().onNew())
+    act(() => props().onClose(2))
+    expect(view.getByTestId('terminal').dataset.active).toBe('1')
   })
 
   it('ターミナルの高さをドラッグで変えると、覚えること。C-x o で、フォーカスをエディタへ戻すこと', async () => {

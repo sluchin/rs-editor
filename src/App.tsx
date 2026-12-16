@@ -176,9 +176,11 @@ function App() {
   }, [tabBarVisible])
   // 下のターミナル. 出したことがあれば、隠してもシェルは動かしたままにする (シェルが終わったら、片付けて、次に出すとき作り直す)
   const [terminalVisible, setTerminalVisible] = useState(loadTerminalVisible)
-  const [terminalStarted, setTerminalStarted] = useState(terminalVisible)
+  // タブの疑似端末の ID (並べる順) と、選んでいるタブ、次に振る ID
+  const [terminalIds, setTerminalIds] = useState<number[]>(terminalVisible ? [1] : [])
+  const [terminalActive, setTerminalActive] = useState(1)
+  const [terminalNext, setTerminalNext] = useState(terminalVisible ? 2 : 1)
   const [terminalHeight, setTerminalHeight] = useState(loadTerminalHeight)
-  const [terminalId, setTerminalId] = useState(1)
   const [terminalFocus, setTerminalFocus] = useState(0)
   useEffect(() => {
     saveTerminalVisible(terminalVisible)
@@ -186,6 +188,21 @@ function App() {
   useEffect(() => {
     saveTerminalHeight(terminalHeight)
   }, [terminalHeight])
+  /** 新しいターミナルのタブを作って、選ぶ. */
+  const newTerminal = (): void => {
+    setTerminalIds((ids) => [...ids, terminalNext])
+    setTerminalActive(terminalNext)
+    setTerminalNext((n) => n + 1)
+    setTerminalFocus((n) => n + 1)
+  }
+  /** ターミナルのタブを閉じる (選んでいたら、隣を選ぶ. 無くなったら、パネルを隠す). */
+  const closeTerminal = (id: number): void => {
+    const index = terminalIds.indexOf(id)
+    const rest = terminalIds.filter((x) => x !== id)
+    setTerminalIds(rest)
+    if (rest.length === 0) setTerminalVisible(false)
+    else if (id === terminalActive) setTerminalActive(rest[Math.min(index, rest.length - 1)])
+  }
   // ツリーへフォーカスを移す頼みの数 (増えるたびに移す)
   const [treeFocus, setTreeFocus] = useState(0)
   // 「〜について」のダイアログに出す名前とバージョン (null なら、ダイアログを出さない)
@@ -510,9 +527,9 @@ function App() {
           setTerminalVisible(false)
           return
         }
-        setTerminalStarted(true)
+        if (terminalIds.length === 0) newTerminal()
+        else setTerminalFocus((n) => n + 1)
         setTerminalVisible(true)
-        setTerminalFocus((n) => n + 1)
       }}
     />
   )
@@ -650,22 +667,24 @@ function App() {
               )
             })}
           </div>
-          {terminalStarted && selectedBuffer !== undefined && (
+          {terminalIds.length > 0 && selectedBuffer !== undefined && (
             <TerminalPanel
-              key={terminalId}
-              id={terminalId}
+              ids={terminalIds}
+              activeId={terminalActive}
               getCwd={() => defaultDirectory(selectedBuffer)}
               height={terminalHeight}
               visible={terminalVisible}
               focusSignal={terminalFocus}
               onHeightChange={setTerminalHeight}
+              onSelect={(id) => {
+                setTerminalActive(id)
+                setTerminalFocus((n) => n + 1)
+              }}
+              onNew={newTerminal}
+              onClose={closeTerminal}
               // C-x o: エディタへ戻る (キーは、フォーカスが無いとき、エディタに届く)
               onLeave={() => (document.activeElement as HTMLElement | null)?.blur()}
-              onExit={() => {
-                setTerminalStarted(false)
-                setTerminalVisible(false)
-                setTerminalId((n) => n + 1)
-              }}
+              onExit={closeTerminal}
             />
           )}
           <Minibuffer
