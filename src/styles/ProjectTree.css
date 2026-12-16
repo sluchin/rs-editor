@@ -98,12 +98,17 @@
   border: 1px solid #999999;
 }
 
-/* 右の端を引いて, 幅を変える */
+/* 右の端を引いて, 幅を変える (つかみやすいよう, 幅を持たせ, 上に重ねて, 触ると色を付ける) */
 .project-tree-resizer {
   position: absolute;
+  z-index: 1;
   top: 0;
   right: 0;
   bottom: 0;
-  width: 4px;
+  width: 8px;
   cursor: col-resize;
+}
+
+.project-tree-resizer:hover {
+  background: rgba(128, 128, 128, 0.4);
 }
