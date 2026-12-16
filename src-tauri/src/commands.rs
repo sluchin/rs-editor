@@ -155,7 +155,7 @@ pub fn delete_path(path: String) -> Result<(), String> {
 #[tauri::command]
 pub fn home_dir() -> Result<String, String> {
     dirs::home_dir()
-        .map(|home| home.to_string_lossy().into_owned())
+        .map(|home| rseditor_core::scheme::system::path_string(&home))
         .ok_or_else(|| "No home directory".to_string())
 }
 
@@ -170,7 +170,5 @@ pub fn home_dir() -> Result<String, String> {
 /// プロジェクトの根.
 #[tauri::command]
 pub fn project_root(directory: String) -> String {
-    crate::search::project_root(Path::new(&directory))
-        .to_string_lossy()
-        .into_owned()
+    rseditor_core::scheme::system::path_string(&crate::search::project_root(Path::new(&directory)))
 }

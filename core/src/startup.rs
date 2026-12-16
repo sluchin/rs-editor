@@ -280,7 +280,7 @@ pub fn load_init<U: Host + LoopUi>(
         .is_some_and(|value| value.is_non_nil());
     commands.evaluator().global().define(
         "user-init-file",
-        Value::String(path.to_string_lossy().into_owned()),
+        Value::String(crate::scheme::system::path_string(path)),
     );
     let outcome = std::fs::read_to_string(path)
         .map_err(|e| e.to_string())

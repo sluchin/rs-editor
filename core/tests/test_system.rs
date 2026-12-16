@@ -1219,3 +1219,15 @@ fn test_call_shell_command() {
         "Wrong type argument: stringp, 1"
     );
 }
+
+#[test]
+fn test_slashed_turns_backslashes_into_slashes_only_on_windows() {
+    use rseditor_core::scheme::system::{path_string, slashed};
+    assert_eq!(
+        slashed("C:\\Users\\x\\a.txt".to_string(), true),
+        "C:/Users/x/a.txt"
+    );
+    // Unix では、バックスラッシュは名前の文字
+    assert_eq!(slashed("a\\b".to_string(), false), "a\\b");
+    assert_eq!(path_string(std::path::Path::new("/tmp/a")), "/tmp/a");
+}

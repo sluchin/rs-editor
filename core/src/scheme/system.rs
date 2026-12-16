@@ -1019,8 +1019,26 @@ pub fn expand_file_name(path: &str, base: &Path, home: &Path) -> PathBuf {
 /// # Returns
 ///
 /// 文字列.
-fn path_string(path: &Path) -> String {
-    path.to_string_lossy().into_owned()
+pub fn path_string(path: &Path) -> String {
+    slashed(path.to_string_lossy().into_owned(), cfg!(windows))
+}
+
+/// Windows のパスの区切りの `\` を `/` にします (エディタの中では, パスの区切りを `/` にそろえる).
+///
+/// # Arguments
+///
+/// * `text` - パスの文字列.
+/// * `windows` - Windows なら真 (Unix では `\` は名前の文字なので, 変えない).
+///
+/// # Returns
+///
+/// 区切りを `/` にしたパス.
+pub fn slashed(text: String, windows: bool) -> String {
+    if windows {
+        text.replace('\\', "/")
+    } else {
+        text
+    }
 }
 
 /// ディレクトリの一覧を, `ls -al` で作ります (dired の本文の元. 日付などの書式を一定にするため `LC_ALL=C`).

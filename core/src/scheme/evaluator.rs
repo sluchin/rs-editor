@@ -534,9 +534,7 @@ impl<'a> Machine<'a> {
             .cloned()
             .or(default)
             .unwrap_or_else(|| home.clone());
-        system::expand_file_name(path, &base, &home)
-            .to_string_lossy()
-            .into_owned()
+        system::path_string(&system::expand_file_name(path, &base, &home))
     }
 
     /// 式を評価します.
