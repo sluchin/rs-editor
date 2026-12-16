@@ -1,0 +1,27 @@
+/* 画面の下のターミナル (エディタのウィンドウとミニバッファの間) */
+
+.terminal-panel {
+  flex: 0 0 auto;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--background);
+  border-top: 1px solid #999999;
+}
+
+/* 上の縁. ドラッグして、高さを変える */
+.terminal-resizer {
+  flex: 0 0 auto;
+  height: 5px;
+  margin-top: -3px;
+  cursor: ns-resize;
+}
+
+.terminal-resizer:hover {
+  background: rgba(128, 128, 128, 0.4);
+}
+
+.terminal-view {
+  flex: 1;
+  min-height: 0;
+  padding: 0 4px;
+}

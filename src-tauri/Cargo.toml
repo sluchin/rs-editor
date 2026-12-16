@@ -9,6 +9,7 @@ path = "src/lib.rs"
 
 [dependencies]
 rseditor-core = { path = "../core" }
+rs-pty = { git = "https://github.com/sluchin/rs-pty" }
 tauri = { version = "2", features = ["devtools"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

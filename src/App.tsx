@@ -13,6 +13,14 @@ import Minibuffer, {
 } from './components/Minibuffer'
 import ProjectTree from './components/ProjectTree'
 import { loadTreeRoot, saveTreeRoot, treeSaved } from './lib/treeState'
+import { loadTabBarVisible, saveTabBarVisible } from './lib/tabBarState'
+import {
+  loadTerminalHeight,
+  loadTerminalVisible,
+  saveTerminalHeight,
+  saveTerminalVisible,
+} from './lib/terminalState'
+import TerminalPanel from './components/TerminalPanel'
 import TabBar from './components/TabBar'
 import AppMenu from './components/AppMenu'
 import AboutDialog from './components/AboutDialog'
@@ -163,6 +171,23 @@ function App() {
     if (treeRoot === null && !treeSaved()) return
     saveTreeRoot(treeRoot)
   }, [treeRoot])
+  // タブの行を出すか (前の状態を、起動のときに戻す)
+  const [tabBarVisible, setTabBarVisible] = useState(loadTabBarVisible)
+  useEffect(() => {
+    saveTabBarVisible(tabBarVisible)
+  }, [tabBarVisible])
+  // 下のターミナル. 出したことがあれば、隠してもシェルは動かしたままにする (シェルが終わったら、片付けて、次に出すとき作り直す)
+  const [terminalVisible, setTerminalVisible] = useState(loadTerminalVisible)
+  const [terminalStarted, setTerminalStarted] = useState(terminalVisible)
+  const [terminalHeight, setTerminalHeight] = useState(loadTerminalHeight)
+  const [terminalId, setTerminalId] = useState(1)
+  const [terminalFocus, setTerminalFocus] = useState(0)
+  useEffect(() => {
+    saveTerminalVisible(terminalVisible)
+  }, [terminalVisible])
+  useEffect(() => {
+    saveTerminalHeight(terminalHeight)
+  }, [terminalHeight])
   // ツリーへフォーカスを移す頼みの数 (増えるたびに移す)
   const [treeFocus, setTreeFocus] = useState(0)
   // 「〜について」のダイアログに出す名前とバージョン (null なら、ダイアログを出さない)
@@ -472,6 +497,40 @@ function App() {
     void sendInput(next)
   }
 
+  // 「≡」のメニュー (ツリーとタブの行の表示は、チェックで出し入れする)
+  const menu = (
+    <AppMenu
+      onNewTab={() => send({ kind: 'command', name: 'tab-new' })}
+      onAbout={() => {
+        getAppInfo()
+          .then(setAbout)
+          .catch(() => undefined)
+      }}
+      treeShown={treeRoot !== null}
+      onToggleTree={() => {
+        if (treeRoot !== null) {
+          setTreeRoot(null)
+          return
+        }
+        projectRoot(defaultDirectory(selectedBuffer))
+          .then((dir) => setTreeRoot(dir.replace(/\/+$/, '') || '/'))
+          .catch(() => undefined)
+      }}
+      tabBarShown={tabBarVisible}
+      onToggleTabBar={() => setTabBarVisible((visible) => !visible)}
+      terminalShown={terminalVisible}
+      onToggleTerminal={() => {
+        if (terminalVisible) {
+          setTerminalVisible(false)
+          return
+        }
+        setTerminalStarted(true)
+        setTerminalVisible(true)
+        setTerminalFocus((n) => n + 1)
+      }}
+    />
+  )
+
   // ミニバッファで答えを待っている間は、タブやウィンドウを押せる (Emacs と同じ. エディタが、待つ間に処理する).
   // ミニバッファの外にフォーカスがあるときのキーは、C-g なら、問いをやめる。ほかのキーは、
   // フォーカスをミニバッファに戻す (外のウィンドウで打つことは、できない)
@@ -533,25 +592,21 @@ function App() {
           />
         )}
         <div className="editor-pane">
-          <TabBar
-            // タブをまだ作っていなければ、選んでいるバッファの名前の、1 つだけを出す
-            tabs={frame.tabs.length > 0 ? frame.tabs : [selectedBuffer?.name ?? '']}
-            current={frame.tab}
-            onSelect={(number) => send({ kind: 'select-tab', number })}
-            onClose={(number) => send({ kind: 'close-tab', number })}
-            onMove={(from, to) => send({ kind: 'move-tab', from, to })}
-            trailing={
-              <AppMenu
-                onNewTab={() => send({ kind: 'command', name: 'tab-new' })}
-                onAbout={() => {
-                  getAppInfo()
-                    .then(setAbout)
-                    .catch(() => undefined)
-                }}
-              />
-            }
-            onNew={() => send({ kind: 'command', name: 'tab-new' })}
-          />
+          {tabBarVisible ? (
+            <TabBar
+              // タブをまだ作っていなければ、選んでいるバッファの名前の、1 つだけを出す
+              tabs={frame.tabs.length > 0 ? frame.tabs : [selectedBuffer?.name ?? '']}
+              current={frame.tab}
+              onSelect={(number) => send({ kind: 'select-tab', number })}
+              onClose={(number) => send({ kind: 'close-tab', number })}
+              onMove={(from, to) => send({ kind: 'move-tab', from, to })}
+              trailing={menu}
+              onNew={() => send({ kind: 'command', name: 'tab-new' })}
+            />
+          ) : (
+            // タブの行を隠しても、メニューは使えるよう、「≡」だけの細い行を残す
+            <div className="app-menu-strip">{menu}</div>
+          )}
           <div className="windows">
             {frame.windows.map((w) => {
               const b = buffer(w.buffer) as BufferFrame
@@ -605,6 +660,24 @@ function App() {
               )
             })}
           </div>
+          {terminalStarted && selectedBuffer !== undefined && (
+            <TerminalPanel
+              key={terminalId}
+              id={terminalId}
+              getCwd={() => defaultDirectory(selectedBuffer)}
+              height={terminalHeight}
+              visible={terminalVisible}
+              focusSignal={terminalFocus}
+              onHeightChange={setTerminalHeight}
+              // C-x o: エディタへ戻る (キーは、フォーカスが無いとき、エディタに届く)
+              onLeave={() => (document.activeElement as HTMLElement | null)?.blur()}
+              onExit={() => {
+                setTerminalStarted(false)
+                setTerminalVisible(false)
+                setTerminalId((n) => n + 1)
+              }}
+            />
+          )}
           <Minibuffer
             state={minibufferState}
             onInputChange={(value, state) => setInputState({ ...state, input: value })}

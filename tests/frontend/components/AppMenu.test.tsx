@@ -2,11 +2,25 @@ import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render } from '@testing-library/react'
 import AppMenu from '@/components/AppMenu'
 
-function setup() {
+function setup(treeShown = false, tabBarShown = true, terminalShown = false) {
   const onNewTab = vi.fn()
   const onAbout = vi.fn()
-  const view = render(<AppMenu onNewTab={onNewTab} onAbout={onAbout} />)
-  return { view, onNewTab, onAbout }
+  const onToggleTree = vi.fn()
+  const onToggleTabBar = vi.fn()
+  const onToggleTerminal = vi.fn()
+  const view = render(
+    <AppMenu
+      onNewTab={onNewTab}
+      onAbout={onAbout}
+      treeShown={treeShown}
+      onToggleTree={onToggleTree}
+      tabBarShown={tabBarShown}
+      onToggleTabBar={onToggleTabBar}
+      terminalShown={terminalShown}
+      onToggleTerminal={onToggleTerminal}
+    />,
+  )
+  return { view, onNewTab, onAbout, onToggleTree, onToggleTabBar, onToggleTerminal }
 }
 
 describe('AppMenu', () => {
@@ -49,5 +63,39 @@ describe('AppMenu', () => {
     expect(view.queryByRole('menu')).not.toBeNull()
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(view.queryByRole('menu')).toBeNull()
+  })
+
+  it('ツリーとタブの行の表示を、チェックで出し、選ぶと切り替えを呼んで、閉じること', () => {
+    const { view, onToggleTree, onToggleTabBar } = setup(false, true)
+    fireEvent.click(view.getByLabelText('Menu'))
+    const [tree, tabs] = view.getAllByRole('menuitemcheckbox')
+    expect(tree.textContent).toBe('プロジェクトツリー表示')
+    expect(tree.getAttribute('aria-checked')).toBe('false')
+    expect(tabs.textContent).toBe('✓タブ表示')
+    expect(tabs.getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(tree)
+    expect(onToggleTree).toHaveBeenCalledOnce()
+    expect(view.queryByRole('menu')).toBeNull()
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getAllByRole('menuitemcheckbox')[1])
+    expect(onToggleTabBar).toHaveBeenCalledOnce()
+  })
+
+  it('ツリーを出しているときは、ツリーにチェックが付くこと', () => {
+    const { view } = setup(true, false)
+    fireEvent.click(view.getByLabelText('Menu'))
+    const [tree, tabs] = view.getAllByRole('menuitemcheckbox')
+    expect(tree.textContent).toBe('✓プロジェクトツリー表示')
+    expect(tabs.getAttribute('aria-checked')).toBe('false')
+  })
+
+  it('ターミナルの表示も、チェックで出し、選ぶと切り替えを呼ぶこと', () => {
+    const { view, onToggleTerminal } = setup(false, true, true)
+    fireEvent.click(view.getByLabelText('Menu'))
+    const terminal = view.getAllByRole('menuitemcheckbox')[2]
+    expect(terminal.textContent).toBe('✓ターミナル表示')
+    expect(terminal.getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(terminal)
+    expect(onToggleTerminal).toHaveBeenCalledOnce()
   })
 })

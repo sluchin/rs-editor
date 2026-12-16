@@ -1,5 +1,5 @@
 /**
- * タブの行の右端の「≡」ボタンと、アプリのメニュー (新しいタブ, 「〜について」).
+ * タブの行の右端の「≡」ボタンと、アプリのメニュー (新しいタブ, ツリー・タブの行・ターミナルの表示, 「〜について」).
  */
 
 import { useEffect, useRef, useState } from 'react'
@@ -11,6 +11,18 @@ interface AppMenuProps {
   onNewTab: () => void
   /** 「〜について」を選んだときに呼びます. */
   onAbout: () => void
+  /** プロジェクトのツリーを出しているか. */
+  treeShown: boolean
+  /** 「プロジェクトツリー」を選んだときに呼びます. */
+  onToggleTree: () => void
+  /** タブの行を出しているか. */
+  tabBarShown: boolean
+  /** 「タブ」を選んだときに呼びます. */
+  onToggleTabBar: () => void
+  /** 下のターミナルを出しているか. */
+  terminalShown: boolean
+  /** 「ターミナル」を選んだときに呼びます. */
+  onToggleTerminal: () => void
 }
 
 /** 「〜について」の項目に出す名前. */
@@ -22,7 +34,16 @@ export const APP_NAME = 'rseditor'
  * @param props - 引数.
  * @returns ボタンと、開いているメニュー.
  */
-export default function AppMenu({ onNewTab, onAbout }: AppMenuProps): ReactElement {
+export default function AppMenu({
+  onNewTab,
+  onAbout,
+  treeShown,
+  onToggleTree,
+  tabBarShown,
+  onToggleTabBar,
+  terminalShown,
+  onToggleTerminal,
+}: AppMenuProps): ReactElement {
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLUListElement>(null)
   // メニューを開いている位置 (ボタンの右下). null なら閉じている.
@@ -82,6 +103,33 @@ export default function AppMenu({ onNewTab, onAbout }: AppMenuProps): ReactEleme
         >
           <li role="menuitem" className="app-menu-item" onClick={choose(onNewTab)}>
             新しいタブ
+          </li>
+          <li
+            role="menuitemcheckbox"
+            aria-checked={treeShown}
+            className="app-menu-item"
+            onClick={choose(onToggleTree)}
+          >
+            <span className="app-menu-check">{treeShown ? '✓' : ''}</span>
+            プロジェクトツリー表示
+          </li>
+          <li
+            role="menuitemcheckbox"
+            aria-checked={tabBarShown}
+            className="app-menu-item"
+            onClick={choose(onToggleTabBar)}
+          >
+            <span className="app-menu-check">{tabBarShown ? '✓' : ''}</span>
+            タブ表示
+          </li>
+          <li
+            role="menuitemcheckbox"
+            aria-checked={terminalShown}
+            className="app-menu-item"
+            onClick={choose(onToggleTerminal)}
+          >
+            <span className="app-menu-check">{terminalShown ? '✓' : ''}</span>
+            ターミナル表示
           </li>
           <li role="menuitem" className="app-menu-item" onClick={choose(onAbout)}>
             {`${APP_NAME} について`}

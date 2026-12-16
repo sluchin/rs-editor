@@ -159,3 +159,18 @@
 .about-dialog button {
   float: right;
 }
+
+/* メニューの項目の, チェックの印 (チェックの無い項目とも, 文字の位置をそろえる) */
+.app-menu-check {
+  display: inline-block;
+  width: 1.2em;
+}
+
+/* タブの行を隠しているときの, 「≡」だけの行 */
+.app-menu-strip {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  background: var(--mode-line-inactive-background);
+  border-bottom: 1px solid rgba(128, 128, 128, 0.4);
+}

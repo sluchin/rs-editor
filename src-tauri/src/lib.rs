@@ -8,6 +8,7 @@ pub mod front;
 pub mod logging;
 pub mod search;
 pub mod session;
+pub mod terminal;
 
 pub use rseditor_core::{atomic, scheme};
 
@@ -31,6 +32,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(Arc::new(Bridge::new(EDITOR_TIMEOUT)))
         .manage(front::Inputs::default())
+        .manage(rs_pty::pty::PtyState::default())
         .invoke_handler(tauri::generate_handler![
             logging::log_frontend_message,
             commands::editor_reply,
@@ -40,7 +42,11 @@ pub fn run() {
             commands::rename_path,
             commands::delete_path,
             commands::home_dir,
-            commands::project_root
+            commands::project_root,
+            terminal::start_terminal,
+            terminal::write_terminal,
+            terminal::resize_terminal,
+            terminal::stop_terminal
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

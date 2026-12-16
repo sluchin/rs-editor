@@ -21,6 +21,16 @@ const onCloseRequested = vi.fn()
 vi.mock('@tauri-apps/api/window', () => ({
   getCurrentWindow: () => ({ close, onCloseRequested }),
 }))
+/** 下のターミナルに渡した引数 (最後のもの). */
+const terminalProps = vi.hoisted(() => ({ current: null as null | Record<string, unknown> }))
+vi.mock('@/components/TerminalPanel', () => ({
+  default: (props: Record<string, unknown>) => {
+    terminalProps.current = props
+    return (
+      <div data-testid="terminal" data-id={String(props.id)} data-visible={String(props.visible)} />
+    )
+  },
+}))
 vi.mock('@/lib/fileOps', () => ({
   getHomeDir: vi.fn(),
   listDirectory: vi.fn(),
@@ -698,6 +708,121 @@ describe('App (画面だけの操作)', () => {
     await vi.waitFor(() => expect(view.container.querySelector('.project-tree')).not.toBeNull())
     expect(mocked.projectRoot).toHaveBeenCalledWith('/home/u/')
     expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/proj')
+  })
+
+  it('メニューのチェックで、ツリーを出し入れし、覚えること', async () => {
+    const view = await setup()
+    expect(view.container.querySelector('.project-tree')).toBeNull()
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('プロジェクトツリー表示'))
+    await vi.waitFor(() => expect(view.container.querySelector('.project-tree')).not.toBeNull())
+    expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/proj')
+    fireEvent.click(view.getByLabelText('Menu'))
+    expect(view.getAllByRole('menuitemcheckbox')[0].getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(view.getAllByRole('menuitemcheckbox')[0])
+    expect(view.container.querySelector('.project-tree')).toBeNull()
+    expect(localStorage.getItem('rseditor.projectTree.root')).toBe('')
+  })
+
+  it('メニューのチェックでツリーを出すとき、根が / なら、/ のままにすること', async () => {
+    mocked.projectRoot.mockResolvedValue('/')
+    const view = await setup()
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('プロジェクトツリー表示'))
+    await vi.waitFor(() => expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/'))
+  })
+
+  it('メニューのチェックでツリーを出すとき、根を調べられなくても、失敗しないこと', async () => {
+    mocked.projectRoot.mockRejectedValue(new Error('x'))
+    const view = await setup()
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('プロジェクトツリー表示'))
+    await vi.waitFor(() => expect(mocked.projectRoot).toHaveBeenCalled())
+    expect(view.container.querySelector('.project-tree')).toBeNull()
+  })
+
+  it('メニューのチェックで、タブの行を隠し、「≡」だけの行を残し、覚えること', async () => {
+    const view = await setup()
+    expect(view.container.querySelector('.tab-bar')).not.toBeNull()
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('タブ表示'))
+    expect(view.container.querySelector('.tab-bar')).toBeNull()
+    expect(view.container.querySelector('.app-menu-strip')).not.toBeNull()
+    expect(localStorage.getItem('rseditor.tabBar.visible')).toBe('false')
+    // 隠していても、メニューから戻せる
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('タブ表示'))
+    expect(view.container.querySelector('.tab-bar')).not.toBeNull()
+    expect(localStorage.getItem('rseditor.tabBar.visible')).toBe('true')
+  })
+
+  it('タブの行を隠していたことを、次の起動で保つこと', async () => {
+    localStorage.setItem('rseditor.tabBar.visible', 'false')
+    const view = await setup()
+    expect(view.container.querySelector('.tab-bar')).toBeNull()
+    expect(view.container.querySelector('.app-menu-strip')).not.toBeNull()
+  })
+
+  it('メニューのチェックで、下のターミナルを出し、隠しても動かしたままにし、覚えること', async () => {
+    const view = await setup()
+    expect(view.queryByTestId('terminal')).toBeNull()
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('ターミナル表示'))
+    expect(view.getByTestId('terminal').dataset.visible).toBe('true')
+    expect(terminalProps.current?.focusSignal).toBe(1)
+    expect((terminalProps.current?.getCwd as () => string)()).toBe('/home/u/')
+    expect(localStorage.getItem('rseditor.terminal.visible')).toBe('true')
+    // ターミナルは、エディタのウィンドウの下 (ミニバッファの上) にある
+    const pane = view.container.querySelector('.editor-pane') as HTMLElement
+    const order = [...pane.children].map((c) => c.getAttribute('data-testid') ?? c.className)
+    expect(order.indexOf('terminal')).toBeGreaterThan(order.indexOf('windows'))
+    expect(order.indexOf('terminal')).toBeLessThan(order.indexOf('minibuffer'))
+    // 隠しても、作ったままにする (シェルを止めない)
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getAllByRole('menuitemcheckbox')[2])
+    expect(view.getByTestId('terminal').dataset.visible).toBe('false')
+    expect(localStorage.getItem('rseditor.terminal.visible')).toBe('false')
+    // 出し直すと、同じものを出す
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getAllByRole('menuitemcheckbox')[2])
+    expect(view.getByTestId('terminal').dataset.id).toBe('1')
+    expect(terminalProps.current?.focusSignal).toBe(2)
+  })
+
+  it('ターミナルのシェルが終わったら、片付けて、次に出すときは、作り直すこと', async () => {
+    const view = await setup()
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('ターミナル表示'))
+    act(() => (terminalProps.current?.onExit as () => void)())
+    expect(view.queryByTestId('terminal')).toBeNull()
+    expect(localStorage.getItem('rseditor.terminal.visible')).toBe('false')
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('ターミナル表示'))
+    expect(view.getByTestId('terminal').dataset.id).toBe('2')
+  })
+
+  it('ターミナルの高さをドラッグで変えると、覚えること。C-x o で、フォーカスをエディタへ戻すこと', async () => {
+    const view = await setup()
+    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByText('ターミナル表示'))
+    act(() => (terminalProps.current?.onHeightChange as (h: number) => void)(310))
+    expect(terminalProps.current?.height).toBe(310)
+    expect(localStorage.getItem('rseditor.terminal.height')).toBe('310')
+    const field = document.createElement('input')
+    document.body.appendChild(field)
+    field.focus()
+    expect(document.activeElement).toBe(field)
+    act(() => (terminalProps.current?.onLeave as () => void)())
+    expect(document.activeElement).toBe(document.body)
+    field.remove()
+  })
+
+  it('前にターミナルを出していたら、起動のときに出し、前の高さにすること', async () => {
+    localStorage.setItem('rseditor.terminal.visible', 'true')
+    localStorage.setItem('rseditor.terminal.height', '333')
+    const view = await setup()
+    expect(view.getByTestId('terminal').dataset.visible).toBe('true')
+    expect(terminalProps.current?.height).toBe(333)
   })
 
   it('ツリーを出していたことと、消したことを、次の起動で保つこと', async () => {
