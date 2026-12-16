@@ -6,6 +6,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { indexAt } from '../lib/tabDrag'
+import { t } from '../lib/i18n'
+import ContextMenu from './ContextMenu'
 import '../styles/TabBar.css'
 
 /** ドラッグと見なす, マウスの動き (px). これより小さい動きは, クリックとして扱う. */
@@ -23,8 +25,10 @@ interface TabBarProps {
   onClose: (number: number) => void
   /** タブをドラッグして動かしたときに呼びます (動かすタブと, 動かした先の番号. 1 から). */
   onMove: (from: number, to: number) => void
-  /** 「+」を押したときに呼びます (新しいタブ). */
+  /** 「+」か、右クリックのメニューの「タブを開く」を選んだときに呼びます (新しいタブ). */
   onNew: () => void
+  /** 右クリックのメニューの「ファイル名をコピー」を選んだときに、タブの名前で呼びます. */
+  onCopyName: (name: string) => void
   /** タブの行の右端に置くもの (アプリのメニューのボタン). */
   trailing?: ReactNode
 }
@@ -54,6 +58,7 @@ export default function TabBar({
   onClose,
   onMove,
   onNew,
+  onCopyName,
   trailing,
 }: TabBarProps): ReactElement {
   const items = useRef<(HTMLSpanElement | null)[]>([])
@@ -67,6 +72,8 @@ export default function TabBar({
     onMoveRef.current = onMove
   }, [onMove])
   const dragging = drag !== null
+  // 右クリックのメニュー (開いている位置と, タブの名前. null なら閉じている)
+  const [menu, setMenu] = useState<{ x: number; y: number; name: string } | null>(null)
   const count = tabs.length
 
   const update = (next: Drag | null): void => {
@@ -125,6 +132,10 @@ export default function TabBar({
               if ((event.target as Element).closest('.tab-bar-close')) return
               update({ from: index, startX: event.clientX, active: false, over: index })
             }}
+            onContextMenu={(event) => {
+              event.preventDefault()
+              setMenu({ x: event.clientX, y: event.clientY, name })
+            }}
             onClickCapture={(event) => {
               if (dragged.current) {
                 dragged.current = false
@@ -157,6 +168,17 @@ export default function TabBar({
         +
       </button>
       {trailing !== undefined && <div className="tab-bar-trailing">{trailing}</div>}
+      {menu !== null && (
+        <ContextMenu
+          x={menu.x}
+          y={menu.y}
+          onClose={() => setMenu(null)}
+          items={[
+            { label: t('Open new tab'), onSelect: onNew },
+            { label: t('Copy file name'), onSelect: () => onCopyName(menu.name) },
+          ]}
+        />
+      )}
     </div>
   )
 }

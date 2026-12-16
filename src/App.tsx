@@ -589,6 +589,9 @@ function App() {
               onMove={(from, to) => send({ kind: 'move-tab', from, to })}
               trailing={menu}
               onNew={() => send({ kind: 'command', name: 'tab-new' })}
+              onCopyName={(name) => {
+                navigator.clipboard.writeText(name).catch(() => undefined)
+              }}
             />
           ) : (
             // タブの行を隠しても、メニューは使えるよう、「≡」だけの細い行を残す

@@ -7,6 +7,7 @@ import type { MouseEvent, ReactElement } from 'react'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 import log from 'loglevel'
+import { t } from '../lib/i18n'
 import { createKeyHandler } from '../lib/terminalKeys'
 import { MIN_TERMINAL_HEIGHT } from '../lib/terminalState'
 import {
@@ -126,7 +127,7 @@ export default function TerminalPanel({
       })
       .catch((e) => {
         log.error('start_terminal failed', e)
-        terminal.write(`\r\n[起動に失敗しました: ${String(e)}]\r\n`)
+        terminal.write(`\r\n[${t('Could not start the shell: {error}', { error: String(e) })}]\r\n`)
       })
 
     const refit = (): void => {

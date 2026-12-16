@@ -4,6 +4,7 @@
 
 import { useEffect, useRef } from 'react'
 import type { ReactElement } from 'react'
+import { t } from '../lib/i18n'
 import { LICENSE, REPOSITORY } from '../lib/appInfo'
 import type { AppInfo } from '../lib/appInfo'
 
@@ -30,7 +31,7 @@ export default function AboutDialog({ info, onClose }: AboutDialogProps): ReactE
       <div
         ref={ref}
         role="dialog"
-        aria-label={`${info.name} について`}
+        aria-label={t('About {name}', { name: info.name })}
         className="about-dialog"
         tabIndex={-1}
         onMouseDown={(event) => event.stopPropagation()}
@@ -47,7 +48,7 @@ export default function AboutDialog({ info, onClose }: AboutDialogProps): ReactE
           <dt>Repository</dt>
           <dd>{REPOSITORY}</dd>
         </dl>
-        <button onClick={onClose}>閉じる</button>
+        <button onClick={onClose}>{t('Close')}</button>
       </div>
     </div>
   )

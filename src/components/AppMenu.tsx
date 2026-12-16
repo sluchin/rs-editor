@@ -4,6 +4,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { ReactElement } from 'react'
+import { t } from '../lib/i18n'
 
 /** アプリのメニューの引数. */
 interface AppMenuProps {
@@ -102,7 +103,7 @@ export default function AppMenu({
           style={{ right: anchor.right, top: anchor.top }}
         >
           <li role="menuitem" className="app-menu-item" onClick={choose(onNewTab)}>
-            新しいタブ
+            {t('New tab')}
           </li>
           <li
             role="menuitemcheckbox"
@@ -111,7 +112,7 @@ export default function AppMenu({
             onClick={choose(onToggleTree)}
           >
             <span className="app-menu-check">{treeShown ? '✓' : ''}</span>
-            プロジェクトツリー表示
+            {t('Show project tree')}
           </li>
           <li
             role="menuitemcheckbox"
@@ -120,7 +121,7 @@ export default function AppMenu({
             onClick={choose(onToggleTabBar)}
           >
             <span className="app-menu-check">{tabBarShown ? '✓' : ''}</span>
-            タブ表示
+            {t('Show tab bar')}
           </li>
           <li
             role="menuitemcheckbox"
@@ -129,10 +130,10 @@ export default function AppMenu({
             onClick={choose(onToggleTerminal)}
           >
             <span className="app-menu-check">{terminalShown ? '✓' : ''}</span>
-            ターミナル表示
+            {t('Show terminal')}
           </li>
           <li role="menuitem" className="app-menu-item" onClick={choose(onAbout)}>
-            {`${APP_NAME} について`}
+            {t('About {name}', { name: APP_NAME })}
           </li>
         </ul>
       )}

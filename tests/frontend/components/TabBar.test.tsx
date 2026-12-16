@@ -17,6 +17,7 @@ function setup(tabs: string[], current = 0) {
     onClose: vi.fn(),
     onMove: vi.fn(),
     onNew: vi.fn(),
+    onCopyName: vi.fn(),
   }
   const view = render(<TabBar tabs={tabs} current={current} {...handlers} />)
   return { ...handlers, view }
@@ -61,6 +62,7 @@ describe('TabBar', () => {
         onClose={vi.fn()}
         onMove={vi.fn()}
         onNew={vi.fn()}
+        onCopyName={vi.fn()}
         trailing={<span>メニュー</span>}
       />,
     )
@@ -120,5 +122,22 @@ describe('TabBar', () => {
     fireEvent.mouseMove(window, { clientX: 150 })
     fireEvent.mouseUp(window)
     expect(onMove).not.toHaveBeenCalled()
+  })
+
+  it('タブを右クリックすると、タブを開く・ファイル名をコピーのメニューが出て、選ぶと閉じること', () => {
+    const { view, onNew, onCopyName } = setup(['a.txt', 'b.txt'])
+    const [, second] = view.container.querySelectorAll('.tab-bar-item')
+    expect(fireEvent.contextMenu(second, { clientX: 20, clientY: 30 })).toBe(false)
+    expect(view.getAllByRole('menuitem').map((i) => i.textContent)).toEqual([
+      'タブを開く',
+      'ファイル名をコピー',
+    ])
+    fireEvent.click(view.getByText('ファイル名をコピー'))
+    expect(onCopyName).toHaveBeenCalledWith('b.txt')
+    expect(view.queryByRole('menu')).toBeNull()
+    fireEvent.contextMenu(second)
+    fireEvent.click(view.getByText('タブを開く'))
+    expect(onNew).toHaveBeenCalledOnce()
+    expect(view.queryByRole('menu')).toBeNull()
   })
 })

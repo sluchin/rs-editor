@@ -470,7 +470,8 @@ describe('ProjectTree', () => {
     await vi.waitFor(() => expect(listDirectory).toHaveBeenCalledTimes(2))
   })
 
-  it('ディレクトリを右クリックして、プロジェクトルートに設定でき、ファイルでは出ないこと', async () => {
+  it('ディレクトリを右クリックして、プロジェクトルートに設定でき、ファイルでは、ファイルを開くを出すこと', async () => {
+    const onOpenFile = vi.fn()
     const listDirectory = vi.fn(async (path: string) =>
       path.startsWith('/p') && !path.includes('src') ? ['src/', 'a.txt'] : [],
     )
@@ -480,12 +481,15 @@ describe('ProjectTree', () => {
         root="/p"
         currentFile={null}
         listDirectory={listDirectory}
-        onOpenFile={vi.fn()}
+        onOpenFile={onOpenFile}
       />,
     )
     await vi.waitFor(() => expect(view.getByText('src')).toBeTruthy())
-    // ファイルでは、メニューを出さない
-    expect(fireEvent.contextMenu(view.getByText('a.txt'))).toBe(true)
+    // ファイルでは、「ファイルを開く」だけを出し、選ぶと、そのファイルを開く
+    expect(fireEvent.contextMenu(view.getByText('a.txt'))).toBe(false)
+    expect(view.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['ファイルを開く'])
+    fireEvent.click(view.getByText('ファイルを開く'))
+    expect(onOpenFile).toHaveBeenCalledWith('/p/a.txt')
     expect(view.queryByRole('menu')).toBeNull()
     // ディレクトリでは、出す
     expect(fireEvent.contextMenu(view.getByText('src'), { clientX: 30, clientY: 40 })).toBe(false)

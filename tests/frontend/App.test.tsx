@@ -735,7 +735,9 @@ describe('App (画面だけの操作)', () => {
     const view = await setup()
     expect((await request('toggle-project-tree', ['toggle', '/cfg/root/'])).error).toBeNull()
     await vi.waitFor(() =>
-      expect(view.container.querySelector('.project-tree-title')?.title).toBe('/cfg/root'),
+      expect(
+        (view.container.querySelector('.project-tree-title') as HTMLElement | null)?.title,
+      ).toBe('/cfg/root'),
     )
     expect(mocked.projectRoot).not.toHaveBeenCalled()
     // フォーカスを移すときも、同じ
@@ -746,7 +748,9 @@ describe('App (画面だけの操作)', () => {
     const view = await setup()
     expect((await request('toggle-project-tree', ['focus', ''])).error).toBeNull()
     await vi.waitFor(() =>
-      expect(view.container.querySelector('.project-tree-title')?.title).toBe('/proj'),
+      expect(
+        (view.container.querySelector('.project-tree-title') as HTMLElement | null)?.title,
+      ).toBe('/proj'),
     )
     expect(mocked.projectRoot).toHaveBeenCalledWith('/home/u/')
   })
@@ -759,9 +763,26 @@ describe('App (画面だけの操作)', () => {
     fireEvent.contextMenu(view.getByText('sub'))
     fireEvent.click(view.getByText('プロジェクトルートに設定'))
     await vi.waitFor(() =>
-      expect(view.container.querySelector('.project-tree-title')?.title).toBe('/work/sub'),
+      expect(
+        (view.container.querySelector('.project-tree-title') as HTMLElement | null)?.title,
+      ).toBe('/work/sub'),
     )
     expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/work/sub')
+  })
+
+  it('タブを右クリックして、ファイル名 (タブの名前) をコピーできること。失敗しても落ちないこと', async () => {
+    const clipboard = { writeText: vi.fn().mockResolvedValue(undefined), readText: vi.fn() }
+    Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true })
+    const view = await setup()
+    sendFrame({ tabs: ['one.txt', 'two.txt'], tab: 0 })
+    fireEvent.contextMenu(view.getAllByRole('tab')[1])
+    fireEvent.click(view.getByText('ファイル名をコピー'))
+    expect(clipboard.writeText).toHaveBeenCalledWith('two.txt')
+    clipboard.writeText.mockRejectedValue(new Error('denied'))
+    fireEvent.contextMenu(view.getAllByRole('tab')[0])
+    fireEvent.click(view.getByText('ファイル名をコピー'))
+    await act(async () => {})
+    expect(clipboard.writeText).toHaveBeenCalledTimes(2)
   })
 
   it('メニューのチェックで、タブの行を隠し、「≡」だけの行を残し、覚えること', async () => {
