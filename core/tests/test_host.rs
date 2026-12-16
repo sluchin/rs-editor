@@ -173,3 +173,70 @@ fn save_excursion_keeps_the_position_without_markers() {
     let calls = host.calls.lock().unwrap();
     assert_eq!(calls.last().unwrap(), "goto-char 5");
 }
+
+#[test]
+fn bridge_calls_idle_while_it_waits_and_counts_the_asking() {
+    let bridge = Bridge::new(Duration::from_secs(5));
+    assert!(!bridge.is_asking());
+    let idles = std::sync::atomic::AtomicUsize::new(0);
+    let asked = std::sync::atomic::AtomicBool::new(false);
+    let result = std::thread::scope(|scope| {
+        scope.spawn(|| {
+            // idle が呼ばれるまで待ってから、答える
+            while idles.load(std::sync::atomic::Ordering::SeqCst) < 2 {
+                std::thread::yield_now();
+            }
+            asked.store(bridge.is_asking(), std::sync::atomic::Ordering::SeqCst);
+            while !bridge.reply(1, json!("x"), None) {
+                std::thread::yield_now();
+            }
+        });
+        bridge.request_idle("read-string", vec![], &|_| Ok(()), &|| {
+            idles.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        })
+    });
+    assert_eq!(result, Ok(Value::String("x".to_string())));
+    assert!(asked.load(std::sync::atomic::Ordering::SeqCst));
+    assert!(!bridge.is_asking());
+}
+
+#[test]
+fn bridge_does_not_count_a_plain_request_as_asking() {
+    let bridge = Bridge::new(Duration::from_secs(5));
+    let seen = std::sync::atomic::AtomicBool::new(true);
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            std::thread::sleep(Duration::from_millis(30));
+            seen.store(bridge.is_asking(), std::sync::atomic::Ordering::SeqCst);
+            while !bridge.reply(1, json!(null), None) {
+                std::thread::yield_now();
+            }
+        });
+        bridge.request("read-key", vec![], &|_| Ok(())).unwrap();
+    });
+    assert!(!seen.load(std::sync::atomic::Ordering::SeqCst));
+}
+
+#[test]
+fn bridge_fails_when_the_answer_does_not_come_in_time_even_with_idle() {
+    let bridge = Bridge::new(Duration::from_millis(50));
+    let result = bridge.request_idle("point", vec![], &|_| Ok(()), &|| {});
+    assert_eq!(
+        result.map_err(|e| e.to_string()),
+        Err("The editor did not answer (point)".to_string())
+    );
+}
+
+#[test]
+fn host_waits_for_the_answer_without_evaluating_by_default() {
+    let evaluated = std::sync::atomic::AtomicBool::new(false);
+    let result = NoHost.call_waiting("read-string", vec![], &|_| {
+        evaluated.store(true, std::sync::atomic::Ordering::SeqCst);
+        Ok(String::new())
+    });
+    assert_eq!(
+        result.map_err(|e| e.to_string()),
+        Err("No editor is attached (read-string)".to_string())
+    );
+    assert!(!evaluated.load(std::sync::atomic::Ordering::SeqCst));
+}

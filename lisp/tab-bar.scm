@@ -80,10 +80,11 @@ was left, and CAPTION the buffer name at that time.")
   (modulo index (length tab-bar--tabs)))
 
 (define-command (tab-new . args)
-  "Create a new tab, right after the current one, that shows the current buffer in one window."
+  "Create a new tab, right after the current one, that shows the *scratch* buffer in one window."
   (tab-bar--ensure)
   (tab-bar--save-current)
   (delete-other-windows)
+  (switch-to-buffer "*scratch*")
   (let ((index (+ tab-bar--current 1)))
     (set! tab-bar--tabs
           (tab-bar--list-insert tab-bar--tabs index (list #f (current-window-configuration) (buffer-name))))

@@ -9623,7 +9623,7 @@ msgstr ""
 
 #: lisp/tab-bar.scm
 msgctxt "function:tab-new"
-msgid "Create a new tab, right after the current one, that shows the current buffer in one window."
+msgid "Create a new tab, right after the current one, that shows the *scratch* buffer in one window."
 msgstr ""
 
 #: lisp/tab-bar.scm

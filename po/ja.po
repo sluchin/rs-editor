@@ -10949,8 +10949,8 @@ msgstr "INDEX を、タブの範囲に収めて返す。"
 
 #: lisp/tab-bar.scm
 msgctxt "function:tab-new"
-msgid "Create a new tab, right after the current one, that shows the current buffer in one window."
-msgstr "選んでいるタブの次に、今のバッファを 1 つのウィンドウに出した新しいタブを作る。"
+msgid "Create a new tab, right after the current one, that shows the *scratch* buffer in one window."
+msgstr "選んでいるタブの次に、*scratch* を 1 つのウィンドウに出した新しいタブを作る."
 
 #: lisp/tab-bar.scm
 msgctxt "function:tab-close"

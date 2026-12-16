@@ -285,6 +285,13 @@ pub fn load_init<U: Host + LoopUi>(
     let outcome = std::fs::read_to_string(path)
         .map_err(|e| e.to_string())
         .and_then(|code| commands.eval(&code).map_err(|e| init_error_text(&e, debug)));
+    if outcome.is_ok() {
+        // Emacs と同じく、読んだことを `*Messages*` に残す
+        let _ = commands.eval(&format!(
+            "(message {})",
+            Value::String(format!("Loading {} (source)...done", path.display()))
+        ));
+    }
     let failure = outcome.err().map(|error| {
         log::warn!("Could not load {}: {}", path.display(), error);
         let error = format!("{}: {}", path.display(), error);

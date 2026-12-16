@@ -484,6 +484,27 @@ function App() {
     void sendInput(next)
   }
 
+  // ミニバッファで答えを待っている間は、タブやウィンドウを押せる (Emacs と同じ. エディタが、待つ間に処理する).
+  // ミニバッファの外にフォーカスがあるときのキーは、C-g なら、問いをやめる。ほかのキーは、
+  // フォーカスをミニバッファに戻す (外のウィンドウで打つことは、できない)
+  const asking = question !== null
+  const cancelRef = useRef(handleCancel)
+  useEffect(() => {
+    cancelRef.current = handleCancel
+  })
+  useEffect(() => {
+    if (!asking) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.target as Element).closest('.minibuffer, input, textarea, [role="dialog"]')) return
+      event.preventDefault()
+      event.stopPropagation()
+      if (emacsKey(event) === 'C-g') cancelRef.current()
+      else document.querySelector<HTMLInputElement>('.minibuffer-input')?.focus()
+    }
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [asking])
+
   const minibufferState: MinibufferState = !question
     ? { mode: 'message', text: frame.message }
     : inputState
@@ -492,25 +513,6 @@ function App() {
 
   return (
     <div className="app">
-      <TabBar
-        // タブをまだ作っていなければ、選んでいるバッファの名前の、1 つだけを出す
-        tabs={frame.tabs.length > 0 ? frame.tabs : [selectedBuffer?.name ?? '']}
-        current={frame.tab}
-        onSelect={(number) => send({ kind: 'select-tab', number })}
-        onClose={(number) => send({ kind: 'close-tab', number })}
-        onMove={(from, to) => send({ kind: 'move-tab', from, to })}
-        trailing={
-          <AppMenu
-            onNewTab={() => send({ kind: 'command', name: 'tab-new' })}
-            onAbout={() => {
-              getAppInfo()
-                .then(setAbout)
-                .catch(() => undefined)
-            }}
-          />
-        }
-        onNew={() => send({ kind: 'command', name: 'tab-new' })}
-      />
       <div className="main">
         {treeRoot !== null && (
           <ProjectTree
@@ -524,67 +526,88 @@ function App() {
             focusSignal={treeFocus}
           />
         )}
-        <div className="windows">
-          {frame.windows.map((w) => {
-            const b = buffer(w.buffer) as BufferFrame
-            const entry = entries[w.buffer]
-            const active = w.id === frame.selected
-            const mode = b.mode
-            const line = entry.doc.lineAt(Math.min(w.point, entry.doc.length))
-            return (
-              <div
-                key={w.id}
-                className={`window${w.left + w.width < 100 ? ' window-left-of' : ''}`}
-                style={{
-                  left: `${w.left}%`,
-                  top: `${w.top}%`,
-                  width: `${w.width}%`,
-                  height: `${w.height}%`,
+        <div className="editor-pane">
+          <TabBar
+            // タブをまだ作っていなければ、選んでいるバッファの名前の、1 つだけを出す
+            tabs={frame.tabs.length > 0 ? frame.tabs : [selectedBuffer?.name ?? '']}
+            current={frame.tab}
+            onSelect={(number) => send({ kind: 'select-tab', number })}
+            onClose={(number) => send({ kind: 'close-tab', number })}
+            onMove={(from, to) => send({ kind: 'move-tab', from, to })}
+            trailing={
+              <AppMenu
+                onNewTab={() => send({ kind: 'command', name: 'tab-new' })}
+                onAbout={() => {
+                  getAppInfo()
+                    .then(setAbout)
+                    .catch(() => undefined)
                 }}
-              >
-                <WindowView
-                  windowId={w.id}
-                  bufferName={w.buffer}
-                  entry={entry}
-                  point={w.point}
-                  mark={w.mark}
-                  rectangle={w.rectangle}
-                  active={active}
-                  asking={question !== null}
-                  mode={mode}
-                  minorModes={b.minor_modes}
-                  highlights={toHighlights(b.highlights)}
-                  tokens={stableTokens(b.name, b.tokens)}
-                  onInput={send}
-                  handle={(handle) => {
-                    if (handle) views.current.set(w.id, handle)
-                    else views.current.delete(w.id)
+              />
+            }
+            onNew={() => send({ kind: 'command', name: 'tab-new' })}
+          />
+          <div className="windows">
+            {frame.windows.map((w) => {
+              const b = buffer(w.buffer) as BufferFrame
+              const entry = entries[w.buffer]
+              const active = w.id === frame.selected
+              const mode = b.mode
+              const line = entry.doc.lineAt(Math.min(w.point, entry.doc.length))
+              return (
+                <div
+                  key={w.id}
+                  className={`window${w.left + w.width < 100 ? ' window-left-of' : ''}`}
+                  style={{
+                    left: `${w.left}%`,
+                    top: `${w.top}%`,
+                    width: `${w.width}%`,
+                    height: `${w.height}%`,
                   }}
-                />
-                <ModeLine
-                  bufferName={b.name}
-                  modified={b.modified}
-                  readOnly={b.read_only}
-                  cursor={{ line: line.number, column: w.point - line.from + 1 }}
-                  mode={mode.name}
-                  lineNumber={b.minor_modes.includes('line-number')}
-                  columnNumber={b.minor_modes.includes('column-number')}
-                  bufferCount={frame.buffers.length}
-                  currentBufferIndex={frame.buffers.indexOf(b) + 1}
-                  active={active}
-                />
-              </div>
-            )
-          })}
+                >
+                  <WindowView
+                    windowId={w.id}
+                    bufferName={w.buffer}
+                    entry={entry}
+                    point={w.point}
+                    mark={w.mark}
+                    rectangle={w.rectangle}
+                    active={active}
+                    asking={question !== null}
+                    mode={mode}
+                    minorModes={b.minor_modes}
+                    highlights={toHighlights(b.highlights)}
+                    tokens={stableTokens(b.name, b.tokens)}
+                    onInput={send}
+                    handle={(handle) => {
+                      if (handle) views.current.set(w.id, handle)
+                      else views.current.delete(w.id)
+                    }}
+                  />
+                  <ModeLine
+                    bufferName={b.name}
+                    modified={b.modified}
+                    readOnly={b.read_only}
+                    cursor={{ line: line.number, column: w.point - line.from + 1 }}
+                    mode={mode.name}
+                    lineNumber={b.minor_modes.includes('line-number')}
+                    columnNumber={b.minor_modes.includes('column-number')}
+                    bufferCount={frame.buffers.length}
+                    currentBufferIndex={frame.buffers.indexOf(b) + 1}
+                    active={active}
+                  />
+                </div>
+              )
+            })}
+          </div>
+          <Minibuffer
+            state={minibufferState}
+            onInputChange={(value, state) => setInputState({ ...state, input: value })}
+            onSubmit={handleSubmit}
+            onCancel={handleCancel}
+            onQueryKey={handleQueryKey}
+          />
         </div>
       </div>
-      <Minibuffer
-        state={minibufferState}
-        onInputChange={(value, state) => setInputState({ ...state, input: value })}
-        onSubmit={handleSubmit}
-        onCancel={handleCancel}
-        onQueryKey={handleQueryKey}
-      />
       {about !== null && <AboutDialog info={about} onClose={() => setAbout(null)} />}
     </div>
   )

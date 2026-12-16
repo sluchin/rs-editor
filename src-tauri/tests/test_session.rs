@@ -23,11 +23,27 @@ struct FakeFront {
     answers: Mutex<VecDeque<Value>>,
     /// `C-g` を押したか (`interrupted` が, 1 度だけ真を返す).
     interrupt: std::sync::atomic::AtomicBool,
+    /// 答えを待つ間に届く入力 (`request_idle` が, 待つ間に取り出させる).
+    waiting: Mutex<Vec<Input>>,
 }
 
 impl Front for FakeFront {
     fn frame(&self, frame: &Frame) {
         self.frames.lock().unwrap().push(frame.clone());
+    }
+
+    fn request_idle(
+        &self,
+        op: &str,
+        args: Vec<Value>,
+        idle: &dyn Fn(),
+    ) -> Result<Value, rseditor_core::error::Error> {
+        idle();
+        self.request(op, args)
+    }
+
+    fn take_waiting_inputs(&self) -> Vec<Input> {
+        std::mem::take(&mut *self.waiting.lock().unwrap())
     }
 
     fn interrupted(&self) -> bool {
@@ -775,4 +791,82 @@ fn test_tabs_are_moved_by_number_and_the_current_tab_follows() {
     // 範囲の外は、エコー領域に出す
     session.handle(Input::MoveTab { from: 1, to: 9 });
     assert_eq!(last(&front).message, "No such tab");
+}
+
+#[test]
+fn test_tabs_and_windows_are_handled_while_the_minibuffer_waits_for_an_answer() {
+    let (mut session, front) = setup();
+    key(&mut session, "C-x t 2");
+    session.eval("(tab-rename \"b\")").unwrap();
+    assert_eq!(last(&front).tab, 1);
+    // 答えを待つ間に、タブを選ぶ・動かす・閉じる・作る、ウィンドウを押す、効かない操作 (範囲の外) が届く
+    *front.waiting.lock().unwrap() = vec![
+        Input::SelectTab { number: 1 },
+        Input::Point {
+            window: 0,
+            pos: 3,
+            anchor: None,
+        },
+        Input::MoveTab { from: 1, to: 2 },
+        Input::CloseTab { number: 9 },
+        Input::Command {
+            name: "tab-new".to_string(),
+        },
+    ];
+    front
+        .answers
+        .lock()
+        .unwrap()
+        .push_back(Value::String("typed".to_string()));
+    let answer = session.eval("(read-string \"Name: \")").unwrap();
+    assert!(answer.contains("typed"));
+    let frame = last(&front);
+    // 3 つのタブ (新しいタブを作った). 動かしたので、先頭は b
+    assert_eq!(frame.tabs.len(), 3);
+    assert_eq!(frame.tabs[0], "b");
+    assert_eq!(frame.message, "No such tab");
+    // 答えが済んだあとは、待つ入力は残らない
+    assert!(front.waiting.lock().unwrap().is_empty());
+}
+
+#[test]
+fn test_a_new_tab_shows_the_scratch_buffer() {
+    let (mut session, front) = setup();
+    session.eval("(switch-to-buffer \"other\")").unwrap();
+    key(&mut session, "C-x t 2");
+    let frame = last(&front);
+    assert_eq!(frame.tabs, vec!["other", "*scratch*"]);
+    assert_eq!(session.eval("(buffer-name)").unwrap(), "\"*scratch*\"");
+    // 元のタブは、元のバッファのまま
+    session.handle(Input::SelectTab { number: 1 });
+    assert_eq!(session.eval("(buffer-name)").unwrap(), "\"other\"");
+}
+
+#[test]
+fn test_loading_files_is_recorded_in_the_messages_buffer() {
+    let dir = tempfile::tempdir().unwrap();
+    let init = dir.path().join("init.scm");
+    let lib = dir.path().join("lib.scm");
+    std::fs::write(&init, "(define init-ran #t)").unwrap();
+    std::fs::write(&lib, "(define lib-ran #t) (provide 'mylib)").unwrap();
+    let (mut session, _front) = setup();
+    session.load_init(Some(&init));
+    session
+        .eval(&format!("(load {:?}) (require 'mylib {:?})", lib, lib))
+        .unwrap();
+    let messages = session
+        .host()
+        .editor()
+        .get_buffer(MESSAGES_BUFFER)
+        .unwrap()
+        .text();
+    // 読んだファイルが、読んだ順に残る (読み込み済みの `require` は、読み直さない)
+    assert_eq!(
+        messages,
+        format!(
+            "Loading {0} (source)...done\nLoading {1} (source)...done\n",
+            init.display(),
+            lib.display()
+        )
+    );
 }

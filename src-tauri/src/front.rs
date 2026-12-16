@@ -2,6 +2,7 @@
 //! 画面からの入力は, Tauri のコマンド [`session_input`] で受け, エディタのスレッド ([`session::run`]) に渡します.
 
 use rseditor_core::error::Error;
+use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
 
@@ -25,6 +26,8 @@ pub struct TauriFront {
     bridge: Arc<Bridge>,
     /// `C-g` を押したのに, まだ処理していないか (`Inputs` と同じもの).
     interrupt: Arc<AtomicBool>,
+    /// 答えを待つ間に届いた入力 (`Inputs` と同じもの).
+    waiting: Arc<Mutex<VecDeque<Input>>>,
 }
 
 impl Front for TauriFront {
@@ -42,6 +45,23 @@ impl Front for TauriFront {
         })
     }
 
+    fn request_idle(&self, op: &str, args: Vec<Value>, idle: &dyn Fn()) -> Result<Value, Error> {
+        self.bridge.request_idle(
+            op,
+            args,
+            &|request| {
+                self.app
+                    .emit(EDITOR_REQUEST_EVENT, request)
+                    .map_err(|e| e.to_string())
+            },
+            idle,
+        )
+    }
+
+    fn take_waiting_inputs(&self) -> Vec<Input> {
+        self.waiting.lock_recover().drain(..).collect()
+    }
+
     fn interrupted(&self) -> bool {
         self.interrupt.swap(false, Ordering::SeqCst)
     }
@@ -53,7 +73,20 @@ pub struct Inputs(
     Mutex<Option<mpsc::Sender<Input>>>,
     /// `C-g` を受けたとき, 順番を待たずに知らせる旗 (キーボードマクロの繰り返しを止める).
     Arc<AtomicBool>,
+    /// 答えを待つ間に届いた入力 (タブやウィンドウを押した). エディタが、待つ間に取り出して処理する.
+    Arc<Mutex<VecDeque<Input>>>,
 );
+
+/// 問いの答えを待つ間でも、すぐ処理する入力か (Emacs で、ミニバッファが開いている間にも、タブやウィンドウを押せる).
+pub fn is_waiting_input(input: &Input) -> bool {
+    matches!(
+        input,
+        Input::Point { .. }
+            | Input::SelectTab { .. }
+            | Input::MoveTab { .. }
+            | Input::CloseTab { .. }
+    ) || matches!(input, Input::Command { name } if name == "tab-new")
+}
 
 /// 画面からの入力を, エディタに渡します. 初めの入力のときに, エディタのスレッドを作ります
 /// (画面がイベントを受け始めてから, 初期設定ファイルを読み, 描くため).
@@ -72,13 +105,37 @@ pub fn session_input(
     if matches!(&input, Input::Key { key } if key == "C-g") {
         inputs.1.store(true, Ordering::SeqCst);
     }
+    // 答えを待っている間は, タブやウィンドウの操作を, エディタの待つ間に処理させる
+    if bridge.is_asking() && is_waiting_input(&input) {
+        inputs.2.lock_recover().push_back(input);
+        // 押したときに、答えが済んでいたら, 普通の入力として渡す
+        if bridge.is_asking() {
+            return Ok(());
+        }
+        let late: Vec<Input> = inputs.2.lock_recover().drain(..).collect();
+        for input in late {
+            session_input_normal(input, &app, &bridge, &inputs)?;
+        }
+        return Ok(());
+    }
+    session_input_normal(input, &app, &bridge, &inputs)
+}
+
+/// 入力を, 順番を待つ列に入れて, エディタに渡します (初めてなら, スレッドを作る).
+fn session_input_normal(
+    input: Input,
+    app: &AppHandle,
+    bridge: &Arc<Bridge>,
+    inputs: &Inputs,
+) -> Result<(), String> {
     let mut sender = inputs.0.lock_recover();
     if sender.is_none() {
         let (tx, rx) = mpsc::channel();
         let front = Arc::new(TauriFront {
-            app,
-            bridge: Arc::clone(&bridge),
+            app: app.clone(),
+            bridge: Arc::clone(bridge),
             interrupt: Arc::clone(&inputs.1),
+            waiting: Arc::clone(&inputs.2),
         });
         std::thread::Builder::new()
             .name("session".to_string())

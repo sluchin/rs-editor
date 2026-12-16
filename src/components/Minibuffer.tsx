@@ -177,13 +177,15 @@ export default function Minibuffer({
       // (WebKit は, 確定の Enter で isComposing が false でも, keyCode を 229 にする)
       if (e.nativeEvent.isComposing || e.keyCode === 229) return
 
-      // 入力の履歴 (M-p で古い方へ, M-n で新しい方へ. 履歴の先では既定の値)
-      if (e.altKey && (e.key === 'p' || e.key === 'n') && !state.historySearch) {
+      // 入力の履歴 (M-p と ↑ で古い方へ, M-n と ↓ で新しい方へ. 履歴の先では既定の値)
+      const older = (e.altKey && e.key === 'p') || (!e.altKey && e.key === 'ArrowUp')
+      const newer = (e.altKey && e.key === 'n') || (!e.altKey && e.key === 'ArrowDown')
+      if ((older || newer) && !e.ctrlKey && !e.metaKey && !state.historySearch) {
         e.preventDefault()
         const items = state.history ?? []
         const defaults = state.defaults ?? []
         const current = state.historyPos ?? 0
-        const step = stepHistory(items, defaults, current, e.key === 'p')
+        const step = stepHistory(items, defaults, current, older)
         if ('error' in step) {
           setNote({ key: inputKey, text: `[${step.error}]` })
         } else {

@@ -107,6 +107,16 @@ impl<U: Host> EditorHost<U> {
 }
 
 impl<U: Host> Host for EditorHost<U> {
+    fn call_waiting(
+        &self,
+        op: &str,
+        args: Vec<Value>,
+        eval: &dyn Fn(&str) -> Result<String, Error>,
+    ) -> Result<Value, Error> {
+        // 問いは、画面が受け持つ (エディタは、受け持たない)
+        self.ui.call_waiting(op, args, eval)
+    }
+
     fn call(&self, op: &str, args: Vec<Value>) -> Result<Value, Error> {
         if op == "standard-output" {
             let Some(Value::String(text)) = args.first() else {

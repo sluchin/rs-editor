@@ -17,6 +17,15 @@
   min-height: 0;
 }
 
+/* タブの行と、ウィンドウ. サイドバー (プロジェクトのツリー) の右の、エディタの側にだけ置く */
+.editor-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
 /* ウィンドウ (C-x 2, C-x 3 で分ける). 位置と大きさは, 分け方から計算して, % で置く */
 .windows {
   position: relative;

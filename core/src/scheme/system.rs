@@ -940,6 +940,14 @@ fn load_file(machine: &mut Machine, path: &Path) -> Result<Value, Error> {
     machine.load_dirs.pop();
     machine.load_files.pop();
     result.map_err(|e| Error::from(format!("{}: {}", path.display(), e)))?;
+    // Emacs と同じく、読んだことを `*Messages*` に残す
+    let _ = machine.host.call(
+        "message",
+        vec![Value::String(format!(
+            "Loading {} (source)...done",
+            path.display()
+        ))],
+    );
     Ok(Value::Boolean(true))
 }
 

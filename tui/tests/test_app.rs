@@ -1848,7 +1848,11 @@ fn test_startup_options_and_the_init_file() {
         fx.app.eval("(key-binding \"C-c z\")").unwrap(),
         "\"end-of-buffer\""
     );
-    assert_eq!(fx.app.message(), "");
+    // 読んだことは、Emacs と同じく、エコー領域 (と `*Messages*`) に出す
+    assert_eq!(
+        fx.app.message(),
+        format!("Loading {} (source)...done", init.display())
+    );
     // 失敗は, エコー領域に出す (--debug-init なら, 失敗した式を続ける)
     std::fs::write(&init, "(car 1)").unwrap();
     fx.app.load_init(Some(&init));

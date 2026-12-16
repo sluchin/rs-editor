@@ -322,6 +322,33 @@ describe('Minibuffer Component (履歴の端)', () => {
 })
 
 describe('Minibuffer Component (履歴を戻る)', () => {
+  it('↑ で古い方へ, ↓ で入力していた文字に戻り、Ctrl と Meta つきの矢印では動かないこと', () => {
+    let state: MinibufferInputState = {
+      mode: 'input',
+      prompt: 'M-x ',
+      input: 'typed',
+      history: ['a', 'b'],
+    }
+    const onInputChange = vi.fn((value: string, next: MinibufferInputState) => {
+      state = { ...next, input: value }
+    })
+    const props = { onSubmit: vi.fn(), onCancel: vi.fn(), onQueryKey: vi.fn(), onInputChange }
+    const view = render(<Minibuffer state={state} {...props} />)
+    const press = (init: object) => {
+      fireEvent.keyDown(view.container.querySelector('input') as HTMLInputElement, init)
+      view.rerender(<Minibuffer state={state} {...props} />)
+    }
+    press({ key: 'ArrowUp', ctrlKey: true })
+    expect(onInputChange).not.toHaveBeenCalled()
+    press({ key: 'ArrowUp' })
+    expect(state.input).toBe('a')
+    press({ key: 'ArrowUp' })
+    expect(state.input).toBe('b')
+    press({ key: 'ArrowDown' })
+    press({ key: 'ArrowDown' })
+    expect(state.input).toBe('typed')
+  })
+
   it('M-p で古い方へ, M-n で入力していた文字に戻ること', () => {
     let state: MinibufferInputState = {
       mode: 'input',

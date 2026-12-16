@@ -2447,7 +2447,8 @@ fn completing_read(machine: &mut Machine, args: Vec<Value>) -> Result<Value, Err
     );
     let mut ask = (prompt.clone(), initial);
     loop {
-        let input = match machine.host.call(
+        let input = match call_asking(
+            machine,
             name,
             vec![
                 Value::String(ask.0.clone()),
@@ -2481,6 +2482,22 @@ fn read_input(machine: &mut Machine, name: &str, args: Vec<String>) -> Result<St
     read_input_with(machine, name, args, Vec::new())
 }
 
+/// 人の答えを待つ操作 (問い) を頼みます. 待つ間は、画面からのタブやウィンドウの操作を処理します (Emacs と同じ).
+///
+/// # Arguments
+///
+/// * `machine` - 評価の状態.
+/// * `name` - 操作の名前.
+/// * `args` - 引数.
+///
+/// # Returns
+///
+/// 答え, または失敗の内容.
+fn call_asking(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
+    let (evaluator, host) = (machine.evaluator, machine.host);
+    host.call_waiting(name, args, &|code| evaluator.eval_with(code, host))
+}
+
 /// [`read_input`] に, 追加の引数 (履歴の名前と既定の値) を渡します.
 ///
 /// # Arguments
@@ -2499,7 +2516,8 @@ fn read_input_with(
     args: Vec<String>,
     extra: Vec<Value>,
 ) -> Result<String, Error> {
-    match machine.host.call(
+    match call_asking(
+        machine,
         name,
         args.into_iter().map(Value::String).chain(extra).collect(),
     )? {

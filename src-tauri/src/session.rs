@@ -48,6 +48,21 @@ pub trait Front: Send + Sync {
     /// 画面が失敗を返したとき (`C-g` でやめたときは `Quit`).
     fn request(&self, op: &str, args: Vec<Value>) -> Result<Value, Error>;
 
+    /// 問いを頼み、答えを待ちます. 待つ間は、`idle` を何度も呼びます (答えを待つ間にも、タブやウィンドウを押せるように).
+    ///
+    /// # Errors
+    ///
+    /// 画面が失敗を返したとき (`C-g` でやめたときは `Quit`).
+    fn request_idle(&self, op: &str, args: Vec<Value>, idle: &dyn Fn()) -> Result<Value, Error> {
+        let _ = idle;
+        self.request(op, args)
+    }
+
+    /// 答えを待つ間に、画面から届いた入力を取り出します (取り出したものは、忘れる).
+    fn take_waiting_inputs(&self) -> Vec<Input> {
+        Vec::new()
+    }
+
     /// 画面で `C-g` を押したか (押していれば, 押したことを忘れて `true`).
     /// 入力の列で `C-g` が順番を待っている間も, キーボードマクロの繰り返しを止めるため.
     fn interrupted(&self) -> bool;
@@ -262,7 +277,69 @@ pub fn append_message(editor: &mut Editor, message: &str) {
     buffer.set_read_only(true);
 }
 
+/// ウィンドウを選び, カーソルを動かします (マウスで押した所. `anchor` が違えばそこから選ぶ).
+fn move_point(editor: &mut Editor, window: usize, pos: usize, anchor: Option<usize>) {
+    if editor.select_window(window).is_ok() {
+        let buffer = editor.current_buffer_mut();
+        let pos = buffer.char_position(pos);
+        match anchor.map(|a| buffer.char_position(a)) {
+            Some(anchor) if anchor != pos => buffer.push_mark(anchor, true),
+            _ => buffer.deactivate_mark(),
+        }
+        buffer.set_point(pos);
+    }
+}
+
+impl<F: Front> SessionUi<F> {
+    /// 答えを待つ間に届いた入力 (タブやウィンドウを押した) を処理して, 描きます.
+    fn handle_waiting(&self, eval: &dyn Fn(&str) -> Result<String, Error>) {
+        let inputs = self.front.take_waiting_inputs();
+        if inputs.is_empty() {
+            return;
+        }
+        for input in inputs {
+            let code = match input {
+                Input::Point {
+                    window,
+                    pos,
+                    anchor,
+                } => {
+                    move_point(&mut self.editor.lock_recover(), window, pos, anchor);
+                    continue;
+                }
+                Input::SelectTab { number } => format!("(tab-bar-select-tab {number})"),
+                Input::MoveTab { from, to } => format!("(tab-bar-move-tab-to {from} {to})"),
+                Input::CloseTab { number } => format!("(tab-close {number})"),
+                // 作れるのは、新しいタブだけ (ほかのコマンドは、答えが済んでから)
+                _ => "(tab-new)".to_string(),
+            };
+            if let Err(e) = eval(&code) {
+                self.show_message(&e);
+            }
+        }
+        self.send_frame();
+    }
+}
+
 impl<F: Front> Host for SessionUi<F> {
+    fn call_waiting(
+        &self,
+        op: &str,
+        args: Vec<Value>,
+        eval: &dyn Fn(&str) -> Result<String, Error>,
+    ) -> Result<Value, Error> {
+        if !matches!(op, "read-string" | "read-file-name" | "completing-read") {
+            return self.call(op, args);
+        }
+        self.send_frame();
+        let answer = self
+            .front
+            .request_idle(op, args, &|| self.handle_waiting(eval));
+        // 答えと同時に届いた分も、取りこぼさない
+        self.handle_waiting(eval);
+        answer
+    }
+
     fn call(&self, op: &str, args: Vec<Value>) -> Result<Value, Error> {
         match op {
             "message" => {
@@ -484,16 +561,7 @@ impl<F: Front> Session<F> {
 
     /// ウィンドウを選び, カーソルを動かします (マウスで押した所. `anchor` が違えばそこから選ぶ).
     fn point(&mut self, window: usize, pos: usize, anchor: Option<usize>) {
-        let mut editor = self.host().editor();
-        if editor.select_window(window).is_ok() {
-            let buffer = editor.current_buffer_mut();
-            let pos = buffer.char_position(pos);
-            match anchor.map(|a| buffer.char_position(a)) {
-                Some(anchor) if anchor != pos => buffer.push_mark(anchor, true),
-                _ => buffer.deactivate_mark(),
-            }
-            buffer.set_point(pos);
-        }
+        move_point(&mut self.host().editor(), window, pos, anchor);
     }
 
     /// 入力を 1 つ処理して描く内容を送ります.
