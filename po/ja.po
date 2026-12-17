@@ -13581,6 +13581,26 @@ msgstr "空の文字列は、バッファの名前にできません"
 msgid "Attempt to delete minibuffer or sole ordinary window"
 msgstr "ミニバッファか、唯一の通常のウィンドウを、削除しようとしました"
 
+#: core/src/editor.rs
+msgid "Buffer name ‘%s’ is in use"
+msgstr "バッファの名前 ‘%s’ は使われています"
+
+#: core/src/editor.rs
+msgid "No such buffer: %s"
+msgstr "そのバッファはありません: %s"
+
+#: core/src/editor.rs
+msgid "Window is dedicated to ‘%s’"
+msgstr "ウィンドウは ‘%s’ の専用です"
+
+#: core/src/editor.rs
+msgid "No such window: %s"
+msgstr "そのウィンドウはありません: %s"
+
+#: core/src/editor.rs
+msgid "Cannot resize window %s"
+msgstr "ウィンドウ %s の大きさを変えられません"
+
 #: core/src/kbd_macro.rs
 msgid "Already defining kbd macro"
 msgstr "すでにキーボードマクロを定義中です"
@@ -13597,6 +13617,10 @@ msgstr "検索の範囲が正しくありません (ポイントの反対側で�
 msgid "Invalid use of ‘\\’ in replacement text"
 msgstr "置換の文字列で、‘\\’ の使い方が正しくありません"
 
+#: core/src/scheme/builtins.rs
+msgid "Unknown procedure: %s"
+msgstr "知らない手続きです: %s"
+
 #: core/src/scheme/editor_host.rs
 msgid "Cannot resolve conflict in batch mode"
 msgstr "バッチモードでは、衝突を解決できません"
@@ -13609,6 +13633,14 @@ msgstr "終わりの位置が、始めの位置より前です"
 msgid "No global mark set"
 msgstr "グローバルのマークがありません"
 
+#: core/src/scheme/editor_host.rs
+msgid "Buffer %s is modified"
+msgstr "バッファ %s は変更されています"
+
+#: core/src/scheme/ert.rs
+msgid "Invalid test selector: %s"
+msgstr ""
+
 #: core/src/scheme/evaluator.rs
 msgid "The evaluator crashed"
 msgstr "評価器が異常終了しました"
@@ -13620,6 +13652,30 @@ msgstr "再帰が深すぎます"
 #: core/src/scheme/evaluator.rs
 msgid "Invalid parameter list"
 msgstr "引数のリストが正しくありません"
+
+#: core/src/scheme/evaluator.rs
+msgid "Undefined command: %s"
+msgstr "定義されていないコマンドです: %s"
+
+#: core/src/scheme/evaluator.rs
+msgid "Not a procedure: %s"
+msgstr "手続きではありません: %s"
+
+#: core/src/scheme/help.rs
+msgid "Invalid function: %s"
+msgstr "関数が正しくありません: %s"
+
+#: core/src/scheme/host.rs
+msgid "No editor is attached (%s)"
+msgstr "エディタが接続されていません (%s)"
+
+#: core/src/scheme/host.rs
+msgid "The editor did not answer (%s)"
+msgstr "エディタが答えませんでした (%s)"
+
+#: core/src/scheme/keys.rs
+msgid "Invalid key: %s"
+msgstr "キーが正しくありません: %s"
 
 #: core/src/scheme/parser.rs
 msgid "Too deeply nested"
@@ -13640,6 +13696,22 @@ msgstr "文字列が閉じていません"
 #: core/src/scheme/parser.rs
 msgid "Invalid boolean"
 msgstr "真偽の値が正しくありません"
+
+#: core/src/scheme/parser.rs
+msgid "Unexpected character: %s"
+msgstr "予期しない文字です: %s"
+
+#: core/src/scheme/system.rs
+msgid "Required feature was not provided: %s"
+msgstr "必要な機能が提供されていません: %s"
+
+#: core/src/search.rs
+msgid "Invalid character class name: %s"
+msgstr "文字クラスの名前が正しくありません: %s"
+
+#: core/src/search.rs
+msgid "Invalid ISO C character class: %s"
+msgstr "ISO C の文字クラスが正しくありません: %s"
 
 #: core/src/sexp.rs
 msgid "At top level"

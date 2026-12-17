@@ -12124,6 +12124,26 @@ msgstr ""
 msgid "Attempt to delete minibuffer or sole ordinary window"
 msgstr ""
 
+#: core/src/editor.rs
+msgid "Buffer name ‘%s’ is in use"
+msgstr ""
+
+#: core/src/editor.rs
+msgid "No such buffer: %s"
+msgstr ""
+
+#: core/src/editor.rs
+msgid "Window is dedicated to ‘%s’"
+msgstr ""
+
+#: core/src/editor.rs
+msgid "No such window: %s"
+msgstr ""
+
+#: core/src/editor.rs
+msgid "Cannot resize window %s"
+msgstr ""
+
 #: core/src/kbd_macro.rs
 msgid "Already defining kbd macro"
 msgstr ""
@@ -12140,6 +12160,10 @@ msgstr ""
 msgid "Invalid use of ‘\\’ in replacement text"
 msgstr ""
 
+#: core/src/scheme/builtins.rs
+msgid "Unknown procedure: %s"
+msgstr ""
+
 #: core/src/scheme/editor_host.rs
 msgid "Cannot resolve conflict in batch mode"
 msgstr ""
@@ -12152,6 +12176,14 @@ msgstr ""
 msgid "No global mark set"
 msgstr ""
 
+#: core/src/scheme/editor_host.rs
+msgid "Buffer %s is modified"
+msgstr ""
+
+#: core/src/scheme/ert.rs
+msgid "Invalid test selector: %s"
+msgstr ""
+
 #: core/src/scheme/evaluator.rs
 msgid "The evaluator crashed"
 msgstr ""
@@ -12162,6 +12194,30 @@ msgstr ""
 
 #: core/src/scheme/evaluator.rs
 msgid "Invalid parameter list"
+msgstr ""
+
+#: core/src/scheme/evaluator.rs
+msgid "Undefined command: %s"
+msgstr ""
+
+#: core/src/scheme/evaluator.rs
+msgid "Not a procedure: %s"
+msgstr ""
+
+#: core/src/scheme/help.rs
+msgid "Invalid function: %s"
+msgstr ""
+
+#: core/src/scheme/host.rs
+msgid "No editor is attached (%s)"
+msgstr ""
+
+#: core/src/scheme/host.rs
+msgid "The editor did not answer (%s)"
+msgstr ""
+
+#: core/src/scheme/keys.rs
+msgid "Invalid key: %s"
 msgstr ""
 
 #: core/src/scheme/parser.rs
@@ -12182,6 +12238,22 @@ msgstr ""
 
 #: core/src/scheme/parser.rs
 msgid "Invalid boolean"
+msgstr ""
+
+#: core/src/scheme/parser.rs
+msgid "Unexpected character: %s"
+msgstr ""
+
+#: core/src/scheme/system.rs
+msgid "Required feature was not provided: %s"
+msgstr ""
+
+#: core/src/search.rs
+msgid "Invalid character class name: %s"
+msgstr ""
+
+#: core/src/search.rs
+msgid "Invalid ISO C character class: %s"
 msgstr ""
 
 #: core/src/sexp.rs

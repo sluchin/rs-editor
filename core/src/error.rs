@@ -217,7 +217,7 @@ impl Error {
                 return format!("{text}: {tail}");
             }
         }
-        self.message.clone()
+        po::translate_formatted(language, &self.message).unwrap_or_else(|| self.message.clone())
     }
 
     /// `quit` (`C-g`) か.

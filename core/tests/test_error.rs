@@ -228,3 +228,25 @@ fn test_localized_translates_the_whole_message_or_the_head() {
         "End of buffer"
     );
 }
+
+#[test]
+fn test_localized_translates_the_message_with_values() {
+    // 値を埋め込んだ後の文を, 書式の形で訳す
+    assert_eq!(
+        Error::plain("No such buffer: foo.txt").localized("ja"),
+        "そのバッファはありません: foo.txt"
+    );
+    assert_eq!(
+        Error::plain("Buffer name ‘a’ is in use").localized("ja"),
+        "バッファの名前 ‘a’ は使われています"
+    );
+    // 当てはまる書式が無ければ, 元の文
+    assert_eq!(
+        Error::plain("No such thing: x").localized("ja"),
+        "No such thing: x"
+    );
+    assert_eq!(
+        Error::plain("No such buffer: x").localized("xx"),
+        "No such buffer: x"
+    );
+}

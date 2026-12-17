@@ -107,6 +107,9 @@ def docstrings(path):
 
 
 RUST_MESSAGE = re.compile(r'(?:Err\(|Error::plain\()\s*"((?:[^"\\{}]|\\.)*)"')
+# 値を埋め込む失敗の文 (format! の {..} を %s に変える)
+RUST_FORMAT = re.compile(r'(?:Err\(|Error::plain\(|invalid\()\s*&?format!\(\s*"((?:[^"\\{}]|\\.|\{[^{}"]*\})*)"')
+RUST_PLACEHOLDER = re.compile(r'\{[^{}]*\}')
 RUST_KIND = re.compile(r'^\s*\(\s*"[a-z-]+",\s*"([^"]+)",\s*&\[', re.M)
 
 
@@ -119,10 +122,12 @@ def rust_messages():
     for path in sorted((ROOT / 'core' / 'src').rglob('*.rs')):
         if path.name in ('builtin_docs.rs', 'emacs_docs.rs'):
             continue
-        texts += [(path, rust_unescape(m)) for m in RUST_MESSAGE.findall(path.read_text())]
+        source = path.read_text()
+        texts += [(path, rust_unescape(m)) for m in RUST_MESSAGE.findall(source)]
+        texts += [(path, RUST_PLACEHOLDER.sub('%s', rust_unescape(m))) for m in RUST_FORMAT.findall(source)]
     for path, msgid in texts:
         # 先頭が小文字の文は, 関数や変数の名前で始まる (開発者向け) ので除く
-        if msgid and msgid != 'error' and not msgid[0].islower() and 'expects' not in msgid and msgid not in seen:
+        if msgid and msgid != 'error' and not msgid[0].islower() and msgid[0] != '%' and 'expects' not in msgid and msgid not in seen:
             seen.add(msgid)
             found.append((path, msgid))
     return found

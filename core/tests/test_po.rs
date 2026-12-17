@@ -47,3 +47,19 @@ fn every_embedded_file_is_a_readable_catalog() {
 fn a_broken_file_is_not_a_catalog() {
     assert!(parse(b"not a mo file").is_none());
 }
+
+#[test]
+fn test_translate_formatted_takes_the_values_in_order() {
+    use rseditor_core::scheme::po::translate_formatted;
+    assert_eq!(
+        translate_formatted("ja", "No such window: 3").as_deref(),
+        Some("そのウィンドウはありません: 3")
+    );
+    // 固定の部分が合わなければ None. 末尾が違うのも None
+    assert_eq!(translate_formatted("ja", "No such window"), None);
+    assert_eq!(
+        translate_formatted("ja", "Window is dedicated to ‘a’ x"),
+        None
+    );
+    assert_eq!(translate_formatted("xx", "No such window: 3"), None);
+}
