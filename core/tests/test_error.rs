@@ -207,3 +207,24 @@ fn test_evaluator_keeps_the_failing_forms_while_init_file_debug_is_true() {
         .unwrap();
     assert_eq!(ev.eval("(deep 50)").unwrap_err().trace().len(), 30);
 }
+
+#[test]
+fn test_localized_translates_the_whole_message_or_the_head() {
+    // 文全体の翻訳
+    assert_eq!(
+        Error::new("end-of-buffer", vec![]).localized("ja"),
+        "バッファの末尾です"
+    );
+    // 先頭の説明だけ訳し, データはそのまま
+    assert_eq!(
+        Error::wrong_type("stringp", &Value::Number(3.0)).localized("ja"),
+        "引数の型が正しくありません: stringp, 3"
+    );
+    // 訳が無い文, 知らない言語は, 元の文
+    assert_eq!(Error::plain("boom").localized("ja"), "boom");
+    assert_eq!(Error::plain("a: b").localized("ja"), "a: b");
+    assert_eq!(
+        Error::new("end-of-buffer", vec![]).localized("xx"),
+        "End of buffer"
+    );
+}

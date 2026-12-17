@@ -12729,6 +12729,182 @@ msgstr "xref の履歴の終わりです"
 msgid "There is no default identifier"
 msgstr "既定の識別子がありません"
 
+#: core/src/error.rs
+msgid "Quit"
+msgstr "中断しました"
+
+#: core/src/error.rs
+msgid "Args out of range"
+msgstr "引数が範囲の外です"
+
+#: core/src/error.rs
+msgid "Arithmetic error"
+msgstr "算術のエラー"
+
+#: core/src/error.rs
+msgid "Arithmetic overflow error"
+msgstr "算術のあふれ"
+
+#: core/src/error.rs
+msgid "Beginning of buffer"
+msgstr "バッファの先頭です"
+
+#: core/src/error.rs
+msgid "End of buffer"
+msgstr "バッファの末尾です"
+
+#: core/src/error.rs
+msgid "Buffer is read-only"
+msgstr "バッファは読み取り専用です"
+
+#: core/src/error.rs
+msgid "Text is read-only"
+msgstr "文字は読み取り専用です"
+
+#: core/src/error.rs
+msgid "Invalid function"
+msgstr "関数が正しくありません"
+
+#: core/src/error.rs
+msgid "Invalid read syntax"
+msgstr "読み取りの構文が正しくありません"
+
+#: core/src/error.rs
+msgid "Invalid regexp"
+msgstr "正規表現が正しくありません"
+
+#: core/src/error.rs
+msgid "No catch for tag"
+msgstr "タグに対応する catch がありません"
+
+#: core/src/error.rs
+msgid "Scan error"
+msgstr "走査のエラー"
+
+#: core/src/error.rs
+msgid "Search failed"
+msgstr "検索に失敗しました"
+
+#: core/src/error.rs
+msgid "End of file during parsing"
+msgstr "解析の途中でファイルが終わりました"
+
+#: core/src/error.rs
+msgid "File error"
+msgstr "ファイルのエラー"
+
+#: core/src/error.rs
+msgid "File is missing"
+msgstr "ファイルがありません"
+
+#: core/src/error.rs
+msgid "File already exists"
+msgstr "ファイルはすでにあります"
+
+#: core/src/error.rs
+msgid "Cannot set file date"
+msgstr "ファイルの日時を設定できません"
+
+#: core/src/error.rs
+msgid "Wrong type argument"
+msgstr "引数の型が正しくありません"
+
+#: core/src/error.rs
+msgid "Wrong number of arguments"
+msgstr "引数の数が正しくありません"
+
+#: core/src/error.rs
+msgid "Symbol's value as variable is void"
+msgstr "記号の変数としての値が、空です"
+
+#: core/src/error.rs
+msgid "Symbol's function definition is void"
+msgstr "記号の関数の定義が、空です"
+
+#: core/src/error.rs
+msgid "Attempt to set a constant symbol"
+msgstr "定数の記号に、値を設定しようとしました"
+
+#: core/src/error.rs
+msgid "Assertion failed"
+msgstr "表明に失敗しました"
+
+#: core/src/comment.rs
+msgid "No comment syntax is defined"
+msgstr "コメントの構文が定義されていません"
+
+#: core/src/editor.rs
+msgid "Empty string is invalid as a buffer name"
+msgstr "空の文字列は、バッファの名前にできません"
+
+#: core/src/editor.rs
+msgid "Attempt to delete minibuffer or sole ordinary window"
+msgstr "ミニバッファか、唯一の通常のウィンドウを、削除しようとしました"
+
+#: core/src/kbd_macro.rs
+msgid "Already defining kbd macro"
+msgstr "すでにキーボードマクロを定義中です"
+
+#: core/src/kbd_macro.rs
+msgid "Not defining kbd macro"
+msgstr "キーボードマクロを定義中ではありません"
+
+#: core/src/paragraph.rs
+msgid "Invalid search bound (wrong side of point)"
+msgstr "検索の範囲が正しくありません (ポイントの反対側です)"
+
+#: core/src/replace.rs
+msgid "Invalid use of ‘\\’ in replacement text"
+msgstr "置換の文字列で、‘\\’ の使い方が正しくありません"
+
+#: core/src/scheme/editor_host.rs
+msgid "Cannot resolve conflict in batch mode"
+msgstr "バッチモードでは、衝突を解決できません"
+
+#: core/src/scheme/editor_host.rs
+msgid "End position is smaller than start position"
+msgstr "終わりの位置が、始めの位置より前です"
+
+#: core/src/scheme/editor_host.rs
+msgid "No global mark set"
+msgstr "グローバルのマークがありません"
+
+#: core/src/scheme/evaluator.rs
+msgid "The evaluator crashed"
+msgstr "評価器が異常終了しました"
+
+#: core/src/scheme/evaluator.rs
+msgid "Too deep recursion"
+msgstr "再帰が深すぎます"
+
+#: core/src/scheme/evaluator.rs
+msgid "Invalid parameter list"
+msgstr "引数のリストが正しくありません"
+
+#: core/src/scheme/parser.rs
+msgid "Too deeply nested"
+msgstr "入れ子が深すぎます"
+
+#: core/src/scheme/parser.rs
+msgid "Unclosed list"
+msgstr "リストが閉じていません"
+
+#: core/src/scheme/parser.rs
+msgid "Invalid escape sequence"
+msgstr "エスケープの並びが正しくありません"
+
+#: core/src/scheme/parser.rs
+msgid "Unclosed string"
+msgstr "文字列が閉じていません"
+
+#: core/src/scheme/parser.rs
+msgid "Invalid boolean"
+msgstr "真偽の値が正しくありません"
+
+#: core/src/sexp.rs
+msgid "At top level"
+msgstr "最上位です"
+
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:all-key-bindings"
 msgid ""

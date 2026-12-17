@@ -7,6 +7,7 @@ use std::fmt;
 use std::ops::Deref;
 
 use crate::scheme::builtins::print_string;
+use crate::scheme::po;
 use crate::scheme::value::Value;
 
 /// Lisp のエラー.
@@ -193,6 +194,30 @@ impl Error {
     /// 表示する文 (`error-message-string`).
     pub fn message(&self) -> &str {
         &self.message
+    }
+
+    /// 表示する文を, 言語に訳します (エコー領域に出すとき).
+    ///
+    /// 文全体の翻訳があれば, それを返します. 無ければ, 先頭の説明 (`: ` の前. `Wrong type argument: stringp, 3` の
+    /// `Wrong type argument`) を訳して, 後ろ (データ) はそのままつなぎます. どちらも無ければ, 元の文です.
+    ///
+    /// # Arguments
+    ///
+    /// * `language` - 言語 (`ja` など).
+    ///
+    /// # Returns
+    ///
+    /// 表示する文.
+    pub fn localized(&self, language: &str) -> String {
+        if let Some(text) = po::translate_message(language, &self.message) {
+            return text;
+        }
+        if let Some((head, tail)) = self.message.split_once(": ") {
+            if let Some(text) = po::translate_message(language, head) {
+                return format!("{text}: {tail}");
+            }
+        }
+        self.message.clone()
     }
 
     /// `quit` (`C-g`) か.

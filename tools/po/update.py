@@ -6,6 +6,7 @@
 - core/src/scheme/builtin_docs.rs と emacs_docs.rs (組み込みの手続き (Rust) の docstring の表) の docstring も集める。
 - lisp/*.scm の `define` と `define-command` の docstring を集める
   (関数は, 引数の後の文字列 (本体が文字列だけなら, docstring でない). 変数は, `(define name value "doc")` の 3 つ目)。
+- Rust が出す, 利用者向けの文も集める: `core/src/error.rs` の種類の説明 (`End of buffer` など) と, `core/src/` の静的な `Err("...")` と `Error::plain("...")` (Scheme の手続きの使い方の誤り (`expects` を含む文) と, 値を埋め込む文は除く)。
 - lisp/*.scm の `(message "..." ...)`, `(error "..." ...)`, `(user-error "..." ...)` の書式 (文字列のリテラル) も集める。
 - docstring の msgctxt は `function:名前` か `variable:名前`, msgid は docstring (英語)。メッセージの msgctxt は無く, msgid は書式 (英語)。
 - 各言語の PO は, 同じ msgctxt の翻訳を残す。docstring が変わった翻訳は, `#, fuzzy` の印を付け,
@@ -98,6 +99,28 @@ def docstrings(path):
         elif isinstance(target, str) and not isinstance(target, Str):
             if len(form) == 4 and isinstance(form[3], Str):
                 found.append((f'variable:{target}', str(form[3])))
+    return found
+
+
+RUST_MESSAGE = re.compile(r'(?:Err\(|Error::plain\()\s*"((?:[^"\\{}]|\\.)*)"')
+RUST_KIND = re.compile(r'^\s*\(\s*"[a-z-]+",\s*"([^"]+)",\s*&\[', re.M)
+
+
+def rust_messages():
+    """Rust が出す利用者向けの文の [(ファイル, msgid)] (種類の説明, 静的な失敗の文. 重複を除く)."""
+    found = []
+    seen = set()
+    error_rs = ROOT / 'core' / 'src' / 'error.rs'
+    texts = [(error_rs, m) for m in RUST_KIND.findall(error_rs.read_text())]
+    for path in sorted((ROOT / 'core' / 'src').rglob('*.rs')):
+        if path.name in ('builtin_docs.rs', 'emacs_docs.rs'):
+            continue
+        texts += [(path, rust_unescape(m)) for m in RUST_MESSAGE.findall(path.read_text())]
+    for path, msgid in texts:
+        # 先頭が小文字の文は, 関数や変数の名前で始まる (開発者向け) ので除く
+        if msgid and msgid != 'error' and not msgid[0].islower() and 'expects' not in msgid and msgid not in seen:
+            seen.add(msgid)
+            found.append((path, msgid))
     return found
 
 
@@ -224,6 +247,11 @@ def pot_entries():
                 seen.add(msgid)
                 entries.append({'comments': [f'#: {path.relative_to(ROOT)}'], 'flags': set(),
                                 'ctxt': None, 'id': msgid, 'str': ''})
+    for path, msgid in rust_messages():
+        if msgid not in seen:
+            seen.add(msgid)
+            entries.append({'comments': [f'#: {path.relative_to(ROOT)}'], 'flags': set(),
+                            'ctxt': None, 'id': msgid, 'str': ''})
     # Lisp で定義し直した名前は, Lisp の docstring が表の docstring に勝つ (評価器の環境で, 後の定義が前の定義を隠す)
     defined = {e['ctxt'] for e in entries}
     for name in ('builtin_docs.rs', 'emacs_docs.rs'):

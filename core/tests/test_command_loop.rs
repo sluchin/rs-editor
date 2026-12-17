@@ -518,3 +518,19 @@ fn test_delete_selection_mode_replaces_the_active_region() {
         "#f"
     );
 }
+
+#[test]
+fn test_a_failed_command_is_told_in_the_message_language() {
+    let mut commands = setup();
+    press(&mut commands, "C-f");
+    assert_eq!(message(&commands), "End of buffer");
+
+    commands.eval("(set! message-language \"ja\")").unwrap();
+    press(&mut commands, "C-f");
+    assert_eq!(message(&commands), "バッファの末尾です");
+
+    // 言語が文字列でないときは, 元の文
+    commands.eval("(set! message-language #f)").unwrap();
+    press(&mut commands, "C-f");
+    assert_eq!(message(&commands), "End of buffer");
+}

@@ -142,6 +142,22 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         self.host.ui().say(text);
     }
 
+    /// 失敗の文を, 変数 `message-language` の言語に訳します (エコー領域に出すとき).
+    ///
+    /// # Arguments
+    ///
+    /// * `error` - 失敗.
+    ///
+    /// # Returns
+    ///
+    /// 表示する文. 言語が無ければ, 元の文.
+    fn localized(&self, error: &Error) -> String {
+        match self.variable("message-language") {
+            Value::String(language) => error.localized(&language),
+            _ => error.message().to_string(),
+        }
+    }
+
     /// 前置引数を読んでいる間 (`universal-argument-map`) のキーなら, 受けるコマンドの名前を返します.
     fn prefix_command(&self, key: &str) -> Option<&'static str> {
         if !self.pending.lock_recover().is_empty()
@@ -357,7 +373,7 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         if let Err(error) = outcome {
             // マクロは, 失敗したところで止める
             self.host.ui().stop_macro();
-            self.say(&error);
+            self.say(&self.localized(&error));
             // `debug-on-error` が真なら, 失敗した式の跡を `*Backtrace*` に出す
             if self.variable("debug-on-error").is_non_nil() && !error.trace().is_empty() {
                 let text = crate::startup::init_error_text(&error, true);
