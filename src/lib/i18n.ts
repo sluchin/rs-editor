@@ -29,6 +29,16 @@ const JA: Catalog = {
   'New file': '新しいファイル',
   Refresh: '再読み込み',
   'Could not start the shell: {error}': '起動に失敗しました: {error}',
+  'No such file or directory': 'ファイルかディレクトリがありません',
+  'Permission denied': '権限がありません',
+  'File exists': 'すでにあります',
+  'Is a directory': 'ディレクトリです',
+  'Not a directory': 'ディレクトリではありません',
+  'Directory not empty': 'ディレクトリが空ではありません',
+  'Read-only file system': '読み取り専用のファイルシステムです',
+  'No space left on device': '空き容量がありません',
+  'Invalid argument': '引数が正しくありません',
+  'File name too long': 'ファイルの名前が長すぎます',
 }
 
 /** 言語ごとの翻訳の表. */
@@ -75,4 +85,20 @@ export function getLanguage(): string {
 export function t(text: string, values: Record<string, string> = {}): string {
   const translated = CATALOGS[current]?.[text] ?? text
   return translated.replace(/\{(\w+)\}/g, (match, name: string) => values[name] ?? match)
+}
+
+/**
+ * ファイル操作の失敗の文 (`パス: 理由 (os error 番号)`) の、理由を訳します.
+ * 理由は OS が返す英語の文で、翻訳の表に無い理由は、そのまま返します. `: ` の無い文は、全体を理由として扱います.
+ *
+ * @param message - 失敗の文.
+ * @returns 訳した文.
+ */
+export function translateError(message: string): string {
+  const at = message.lastIndexOf(': ')
+  const head = at < 0 ? '' : message.slice(0, at + 2)
+  const tail = message.slice(head.length)
+  const suffix = / \(os error \d+\)$/.exec(tail)?.[0] ?? ''
+  const reason = tail.slice(0, tail.length - suffix.length)
+  return `${head}${t(reason)}${suffix}`
 }

@@ -350,6 +350,13 @@ describe('ProjectTree', () => {
     await vi.waitFor(() => expect(notice()).toBe('Error: exists'))
     press('n')
     expect(notice()).toBeUndefined()
+    // OS の理由は, 訳して出す
+    ops.createPath.mockRejectedValueOnce('/r/dup: File exists (os error 17)')
+    press('a')
+    type('dup')
+    fireEvent.keyDown(input(), { key: 'Enter' })
+    await vi.waitFor(() => expect(notice()).toBe('/r/dup: すでにあります (os error 17)'))
+    press('n')
     // ヘッダーの + でも, 根に作れる. Escape と C-g でやめる
     fireEvent.click(view.container.querySelector('[title="新しいファイル"]') as HTMLElement)
     expect(input()).not.toBeNull()

@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadTreeWidth, saveTreeWidth } from '../lib/treeState'
-import { t } from '../lib/i18n'
+import { t, translateError } from '../lib/i18n'
 import ContextMenu from './ContextMenu'
 import '../styles/ProjectTree.css'
 
@@ -142,7 +142,7 @@ export default function ProjectTree({
         )
         setEntries((prev) => ({ ...prev, [dir]: names }))
       } catch (err) {
-        setEntries((prev) => ({ ...prev, [dir]: { error: String(err) } }))
+        setEntries((prev) => ({ ...prev, [dir]: { error: translateError(String(err)) } }))
       }
     },
     [listDirectory],
@@ -350,7 +350,7 @@ export default function ProjectTree({
     try {
       await action()
     } catch (err) {
-      setNotice(String(err))
+      setNotice(translateError(String(err)))
     }
     container.current?.focus()
   }

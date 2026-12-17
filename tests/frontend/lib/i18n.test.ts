@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest'
-import { getLanguage, languageOf, setLanguage, t } from '@/lib/i18n'
+import { getLanguage, languageOf, setLanguage, t, translateError } from '@/lib/i18n'
 
 describe('i18n', () => {
   afterEach(() => setLanguage('ja'))
@@ -26,5 +26,22 @@ describe('i18n', () => {
     expect(t('No such text')).toBe('No such text')
     // 値が足りない {名前} は、そのまま残す
     expect(t('Hello {who}')).toBe('Hello {who}')
+  })
+
+  it('失敗の文の理由を訳すこと (os error の番号は残す)', () => {
+    setLanguage('ja')
+    expect(translateError('/a/b: File exists')).toBe('/a/b: すでにあります')
+    expect(translateError('/a: b/c: Permission denied (os error 13)')).toBe(
+      '/a: b/c: 権限がありません (os error 13)',
+    )
+    // 知らない理由と, 理由の無い文は, そのまま
+    expect(translateError('/a: Something else')).toBe('/a: Something else')
+    expect(translateError('boom')).toBe('boom')
+    // パスの無い文は, 全体が理由
+    expect(translateError('No such file or directory (os error 2)')).toBe(
+      'ファイルかディレクトリがありません (os error 2)',
+    )
+    setLanguage('en')
+    expect(translateError('/a: File exists')).toBe('/a: File exists')
   })
 })
