@@ -9,6 +9,8 @@ pub mod logging;
 pub mod search;
 pub mod session;
 pub mod terminal;
+/// ウィンドウの大きさ・位置・最大化の状態を保存して復元するモジュール.
+pub mod window_state;
 
 pub use rseditor_core::{atomic, scheme};
 
@@ -27,6 +29,10 @@ const EDITOR_TIMEOUT: Duration = Duration::from_secs(5);
 /// Tauri の起動に失敗したとき.
 #[cfg(not(tarpaulin_include))]
 pub fn run() {
+    // Wayland では, ウィンドウの位置を扱えない. 位置を記憶できるよう, XWayland (X11) で動かす.
+    // GTK の初期化の前 (スレッドを作る前) に設定する.
+    #[cfg(target_os = "linux")]
+    window_state::prefer_x11();
     logging::init_logging();
     log::info!("Started rseditor {}", env!("CARGO_PKG_VERSION"));
     tauri::Builder::default()
@@ -48,6 +54,27 @@ pub fn run() {
             terminal::resize_terminal,
             terminal::stop_terminal
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .setup(|app| {
+            if let Some(window) = window_state::main_window(app) {
+                window_state::restore(&window);
+            }
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { .. } = event {
+                if let Some(window) = window_state::main_window(window) {
+                    window_state::save(&window);
+                }
+            }
+        })
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, event| {
+            // macOS の Cmd+Q のように, ウィンドウを閉じる操作を経ずに終了する場合も保存する.
+            if let tauri::RunEvent::ExitRequested { .. } = event {
+                if let Some(window) = window_state::main_window(app) {
+                    window_state::save(&window);
+                }
+            }
+        });
 }
