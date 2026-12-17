@@ -418,7 +418,7 @@ etc."
 (define (files--find-file-read-only finder filename)
   "Visit FILENAME with FINDER and make its buffer read-only."
   (if (not (file-exists? filename))
-      (error (format "%s does not exist" filename)))
+      (error "%s does not exist" filename))
   (with-current-buffer (find-file-noselect filename)
     (set-buffer-read-only #t))
   (finder filename))
@@ -478,9 +478,9 @@ Ask before replacing the buffer text. The buffer is marked as modified."
         (auto (make-auto-save-file-name)))
     (cond ((not file) (message "This buffer is not visiting a file"))
           ((and (file-exists? file) (not (file-exists? auto)))
-           (message (format "Auto save file %s does not exist" auto)))
+           (message "Auto save file %s does not exist" auto))
           ((not (file-newer-than-file-p auto file))
-           (message (format "Auto-save file %s not current" auto)))
+           (message "Auto-save file %s not current" auto))
           (else
            (when (yes-or-no-p (format "Recover auto save file %s? " auto))
              (files--set-buffer-text (read-file-string auto) #t))

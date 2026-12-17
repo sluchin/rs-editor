@@ -10436,6 +10436,14 @@ msgstr ""
 msgid "This buffer has been killed"
 msgstr ""
 
+#: lisp/buff-menu.scm
+msgid "Error saving %s"
+msgstr ""
+
+#: lisp/compile.scm
+msgid "%s locus from %s"
+msgstr ""
+
 #: lisp/compile.scm
 msgid "No buffers contain error message locations"
 msgstr ""
@@ -10445,11 +10453,51 @@ msgid "No error here"
 msgstr ""
 
 #: lisp/compile.scm
+msgid "Compile command: "
+msgstr ""
+
+#: lisp/compile.scm
+msgid "Compilation %s"
+msgstr ""
+
+#: lisp/compile.scm
 msgid "Not in a compilation buffer"
 msgstr ""
 
 #: lisp/compile.scm
+msgid "Grep %s with %s found"
+msgstr ""
+
+#: lisp/compile.scm
 msgid "The *grep* process is not running"
+msgstr ""
+
+#: lisp/compile.scm
+msgid "Run grep (regexp): "
+msgstr ""
+
+#: lisp/compile.scm
+msgid "In directory: "
+msgstr ""
+
+#: lisp/compile.scm
+msgid "Search for (regexp): "
+msgstr ""
+
+#: lisp/compile.scm
+msgid "Files (wildcards): "
+msgstr ""
+
+#: lisp/compile.scm
+msgid "Base directory: "
+msgstr ""
+
+#: lisp/compile.scm
+msgid "Run find-grep (regexp): "
+msgstr ""
+
+#: lisp/compile.scm
+msgid "Directory: "
 msgstr ""
 
 #: lisp/compile.scm
@@ -10461,7 +10509,31 @@ msgid "No possible abbreviation preceding point"
 msgstr ""
 
 #: lisp/dabbrev.scm
+msgid "No further dynamic expansion for ‘%s’ found"
+msgstr ""
+
+#: lisp/dabbrev.scm
+msgid "No dynamic expansion for ‘%s’ found"
+msgstr ""
+
+#: lisp/dabbrev.scm
 msgid "Scanning for dabbrevs...done"
+msgstr ""
+
+#: lisp/dabbrev.scm
+msgid "No dynamic expansion for \"%s\" found"
+msgstr ""
+
+#: lisp/dabbrev.scm
+msgid "No dynamic expansion for \"%s\" found in this-buffer"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "Dired (directory): "
+msgstr ""
+
+#: lisp/dired.scm
+msgid "Dired in other window (directory): "
 msgstr ""
 
 #: lisp/dired.scm
@@ -10477,11 +10549,27 @@ msgid "No next marked file"
 msgstr ""
 
 #: lisp/dired.scm
+msgid "Goto file: "
+msgstr ""
+
+#: lisp/dired.scm
 msgid "%s %ss%s..."
 msgstr ""
 
 #: lisp/dired.scm
 msgid "%s %s%s %s%s"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "Unmark files (regexp): "
+msgstr ""
+
+#: lisp/dired.scm
+msgid "Mark files (regexp): "
+msgstr ""
+
+#: lisp/dired.scm
+msgid "Flag for deletion (regexp): "
 msgstr ""
 
 #: lisp/dired.scm
@@ -10493,7 +10581,11 @@ msgid "Can only kill file lines"
 msgstr ""
 
 #: lisp/dired.scm
-msgid "Killed %d line%s."
+msgid "Killed %d line."
+msgstr ""
+
+#: lisp/dired.scm
+msgid "Killed %d lines."
 msgstr ""
 
 #: lisp/dired.scm
@@ -10513,6 +10605,10 @@ msgid "(No deletions requested)"
 msgstr ""
 
 #: lisp/dired.scm
+msgid "Target must be a directory: %s"
+msgstr ""
+
+#: lisp/dired.scm
 msgid "%s: %d of %d"
 msgstr ""
 
@@ -10521,11 +10617,47 @@ msgid "%s: %d file%s done"
 msgstr ""
 
 #: lisp/dired.scm
+msgid "Create directory: "
+msgstr ""
+
+#: lisp/dired.scm
 msgid "%s"
+msgstr ""
+
+#: lisp/eldoc.scm
+msgid "Eldoc mode enabled"
+msgstr ""
+
+#: lisp/eldoc.scm
+msgid "Eldoc mode disabled"
+msgstr ""
+
+#: lisp/files.scm
+msgid "Find file: "
+msgstr ""
+
+#: lisp/files.scm
+msgid "Find file in other window: "
+msgstr ""
+
+#: lisp/files.scm
+msgid "Find alternate file: "
 msgstr ""
 
 #: lisp/files.scm
 msgid "Aborted"
+msgstr ""
+
+#: lisp/files.scm
+msgid "Insert file: "
+msgstr ""
+
+#: lisp/files.scm
+msgid "Write region to file: "
+msgstr ""
+
+#: lisp/files.scm
+msgid "Copy file: "
 msgstr ""
 
 #: lisp/files.scm
@@ -10537,7 +10669,23 @@ msgid "Auto-saving...done"
 msgstr ""
 
 #: lisp/files.scm
+msgid "Set visited file name: "
+msgstr ""
+
+#: lisp/files.scm
+msgid "Append to file: "
+msgstr ""
+
+#: lisp/files.scm
+msgid "Rename visited file to: "
+msgstr ""
+
+#: lisp/files.scm
 msgid "Can’t rename buffer to a directory file name"
+msgstr ""
+
+#: lisp/files.scm
+msgid "Save file: "
 msgstr ""
 
 #: lisp/files.scm
@@ -10553,6 +10701,10 @@ msgid "Canceled"
 msgstr ""
 
 #: lisp/files.scm
+msgid "Write file: "
+msgstr ""
+
+#: lisp/files.scm
 msgid "(No files need saving)"
 msgstr ""
 
@@ -10565,11 +10717,55 @@ msgid "Reverted buffer"
 msgstr ""
 
 #: lisp/files.scm
+msgid "Modification-flag set"
+msgstr ""
+
+#: lisp/files.scm
+msgid "Modification-flag cleared"
+msgstr ""
+
+#: lisp/files.scm
+msgid "%s does not exist"
+msgstr ""
+
+#: lisp/files.scm
+msgid "Find file read-only: "
+msgstr ""
+
+#: lisp/files.scm
+msgid "Find file read-only other window: "
+msgstr ""
+
+#: lisp/files.scm
+msgid "List directory (verbose): "
+msgstr ""
+
+#: lisp/files.scm
+msgid "List directory (brief): "
+msgstr ""
+
+#: lisp/files.scm
 msgid "This buffer is not visiting a file"
+msgstr ""
+
+#: lisp/files.scm
+msgid "Auto save file %s does not exist"
+msgstr ""
+
+#: lisp/files.scm
+msgid "Auto-save file %s not current"
 msgstr ""
 
 #: lisp/help-fns.scm
 msgid "No original text for this help"
+msgstr ""
+
+#: lisp/help-fns.scm
+msgid "Showing the original text"
+msgstr ""
+
+#: lisp/help-fns.scm
+msgid "Showing the translated text"
 msgstr ""
 
 #: lisp/help-fns.scm
@@ -10593,6 +10789,14 @@ msgid "No more links"
 msgstr ""
 
 #: lisp/help.scm
+msgid "%s is void as a variable"
+msgstr ""
+
+#: lisp/help.scm
+msgid "I don't know anything about %s"
+msgstr ""
+
+#: lisp/help.scm
 msgid "%s runs the command %s (found in global-map)"
 msgstr ""
 
@@ -10609,6 +10813,14 @@ msgid "%s is on %s"
 msgstr ""
 
 #: lisp/hippie-exp.scm
+msgid "No expansion found"
+msgstr ""
+
+#: lisp/hippie-exp.scm
+msgid "No further expansions found"
+msgstr ""
+
+#: lisp/hippie-exp.scm
 msgid "Using %s"
 msgstr ""
 
@@ -10621,7 +10833,23 @@ msgid "%d items"
 msgstr ""
 
 #: lisp/howm.scm
+msgid "Search: "
+msgstr ""
+
+#: lisp/howm.scm
+msgid "Search (regexp): "
+msgstr ""
+
+#: lisp/howm.scm
 msgid "Not a file buffer"
+msgstr ""
+
+#: lisp/howm.scm
+msgid "Occur (regexp): "
+msgstr ""
+
+#: lisp/howm.scm
+msgid "Search (roma): "
 msgstr ""
 
 #: lisp/howm.scm
@@ -10633,7 +10861,15 @@ msgid "Random walk: C-c , w で次へ"
 msgstr ""
 
 #: lisp/howm.scm
+msgid "RET (done), x (cancel), symbol (type), num (laziness): "
+msgstr ""
+
+#: lisp/howm.scm
 msgid "Can't understand %s."
+msgstr ""
+
+#: lisp/howm.scm
+msgid "Every? [RET(all), num(days), w(week), m(month), y(year)] "
 msgstr ""
 
 #: lisp/howm.scm
@@ -10654,6 +10890,10 @@ msgstr ""
 
 #: lisp/howm.scm
 msgid "Discarded"
+msgstr ""
+
+#: lisp/howm.scm
+msgid "Keyword: "
 msgstr ""
 
 #: lisp/howm.scm
@@ -10688,8 +10928,32 @@ msgstr ""
 msgid "No items suitable for an index found in this buffer"
 msgstr ""
 
+#: lisp/imenu.scm
+msgid "Index item: "
+msgstr ""
+
+#: lisp/imenu.scm
+msgid "No such index entry: %s"
+msgstr ""
+
+#: lisp/info.scm
+msgid "Cannot read %s"
+msgstr ""
+
+#: lisp/info.scm
+msgid "Info file %s not found"
+msgstr ""
+
+#: lisp/info.scm
+msgid "Couldn't find documentation for %s"
+msgstr ""
+
 #: lisp/isearch.scm
 msgid "Mark saved where search started"
+msgstr ""
+
+#: lisp/isearch.scm
+msgid "Quote: "
 msgstr ""
 
 #: lisp/isearch.scm
@@ -10713,6 +10977,22 @@ msgid "No keyboard macro defined"
 msgstr ""
 
 #: lisp/kmacro.scm
+msgid "Macro counter value: "
+msgstr ""
+
+#: lisp/kmacro.scm
+msgid "Add to macro counter: "
+msgstr ""
+
+#: lisp/kmacro.scm
+msgid "Macro Counter Format: "
+msgstr ""
+
+#: lisp/kmacro.scm
+msgid "Bind last macro to key (for example C-c a): "
+msgstr ""
+
+#: lisp/kmacro.scm
 msgid "Bound %s to %s"
 msgstr ""
 
@@ -10730,6 +11010,14 @@ msgstr ""
 
 #: lisp/kmacro.scm
 msgid "Not in the *Edit Macro* buffer"
+msgstr ""
+
+#: lisp/kmacro.scm
+msgid "Macro changed"
+msgstr ""
+
+#: lisp/kmacro.scm
+msgid "Macro is empty"
 msgstr ""
 
 #: lisp/kmacro.scm
@@ -10768,6 +11056,14 @@ msgstr ""
 msgid "No match"
 msgstr ""
 
+#: lisp/modes.scm
+msgid "%s %s%s"
+msgstr ""
+
+#: lisp/org-lint.scm
+msgid "Invalid argument `%S' for `org-lint'"
+msgstr ""
+
 #: lisp/org-lint.scm
 msgid "Org linting process starting..."
 msgstr ""
@@ -10790,6 +11086,14 @@ msgstr ""
 
 #: lisp/org.scm
 msgid "CHILDREN"
+msgstr ""
+
+#: lisp/org.scm
+msgid "SUBTREE (NO CHILDREN)"
+msgstr ""
+
+#: lisp/org.scm
+msgid "SUBTREE"
 msgstr ""
 
 #: lisp/org.scm
@@ -10817,6 +11121,14 @@ msgid "Cannot move past superior level or buffer limit"
 msgstr ""
 
 #: lisp/org.scm
+msgid "Cannot move further down"
+msgstr ""
+
+#: lisp/org.scm
+msgid "Cannot move further up"
+msgstr ""
+
+#: lisp/org.scm
 msgid "No formulas"
 msgstr ""
 
@@ -10826,6 +11138,14 @@ msgstr ""
 
 #: lisp/org.scm
 msgid "Not at an item"
+msgstr ""
+
+#: lisp/org.scm
+msgid "Cannot move this item further down"
+msgstr ""
+
+#: lisp/org.scm
+msgid "Cannot move this item further up"
 msgstr ""
 
 #: lisp/org.scm
@@ -10853,6 +11173,14 @@ msgid "Not in an item"
 msgstr ""
 
 #: lisp/org.scm
+msgid "On last item"
+msgstr ""
+
+#: lisp/org.scm
+msgid "On first item"
+msgstr ""
+
+#: lisp/org.scm
 msgid "Cannot toggle checkbox outside of a list"
 msgstr ""
 
@@ -10862,6 +11190,14 @@ msgstr ""
 
 #: lisp/org.scm
 msgid "Cannot read date: %s"
+msgstr ""
+
+#: lisp/org.scm
+msgid "Scheduled to %s"
+msgstr ""
+
+#: lisp/org.scm
+msgid "Deadline on %s"
 msgstr ""
 
 #: lisp/org.scm
@@ -10893,11 +11229,19 @@ msgid "Table already exists"
 msgstr ""
 
 #: lisp/org.scm
+msgid "Table size Columns x Rows [e.g. 5x2]: "
+msgstr ""
+
+#: lisp/org.scm
 msgid "Invalid table size: %s"
 msgstr ""
 
 #: lisp/org.scm
 msgid "Nothing to sort"
+msgstr ""
+
+#: lisp/org.scm
+msgid "Sort: [a]lpha  [n]umeric  [p]riority  [t]ime  t[o]do order  A/N/P/T/O means reversed: "
 msgstr ""
 
 #: lisp/org.scm
@@ -10933,6 +11277,14 @@ msgid "Stored: %s"
 msgstr ""
 
 #: lisp/org.scm
+msgid "Link: "
+msgstr ""
+
+#: lisp/org.scm
+msgid "Description: "
+msgstr ""
+
+#: lisp/org.scm
 msgid "No link selected"
 msgstr ""
 
@@ -10949,6 +11301,18 @@ msgid "No match for fuzzy expression: %s"
 msgstr ""
 
 #: lisp/org.scm
+msgid "Match: "
+msgstr ""
+
+#: lisp/org.scm
+msgid "Search for: "
+msgstr ""
+
+#: lisp/org.scm
+msgid "Press key for an agenda command: "
+msgstr ""
+
+#: lisp/org.scm
 msgid "Invalid agenda command: %s"
 msgstr ""
 
@@ -10958,6 +11322,10 @@ msgstr ""
 
 #: lisp/org.scm
 msgid "Not allowed in this agenda"
+msgstr ""
+
+#: lisp/org.scm
+msgid "Select a capture template: "
 msgstr ""
 
 #: lisp/org.scm
@@ -10984,6 +11352,10 @@ msgstr ""
 msgid "No Org buffers"
 msgstr ""
 
+#: lisp/org.scm
+msgid "Org buffer: "
+msgstr ""
+
 #: lisp/paredit.scm
 msgid "No list to close"
 msgstr ""
@@ -11005,7 +11377,35 @@ msgid "Nothing to wrap"
 msgstr ""
 
 #: lisp/project.scm
+msgid "Select project: "
+msgstr ""
+
+#: lisp/project.scm
+msgid "Select directory: "
+msgstr ""
+
+#: lisp/project.scm
+msgid "Dired: "
+msgstr ""
+
+#: lisp/project.scm
 msgid "No buffers to kill"
+msgstr ""
+
+#: lisp/project.scm
+msgid "No matches for: %s"
+msgstr ""
+
+#: lisp/project.scm
+msgid "Forget project: "
+msgstr ""
+
+#: lisp/project.scm
+msgid "Project `%s' removed from known projects"
+msgstr ""
+
+#: lisp/rect.scm
+msgid "String rectangle: "
 msgstr ""
 
 #: lisp/rect.scm
@@ -11014,6 +11414,14 @@ msgstr ""
 
 #: lisp/rect.scm
 msgid "Rectangle mark mode disabled"
+msgstr ""
+
+#: lisp/rect.scm
+msgid "Number to count from: "
+msgstr ""
+
+#: lisp/rect.scm
+msgid "Format string: "
 msgstr ""
 
 #: lisp/register.scm
@@ -11033,6 +11441,10 @@ msgid "Register doesn’t contain a buffer position or configuration"
 msgstr ""
 
 #: lisp/replace.scm
+msgid "Error evaluating replacement expression: %S"
+msgstr ""
+
+#: lisp/replace.scm
 msgid "No previous match"
 msgstr ""
 
@@ -11041,7 +11453,55 @@ msgid "Nothing to undo"
 msgstr ""
 
 #: lisp/replace.scm
+msgid "Undid %d replacement"
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Undid %d replacements"
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Replaced %d occurrence"
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Replaced %d occurrences"
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Replace regexp: "
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Replace string: "
+msgstr ""
+
+#: lisp/replace.scm
 msgid "Occur doesn't work with the empty regexp"
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Searched %d %s; %s %s for \"%s\""
+msgstr ""
+
+#: lisp/replace.scm
+msgid "List lines matching regexp: "
+msgstr ""
+
+#: lisp/replace.scm
+msgid "First buffer to search: "
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Next buffer to search (RET to end): "
+msgstr ""
+
+#: lisp/replace.scm
+msgid "List lines in buffers whose names match regexp: "
+msgstr ""
+
+#: lisp/replace.scm
+msgid "List lines in buffers whose filenames match regexp: "
 msgstr ""
 
 #: lisp/replace.scm
@@ -11053,15 +11513,67 @@ msgid "No occurrence on this line"
 msgstr ""
 
 #: lisp/replace.scm
+msgid "Regexp to highlight: "
+msgstr ""
+
+#: lisp/replace.scm
 msgid "No highlighted regexps"
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Regexp to unhighlight: "
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Phrase to highlight: "
 msgstr ""
 
 #: lisp/replace.scm
 msgid "No symbol at point"
 msgstr ""
 
+#: lisp/replace.scm
+msgid "Regexp to highlight line: "
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Flush lines containing match for regexp: "
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Deleted %d matching line"
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Deleted %d matching lines"
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Keep lines containing match for regexp: "
+msgstr ""
+
+#: lisp/replace.scm
+msgid "How many matches for regexp: "
+msgstr ""
+
+#: lisp/replace.scm
+msgid "%d occurrence"
+msgstr ""
+
+#: lisp/replace.scm
+msgid "%d occurrences"
+msgstr ""
+
 #: lisp/simple.scm
 msgid "No goal column"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Goal column %d (use set-goal-column with an arg to unset it)"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Move to column: "
 msgstr ""
 
 #: lisp/simple.scm
@@ -11073,7 +11585,15 @@ msgid "Indenting region...done"
 msgstr ""
 
 #: lisp/simple.scm
+msgid "fill-prefix: \"%s\""
+msgstr ""
+
+#: lisp/simple.scm
 msgid "fill-prefix canceled"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Comment column set to %d"
 msgstr ""
 
 #: lisp/simple.scm
@@ -11097,7 +11617,15 @@ msgid "Ignore empty macro"
 msgstr ""
 
 #: lisp/simple.scm
+msgid "Name for last kbd macro: "
+msgstr ""
+
+#: lisp/simple.scm
 msgid "No command name given"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Zap to char: "
 msgstr ""
 
 #: lisp/simple.scm
@@ -11109,11 +11637,27 @@ msgid "Kill ring is empty"
 msgstr ""
 
 #: lisp/simple.scm
+msgid "Yank from kill-ring: "
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Insert buffer: "
+msgstr ""
+
+#: lisp/simple.scm
 msgid "No mark set in this buffer"
 msgstr ""
 
 #: lisp/simple.scm
 msgid "Don’t have two things to transpose"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Cannot insert %s"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "C-q-"
 msgstr ""
 
 #: lisp/simple.scm
@@ -11133,11 +11677,23 @@ msgid "set-fill-column requires an explicit argument"
 msgstr ""
 
 #: lisp/simple.scm
-msgid "No further undo information"
+msgid "Fill column set to %d (was %d)"
 msgstr ""
 
 #: lisp/simple.scm
-msgid "No undone changes to redo"
+msgid "Truncate long lines %s"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Debug on Error %s globally"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "selective-display set to %s."
+msgstr ""
+
+#: lisp/simple.scm
+msgid "No further undo information"
 msgstr ""
 
 #: lisp/simple.scm
@@ -11145,7 +11701,35 @@ msgid "Redo"
 msgstr ""
 
 #: lisp/simple.scm
+msgid "Undo"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "No undone changes to redo"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Modified buffers exist; exit anyway? "
+msgstr ""
+
+#: lisp/simple.scm
 msgid "Not between two complete sexps"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "No next sexp"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "No previous sexp"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "No next group"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "No previous group"
 msgstr ""
 
 #: lisp/simple.scm
@@ -11165,11 +11749,39 @@ msgid "There is nothing to repeat"
 msgstr ""
 
 #: lisp/simple.scm
+msgid "Command %s too dangerous to repeat automatically"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Repeating command %s %s"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Repeating command %s"
+msgstr ""
+
+#: lisp/simple.scm
 msgid "There are no previous complex commands to repeat"
 msgstr ""
 
 #: lisp/simple.scm
+msgid "Redo: "
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Eval: "
+msgstr ""
+
+#: lisp/simple.scm
 msgid "No sexp before point"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "%S"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Load file: "
 msgstr ""
 
 #: lisp/simple.scm
@@ -11185,11 +11797,67 @@ msgid "The mark is not set now, so there is no region"
 msgstr ""
 
 #: lisp/simple.scm
+msgid "Shell command on region: "
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Shell command: "
+msgstr ""
+
+#: lisp/simple.scm
+msgid "%s: %s."
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Async shell command: "
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Rename buffer (to new name): "
+msgstr ""
+
+#: lisp/simple.scm
 msgid "Cannot clone a file-visiting buffer"
 msgstr ""
 
 #: lisp/simple.scm
+msgid "Name of new cloned buffer: "
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Name of indirect buffer: "
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Read-Only mode enabled in current buffer"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Read-Only mode disabled in current buffer"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Delete Selection mode enabled"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Delete Selection mode disabled"
+msgstr ""
+
+#: lisp/simple.scm
 msgid "Invalid character"
+msgstr ""
+
+#: lisp/skk.scm
+msgid "%s (%s/%s)"
+msgstr ""
+
+#: lisp/subr.scm
+msgid "(y or n) "
+msgstr ""
+
+#: lisp/subr.scm
+msgid "Please answer y or n.  "
 msgstr ""
 
 #: lisp/subr.scm
@@ -11197,7 +11865,15 @@ msgid "Please enter a number."
 msgstr ""
 
 #: lisp/subr.scm
+msgid "(yes or no) "
+msgstr ""
+
+#: lisp/subr.scm
 msgid "Please answer yes or no."
+msgstr ""
+
+#: lisp/subr.scm
+msgid "Please answer yes or no.  "
 msgstr ""
 
 #: lisp/tab-bar.scm
@@ -11208,8 +11884,40 @@ msgstr ""
 msgid "Attempt to delete the sole tab in a frame"
 msgstr ""
 
+#: lisp/tab-bar.scm
+msgid "Switch to tab by name: "
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgid "No tab with name `%s'"
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgid "Rename tab: "
+msgstr ""
+
+#: lisp/tutorial.scm
+msgid "Language: "
+msgstr ""
+
+#: lisp/uniquify.scm
+msgid "Bad value for uniquify-buffer-name-style: %s"
+msgstr ""
+
+#: lisp/windmove.scm
+msgid "Wrong direction %s"
+msgstr ""
+
+#: lisp/windmove.scm
+msgid "No window %s from selected window"
+msgstr ""
+
 #: lisp/windmove.scm
 msgid "Minibuffer is inactive"
+msgstr ""
+
+#: lisp/windmove.scm
+msgid "Unknown modifier: %s"
 msgstr ""
 
 #: lisp/window.scm
@@ -11234,6 +11942,18 @@ msgstr ""
 
 #: lisp/window.scm
 msgid "No other buffer to show"
+msgstr ""
+
+#: lisp/window.scm
+msgid "Tree root: "
+msgstr ""
+
+#: lisp/winner.scm
+msgid "Winner mode enabled"
+msgstr ""
+
+#: lisp/winner.scm
+msgid "Winner mode disabled"
 msgstr ""
 
 #: lisp/winner.scm
@@ -11270,6 +11990,26 @@ msgstr ""
 
 #: lisp/xref.scm
 msgid "There is no default identifier"
+msgstr ""
+
+#: lisp/xref.scm
+msgid "No definition found for: %s"
+msgstr ""
+
+#: lisp/xref.scm
+msgid "No references found for: %s"
+msgstr ""
+
+#: lisp/xref.scm
+msgid "Search for pattern (word list or regexp): "
+msgstr ""
+
+#: lisp/xref.scm
+msgid "No apropos matches for: %s"
+msgstr ""
+
+#: lisp/subr.scm
+msgid " (default %s)"
 msgstr ""
 
 #: core/src/error.rs
@@ -12378,6 +13118,15 @@ msgid ""
 "Return the syntax highlighting spans of the current buffer.\n"
 "\n"
 "(token-spans)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:translate-message"
+msgid ""
+"Return STRING translated into the language of `message-language'.\n"
+"Return STRING itself if there is no translation. Use it to translate a prompt or a message before composing it with other strings; `message', `error' and `user-error' translate their format string by themselves.\n"
+"\n"
+"(translate-message STRING)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

@@ -197,7 +197,7 @@ this rationalization."
            (string-append base (or uniquify-separator "|") (string-join extra-string "/")))
           ((eq? uniquify-buffer-name-style 'post-forward-angle-brackets)
            (string-append base "<" (string-join extra-string "/") ">"))
-          (else (error (format "Bad value for uniquify-buffer-name-style: %s" uniquify-buffer-name-style))))))
+          (else (error "Bad value for uniquify-buffer-name-style: %s" uniquify-buffer-name-style)))))
 
 (define (uniquify-rationalize-conflicting-sublist conf-list old-name depth)
   (when (pair? conf-list)

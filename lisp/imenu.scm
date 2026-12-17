@@ -52,7 +52,7 @@ Called from Lisp with a NAME, jump to the first definition of that name."
         (let* ((name (if (null? args) (completing-read "Index item: " names) (car args)))
                (entry (assoc name index)))
           (if (not entry)
-              (error (format "No such index entry: %s" name))
+              (error "No such index entry: %s" name)
               (begin (push-mark)
                      (goto-char (cadr entry))
                      (back-to-indentation)))))

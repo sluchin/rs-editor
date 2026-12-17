@@ -124,7 +124,7 @@ returns the replacement; otherwise TO itself."
                                      (replace--quote
                                       (condition-case err
                                           (eval (cadr part))
-                                        (error (error (format "Error evaluating replacement expression: %S" err))))))))
+                                        (error (error "Error evaluating replacement expression: %S" err)))))))
                             parts))))
             (let* ((pos (match-end 0))
                    (head (substring to 0 (- pos 2)))
@@ -292,7 +292,7 @@ DELIMITED means match only whole words.  START and END (or #f) bound the replace
                                                        (set! num (+ num 1))
                                                        (undo 0))))))))
                                      (when (and (eq? def 'undo-all) (> num 0))
-                                       (message (format "Undid %d replacement%s" num (if (= num 1) "" "s")))
+                                       (message (if (= num 1) "Undid %d replacement" "Undid %d replacements") num)
                                        (ding))))
                                (set! replaced #f)
                                (set! last-was-undo #t)
@@ -363,7 +363,7 @@ DELIMITED means match only whole words.  START and END (or #f) bound the replace
       (if limit (marker-release limit)))
     (if unread
         (execute-kbd-macro (replace--key-sequence unread))
-        (message (format "Replaced %d occurrence%s" count (if (= count 1) "" "s"))))
+        (message (if (= count 1) "Replaced %d occurrence" "Replaced %d occurrences") count))
     #f))
 
 (define (replace--read-args regexp)
@@ -562,9 +562,9 @@ TARGETS are (LINE SOURCE POSITION) with LINE counted from 1 in TEXT, SPANS are (
          (chunks (filter (lambda (c) c) (map (lambda (name) (occur--chunk name regexp nlines multi)) names)))
          (total (apply + (map (lambda (c) (list-ref c 3)) chunks)))
          (name "*Occur*"))
-    (message (format "Searched %d %s; %s %s for \"%s\""
-                     (length names) (occur--plural (length names) "buffer")
-                     (if (= total 0) "no" (number->string total)) (occur--plural total "match") regexp))
+    (message "Searched %d %s; %s %s for \"%s\""
+             (length names) (occur--plural (length names) "buffer")
+             (if (= total 0) "no" (number->string total)) (occur--plural total "match") regexp)
     (if (= total 0)
         (if (get-buffer name) (kill-buffer name))
         (let* ((header (if multi
@@ -813,7 +813,7 @@ Return the number of deleted matching lines."
                      (loop (+ count 1)))
                    count)))))
       (if interactive
-          (message (format "Deleted %d matching line%s" count (if (= count 1) "" "s"))))
+          (message (if (= count 1) "Deleted %d matching line" "Deleted %d matching lines") count))
       count)))
 
 (define-command (keep-lines . args)
@@ -859,7 +859,7 @@ When called from Lisp, count between START and END (default: from point to the e
                         (loop (+ count 1)))
                     count))))))
     (if interactive
-        (message (format "%d occurrence%s" count (if (= count 1) "" "s"))))
+        (message (if (= count 1) "%d occurrence" "%d occurrences") count))
     count))
 
 (provide 'replace)

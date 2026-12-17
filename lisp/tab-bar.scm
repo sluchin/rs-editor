@@ -151,7 +151,7 @@ It is an error to close the only tab."
                         (else (loop (cdr names) (+ index 1)))))))
     (if found
         (tab-bar--select found)
-        (error (format "No tab with name `%s'" name)))
+        (error "No tab with name `%s'" name))
     #f))
 
 (define-command (tab-rename . args)

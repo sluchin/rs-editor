@@ -228,7 +228,7 @@ in the *xref* buffer as FILE:LINE:TEXT; \\[next-error] visits them."
                                     #f #f default))))
          (found (rust-grep regexp (project-files project))))
     (if (null? found)
-        (user-error (format "No matches for: %s" regexp)))
+        (user-error "No matches for: %s" regexp))
     (xref--push-marker-stack)
     (xref--show (format "Matches of %s in %s:" regexp (grep--home-name root))
                 (map (lambda (hit) (format "%s:%d:%s" (project--relative root (car hit)) (cadr hit) (caddr hit))) found)
@@ -265,7 +265,7 @@ in that project."
   "Remove the root of a project (read in the minibuffer) from the list of known projects."
   (let ((dir (if (pair? args) (car args) (completing-read "Forget project: " project--list #f #t))))
     (set! project--list (filter (lambda (r) (not (equal? r dir))) project--list))
-    (message (format "Project `%s' removed from known projects" dir))
+    (message "Project `%s' removed from known projects" dir)
     #f))
 
 (provide 'project)

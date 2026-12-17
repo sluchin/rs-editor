@@ -250,7 +250,7 @@ Buffers marked with \\<Buffer-menu-mode-map>\\[Buffer-menu-delete] are deleted."
                          (begin
                            (with-current-buffer buffer (save-buffer))
                            (Buffer-menu--set-col 2 " "))
-                       (error (message (format "Error saving %s" buffer)))))
+                       (error (message "Error saving %s" buffer))))
                    (if (and delete
                             (not (equal? buffer (buffer-name)))
                             (begin

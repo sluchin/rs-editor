@@ -71,7 +71,7 @@ Interactively, read VARIABLE in the minibuffer with completion."
                       (help--read-symbol "Describe variable" (help--variable-names) boundp)
                       (car args))))
     (if (not (boundp variable))
-        (error (format "%s is void as a variable" variable)))
+        (error "%s is void as a variable" variable))
     (help-show-source (lambda () (help-variable-text variable)))
     #f))
 
@@ -152,7 +152,7 @@ Interactively, read SYMBOL in the minibuffer with completion."
          (function (fboundp symbol))
          (variable (and (boundp symbol) (not function))))
     (cond ((and (not function) (not variable))
-           (error (format "I don't know anything about %s" symbol)))
+           (error "I don't know anything about %s" symbol))
           (else
            (let ((text (lambda ()
                          (string-append (if function (help-function-text symbol) "")

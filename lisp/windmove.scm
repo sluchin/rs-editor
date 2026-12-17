@@ -49,7 +49,7 @@ symbol minibuffer, for the minibuffer below the windows.  Return #f if there is 
          (direction (cond ((eq? direction 'up) 'above)
                           ((eq? direction 'down) 'below)
                           ((member direction '(above below left right)) direction)
-                          (else (error (format "Wrong direction %s" direction)))))
+                          (else (error "Wrong direction %s" direction))))
          (hor (member direction '(left right)))
          (edges (windmove--edges window))
          (first (if hor (car edges) (cadr edges)))
@@ -134,7 +134,7 @@ ARG, if negative, means to look from the right or bottom edge of WINDOW."
 (define (windmove-do-window-select dir . args)
   "Select the window in direction DIR from WINDOW; signal an error if there is none."
   (let ((other (apply windmove-find-other-window dir args)))
-    (cond ((not other) (user-error (format "No window %s from selected window" dir)))
+    (cond ((not other) (user-error "No window %s from selected window" dir))
           ((eq? other 'minibuffer) (user-error "Minibuffer is inactive"))
           (else (select-window other)))))
 
@@ -185,7 +185,7 @@ the default is shift.  If MODIFIERS is none, bind the arrow keys themselves."
                                      ((eq? m 'meta) "M-")
                                      ((eq? m 'super) "s-")
                                      ((eq? m 'hyper) "H-")
-                                     (else (error (format "Unknown modifier: %s" m)))))
+                                     (else (error "Unknown modifier: %s" m))))
                              modifiers))))
     (for-each (lambda (binding)
                 (global-set-key (string-append prefix "<" (car binding) ">") (cadr binding)))

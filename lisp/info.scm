@@ -23,7 +23,7 @@
   (if (regexp-match "\\.gz$" file)
       (let ((result (call-shell-command (string-append "gzip -dc " (shell-quote-argument file)) #f #f)))
         (if (not (= (car result) 0))
-            (error (format "Cannot read %s" file)))
+            (error "Cannot read %s" file))
         (cadr result))
       (read-file-string file)))
 
@@ -31,7 +31,7 @@
   "Show MANUAL in the *info* buffer and return the buffer name."
   (let ((file (info--file manual)))
     (if (not file)
-        (user-error (format "Info file %s not found" manual)))
+        (user-error "Info file %s not found" manual))
     (let ((text (info--read file)))
       (with-current-buffer (get-buffer-create "*info*")
         (set-buffer-read-only #f)
@@ -76,7 +76,7 @@ show that manual."
   (info--show "emacs" #f)
   (goto-char (point-min))
   (if (not (re-search-forward (string-append "^\\* " (regexp-quote name) ":[ \t]+\\([^.\n]+\\)\\.") #f #t))
-      (user-error (format "Couldn't find documentation for %s" name)))
+      (user-error "Couldn't find documentation for %s" name))
   (let ((node (match-string 1)))
     (goto-char (point-min))
     (if (re-search-forward (string-append "Node: " (regexp-quote node) ",") #f #t)
@@ -96,7 +96,7 @@ KEY is a string such as \"C-x C-f\"."
   (let* ((keys (if (pair? args) (car args) (help--read-key-sequence "Find documentation for key: ")))
          (command (help--key-command keys)))
     (if (not command)
-        (user-error (format "%s is undefined" keys)))
+        (user-error "%s is undefined" keys))
     (info--goto-index-entry command)))
 
 (provide 'info)

@@ -7,7 +7,7 @@
 - lisp/*.scm の `define` と `define-command` の docstring を集める
   (関数は, 引数の後の文字列 (本体が文字列だけなら, docstring でない). 変数は, `(define name value "doc")` の 3 つ目)。
 - Rust が出す, 利用者向けの文も集める: `core/src/error.rs` の種類の説明 (`End of buffer` など) と, `core/src/` の静的な `Err("...")` と `Error::plain("...")` (Scheme の手続きの使い方の誤り (`expects` を含む文) と, 値を埋め込む文は除く)。
-- lisp/*.scm の `(message "..." ...)`, `(error "..." ...)`, `(user-error "..." ...)` の書式 (文字列のリテラル) も集める。
+- lisp/*.scm の `(message "..." ...)`, `(error "..." ...)`, `(user-error "..." ...)` の書式と, `(read-string "...")`, `(read-file-name "...")`, `(completing-read "...")`, `(read-key "...")`, `(read-number "...")`, `(y-or-n-p "...")`, `(yes-or-no-p "...")`, `(translate-message "...")` の問い (文字列のリテラル) も集める。
 - docstring の msgctxt は `function:名前` か `variable:名前`, msgid は docstring (英語)。メッセージの msgctxt は無く, msgid は書式 (英語)。
 - 各言語の PO は, 同じ msgctxt の翻訳を残す。docstring が変わった翻訳は, `#, fuzzy` の印を付け,
   元の docstring を `#| msgid` に残す (エディタは, fuzzy の翻訳を出さない)。無くなった docstring の翻訳は, 消す。
@@ -27,7 +27,11 @@ HEADER_COMMENT = [
 ]
 
 # 書式を翻訳する手続き (引数の最初が, 書式の文字列)
-MESSAGE_FUNCTIONS = ('message', 'error', 'user-error')
+MESSAGE_FUNCTIONS = ('message', 'error', 'user-error', 'translate-message',
+                     'read-string', 'read-file-name', 'completing-read', 'read-key', 'read-number',
+                     'y-or-n-p', 'yes-or-no-p')
+# 変数の値などで, 呼び出しの引数に現れない書式
+EXTRA_MESSAGES = (' (default %s)',)
 
 
 # --- Scheme の読み込み (docstring を取り出すのに, 足りるだけ) ---
@@ -131,9 +135,14 @@ def messages(path):
     def walk(form):
         if not isinstance(form, list):
             return
-        if (len(form) > 1 and isinstance(form[0], str) and not isinstance(form[0], Str)
-                and form[0] in MESSAGE_FUNCTIONS and isinstance(form[1], Str)):
-            found.append(str(form[1]))
+        if len(form) > 1 and isinstance(form[0], str) and not isinstance(form[0], Str) and form[0] in MESSAGE_FUNCTIONS:
+            first = form[1]
+            if isinstance(first, Str):
+                found.append(str(first))
+            elif (isinstance(first, list) and len(first) == 4 and first[0] == 'if'
+                    and isinstance(first[2], Str) and isinstance(first[3], Str)):
+                # (if 条件 "単数" "複数"): 両方の書式
+                found.extend([str(first[2]), str(first[3])])
         for item in form:
             walk(item)
 
@@ -247,6 +256,10 @@ def pot_entries():
                 seen.add(msgid)
                 entries.append({'comments': [f'#: {path.relative_to(ROOT)}'], 'flags': set(),
                                 'ctxt': None, 'id': msgid, 'str': ''})
+    for msgid in EXTRA_MESSAGES:
+        if msgid not in seen:
+            seen.add(msgid)
+            entries.append({'comments': ['#: lisp/subr.scm'], 'flags': set(), 'ctxt': None, 'id': msgid, 'str': ''})
     for path, msgid in rust_messages():
         if msgid not in seen:
             seen.add(msgid)

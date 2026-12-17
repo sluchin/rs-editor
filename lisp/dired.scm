@@ -641,7 +641,7 @@ To restore the removals, use \\[revert-buffer]."
                                                       (save-excursion (forward-line 1) (point)))))
                     (set! count (+ count 1)))
                   (forward-line 1))))
-          (message "Killed %d line%s." count (if (= count 1) "" "s")))))
+          (message (if (= count 1) "Killed %d line." "Killed %d lines.") count))))
   #f)
 
 ;;; ファイルを消す・写す・名前を変える
@@ -705,7 +705,7 @@ For several files (NAME is #f), return the directory."
   (let* ((typed (read-file-name prompt (string-append dir "/")))
          (target (dired--directory-file-name (expand-file-name typed dir))))
     (cond ((not name)
-           (if (file-directory? target) target (error (format "Target must be a directory: %s" target))))
+           (if (file-directory? target) target (error "Target must be a directory: %s" target)))
           ((file-directory? target) (string-append target "/" name))
           (else target))))
 

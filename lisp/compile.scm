@@ -130,7 +130,7 @@ If there is none, leave point where it was and return #f."
 
 (define (compile--locus-message kind)
   "Show `KIND locus from BUFFER' like the `next-error' of Emacs (`next-error-verbose')."
-  (message (format "%s locus from %s" kind next-error-last-buffer)))
+  (message "%s locus from %s" kind next-error-last-buffer))
 
 (define (compile--next-error forward . args)
   "Visit the next (or previous) location of `next-error-last-buffer'.
@@ -289,7 +289,7 @@ The output shows in another window; `next-error' visits the messages in it.  Ret
         (set! compilation-directory directory)
         (set! compilation-arguments (list command))
         (display-buffer name)
-        (message (format "Compilation %s" status))))
+        (message "Compilation %s" status)))
     name))
 
 (define-command (compile . args)
@@ -542,8 +542,8 @@ The matches are shown as the search goes on; C-g stops it."
             (when (quit-requested-p) (set! interrupted #t)))
           (loop (cdr batches)))))
     (grep--finish directory count interrupted)
-    (message (format "Grep %s with %s found"
-                     (if interrupted "interrupted" "finished") (grep--match-text count)))
+    (message "Grep %s with %s found"
+             (if interrupted "interrupted" "finished") (grep--match-text count))
     #f))
 
 (define-command (kill-compilation . args)

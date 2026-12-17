@@ -208,7 +208,7 @@ and the `skk--pending' letters before it are typed romaji."
 (define (skk--show-candidate)
   "Show the candidate `skk--index' after ▼."
   (skk--replace skk--start (point) (list-ref skk--candidates skk--index))
-  (message (format "%s (%s/%s)" skk--reading (+ skk--index 1) (length skk--candidates))))
+  (message "%s (%s/%s)" skk--reading (+ skk--index 1) (length skk--candidates)))
 
 (define (skk--start-conversion)
   "Look up the reading between ▽ and point, and show the first candidate after ▼."

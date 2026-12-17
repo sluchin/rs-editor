@@ -912,7 +912,7 @@ and the list of categories."
 (define (org-lint--select arg)
   (cond ((not arg) org-lint--checkers)
         ((pair? arg) (filter (lambda (c) (member (org-lint--checker-name c) arg)) org-lint--checkers))
-        (else (user-error (format "Invalid argument `%S' for `org-lint'" arg)))))
+        (else (user-error "Invalid argument `%S' for `org-lint'" arg))))
 
 (define org-lint-buffer-name "*Org Lint*" "Name of the buffer that shows the reports of `org-lint'.")
 

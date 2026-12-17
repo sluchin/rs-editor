@@ -114,6 +114,7 @@ pub fn register(registry: &mut Registry) {
         "buffer-substring" => bi_delete_region_and_buffer_substring,
         "insert" => bi_insert,
         "message" => bi_message,
+        "translate-message" => bi_translate_message,
         "terpri" => bi_terpri,
         "princ" => bi_princ_and_prin1,
         "prin1" => bi_princ_and_prin1,
@@ -1095,16 +1096,52 @@ fn bi_error(machine: &mut Machine, _name: &str, args: Vec<Value>) -> Result<Valu
 ///
 /// 最初の引数を訳した引数.
 fn localize(machine: &Machine, mut args: Vec<Value>) -> Vec<Value> {
-    let language = match machine.evaluator.global().get("message-language") {
-        Some(Value::String(language)) => language,
-        _ => return args,
-    };
     if let Some(Value::String(format)) = args.first() {
-        if let Some(translated) = po::translate_message(&language, format) {
+        if let Some(translated) = translate_text(machine, format) {
             args[0] = Value::String(translated);
         }
     }
     args
+}
+
+/// 文を, 変数 `message-language` の言語に訳します.
+///
+/// # Arguments
+///
+/// * `machine` - 評価 (変数 `message-language` を見る).
+/// * `text` - 元の文 (英語).
+///
+/// # Returns
+///
+/// 訳した文. 言語が無いか, 翻訳が無ければ [`None`].
+fn translate_text(machine: &Machine, text: &str) -> Option<String> {
+    match machine.evaluator.global().get("message-language") {
+        Some(Value::String(language)) => po::translate_message(&language, text),
+        _ => None,
+    }
+}
+
+/// `(translate-message STRING)`: 組み込みの手続きです (動きは本体を見る).
+///
+/// # Arguments
+///
+/// * `machine` - 評価.
+/// * `name` - 手続きの名前.
+/// * `args` - 引数.
+///
+/// # Returns
+///
+/// 訳した文 (翻訳が無ければ, 引数そのまま), または失敗の内容.
+fn bi_translate_message(
+    machine: &mut Machine,
+    name: &str,
+    args: Vec<Value>,
+) -> Result<Value, Error> {
+    let [text] = fixed::<1>(name, args)?;
+    let text = string(name, &text)?;
+    Ok(Value::String(
+        translate_text(machine, text).unwrap_or_else(|| text.to_string()),
+    ))
 }
 
 /// `(user-error ...)`: 組み込みの手続きです (動きは本体を見る).
@@ -2519,6 +2556,8 @@ fn read_input(machine: &mut Machine, name: &str, args: Vec<String>) -> Result<St
 ///
 /// 答え, または失敗の内容.
 fn call_asking(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
+    // 最初の引数は, 問いの文 (プロンプト)
+    let args = localize(machine, args);
     let (evaluator, host) = (machine.evaluator, machine.host);
     host.call_waiting(name, args, &|code| evaluator.eval_with(code, host))
 }

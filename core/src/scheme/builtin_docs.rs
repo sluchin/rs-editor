@@ -143,6 +143,7 @@ pub static DOCS: &[(&str, &str)] = &[
     ("syntax-dialect", "Return the syntax dialect of the current buffer.\n\n(syntax-dialect)"),
     ("toggle-project-tree", "Show or hide the project tree of the screen.\nWith the symbol focus, show it and move the focus to it; with the symbol toggle (the default), show or hide it; with the symbol set, show the tree of the directory in the second argument (a directory name alone as the first argument does the same).\nWhen the tree is shown by focus or toggle, the second argument is the directory to use as the root (an empty string for the root of the project of the current buffer).\n\n(toggle-project-tree [mode [directory]])"),
     ("token-spans", "Return the syntax highlighting spans of the current buffer.\n\n(token-spans)"),
+    ("translate-message", "Return STRING translated into the language of `message-language'.\nReturn STRING itself if there is no translation. Use it to translate a prompt or a message before composing it with other strings; `message', `error' and `user-error' translate their format string by themselves.\n\n(translate-message STRING)"),
     ("up-list-position", "Return the position that `up-list' moves to from POSITION by N levels.\n\n(up-list-position POSITION N)"),
     ("window-balance", "Make all the windows of the frame the same size.\n\n(window-balance)"),
     ("write-file-string", "Write STRING to the file FILENAME.\n\n(write-file-string FILENAME STRING)"),

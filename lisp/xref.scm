@@ -93,7 +93,7 @@
   "Go to the definition of NAME, in another window if OTHER-WINDOW."
   (let ((definition (xref--definition name)))
     (if (not definition)
-        (user-error (format "No definition found for: %s" name)))
+        (user-error "No definition found for: %s" name))
     (xref--push-marker-stack)
     (let ((buffer (find-file-noselect (car definition))))
       (if other-window
@@ -143,7 +143,7 @@ The references are listed in the *xref* buffer as FILE:LINE:TEXT."
   (let* ((name (xref--identifier args "Find references of"))
          (found (rust-grep (string-append "\\b" (regexp-quote name) "\\b") (xref--project-files))))
     (if (null? found)
-        (user-error (format "No references found for: %s" name)))
+        (user-error "No references found for: %s" name))
     (xref--push-marker-stack)
     (xref--show (format "References to %s:" name)
                 (map (lambda (hit) (format "%s:%d:%s" (car hit) (cadr hit) (caddr hit))) found)
@@ -156,7 +156,7 @@ They are listed in the *xref* buffer as NAME (FILE)."
   (let* ((pattern (if (pair? args) (car args) (read-string "Search for pattern (word list or regexp): ")))
          (names (filter (lambda (name) (regexp-match pattern name)) (help-function-names))))
     (if (null? names)
-        (user-error (format "No apropos matches for: %s" pattern)))
+        (user-error "No apropos matches for: %s" pattern))
     (xref--push-marker-stack)
     (xref--show (format "Definitions matching %s:" pattern)
                 (map (lambda (name)

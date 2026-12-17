@@ -192,7 +192,7 @@ replace the previously-made expansion with the next possible expansion not yet t
                  (search-backward old)
                  (insert abbrev)
                  (delete-region (point) (+ (point) (string-length old)))))
-           (user-error (format "No%s dynamic expansion for ‘%s’ found" (if old " further" "") abbrev)))
+           (user-error (if old "No further dynamic expansion for ‘%s’ found" "No dynamic expansion for ‘%s’ found") abbrev))
           (else
            ;; The expansion edits the text before the place to continue from: keep it as a marker.
            (if (and (number? dabbrev--last-expansion-location) (> dabbrev--last-expansion-location (point)))
@@ -238,8 +238,10 @@ If IGNORE-CASE is non-nil, accept matches which differ in case."
                         (set! dabbrev--last-abbreviation abbrev)
                         (dabbrev--find-all-expansions abbrev ignore-case))))
     (if (null? completions)
-        (user-error (format "No dynamic expansion for \"%s\" found%s" abbrev
-                            (if dabbrev--check-other-buffers "" " in this-buffer"))))
+        (user-error (if dabbrev--check-other-buffers
+                        "No dynamic expansion for \"%s\" found"
+                        "No dynamic expansion for \"%s\" found in this-buffer")
+                    abbrev))
     (list start end
           (cond ((not (and ignore-case
                            (if (eq? dabbrev-case-replace 'case-replace) case-replace dabbrev-case-replace)))

@@ -172,7 +172,7 @@ With an argument, clear the goal column."
           (message "No goal column"))
         (begin
           (set! goal-column (current-column))
-          (message (format "Goal column %d (use set-goal-column with an arg to unset it)" goal-column))))))
+          (message "Goal column %d (use set-goal-column with an arg to unset it)" goal-column)))))
 
 (define-command (move-beginning-of-line . args)
   "Move point to the beginning of the line.
@@ -483,7 +483,7 @@ At the beginning of a line, cancel the fill prefix."
   (let ((prefix (buffer-substring (line-beginning-position) (point))))
     (set! fill-prefix (if (equal? prefix "") #f prefix))
     (if fill-prefix
-        (message (format "fill-prefix: \"%s\"" fill-prefix))
+        (message "fill-prefix: \"%s\"" fill-prefix)
         (message "fill-prefix canceled"))))
 
 ;; Emacs's lisp--fill-line-simple: break a long line of code before the sexp that crosses the fill column.
@@ -584,7 +584,7 @@ With an active region, comment or uncomment the lines it covers instead."
   "Set the comment column to the argument, or to the current column."
   (let ((arg (simple--raw-arg args)))
     (set! comment-column (if (number? arg) arg (current-column)))
-    (message (format "Comment column set to %d" comment-column))))
+    (message "Comment column set to %d" comment-column)))
 
 (define-command (default-indent-new-line . args)
   "Break the line at point and delete the spaces around the break.
@@ -1328,7 +1328,7 @@ With argument N, move the previous line past N lines."
                              ((= code 32) 0)
                              (else #f)))
                   (full (and ctl (if meta (and (< ctl 128) (+ ctl 128)) ctl))))
-             (or full (error (format "Cannot insert %s" key))))))))
+             (or full (error "Cannot insert %s" key)))))))
 
 (define-command (quoted-insert . args)
   "Read a character and insert it as it is, N times.
@@ -1657,7 +1657,7 @@ Interactively without a prefix argument, read the column in the minibuffer (the 
     (if (not (number? arg))
         (error "set-fill-column requires an explicit argument")
         (begin
-          (message (format "Fill column set to %d (was %d)" arg fill-column))
+          (message "Fill column set to %d (was %d)" arg fill-column)
           (set! fill-column arg)))))
 
 (define-command (toggle-truncate-lines . args)
@@ -1665,20 +1665,20 @@ Interactively without a prefix argument, read the column in the minibuffer (the 
 With a positive argument, truncate; with zero or a negative one, wrap."
   (let ((arg (simple--raw-arg args)))
     (set! truncate-lines (if (not arg) (not truncate-lines) (> (prefix-numeric-value arg) 0)))
-    (message (format "Truncate long lines %s" (if truncate-lines "enabled" "disabled")))))
+    (message "Truncate long lines %s" (if truncate-lines "enabled" "disabled"))))
 
 (define-command (toggle-debug-on-error . args)
   "Toggle `debug-on-error'.
 When it is non-nil, a command that fails shows the error and the forms being evaluated in the `*Backtrace*' buffer."
   (set! debug-on-error (not debug-on-error))
-  (message (format "Debug on Error %s globally" (if debug-on-error "enabled" "disabled"))))
+  (message "Debug on Error %s globally" (if debug-on-error "enabled" "disabled")))
 
 (define-command (set-selective-display . args)
   "Set selective-display to the argument; clear it if there is none.
 When it is a number, lines indented by that many columns or more are not displayed."
   (let ((arg (simple--raw-arg args)))
     (set! selective-display (and arg (prefix-numeric-value arg)))
-    (message (format "selective-display set to %s." (if selective-display selective-display "nil")))))
+    (message "selective-display set to %s." (if selective-display selective-display "nil"))))
 
 ;;; Undoing
 
@@ -2304,13 +2304,13 @@ Unlike Emacs, a command that read its arguments in the minibuffer reads them aga
       (set! last-repeatable-command repeat-previous-repeated-command))
     (cond ((not last-repeatable-command) (error "There is nothing to repeat"))
           ((member last-repeatable-command repeat-too-dangerous)
-           (error (format "Command %s too dangerous to repeat automatically" last-repeatable-command))))
+           (error "Command %s too dangerous to repeat automatically" last-repeatable-command)))
     (set! this-command last-repeatable-command)
     (set! repeat-previous-repeated-command last-repeatable-command)
     (if (not arg) (set! arg last-prefix-arg))
     (if arg
-        (message (format "Repeating command %s %s" (if (pair? arg) (format "%S" arg) arg) last-repeatable-command))
-        (message (format "Repeating command %s" last-repeatable-command)))
+        (message "Repeating command %s %s" (if (pair? arg) (format "%S" arg) arg) last-repeatable-command)
+        (message "Repeating command %s" last-repeatable-command))
     (set-current-prefix-arg arg)
     (if (eq? last-repeatable-command 'self-insert-command)
         (let ((char (char-before)))
@@ -2341,7 +2341,7 @@ With the argument N, use the Nth previous command (1 is the last)."
 (define-command (eval-expression . args)
   "Read an expression in the minibuffer, evaluate it, and show the value."
   (let ((expression (if (null? args) (read-string "Eval: ") (car args))))
-    (message (format "%s" (eval (read expression))))))
+    (message "%s" (eval (read expression)))))
 
 (define-command (eval-last-sexp . args)
   "Evaluate sexp before point; print value in the echo area.
@@ -2353,7 +2353,7 @@ print the value into the current buffer instead.  Return the value."
     (let ((value (eval (read (buffer-substring start end)))))
       (if (simple--raw-arg args)
           (insert (format "%S" value))
-          (message (format "%S" value)))
+          (message "%S" value))
       value)))
 
 (define-command (eval-print-last-sexp . args)
@@ -2379,7 +2379,7 @@ Return the value of the last form."
           (let* ((from (point))
                  (to (begin (simple--forward-sexp 1) (point)))
                  (result (eval (read (buffer-substring from to)))))
-            (if printflag (message (format "%S" result)))
+            (if printflag (message "%S" result))
             (loop result))))))
 
 (define-command (eval-region . args)
@@ -2422,7 +2422,7 @@ The result of evaluation is displayed in the echo area, and returned."
                 (point)))
          (end (save-excursion (goto-char beg) (simple--forward-sexp 1) (point)))
          (value (eval (read (buffer-substring beg end)))))
-    (message (format "%S" value))
+    (message "%S" value)
     value))
 
 (define-command (check-parens)
@@ -2477,7 +2477,7 @@ gets out and quits the command that called it."
                      (cond (binding (command-execute binding))
                            ((equal? sequence "SPC") (insert " "))
                            ((= (string-length sequence) 1) (insert sequence))
-                           (else (message (format "%s is undefined" sequence))))
+                           (else (message "%s is undefined" sequence)))
                    (error (message (error-message-string err))))
                  (cond ((eq? recursive-edit--exit 'exit) #f)
                        ((eq? recursive-edit--exit 'abort) (signal 'quit '()))
@@ -2701,10 +2701,10 @@ given), insert the output in the current buffer after point leaving mark after i
                (erase-buffer)
                (insert (cadr result)))
              (display-buffer name)
-             (message (format "%s: %s." command
-                              (if (equal? (car result) 0)
-                                  "finished"
-                                  (format "exited abnormally with code %d" (car result)))))
+             (message "%s: %s." command
+                      (if (equal? (car result) 0)
+                          "finished"
+                          (format "exited abnormally with code %d" (car result))))
              #f))
           ((and output-buffer (or (not (string? output-buffer)) (equal? output-buffer (buffer-name))))
            ;; Synchronous command with output in the current buffer.

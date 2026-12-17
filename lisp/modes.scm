@@ -16,7 +16,7 @@ GLOBAL true means that it is a mode of all buffers.  LABEL is the name shown in 
          (on (if (eq? mode 'toggle) (not now) (= mode 1))))
     (if global (set-global-minor-mode name on) (set-buffer-minor-mode name on))
     (if interactive
-        (message (format "%s %s%s" label (if on "enabled" "disabled") (if global "" " in current buffer"))))
+        (message "%s %s%s" label (if on "enabled" "disabled") (if global "" " in current buffer")))
     on))
 
 ;;; Modes shown on the screen

@@ -109,7 +109,11 @@ npm run check       # po:check (作り直し忘れ) を含む
 - `message-language` の既定は `"en"`。画面のアプリと、ターミナルのアプリは、起動のとき (`startup::apply_options`) に、`help-language` の値 (環境変数 `LANG` から決まる) にする。バッチモード (`--batch`) と試験は、英語のまま。
 - Rust が出す失敗は、コマンドが失敗してエコー領域に出すとき (`CommandLoop::finish`) に、`message-language` の言語で訳す。`tools/po/update.py` は、`core/src/error.rs` の種類の説明 (`End of buffer` など) と、`core/src/` の静的な `Err("...")` と `Error::plain("...")` の文を集める。ただし、先頭が小文字の文 (関数や変数の名前で始まる文) と、`expects` を含む文 (Scheme の手続きの使い方の誤り) は集めない。
 - 訳すのは、文全体か、コロンの前の説明だけ (`Wrong type argument: stringp, 3` の `Wrong type argument`)。値を埋め込んだ文の、値の部分は訳さない。
-- 書式を組み立てる呼び出し (`(error (string-append ...))` など) は、訳さない。
+- 問い (`read-string`、`read-file-name`、`completing-read`、`read-key` のプロンプト) も、同じ表で訳す。`y-or-n-p`、`yes-or-no-p`、`read-number` は、問いの文と、`(y or n)` などの後ろの部分を、別々に訳して組み立てる。
+- Lisp で文を組み立てるときは、手続き `translate-message` で先に訳す。`message`、`error`、`user-error` と問いは、最初の引数を自分で訳すので、使わなくてよい。
+- `message` などの書式は、`(message "...%d..." n)` のように、文字列のリテラルで渡す。`(message (format ...))` の形は、訳せない。
+- 単数と複数は、`(message (if (= n 1) "1 件" "n 件") n)` のように、文全体を `if` で選ぶ。`update.py` は、この形の両方の文を集める。
+- 部品をつなぐ文 (`%s %ss%s...` など) と、Org の状態名は、訳さない。
 
 ## 言語を足す
 

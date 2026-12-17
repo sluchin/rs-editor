@@ -9,11 +9,13 @@
   "Ask the user a y or n question, and return #t if the answer is y.
 PROMPT is followed by \"(y or n) \". y or SPC means yes, and n or DEL means no.
 Other keys ask again."
-  (let loop ((ask (string-append prompt "(y or n) ")))
-    (let ((key (read-key ask)))
-      (cond ((member key '("y" " ")) #t)
-            ((member key '("n" "Backspace" "Delete")) #f)
-            (else (loop (string-append "Please answer y or n.  " prompt "(y or n) ")))))))
+  (let* ((prompt (translate-message prompt))
+         (suffix (translate-message "(y or n) ")))
+    (let loop ((ask (string-append prompt suffix)))
+      (let ((key (read-key ask)))
+        (cond ((member key '("y" " ")) #t)
+              ((member key '("n" "Backspace" "Delete")) #f)
+              (else (loop (string-append (translate-message "Please answer y or n.  ") prompt suffix))))))))
 
 (define minibuffer-default-prompt-format " (default %s)"
   "Format string used to show the default value in a prompt.")
@@ -23,10 +25,11 @@ Other keys ask again."
 DEFAULT (the first of ARGS) is returned for an empty input, and shown in PROMPT.  It can be a list:
 its first element is that value, and M-n shows its non-#f elements.  HIST (the second) is the history.
 An input that is not a number asks again."
-  (let* ((default (if (pair? args) (car args) #f))
+  (let* ((prompt (translate-message prompt))
+         (default (if (pair? args) (car args) #f))
          (default1 (if (pair? default) (car default) default))
          (hist (if (and (pair? args) (pair? (cdr args)) (cadr args)) (cadr args) 'read-number-history))
-         (shown (format minibuffer-default-prompt-format (if default1 default1 "")))
+         (shown (format (translate-message minibuffer-default-prompt-format) (if default1 default1 "")))
          (prompt (cond ((not default1) prompt)
                        ((string-match "\\(\\):[ \t]*\\'" prompt)
                         (string-append (substring prompt 0 (match-beginning 1)) shown
@@ -48,16 +51,18 @@ An input that is not a number asks again."
   "Ask the user a yes or no question, and return #t if the answer is yes.
 PROMPT is followed by \"(yes or no) \". The answer must be typed in full, and ended with RET.
 Other answers ask again."
-  (let loop ((ask (string-append prompt "(yes or no) ")))
-    (let ((answer (string-trim (read-string ask))))
-      (cond ((equal? answer "yes") #t)
-            ((equal? answer "no") #f)
-            (noninteractive
-             ;; バッチモードは, ベルと知らせで促し, 同じプロンプトで聞き直す (Emacs と同じ)
-             (ding)
-             (message "Please answer yes or no.")
-             (loop ask))
-            (else (loop (string-append "Please answer yes or no.  " prompt "(yes or no) ")))))))
+  (let* ((prompt (translate-message prompt))
+         (suffix (translate-message "(yes or no) ")))
+    (let loop ((ask (string-append prompt suffix)))
+      (let ((answer (string-trim (read-string ask))))
+        (cond ((equal? answer "yes") #t)
+              ((equal? answer "no") #f)
+              (noninteractive
+               ;; バッチモードは, ベルと知らせで促し, 同じプロンプトで聞き直す (Emacs と同じ)
+               (ding)
+               (message "Please answer yes or no.")
+               (loop ask))
+              (else (loop (string-append (translate-message "Please answer yes or no.  ") prompt suffix))))))))
 
 (define (file-name-directory filename)
   "Return the directory part of FILENAME, up to and including the last /.
