@@ -35,6 +35,12 @@ describe('AppMenu', () => {
     expect(view.getByLabelText('Menu').getAttribute('aria-expanded')).toBe('true')
   })
 
+  it('タブ表示が off のとき、「新しいタブ」は出ないこと', () => {
+    const { view } = setup(false, false)
+    fireEvent.click(view.getByLabelText('Menu'))
+    expect(view.queryByText('新しいタブ')).toBeNull()
+  })
+
   it('項目を選ぶと、その処理を呼んで、閉じること', () => {
     const { view, onNewTab, onAbout } = setup()
     fireEvent.click(view.getByLabelText('Menu'))

@@ -102,9 +102,11 @@ export default function AppMenu({
           className="app-menu"
           style={{ right: anchor.right, top: anchor.top }}
         >
-          <li role="menuitem" className="app-menu-item" onClick={choose(onNewTab)}>
-            {t('New tab')}
-          </li>
+          {tabBarShown && (
+            <li role="menuitem" className="app-menu-item" onClick={choose(onNewTab)}>
+              {t('New tab')}
+            </li>
+          )}
           <li
             role="menuitemcheckbox"
             aria-checked={treeShown}
