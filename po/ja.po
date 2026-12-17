@@ -2260,6 +2260,17 @@ msgstr ""
 "既定は, 環境変数 LANG から取る."
 
 #: lisp/help-fns.scm
+msgctxt "variable:message-language"
+msgid ""
+"Language of the messages (`message', `error' and `user-error') shown in the echo area, such as \"ja\".\n"
+"If there is no translation in this language, or it is \"en\", show the original message.\n"
+"The applications set it to the value of `help-language' when they start."
+msgstr ""
+"エコー領域に出すメッセージ (`message', `error', `user-error') の言語. \"ja\" など.\n"
+"この言語の翻訳が無いか, \"en\" なら, 元のメッセージを出す.\n"
+"アプリは, 起動のときに, `help-language' の値にする."
+
+#: lisp/help-fns.scm
 msgctxt "function:help-file-name-nondirectory"
 msgid "Return FILE without its directory."
 msgstr "FILE から, ディレクトリを除いたものを返す"
@@ -11845,6 +11856,878 @@ msgid ""
 msgstr ""
 "*Help* に説明を出した関数のソースへ, 別の窓で移る.\n"
 "対話では, 関数の名前をミニバッファで聞く."
+
+#: lisp/bookmark.scm
+msgid "A bookmark named \"%s\" already exists"
+msgstr "\"%s\" という名前のブックマークは、すでにあります"
+
+#: lisp/bookmark.scm
+msgid "Buffer not visiting a file"
+msgstr "バッファはファイルを訪れていません"
+
+#: lisp/bookmark.scm
+msgid "No bookmarks"
+msgstr "ブックマークがありません"
+
+#: lisp/bookmark.scm
+msgid "Invalid bookmark %s"
+msgstr "ブックマーク %s は正しくありません"
+
+#: lisp/bookmark.scm
+msgid "Bookmark %s does not contain a file"
+msgstr "ブックマーク %s にファイルがありません"
+
+#: lisp/bookmark.scm
+msgid "Bookmark %s: file not found: %s"
+msgstr "ブックマーク %s: ファイルが見つかりません: %s"
+
+#: lisp/bookmark.scm
+msgid "A bookmark name cannot be empty"
+msgstr "ブックマークの名前は空にできません"
+
+#: lisp/buff-menu.scm
+msgid "No buffer on this line"
+msgstr "この行にバッファはありません"
+
+#: lisp/buff-menu.scm
+msgid "This buffer has been killed"
+msgstr "このバッファは消されました"
+
+#: lisp/compile.scm
+msgid "No buffers contain error message locations"
+msgstr "エラーの場所を含むバッファがありません"
+
+#: lisp/compile.scm
+msgid "No error here"
+msgstr "ここにエラーはありません"
+
+#: lisp/compile.scm
+msgid "Not in a compilation buffer"
+msgstr "コンパイルのバッファではありません"
+
+#: lisp/compile.scm
+msgid "The *grep* process is not running"
+msgstr "*grep* のプロセスは動いていません"
+
+#: lisp/compile.scm
+msgid "No grep to run again"
+msgstr "もう一度動かす grep がありません"
+
+#: lisp/dabbrev.scm
+msgid "No possible abbreviation preceding point"
+msgstr "ポイントの前に、略語にできるものがありません"
+
+#: lisp/dabbrev.scm
+msgid "Scanning for dabbrevs...done"
+msgstr "dabbrev を探しています...完了"
+
+#: lisp/dired.scm
+msgid "Not a Dired buffer"
+msgstr "Dired のバッファではありません"
+
+#: lisp/dired.scm
+msgid "(Wraparound for next marked file)"
+msgstr "(次の印付きファイルは、先頭に戻ります)"
+
+#: lisp/dired.scm
+msgid "No next marked file"
+msgstr "次の印付きファイルがありません"
+
+#: lisp/dired.scm
+msgid "%s %ss%s..."
+msgstr ""
+
+#: lisp/dired.scm
+msgid "%s %s%s %s%s"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "Remove marks (RET means all): "
+msgstr "外す印 (RET で全て): "
+
+#: lisp/dired.scm
+msgid "Can only kill file lines"
+msgstr "ファイルの行だけを消せます"
+
+#: lisp/dired.scm
+msgid "Killed %d line%s."
+msgstr ""
+
+#: lisp/dired.scm
+msgid "No file on this line"
+msgstr "この行にファイルはありません"
+
+#: lisp/dired.scm
+msgid "Deleting... "
+msgstr "削除しています... "
+
+#: lisp/dired.scm
+msgid "Deleting...done"
+msgstr "削除しています...完了"
+
+#: lisp/dired.scm
+msgid "(No deletions requested)"
+msgstr "(削除の依頼はありません)"
+
+#: lisp/dired.scm
+msgid "%s: %d of %d"
+msgstr "%s: %d / %d"
+
+#: lisp/dired.scm
+msgid "%s: %d file%s done"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "%s"
+msgstr ""
+
+#: lisp/files.scm
+msgid "Aborted"
+msgstr "中止しました"
+
+#: lisp/files.scm
+msgid "Auto-saving..."
+msgstr "自動保存しています..."
+
+#: lisp/files.scm
+msgid "Auto-saving...done"
+msgstr "自動保存しています...完了"
+
+#: lisp/files.scm
+msgid "Can’t rename buffer to a directory file name"
+msgstr "バッファの名前を、ディレクトリのファイル名にはできません"
+
+#: lisp/files.scm
+msgid "Save not confirmed"
+msgstr "保存は確認されませんでした"
+
+#: lisp/files.scm
+msgid "(No changes need to be saved)"
+msgstr "(保存する変更はありません)"
+
+#: lisp/files.scm
+msgid "Canceled"
+msgstr "取り消しました"
+
+#: lisp/files.scm
+msgid "(No files need saving)"
+msgstr "(保存するファイルはありません)"
+
+#: lisp/files.scm
+msgid "Buffer does not seem to be associated with any file"
+msgstr "バッファは、どのファイルとも結び付いていないようです"
+
+#: lisp/files.scm
+msgid "Reverted buffer"
+msgstr "バッファを読み直しました"
+
+#: lisp/files.scm
+msgid "This buffer is not visiting a file"
+msgstr "このバッファはファイルを訪れていません"
+
+#: lisp/help-fns.scm
+msgid "No original text for this help"
+msgstr "このヘルプの元の文がありません"
+
+#: lisp/help-fns.scm
+msgid "No previous help"
+msgstr "前のヘルプはありません"
+
+#: lisp/help-fns.scm
+msgid "No next help"
+msgstr "次のヘルプはありません"
+
+#: lisp/help-fns.scm
+msgid "No symbol here"
+msgstr "ここに記号はありません"
+
+#: lisp/help-fns.scm
+msgid "No help for %s"
+msgstr "%s のヘルプはありません"
+
+#: lisp/help-fns.scm
+msgid "No more links"
+msgstr "これ以上リンクはありません"
+
+#: lisp/help.scm
+msgid "%s runs the command %s (found in global-map)"
+msgstr "%s は、コマンド %s を動かします (global-map にあります)"
+
+#: lisp/help.scm
+msgid "%s is undefined"
+msgstr "%s は定義されていません"
+
+#: lisp/help.scm
+msgid "%s is not on any key"
+msgstr "%s は、どのキーにもありません"
+
+#: lisp/help.scm
+msgid "%s is on %s"
+msgstr "%s は %s にあります"
+
+#: lisp/hippie-exp.scm
+msgid "Using %s"
+msgstr "%s を使います"
+
+#: lisp/hippie-exp.scm
+msgid "Undoing expansions"
+msgstr "展開を元に戻します"
+
+#: lisp/howm.scm
+msgid "%d items"
+msgstr "%d 件"
+
+#: lisp/howm.scm
+msgid "Not a file buffer"
+msgstr "ファイルのバッファではありません"
+
+#: lisp/howm.scm
+msgid "No memo"
+msgstr "メモがありません"
+
+#: lisp/howm.scm
+msgid "Random walk: C-c , w で次へ"
+msgstr ""
+
+#: lisp/howm.scm
+msgid "Can't understand %s."
+msgstr "%s は解釈できません."
+
+#: lisp/howm.scm
+msgid "%d lines"
+msgstr "%d 行"
+
+#: lisp/howm.scm
+msgid "C-c C-c: save, C-c C-k: discard"
+msgstr "C-c C-c: 保存, C-c C-k: 捨てる"
+
+#: lisp/howm.scm
+msgid "Empty memo"
+msgstr "メモが空です"
+
+#: lisp/howm.scm
+msgid "Saved: %s"
+msgstr "保存しました: %s"
+
+#: lisp/howm.scm
+msgid "Discarded"
+msgstr "捨てました"
+
+#: lisp/howm.scm
+msgid "%d buffers killed"
+msgstr "%d 個のバッファを消しました"
+
+#: lisp/howm.scm
+msgid "Refreshed"
+msgstr "更新しました"
+
+#: lisp/howm.scm
+msgid "No init file"
+msgstr "初期設定ファイルがありません"
+
+#: lisp/howm.scm
+msgid "No action here"
+msgstr "ここで動かせる操作はありません"
+
+#: lisp/howm.scm
+msgid "No menu: %s"
+msgstr "メニューがありません: %s"
+
+#: lisp/ielm.scm
+msgid "No prompt in this buffer"
+msgstr "このバッファにプロンプトはありません"
+
+#: lisp/imenu.scm
+msgid "No imenu tags in this buffer"
+msgstr "このバッファに imenu のタグはありません"
+
+#: lisp/imenu.scm
+msgid "No items suitable for an index found in this buffer"
+msgstr "このバッファに、索引にできる項目が見つかりません"
+
+#: lisp/isearch.scm
+msgid "Mark saved where search started"
+msgstr "検索を始めた所に、マークを保存しました"
+
+#: lisp/isearch.scm
+msgid "No thing"
+msgstr "対象がありません"
+
+#: lisp/kmacro.scm
+msgid "No other keyboard macros"
+msgstr "他のキーボードマクロはありません"
+
+#: lisp/kmacro.scm
+msgid "Keyboard macro: %s"
+msgstr "キーボードマクロ: %s"
+
+#: lisp/kmacro.scm
+msgid "Macro: %s"
+msgstr "マクロ: %s"
+
+#: lisp/kmacro.scm
+msgid "No keyboard macro defined"
+msgstr "キーボードマクロが定義されていません"
+
+#: lisp/kmacro.scm
+msgid "Bound %s to %s"
+msgstr "%s を %s に割り当てました"
+
+#: lisp/kmacro.scm
+msgid "A recursive edit is not supported"
+msgstr "再帰編集には対応していません"
+
+#: lisp/kmacro.scm
+msgid "Not defining or executing kbd macro"
+msgstr "キーボードマクロを定義中でも実行中でもありません"
+
+#: lisp/kmacro.scm
+msgid "Press C-c C-c to finish editing the macro"
+msgstr "マクロの編集を終えるには、C-c C-c を押します"
+
+#: lisp/kmacro.scm
+msgid "Not in the *Edit Macro* buffer"
+msgstr "*Edit Macro* のバッファではありません"
+
+#: lisp/kmacro.scm
+msgid "Stepping stopped"
+msgstr "ステップ実行を止めました"
+
+#: lisp/markdown.scm
+msgid "No more headings"
+msgstr "これ以上見出しがありません"
+
+#: lisp/markdown.scm
+msgid "Not in a section"
+msgstr "セクションの中ではありません"
+
+#: lisp/markdown.scm
+msgid "Already at top level"
+msgstr "すでに最上位です"
+
+#: lisp/markdown.scm
+msgid "No more headings at this level"
+msgstr "このレベルに、これ以上見出しがありません"
+
+#: lisp/markdown.scm
+msgid "Not on a heading"
+msgstr "見出しの上ではありません"
+
+#: lisp/markdown.scm
+msgid "Already at the top level"
+msgstr "すでに最上位です"
+
+#: lisp/markdown.scm
+msgid "Already at the lowest level"
+msgstr "すでに最下位です"
+
+#: lisp/minibuffer.scm
+msgid "No match"
+msgstr "一致がありません"
+
+#: lisp/org-lint.scm
+msgid "Org linting process starting..."
+msgstr "Org の検査を始めます..."
+
+#: lisp/org-lint.scm
+msgid "Org linting process completed"
+msgstr "Org の検査が終わりました"
+
+#: lisp/org-lint.scm
+msgid "No report on this line"
+msgstr "この行に報告はありません"
+
+#: lisp/org.scm
+msgid "Before first headline at position %d in buffer %s"
+msgstr "最初の見出しより前です (位置 %d, バッファ %s)"
+
+#: lisp/org.scm
+msgid "EMPTY ENTRY"
+msgstr ""
+
+#: lisp/org.scm
+msgid "CHILDREN"
+msgstr ""
+
+#: lisp/org.scm
+msgid "FOLDED"
+msgstr ""
+
+#: lisp/org.scm
+msgid "CONTENTS...done"
+msgstr ""
+
+#: lisp/org.scm
+msgid "SHOW ALL"
+msgstr ""
+
+#: lisp/org.scm
+msgid "OVERVIEW"
+msgstr ""
+
+#: lisp/org.scm
+msgid "Cannot promote to level 0.  UNDO to recover if necessary"
+msgstr "レベル 0 には上げられません.  必要なら UNDO で戻します"
+
+#: lisp/org.scm
+msgid "Cannot move past superior level or buffer limit"
+msgstr "上のレベルやバッファの端を越えて動かせません"
+
+#: lisp/org.scm
+msgid "No formulas"
+msgstr "式がありません"
+
+#: lisp/org.scm
+msgid "Already at top level of the outline"
+msgstr "すでにアウトラインの最上位です"
+
+#: lisp/org.scm
+msgid "Not at an item"
+msgstr "項目の上ではありません"
+
+#: lisp/org.scm
+msgid "Cannot indent the first item of a list"
+msgstr "リストの最初の項目は、字下げできません"
+
+#: lisp/org.scm
+msgid "At first item: use S-M-<left/right> to move the whole list"
+msgstr "最初の項目です: リスト全体を動かすには、S-M-<left/right> を使います"
+
+#: lisp/org.scm
+msgid "Cannot outdent beyond margin"
+msgstr "余白より左へは出せません"
+
+#: lisp/org.scm
+msgid "Cannot outdent top-level items"
+msgstr "最上位の項目は、字下げを戻せません"
+
+#: lisp/org.scm
+msgid "Cannot outdent an item without its children"
+msgstr "子の項目なしでは、字下げを戻せません"
+
+#: lisp/org.scm
+msgid "Not in an item"
+msgstr "項目の中ではありません"
+
+#: lisp/org.scm
+msgid "Cannot toggle checkbox outside of a list"
+msgstr "リストの外では、チェックボックスを切り替えられません"
+
+#: lisp/org.scm
+msgid "Item has no checkbox"
+msgstr "項目にチェックボックスがありません"
+
+#: lisp/org.scm
+msgid "Cannot read date: %s"
+msgstr "日付を読めません: %s"
+
+#: lisp/org.scm
+msgid "Entry repeats: %s"
+msgstr "項目が繰り返されます: %s"
+
+#: lisp/org.scm
+msgid "Priority of current item set to %s"
+msgstr "今の項目の優先度を %s にしました"
+
+#: lisp/org.scm
+msgid "Priority removed"
+msgstr "優先度を外しました"
+
+#: lisp/org.scm
+msgid "Priority must be between `%s' and `%s'"
+msgstr "優先度は、`%s' から `%s' の間にします"
+
+#: lisp/org.scm
+msgid "Cannot move column further"
+msgstr "これ以上、列を動かせません"
+
+#: lisp/org.scm
+msgid "Cannot move row further"
+msgstr "これ以上、行を動かせません"
+
+#: lisp/org.scm
+msgid "Table already exists"
+msgstr "表はすでにあります"
+
+#: lisp/org.scm
+msgid "Invalid table size: %s"
+msgstr "表の大きさが正しくありません: %s"
+
+#: lisp/org.scm
+msgid "Nothing to sort"
+msgstr "並べ替えるものがありません"
+
+#: lisp/org.scm
+msgid "Invalid sorting type `%s'"
+msgstr "並べ替えの種類 `%s' は正しくありません"
+
+#: lisp/org.scm
+msgid "Sorting entries...done"
+msgstr "項目を並べ替えています...完了"
+
+#: lisp/org.scm
+msgid "This command is active in special context like tables, headlines or items"
+msgstr "このコマンドは、表、見出し、項目のような、特別な場所で働きます"
+
+#: lisp/org.scm
+msgid "To use shift-selection with Org mode, customize `org-support-shift-select'"
+msgstr "Org モードで shift による選択を使うには、`org-support-shift-select' を設定します"
+
+#: lisp/org.scm
+msgid "Local setup has been refreshed"
+msgstr "ローカルの設定を更新しました"
+
+#: lisp/org.scm
+msgid "C-c C-c can do nothing useful here"
+msgstr "ここでは、C-c C-c で役に立つことはできません"
+
+#: lisp/org.scm
+msgid "Cannot link to a buffer which is not visiting a file"
+msgstr "ファイルを訪れていないバッファへは、リンクできません"
+
+#: lisp/org.scm
+msgid "Stored: %s"
+msgstr "保存しました: %s"
+
+#: lisp/org.scm
+msgid "No link selected"
+msgstr "リンクが選ばれていません"
+
+#: lisp/org.scm
+msgid "No link found"
+msgstr "リンクが見つかりません"
+
+#: lisp/org.scm
+msgid "Unknown link type: %s"
+msgstr "知らないリンクの種類です: %s"
+
+#: lisp/org.scm
+msgid "No match for fuzzy expression: %s"
+msgstr "あいまいな式に一致するものがありません: %s"
+
+#: lisp/org.scm
+msgid "Invalid agenda command: %s"
+msgstr "アジェンダのコマンドが正しくありません: %s"
+
+#: lisp/org.scm
+msgid "Command not allowed in this line"
+msgstr "この行では、このコマンドは使えません"
+
+#: lisp/org.scm
+msgid "Not allowed in this agenda"
+msgstr "このアジェンダでは使えません"
+
+#: lisp/org.scm
+msgid "No capture template referred to by \"%s\" keys"
+msgstr "\"%s\" のキーが指すキャプチャのテンプレートがありません"
+
+#: lisp/org.scm
+msgid "Capture buffer.  Finish `C-c C-c', abort `C-c C-k'."
+msgstr "キャプチャのバッファです.  終えるには `C-c C-c'、中止するには `C-c C-k' を押します."
+
+#: lisp/org.scm
+msgid "This does not seem to be a capture buffer for Org mode"
+msgstr "Org モードのキャプチャのバッファではないようです"
+
+#: lisp/org.scm
+msgid "Captured to %s"
+msgstr "%s にキャプチャしました"
+
+#: lisp/org.scm
+msgid "Capture aborted"
+msgstr "キャプチャを中止しました"
+
+#: lisp/org.scm
+msgid "No Org buffers"
+msgstr "Org のバッファがありません"
+
+#: lisp/paredit.scm
+msgid "No list to close"
+msgstr "閉じるリストがありません"
+
+#: lisp/paredit.scm
+msgid "Not inside a list"
+msgstr "リストの中ではありません"
+
+#: lisp/paredit.scm
+msgid "Nothing to slurp"
+msgstr "取り込むものがありません"
+
+#: lisp/paredit.scm
+msgid "Nothing to barf"
+msgstr "吐き出すものがありません"
+
+#: lisp/paredit.scm
+msgid "Nothing to wrap"
+msgstr "包むものがありません"
+
+#: lisp/project.scm
+msgid "No buffers to kill"
+msgstr "消すバッファがありません"
+
+#: lisp/rect.scm
+msgid "Rectangle mark mode enabled"
+msgstr "矩形のマークモードを有効にしました"
+
+#: lisp/rect.scm
+msgid "Rectangle mark mode disabled"
+msgstr "矩形のマークモードを無効にしました"
+
+#: lisp/register.scm
+msgid "Register does not contain text"
+msgstr "レジスタに文字がありません"
+
+#: lisp/register.scm
+msgid "Register does not contain a number or text"
+msgstr "レジスタに数も文字もありません"
+
+#: lisp/register.scm
+msgid "That register's buffer no longer exists"
+msgstr "そのレジスタのバッファは、もうありません"
+
+#: lisp/register.scm
+msgid "Register doesn’t contain a buffer position or configuration"
+msgstr "レジスタに、バッファの位置も構成もありません"
+
+#: lisp/replace.scm
+msgid "No previous match"
+msgstr "前の一致がありません"
+
+#: lisp/replace.scm
+msgid "Nothing to undo"
+msgstr "元に戻すものがありません"
+
+#: lisp/replace.scm
+msgid "Occur doesn't work with the empty regexp"
+msgstr "空の正規表現では、occur は使えません"
+
+#: lisp/replace.scm
+msgid "No more matches"
+msgstr "これ以上、一致がありません"
+
+#: lisp/replace.scm
+msgid "No occurrence on this line"
+msgstr "この行に一致がありません"
+
+#: lisp/replace.scm
+msgid "No highlighted regexps"
+msgstr "強調した正規表現がありません"
+
+#: lisp/replace.scm
+msgid "No symbol at point"
+msgstr "ポイントに記号がありません"
+
+#: lisp/simple.scm
+msgid "No goal column"
+msgstr "目標の桁がありません"
+
+#: lisp/simple.scm
+msgid "Repetition argument has to be non-negative"
+msgstr "繰り返しの引数は、0 以上にします"
+
+#: lisp/simple.scm
+msgid "Indenting region...done"
+msgstr "リージョンを字下げしています...完了"
+
+#: lisp/simple.scm
+msgid "fill-prefix canceled"
+msgstr "fill-prefix を取り消しました"
+
+#: lisp/simple.scm
+msgid "No kbd macro has been defined"
+msgstr "キーボードマクロが定義されていません"
+
+#: lisp/simple.scm
+msgid "Already defining keyboard macro."
+msgstr "すでにキーボードマクロを定義中です."
+
+#: lisp/simple.scm
+msgid "New macro counter value: %s (%d)"
+msgstr "マクロのカウンターの新しい値: %s (%d)"
+
+#: lisp/simple.scm
+msgid "Not defining keyboard macro"
+msgstr "キーボードマクロを定義中ではありません"
+
+#: lisp/simple.scm
+msgid "Ignore empty macro"
+msgstr "空のマクロは無視します"
+
+#: lisp/simple.scm
+msgid "No command name given"
+msgstr "コマンドの名前がありません"
+
+#: lisp/simple.scm
+msgid "If the next command is a kill, it will append"
+msgstr "次のコマンドが kill なら、続けて足します"
+
+#: lisp/simple.scm
+msgid "Kill ring is empty"
+msgstr "キルリングが空です"
+
+#: lisp/simple.scm
+msgid "No mark set in this buffer"
+msgstr "このバッファにマークがありません"
+
+#: lisp/simple.scm
+msgid "Don’t have two things to transpose"
+msgstr "入れ替える 2 つのものがありません"
+
+#: lisp/simple.scm
+msgid "Mark activated"
+msgstr "マークを有効にしました"
+
+#: lisp/simple.scm
+msgid "Mark popped"
+msgstr "マークを取り出しました"
+
+#: lisp/simple.scm
+msgid "Mark deactivated"
+msgstr "マークを無効にしました"
+
+#: lisp/simple.scm
+msgid "set-fill-column requires an explicit argument"
+msgstr "set-fill-column には、引数が要ります"
+
+#: lisp/simple.scm
+msgid "No further undo information"
+msgstr "これ以上、元に戻す情報がありません"
+
+#: lisp/simple.scm
+msgid "No undone changes to redo"
+msgstr "やり直す変更がありません"
+
+#: lisp/simple.scm
+msgid "Redo"
+msgstr "やり直し"
+
+#: lisp/simple.scm
+msgid "Not between two complete sexps"
+msgstr "完全な S 式 2 つの間ではありません"
+
+#: lisp/simple.scm
+msgid "This command doesn’t work in strings or comments"
+msgstr "このコマンドは、文字列やコメントの中では働きません"
+
+#: lisp/simple.scm
+msgid "At bottom level"
+msgstr "最下位です"
+
+#: lisp/simple.scm
+msgid "Cannot mark zero paragraphs"
+msgstr "0 個の段落には、マークを付けられません"
+
+#: lisp/simple.scm
+msgid "There is nothing to repeat"
+msgstr "繰り返すものがありません"
+
+#: lisp/simple.scm
+msgid "There are no previous complex commands to repeat"
+msgstr "繰り返す、前の複雑なコマンドがありません"
+
+#: lisp/simple.scm
+msgid "No sexp before point"
+msgstr "ポイントの前に S 式がありません"
+
+#: lisp/simple.scm
+msgid "Unmatched bracket or quote"
+msgstr "対応しない括弧か引用符があります"
+
+#: lisp/simple.scm
+msgid "No recursive edit is in progress"
+msgstr "再帰編集は、行われていません"
+
+#: lisp/simple.scm
+msgid "The mark is not set now, so there is no region"
+msgstr "今はマークがないので、リージョンがありません"
+
+#: lisp/simple.scm
+msgid "Cannot clone a file-visiting buffer"
+msgstr "ファイルを訪れているバッファは、複製できません"
+
+#: lisp/simple.scm
+msgid "Invalid character"
+msgstr "正しくない文字です"
+
+#: lisp/subr.scm
+msgid "Please enter a number."
+msgstr "数を入力してください."
+
+#: lisp/subr.scm
+msgid "Please answer yes or no."
+msgstr "yes か no で答えてください."
+
+#: lisp/tab-bar.scm
+msgid "No such tab"
+msgstr "そのタブはありません"
+
+#: lisp/tab-bar.scm
+msgid "Attempt to delete the sole tab in a frame"
+msgstr "フレームの唯一のタブを、削除しようとしました"
+
+#: lisp/windmove.scm
+msgid "Minibuffer is inactive"
+msgstr "ミニバッファは、使われていません"
+
+#: lisp/window.scm
+msgid "Cannot switch buffers in a dedicated window"
+msgstr "専用のウィンドウでは、バッファを切り替えられません"
+
+#: lisp/window.scm
+msgid "Display next command buffer in a new window..."
+msgstr "次のコマンドのバッファを、新しいウィンドウに出します..."
+
+#: lisp/window.scm
+msgid "Display next command buffer in the same window..."
+msgstr "次のコマンドのバッファを、同じウィンドウに出します..."
+
+#: lisp/window.scm
+msgid "Window is %s dedicated to buffer %s"
+msgstr "ウィンドウは %s で、バッファ %s 専用です"
+
+#: lisp/window.scm
+msgid "There is no other window"
+msgstr "他のウィンドウがありません"
+
+#: lisp/window.scm
+msgid "No other buffer to show"
+msgstr "出せる他のバッファがありません"
+
+#: lisp/winner.scm
+msgid "No further window configuration undo information"
+msgstr "これ以上、ウィンドウ構成を元に戻す情報がありません"
+
+#: lisp/winner.scm
+msgid "Winner mode is turned off"
+msgstr "Winner モードは、切ってあります"
+
+#: lisp/winner.scm
+msgid "Winner undo (%d / %d)"
+msgstr "Winner で元に戻す (%d / %d)"
+
+#: lisp/winner.scm
+msgid "Winner undid undo"
+msgstr "Winner で、元に戻したことを戻しました"
+
+#: lisp/winner.scm
+msgid "Previous command was not a `winner-undo'"
+msgstr "前のコマンドは、`winner-undo' ではありません"
+
+#: lisp/xref.scm
+msgid "The buffer of the location was killed"
+msgstr "その場所のバッファは、消されました"
+
+#: lisp/xref.scm
+msgid "At start of xref history"
+msgstr "xref の履歴の始めです"
+
+#: lisp/xref.scm
+msgid "At end of xref history"
+msgstr "xref の履歴の終わりです"
+
+#: lisp/xref.scm
+msgid "There is no default identifier"
+msgstr "既定の識別子がありません"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:all-key-bindings"

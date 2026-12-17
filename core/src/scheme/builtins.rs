@@ -7,6 +7,7 @@ use crate::register;
 use crate::scheme::evaluator::{KeyBinding, Machine};
 use crate::scheme::keys;
 use crate::scheme::parser::Parser;
+use crate::scheme::po;
 use crate::scheme::registry::{registry, Registry};
 use crate::scheme::value::Value;
 
@@ -1078,9 +1079,32 @@ fn bi_format(_machine: &mut Machine, _name: &str, args: Vec<Value>) -> Result<Va
 /// # Returns
 ///
 /// 結果, または失敗の内容.
-fn bi_error(_machine: &mut Machine, _name: &str, args: Vec<Value>) -> Result<Value, Error> {
+fn bi_error(machine: &mut Machine, _name: &str, args: Vec<Value>) -> Result<Value, Error> {
     // (error "書式" 引数...): Emacs と同じく, 書式で作った文字を, 失敗の内容にする
-    Err(Error::plain(format(&args)?))
+    Err(Error::plain(format(&localize(machine, args))?))
+}
+
+/// メッセージの書式 (最初の引数) を, 変数 `message-language` の言語に訳します (翻訳が無ければ, そのまま).
+///
+/// # Arguments
+///
+/// * `machine` - 評価 (変数 `message-language` を見る).
+/// * `args` - `message`, `error`, `user-error` の引数 (最初が書式).
+///
+/// # Returns
+///
+/// 最初の引数を訳した引数.
+fn localize(machine: &Machine, mut args: Vec<Value>) -> Vec<Value> {
+    let language = match machine.evaluator.global().get("message-language") {
+        Some(Value::String(language)) => language,
+        _ => return args,
+    };
+    if let Some(Value::String(format)) = args.first() {
+        if let Some(translated) = po::translate_message(&language, format) {
+            args[0] = Value::String(translated);
+        }
+    }
+    args
 }
 
 /// `(user-error ...)`: 組み込みの手続きです (動きは本体を見る).
@@ -1095,7 +1119,8 @@ fn bi_error(_machine: &mut Machine, _name: &str, args: Vec<Value>) -> Result<Val
 ///
 /// 結果, または失敗の内容.
 fn bi_user_error(machine: &mut Machine, _name: &str, args: Vec<Value>) -> Result<Value, Error> {
-    Err(machine.make_error("user-error", vec![Value::String(format(&args)?)]))
+    let text = format(&localize(machine, args))?;
+    Err(machine.make_error("user-error", vec![Value::String(text)]))
 }
 
 /// `(signal ...)`: 組み込みの手続きです (動きは本体を見る).
@@ -1425,7 +1450,7 @@ fn bi_insert(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Valu
 ///
 /// 結果, または失敗の内容.
 fn bi_message(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
-    let text = format(&args)?;
+    let text = format(&localize(machine, args))?;
     machine.evaluator.log_message(&text);
     machine.host.call(name, vec![Value::String(text.clone())])?;
     Ok(Value::String(text))

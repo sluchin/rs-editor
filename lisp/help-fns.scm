@@ -16,6 +16,11 @@ Return \"en\" if LOCALE is #f, empty, \"C\" or \"POSIX\"."
 If there is no translation in this language, or it is \"en\", show the original docstring.
 The default is taken from the environment variable LANG.")
 
+(define message-language "en"
+  "Language of the messages (`message', `error' and `user-error') shown in the echo area, such as \"ja\".
+If there is no translation in this language, or it is \"en\", show the original message.
+The applications set it to the value of `help-language' when they start.")
+
 (define (help-file-name-nondirectory file)
   "Return FILE without its directory."
   (let loop ((parts (split-string file "/")))

@@ -88,7 +88,7 @@ export default function AppMenu({
       <button
         ref={buttonRef}
         className="app-menu-button"
-        aria-label="Menu"
+        aria-label={t('Menu')}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={toggle}

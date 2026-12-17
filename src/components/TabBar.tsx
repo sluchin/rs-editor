@@ -173,7 +173,7 @@ export default function TabBar({
             {count > 1 && (
               <button
                 className="tab-bar-close"
-                title="Close tab"
+                title={t('Close tab')}
                 onClick={() => onClose(index + 1)}
               >
                 ×
@@ -182,7 +182,7 @@ export default function TabBar({
           </span>
         )
       })}
-      <button className="tab-bar-new" title="New tab" onClick={onNew}>
+      <button className="tab-bar-new" title={t('New tab')} onClick={onNew}>
         +
       </button>
       {trailing !== undefined && <div className="tab-bar-trailing">{trailing}</div>}

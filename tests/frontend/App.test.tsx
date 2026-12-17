@@ -300,10 +300,10 @@ describe('App (描く内容)', () => {
 
   it('「≡」のメニューの「新しいタブ」で tab-new を送り、「rseditor について」でダイアログを出して、閉じられること', async () => {
     const view = await setup()
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('新しいタブ'))
     expect(inputs()).toContainEqual({ kind: 'command', name: 'tab-new' })
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('rseditor について'))
     const dialog = await vi.waitFor(() => view.getByRole('dialog'))
     expect(dialog.textContent).toContain('0.1.0')
@@ -311,7 +311,7 @@ describe('App (描く内容)', () => {
     expect(view.queryByRole('dialog')).toBeNull()
     // 名前とバージョンを読めなくても、画面は使える
     getAppInfo.mockRejectedValue(new Error('x'))
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('rseditor について'))
     await act(async () => {})
     expect(view.queryByRole('dialog')).toBeNull()
@@ -394,8 +394,8 @@ describe('App (問い)', () => {
     sendFrame({ tabs: ['one', 'two'], tab: 0 })
     ask('read-string', ['Name: ', ''])
     fireEvent.click(view.getAllByRole('tab')[1])
-    fireEvent.click(view.getAllByTitle('Close tab')[0])
-    fireEvent.click(view.getByTitle('New tab'))
+    fireEvent.click(view.getAllByTitle('タブを閉じる')[0])
+    fireEvent.click(view.getByTitle('新しいタブ'))
     expect(inputs()).toContainEqual({ kind: 'select-tab', number: 2 })
     expect(inputs()).toContainEqual({ kind: 'close-tab', number: 1 })
     expect(inputs()).toContainEqual({ kind: 'command', name: 'tab-new' })
@@ -451,10 +451,10 @@ describe('App (問い)', () => {
 
   it('「≡」のメニューの「新しいタブ」で tab-new を送り、「rseditor について」でダイアログを出して、閉じられること', async () => {
     const view = await setup()
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('新しいタブ'))
     expect(inputs()).toContainEqual({ kind: 'command', name: 'tab-new' })
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('rseditor について'))
     const dialog = await vi.waitFor(() => view.getByRole('dialog'))
     expect(dialog.textContent).toContain('0.1.0')
@@ -462,7 +462,7 @@ describe('App (問い)', () => {
     expect(view.queryByRole('dialog')).toBeNull()
     // 名前とバージョンを読めなくても、画面は使える
     getAppInfo.mockRejectedValue(new Error('x'))
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('rseditor について'))
     await act(async () => {})
     expect(view.queryByRole('dialog')).toBeNull()
@@ -721,14 +721,14 @@ describe('App (画面だけの操作)', () => {
 
   it('メニューのチェックは、project-tree のコマンドを送り、ツリーを出すと、チェックが付くこと', async () => {
     const view = await setup()
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('プロジェクトツリー表示'))
     expect(inputs()).toContainEqual({ kind: 'command', name: 'project-tree' })
     // コマンドは、核が toggle-project-tree の頼みにする
     expect((await request('toggle-project-tree', ['toggle', ''])).error).toBeNull()
     await vi.waitFor(() => expect(view.container.querySelector('.project-tree')).not.toBeNull())
     expect(localStorage.getItem('rseditor.projectTree.root')).toBe('/proj')
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     expect(view.getAllByRole('menuitemcheckbox')[0].getAttribute('aria-checked')).toBe('true')
     // 隠すのは、核に頼まず、すぐに行う
     const before = inputs().length
@@ -820,13 +820,13 @@ describe('App (画面だけの操作)', () => {
   it('メニューのチェックで、タブの行を隠し、「≡」だけの行を残し、覚えること', async () => {
     const view = await setup()
     expect(view.container.querySelector('.tab-bar')).not.toBeNull()
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('タブ表示'))
     expect(view.container.querySelector('.tab-bar')).toBeNull()
     expect(view.container.querySelector('.app-menu-strip')).not.toBeNull()
     expect(localStorage.getItem('rseditor.tabBar.visible')).toBe('false')
     // 隠していても、メニューから戻せる
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('タブ表示'))
     expect(view.container.querySelector('.tab-bar')).not.toBeNull()
     expect(localStorage.getItem('rseditor.tabBar.visible')).toBe('true')
@@ -842,7 +842,7 @@ describe('App (画面だけの操作)', () => {
   it('メニューのチェックで、下のターミナルを出し、隠しても動かしたままにし、覚えること', async () => {
     const view = await setup()
     expect(view.queryByTestId('terminal')).toBeNull()
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('ターミナル表示'))
     expect(view.getByTestId('terminal').dataset.visible).toBe('true')
     expect(terminalProps.current?.focusSignal).toBe(1)
@@ -860,12 +860,12 @@ describe('App (画面だけの操作)', () => {
     expect(order.indexOf('terminal')).toBeGreaterThan(order.indexOf('minibuffer'))
     expect(order.indexOf('minibuffer')).toBeGreaterThan(order.indexOf('windows'))
     // 隠しても、作ったままにする (シェルを止めない)
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getAllByRole('menuitemcheckbox')[2])
     expect(view.getByTestId('terminal').dataset.visible).toBe('false')
     expect(localStorage.getItem('rseditor.terminal.visible')).toBe('false')
     // 出し直すと、同じものを出す
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getAllByRole('menuitemcheckbox')[2])
     expect(view.getByTestId('terminal').dataset.ids).toBe('1')
     expect(terminalProps.current?.focusSignal).toBe(2)
@@ -873,19 +873,19 @@ describe('App (画面だけの操作)', () => {
 
   it('ターミナルのシェルが終わったら、片付けて、次に出すときは、作り直すこと', async () => {
     const view = await setup()
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('ターミナル表示'))
     act(() => (terminalProps.current?.onExit as (id: number) => void)(1))
     expect(view.queryByTestId('terminal')).toBeNull()
     expect(localStorage.getItem('rseditor.terminal.visible')).toBe('false')
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('ターミナル表示'))
     expect(view.getByTestId('terminal').dataset.ids).toBe('2')
   })
 
   it('ターミナルをタブにして、増やし、選び、閉じること (隣を選び、無くなればパネルを隠す)', async () => {
     const view = await setup()
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('ターミナル表示'))
     const props = () => terminalProps.current as Record<string, (id?: number) => void>
     const terminal = () => view.getByTestId('terminal').dataset
@@ -906,14 +906,14 @@ describe('App (画面だけの操作)', () => {
     expect(view.queryByTestId('terminal')).toBeNull()
     expect(localStorage.getItem('rseditor.terminal.visible')).toBe('false')
     // 閉じた番号は、使い回さない
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('ターミナル表示'))
     expect(terminal().ids).toBe('4')
   })
 
   it('続けて閉じても、最新の一覧から閉じること (シェルが同時に終わるとき)', async () => {
     const view = await setup()
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('ターミナル表示'))
     const props = () => terminalProps.current as Record<string, (id?: number) => void>
     act(() => props().onNew())
@@ -930,7 +930,7 @@ describe('App (画面だけの操作)', () => {
 
   it('一番右の、選んでいるタブを閉じたら、左隣を選ぶこと', async () => {
     const view = await setup()
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('ターミナル表示'))
     const props = () => terminalProps.current as Record<string, (id?: number) => void>
     act(() => props().onNew())
@@ -940,7 +940,7 @@ describe('App (画面だけの操作)', () => {
 
   it('ターミナルの高さをドラッグで変えると、覚えること。C-x o で、フォーカスをエディタへ戻すこと', async () => {
     const view = await setup()
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('ターミナル表示'))
     act(() => (terminalProps.current?.onHeightChange as (h: number) => void)(310))
     expect(terminalProps.current?.height).toBe(310)

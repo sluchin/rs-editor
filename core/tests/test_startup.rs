@@ -214,3 +214,56 @@ fn test_load_site_start() {
     let error = load_site_start(&commands, &Options::default(), dir.path()).unwrap();
     assert!(error.contains("site-start.scm"), "{error}");
 }
+
+#[test]
+fn test_apply_options_sets_the_message_language_from_the_help_language() {
+    let commands = setup();
+    // 試験や Emacs との比べは, 英語のまま
+    assert_eq!(commands.eval("message-language").unwrap(), "\"en\"");
+    commands.eval("(set! help-language \"ja\")").unwrap();
+
+    apply_options(&commands, &Options::default());
+
+    assert_eq!(commands.eval("message-language").unwrap(), "\"ja\"");
+}
+
+#[test]
+fn test_messages_and_errors_are_translated_in_the_message_language() {
+    let commands = setup();
+    let english = "No keyboard macro defined";
+    assert_eq!(
+        commands.eval(&format!("(message \"{english}\")")).unwrap(),
+        format!("\"{english}\"")
+    );
+
+    commands.eval("(set! message-language \"ja\")").unwrap();
+    assert_eq!(
+        commands.eval(&format!("(message \"{english}\")")).unwrap(),
+        "\"キーボードマクロが定義されていません\""
+    );
+    // 書式の % は、訳した書式に当てる
+    assert_eq!(
+        commands.eval("(message \"Saved: %s\" \"a.txt\")").unwrap(),
+        "\"保存しました: a.txt\""
+    );
+    // 訳の無い書式は、そのまま
+    assert_eq!(
+        commands.eval("(message \"no such message %d\" 3)").unwrap(),
+        "\"no such message 3\""
+    );
+    for call in ["error", "user-error"] {
+        let error = commands
+            .eval(&format!("({call} \"Nothing to undo\")"))
+            .unwrap_err();
+        assert!(
+            error.to_string().contains("元に戻すものがありません"),
+            "{call}: {error}"
+        );
+    }
+    // 言語が文字列でないとき(消したとき)は、訳さない
+    commands.eval("(set! message-language #f)").unwrap();
+    assert_eq!(
+        commands.eval(&format!("(message \"{english}\")")).unwrap(),
+        format!("\"{english}\"")
+    );
+}

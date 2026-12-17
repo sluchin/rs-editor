@@ -481,7 +481,7 @@ export default function ProjectTree({
     // 押してもフォーカスを取らない (キーは, エディタのまま)
     <div
       className="project-tree"
-      aria-label="Project"
+      aria-label={t('Project')}
       tabIndex={-1}
       ref={container}
       style={{ flexBasis: width }}
@@ -497,12 +497,12 @@ export default function ProjectTree({
         <span>
           <button
             className="project-tree-add"
-            title="New File"
+            title={t('New file')}
             onClick={() => startCreate(false, undefined)}
           >
             +
           </button>
-          <button className="project-tree-refresh" title="Refresh" onClick={refresh}>
+          <button className="project-tree-refresh" title={t('Refresh')} onClick={refresh}>
             ↻
           </button>
         </span>

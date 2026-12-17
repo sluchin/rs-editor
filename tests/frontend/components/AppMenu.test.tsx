@@ -27,34 +27,34 @@ describe('AppMenu', () => {
   it('「≡」を押すと、新しいタブと「rseditor について」のメニューが開くこと', () => {
     const { view } = setup()
     expect(view.queryByRole('menu')).toBeNull()
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     expect(view.getAllByRole('menuitem').map((i) => i.textContent)).toEqual([
       '新しいタブ',
       'rseditor について',
     ])
-    expect(view.getByLabelText('Menu').getAttribute('aria-expanded')).toBe('true')
+    expect(view.getByLabelText('メニュー').getAttribute('aria-expanded')).toBe('true')
   })
 
   it('タブ表示が off のとき、「新しいタブ」は出ないこと', () => {
     const { view } = setup(false, false)
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     expect(view.queryByText('新しいタブ')).toBeNull()
   })
 
   it('項目を選ぶと、その処理を呼んで、閉じること', () => {
     const { view, onNewTab, onAbout } = setup()
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('新しいタブ'))
     expect(onNewTab).toHaveBeenCalledOnce()
     expect(view.queryByRole('menu')).toBeNull()
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('rseditor について'))
     expect(onAbout).toHaveBeenCalledOnce()
   })
 
   it('もう一度「≡」を押すか、外を押すか、Esc を押すと、閉じること。メニューの中は、閉じないこと', () => {
     const { view } = setup()
-    const button = view.getByLabelText('Menu')
+    const button = view.getByLabelText('メニュー')
     fireEvent.click(button)
     fireEvent.click(button)
     expect(view.queryByRole('menu')).toBeNull()
@@ -73,7 +73,7 @@ describe('AppMenu', () => {
 
   it('ツリーとタブの行の表示を、チェックで出し、選ぶと切り替えを呼んで、閉じること', () => {
     const { view, onToggleTree, onToggleTabBar } = setup(false, true)
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     const [tree, tabs] = view.getAllByRole('menuitemcheckbox')
     expect(tree.textContent).toBe('プロジェクトツリー表示')
     expect(tree.getAttribute('aria-checked')).toBe('false')
@@ -82,14 +82,14 @@ describe('AppMenu', () => {
     fireEvent.click(tree)
     expect(onToggleTree).toHaveBeenCalledOnce()
     expect(view.queryByRole('menu')).toBeNull()
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getAllByRole('menuitemcheckbox')[1])
     expect(onToggleTabBar).toHaveBeenCalledOnce()
   })
 
   it('ツリーを出しているときは、ツリーにチェックが付くこと', () => {
     const { view } = setup(true, false)
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     const [tree, tabs] = view.getAllByRole('menuitemcheckbox')
     expect(tree.textContent).toBe('✓プロジェクトツリー表示')
     expect(tabs.getAttribute('aria-checked')).toBe('false')
@@ -97,7 +97,7 @@ describe('AppMenu', () => {
 
   it('ターミナルの表示も、チェックで出し、選ぶと切り替えを呼ぶこと', () => {
     const { view, onToggleTerminal } = setup(false, true, true)
-    fireEvent.click(view.getByLabelText('Menu'))
+    fireEvent.click(view.getByLabelText('メニュー'))
     const terminal = view.getAllByRole('menuitemcheckbox')[2]
     expect(terminal.textContent).toBe('✓ターミナル表示')
     expect(terminal.getAttribute('aria-checked')).toBe('true')

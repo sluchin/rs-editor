@@ -3,6 +3,9 @@
 rs-editor の Lisp の関数と変数の docstring は英語で書き、翻訳は gettext の PO 形式のファイル (`po/*.po`) に置きます。
 `C-h f` (`describe-function`) は、変数 `help-language` の言語の翻訳があれば翻訳を、無ければ英語の docstring を `*Help*` に出します。
 
+エコー領域に出すメッセージ (`message`、`error`、`user-error`) の書式も、同じ PO ファイルで訳します。
+`msgctxt` の無い項目が、メッセージの書式です。`msgid` は、`lisp/*.scm` の `(message "書式" ...)` に書いた、英語の書式そのものです (「メッセージの翻訳」)。
+
 ## ファイル
 
 | ファイル | 内容 |
@@ -95,6 +98,16 @@ npm run check       # po:check (作り直し忘れ) を含む
 - `npm run po:check` (`update.py --check`) は、ファイルを書かずに、作り直しが要れば失敗します。docstring を変えて `npm run po:update` を忘れると、`npm run check` (CI) で見つかります。
 - PO はビルドのときに埋め込むので、アプリで見るにはビルドし直します。
 - アプリで `C-h f` を押し、関数の名前を入れて訳が出るかを見ます。英語と比べるときは、`M-:` で `(set! help-language "en")` にします (戻すときは `"ja"`)。
+
+## メッセージの翻訳
+
+`lisp/*.scm` の `(message "書式" 引数...)`、`(error "書式" 引数...)`、`(user-error "書式" 引数...)` の、最初の引数が文字列のリテラルのとき、その文字列が `po/rseditor.pot` の項目 (`msgctxt` なし) になります。
+`npm run po:update` で集め、`po/ja.po` の `msgstr` に訳します。
+
+- 訳した書式に、`%s` や `%d` を、元と同じ順序と個数で入れる (位置を指定する `%1$s` は使えない)。
+- 実行のときは、`message`、`error`、`user-error` が、最初の引数を、変数 `message-language` の言語で引き直してから、`format` に渡す。訳が無ければ、英語のまま出す。
+- `message-language` の既定は `"en"`。画面のアプリと、ターミナルのアプリは、起動のとき (`startup::apply_options`) に、`help-language` の値 (環境変数 `LANG` から決まる) にする。バッチモード (`--batch`) と試験は、英語のまま。
+- 書式を組み立てる呼び出し (`(error (string-append ...))` など) と、Rust が出すメッセージは、まだ訳さない。
 
 ## 言語を足す
 

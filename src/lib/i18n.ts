@@ -23,6 +23,11 @@ const JA: Catalog = {
   'Terminal {n}': 'ターミナル {n}',
   'New terminal': '新しいターミナル',
   'Close terminal': 'ターミナルを閉じる',
+  'Close tab': 'タブを閉じる',
+  Menu: 'メニュー',
+  Project: 'プロジェクト',
+  'New file': '新しいファイル',
+  Refresh: '再読み込み',
   'Could not start the shell: {error}': '起動に失敗しました: {error}',
 }
 

@@ -351,7 +351,7 @@ describe('ProjectTree', () => {
     press('n')
     expect(notice()).toBeUndefined()
     // ヘッダーの + でも, 根に作れる. Escape と C-g でやめる
-    fireEvent.click(view.container.querySelector('[title="New File"]') as HTMLElement)
+    fireEvent.click(view.container.querySelector('[title="新しいファイル"]') as HTMLElement)
     expect(input()).not.toBeNull()
     fireEvent.keyDown(input(), { key: 'Escape' })
     expect(view.container.querySelector('.project-tree-prompt')).toBeNull()
