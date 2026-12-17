@@ -10573,6 +10573,10 @@ msgid "Flag for deletion (regexp): "
 msgstr ""
 
 #: lisp/dired.scm
+msgid "1 mark removed"
+msgstr ""
+
+#: lisp/dired.scm
 msgid "Remove marks (RET means all): "
 msgstr ""
 
@@ -11057,7 +11061,71 @@ msgid "No match"
 msgstr ""
 
 #: lisp/modes.scm
-msgid "%s %s%s"
+msgid "%s enabled"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "%s enabled in current buffer"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "%s disabled"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "%s disabled in current buffer"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "Visual-Line mode"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "Global Visual-Line mode"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "Display-Line-Numbers mode"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "Global Display-Line-Numbers mode"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "Hl-Line mode"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "Global Hl-Line mode"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "Line number mode"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "Column number mode"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "Show Paren mode"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "Overwrite mode"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "Electric-Indent mode"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "Electric-Pair mode"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "Auto-Fill mode"
 msgstr ""
 
 #: lisp/org-lint.scm
@@ -11214,6 +11282,10 @@ msgstr ""
 
 #: lisp/org.scm
 msgid "Priority must be between `%s' and `%s'"
+msgstr ""
+
+#: lisp/org.scm
+msgid "Tags: "
 msgstr ""
 
 #: lisp/org.scm
@@ -11376,6 +11448,10 @@ msgstr ""
 msgid "Nothing to wrap"
 msgstr ""
 
+#: lisp/paredit.scm
+msgid "Paredit mode"
+msgstr ""
+
 #: lisp/project.scm
 msgid "Select project: "
 msgstr ""
@@ -11389,7 +11465,15 @@ msgid "Dired: "
 msgstr ""
 
 #: lisp/project.scm
+msgid "Switch to buffer: "
+msgstr ""
+
+#: lisp/project.scm
 msgid "No buffers to kill"
+msgstr ""
+
+#: lisp/project.scm
+msgid "Find regexp: "
 msgstr ""
 
 #: lisp/project.scm
@@ -11793,6 +11877,10 @@ msgid "No recursive edit is in progress"
 msgstr ""
 
 #: lisp/simple.scm
+msgid "(Shell command succeeded with no output)"
+msgstr ""
+
+#: lisp/simple.scm
 msgid "The mark is not set now, so there is no region"
 msgstr ""
 
@@ -11850,6 +11938,10 @@ msgstr ""
 
 #: lisp/skk.scm
 msgid "%s (%s/%s)"
+msgstr ""
+
+#: lisp/skk.scm
+msgid "SKK mode"
 msgstr ""
 
 #: lisp/subr.scm

@@ -133,6 +133,15 @@ def rust_messages():
     return found
 
 
+def branches(form):
+    """`(if 条件 A B)` の枝の, 文字列のリテラル (入れ子の `if` も. 書式の選び方)."""
+    if isinstance(form, Str):
+        return [str(form)]
+    if isinstance(form, list) and len(form) == 4 and form[0] == 'if':
+        return branches(form[2]) + branches(form[3])
+    return []
+
+
 def messages(path):
     """ファイルの, メッセージの書式の [msgid] (現れた順. 重複は残す)."""
     found = []
@@ -144,10 +153,11 @@ def messages(path):
             first = form[1]
             if isinstance(first, Str):
                 found.append(str(first))
-            elif (isinstance(first, list) and len(first) == 4 and first[0] == 'if'
-                    and isinstance(first[2], Str) and isinstance(first[3], Str)):
-                # (if 条件 "単数" "複数"): 両方の書式
-                found.extend([str(first[2]), str(first[3])])
+            else:
+                found.extend(branches(first))
+        elif form and form[0] == 'modes--command' and isinstance(form[-1], Str):
+            # モードの名前 (引数の最後) は, translate-message で訳す
+            found.append(str(form[-1]))
         for item in form:
             walk(item)
 

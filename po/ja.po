@@ -12030,6 +12030,10 @@ msgid "Flag for deletion (regexp): "
 msgstr "削除の印を付ける (正規表現): "
 
 #: lisp/dired.scm
+msgid "1 mark removed"
+msgstr ""
+
+#: lisp/dired.scm
 msgid "Remove marks (RET means all): "
 msgstr "外す印 (RET で全て): "
 
@@ -12514,8 +12518,72 @@ msgid "No match"
 msgstr "一致がありません"
 
 #: lisp/modes.scm
-msgid "%s %s%s"
-msgstr ""
+msgid "%s enabled"
+msgstr "%s を有効にしました"
+
+#: lisp/modes.scm
+msgid "%s enabled in current buffer"
+msgstr "このバッファの %s を有効にしました"
+
+#: lisp/modes.scm
+msgid "%s disabled"
+msgstr "%s を無効にしました"
+
+#: lisp/modes.scm
+msgid "%s disabled in current buffer"
+msgstr "このバッファの %s を無効にしました"
+
+#: lisp/modes.scm
+msgid "Visual-Line mode"
+msgstr "Visual-Line モード"
+
+#: lisp/modes.scm
+msgid "Global Visual-Line mode"
+msgstr "全体の Visual-Line モード"
+
+#: lisp/modes.scm
+msgid "Display-Line-Numbers mode"
+msgstr "Display-Line-Numbers モード"
+
+#: lisp/modes.scm
+msgid "Global Display-Line-Numbers mode"
+msgstr "全体の Display-Line-Numbers モード"
+
+#: lisp/modes.scm
+msgid "Hl-Line mode"
+msgstr "Hl-Line モード"
+
+#: lisp/modes.scm
+msgid "Global Hl-Line mode"
+msgstr "全体の Hl-Line モード"
+
+#: lisp/modes.scm
+msgid "Line number mode"
+msgstr "行番号モード"
+
+#: lisp/modes.scm
+msgid "Column number mode"
+msgstr "桁番号モード"
+
+#: lisp/modes.scm
+msgid "Show Paren mode"
+msgstr "Show Paren モード"
+
+#: lisp/modes.scm
+msgid "Overwrite mode"
+msgstr "上書きモード"
+
+#: lisp/modes.scm
+msgid "Electric-Indent mode"
+msgstr "Electric-Indent モード"
+
+#: lisp/modes.scm
+msgid "Electric-Pair mode"
+msgstr "Electric-Pair モード"
+
+#: lisp/modes.scm
+msgid "Auto-Fill mode"
+msgstr "Auto-Fill モード"
 
 #: lisp/org-lint.scm
 msgid "Invalid argument `%S' for `org-lint'"
@@ -12672,6 +12740,10 @@ msgstr "優先度を外しました"
 #: lisp/org.scm
 msgid "Priority must be between `%s' and `%s'"
 msgstr "優先度は、`%s' から `%s' の間にします"
+
+#: lisp/org.scm
+msgid "Tags: "
+msgstr ""
 
 #: lisp/org.scm
 msgid "Cannot move column further"
@@ -12833,6 +12905,10 @@ msgstr "吐き出すものがありません"
 msgid "Nothing to wrap"
 msgstr "包むものがありません"
 
+#: lisp/paredit.scm
+msgid "Paredit mode"
+msgstr "Paredit モード"
+
 #: lisp/project.scm
 msgid "Select project: "
 msgstr "プロジェクトを選んでください: "
@@ -12846,8 +12922,16 @@ msgid "Dired: "
 msgstr "Dired: "
 
 #: lisp/project.scm
+msgid "Switch to buffer: "
+msgstr ""
+
+#: lisp/project.scm
 msgid "No buffers to kill"
 msgstr "消すバッファがありません"
+
+#: lisp/project.scm
+msgid "Find regexp: "
+msgstr ""
 
 #: lisp/project.scm
 msgid "No matches for: %s"
@@ -13250,6 +13334,10 @@ msgid "No recursive edit is in progress"
 msgstr "再帰編集は、行われていません"
 
 #: lisp/simple.scm
+msgid "(Shell command succeeded with no output)"
+msgstr ""
+
+#: lisp/simple.scm
 msgid "The mark is not set now, so there is no region"
 msgstr "今はマークがないので、リージョンがありません"
 
@@ -13308,6 +13396,10 @@ msgstr "正しくない文字です"
 #: lisp/skk.scm
 msgid "%s (%s/%s)"
 msgstr "%s (%s/%s)"
+
+#: lisp/skk.scm
+msgid "SKK mode"
+msgstr "SKK モード"
 
 #: lisp/subr.scm
 msgid "(y or n) "
