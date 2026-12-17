@@ -64,7 +64,7 @@ fn translate(machine: &Machine, context: Option<String>, doc: &str, raw: bool) -
     let translated = context
         .filter(|_| !raw)
         .and_then(|context| po::translate(&language, &context, doc));
-    Value::String(translated.unwrap_or(doc).to_string())
+    Value::String(translated.unwrap_or_else(|| doc.to_string()))
 }
 
 /// 省ける, 真偽の引数 (省くか, `#f` か, nil なら偽).

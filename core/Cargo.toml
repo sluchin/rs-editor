@@ -18,6 +18,10 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 ropey = { version = "1", default-features = false }
 fancy-regex = "0.14"
 flate2 = "1"
+gettext = "0.4"
+
+[build-dependencies]
+polib = "0.3"
 
 # cargo tarpaulin の除外 (`#[cfg(not(tarpaulin_include))]`) を, 未知の cfg として警告しない
 [lints.rust]
