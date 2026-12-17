@@ -385,10 +385,10 @@ and `.' and `..' are never toggled."
   "Put CHAR on the lines whose file satisfies PREDICATE (called with the name, point on the line).
 MSG names the kind of the files in the messages.  Return the count, or #f if it is 0 (Emacs's `dired-mark-if')."
   (let ((count 0))
-    (message "%s %ss%s..."
-             (cond ((equal? char " ") "Unmarking") ((equal? char "D") "Flagging") (else "Marking"))
-             msg
-             (if (equal? char "D") " for deletion" ""))
+    (message (cond ((equal? char " ") "Unmarking %ss...")
+                   ((equal? char "D") "Flagging %ss for deletion...")
+                   (else "Marking %ss..."))
+             (translate-message msg))
     (save-excursion
       (goto-char (point-min))
       (while (not (eobp))
@@ -397,9 +397,14 @@ MSG names the kind of the files in the messages.  Return the count, or #f if it 
             (dired--mark-line char)
             (set! count (+ count 1))))
         (forward-line 1)))
-    (message "%s %s%s %s%s" count msg (if (= count 1) "" "s")
-             (if (equal? char " ") "un" "")
-             (if (equal? char "D") "flagged" "marked"))
+    (message (if (= count 1)
+                 (cond ((equal? char " ") "%d %s unmarked")
+                       ((equal? char "D") "%d %s flagged")
+                       (else "%d %s marked"))
+                 (cond ((equal? char " ") "%d %ss unmarked")
+                       ((equal? char "D") "%d %ss flagged")
+                       (else "%d %ss marked")))
+             count (translate-message msg))
     (and (> count 0) count)))
 
 (define (dired--unflag-char args char)
@@ -489,7 +494,7 @@ A prefix argument says to unmark or unflag those files instead."
             (dired--mark-line " ")
             (set! count (+ count 1))))
         (forward-line 1)))
-    (message (if (= count 1) "1 mark removed" (format "%d marks removed" count))))
+    (message (if (= count 1) "%d mark removed" "%d marks removed") count))
   #f)
 
 (define-command (dired-unmark-all-marks)
@@ -716,14 +721,15 @@ For several files (NAME is #f), return the directory."
          (marks (dired--marks))
          (anchor (dired--anchor (if rename-p names (list))))
          (one (and (= (length names) 1) (car names)))
-         (target (dired--target dir one (format prompt (dired--mark-prompt names)))))
+         (target (dired--target dir one (format (translate-message prompt) (dired--mark-prompt names)))))
     (let loop ((rest names) (done 0))
       (when (pair? rest)
-        (message "%s: %d of %d" verb (+ done 1) (length names))
+        (message "%s: %d of %d" (translate-message verb) (+ done 1) (length names))
         (operate (string-append dir "/" (car rest))
                  (if (= (length names) 1) target (string-append target "/" (car rest))))
         (loop (cdr rest) (+ done 1))))
-    (message "%s: %d file%s done" verb (length names) (if (= (length names) 1) "" "s"))
+    (message (if (= (length names) 1) "%s: %d file done" "%s: %d files done")
+             (translate-message verb) (length names))
     (let ((new (dired--base-name target)))
       (dired--relist (keep-mark marks names new)
                      anchor

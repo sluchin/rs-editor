@@ -12010,12 +12010,56 @@ msgid "Goto file: "
 msgstr "移るファイル: "
 
 #: lisp/dired.scm
-msgid "%s %ss%s..."
-msgstr ""
+msgid "Unmarking %ss..."
+msgstr "%s の印を外しています..."
 
 #: lisp/dired.scm
-msgid "%s %s%s %s%s"
-msgstr ""
+msgid "Flagging %ss for deletion..."
+msgstr "%s に削除の印を付けています..."
+
+#: lisp/dired.scm
+msgid "Marking %ss..."
+msgstr "%s に印を付けています..."
+
+#: lisp/dired.scm
+msgid "%d %s unmarked"
+msgstr "%d 個の %s の印を外しました"
+
+#: lisp/dired.scm
+msgid "%d %s flagged"
+msgstr "%d 個の %s に削除の印を付けました"
+
+#: lisp/dired.scm
+msgid "%d %s marked"
+msgstr "%d 個の %s に印を付けました"
+
+#: lisp/dired.scm
+msgid "%d %ss unmarked"
+msgstr "%d 個の %s の印を外しました"
+
+#: lisp/dired.scm
+msgid "%d %ss flagged"
+msgstr "%d 個の %s に削除の印を付けました"
+
+#: lisp/dired.scm
+msgid "%d %ss marked"
+msgstr "%d 個の %s に印を付けました"
+
+#: lisp/dired.scm
+msgid "directory file"
+msgstr "ディレクトリ"
+
+#: lisp/dired.scm
+msgid "executable file"
+msgstr "実行ファイル"
+
+#: lisp/dired.scm
+msgid "symbolic link"
+msgstr "シンボリックリンク"
+
+#: lisp/dired.scm
+msgid "matching file"
+msgstr "一致したファイル"
 
 #: lisp/dired.scm
 msgid "Unmark files (regexp): "
@@ -12030,8 +12074,20 @@ msgid "Flag for deletion (regexp): "
 msgstr "削除の印を付ける (正規表現): "
 
 #: lisp/dired.scm
-msgid "1 mark removed"
-msgstr ""
+msgid "backup file"
+msgstr "バックアップファイル"
+
+#: lisp/dired.scm
+msgid "auto save file"
+msgstr "自動保存のファイル"
+
+#: lisp/dired.scm
+msgid "%d mark removed"
+msgstr "印を %d 個外しました"
+
+#: lisp/dired.scm
+msgid "%d marks removed"
+msgstr "印を %d 個外しました"
 
 #: lisp/dired.scm
 msgid "Remove marks (RET means all): "
@@ -12074,8 +12130,28 @@ msgid "%s: %d of %d"
 msgstr "%s: %d / %d"
 
 #: lisp/dired.scm
-msgid "%s: %d file%s done"
-msgstr ""
+msgid "%s: %d file done"
+msgstr "%s: %d 個のファイルを終えました"
+
+#: lisp/dired.scm
+msgid "%s: %d files done"
+msgstr "%s: %d 個のファイルを終えました"
+
+#: lisp/dired.scm
+msgid "Copy"
+msgstr "コピー"
+
+#: lisp/dired.scm
+msgid "Copy %s to: "
+msgstr "%s のコピー先: "
+
+#: lisp/dired.scm
+msgid "Move"
+msgstr "移動"
+
+#: lisp/dired.scm
+msgid "Rename %s to: "
+msgstr "%s の新しい名前: "
 
 #: lisp/dired.scm
 msgid "Create directory: "
@@ -12743,7 +12819,7 @@ msgstr "優先度は、`%s' から `%s' の間にします"
 
 #: lisp/org.scm
 msgid "Tags: "
-msgstr ""
+msgstr "タグ: "
 
 #: lisp/org.scm
 msgid "Cannot move column further"
@@ -12923,7 +12999,7 @@ msgstr "Dired: "
 
 #: lisp/project.scm
 msgid "Switch to buffer: "
-msgstr ""
+msgstr "移るバッファ: "
 
 #: lisp/project.scm
 msgid "No buffers to kill"
@@ -12931,7 +13007,7 @@ msgstr "消すバッファがありません"
 
 #: lisp/project.scm
 msgid "Find regexp: "
-msgstr ""
+msgstr "探す正規表現: "
 
 #: lisp/project.scm
 msgid "No matches for: %s"
@@ -13022,8 +13098,28 @@ msgid "Occur doesn't work with the empty regexp"
 msgstr "空の正規表現では、occur は使えません"
 
 #: lisp/replace.scm
-msgid "Searched %d %s; %s %s for \"%s\""
-msgstr ""
+msgid "Searched %d buffer; no matches for \"%s\""
+msgstr "%d 個のバッファを探しました。\"%s\" の一致はありません"
+
+#: lisp/replace.scm
+msgid "Searched %d buffers; no matches for \"%s\""
+msgstr "%d 個のバッファを探しました。\"%s\" の一致はありません"
+
+#: lisp/replace.scm
+msgid "Searched %d buffer; %d match for \"%s\""
+msgstr "%d 個のバッファを探しました。%d 件が \"%s\" に一致しました"
+
+#: lisp/replace.scm
+msgid "Searched %d buffer; %d matches for \"%s\""
+msgstr "%d 個のバッファを探しました。%d 件が \"%s\" に一致しました"
+
+#: lisp/replace.scm
+msgid "Searched %d buffers; %d match for \"%s\""
+msgstr "%d 個のバッファを探しました。%d 件が \"%s\" に一致しました"
+
+#: lisp/replace.scm
+msgid "Searched %d buffers; %d matches for \"%s\""
+msgstr "%d 個のバッファを探しました。%d 件が \"%s\" に一致しました"
 
 #: lisp/replace.scm
 msgid "List lines matching regexp: "
@@ -13335,7 +13431,7 @@ msgstr "再帰編集は、行われていません"
 
 #: lisp/simple.scm
 msgid "(Shell command succeeded with no output)"
-msgstr ""
+msgstr "(シェルコマンドは成功しました。出力はありません)"
 
 #: lisp/simple.scm
 msgid "The mark is not set now, so there is no region"

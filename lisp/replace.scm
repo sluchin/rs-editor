@@ -562,9 +562,19 @@ TARGETS are (LINE SOURCE POSITION) with LINE counted from 1 in TEXT, SPANS are (
          (chunks (filter (lambda (c) c) (map (lambda (name) (occur--chunk name regexp nlines multi)) names)))
          (total (apply + (map (lambda (c) (list-ref c 3)) chunks)))
          (name "*Occur*"))
-    (message "Searched %d %s; %s %s for \"%s\""
-             (length names) (occur--plural (length names) "buffer")
-             (if (= total 0) "no" (number->string total)) (occur--plural total "match") regexp)
+    (if (= total 0)
+        (message (if (= (length names) 1)
+                     "Searched %d buffer; no matches for \"%s\""
+                     "Searched %d buffers; no matches for \"%s\"")
+                 (length names) regexp)
+        (message (if (= (length names) 1)
+                     (if (= total 1)
+                         "Searched %d buffer; %d match for \"%s\""
+                         "Searched %d buffer; %d matches for \"%s\"")
+                     (if (= total 1)
+                         "Searched %d buffers; %d match for \"%s\""
+                         "Searched %d buffers; %d matches for \"%s\""))
+                 (length names) total regexp))
     (if (= total 0)
         (if (get-buffer name) (kill-buffer name))
         (let* ((header (if multi

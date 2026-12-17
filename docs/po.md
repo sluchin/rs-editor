@@ -114,7 +114,8 @@ npm run check       # po:check (作り直し忘れ) を含む
 - Lisp で文を組み立てるときは、手続き `translate-message` で先に訳す。`message`、`error`、`user-error` と問いは、最初の引数を自分で訳すので、使わなくてよい。
 - `message` などの書式は、`(message "...%d..." n)` のように、文字列のリテラルで渡す。`(message (format ...))` の形は、訳せない。
 - 単数と複数は、`(message (if (= n 1) "1 件" "n 件") n)` のように、文全体を `if` で選ぶ。`update.py` は、この形の両方の文を集める。
-- 部品をつなぐ文 (`%s %ss%s...` など) と、Org の状態名は、訳さない。
+- 条件で書式を選ぶ `if` (入れ子も) と `cond` の枝も、すべて集める。名詞や動詞を渡して組み立てる関数 (`dired--mark-if`、`dired--transfer`、`modes--command`) の、文字列の引数も集めて、`translate-message` で訳す。
+- 部品をつなぐ文と、Org の状態名は、訳さない。
 
 ## 言語を足す
 

@@ -10553,11 +10553,55 @@ msgid "Goto file: "
 msgstr ""
 
 #: lisp/dired.scm
-msgid "%s %ss%s..."
+msgid "Unmarking %ss..."
 msgstr ""
 
 #: lisp/dired.scm
-msgid "%s %s%s %s%s"
+msgid "Flagging %ss for deletion..."
+msgstr ""
+
+#: lisp/dired.scm
+msgid "Marking %ss..."
+msgstr ""
+
+#: lisp/dired.scm
+msgid "%d %s unmarked"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "%d %s flagged"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "%d %s marked"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "%d %ss unmarked"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "%d %ss flagged"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "%d %ss marked"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "directory file"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "executable file"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "symbolic link"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "matching file"
 msgstr ""
 
 #: lisp/dired.scm
@@ -10573,7 +10617,19 @@ msgid "Flag for deletion (regexp): "
 msgstr ""
 
 #: lisp/dired.scm
-msgid "1 mark removed"
+msgid "backup file"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "auto save file"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "%d mark removed"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "%d marks removed"
 msgstr ""
 
 #: lisp/dired.scm
@@ -10617,7 +10673,27 @@ msgid "%s: %d of %d"
 msgstr ""
 
 #: lisp/dired.scm
-msgid "%s: %d file%s done"
+msgid "%s: %d file done"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "%s: %d files done"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "Copy"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "Copy %s to: "
+msgstr ""
+
+#: lisp/dired.scm
+msgid "Move"
+msgstr ""
+
+#: lisp/dired.scm
+msgid "Rename %s to: "
 msgstr ""
 
 #: lisp/dired.scm
@@ -11565,7 +11641,27 @@ msgid "Occur doesn't work with the empty regexp"
 msgstr ""
 
 #: lisp/replace.scm
-msgid "Searched %d %s; %s %s for \"%s\""
+msgid "Searched %d buffer; no matches for \"%s\""
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Searched %d buffers; no matches for \"%s\""
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Searched %d buffer; %d match for \"%s\""
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Searched %d buffer; %d matches for \"%s\""
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Searched %d buffers; %d match for \"%s\""
+msgstr ""
+
+#: lisp/replace.scm
+msgid "Searched %d buffers; %d matches for \"%s\""
 msgstr ""
 
 #: lisp/replace.scm

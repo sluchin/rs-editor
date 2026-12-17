@@ -139,6 +139,9 @@ def branches(form):
         return [str(form)]
     if isinstance(form, list) and len(form) == 4 and form[0] == 'if':
         return branches(form[2]) + branches(form[3])
+    if isinstance(form, list) and form and form[0] == 'cond':
+        # (cond (テスト 式) ... (else 式)): 各節の最後の式
+        return [text for clause in form[1:] if isinstance(clause, list) and clause for text in branches(clause[-1])]
     return []
 
 
@@ -155,9 +158,12 @@ def messages(path):
                 found.append(str(first))
             else:
                 found.extend(branches(first))
-        elif form and form[0] == 'modes--command' and isinstance(form[-1], Str):
-            # モードの名前 (引数の最後) は, translate-message で訳す
+        elif form and form[0] in ('modes--command', 'dired--mark-if') and isinstance(form[-1], Str):
+            # モードの名前と, 印を付けるものの名前 (引数の最後) は, translate-message で訳す
             found.append(str(form[-1]))
+        elif form and form[0] == 'dired--transfer':
+            # 動詞と, 問い (最初の 2 つの引数) は, translate-message で訳す
+            found.extend(str(item) for item in form[1:3] if isinstance(item, Str))
         for item in form:
             walk(item)
 
