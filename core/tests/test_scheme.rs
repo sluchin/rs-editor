@@ -139,6 +139,7 @@ impl Host for FakeEditor {
                 }
                 _ => return Err("Undefined command".into()),
             },
+            "toggle-project-tree" => Value::Nil,
             _ => panic!("unknown op {}", op),
         })
     }
@@ -1011,4 +1012,67 @@ fn test_project_tree_default_root_comes_from_the_variable() {
     // 空の文字列は、決めていないのと同じ
     ev.eval("(set! project-tree-default-root \"\")").unwrap();
     assert_eq!(ev.eval("(project-tree--default-root)").unwrap(), "\"\"");
+}
+
+#[test]
+fn test_project_tree_set_root_expands_the_directory() {
+    let ev = Evaluator::new();
+    let editor = FakeEditor::new("");
+    ev.eval_with("(project-tree-set-root \"/work/./src\")", &editor)
+        .unwrap();
+    let calls = editor.calls();
+    let call = calls.last().unwrap();
+    assert!(call.starts_with("toggle-project-tree set "), "{call}");
+    // 相対パスや ~ は、展開した絶対パスで頼む
+    ev.eval_with("(project-tree-set-root \"~\")", &editor)
+        .unwrap();
+    let calls = editor.calls();
+    let call = calls.last().unwrap();
+    assert!(!call.contains('~'), "{call}");
+}
+
+#[test]
+fn test_toggle_project_tree_normalizes_the_arguments() {
+    let ev = Evaluator::new();
+    let editor = FakeEditor::new("");
+    let last = |code: &str| {
+        ev.eval_with(code, &editor).unwrap();
+        editor.calls().last().unwrap().clone()
+    };
+    // 古い呼び方 (ディレクトリだけ) は set にして, 絶対パスにする
+    assert_eq!(
+        last("(toggle-project-tree \"/a/./b\")"),
+        "toggle-project-tree set \"/a/b\""
+    );
+    assert!(!last("(toggle-project-tree \"~/src\")").contains('~'));
+    assert!(last("(toggle-project-tree 'set \"~\")").starts_with("toggle-project-tree set \"/"));
+    // 'set は, ディレクトリが要る
+    for code in [
+        "(toggle-project-tree 'set)",
+        "(toggle-project-tree 'set \"\")",
+    ] {
+        let err = ev.eval_with(code, &editor).unwrap_err().to_string();
+        assert!(err.contains("needs a directory"), "{err}");
+    }
+    // 空の文字列, 知らない記号, 引数なしは, 出し入れ. 2 つ目 (設定の根) は, そのまま渡す
+    assert_eq!(
+        last("(toggle-project-tree \"\")"),
+        "toggle-project-tree toggle nil"
+    );
+    assert_eq!(
+        last("(toggle-project-tree 'show)"),
+        "toggle-project-tree toggle nil"
+    );
+    assert_eq!(
+        last("(toggle-project-tree)"),
+        "toggle-project-tree toggle nil"
+    );
+    assert_eq!(
+        last("(toggle-project-tree 'toggle \"/cfg\")"),
+        "toggle-project-tree toggle \"/cfg\""
+    );
+    assert_eq!(
+        last("(toggle-project-tree 'focus \"/cfg\")"),
+        "toggle-project-tree focus \"/cfg\""
+    );
 }

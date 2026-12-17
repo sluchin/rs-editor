@@ -1,15 +1,29 @@
 /**
- * 右クリックのメニュー. 項目を選ぶ、外を押す、キーを押すと、閉じます. 画面の外にはみ出すときは、中に収めます.
+ * 右クリックのメニュー. 項目を選ぶ, 外を押す, (修飾キー以外の) キーを押すと, 閉じます. 画面の外にはみ出すときは, 中に収めます.
  */
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { ReactElement } from 'react'
+
+/** 押しても, メニューを閉じない, 修飾キー. */
+const MODIFIER_KEYS = [
+  'Shift',
+  'Control',
+  'Alt',
+  'AltGraph',
+  'Meta',
+  'OS',
+  'Super',
+  'Hyper',
+  'CapsLock',
+  'Fn',
+]
 
 /** メニューの項目. */
 export interface ContextMenuItem {
   /** 出す文字列 (翻訳したもの). */
   label: string
-  /** 選んだときに呼びます (呼ぶ前に、メニューを閉じます). */
+  /** 選んだときに呼びます (呼ぶ前に, メニューを閉じます). */
   onSelect: () => void
 }
 
@@ -33,8 +47,8 @@ interface ContextMenuProps {
  */
 export default function ContextMenu({ x, y, items, onClose }: ContextMenuProps): ReactElement {
   const ref = useRef<HTMLUListElement>(null)
-  // 右と下の縁からはみ出さないよう、位置を動かす
-  useEffect(() => {
+  // 右と下の縁からはみ出さないよう, 描く前に, 位置を動かす
+  useLayoutEffect(() => {
     const menu = ref.current as HTMLUListElement
     const { width, height } = menu.getBoundingClientRect()
     menu.style.left = `${Math.max(0, Math.min(x, window.innerWidth - width))}px`
@@ -42,6 +56,8 @@ export default function ContextMenu({ x, y, items, onClose }: ContextMenuProps):
   }, [x, y])
   useEffect(() => {
     const close = (event: Event): void => {
+      // 修飾キーだけを押したときは, 閉じない (続けて, 組み合わせのキーを押すため)
+      if (event instanceof KeyboardEvent && MODIFIER_KEYS.includes(event.key)) return
       if (event.target instanceof Element && event.target.closest('.context-menu')) return
       onClose()
     }

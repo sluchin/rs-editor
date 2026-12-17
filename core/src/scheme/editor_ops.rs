@@ -291,6 +291,35 @@ fn check(name: &str, kinds: &[Kind], required: usize, args: &[Value]) -> Result<
     Ok(())
 }
 
+/// `toggle-project-tree` の引数を, 画面に頼む形 (モードの記号と, ディレクトリ) にそろえます.
+///
+/// 1 つ目が空でない文字列なら, 古い呼び方 (ディレクトリだけを渡す) として, `set` にします.
+/// ディレクトリは, ここで絶対パスにします (`~` と相対パスを展開する). 知らない記号や
+/// 空の文字列は, 出し入れ (`toggle`) とします.
+///
+/// # Arguments
+///
+/// * `machine` - 評価.
+/// * `args` - 呼ばれたときの引数.
+///
+/// # Returns
+///
+/// 画面に頼む引数 (モード, ディレクトリ), または失敗の内容.
+fn project_tree_args(machine: &Machine, args: Vec<Value>) -> Result<Vec<Value>, Error> {
+    let mode = |name: &str| Value::Symbol(name.to_string());
+    let second = args.get(1).cloned().unwrap_or(Value::Nil);
+    let set = |dir: &str| vec![mode("set"), Value::String(machine.expand_file_name(dir))];
+    match args.first() {
+        Some(Value::String(dir)) if !dir.is_empty() => Ok(set(dir)),
+        Some(Value::Symbol(name)) if name == "set" => match &second {
+            Value::String(dir) if !dir.is_empty() => Ok(set(dir)),
+            _ => Err("toggle-project-tree: set needs a directory".into()),
+        },
+        Some(Value::Symbol(name)) if name == "focus" => Ok(vec![mode("focus"), second]),
+        _ => Ok(vec![mode("toggle"), second]),
+    }
+}
+
 /// 手続きを動かします.
 ///
 /// # Arguments
@@ -308,6 +337,9 @@ fn call(machine: &mut Machine, name: &str, mut args: Vec<Value>) -> Result<Value
         .find(|(n, _, _)| *n == name)
         .expect("a registered name has a spec");
     check(name, kinds, *required, &args)?;
+    if name == "toggle-project-tree" {
+        args = project_tree_args(machine, args)?;
+    }
     // 探す手続きは, 大文字と小文字を区別しないか (`case-fold-search`. 始めは真) を, 最後の引数で渡す
     if name.contains("search") || name == "looking-at" {
         while args.len() < kinds.len() {

@@ -40,6 +40,21 @@ describe('ContextMenu', () => {
     expect(onClose).not.toHaveBeenCalled()
     fireEvent.mouseDown(document.body)
     expect(onClose).toHaveBeenCalledTimes(1)
+    // 修飾キーだけでは、閉じない
+    for (const key of [
+      'Shift',
+      'Control',
+      'Alt',
+      'AltGraph',
+      'Meta',
+      'OS',
+      'Super',
+      'Hyper',
+      'CapsLock',
+      'Fn',
+    ])
+      fireEvent.keyDown(window, { key })
+    expect(onClose).toHaveBeenCalledTimes(1)
     fireEvent.keyDown(window, { key: 'a' })
     expect(onClose).toHaveBeenCalledTimes(2)
   })

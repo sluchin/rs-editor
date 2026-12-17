@@ -178,6 +178,33 @@ describe('TabBar', () => {
     expect(onCopyName).toHaveBeenCalledWith('b.txt')
   })
 
+  it('パスの終わりが区切りなら、それを除いた最後の名前を、ファイル名にすること (/ だけなら、そのまま)', () => {
+    const onCopyName = vi.fn()
+    const render1 = (file: string) =>
+      render(
+        <TabBar
+          tabs={['d']}
+          files={[file]}
+          current={0}
+          onSelect={vi.fn()}
+          onClose={vi.fn()}
+          onMove={vi.fn()}
+          onNew={vi.fn()}
+          onCopyName={onCopyName}
+        />,
+      )
+    for (const [file, expected] of [
+      ['/home/u/src/', 'src'],
+      ['/', '/'],
+    ]) {
+      const view = render1(file)
+      fireEvent.contextMenu(view.getByRole('tab'))
+      fireEvent.click(view.getByText('ファイル名をコピー'))
+      expect(onCopyName).toHaveBeenLastCalledWith(expected)
+      view.unmount()
+    }
+  })
+
   it('ファイルの無いバッファのタブには、ファイル名のコピーを出さないこと (files を省いても同じ)', () => {
     const { view } = setup(['*scratch*', 'b'])
     fireEvent.contextMenu(view.getAllByRole('tab')[0])

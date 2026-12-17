@@ -14,13 +14,18 @@ import '../styles/TabBar.css'
 const DRAG_THRESHOLD_PX = 5
 
 /**
- * パスの、最後の名前 (ファイル名) を返します. 区切りは、`/` と `\\` の両方です.
+ * パスの, 最後の名前 (ファイル名) を返します. 区切りは, `/` と `\\` の両方です.
  *
  * @param path - パス.
  * @returns ファイル名.
  */
 function baseName(path: string): string {
-  return path.split(/[/\\]/).pop() as string
+  const name = path
+    .replace(/[/\\]+$/, '')
+    .split(/[/\\]/)
+    .pop() as string
+  // `/` だけのパスは, 名前が空になるので, そのままにする
+  return name || path
 }
 
 /** タブの行の引数. */
@@ -35,11 +40,11 @@ interface TabBarProps {
   onClose: (number: number) => void
   /** タブをドラッグして動かしたときに呼びます (動かすタブと, 動かした先の番号. 1 から). */
   onMove: (from: number, to: number) => void
-  /** 「+」か、右クリックのメニューの「タブを開く」を選んだときに呼びます (新しいタブ). */
+  /** 「+」か, 右クリックのメニューの「タブを開く」を選んだときに呼びます (新しいタブ). */
   onNew: () => void
-  /** タブのバッファのファイルのパス (タブと同じ順. ファイルの無いバッファは null. 省くと、どれも無い). */
+  /** タブのバッファのファイルのパス (タブと同じ順. ファイルの無いバッファは null. 省くと, どれも無い). */
   files?: (string | null)[]
-  /** 右クリックのメニューの「フルパスをコピー」と「ファイル名をコピー」を選んだときに、コピーする文字で呼びます. */
+  /** 右クリックのメニューの「フルパスをコピー」と「ファイル名をコピー」を選んだときに, コピーする文字で呼びます. */
   onCopyName: (text: string) => void
   /** タブの行の右端に置くもの (アプリのメニューのボタン). */
   trailing?: ReactNode
@@ -188,7 +193,7 @@ export default function TabBar({
           onClose={() => setMenu(null)}
           items={[
             { label: t('Open new tab'), onSelect: onNew },
-            // ファイルの無いバッファ (*scratch* など) には、コピーするものが無い
+            // ファイルの無いバッファ (*scratch* など) には, コピーするものが無い
             ...(menu.file === null
               ? []
               : [

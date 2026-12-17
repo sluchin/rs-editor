@@ -359,8 +359,9 @@ function App() {
         )
         return null
       case 'toggle-project-tree': {
-        // 1 つ目は、モード. 'set なら、2 つ目のディレクトリを根にして出す. 'focus なら、消さずに、ツリーへフォーカスを移す.
-        // それ以外 (既定は 'toggle) は、出し入れする (どちらも、2 つ目は、出すときの、設定の根)
+        // 核が, モード ('set, 'focus, 'toggle) と, ディレクトリにそろえて頼む.
+        // 'set なら, 2 つ目のディレクトリ (絶対パス) を根にして出す.
+        // 'focus なら, 消さずに, ツリーへフォーカスを移す. 'toggle なら, 出し入れする (2 つ目は, 出すときの, 設定の根).
         const focus = args[0] === 'focus'
         if (args[0] === 'set') {
           setTreeRoot(String(args[1]).replace(/\/+$/, '') || '/')
