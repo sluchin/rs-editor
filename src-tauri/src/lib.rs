@@ -48,6 +48,7 @@ pub fn run() {
             commands::rename_path,
             commands::delete_path,
             commands::home_dir,
+            commands::ui_language,
             commands::project_root,
             terminal::start_terminal,
             terminal::write_terminal,

@@ -121,3 +121,9 @@ fn test_create_rename_and_delete_paths() {
     assert!(!dir.path().join("d").exists());
     assert!(delete_path(at("d")).unwrap_err().contains('d'));
 }
+
+#[test]
+fn test_ui_language_follows_the_environment() {
+    // 環境変数は, プロセスで共有されるので, 決め方は `locale_language` のテストで確かめる
+    assert!(!rseditor::commands::ui_language().is_empty());
+}

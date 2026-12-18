@@ -1,5 +1,7 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { getLanguage, languageOf, setLanguage, t, translateError } from '@/lib/i18n'
+
+vi.mock('@tauri-apps/api/core')
 
 describe('i18n', () => {
   afterEach(() => setLanguage('ja'))
@@ -43,5 +45,20 @@ describe('i18n', () => {
     )
     setLanguage('en')
     expect(translateError('/a: File exists')).toBe('/a: File exists')
+  })
+
+  it('バックエンドの言語を使うこと (取れなければ、そのまま)', async () => {
+    // 試験の準備 (setup.ts) が先に読んだ i18n は、本物の invoke を持つので、読み直す
+    vi.resetModules()
+    const core = await import('@tauri-apps/api/core')
+    const fresh = await import('@/lib/i18n')
+    vi.mocked(core.invoke).mockResolvedValueOnce('en')
+    await fresh.initLanguage()
+    expect(fresh.getLanguage()).toBe('en')
+    expect(core.invoke).toHaveBeenCalledWith('ui_language')
+    fresh.setLanguage('ja')
+    vi.mocked(core.invoke).mockRejectedValueOnce(new Error('no backend'))
+    await fresh.initLanguage()
+    expect(fresh.getLanguage()).toBe('ja')
   })
 })

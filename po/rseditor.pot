@@ -1883,6 +1883,13 @@ msgid ""
 msgstr ""
 
 #: lisp/help-fns.scm
+msgctxt "function:help-locale-from-environment"
+msgid ""
+"Return the locale of the environment, as POSIX decides it: the first non-empty of LC_ALL, LC_MESSAGES and LANG.\n"
+"Return #f if none is set."
+msgstr ""
+
+#: lisp/help-fns.scm
 msgctxt "variable:help-language"
 msgid ""
 "Language of the docstrings shown in *Help*, such as \"ja\".\n"

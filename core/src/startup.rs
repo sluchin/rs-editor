@@ -97,6 +97,30 @@ fn value(name: &str, next: Option<&String>) -> Result<String, String> {
         .ok_or_else(|| format!("Option `{name}' requires an argument"))
 }
 
+/// 環境変数から, 表示の言語を決めます (`help-language` の既定値と同じ決め方).
+///
+/// POSIX と同じく, `LC_ALL`, `LC_MESSAGES`, `LANG` のうち, 空でない最初の値を使います.
+/// 値 (`ja_JP.UTF-8` など) の, 言語の部分 (`ja`) を返します. 値が無いか, `C` か `POSIX` なら `en` です.
+///
+/// # Arguments
+///
+/// * `get` - 環境変数を引く関数 (無ければ [`None`]).
+///
+/// # Returns
+///
+/// 言語の符号 (`ja`, `en` など).
+pub fn locale_language(get: impl Fn(&str) -> Option<String>) -> String {
+    let locale = ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .filter_map(|name| get(name))
+        .find(|value| !value.is_empty())
+        .unwrap_or_default();
+    match locale.split(['.', '_', '@']).next().unwrap_or_default() {
+        "" | "C" | "POSIX" => "en".to_string(),
+        other => other.to_string(),
+    }
+}
+
 /// 初期設定ファイルの候補を, 探す順に返します.
 ///
 /// # Arguments

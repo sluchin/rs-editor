@@ -267,3 +267,35 @@ fn test_messages_and_errors_are_translated_in_the_message_language() {
         format!("\"{english}\"")
     );
 }
+
+#[test]
+fn test_locale_language_follows_the_order_of_posix() {
+    use rseditor_core::startup::locale_language;
+    let env = |pairs: &'static [(&'static str, &'static str)]| {
+        move |name: &str| {
+            pairs
+                .iter()
+                .find(|(key, _)| *key == name)
+                .map(|(_, value)| value.to_string())
+        }
+    };
+    // LC_ALL が先. 空の値は飛ばす
+    assert_eq!(
+        locale_language(env(&[("LC_ALL", "en_US.UTF-8"), ("LANG", "ja_JP.UTF-8")])),
+        "en"
+    );
+    assert_eq!(
+        locale_language(env(&[
+            ("LC_ALL", ""),
+            ("LC_MESSAGES", "ja_JP.UTF-8"),
+            ("LANG", "en_US")
+        ])),
+        "ja"
+    );
+    assert_eq!(locale_language(env(&[("LANG", "ja_JP.UTF-8")])), "ja");
+    assert_eq!(locale_language(env(&[("LANG", "de@euro")])), "de");
+    // 無いか, C か POSIX は, 英語
+    assert_eq!(locale_language(env(&[])), "en");
+    assert_eq!(locale_language(env(&[("LANG", "C")])), "en");
+    assert_eq!(locale_language(env(&[("LC_ALL", "POSIX")])), "en");
+}

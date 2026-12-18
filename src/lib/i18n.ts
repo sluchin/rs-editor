@@ -1,8 +1,11 @@
 /**
- * 画面の文字列の多言語化. 元の文字列は英語で、キーも英語の文字列にする. 言語は、ブラウザーの言語
- * (`navigator.language`) から決め、翻訳が無い言語と、翻訳が無い文字列は、英語のまま出す.
+ * 画面の文字列の多言語化. 元の文字列は英語で、キーも英語の文字列にする.
+ * 言語は、バックエンドが環境変数 (`LC_ALL`、`LC_MESSAGES`、`LANG`) から決める. 取れなければ、`navigator.language` を使う.
+ * 翻訳が無い言語と、翻訳が無い文字列は、英語のまま出す.
  * (Lisp の docstring の翻訳は、`po/*.po`.)
  */
+
+import { invoke } from '@tauri-apps/api/core'
 
 /** 翻訳の表 (英語の文字列から、その言語の文字列へ). */
 type Catalog = Record<string, string>
@@ -101,4 +104,15 @@ export function translateError(message: string): string {
   const suffix = / \(os error \d+\)$/.exec(tail)?.[0] ?? ''
   const reason = tail.slice(0, tail.length - suffix.length)
   return `${head}${t(reason)}${suffix}`
+}
+
+/**
+ * バックエンドから、環境変数で決めた言語を取って、使う言語にします. 取れなければ、`navigator.language` のままです.
+ */
+export async function initLanguage(): Promise<void> {
+  try {
+    setLanguage(await invoke<string>('ui_language'))
+  } catch {
+    // 言語が取れなければ、ブラウザーの言語のまま使う
+  }
 }

@@ -11,7 +11,18 @@ Return \"en\" if LOCALE is #f, empty, \"C\" or \"POSIX\"."
                       "")))
     (if (member language '("" "C" "POSIX")) "en" language)))
 
-(define help-language (help-language-from-locale (getenv "LANG"))
+(define (help-locale-from-environment)
+  "Return the locale of the environment, as POSIX decides it: the first non-empty of LC_ALL, LC_MESSAGES and LANG.
+Return #f if none is set."
+  (let loop ((names '("LC_ALL" "LC_MESSAGES" "LANG")))
+    (if (null? names)
+        #f
+        (let ((value (getenv (car names))))
+          (if (and (string? value) (not (equal? value "")))
+              value
+              (loop (cdr names)))))))
+
+(define help-language (help-language-from-locale (help-locale-from-environment))
   "Language of the docstrings shown in *Help*, such as \"ja\".
 If there is no translation in this language, or it is \"en\", show the original docstring.
 The default is taken from the environment variable LANG.")
