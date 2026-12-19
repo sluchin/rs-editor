@@ -1020,15 +1020,29 @@ fn test_project_tree_set_root_expands_the_directory() {
     let editor = FakeEditor::new("");
     ev.eval_with("(project-tree-set-root \"/work/./src\")", &editor)
         .unwrap();
-    let calls = editor.calls();
-    let call = calls.last().unwrap();
-    assert!(call.starts_with("toggle-project-tree set "), "{call}");
-    // 相対パスや ~ は、展開した絶対パスで頼む
+    assert_eq!(
+        editor.calls().last().unwrap(),
+        "toggle-project-tree set \"/work/src\""
+    );
+    // 相対パスと ~ は, 展開した絶対パスで頼む
     ev.eval_with("(project-tree-set-root \"~\")", &editor)
         .unwrap();
     let calls = editor.calls();
     let call = calls.last().unwrap();
+    assert!(call.starts_with("toggle-project-tree set \"/"), "{call}");
     assert!(!call.contains('~'), "{call}");
+    ev.eval_with("(project-tree-set-root \"sub\")", &editor)
+        .unwrap();
+    let calls = editor.calls();
+    let call = calls.last().unwrap();
+    assert!(call.starts_with("toggle-project-tree set \"/"), "{call}");
+    assert!(call.ends_with("/sub\""), "{call}");
+    // 空の入力は, 今のディレクトリにせず, 失敗にする
+    let err = ev
+        .eval_with("(project-tree-set-root \"\")", &editor)
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("needs a directory"), "{err}");
 }
 
 #[test]
@@ -1066,6 +1080,21 @@ fn test_toggle_project_tree_normalizes_the_arguments() {
     assert_eq!(
         last("(toggle-project-tree)"),
         "toggle-project-tree toggle nil"
+    );
+    // モードの名前は, 文字列でも, 記号と同じ (その名前のディレクトリにしない)
+    assert_eq!(
+        last("(toggle-project-tree \"focus\")"),
+        "toggle-project-tree focus nil"
+    );
+    assert_eq!(
+        last("(toggle-project-tree \"toggle\" \"/cfg\")"),
+        "toggle-project-tree toggle \"/cfg\""
+    );
+    assert!(last("(toggle-project-tree \"set\" \"~\")").starts_with("toggle-project-tree set \"/"));
+    // focus と toggle の 2 つ目も, 絶対パスにする
+    assert!(!last("(toggle-project-tree 'toggle \"~/src\")").contains('~'));
+    assert!(
+        last("(toggle-project-tree 'focus \"src\")").starts_with("toggle-project-tree focus \"/")
     );
     assert_eq!(
         last("(toggle-project-tree 'toggle \"/cfg\")"),

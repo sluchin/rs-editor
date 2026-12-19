@@ -451,7 +451,7 @@ Interactively, read DIRECTORY in the minibuffer; the default is the directory of
   (let ((directory (if (null? args)
                        (read-file-name "Tree root: " (compile--default-directory))
                        (car args))))
-    (toggle-project-tree 'set (expand-file-name directory))
+    (toggle-project-tree 'set directory)
     #f))
 
 (provide 'window)

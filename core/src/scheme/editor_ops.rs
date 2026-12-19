@@ -293,9 +293,10 @@ fn check(name: &str, kinds: &[Kind], required: usize, args: &[Value]) -> Result<
 
 /// `toggle-project-tree` の引数を, 画面に頼む形 (モードの記号と, ディレクトリ) にそろえます.
 ///
-/// 1 つ目が空でない文字列なら, 古い呼び方 (ディレクトリだけを渡す) として, `set` にします.
-/// ディレクトリは, ここで絶対パスにします (`~` と相対パスを展開する). 知らない記号や
-/// 空の文字列は, 出し入れ (`toggle`) とします.
+/// 1 つ目は, モード (`set`, `focus`, `toggle`。記号でも, 同じ名前の文字列でもよい) か,
+/// 古い呼び方のディレクトリ (これらの名前以外の, 空でない文字列。`set` にする) です.
+/// ディレクトリは, ここで絶対パスにします (`~` と相対パスを展開する. 空と `nil` はそのまま).
+/// 知らない記号や空の文字列は, 出し入れ (`toggle`) とします.
 ///
 /// # Arguments
 ///
@@ -307,16 +308,30 @@ fn check(name: &str, kinds: &[Kind], required: usize, args: &[Value]) -> Result<
 /// 画面に頼む引数 (モード, ディレクトリ), または失敗の内容.
 fn project_tree_args(machine: &Machine, args: Vec<Value>) -> Result<Vec<Value>, Error> {
     let mode = |name: &str| Value::Symbol(name.to_string());
+    let expand = |value: Value| match value {
+        Value::String(dir) if !dir.is_empty() => Value::String(machine.expand_file_name(&dir)),
+        other => other,
+    };
     let second = args.get(1).cloned().unwrap_or(Value::Nil);
-    let set = |dir: &str| vec![mode("set"), Value::String(machine.expand_file_name(dir))];
-    match args.first() {
-        Some(Value::String(dir)) if !dir.is_empty() => Ok(set(dir)),
-        Some(Value::Symbol(name)) if name == "set" => match &second {
-            Value::String(dir) if !dir.is_empty() => Ok(set(dir)),
+    let name = match args.first() {
+        Some(Value::Symbol(name)) => name.as_str(),
+        Some(Value::String(name)) if matches!(name.as_str(), "set" | "focus" | "toggle") => {
+            name.as_str()
+        }
+        Some(Value::String(dir)) if !dir.is_empty() => {
+            return Ok(vec![mode("set"), expand(Value::String(dir.clone()))]);
+        }
+        _ => "toggle",
+    };
+    match name {
+        "set" => match second {
+            Value::String(dir) if !dir.is_empty() => {
+                Ok(vec![mode("set"), expand(Value::String(dir))])
+            }
             _ => Err("toggle-project-tree: set needs a directory".into()),
         },
-        Some(Value::Symbol(name)) if name == "focus" => Ok(vec![mode("focus"), second]),
-        _ => Ok(vec![mode("toggle"), second]),
+        "focus" => Ok(vec![mode("focus"), expand(second)]),
+        _ => Ok(vec![mode("toggle"), expand(second)]),
     }
 }
 
