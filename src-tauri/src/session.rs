@@ -121,6 +121,22 @@ pub enum Input {
     },
     /// 描く内容を, 本文の全体から送り直す (画面を読み直したとき).
     Redraw,
+    /// ミニバッファの補完の候補を, `*Completions*` のウィンドウに出す (空なら閉じる. 問いの答えを待つ間に届く).
+    Completions {
+        /// 候補.
+        items: Vec<String>,
+        /// 選んでいる候補の位置 (選んでいなければ無し).
+        #[serde(default)]
+        selected: Option<usize>,
+        /// 候補を出すウィンドウの幅 (文字の数. 候補を並べる列の数を決める).
+        #[serde(default = "default_completions_width")]
+        width: usize,
+    },
+}
+
+/// ウィンドウの幅が分からないときの, 候補を並べる幅 (Emacs と同じ 80 桁).
+fn default_completions_width() -> usize {
+    80
 }
 
 /// 画面の状態.
@@ -285,6 +301,43 @@ fn move_point(editor: &mut Editor, window: usize, pos: usize, anchor: Option<usi
     }
 }
 
+/// 補完の候補のウィンドウを閉じる Lisp (Lisp の側が読み込まれていない評価器では, 何もしない).
+const COMPLETIONS_HIDE: &str = "(if (fboundp 'completion--list-hide) (completion--list-hide))";
+
+/// 文字列を, Lisp の文字列の書き方にします.
+fn lisp_string(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' => out.push_str("\\n"),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// 補完の候補を `*Completions*` に出す (空なら閉じる) Lisp.
+///
+/// # Arguments
+///
+/// * `items` - 候補.
+/// * `selected` - 選んでいる候補の位置.
+/// * `width` - ウィンドウの幅 (文字の数).
+fn completions_code(items: &[String], selected: Option<usize>, width: usize) -> String {
+    if items.is_empty() {
+        return COMPLETIONS_HIDE.to_string();
+    }
+    let list: Vec<String> = items.iter().map(|item| lisp_string(item)).collect();
+    let selected = selected.map_or(-1, |n| n as i64);
+    format!(
+        "(if (fboundp 'completion--list-show) (completion--list-show '({}) {selected} {width}))",
+        list.join(" ")
+    )
+}
+
 impl<F: Front> SessionUi<F> {
     /// 答えを待つ間に届いた入力 (タブやウィンドウを押した) を処理して, 描きます.
     fn handle_waiting(&self, eval: &dyn Fn(&str) -> Result<String, Error>) {
@@ -299,6 +352,11 @@ impl<F: Front> SessionUi<F> {
                     move_point(&mut self.editor.lock_recover(), window, pos, anchor);
                     continue;
                 }
+                Input::Completions {
+                    items,
+                    selected,
+                    width,
+                } => completions_code(&items, selected, width),
                 Input::SelectTab { number } => format!("(tab-bar-select-tab {number})"),
                 Input::MoveTab { from, to } => format!("(tab-bar-move-tab-to {from} {to})"),
                 Input::CloseTab { number } => format!("(tab-close {number})"),
@@ -329,6 +387,11 @@ impl<F: Front> Host for SessionUi<F> {
             .request_idle(op, args, &|| self.handle_waiting(eval));
         // 答えと同時に届いた分も、取りこぼさない
         self.handle_waiting(eval);
+        // 補完の候補のウィンドウは、問いが済んだら閉じる
+        if let Err(e) = eval(COMPLETIONS_HIDE) {
+            self.show_message(&e);
+        }
+        self.send_frame();
         answer
     }
 
@@ -603,6 +666,16 @@ impl<F: Front> Session<F> {
                 let _ = self
                     .commands
                     .eval(&format!("(tab-close {number})"))
+                    .map_err(|e| self.host().ui().show_message(&e));
+            }
+            Input::Completions {
+                items,
+                selected,
+                width,
+            } => {
+                let _ = self
+                    .commands
+                    .eval(&completions_code(&items, selected, width))
                     .map_err(|e| self.host().ui().show_message(&e));
             }
             Input::Resize { heights } => self.host().ui().state().heights = heights,

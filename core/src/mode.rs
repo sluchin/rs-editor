@@ -140,6 +140,7 @@ impl Buffer {
             "text-mode" => "Text",
             "prog-mode" => "Prog",
             "markdown-mode" => "Markdown",
+            "completion-list-mode" => "Completion List",
             _ => "Fundamental",
         };
         info(name, language)

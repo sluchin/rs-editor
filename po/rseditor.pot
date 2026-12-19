@@ -4314,6 +4314,44 @@ msgid "Show CANDIDATES in the *Completions* buffer, in another window."
 msgstr ""
 
 #: lisp/minibuffer.scm
+msgctxt "variable:completion--list-undo"
+msgid ""
+"How to undo `completion--list-show': (CREATED WINDOW BUFFER), or #f if no window is shown.\n"
+"CREATED is #t if the window was made by the command, and otherwise BUFFER was shown in WINDOW before."
+msgstr ""
+
+#: lisp/minibuffer.scm
+msgctxt "function:completion--list-window"
+msgid "Return the window that shows the *Completions* buffer, or #f."
+msgstr ""
+
+#: lisp/minibuffer.scm
+msgctxt "function:completion--spaces"
+msgid "Return a string of N spaces (empty if N is not positive)."
+msgstr ""
+
+#: lisp/minibuffer.scm
+msgctxt "function:completion--layout"
+msgid ""
+"Lay out ITEMS in columns for a window WIDTH columns wide, like `completion--insert-horizontal'.\n"
+"Return (LINES CELLS): LINES is a list of strings, CELLS a list of (ROW PREFIX ITEM) where PREFIX is\n"
+"the text before ITEM on its line."
+msgstr ""
+
+#: lisp/minibuffer.scm
+msgctxt "function:completion--list-show"
+msgid ""
+"Show ITEMS (a list of strings) in the *Completions* buffer, in a window other than the selected one.\n"
+"The items are laid out in columns for a window WIDTH columns wide, as in Emacs.\n"
+"SELECTED is the position of the item to highlight, or -1."
+msgstr ""
+
+#: lisp/minibuffer.scm
+msgctxt "function:completion--list-hide"
+msgid "Close the window of the *Completions* buffer that `completion--list-show' showed."
+msgstr ""
+
+#: lisp/minibuffer.scm
 msgctxt "function:completion-in-region"
 msgid ""
 "Complete the text between START and END using CANDIDATES (a list of strings).\n"

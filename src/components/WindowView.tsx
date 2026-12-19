@@ -45,6 +45,8 @@ export interface WindowHandle {
   topLine: () => number
   /** 見えている行の数. */
   bodyHeight: () => number
+  /** 見えている桁の数 (文字の数). */
+  bodyWidth: () => number
   /**
    * 範囲を隠すか, 出します (Emacs の `outline-flag-region`. 位置は UTF-16 の単位).
    *
@@ -269,6 +271,10 @@ export default function WindowView({
       bodyHeight: () => {
         const v = current()
         return Math.max(1, Math.floor(v.scrollDOM.clientHeight / v.defaultLineHeight))
+      },
+      bodyWidth: () => {
+        const v = current()
+        return Math.max(1, Math.floor(v.scrollDOM.clientWidth / v.defaultCharacterWidth))
       },
       foldRegion: (from, to, hide) => {
         const v = current()

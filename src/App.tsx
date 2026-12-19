@@ -26,7 +26,7 @@ import AppMenu from './components/AppMenu'
 import AboutDialog from './components/AboutDialog'
 import { getAppInfo } from './lib/appInfo'
 import type { AppInfo } from './lib/appInfo'
-import { completeFileName } from './lib/complete'
+import { COMPLETIONS_BUFFER, candidateAt, completeFileName } from './lib/complete'
 import { type DocEntry, DocStore } from './lib/docs'
 import type { Highlight, Token } from './lib/faces'
 import {
@@ -163,6 +163,8 @@ function App() {
   const docs = useRef(new DocStore())
   const [question, setQuestion] = useState<Question | null>(null)
   const [inputState, setInputState] = useState<MinibufferInputState | null>(null)
+  // `*Completions*` のウィンドウで押された候補 (ミニバッファが、入力に入れる)
+  const [picked, setPicked] = useState<{ text: string; n: number } | null>(null)
   const [histories, setHistories] = useState<Record<string, string[]>>({})
   // 前に出していたツリーは, 起動のときに, 同じ根で出す (初めての起動では、出さない)
   const [treeRoot, setTreeRoot] = useState<string | null>(loadTreeRoot)
@@ -663,7 +665,17 @@ function App() {
                     minorModes={b.minor_modes}
                     highlights={toHighlights(b.highlights)}
                     tokens={stableTokens(b.name, b.tokens)}
-                    onInput={send}
+                    onInput={(input) => {
+                      send(input)
+                      if (
+                        input.kind === 'point' &&
+                        b.name === COMPLETIONS_BUFFER &&
+                        inputState !== null
+                      ) {
+                        const text = candidateAt(docs.current.get(b.name), input.pos)
+                        if (text !== null) setPicked((last) => ({ text, n: (last?.n ?? 0) + 1 }))
+                      }
+                    }}
                     handle={(handle) => {
                       if (handle) views.current.set(w.id, handle)
                       else views.current.delete(w.id)
@@ -691,6 +703,10 @@ function App() {
             onSubmit={handleSubmit}
             onCancel={handleCancel}
             onQueryKey={handleQueryKey}
+            onCompletions={(items, selected) =>
+              send({ kind: 'completions', items, selected, width: selectedView().bodyWidth() })
+            }
+            picked={picked}
           />
           {terminalIds.length > 0 && selectedBuffer !== undefined && (
             <TerminalPanel

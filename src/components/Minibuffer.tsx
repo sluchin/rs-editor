@@ -62,6 +62,10 @@ interface MinibufferProps {
   onCancel: () => void
   /** 問いに答えたキー (Emacs の書き方. `y`, `SPC`, `C-g` など). */
   onQueryKey: (key: string) => void
+  /** 補完の候補の一覧が変わったときに呼びます (`*Completions*` のウィンドウに出す. 空なら閉じる. `selected` は選んでいる候補の位置). */
+  onCompletions: (items: string[], selected: number | null) => void
+  /** `*Completions*` のウィンドウで押された候補 (同じ候補をもう一度押したと分かるよう, 番号 `n` を付ける). */
+  picked: { text: string; n: number } | null
 }
 
 /**
@@ -89,6 +93,8 @@ export default function Minibuffer({
   onSubmit,
   onCancel,
   onQueryKey,
+  onCompletions,
+  picked,
 }: MinibufferProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   // Tab で補完したときの, 候補の一覧 (`[No match]` のときは null). 別の入力 (プロンプト) に移ったら, 出さない
@@ -105,9 +111,40 @@ export default function Minibuffer({
   const selected = completion.key === inputKey ? completion.selected : -1
   const setShown = (list: string[] | null, base = '') =>
     setCompletion({ key: inputKey, list, selected: -1, base })
+  // 候補の一覧を, `*Completions*` のウィンドウに出す (出したことがあるときだけ, 空にして閉じさせる)
+  const items = shown ?? []
+  const listKey = items.join('\n')
+  const listed = useRef(false)
+  useEffect(() => {
+    if (items.length === 0 && !listed.current) return
+    listed.current = items.length > 0
+    onCompletions(items, selected >= 0 ? selected : null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listKey, selected])
   // 入力の後ろに出す知らせ (履歴の端). 入力を変えたら, 出さない
   const [note, setNote] = useState({ key: '', text: '' })
   const shownNote = note.key === inputKey ? note.text : ''
+
+  /**
+   * 候補を選んで, 入力に入れます (候補の一覧は閉じる).
+   *
+   * @param index - 候補の位置.
+   */
+  const choose = (index: number) => {
+    setCompletion({ ...completion, list: [], selected: -1 })
+    onInputChange(completion.base + (shown as string[])[index], state as MinibufferInputState)
+  }
+  // `*Completions*` のウィンドウで候補を押したら、その候補を選ぶ
+  const handledPick = useRef(0)
+  useEffect(() => {
+    if (picked === null || picked.n === handledPick.current) return
+    handledPick.current = picked.n
+    const index = items.indexOf(picked.text)
+    // 別のウィンドウでの操作 (外の出来事) を, 入力に写すので, 効果の中で状態を変える
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (index >= 0) choose(index)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picked])
 
   // 入力を待つときは, 入力欄にフォーカスを移す
   useEffect(() => {
@@ -242,10 +279,10 @@ export default function Minibuffer({
           setCompletion({ ...completion, selected: next })
           return
         }
-        if (e.key === 'Enter' && selected >= 0) {
+        // `M-RET` は選んでいる候補だけを入力に入れる (`RET` は, 選んでいれば同じ. 選んでいなければ確定する)
+        if (e.key === 'Enter' && (selected >= 0 || e.altKey)) {
           e.preventDefault()
-          setCompletion({ ...completion, list: [], selected: -1 })
-          onInputChange(completion.base + shown[selected], state)
+          if (selected >= 0) choose(selected)
           return
         }
       }
@@ -299,19 +336,6 @@ export default function Minibuffer({
         />
         {shown === null && <span className="minibuffer-note">[No match]</span>}
         {shownNote !== '' && <span className="minibuffer-note">{` ${shownNote}`}</span>}
-        {shown !== null && shown.length > 0 && (
-          <div className="minibuffer-completions">
-            <div className="minibuffer-completions-title">Possible completions:</div>
-            {shown.map((c, i) => (
-              <div
-                key={c}
-                className={i === selected ? 'minibuffer-completion-selected' : undefined}
-              >
-                {c}
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     )
   }

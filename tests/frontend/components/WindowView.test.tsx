@@ -242,6 +242,7 @@ describe('WindowView', () => {
     act(() => handle.current?.recenter())
     expect(handle.current?.topLine()).toBe(0)
     expect(handle.current?.bodyHeight()).toBeGreaterThanOrEqual(1)
+    expect(handle.current?.bodyWidth()).toBeGreaterThanOrEqual(1)
     expect(handle.current?.doc()).toBe(editor().state.doc)
   })
 

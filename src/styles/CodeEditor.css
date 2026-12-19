@@ -303,3 +303,9 @@
 .code-editor-container .cm-face-markdown-link {
   text-decoration: underline;
 }
+
+/* *Completions* で選んでいる候補 (Lisp の highlight-regexp の face. Emacs の既定と同じ色) */
+.code-editor-container .cm-face-completions-highlight {
+  background: #b4eeb4;
+  color: #000000;
+}

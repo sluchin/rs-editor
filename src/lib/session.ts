@@ -130,6 +130,7 @@ export type Input =
   | { kind: 'close-tab'; number: number }
   | { kind: 'resize'; heights: [number, number][] }
   | { kind: 'redraw' }
+  | { kind: 'completions'; items: string[]; selected: number | null; width: number }
 
 /** エディタからの頼み. */
 export interface EditorRequest {

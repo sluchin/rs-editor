@@ -636,6 +636,53 @@ describe('App (問い)', () => {
     await reply(id)
   })
 
+  it('Tab の候補を *Completions* に出させ、そのウィンドウで押した候補を入力に入れること', async () => {
+    const view = await setup()
+    const id = ask('completing-read', ['M-x ', ['kill-line', 'kill-word'], 'kill'])
+    await act(async () => {
+      fireEvent.keyDown(minibufferInput(view), { key: 'Tab' })
+    })
+    expect(inputs()).toContainEqual({
+      kind: 'completions',
+      items: ['kill-line', 'kill-word'],
+      selected: null,
+      width: expect.any(Number),
+    })
+    const text =
+      'Click or type M-RET\nType M-<down>\n\n2 possible completions:\nkill-line\nkill-word\n'
+    sendFrame({
+      windows: [
+        win(),
+        win({ id: 2, buffer: '*Completions*', point: text.indexOf('kill-word') + 2 }),
+      ],
+      buffers: [buf('*scratch*', { text: ';; scratch' }), buf('*Completions*', { text })],
+    })
+    const contents = view.container.querySelectorAll('.cm-content')
+    // 説明の行と、ほかのウィンドウを押しても、入力は変わらない
+    fireEvent.mouseUp(contents[0])
+    expect(minibufferInput(view).value).toBe('kill-')
+    sendFrame({
+      windows: [win(), win({ id: 2, buffer: '*Completions*', point: 3 })],
+      buffers: [buf('*scratch*', { text: ';; scratch' }), buf('*Completions*', { text })],
+    })
+    fireEvent.mouseUp(view.container.querySelectorAll('.cm-content')[1])
+    expect(minibufferInput(view).value).toBe('kill-')
+    // 候補の行を押すと、入力に入れる
+    sendFrame({
+      windows: [
+        win(),
+        win({ id: 2, buffer: '*Completions*', point: text.indexOf('kill-word') + 2 }),
+      ],
+      buffers: [buf('*scratch*', { text: ';; scratch' }), buf('*Completions*', { text })],
+    })
+    fireEvent.mouseUp(view.container.querySelectorAll('.cm-content')[1])
+    expect(minibufferInput(view).value).toBe('kill-word')
+    fireEvent.keyDown(minibufferInput(view), { key: 'Escape' })
+    await reply(id)
+    // 問いが済んだあとは、*Completions* を押しても、何も起きない
+    fireEvent.mouseUp(view.container.querySelectorAll('.cm-content')[1])
+  })
+
   it('completing-read と read-key に答えること', async () => {
     const view = await setup()
     let id = ask('completing-read', ['Switch to buffer: ', ['*scratch*', 'other'], ''])

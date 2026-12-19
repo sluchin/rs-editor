@@ -85,6 +85,7 @@ pub fn is_waiting_input(input: &Input) -> bool {
             | Input::SelectTab { .. }
             | Input::MoveTab { .. }
             | Input::CloseTab { .. }
+            | Input::Completions { .. }
     ) || matches!(input, Input::Command { name } if name == "tab-new")
 }
 

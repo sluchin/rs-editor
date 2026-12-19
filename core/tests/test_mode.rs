@@ -120,6 +120,10 @@ fn test_mode_info_names() {
         ("(set-major-mode-name 'org-mode)", "Org"),
         ("(prog-mode)", "Prog"),
         ("(set-major-mode-name 'markdown-mode)", "Markdown"),
+        (
+            "(set-major-mode-name 'completion-list-mode)",
+            "Completion List",
+        ),
     ] {
         ev.eval_with(command, &host).unwrap();
         assert_eq!(name(&host), expected, "{command}");

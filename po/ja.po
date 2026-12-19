@@ -4831,6 +4831,51 @@ msgid "Show CANDIDATES in the *Completions* buffer, in another window."
 msgstr "CANDIDATES を, 別のウィンドウの *Completions* バッファに出す."
 
 #: lisp/minibuffer.scm
+msgctxt "variable:completion--list-undo"
+msgid ""
+"How to undo `completion--list-show': (CREATED WINDOW BUFFER), or #f if no window is shown.\n"
+"CREATED is #t if the window was made by the command, and otherwise BUFFER was shown in WINDOW before."
+msgstr ""
+"`completion--list-show' を元に戻す方法: (CREATED WINDOW BUFFER). ウィンドウを出していなければ #f.\n"
+"CREATED が #t なら, そのコマンドがウィンドウを作った. そうでなければ, 前は WINDOW に BUFFER を出していた."
+
+#: lisp/minibuffer.scm
+msgctxt "function:completion--list-window"
+msgid "Return the window that shows the *Completions* buffer, or #f."
+msgstr "バッファ *Completions* を出しているウィンドウを返す. 無ければ #f."
+
+#: lisp/minibuffer.scm
+msgctxt "function:completion--spaces"
+msgid "Return a string of N spaces (empty if N is not positive)."
+msgstr "N 個の空白の文字列を返す (N が正でなければ, 空の文字列)."
+
+#: lisp/minibuffer.scm
+msgctxt "function:completion--layout"
+msgid ""
+"Lay out ITEMS in columns for a window WIDTH columns wide, like `completion--insert-horizontal'.\n"
+"Return (LINES CELLS): LINES is a list of strings, CELLS a list of (ROW PREFIX ITEM) where PREFIX is\n"
+"the text before ITEM on its line."
+msgstr ""
+"ITEMS を, 幅 WIDTH 桁のウィンドウに, `completion--insert-horizontal' と同じように, 列に並べる.\n"
+"(LINES CELLS) を返す. LINES は行の文字列のリスト, CELLS は (ROW PREFIX ITEM) のリスト (PREFIX は, 行の中で ITEM より前の文字)."
+
+#: lisp/minibuffer.scm
+msgctxt "function:completion--list-show"
+msgid ""
+"Show ITEMS (a list of strings) in the *Completions* buffer, in a window other than the selected one.\n"
+"The items are laid out in columns for a window WIDTH columns wide, as in Emacs.\n"
+"SELECTED is the position of the item to highlight, or -1."
+msgstr ""
+"ITEMS (文字列のリスト) を, 選んでいるウィンドウとは別のウィンドウの, バッファ *Completions* に出す.\n"
+"項目は, 幅 WIDTH 桁のウィンドウに, Emacs と同じように, 列に並べる.\n"
+"SELECTED は, 強調する項目の位置. 無ければ -1."
+
+#: lisp/minibuffer.scm
+msgctxt "function:completion--list-hide"
+msgid "Close the window of the *Completions* buffer that `completion--list-show' showed."
+msgstr "`completion--list-show' が出した, バッファ *Completions* のウィンドウを閉じる."
+
+#: lisp/minibuffer.scm
 msgctxt "function:completion-in-region"
 msgid ""
 "Complete the text between START and END using CANDIDATES (a list of strings).\n"

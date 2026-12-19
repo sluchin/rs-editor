@@ -17,7 +17,15 @@ describe('Minibuffer Component (補完)', () => {
     const onInputChange = vi.fn((value: string) => {
       state = { ...(state as MinibufferInputState), input: value }
     })
-    const props = { onInputChange, onSubmit: vi.fn(), onCancel: vi.fn(), onQueryKey: vi.fn() }
+    const onCompletions = vi.fn()
+    const props = {
+      onInputChange,
+      onSubmit: vi.fn(),
+      onCancel: vi.fn(),
+      onQueryKey: vi.fn(),
+      onCompletions,
+      picked: null,
+    }
     const view = render(<Minibuffer state={state} {...props} />)
     const input = () => view.container.querySelector('input') as HTMLInputElement
     const tab = () => {
@@ -26,15 +34,14 @@ describe('Minibuffer Component (補完)', () => {
     }
     tab()
     expect(onInputChange).toHaveBeenLastCalledWith('kill-', expect.anything())
-    expect(view.container.textContent).toContain('Possible completions:')
-    expect(view.container.textContent).toContain('kill-word')
+    expect(onCompletions).toHaveBeenLastCalledWith(['kill-line', 'kill-word'], null)
     // 入力すると, 一覧を消す
     fireEvent.change(input(), { target: { value: 'kill-l' } })
     view.rerender(<Minibuffer state={state} {...props} />)
-    expect(view.container.textContent).not.toContain('Possible completions:')
+    expect(onCompletions).toHaveBeenLastCalledWith([], null)
     tab()
     expect(onInputChange).toHaveBeenLastCalledWith('kill-line', expect.anything())
-    expect(view.container.textContent).not.toContain('Possible completions:')
+    expect(onCompletions).toHaveBeenLastCalledWith([], null)
     state = { ...(state as MinibufferInputState), input: 'zz' }
     view.rerender(<Minibuffer state={state} {...props} />)
     tab()
@@ -60,7 +67,14 @@ describe('Minibuffer Component (ファイルの名前の補完)', () => {
     const onInputChange = vi.fn((value: string) => {
       state = { ...(state as MinibufferInputState), input: value }
     })
-    const props = { onInputChange, onSubmit: vi.fn(), onCancel: vi.fn(), onQueryKey: vi.fn() }
+    const props = {
+      onInputChange,
+      onSubmit: vi.fn(),
+      onCancel: vi.fn(),
+      onQueryKey: vi.fn(),
+      onCompletions: vi.fn(),
+      picked: null,
+    }
     const view = render(<Minibuffer state={state} {...props} />)
     const input = () => view.container.querySelector('input') as HTMLInputElement
     await act(async () => {
@@ -93,6 +107,8 @@ describe('Minibuffer Component (問い)', () => {
         onSubmit={vi.fn()}
         onCancel={onCancel}
         onQueryKey={onQueryKey}
+        onCompletions={vi.fn()}
+        picked={null}
       />,
     )
     expect(view.container.textContent).toContain('Query replacing a with b: ')
@@ -131,6 +147,8 @@ describe('Minibuffer Component', () => {
         onSubmit={vi.fn()}
         onCancel={vi.fn()}
         onQueryKey={vi.fn()}
+        onCompletions={vi.fn()}
+        picked={null}
       />,
     )
 
@@ -147,6 +165,8 @@ describe('Minibuffer Component', () => {
         onSubmit={vi.fn()}
         onCancel={vi.fn()}
         onQueryKey={vi.fn()}
+        onCompletions={vi.fn()}
+        picked={null}
       />,
     )
 
@@ -163,6 +183,8 @@ describe('Minibuffer Component', () => {
         onSubmit={vi.fn()}
         onCancel={vi.fn()}
         onQueryKey={vi.fn()}
+        onCompletions={vi.fn()}
+        picked={null}
       />,
     )
 
@@ -182,6 +204,8 @@ describe('Minibuffer Component', () => {
         onSubmit={vi.fn()}
         onCancel={vi.fn()}
         onQueryKey={vi.fn()}
+        onCompletions={vi.fn()}
+        picked={null}
       />,
     )
 
@@ -202,6 +226,8 @@ describe('Minibuffer Component', () => {
         onSubmit={onSubmit}
         onCancel={vi.fn()}
         onQueryKey={vi.fn()}
+        onCompletions={vi.fn()}
+        picked={null}
       />,
     )
 
@@ -222,6 +248,8 @@ describe('Minibuffer Component', () => {
         onSubmit={onSubmit}
         onCancel={onCancel}
         onQueryKey={vi.fn()}
+        onCompletions={vi.fn()}
+        picked={null}
       />,
     )
     const input = container.querySelector('input') as HTMLInputElement
@@ -247,6 +275,8 @@ describe('Minibuffer Component', () => {
         onSubmit={vi.fn()}
         onCancel={onCancel}
         onQueryKey={vi.fn()}
+        onCompletions={vi.fn()}
+        picked={null}
       />,
     )
 
@@ -267,6 +297,8 @@ describe('Minibuffer Component', () => {
         onSubmit={vi.fn()}
         onCancel={onCancel}
         onQueryKey={vi.fn()}
+        onCompletions={vi.fn()}
+        picked={null}
       />,
     )
 
@@ -292,6 +324,8 @@ describe('Minibuffer Component (やめるキー)', () => {
         onSubmit={vi.fn()}
         onCancel={onCancel}
         onQueryKey={vi.fn()}
+        onCompletions={vi.fn()}
+        picked={null}
       />,
     )
     fireEvent.keyDown(container.querySelector('input') as HTMLInputElement, {
@@ -311,6 +345,8 @@ describe('Minibuffer Component (履歴の端)', () => {
         onSubmit={vi.fn()}
         onCancel={vi.fn()}
         onQueryKey={vi.fn()}
+        onCompletions={vi.fn()}
+        picked={null}
       />,
     )
     fireEvent.keyDown(container.querySelector('input') as HTMLInputElement, {
@@ -332,7 +368,14 @@ describe('Minibuffer Component (履歴を戻る)', () => {
     const onInputChange = vi.fn((value: string, next: MinibufferInputState) => {
       state = { ...next, input: value }
     })
-    const props = { onSubmit: vi.fn(), onCancel: vi.fn(), onQueryKey: vi.fn(), onInputChange }
+    const props = {
+      onSubmit: vi.fn(),
+      onCancel: vi.fn(),
+      onQueryKey: vi.fn(),
+      onCompletions: vi.fn(),
+      picked: null,
+      onInputChange,
+    }
     const view = render(<Minibuffer state={state} {...props} />)
     const press = (init: object) => {
       fireEvent.keyDown(view.container.querySelector('input') as HTMLInputElement, init)
@@ -359,7 +402,14 @@ describe('Minibuffer Component (履歴を戻る)', () => {
     const onInputChange = vi.fn((value: string, next: MinibufferInputState) => {
       state = { ...next, input: value }
     })
-    const props = { onSubmit: vi.fn(), onCancel: vi.fn(), onQueryKey: vi.fn(), onInputChange }
+    const props = {
+      onSubmit: vi.fn(),
+      onCancel: vi.fn(),
+      onQueryKey: vi.fn(),
+      onCompletions: vi.fn(),
+      picked: null,
+      onInputChange,
+    }
     const view = render(<Minibuffer state={state} {...props} />)
     const key = (k: string) => {
       fireEvent.keyDown(view.container.querySelector('input') as HTMLInputElement, {
@@ -385,7 +435,14 @@ describe('Minibuffer Component (既定の値と履歴の検索)', () => {
     const onInputChange = vi.fn((value: string, next: MinibufferInputState) => {
       state = { ...next, input: value }
     })
-    const props = { onSubmit: vi.fn(), onCancel: vi.fn(), onQueryKey: vi.fn(), onInputChange }
+    const props = {
+      onSubmit: vi.fn(),
+      onCancel: vi.fn(),
+      onQueryKey: vi.fn(),
+      onCompletions: vi.fn(),
+      picked: null,
+      onInputChange,
+    }
     const view = render(<Minibuffer state={state} {...props} />)
     const alt = (k: string) => {
       fireEvent.keyDown(view.container.querySelector('input') as HTMLInputElement, {
@@ -496,7 +553,7 @@ describe('Minibuffer Component (既定の値と履歴の検索)', () => {
     expect(t.get().input).toBe('')
   })
 
-  it('一覧の候補を M-<down> / M-<up> / M-v で選び, RET で入力に入れること', () => {
+  it('一覧の候補を M-<down> / M-<up> / M-v で選び, RET と M-RET で入力に入れること', () => {
     let state: MinibufferState = {
       mode: 'input',
       prompt: 'M-x ',
@@ -507,40 +564,91 @@ describe('Minibuffer Component (既定の値と履歴の検索)', () => {
       state = { ...(state as MinibufferInputState), input: value }
     })
     const onSubmit = vi.fn()
-    const props = { onInputChange, onSubmit, onCancel: vi.fn(), onQueryKey: vi.fn() }
+    const onCompletions = vi.fn()
+    const props = {
+      onInputChange,
+      onSubmit,
+      onCancel: vi.fn(),
+      onQueryKey: vi.fn(),
+      onCompletions,
+      picked: null,
+    }
     const view = render(<Minibuffer state={state} {...props} />)
     const input = () => view.container.querySelector('input') as HTMLInputElement
     const press = (init: KeyboardEventInit) => {
       fireEvent.keyDown(input(), init)
       view.rerender(<Minibuffer state={state} {...props} />)
     }
-    const selected = () =>
-      view.container.querySelector('.minibuffer-completion-selected')?.textContent ?? null
+    const all = ['kill-line', 'kill-region', 'kill-word']
+    const selected = () => onCompletions.mock.lastCall?.[1]
     press({ key: 'Tab' })
-    expect(selected()).toBeNull()
-    // 選んでいなければ, RET は確定する
+    expect(onCompletions).toHaveBeenLastCalledWith(all, null)
     press({ key: 'ArrowDown', altKey: true })
-    expect(selected()).toBe('kill-line')
+    expect(onCompletions).toHaveBeenLastCalledWith(all, 0)
     press({ key: 'ArrowDown', altKey: true })
-    expect(selected()).toBe('kill-region')
+    expect(selected()).toBe(1)
     press({ key: 'ArrowDown', altKey: true })
-    expect(selected()).toBe('kill-word')
+    expect(selected()).toBe(2)
     press({ key: 'ArrowDown', altKey: true })
-    expect(selected()).toBe('kill-line')
+    expect(selected()).toBe(0)
     press({ key: 'ArrowUp', altKey: true })
-    expect(selected()).toBe('kill-word')
+    expect(selected()).toBe(2)
     press({ key: 'ArrowUp', altKey: true })
-    expect(selected()).toBe('kill-region')
+    expect(selected()).toBe(1)
     press({ key: 'v', altKey: true })
-    expect(selected()).toBe('kill-line')
+    expect(selected()).toBe(0)
     press({ key: 'Enter' })
     expect(onInputChange).toHaveBeenLastCalledWith('kill-line', expect.anything())
     expect(onSubmit).not.toHaveBeenCalled()
-    expect(view.container.textContent).not.toContain('Possible completions:')
-    // 選んでいないときの RET は, 確定する
+    expect(onCompletions).toHaveBeenLastCalledWith([], null)
+    // 選んでいないときの RET は, 確定する. M-RET は, 何も選んでいなければ, 何もしない
+    state = { ...(state as MinibufferInputState), input: 'kill' }
+    view.rerender(<Minibuffer state={state} {...props} />)
+    press({ key: 'Tab' })
+    press({ key: 'Enter', altKey: true })
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(onInputChange).toHaveBeenLastCalledWith('kill-', expect.anything())
+    // 選んだ候補は, M-RET でも入れる
+    press({ key: 'ArrowDown', altKey: true })
+    press({ key: 'ArrowDown', altKey: true })
+    press({ key: 'Enter', altKey: true })
+    expect(onInputChange).toHaveBeenLastCalledWith('kill-region', expect.anything())
     press({ key: 'Tab' })
     press({ key: 'Enter' })
-    expect(onSubmit).toHaveBeenCalledWith('kill-line')
+    expect(onSubmit).toHaveBeenCalledWith('kill-region')
+  })
+
+  it('一覧のウィンドウで押した候補を、入力に入れること (同じ候補を、もう一度押しても)', () => {
+    let state: MinibufferState = {
+      mode: 'input',
+      prompt: 'M-x ',
+      input: 'kill',
+      completions: ['kill-line', 'kill-word'],
+    }
+    const onInputChange = vi.fn((value: string) => {
+      state = { ...(state as MinibufferInputState), input: value }
+    })
+    const onCompletions = vi.fn()
+    const props = {
+      onInputChange,
+      onSubmit: vi.fn(),
+      onCancel: vi.fn(),
+      onQueryKey: vi.fn(),
+      onCompletions,
+    }
+    const view = render(<Minibuffer state={state} {...props} picked={null} />)
+    const input = () => view.container.querySelector('input') as HTMLInputElement
+    fireEvent.keyDown(input(), { key: 'Tab' })
+    view.rerender(<Minibuffer state={state} {...props} picked={null} />)
+    // 一覧に無い候補は、無視する
+    view.rerender(<Minibuffer state={state} {...props} picked={{ text: 'nothing', n: 1 }} />)
+    expect(onInputChange).toHaveBeenCalledTimes(1)
+    view.rerender(<Minibuffer state={state} {...props} picked={{ text: 'kill-word', n: 2 }} />)
+    expect(onInputChange).toHaveBeenLastCalledWith('kill-word', expect.anything())
+    expect(onCompletions).toHaveBeenLastCalledWith([], null)
+    // 同じ番号では、もう一度入れない
+    view.rerender(<Minibuffer state={state} {...props} picked={{ text: 'kill-word', n: 2 }} />)
+    expect(onInputChange).toHaveBeenCalledTimes(2)
   })
 
   it('ファイルの名前は, 最後の / の後ろだけを選んだ候補で置き換えること', async () => {
@@ -553,11 +661,20 @@ describe('Minibuffer Component (既定の値と履歴の検索)', () => {
     const onInputChange = vi.fn((value: string) => {
       state = { ...(state as MinibufferInputState), input: value }
     })
-    const props = { onInputChange, onSubmit: vi.fn(), onCancel: vi.fn(), onQueryKey: vi.fn() }
+    const props = {
+      onInputChange,
+      onSubmit: vi.fn(),
+      onCancel: vi.fn(),
+      onQueryKey: vi.fn(),
+      onCompletions: vi.fn(),
+      picked: null,
+    }
     const view = render(<Minibuffer state={state} {...props} />)
     const input = () => view.container.querySelector('input') as HTMLInputElement
     fireEvent.keyDown(input(), { key: 'Tab' })
-    await vi.waitFor(() => expect(view.container.textContent).toContain('abd.txt'))
+    await vi.waitFor(() =>
+      expect(props.onCompletions).toHaveBeenLastCalledWith(['abc.txt', 'abd.txt'], null),
+    )
     fireEvent.keyDown(input(), { key: 'ArrowDown', altKey: true })
     fireEvent.keyDown(input(), { key: 'ArrowDown', altKey: true })
     fireEvent.keyDown(input(), { key: 'Enter' })

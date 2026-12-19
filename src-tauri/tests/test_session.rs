@@ -905,3 +905,86 @@ fn test_configured_root_takes_the_directory_out_of_the_printed_value() {
     assert_eq!(configured_root("\"/\""), Some("/".to_string()));
     assert_eq!(configured_root("#f"), None);
 }
+
+/// `*Completions*` のバッファを, ウィンドウに出しているか.
+fn shows_completions(frame: &Frame) -> bool {
+    frame.windows.iter().any(|w| w.buffer == "*Completions*")
+}
+
+#[test]
+fn test_completions_are_listed_in_a_window_while_the_minibuffer_waits_and_closed_after() {
+    let (mut session, front) = setup();
+    session.handle(Input::Redraw);
+    let before = last(&front).windows.len();
+    *front.waiting.lock().unwrap() = vec![Input::Completions {
+        items: vec!["a\"b/".to_string(), "c\\d\n".to_string(), "e".to_string()],
+        selected: Some(1),
+        width: 20,
+    }];
+    front
+        .answers
+        .lock()
+        .unwrap()
+        .push_back(Value::String("typed".to_string()));
+    let answer = session.eval("(read-string \"Name: \")").unwrap();
+    assert!(answer.contains("typed"));
+    // 待つ間は、ウィンドウを分けて出した
+    let shown = front
+        .frames
+        .lock()
+        .unwrap()
+        .iter()
+        .any(|f| f.windows.len() == before + 1 && shows_completions(f));
+    let messages: Vec<String> = front
+        .frames
+        .lock()
+        .unwrap()
+        .iter()
+        .map(|f| f.message.clone())
+        .collect();
+    assert!(shown, "{messages:?}");
+    // 問いが済んだら、閉じる
+    assert_eq!(last(&front).windows.len(), before);
+}
+
+#[test]
+fn test_completions_reuse_the_window_that_exists_and_give_it_back() {
+    let (mut session, front) = setup();
+    key(&mut session, "C-x 2");
+    let before = last(&front).windows.len();
+    session.handle(Input::Completions {
+        items: vec!["x".to_string()],
+        selected: None,
+        width: 80,
+    });
+    assert_eq!(last(&front).windows.len(), before);
+    assert!(shows_completions(&last(&front)));
+    // 候補が空なら閉じる. 分けていないウィンドウは、残して、元のバッファに戻す
+    session.handle(Input::Completions {
+        items: Vec::new(),
+        selected: None,
+        width: 80,
+    });
+    assert_eq!(last(&front).windows.len(), before);
+    assert!(!shows_completions(&last(&front)));
+    // 何も出していないときに閉じても、何も起きない
+    session.handle(Input::Completions {
+        items: Vec::new(),
+        selected: None,
+        width: 80,
+    });
+    assert_eq!(last(&front).windows.len(), before);
+}
+
+#[test]
+fn test_completions_input_defaults_the_width_and_the_selection() {
+    let input: Input = serde_json::from_str(r#"{"kind":"completions","items":["a","b"]}"#).unwrap();
+    assert_eq!(
+        input,
+        Input::Completions {
+            items: vec!["a".to_string(), "b".to_string()],
+            selected: None,
+            width: 80,
+        }
+    );
+}
