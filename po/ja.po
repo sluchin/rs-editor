@@ -7099,6 +7099,20 @@ msgid "The names whose presence in a directory makes the directory the root of a
 msgstr "ディレクトリにあれば, そのディレクトリをプロジェクトの根にする名前."
 
 #: lisp/project.scm
+msgctxt "variable:project-default-root"
+msgid ""
+"The directory used as the root of every project, or #f.\n"
+"If it is a non-empty string (\"~\" is the home directory), `project-current' returns a project with this root\n"
+"whatever the current buffer is, and the project tree and the terminal start there.\n"
+"If #f or \"\", the root is the nearest directory with one of `project-vc-markers'.\n"
+"Set it in the init file, for example (set! project-default-root \"~/src\"); the terminal reads it at startup."
+msgstr ""
+"全てのプロジェクトの根にするディレクトリ. 無ければ #f.\n"
+"空でない文字列なら (\"~\" はホームディレクトリ), 今のバッファに関わらず, `project-current' は, この根のプロジェクトを返し, プロジェクトのツリーとターミナルも, ここから始める.\n"
+"#f か \"\" なら, `project-vc-markers' のどれかがある一番近いディレクトリ.\n"
+"初期設定ファイルで決める. 例: (set! project-default-root \"~/src\"). ターミナルは, 起動のときに読む."
+
+#: lisp/project.scm
 msgctxt "variable:project-switch-commands"
 msgid "The commands `project-switch-project' offers: each is (COMMAND LABEL KEY)."
 msgstr "`project-switch-project' が出すコマンド. それぞれは (COMMAND LABEL KEY)."
@@ -7127,6 +7141,11 @@ msgstr "ディレクトリ DIR の親 (最後にスラッシュ) を返す. 根�
 msgctxt "function:project--find-root"
 msgid "Return the nearest directory at or above DIR that has one of `project-vc-markers', or #f."
 msgstr "DIR かその上で, `project-vc-markers' のどれかがある一番近いディレクトリを返す. 無ければ #f."
+
+#: lisp/project.scm
+msgctxt "function:project--configured-root"
+msgid "Return the directory `project-default-root' names (expanded, with a slash at the end), or #f."
+msgstr "`project-default-root' が指すディレクトリ (展開して, 最後に / を付ける) を返す. 無ければ #f."
 
 #: lisp/project.scm
 msgctxt "function:project--default-directory"
@@ -11624,11 +11643,12 @@ msgctxt "variable:project-tree-default-root"
 msgid ""
 "The directory used as the root of the project tree when it is shown.\n"
 "If it is a non-empty string (\"~\" is the home directory), the tree starts there; if #f or \"\", the root is\n"
-"the root of the project of the current buffer (the directory with .git).\n"
+"`project-default-root' if that is set, and otherwise the root of the project of the current buffer\n"
+"(the directory with .git).\n"
 "Set it in the init file, for example (set! project-tree-default-root \"~/src\")."
 msgstr ""
 "プロジェクトのツリーを出すときに, 根にするディレクトリ.\n"
-"空でない文字列なら (\"~\" はホームディレクトリ), そこから始める. #f か \"\" なら, 今のバッファのプロジェクトの根 (.git のあるディレクトリ).\n"
+"空でない文字列なら (\"~\" はホームディレクトリ), そこから始める. #f か \"\" なら, `project-default-root' があればそれ, 無ければ今のバッファのプロジェクトの根 (.git のあるディレクトリ).\n"
 "初期設定ファイルで決める. 例: (set! project-tree-default-root \"~/src\")."
 
 #: lisp/window.scm

@@ -1076,3 +1076,41 @@ fn test_toggle_project_tree_normalizes_the_arguments() {
         "toggle-project-tree focus \"/cfg\""
     );
 }
+
+#[test]
+fn test_project_default_root_decides_the_project_and_the_tree_root() {
+    let ev = Evaluator::new();
+    let editor = FakeEditor::new("");
+    ev.load_editor_files(&editor).unwrap();
+    let eval = |code: &str| ev.eval_with(code, &editor);
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().to_string_lossy().into_owned();
+    // 決めていなければ、無い
+    assert_eq!(eval("(project--configured-root)").unwrap(), "#f");
+    eval("(set! project-default-root \"\")").unwrap();
+    assert_eq!(eval("(project--configured-root)").unwrap(), "#f");
+    // 決めると、バッファに関わらず、その根の (バージョン管理の無い) プロジェクトになり、ツリーの根にもなる
+    eval(&format!("(set! project-default-root {root:?})")).unwrap();
+    assert_eq!(
+        eval("(project--configured-root)").unwrap(),
+        format!("\"{root}/\"")
+    );
+    assert_eq!(
+        eval("(project-root (project-current #f \"/x\"))").unwrap(),
+        format!("\"{root}/\"")
+    );
+    assert_eq!(
+        eval("(car (project-current #f \"/x\"))").unwrap(),
+        "transient"
+    );
+    assert_eq!(
+        eval("(project-tree--default-root)").unwrap(),
+        format!("\"{root}/\"")
+    );
+    // ツリー専用の設定が優先する
+    eval("(set! project-tree-default-root \"/tree\")").unwrap();
+    assert_eq!(eval("(project-tree--default-root)").unwrap(), "\"/tree\"");
+    // バージョン管理のあるディレクトリなら、そのまま vc のプロジェクト
+    std::fs::create_dir(dir.path().join(".git")).unwrap();
+    assert_eq!(eval("(car (project-current #f \"/x\"))").unwrap(), "vc");
+}

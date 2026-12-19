@@ -7,6 +7,13 @@
 (define project-vc-markers '(".git" ".hg")
   "The names whose presence in a directory makes the directory the root of a project.")
 
+(define project-default-root #f
+  "The directory used as the root of every project, or #f.
+If it is a non-empty string (\"~\" is the home directory), `project-current' returns a project with this root
+whatever the current buffer is, and the project tree and the terminal start there.
+If #f or \"\", the root is the nearest directory with one of `project-vc-markers'.
+Set it in the init file, for example (set! project-default-root \"~/src\"); the terminal reads it at startup.")
+
 (define project-switch-commands
   '((project-find-file "Find file" "f")
     (project-find-regexp "Find regexp" "g")
@@ -43,6 +50,12 @@
            dir)
           (else (loop (project--parent dir))))))
 
+(define (project--configured-root)
+  "Return the directory `project-default-root' names (expanded, with a slash at the end), or #f."
+  (and (string? project-default-root)
+       (not (string=? project-default-root ""))
+       (project--directory-name project-default-root)))
+
 (define (project--default-directory)
   "Return the directory of the current buffer (of the Dired buffer, of the visited file, or the home)."
   (compile--default-directory))
@@ -67,8 +80,12 @@ If there is none and MAYBE-PROMPT is true, read a directory and use it as the ro
 The arguments are MAYBE-PROMPT and DIRECTORY."
   (let* ((maybe-prompt (and (pair? args) (car args)))
          (directory (if (and (pair? args) (pair? (cdr args)) (cadr args)) (cadr args) (project--default-directory)))
-         (root (or project--override (project--find-root directory))))
-    (cond (root
+         (root (or project--override (project--configured-root) (project--find-root directory))))
+    (cond ((and root (not (file-exists? (string-append root ".git"))) (not (file-exists? (string-append root ".hg"))))
+           ;; A configured root without a marker is not a version-controlled project.
+           (project--remember root)
+           (list 'transient #f root))
+          (root
               (project--remember root)
             (list 'vc (if (file-exists? (string-append root ".git")) 'Git 'Hg) root))
           (maybe-prompt

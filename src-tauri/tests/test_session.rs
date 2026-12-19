@@ -870,3 +870,38 @@ fn test_loading_files_is_recorded_in_the_messages_buffer() {
         )
     );
 }
+
+#[test]
+fn test_send_project_root_asks_the_screen_only_when_the_root_is_configured() {
+    let (mut session, front) = setup();
+    let asked = |front: &FakeFront| {
+        front
+            .requests
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|op| *op == "project-root")
+            .count()
+    };
+    session.send_project_root();
+    assert_eq!(asked(&front), 0);
+    session.eval("(set! project-default-root \"\")").unwrap();
+    session.send_project_root();
+    assert_eq!(asked(&front), 0);
+    session
+        .eval("(set! project-default-root \"/work/src\")")
+        .unwrap();
+    session.send_project_root();
+    assert_eq!(asked(&front), 1);
+}
+
+#[test]
+fn test_configured_root_takes_the_directory_out_of_the_printed_value() {
+    use rseditor::session::configured_root;
+    assert_eq!(
+        configured_root("\"/work/src/\""),
+        Some("/work/src".to_string())
+    );
+    assert_eq!(configured_root("\"/\""), Some("/".to_string()));
+    assert_eq!(configured_root("#f"), None);
+}

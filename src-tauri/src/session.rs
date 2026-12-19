@@ -536,6 +536,19 @@ impl<F: Front> Session<F> {
         }
     }
 
+    /// 設定 (`project-default-root`) で決めたプロジェクトの根を, 画面に知らせます (ターミナルを開く場所に使う).
+    /// 決めていなければ, 何も頼みません.
+    pub fn send_project_root(&mut self) {
+        let root = self.commands.eval("(project--configured-root)");
+        if let Some(root) = root.ok().as_deref().and_then(configured_root) {
+            let _ = self
+                .host()
+                .ui()
+                .front
+                .request("project-root", vec![Value::String(root)]);
+        }
+    }
+
     /// 書き換えたファイルのバッファを, 自動保存のファイル (`#名前#`) に書きます (Emacs の `do-auto-save`).
     /// 書いたら, "Auto-saving...done" と出して描きます.
     pub fn auto_save(&mut self) {
@@ -619,6 +632,21 @@ impl<F: Front> Session<F> {
     }
 }
 
+/// `(project--configured-root)` の評価結果 (文字列なら `"/path/"` の形. 無ければ `#f`) から, ディレクトリを取り出します.
+///
+/// # Arguments
+///
+/// * `printed` - 評価結果の文字列.
+///
+/// # Returns
+///
+/// ディレクトリ (最後の `/` は取る). 決めていなければ [`None`].
+pub fn configured_root(printed: &str) -> Option<String> {
+    let dir = printed.strip_prefix('"')?.strip_suffix('"')?;
+    let dir = dir.trim_end_matches('/');
+    Some(if dir.is_empty() { "/" } else { dir }.to_string())
+}
+
 /// 入力が無いまま, 自動保存するまでの時間 (Emacs の `auto-save-timeout`).
 pub const AUTO_SAVE_TIMEOUT: Duration = rseditor_core::files::AUTO_SAVE_TIMEOUT;
 
@@ -638,6 +666,7 @@ pub fn run<F: Front>(
     let mut session = Session::new(front)?;
     session.apply_startup(startup);
     session.load_init(init_file);
+    session.send_project_root();
     session.open_files(&startup.files);
     session.host().ui().send_frame();
     loop {

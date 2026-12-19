@@ -425,14 +425,15 @@ With a numeric argument N, put point at the beginning of line N of the window
 (define project-tree-default-root #f
   "The directory used as the root of the project tree when it is shown.
 If it is a non-empty string (\"~\" is the home directory), the tree starts there; if #f or \"\", the root is
-the root of the project of the current buffer (the directory with .git).
+`project-default-root' if that is set, and otherwise the root of the project of the current buffer
+(the directory with .git).
 Set it in the init file, for example (set! project-tree-default-root \"~/src\").")
 
 (define (project-tree--default-root)
   (if (and (string? project-tree-default-root)
            (not (string=? project-tree-default-root "")))
       (expand-file-name project-tree-default-root)
-      ""))
+      (or (and (fboundp 'project--configured-root) (project--configured-root)) "")))
 
 (define-command (project-tree . args)
   "Show or hide the tree of the files of the project in the side bar."

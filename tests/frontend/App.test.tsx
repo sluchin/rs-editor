@@ -852,6 +852,11 @@ describe('App (画面だけの操作)', () => {
     expect(mocked.projectRoot).toHaveBeenCalledWith('/home/u/')
     mocked.projectRoot.mockRejectedValue(new Error('x'))
     await expect(getCwd()).resolves.toBe('/home/u/')
+    // 設定 (project-default-root) で根を決めていれば、調べずに、それで始める
+    mocked.projectRoot.mockClear()
+    expect((await request('project-root', ['/cfg/work'])).error).toBeNull()
+    await expect(getCwd()).resolves.toBe('/cfg/work')
+    expect(mocked.projectRoot).not.toHaveBeenCalled()
     expect(localStorage.getItem('rseditor.terminal.visible')).toBe('true')
     // ターミナルは、エディタのウィンドウとミニバッファの下にある
     const pane = view.container.querySelector('.editor-pane') as HTMLElement

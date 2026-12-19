@@ -187,6 +187,8 @@ function App() {
   const terminalShown = terminalVisible && terminalIds.length > 0
   const [terminalHeight, setTerminalHeight] = useState(loadTerminalHeight)
   const [terminalFocus, setTerminalFocus] = useState(0)
+  // 設定で決めたプロジェクトの根 (決めていなければ null)
+  const configuredRoot = useRef<string | null>(null)
   useEffect(() => {
     saveTerminalVisible(terminalShown)
   }, [terminalShown])
@@ -357,6 +359,10 @@ function App() {
           typeof args[0] === 'string' ? args[0] : null,
           typeof args[1] === 'number' ? args[1] : null,
         )
+        return null
+      // 設定 (project-default-root) で決めたプロジェクトの根 (起動のときに 1 回). ターミナルを開く場所に使う
+      case 'project-root':
+        configuredRoot.current = String(args[0])
         return null
       case 'toggle-project-tree': {
         // 核が, モード ('set, 'focus, 'toggle) と, ディレクトリにそろえて頼む.
@@ -692,6 +698,7 @@ function App() {
               activeId={terminals.active}
               // 新しいタブは、プロジェクトの根で開く (調べられなければ、バッファのディレクトリ)
               getCwd={() => {
+                if (configuredRoot.current !== null) return Promise.resolve(configuredRoot.current)
                 const directory = defaultDirectory(selectedBuffer)
                 return projectRoot(directory).catch(() => directory)
               }}

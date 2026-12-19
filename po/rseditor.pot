@@ -6374,6 +6374,16 @@ msgid "The names whose presence in a directory makes the directory the root of a
 msgstr ""
 
 #: lisp/project.scm
+msgctxt "variable:project-default-root"
+msgid ""
+"The directory used as the root of every project, or #f.\n"
+"If it is a non-empty string (\"~\" is the home directory), `project-current' returns a project with this root\n"
+"whatever the current buffer is, and the project tree and the terminal start there.\n"
+"If #f or \"\", the root is the nearest directory with one of `project-vc-markers'.\n"
+"Set it in the init file, for example (set! project-default-root \"~/src\"); the terminal reads it at startup."
+msgstr ""
+
+#: lisp/project.scm
 msgctxt "variable:project-switch-commands"
 msgid "The commands `project-switch-project' offers: each is (COMMAND LABEL KEY)."
 msgstr ""
@@ -6401,6 +6411,11 @@ msgstr ""
 #: lisp/project.scm
 msgctxt "function:project--find-root"
 msgid "Return the nearest directory at or above DIR that has one of `project-vc-markers', or #f."
+msgstr ""
+
+#: lisp/project.scm
+msgctxt "function:project--configured-root"
+msgid "Return the directory `project-default-root' names (expanded, with a slash at the end), or #f."
 msgstr ""
 
 #: lisp/project.scm
@@ -10196,7 +10211,8 @@ msgctxt "variable:project-tree-default-root"
 msgid ""
 "The directory used as the root of the project tree when it is shown.\n"
 "If it is a non-empty string (\"~\" is the home directory), the tree starts there; if #f or \"\", the root is\n"
-"the root of the project of the current buffer (the directory with .git).\n"
+"`project-default-root' if that is set, and otherwise the root of the project of the current buffer\n"
+"(the directory with .git).\n"
 "Set it in the init file, for example (set! project-tree-default-root \"~/src\")."
 msgstr ""
 
