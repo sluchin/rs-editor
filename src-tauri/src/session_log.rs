@@ -9,6 +9,8 @@ use std::io::Write;
 use std::path::Path;
 use std::sync::Mutex;
 
+use rseditor_core::sync::LockExt;
+
 /// 行の頭に付ける時刻の文字列を作る関数.
 pub type Clock = Box<dyn Fn() -> String + Send>;
 
@@ -266,8 +268,6 @@ impl LogState {
 
     /// 内部の錠を取ります. 他のスレッドが錠を持ったまま失敗していても, 中身をそのまま使います.
     fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<u32, SessionLog>> {
-        self.logs
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
+        self.logs.lock_recover()
     }
 }
