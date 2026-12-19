@@ -52,6 +52,8 @@ pub fn run() {
             commands::home_dir,
             commands::ui_language,
             commands::project_root,
+            commands::highlight_code,
+            commands::read_image,
             terminal::start_terminal,
             terminal::write_terminal,
             terminal::resize_terminal,

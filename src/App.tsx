@@ -22,6 +22,8 @@ import {
 } from './lib/terminalState'
 import TerminalPanel from './components/TerminalPanel'
 import TabBar from './components/TabBar'
+import MarkdownViewer from './components/MarkdownViewer'
+import type { Text } from '@codemirror/state'
 import AppMenu from './components/AppMenu'
 import AboutDialog from './components/AboutDialog'
 import { getAppInfo } from './lib/appInfo'
@@ -173,6 +175,11 @@ function App() {
   }, [treeRoot])
   // タブの行を出すか (前の状態を、起動のときに戻す)
   const [tabBarVisible, setTabBarVisible] = useState(loadTabBarVisible)
+  // 文書のビューアで見ているバッファの名前と本文 (無ければ null). 本文は, frame が来るたびに読み直す
+  const [viewer, setViewer] = useState<{ name: string; text: string } | null>(null)
+  const viewerName = useRef<string | null>(null)
+  // ビューアに渡した本文 (変わらなければ, 渡し直さない)
+  const viewerDoc = useRef<Text | null>(null)
   useEffect(() => {
     saveTabBarVisible(tabBarVisible)
   }, [tabBarVisible])
@@ -432,6 +439,12 @@ function App() {
         docs.current.apply(next.buffers)
         const shown = next.windows.map((w) => [w.buffer, docs.current.get(w.buffer)])
         setShown({ frame: next, entries: Object.fromEntries(shown) })
+        const name = viewerName.current
+        const doc = name === null ? null : docs.current.get(name).doc
+        if (name !== null && doc !== viewerDoc.current) {
+          viewerDoc.current = doc
+          setViewer({ name, text: (doc as Text).toString() })
+        }
       }),
       listenRequests((op, args) => latestPerform.current(op, args)),
     ]).then((unlistens) => {
@@ -626,6 +639,12 @@ function App() {
               onMove={(from, to) => send({ kind: 'move-tab', from, to })}
               trailing={menu}
               onNew={() => send({ kind: 'command', name: 'tab-new' })}
+              onOpenViewer={(name) => {
+                const doc = docs.current.get(name).doc
+                viewerName.current = name
+                viewerDoc.current = doc
+                setViewer({ name, text: doc.toString() })
+              }}
               onCopyName={(path) => {
                 navigator.clipboard.writeText(path).catch(() => undefined)
               }}
@@ -737,6 +756,18 @@ function App() {
             />
           )}
         </div>
+        {viewer !== null && frame.buffers.some((b) => b.name === viewer.name) && (
+          <MarkdownViewer
+            title={viewer.name}
+            text={viewer.text}
+            file={(frame.buffers.find((b) => b.name === viewer.name) as BufferFrame).file}
+            onClose={() => {
+              viewerName.current = null
+              viewerDoc.current = null
+              setViewer(null)
+            }}
+          />
+        )}
       </div>
       {about !== null && <AboutDialog info={about} onClose={() => setAbout(null)} />}
     </div>

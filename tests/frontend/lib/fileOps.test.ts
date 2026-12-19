@@ -3,6 +3,8 @@ import {
   createPath,
   deletePath,
   getHomeDir,
+  highlightCode,
+  readImage,
   listDirectory,
   projectRoot,
   renamePath,
@@ -34,6 +36,15 @@ describe('fileOps', () => {
     vi.mocked(tauri.invoke).mockResolvedValueOnce('/proj')
     expect(await projectRoot('/proj/src')).toBe('/proj')
     expect(tauri.invoke).toHaveBeenCalledWith('project_root', { directory: '/proj/src' })
+  })
+
+  it('コードの色付けと、画像の読み込みを Tauri に頼むこと', async () => {
+    vi.mocked(tauri.invoke).mockResolvedValueOnce([{ text: 'let', kind: 'keyword' }])
+    expect(await highlightCode('rust', 'let')).toEqual([{ text: 'let', kind: 'keyword' }])
+    expect(tauri.invoke).toHaveBeenCalledWith('highlight_code', { language: 'rust', text: 'let' })
+    vi.mocked(tauri.invoke).mockResolvedValueOnce('data:image/png;base64,AA')
+    expect(await readImage('/w/a.png')).toBe('data:image/png;base64,AA')
+    expect(tauri.invoke).toHaveBeenCalledWith('read_image', { path: '/w/a.png' })
   })
 
   it('ファイルの作成, 名前の変更, 削除を Tauri に頼むこと', async () => {

@@ -147,6 +147,92 @@ pub fn delete_path(path: String) -> Result<(), String> {
     result.map_err(|e| format!("{path}: {e}"))
 }
 
+/// コードの一片 (色の付く所と, 付かない所).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct CodeSegment {
+    /// 文字.
+    pub text: String,
+    /// 種類の名前 (CSS のクラスは `cm-tok-<名前>`). 色が付かなければ `None`.
+    pub kind: Option<String>,
+}
+
+/// コードを, 言語に合わせた色付けで, 一片ずつに分けます (Markdown のビューアが使う).
+///
+/// # Arguments
+///
+/// * `language` - コードブロックの言語の名前 (` ```rust ` の `rust`).
+/// * `text` - コード.
+///
+/// # Returns
+///
+/// 続けて並べると `text` になる, 一片の並び. 知らない言語なら, 空.
+#[tauri::command]
+pub fn highlight_code(language: String, text: String) -> Vec<CodeSegment> {
+    use rseditor_core::highlight::{tokenize, Language};
+    let Some(language) = Language::from_fence_name(&language) else {
+        return Vec::new();
+    };
+    let chars: Vec<char> = text.chars().collect();
+    let mut segments = Vec::new();
+    let mut at = 0;
+    let mut push = |from: usize, to: usize, kind: Option<&str>| {
+        if from < to {
+            segments.push(CodeSegment {
+                text: chars[from..to].iter().collect(),
+                kind: kind.map(str::to_string),
+            });
+        }
+    };
+    for span in tokenize(language, &text) {
+        push(at, span.start, None);
+        push(span.start, span.end, Some(span.kind.name()));
+        at = span.end;
+    }
+    push(at, chars.len(), None);
+    segments
+}
+
+/// 画像の最大の大きさ (バイト).
+const MAX_IMAGE_BYTES: u64 = 20 * 1024 * 1024;
+
+/// 画像のファイルを, `data:` の URL にします (Markdown のビューアの相対パスの画像に使う).
+///
+/// # Arguments
+///
+/// * `path` - 画像のファイルのパス.
+///
+/// # Returns
+///
+/// `data:image/...;base64,...`. 画像の拡張子でないか, 大きすぎるか, 読めなければ, エラー.
+#[tauri::command]
+pub fn read_image(path: String) -> Result<String, String> {
+    use base64::Engine;
+    let extension = Path::new(&path)
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(str::to_ascii_lowercase)
+        .unwrap_or_default();
+    let mime = match extension.as_str() {
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "gif" => "image/gif",
+        "webp" => "image/webp",
+        "bmp" => "image/bmp",
+        "ico" => "image/x-icon",
+        "svg" => "image/svg+xml",
+        _ => return Err(format!("{path}: Not an image")),
+    };
+    let size = std::fs::metadata(&path).map_err(|e| e.to_string())?.len();
+    if size > MAX_IMAGE_BYTES {
+        return Err(format!("{path}: File too large"));
+    }
+    let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
+    Ok(format!(
+        "data:{mime};base64,{}",
+        base64::engine::general_purpose::STANDARD.encode(bytes)
+    ))
+}
+
 /// 画面の表示の言語を返します (環境変数 `LC_ALL`, `LC_MESSAGES`, `LANG` から).
 ///
 /// # Returns

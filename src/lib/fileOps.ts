@@ -23,6 +23,35 @@ export async function listDirectory(path: string): Promise<string[]> {
   return await invoke<string[]>('list_directory', { path })
 }
 
+/** コードの一片 (色の付く所と, 付かない所). */
+export interface CodeSegment {
+  /** 文字. */
+  text: string
+  /** 種類の名前 (CSS のクラスは `cm-tok-<名前>`). 色が付かなければ null. */
+  kind: string | null
+}
+
+/**
+ * コードを, 言語に合わせた色付けで, 一片ずつに分けます.
+ *
+ * @param language - コードブロックの言語の名前 (` ```rust ` の `rust`).
+ * @param text - コード.
+ * @returns 続けて並べると `text` になる一片の並び. 知らない言語なら空.
+ */
+export async function highlightCode(language: string, text: string): Promise<CodeSegment[]> {
+  return await invoke<CodeSegment[]>('highlight_code', { language, text })
+}
+
+/**
+ * 画像のファイルを, `data:` の URL にして返します.
+ *
+ * @param path - 画像のファイルのパス.
+ * @returns `data:image/...;base64,...`. 画像でないか, 読めなければ失敗する.
+ */
+export async function readImage(path: string): Promise<string> {
+  return await invoke<string>('read_image', { path })
+}
+
 /**
  * プロジェクトの根 (`.git` のある, 上のディレクトリ. 無ければそのディレクトリ) を返します.
  *

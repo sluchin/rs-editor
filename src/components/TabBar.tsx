@@ -6,6 +6,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { indexAt } from '../lib/tabDrag'
+import { isMarkdownFile } from '../lib/markdown'
+import { isAsciidocFile } from '../lib/asciidoc'
+import { isHtmlFile } from '../lib/htmlDocument'
 import { t } from '../lib/i18n'
 import ContextMenu from './ContextMenu'
 import '../styles/TabBar.css'
@@ -46,6 +49,8 @@ interface TabBarProps {
   files?: (string | null)[]
   /** 右クリックのメニューの「フルパスをコピー」と「ファイル名をコピー」を選んだときに, コピーする文字で呼びます. */
   onCopyName: (text: string) => void
+  /** 右クリックのメニューの「ビューアを開く」(Markdown のファイルだけ) を選んだときに, タブの名前 (バッファの名前) で呼びます. */
+  onOpenViewer?: (name: string) => void
   /** タブの行の右端に置くもの (アプリのメニューのボタン). */
   trailing?: ReactNode
 }
@@ -77,6 +82,7 @@ export default function TabBar({
   onNew,
   files = [],
   onCopyName,
+  onOpenViewer,
   trailing,
 }: TabBarProps): ReactElement {
   const items = useRef<(HTMLSpanElement | null)[]>([])
@@ -91,7 +97,12 @@ export default function TabBar({
   }, [onMove])
   const dragging = drag !== null
   // 右クリックのメニュー (開いている位置と, タブの名前. null なら閉じている)
-  const [menu, setMenu] = useState<{ x: number; y: number; file: string | null } | null>(null)
+  const [menu, setMenu] = useState<{
+    x: number
+    y: number
+    file: string | null
+    name: string
+  } | null>(null)
   const count = tabs.length
 
   const update = (next: Drag | null): void => {
@@ -152,7 +163,7 @@ export default function TabBar({
             }}
             onContextMenu={(event) => {
               event.preventDefault()
-              setMenu({ x: event.clientX, y: event.clientY, file: files[index] ?? null })
+              setMenu({ x: event.clientX, y: event.clientY, file: files[index] ?? null, name })
             }}
             onClickCapture={(event) => {
               if (dragged.current) {
@@ -193,6 +204,10 @@ export default function TabBar({
           onClose={() => setMenu(null)}
           items={[
             { label: t('Open new tab'), onSelect: onNew },
+            ...(onOpenViewer !== undefined &&
+            (isMarkdownFile(menu.file) || isAsciidocFile(menu.file) || isHtmlFile(menu.file))
+              ? [{ label: t('Open viewer'), onSelect: () => onOpenViewer(menu.name) }]
+              : []),
             // ファイルの無いバッファ (*scratch* など) には, コピーするものが無い
             ...(menu.file === null
               ? []

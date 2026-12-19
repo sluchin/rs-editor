@@ -5,8 +5,8 @@ use std::fs;
 use tempfile::tempdir;
 
 use rseditor::commands::{
-    choose_init_file, create_path, delete_path, home_dir, init_file_candidates, init_file_path,
-    list_directory, project_root, rename_path,
+    choose_init_file, create_path, delete_path, highlight_code, home_dir, init_file_candidates,
+    init_file_path, list_directory, project_root, read_image, rename_path,
 };
 
 #[test]
@@ -126,4 +126,73 @@ fn test_create_rename_and_delete_paths() {
 fn test_ui_language_follows_the_environment() {
     // 環境変数は, プロセスで共有されるので, 決め方は `locale_language` のテストで確かめる
     assert!(rseditor::commands::ui_language().is_none_or(|language| !language.is_empty()));
+}
+
+#[test]
+fn test_highlight_code_splits_the_text_into_colored_and_plain_pieces() {
+    let segments = highlight_code("rust".to_string(), "let x = 1; // é\n".to_string());
+    let joined: String = segments.iter().map(|s| s.text.as_str()).collect();
+    assert_eq!(joined, "let x = 1; // é\n");
+    assert_eq!(segments[0].text, "let");
+    assert_eq!(segments[0].kind.as_deref(), Some("keyword"));
+    assert_eq!(segments[1].text, " ");
+    assert_eq!(segments[1].kind, None);
+    let comment = segments
+        .iter()
+        .find(|s| s.kind.as_deref() == Some("comment"));
+    assert_eq!(comment.unwrap().text, "// é");
+    // 色の付く所だけのコードと, 空のコード
+    let only = highlight_code("JSON".to_string(), "true".to_string());
+    assert_eq!(only.len(), 1);
+    assert_eq!(only[0].kind.as_deref(), Some("constant"));
+    assert!(highlight_code("rust".to_string(), String::new()).is_empty());
+}
+
+#[test]
+fn test_highlight_code_returns_nothing_for_an_unknown_language() {
+    assert!(highlight_code("brainfuck".to_string(), "+++".to_string()).is_empty());
+    assert!(highlight_code(String::new(), "x".to_string()).is_empty());
+}
+
+#[test]
+fn test_read_image_returns_a_data_url() {
+    let dir = tempdir().unwrap();
+    for (name, mime) in [
+        ("a.png", "image/png"),
+        ("b.JPG", "image/jpeg"),
+        ("c.jpeg", "image/jpeg"),
+        ("d.gif", "image/gif"),
+        ("e.webp", "image/webp"),
+        ("f.bmp", "image/bmp"),
+        ("g.ico", "image/x-icon"),
+        ("h.svg", "image/svg+xml"),
+    ] {
+        let path = dir.path().join(name);
+        fs::write(&path, [1u8, 2, 3, 4]).unwrap();
+        assert_eq!(
+            read_image(path.to_string_lossy().into_owned()).unwrap(),
+            format!("data:{mime};base64,AQIDBA==")
+        );
+    }
+}
+
+#[test]
+fn test_read_image_refuses_other_files_and_big_or_missing_ones() {
+    let dir = tempdir().unwrap();
+    let text = dir.path().join("a.txt");
+    fs::write(&text, "x").unwrap();
+    assert!(read_image(text.to_string_lossy().into_owned())
+        .unwrap_err()
+        .contains("Not an image"));
+    let none = dir.path().join("none");
+    assert!(read_image(none.to_string_lossy().into_owned())
+        .unwrap_err()
+        .contains("Not an image"));
+    assert!(read_image(dir.path().join("none.png").to_string_lossy().into_owned()).is_err());
+    let big = dir.path().join("big.png");
+    let file = fs::File::create(&big).unwrap();
+    file.set_len(21 * 1024 * 1024).unwrap();
+    assert!(read_image(big.to_string_lossy().into_owned())
+        .unwrap_err()
+        .contains("too large"));
 }

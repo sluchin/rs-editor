@@ -195,59 +195,75 @@
 }
 
 /* 核が返すシンタックスハイライト (C など. 種類は core/src/highlight の TokenKind. Emacs の font-lock の face と同じ色) */
+.markdown-viewer-body .cm-tok-comment,
 .code-editor-container .cm-tok-comment,
+.markdown-viewer-body .cm-tok-comment-delimiter,
 .code-editor-container .cm-tok-comment-delimiter {
   color: var(--font-lock-comment);
 }
 
+.markdown-viewer-body .cm-tok-doc,
 .code-editor-container .cm-tok-doc,
+.markdown-viewer-body .cm-tok-string,
 .code-editor-container .cm-tok-string {
   color: var(--font-lock-string);
 }
 
+.markdown-viewer-body .cm-tok-keyword,
 .code-editor-container .cm-tok-keyword {
   color: var(--font-lock-keyword);
 }
 
+.markdown-viewer-body .cm-tok-type,
 .code-editor-container .cm-tok-type {
   color: var(--font-lock-type);
 }
 
+.markdown-viewer-body .cm-tok-constant,
 .code-editor-container .cm-tok-constant {
   color: var(--font-lock-constant);
 }
 
+.markdown-viewer-body .cm-tok-preprocessor,
 .code-editor-container .cm-tok-preprocessor,
+.markdown-viewer-body .cm-tok-builtin,
 .code-editor-container .cm-tok-builtin {
   color: var(--font-lock-builtin);
 }
 
+.markdown-viewer-body .cm-tok-function-name,
 .code-editor-container .cm-tok-function-name {
   color: var(--font-lock-function-name);
 }
 
+.markdown-viewer-body .cm-tok-variable-name,
 .code-editor-container .cm-tok-variable-name {
   color: var(--font-lock-variable-name);
 }
 
+.markdown-viewer-body .cm-tok-warning,
 .code-editor-container .cm-tok-warning {
   color: var(--font-lock-warning);
   font-weight: bold;
 }
 
+.markdown-viewer-body .cm-tok-regexp-group,
 .code-editor-container .cm-tok-regexp-group {
   color: var(--font-lock-string);
   font-weight: bold;
 }
 
+.markdown-viewer-body .cm-tok-doc-tag,
 .code-editor-container .cm-tok-doc-tag {
   color: var(--typescript-jsdoc-tag);
 }
 
+.markdown-viewer-body .cm-tok-doc-type,
 .code-editor-container .cm-tok-doc-type {
   color: var(--typescript-jsdoc-type);
 }
 
+.markdown-viewer-body .cm-tok-doc-value,
 .code-editor-container .cm-tok-doc-value {
   color: var(--typescript-jsdoc-value);
 }

@@ -210,4 +210,55 @@ describe('TabBar', () => {
     fireEvent.contextMenu(view.getAllByRole('tab')[0])
     expect(view.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['タブを開く'])
   })
+
+  it('Markdown のファイルのタブだけに、ビューアを開く項目を出し、バッファの名前で知らせること', () => {
+    const onOpenViewer = vi.fn()
+    const view = render(
+      <TabBar
+        tabs={['README.md', 'a.txt', '*scratch*', 'b.adoc', 'c.html']}
+        files={['/w/README.md', '/w/a.txt', null, '/w/b.adoc', '/w/c.html']}
+        current={0}
+        onSelect={vi.fn()}
+        onClose={vi.fn()}
+        onMove={vi.fn()}
+        onNew={vi.fn()}
+        onCopyName={vi.fn()}
+        onOpenViewer={onOpenViewer}
+      />,
+    )
+    const [md, txt, none, adoc, html] = view.getAllByRole('tab')
+    fireEvent.contextMenu(txt)
+    expect(view.queryByText('ビューアを開く')).toBeNull()
+    fireEvent.mouseDown(document.body)
+    fireEvent.contextMenu(none)
+    expect(view.queryByText('ビューアを開く')).toBeNull()
+    fireEvent.mouseDown(document.body)
+    fireEvent.contextMenu(md)
+    fireEvent.click(view.getByText('ビューアを開く'))
+    expect(onOpenViewer).toHaveBeenCalledWith('README.md')
+    fireEvent.contextMenu(adoc)
+    fireEvent.click(view.getByText('ビューアを開く'))
+    expect(onOpenViewer).toHaveBeenLastCalledWith('b.adoc')
+    fireEvent.mouseDown(document.body)
+    fireEvent.contextMenu(html)
+    fireEvent.click(view.getByText('ビューアを開く'))
+    expect(onOpenViewer).toHaveBeenLastCalledWith('c.html')
+  })
+
+  it('onOpenViewer が無ければ、Markdown のファイルでも、ビューアを開く項目を出さないこと', () => {
+    const view = render(
+      <TabBar
+        tabs={['README.md']}
+        files={['/w/README.md']}
+        current={0}
+        onSelect={vi.fn()}
+        onClose={vi.fn()}
+        onMove={vi.fn()}
+        onNew={vi.fn()}
+        onCopyName={vi.fn()}
+      />,
+    )
+    fireEvent.contextMenu(view.getByRole('tab'))
+    expect(view.queryByText('ビューアを開く')).toBeNull()
+  })
 })

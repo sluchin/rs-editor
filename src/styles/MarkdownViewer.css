@@ -1,0 +1,153 @@
+/* 文書 (Markdown と AsciiDoc) のビューア (エディタの右に置く) */
+.markdown-viewer {
+  flex: 0 0 40%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid #999999;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.markdown-viewer-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: bold;
+  border-bottom: 1px solid #999999;
+}
+
+.markdown-viewer-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.markdown-viewer-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.markdown-viewer-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px 16px 24px;
+  font-family: sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.markdown-viewer-body h1,
+.markdown-viewer-body h2 {
+  padding-bottom: 0.2em;
+  border-bottom: 1px solid #99999966;
+}
+
+.markdown-viewer-body a {
+  color: var(--help-link);
+}
+
+.markdown-viewer-body code {
+  padding: 0 0.3em;
+  border-radius: 3px;
+  background: #80808026;
+  font-family: var(--font-family);
+  font-size: 0.9em;
+}
+
+.markdown-viewer-body pre {
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #80808026;
+  overflow: auto;
+}
+
+.markdown-viewer-body pre code {
+  padding: 0;
+  background: transparent;
+}
+
+.markdown-viewer-body blockquote {
+  margin-left: 0;
+  padding-left: 12px;
+  border-left: 4px solid #99999966;
+  color: #808080;
+}
+
+.markdown-viewer-body table {
+  border-collapse: collapse;
+}
+
+.markdown-viewer-body th,
+.markdown-viewer-body td {
+  padding: 4px 10px;
+  border: 1px solid #99999988;
+}
+
+.markdown-viewer-body img {
+  max-width: 100%;
+}
+
+.markdown-viewer-body hr {
+  border: none;
+  border-top: 1px solid #99999988;
+}
+
+/* AsciiDoc (asciidoctor の HTML) */
+.markdown-viewer-body .admonitionblock td.icon .title {
+  font-weight: bold;
+  padding-right: 12px;
+}
+
+.markdown-viewer-body .admonitionblock > table,
+.markdown-viewer-body .exampleblock > .content,
+.markdown-viewer-body .sidebarblock {
+  border-left: 4px solid #99999966;
+  padding-left: 8px;
+}
+
+.markdown-viewer-body .listingblock .content > pre,
+.markdown-viewer-body .literalblock .content > pre {
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #80808026;
+  overflow: auto;
+}
+
+.markdown-viewer-body .title {
+  font-weight: bold;
+}
+
+.markdown-viewer-body .imageblock .title,
+.markdown-viewer-body .tableblock .title {
+  font-weight: normal;
+  font-style: italic;
+}
+
+.markdown-viewer-body table.tableblock {
+  border-collapse: collapse;
+}
+
+.markdown-viewer-body table.tableblock th,
+.markdown-viewer-body table.tableblock td {
+  padding: 4px 10px;
+  border: 1px solid #99999988;
+}
+
+/* HTML のファイル (iframe. 背景は白に決める. ページが背景を決めないので) */
+.markdown-viewer-frame {
+  flex: 1;
+  min-height: 0;
+  border: none;
+  background: #ffffff;
+}

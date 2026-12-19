@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { act, fireEvent, render } from '@testing-library/react'
+import { act, fireEvent, render, waitFor, within } from '@testing-library/react'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import App from '@/App'
@@ -866,6 +866,44 @@ describe('App (画面だけの操作)', () => {
     fireEvent.click(view.getByText('ファイル名をコピー'))
     await act(async () => {})
     expect(clipboard.writeText).toHaveBeenCalledTimes(3)
+  })
+
+  it('Markdown のタブを右クリックしてビューアを開き、本文の変更に合わせて更新し、閉じられること', async () => {
+    const view = await setup()
+    const md = (text: string, extra: Partial<Frame> = {}) =>
+      sendFrame({
+        tabs: ['a.md'],
+        tab: 0,
+        windows: [win({ buffer: 'a.md' })],
+        buffers: [buf('a.md', { file: '/w/a.md', text })],
+        ...extra,
+      })
+    await md('# First')
+    expect(view.queryByLabelText('文書のビューア')).toBeNull()
+    fireEvent.contextMenu(view.getByRole('tab'))
+    fireEvent.click(view.getByText('ビューアを開く'))
+    const viewer = view.getByLabelText('文書のビューア')
+    expect(within(viewer).getByRole('heading', { name: 'First' })).toBeTruthy()
+    await md('# Second')
+    await waitFor(() =>
+      expect(within(viewer).getByRole('heading', { name: 'Second' })).toBeTruthy(),
+    )
+    // 本文が変わらない frame では、渡し直さない
+    await sendFrame({
+      tabs: ['a.md'],
+      tab: 0,
+      windows: [win({ buffer: 'a.md' })],
+      buffers: [buf('a.md', { file: '/w/a.md' })],
+    })
+    expect(within(viewer).getByRole('heading', { name: 'Second' })).toBeTruthy()
+    // 見ているバッファが無くなったら、出さない
+    await sendFrame()
+    expect(view.queryByLabelText('文書のビューア')).toBeNull()
+    await md('# Third')
+    fireEvent.click(view.getByTitle('ビューアを閉じる'))
+    expect(view.queryByLabelText('文書のビューア')).toBeNull()
+    await md('# Fourth')
+    expect(view.queryByLabelText('文書のビューア')).toBeNull()
   })
 
   it('メニューのチェックで、タブの行を隠し、「≡」だけの行を残し、覚えること', async () => {
