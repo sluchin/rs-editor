@@ -110,7 +110,7 @@ describe('TerminalPanel', () => {
     )
     expect(view.getAllByRole('menuitem').map((i) => i.textContent)).toEqual([
       'タブを開く',
-      'タイトルを設定…',
+      'タイトルを設定',
       'ログを開始',
     ])
     fireEvent.click(view.getByText('タブを開く'))
@@ -124,7 +124,7 @@ describe('TerminalPanel', () => {
     fireEvent.contextMenu(view.getAllByRole('tab')[1], { clientX: 5, clientY: 6 })
     expect(view.getAllByRole('menuitem').map((i) => i.textContent)).toEqual([
       'タブを開く',
-      'タイトルを設定…',
+      'タイトルを設定',
       'ログを開始',
     ])
     fireEvent.click(view.getByText('ログを開始'))
@@ -164,11 +164,11 @@ describe('TerminalPanel', () => {
     await vi.waitFor(() => expect(stopTerminalLog).toHaveBeenCalled())
   })
 
-  it('「タイトルを設定…」で名前を付け、Enter で決め、空にすると「ターミナル」に戻ること', () => {
+  it('「タイトルを設定」で名前を付け、Enter で決め、空にすると「ターミナル」に戻ること', () => {
     const { view, onSelect } = setup()
     const rename = (index: number) => {
       fireEvent.contextMenu(view.getAllByRole('tab')[index], { clientX: 5, clientY: 6 })
-      fireEvent.click(view.getByText('タイトルを設定…'))
+      fireEvent.click(view.getByText('タイトルを設定'))
     }
     rename(1)
     const input = view.getByLabelText('タイトル') as HTMLInputElement
@@ -194,7 +194,7 @@ describe('TerminalPanel', () => {
   it('名前を変えている途中で Escape を押すと、変えずにやめ、入力欄を離れると、決めること', () => {
     const { view } = setup()
     fireEvent.contextMenu(view.getAllByRole('tab')[0], { clientX: 5, clientY: 6 })
-    fireEvent.click(view.getByText('タイトルを設定…'))
+    fireEvent.click(view.getByText('タイトルを設定'))
     const input = view.getByLabelText('タイトル')
     fireEvent.change(input, { target: { value: '捨てる' } })
     fireEvent.keyDown(input, { key: 'Escape' })
@@ -202,7 +202,7 @@ describe('TerminalPanel', () => {
     expect(view.getAllByRole('tab')[0].textContent).toBe('ターミナル×')
     // Escape と Enter 以外のキーは、何もしない
     fireEvent.contextMenu(view.getAllByRole('tab')[0], { clientX: 5, clientY: 6 })
-    fireEvent.click(view.getByText('タイトルを設定…'))
+    fireEvent.click(view.getByText('タイトルを設定'))
     const second = view.getByLabelText('タイトル')
     fireEvent.keyDown(second, { key: 'a' })
     expect(view.getByLabelText('タイトル')).toBe(second)

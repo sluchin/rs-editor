@@ -26,7 +26,7 @@ const JA: Catalog = {
   'Copy file name': 'ファイル名をコピー',
   'Copy full path': 'フルパスをコピー',
   Terminal: 'ターミナル',
-  'Set title...': 'タイトルを設定…',
+  'Set title': 'タイトルを設定',
   Title: 'タイトル',
   'New terminal': '新しいターミナル',
   'Close terminal': 'ターミナルを閉じる',

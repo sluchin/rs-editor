@@ -180,7 +180,7 @@ export default function TerminalPanel({
           items={[
             { label: t('Open new tab'), onSelect: onNew },
             {
-              label: t('Set title...'),
+              label: t('Set title'),
               onSelect: () => setRenaming({ id: menu.id, value: names[menu.id] ?? t('Terminal') }),
             },
             {
