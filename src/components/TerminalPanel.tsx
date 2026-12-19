@@ -5,7 +5,9 @@
 
 import { useState } from 'react'
 import type { MouseEvent, ReactElement } from 'react'
+import log from 'loglevel'
 import { t } from '../lib/i18n'
+import { startTerminalLog, stopTerminalLog } from '../lib/terminalApi'
 import { MIN_TERMINAL_HEIGHT } from '../lib/terminalState'
 import ContextMenu from './ContextMenu'
 import TerminalView from './TerminalView'
@@ -60,7 +62,23 @@ export default function TerminalPanel({
   onExit,
 }: TerminalPanelProps): ReactElement {
   // タブの右クリックのメニュー (開いている位置. null なら閉じている)
-  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
+  const [menu, setMenu] = useState<{ id: number; x: number; y: number } | null>(null)
+  // 出力を記録中のタブの ID と、記録するファイルのパス (ID は使い回さないので、閉じたタブの分が残っても害はない)
+  const [logs, setLogs] = useState<Record<number, string>>({})
+
+  /** タブの出力の記録を、始める (記録中なら止める). 失敗したら、ログに残す. */
+  const toggleLog = (id: number): void => {
+    if (logs[id] !== undefined) {
+      setLogs((current) =>
+        Object.fromEntries(Object.entries(current).filter(([key]) => Number(key) !== id)),
+      )
+      stopTerminalLog(id).catch((e) => log.error('Failed to stop recording the terminal', e))
+      return
+    }
+    startTerminalLog(id)
+      .then((path) => setLogs((current) => ({ ...current, [id]: path })))
+      .catch((e) => log.error('Failed to start recording the terminal', e))
+  }
 
   /** 上の縁を押したら、動かした分だけ、高さを変える. */
   const startDrag = (event: MouseEvent<HTMLDivElement>): void => {
@@ -97,10 +115,15 @@ export default function TerminalPanel({
             onClick={() => onSelect(id)}
             onContextMenu={(event) => {
               event.preventDefault()
-              setMenu({ x: event.clientX, y: event.clientY })
+              setMenu({ id, x: event.clientX, y: event.clientY })
             }}
           >
             {t('Terminal {n}', { n: String(id) })}
+            {logs[id] !== undefined && (
+              <span className="terminal-tab-recording" title={logs[id]}>
+                ●
+              </span>
+            )}
             <button
               className="terminal-tab-close"
               title={t('Close terminal')}
@@ -122,7 +145,13 @@ export default function TerminalPanel({
           x={menu.x}
           y={menu.y}
           onClose={() => setMenu(null)}
-          items={[{ label: t('Open new tab'), onSelect: onNew }]}
+          items={[
+            { label: t('Open new tab'), onSelect: onNew },
+            {
+              label: logs[menu.id] === undefined ? t('Start logging') : t('Stop logging'),
+              onSelect: () => toggleLog(menu.id),
+            },
+          ]}
         />
       )}
       {ids.map((id) => (

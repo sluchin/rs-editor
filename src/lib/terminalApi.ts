@@ -54,6 +54,25 @@ export async function stopTerminal(id: number): Promise<void> {
 }
 
 /**
+ * 疑似端末の出力を, ファイルへ記録し始めます (制御文字は取り除く).
+ *
+ * @param id - 疑似端末の ID.
+ * @returns 記録するファイルのパス.
+ */
+export async function startTerminalLog(id: number): Promise<string> {
+  return await invoke<string>('start_terminal_log', { id })
+}
+
+/**
+ * 疑似端末の出力の記録を止めます.
+ *
+ * @param id - 疑似端末の ID.
+ */
+export async function stopTerminalLog(id: number): Promise<void> {
+  await invoke('stop_terminal_log', { id })
+}
+
+/**
  * 疑似端末の出力を受けます.
  *
  * @param id - 疑似端末の ID (ほかの ID の出力は受けない).

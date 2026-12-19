@@ -21,6 +21,8 @@ const JA: Catalog = {
   'Set as project root': 'プロジェクトルートに設定',
   'Open file': 'ファイルを開く',
   'Open new tab': 'タブを開く',
+  'Start logging': 'ログを開始',
+  'Stop logging': 'ログを停止',
   'Copy file name': 'ファイル名をコピー',
   'Copy full path': 'フルパスをコピー',
   'Terminal {n}': 'ターミナル {n}',

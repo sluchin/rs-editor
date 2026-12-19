@@ -64,3 +64,10 @@
 .terminal-tab-new:hover {
   background: rgba(128, 128, 128, 0.4);
 }
+
+/* 出力を記録中のタブの印 */
+.terminal-tab-recording {
+  margin-left: 6px;
+  color: #e5484d;
+  font-size: 0.7em;
+}

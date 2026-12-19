@@ -8,6 +8,7 @@ pub mod front;
 pub mod logging;
 pub mod search;
 pub mod session;
+pub mod session_log;
 pub mod terminal;
 /// ウィンドウの大きさ・位置・最大化の状態を保存して復元するモジュール.
 pub mod window_state;
@@ -39,6 +40,7 @@ pub fn run() {
         .manage(Arc::new(Bridge::new(EDITOR_TIMEOUT)))
         .manage(front::Inputs::default())
         .manage(rs_pty::pty::PtyState::default())
+        .manage(session_log::LogState::default())
         .invoke_handler(tauri::generate_handler![
             logging::log_frontend_message,
             commands::editor_reply,
@@ -53,7 +55,9 @@ pub fn run() {
             terminal::start_terminal,
             terminal::write_terminal,
             terminal::resize_terminal,
-            terminal::stop_terminal
+            terminal::stop_terminal,
+            terminal::start_terminal_log,
+            terminal::stop_terminal_log
         ])
         .setup(|app| {
             if let Some(window) = window_state::main_window(app) {

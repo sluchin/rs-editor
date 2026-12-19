@@ -1,6 +1,12 @@
 import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render } from '@testing-library/react'
 import TerminalPanel from '@/components/TerminalPanel'
+import { startTerminalLog, stopTerminalLog } from '@/lib/terminalApi'
+
+vi.mock('@/lib/terminalApi', () => ({
+  startTerminalLog: vi.fn(),
+  stopTerminalLog: vi.fn(),
+}))
 
 const views = vi.hoisted(() => ({ props: [] as Record<string, unknown>[] }))
 vi.mock('@/components/TerminalView', () => ({
@@ -102,9 +108,57 @@ describe('TerminalPanel', () => {
     expect(fireEvent.contextMenu(view.getAllByRole('tab')[0], { clientX: 5, clientY: 6 })).toBe(
       false,
     )
-    expect(view.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['タブを開く'])
+    expect(view.getAllByRole('menuitem').map((i) => i.textContent)).toEqual([
+      'タブを開く',
+      'ログを開始',
+    ])
     fireEvent.click(view.getByText('タブを開く'))
     expect(onNew).toHaveBeenCalledOnce()
     expect(view.queryByRole('menu')).toBeNull()
+  })
+
+  it('「タブを開く」のほかに、「ログを開始」を出し、選ぶと、そのタブの記録を始めて、印を付けること', async () => {
+    vi.mocked(startTerminalLog).mockResolvedValue('/data/terminal-3.log')
+    const { view } = setup()
+    fireEvent.contextMenu(view.getAllByRole('tab')[1], { clientX: 5, clientY: 6 })
+    expect(view.getAllByRole('menuitem').map((i) => i.textContent)).toEqual([
+      'タブを開く',
+      'ログを開始',
+    ])
+    fireEvent.click(view.getByText('ログを開始'))
+    expect(startTerminalLog).toHaveBeenCalledWith(3)
+    expect((await view.findByTitle('/data/terminal-3.log')).textContent).toBe('●')
+    expect(view.getAllByRole('tab')[0].textContent).toBe('ターミナル 1×')
+  })
+
+  it('記録中のタブでは、「ログを停止」を出し、選ぶと、記録を止めて、印を消すこと', async () => {
+    vi.mocked(startTerminalLog).mockResolvedValue('/data/terminal-1.log')
+    vi.mocked(stopTerminalLog).mockResolvedValue()
+    const { view } = setup()
+    fireEvent.contextMenu(view.getAllByRole('tab')[0], { clientX: 5, clientY: 6 })
+    fireEvent.click(view.getByText('ログを開始'))
+    await view.findByTitle('/data/terminal-1.log')
+    fireEvent.contextMenu(view.getAllByRole('tab')[0], { clientX: 5, clientY: 6 })
+    fireEvent.click(view.getByText('ログを停止'))
+    expect(stopTerminalLog).toHaveBeenCalledWith(1)
+    expect(view.queryByTitle('/data/terminal-1.log')).toBeNull()
+  })
+
+  it('記録を始められなくても止められなくても、印を変えず、ログに残すだけで落ちないこと', async () => {
+    vi.mocked(startTerminalLog).mockRejectedValue(new Error('no'))
+    const { view } = setup()
+    fireEvent.contextMenu(view.getAllByRole('tab')[0], { clientX: 5, clientY: 6 })
+    fireEvent.click(view.getByText('ログを開始'))
+    await vi.waitFor(() => expect(startTerminalLog).toHaveBeenCalled())
+    expect(view.container.querySelector('.terminal-tab-recording')).toBeNull()
+
+    vi.mocked(startTerminalLog).mockResolvedValue('/data/x.log')
+    vi.mocked(stopTerminalLog).mockRejectedValue(new Error('no'))
+    fireEvent.contextMenu(view.getAllByRole('tab')[0], { clientX: 5, clientY: 6 })
+    fireEvent.click(view.getByText('ログを開始'))
+    await view.findByTitle('/data/x.log')
+    fireEvent.contextMenu(view.getAllByRole('tab')[0], { clientX: 5, clientY: 6 })
+    fireEvent.click(view.getByText('ログを停止'))
+    await vi.waitFor(() => expect(stopTerminalLog).toHaveBeenCalled())
   })
 })
