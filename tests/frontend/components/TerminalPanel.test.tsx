@@ -112,9 +112,18 @@ describe('TerminalPanel', () => {
       'タブを開く',
       'タイトルを設定',
       'ログを開始',
+      'タブを閉じる',
     ])
     fireEvent.click(view.getByText('タブを開く'))
     expect(onNew).toHaveBeenCalledOnce()
+    expect(view.queryByRole('menu')).toBeNull()
+  })
+
+  it('「タブを閉じる」を選ぶと、右クリックしたタブを閉じること', () => {
+    const { view, onClose } = setup()
+    fireEvent.contextMenu(view.getAllByRole('tab')[1], { clientX: 5, clientY: 6 })
+    fireEvent.click(view.getByText('タブを閉じる'))
+    expect(onClose).toHaveBeenCalledWith(3)
     expect(view.queryByRole('menu')).toBeNull()
   })
 
@@ -126,6 +135,7 @@ describe('TerminalPanel', () => {
       'タブを開く',
       'タイトルを設定',
       'ログを開始',
+      'タブを閉じる',
     ])
     fireEvent.click(view.getByText('ログを開始'))
     expect(startTerminalLog).toHaveBeenCalledWith(3)

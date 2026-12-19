@@ -187,6 +187,7 @@ export default function TerminalPanel({
               label: logs[menu.id] === undefined ? t('Start logging') : t('Stop logging'),
               onSelect: () => toggleLog(menu.id),
             },
+            { label: t('Close tab'), onSelect: () => onClose(menu.id) },
           ]}
         />
       )}
