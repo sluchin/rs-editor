@@ -1,0 +1,9 @@
+/* multi
+   line */
+a { content: "x /* not comment */"; b: 'it''s'; c: "line
+continues"; }
+/* url forms */
+d { e: url(a.png); f: url( a.png ); g: url("a.png"); h: URL(b.png); i: url(a b); j: url(); k: url(x/*y*/z); }
+/* unterminated string below */
+l { m: "oops
+}

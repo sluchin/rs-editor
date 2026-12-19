@@ -1827,11 +1827,11 @@ msgstr ""
 msgctxt "variable:auto-mode-alist"
 msgid ""
 "List of (REGEXP MODE) to choose the major mode of a visited file.\n"
-"MODE is a syntax dialect (elisp, scheme), lisp-data-mode, or a major mode on the Fundamental dialect (text-mode, c-mode, c++-mode, rust-mode, typescript-mode, conf-unix-mode, conf-toml-mode).\n"
+"MODE is a syntax dialect (elisp, scheme), lisp-data-mode, or a major mode on the Fundamental dialect (text-mode, c-mode, c++-mode, rust-mode, typescript-mode, mhtml-mode, css-mode, js-mode, js-json-mode, conf-unix-mode, conf-toml-mode).\n"
 "The first REGEXP (Rust regex syntax) that matches the file name decides; other files are Fundamental."
 msgstr ""
 "訪れたファイルのメジャーモードを選ぶ (REGEXP MODE) のリスト.\n"
-"MODE は、構文の方言 (elisp, scheme)、lisp-data-mode、または Fundamental の方言の上のメジャーモード (text-mode, c-mode, c++-mode, rust-mode, typescript-mode, conf-unix-mode, conf-toml-mode).\n"
+"MODE は、構文の方言 (elisp, scheme)、lisp-data-mode、または Fundamental の方言の上のメジャーモード (text-mode, c-mode, c++-mode, rust-mode, typescript-mode, mhtml-mode, css-mode, js-mode, js-json-mode, conf-unix-mode, conf-toml-mode).\n"
 "ファイルの名前に合う初めの REGEXP (Rust の regex の書き方) で決まる. 合わなければ Fundamental."
 
 #: lisp/files.scm
@@ -4848,6 +4848,16 @@ msgstr "バッファ *Completions* を出しているウィンドウを返す. �
 msgctxt "function:completion--spaces"
 msgid "Return a string of N spaces (empty if N is not positive)."
 msgstr "N 個の空白の文字列を返す (N が正でなければ, 空の文字列)."
+
+#: lisp/minibuffer.scm
+msgctxt "variable:completion--js-special"
+msgid "The characters that mean something in a JavaScript regular expression."
+msgstr "JavaScript の正規表現で, 意味を持つ文字."
+
+#: lisp/minibuffer.scm
+msgctxt "function:completion--js-quote"
+msgid "Return a JavaScript regular expression that matches exactly TEXT."
+msgstr "TEXT だけに一致する, JavaScript の正規表現を返す."
 
 #: lisp/minibuffer.scm
 msgctxt "function:completion--layout"
@@ -10606,6 +10616,42 @@ msgid ""
 msgstr ""
 "TypeScript のコードを編集するメジャーモード.\n"
 "コメント, 文字列, テンプレートリテラル, 正規表現, キーワード, 型, 名前を色付けする."
+
+#: lisp/simple.scm
+msgctxt "function:mhtml-mode"
+msgid ""
+"Major mode for editing HTML with embedded JavaScript and CSS.\n"
+"Tags, attributes, entities, strings and comments are highlighted; the contents of <script> are highlighted as JavaScript and those of <style> as CSS."
+msgstr ""
+"JavaScript と CSS を埋め込める, HTML を編集するメジャーモード.\n"
+"タグ, 属性, 実体, 文字列, コメントに色を付ける. <script> の中は JavaScript, <style> の中は CSS として色を付ける."
+
+#: lisp/simple.scm
+msgctxt "function:css-mode"
+msgid ""
+"Major mode for editing CSS.\n"
+"At-rules, selectors, properties, variables, strings and comments are highlighted."
+msgstr ""
+"CSS を編集するメジャーモード.\n"
+"at 規則, セレクタ, プロパティ, 変数, 文字列, コメントに色を付ける."
+
+#: lisp/simple.scm
+msgctxt "function:js-mode"
+msgid ""
+"Major mode for editing JavaScript.\n"
+"Keywords, constants, function and variable names, strings, regexp literals and comments are highlighted."
+msgstr ""
+"JavaScript を編集するメジャーモード.\n"
+"キーワード, 定数, 関数と変数の名前, 文字列, 正規表現のリテラル, コメントに色を付ける."
+
+#: lisp/simple.scm
+msgctxt "function:js-json-mode"
+msgid ""
+"Major mode for editing JSON.\n"
+"Strings, constants and comments are highlighted."
+msgstr ""
+"JSON を編集するメジャーモード.\n"
+"文字列, 定数, コメントに色を付ける."
 
 #: lisp/simple.scm
 msgctxt "function:conf-unix-mode"

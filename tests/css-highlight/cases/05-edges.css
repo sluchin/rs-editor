@@ -1,0 +1,17 @@
+@import "a.css" screen;
+@IMPORT url(x);
+a{b:c}d{e:f}
+a { b: c
+  ; d : e }
+.a { b: !important; c: ! important }
+é { ü: ö }
+.x { color: red /* c */ ; y: z }
+@media (a: b) { c { d: e } }
+x { --a: { b: c } }
+x:y { z: 1 }
+a:hover{b:c}
+.a .b
+.c {
+}
+}
+{ x: y }

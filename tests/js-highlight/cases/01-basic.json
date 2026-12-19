@@ -1,0 +1,8 @@
+{
+  "name": "x", // c
+  /* block */
+  "version": 1.5e3, "ok": true, "no": false, "n": null,
+  "list": [1, -2, "a\"b", {"k": undefined}],
+  "regex": "/not/", "this": this, "NaN": NaN,
+  "fn": function () {}, "in": in, var: 1
+}

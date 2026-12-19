@@ -1,0 +1,6 @@
+// leading
+{
+  /* a */ "a": 1, // b
+  "c": [ /* d */ ],
+  "e": "unterminated
+}

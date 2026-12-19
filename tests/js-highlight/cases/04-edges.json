@@ -1,0 +1,2 @@
+[true, false, null, undefined, Infinity, NaN, this, arguments, import, void,
+ "str\\", 'single', `tick`, 1e10, -5, "é", {"a": {"b": [1, {"c": null}]}}]

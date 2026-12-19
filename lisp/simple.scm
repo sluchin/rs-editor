@@ -3238,6 +3238,34 @@ Comments, strings, template literals, regexps, keywords, types and names are hig
   (set-major-mode-name 'typescript-mode)
   #f)
 
+(define-command (mhtml-mode)
+  "Major mode for editing HTML with embedded JavaScript and CSS.
+Tags, attributes, entities, strings and comments are highlighted; the contents of <script> are highlighted as JavaScript and those of <style> as CSS."
+  (set-syntax-dialect 'fundamental)
+  (set-major-mode-name 'mhtml-mode)
+  #f)
+
+(define-command (css-mode)
+  "Major mode for editing CSS.
+At-rules, selectors, properties, variables, strings and comments are highlighted."
+  (set-syntax-dialect 'fundamental)
+  (set-major-mode-name 'css-mode)
+  #f)
+
+(define-command (js-mode)
+  "Major mode for editing JavaScript.
+Keywords, constants, function and variable names, strings, regexp literals and comments are highlighted."
+  (set-syntax-dialect 'fundamental)
+  (set-major-mode-name 'js-mode)
+  #f)
+
+(define-command (js-json-mode)
+  "Major mode for editing JSON.
+Strings, constants and comments are highlighted."
+  (set-syntax-dialect 'fundamental)
+  (set-major-mode-name 'js-json-mode)
+  #f)
+
 (define-command (conf-unix-mode)
   "Major mode for editing Unix style configuration files (.gitmodules, .gitconfig).
 Comments start with `#' and assignments are with `='.  Sections, names and strings are highlighted."

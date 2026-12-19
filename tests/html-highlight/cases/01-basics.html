@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>Test &amp; page</title>
+  <style type="text/css">
+    body { color: red; margin: 0 }
+    .a > b:hover { background: url(x.png) }
+  </style>
+  <script>
+    var x = 1; // comment
+    function f(a, b) { return a < b && "s" > 'c'; }
+  </script>
+</head>
+<body class="main" id='top' data-x=y>
+  <!-- A comment -->
+  <h1 title="it's">Hello &copy; world &#169;</h1>
+  <p>Text with 'quotes' and "double" and a < b > c.</p>
+  <a href="https://example.com/?a=1&b=2" target=_blank>link</a>
+  <svg:rect xlink:href="#a" /><img src="a.png" alt="">
+  <input type=text disabled>
+</body>
+</html>

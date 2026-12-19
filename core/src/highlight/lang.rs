@@ -14,6 +14,14 @@ pub enum Language {
     Rust,
     /// TypeScript (`typescript-mode`. 解析は `typescript.rs`).
     TypeScript,
+    /// HTML (`mhtml-mode`. `.html`. 解析は `html.rs`. `<script>` は JavaScript, `<style>` は CSS).
+    Html,
+    /// CSS (`css-mode`. `.css`. 解析は `css.rs`).
+    Css,
+    /// JavaScript (`js-mode`. `.js` `.jsx` `.mjs` `.cjs`. 解析は `js.rs`).
+    JavaScript,
+    /// JSON (`js-json-mode`. `.json`. 解析は `js.rs`).
+    Json,
     /// Unix 風の設定ファイル (`conf-unix-mode`. `.gitmodules` `.gitconfig`. 解析は `conf.rs`).
     ConfUnix,
     /// TOML (`conf-toml-mode`. `.toml` `Cargo.lock`. 解析は `conf.rs`).
@@ -229,6 +237,10 @@ impl Language {
             Language::Cpp => Some(&CPP),
             Language::Rust
             | Language::TypeScript
+            | Language::Html
+            | Language::Css
+            | Language::JavaScript
+            | Language::Json
             | Language::ConfUnix
             | Language::ConfToml
             | Language::Scheme
@@ -236,17 +248,48 @@ impl Language {
         }
     }
 
-    /// `major-mode` の名前から, 言語を決めます (C, C++, Rust, TypeScript, 設定ファイル, `lisp-interaction-mode` の Scheme. それ以外は `None`. Lisp の他のモードは, 構文の方言で決まる).
+    /// `major-mode` の名前から, 言語を決めます (C, C++, Rust, TypeScript, JavaScript, JSON, 設定ファイル, `lisp-interaction-mode` の Scheme. それ以外は `None`. Lisp の他のモードは, 構文の方言で決まる).
     pub fn from_mode_name(name: &str) -> Option<Language> {
         match name {
             "c-mode" => Some(Language::C),
             "c++-mode" => Some(Language::Cpp),
             "rust-mode" => Some(Language::Rust),
             "typescript-mode" => Some(Language::TypeScript),
+            "mhtml-mode" | "html-mode" => Some(Language::Html),
+            "css-mode" => Some(Language::Css),
+            "js-mode" => Some(Language::JavaScript),
+            "js-json-mode" => Some(Language::Json),
             "conf-unix-mode" => Some(Language::ConfUnix),
             "conf-toml-mode" => Some(Language::ConfToml),
             // `*scratch*` は, Scheme を評価する
             "lisp-interaction-mode" => Some(Language::Scheme),
+            _ => None,
+        }
+    }
+
+    /// Markdown のコードブロックの言語の名前 (` ```rust ` の `rust`. 大文字と小文字は区別しない) から, 言語を返します.
+    ///
+    /// # Arguments
+    ///
+    /// * `name` - 言語の名前.
+    ///
+    /// # Returns
+    ///
+    /// 言語. 知らない名前なら `None`.
+    pub fn from_fence_name(name: &str) -> Option<Language> {
+        match name.to_ascii_lowercase().as_str() {
+            "c" | "h" => Some(Language::C),
+            "c++" | "cpp" | "cc" | "cxx" | "hpp" => Some(Language::Cpp),
+            "rust" | "rs" => Some(Language::Rust),
+            "typescript" | "ts" | "tsx" => Some(Language::TypeScript),
+            "javascript" | "js" | "jsx" | "mjs" | "cjs" => Some(Language::JavaScript),
+            "html" | "htm" | "xhtml" => Some(Language::Html),
+            "css" => Some(Language::Css),
+            "json" | "jsonc" => Some(Language::Json),
+            "toml" => Some(Language::ConfToml),
+            "ini" | "conf" => Some(Language::ConfUnix),
+            "scheme" | "scm" => Some(Language::Scheme),
+            "elisp" | "emacs-lisp" | "el" | "lisp" => Some(Language::Elisp),
             _ => None,
         }
     }

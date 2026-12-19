@@ -5,8 +5,11 @@
 //! 手本は, Emacs 30 の `c-mode` です (`tests/c-highlight/` で Emacs の結果と比べる).
 
 mod conf;
+mod css;
 mod decl;
 mod elisp_keywords;
+mod html;
+mod js;
 mod lang;
 mod lisp;
 mod paint;
@@ -126,6 +129,10 @@ pub fn tokenize(language: Language, text: &str) -> Vec<Span> {
         match language {
             Language::Rust => return rust::tokenize(text),
             Language::TypeScript => return typescript::tokenize(text),
+            Language::Html => return html::tokenize(text),
+            Language::Css => return css::tokenize(text),
+            Language::JavaScript => return js::tokenize(js::Flavor::Js, text),
+            Language::Json => return js::tokenize(js::Flavor::Json, text),
             Language::ConfUnix => return conf::tokenize(conf::Flavor::Unix, text),
             Language::ConfToml => return conf::tokenize(conf::Flavor::Toml, text),
             _ => {}

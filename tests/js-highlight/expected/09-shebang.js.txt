@@ -1,0 +1,4 @@
+1	20	comment
+28	32	comment
+37	41	comment
+44	48	string

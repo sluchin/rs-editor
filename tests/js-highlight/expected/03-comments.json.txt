@@ -1,0 +1,9 @@
+1	11	comment
+16	23	comment
+24	27	string
+32	36	comment
+39	42	string
+46	53	comment
+59	62	string
+64	77	string
+78	79	string

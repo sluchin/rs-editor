@@ -1561,7 +1561,7 @@ msgstr ""
 msgctxt "variable:auto-mode-alist"
 msgid ""
 "List of (REGEXP MODE) to choose the major mode of a visited file.\n"
-"MODE is a syntax dialect (elisp, scheme), lisp-data-mode, or a major mode on the Fundamental dialect (text-mode, c-mode, c++-mode, rust-mode, typescript-mode, conf-unix-mode, conf-toml-mode).\n"
+"MODE is a syntax dialect (elisp, scheme), lisp-data-mode, or a major mode on the Fundamental dialect (text-mode, c-mode, c++-mode, rust-mode, typescript-mode, mhtml-mode, css-mode, js-mode, js-json-mode, conf-unix-mode, conf-toml-mode).\n"
 "The first REGEXP (Rust regex syntax) that matches the file name decides; other files are Fundamental."
 msgstr ""
 
@@ -4328,6 +4328,16 @@ msgstr ""
 #: lisp/minibuffer.scm
 msgctxt "function:completion--spaces"
 msgid "Return a string of N spaces (empty if N is not positive)."
+msgstr ""
+
+#: lisp/minibuffer.scm
+msgctxt "variable:completion--js-special"
+msgid "The characters that mean something in a JavaScript regular expression."
+msgstr ""
+
+#: lisp/minibuffer.scm
+msgctxt "function:completion--js-quote"
+msgid "Return a JavaScript regular expression that matches exactly TEXT."
 msgstr ""
 
 #: lisp/minibuffer.scm
@@ -9307,6 +9317,34 @@ msgctxt "function:typescript-mode"
 msgid ""
 "Major mode for editing TypeScript code.\n"
 "Comments, strings, template literals, regexps, keywords, types and names are highlighted."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:mhtml-mode"
+msgid ""
+"Major mode for editing HTML with embedded JavaScript and CSS.\n"
+"Tags, attributes, entities, strings and comments are highlighted; the contents of <script> are highlighted as JavaScript and those of <style> as CSS."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:css-mode"
+msgid ""
+"Major mode for editing CSS.\n"
+"At-rules, selectors, properties, variables, strings and comments are highlighted."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:js-mode"
+msgid ""
+"Major mode for editing JavaScript.\n"
+"Keywords, constants, function and variable names, strings, regexp literals and comments are highlighted."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:js-json-mode"
+msgid ""
+"Major mode for editing JSON.\n"
+"Strings, constants and comments are highlighted."
 msgstr ""
 
 #: lisp/simple.scm

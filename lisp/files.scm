@@ -22,12 +22,16 @@
     ("\\.[ch]$" c-mode)
     ("\\.rs$" rust-mode)
     ("\\.(ts|tsx|mts|cts)$" typescript-mode)
+    ("\\.[sx]?html?(\\.[a-zA-Z_]+)?$" mhtml-mode)
+    ("\\.css$" css-mode)
+    ("\\.(js|jsx|mjs|cjs)$" js-mode)
+    ("\\.json$" js-json-mode)
     ("\\.toml$" conf-toml-mode)
     ("(^|/)Cargo\\.lock$" conf-toml-mode)
     ("(^|/)\\.?(gitmodules|gitconfig)$" conf-unix-mode)
     ("\\.(cc|hh|cpp|hpp|cxx|hxx|c\\+\\+|h\\+\\+|ii|C|H|CC|HH|CPP|HPP|CXX|HXX)$" c++-mode))
   "List of (REGEXP MODE) to choose the major mode of a visited file.
-MODE is a syntax dialect (elisp, scheme), lisp-data-mode, or a major mode on the Fundamental dialect (text-mode, c-mode, c++-mode, rust-mode, typescript-mode, conf-unix-mode, conf-toml-mode).
+MODE is a syntax dialect (elisp, scheme), lisp-data-mode, or a major mode on the Fundamental dialect (text-mode, c-mode, c++-mode, rust-mode, typescript-mode, mhtml-mode, css-mode, js-mode, js-json-mode, conf-unix-mode, conf-toml-mode).
 The first REGEXP (Rust regex syntax) that matches the file name decides; other files are Fundamental.")
 
 (define file-local-mode-alist

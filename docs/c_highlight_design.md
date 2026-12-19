@@ -130,7 +130,7 @@ Emacs 30.2 の `c-mode` で、`font-lock-ensure` の結果を確かめた点で�
 - 種類は、`DocTag` `DocType` `DocValue` を足しました (JSDoc の `@param` `{string}` と名前。typescript-mode の `typescript-jsdoc-tag` `-type` `-value`。色は固定: SlateGray, SteelBlue, gold4)。`/**` のコメントの中だけです。
 - 比べ方: `tests/ts-highlight/` (`TS_MODE_DIR=<typescript-mode の clone> npm run test:ts-highlight`)。Emacs の結果は `tests/ts-highlight/expected/` に入れてあり (`run.sh -u` で書き直す)、`core/tests/test_highlight_typescript.rs` が、Emacs が無くても比べる。
 - 扱わない形: `class` の framework の宣言 (Dojo, ExtJS, Prototype。typescript-mode の `typescript-enabled-frameworks`)。Emacs が `scan-error` で止まる入力 (閉じ括弧だけがあるアロー関数など) は、引数を探すのをやめるだけです。
-- `.js` と `.jsx` は含めません。Emacs は、これらを組み込みの `js-mode` で開き、font-lock の規則が違うためです (`.ts` `.tsx` `.mts` `.cts` だけが `typescript-mode`)。
+- `.js` と `.jsx` は含めません。Emacs は、これらを組み込みの `js-mode` で開き、font-lock の規則が違うためです (`.ts` `.tsx` `.mts` `.cts` だけが `typescript-mode`)。`js-mode` は 3.8 です。
 
 ### 3.7 設定ファイル (conf-unix-mode と conf-toml-mode)
 
@@ -143,6 +143,33 @@ Emacs 30.2 の `c-mode` で、`font-lock-ensure` の結果を確かめた点で�
 - `.toml` と `Cargo.lock` は `conf-toml-mode`、`.gitmodules` と `.gitconfig` は `conf-unix-mode` です。Emacs の `-Q` は、`.gitmodules` と `Cargo.lock` を `fundamental-mode` で開きますが (`.gitconfig` は `conf-mode` で開き、中身から `conf-unix-mode` に決まる)、ここでは色を付けます。
 - 比べ方: `tests/conf-highlight/` (`npm run test:conf-highlight`)。Emacs の結果は `tests/conf-highlight/expected/` に入れてあり (`run.sh -u` で作り直す)、`core/tests/test_highlight_conf.rs` が、Emacs 無しで比べます。
 - 扱わないもの: `conf-mode` が内容から選ぶ、ほかの方言 (`conf-space-mode`、`conf-colon-mode`、`conf-javaprop-mode`、`conf-windows-mode`、`conf-ppd-mode`、`conf-xdefaults-mode`)。
+
+### 3.8 JavaScript と JSON (js-mode と js-json-mode)
+
+- `core/src/highlight/js.rs` が、Emacs 30 の `js.el` の font-lock (`js--font-lock-keywords-3`) の規則を、同じ順に当てます。`paint.rs` は、Rust と TypeScript と共通です。`Language::spec()` は `None` です。
+- 構文を先に読みます: `//` と `/* */` (`/**` で始まるものはドキュメントのコメント)、`'` `"` `` ` `` の文字列、先頭の `#!` (コメント)、正規表現のリテラル (`js-syntax-propertize` と同じ見分け方: `=([{,:;|&!` と `return` の後ろ、行の始め)。
+- 規則の並び: `#define` などの前処理の指示 (`cpp-font-lock-keywords`)、`import`、`function` の見出し、キーワード、組み込みの型、定数、`.prototype`、`const` `let` `var` の変数名 (分割代入を含む。探すのは行の終わりまで)、`new` と `instanceof` の型、`function` の引数 (後の同じ行の `function` は、行の終わりから先を探す Emacs の動きと同じ)、前の行から続く引数。
+- `js-json-mode` は、同じ規則を使います。違うのは、正規表現のリテラルと `#!` を読まないことだけです (`syntax-propertize-function` が `ignore`)。
+- 比べ方: `tests/js-highlight/` (`npm run test:js-highlight`)。Emacs の結果は `tests/js-highlight/expected/` に入れてあり (`run.sh -u` で作り直す)、`core/tests/test_highlight_js.rs` が、Emacs 無しで比べます。
+- `.js` `.jsx` `.mjs` `.cjs` は `js-mode`、`.json` は `js-json-mode` です (`.jsx` と `.mjs` と `.cjs` は、Emacs の `-Q` では `js-mode` ではありません)。
+- 扱わないもの: JSX、class の framework の宣言 (Dojo、ExtJS など。`js--class-styles`)。
+
+### 3.9 CSS (css-mode)
+
+- `core/src/highlight/css.rs` が、Emacs 30 の `css-mode.el` の font-lock (`css--font-lock-keywords`) の規則を、同じ順に当てます。大文字と小文字は区別しません (`css-font-lock-defaults` の 3 つ目が `t`)。
+- 構文を先に読みます: `/* */` (コメント)、`"` と `'` の文字列 (行をまたぐ。`\` は次の 1 文字を飛ばす)、`url(...)` (引用符の無い URL は、`(` から `)` までが文字列。`css-syntax-propertize-function`)。
+- 規則の並び: `!important` と `@規則` (builtin)、セレクタ (function-name。`keep` なので、色の付いていない文字にだけ付ける。複数行のセレクタと、疑似クラス・疑似要素を含む)、`--変数` (variable-name)、プロパティ (keyword)、`url(...)` の括弧 (色を消す)。
+- 比べ方: `tests/css-highlight/` (`npm run test:css-highlight`)。Emacs の結果は `tests/css-highlight/expected/` に入れてあり (`run.sh -u` で作り直す)、`core/tests/test_highlight_css.rs` が、Emacs 無しで比べます。
+- 扱わないもの: `css-fontify-colors` (`#ff0000` などの色を、その色の背景にする)、`-webkit-` などの独自のプロパティの斜体、SCSS と LESS。
+
+### 3.10 HTML (mhtml-mode)
+
+- `core/src/highlight/html.rs` が、Emacs 30 の `mhtml-mode` と同じく、本文を HTML の部分と、`<script>` の中 (JavaScript。3.8) と、`<style>` の中 (CSS。3.9) に分けて、それぞれの font-lock を当てます。
+- HTML の部分は、`sgml-mode.el` の `sgml-font-lock-keywords-2` の規則です: `<!DOCTYPE` (keyword)、タグの名前 (function-name。`svg:rect` の `svg` は builtin)、属性の名前 (variable-name)、`&amp;` などの実体 (variable-name)。コメント `<!-- -->` と、タグの中の `"` と `'` の文字列は、構文で先に決めます。タグの外の引用符は、文字列にしません (`sgml-font-lock-syntactic-face`)。
+- `<script ...>` と `<style ...>` は、開始タグが 1 行で閉じているときだけ、中身を JavaScript と CSS にします (`mhtml--syntax-propertize` の `<script.*?>`)。中身は、最初の `</script>` と `</style>` までです。
+- Emacs は、言語ごとの部分を、行の単位で塗ります (`mhtml--submode-fontify-region`。部分の終わりを、次の行の始めまで広げる)。そのため、開始タグと同じ行の中身と、閉じタグと同じ行の残りは、前の部分の言語で塗ります (`<script>var a = 1;</script>` の 1 行は、全て HTML の規則だけ)。ここも、同じ順に塗ります。
+- 比べ方: `tests/html-highlight/` (`npm run test:html-highlight`)。Emacs の結果は `tests/html-highlight/expected/` に入れてあり (`run.sh -u` で作り直す)、`core/tests/test_highlight_html.rs` が、Emacs 無しで比べます。
+- 扱わないもの: `<h1>` や `<b>` などの中の文字の、太字と斜体と下線 (`sgml-tag-face-alist`。色ではない)、`<script>` の JavaScript の文字列が、閉じタグを越えて続く入力 (Emacs は、その後の引用符の組をずらす)。
 
 ## 4. 言語とモードの結び付け
 

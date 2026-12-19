@@ -1,0 +1,26 @@
+.a .b > .c + .d ~ .e { }
+ul li:first-child { }
+a::selection, p::first-line { }
+[data-x] { }
+[data-x="y"] > b { }
+::marker { }
+:root { }
+  :root
+{ }
+div#main.cls:HOVER { }
+A:Active { }
+*{ }
+.a,
+.b,
+.c {
+}
+@media print { h1 { color: blue } }
+@font-face { font-family: X; src: url('x.woff') }
+@-moz-keyframes spin { from { top: 0 } to { top: 10px } }
+.x:not(:first-child):hover::before { }
+a:hoverx { }
+e\:f { }
+.\31 0 { }
+sel.with space {
+  Color : Blue ! Important ;
+}

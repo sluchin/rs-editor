@@ -1,0 +1,15 @@
+a { color: red; background:blue;margin:0 }
+b {
+  -moz-appearance: none;
+  -o-x: 1;
+  _ms-filter: x;
+  -KHTML-foo: 1;
+  *zoom: 1;
+  filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#80000000');
+  --x: 1; --y-z: 2;
+  a--b: 3;
+  width: calc(100% - var(--x));
+}
+c { d: e; f: g } h { i: j }
+@media screen { .k { l: m } }
+p{font:12px/1.5 "A B",serif}
