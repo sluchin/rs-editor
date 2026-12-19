@@ -988,3 +988,57 @@ fn test_completions_input_defaults_the_width_and_the_selection() {
         }
     );
 }
+
+#[test]
+fn test_the_selected_completion_is_highlighted_with_a_javascript_regexp() {
+    let (mut session, front) = setup();
+    session.handle(Input::Redraw);
+    let items: Vec<String> = [
+        "kill-line",
+        "kill-word",
+        "kill-region",
+        "kill-ring",
+        "a.b(c)",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect();
+    let mut highlights = |selected: Option<usize>| {
+        session.handle(Input::Completions {
+            items: items.clone(),
+            selected,
+            width: 80,
+        });
+        let frame = last(&front);
+        let buffer = frame
+            .buffers
+            .iter()
+            .find(|b| b.name == "*Completions*")
+            .unwrap();
+        buffer
+            .highlights
+            .iter()
+            .map(|h| (h.regexp.clone(), h.face.clone(), h.group))
+            .collect::<Vec<_>>()
+    };
+    // 3 つ目: 80 桁に 2 列. 2 行目の 1 列目. 後ろは, 空白 2 つか行末 (`kill-region` が, 前が同じ別の候補に当たらない)
+    assert_eq!(
+        highlights(Some(2)),
+        vec![(
+            "^(kill-region)(?= {2}|$)".to_string(),
+            "completions-highlight".to_string(),
+            1
+        )]
+    );
+    // 4 つ目は, 2 行目の 2 列目 (前の列の分の空白が先に付く). 記号は, 正規表現の意味を消す
+    let column = highlights(Some(3));
+    assert_eq!(column.len(), 1);
+    assert!(
+        column[0].0.starts_with("^kill-region") && column[0].0.ends_with("(kill-ring)(?= {2}|$)")
+    );
+    assert!(highlights(Some(4))[0]
+        .0
+        .ends_with("(a\\.b\\(c\\))(?= {2}|$)"));
+    // 選んでいなければ, 強調しない
+    assert!(highlights(None).is_empty());
+}

@@ -56,6 +56,17 @@ CREATED is #t if the window was made by the command, and otherwise BUFFER was sh
   "Return a string of N spaces (empty if N is not positive)."
   (if (<= n 0) "" (string-append " " (completion--spaces (- n 1)))))
 
+(define completion--js-special '("\\" "^" "$" "." "|" "?" "*" "+" "(" ")" "[" "]" "{" "}")
+  "The characters that mean something in a JavaScript regular expression.")
+
+(define (completion--js-quote text)
+  "Return a JavaScript regular expression that matches exactly TEXT."
+  (let loop ((i 0) (out ""))
+    (if (= i (string-length text))
+        out
+        (let ((c (substring text i (+ i 1))))
+          (loop (+ i 1) (string-append out (if (member c completion--js-special) (string-append "\\" c) c)))))))
+
 (define (completion--layout items width)
   "Lay out ITEMS in columns for a window WIDTH columns wide, like `completion--insert-horizontal'.
 Return (LINES CELLS): LINES is a list of strings, CELLS a list of (ROW PREFIX ITEM) where PREFIX is
@@ -98,9 +109,9 @@ SELECTED is the position of the item to highlight, or -1."
         (goto-char (point-min))
         (if (and (>= selected 0) (< selected (length items)))
             (let ((cell (list-ref (cadr layout) selected)))
-              (highlight-regexp (string-append "^" (regexp-quote (cadr cell))
-                                               "\\(" (regexp-quote (caddr cell)) "\\)")
-                                'completions-highlight 1)
+              (highlight-regexp (string-append "^" (completion--js-quote (cadr cell))
+                                               "(" (completion--js-quote (caddr cell)) ")(?= {2}|$)")
+                                "completions-highlight" 1 #t)
               (goto-char start)
               (forward-line (car cell))
               (forward-char (string-length (cadr cell)))))))
