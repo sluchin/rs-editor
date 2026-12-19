@@ -45,8 +45,8 @@ describe('TerminalPanel', () => {
     views.props.length = 0
     const { view } = setup()
     expect(view.getAllByRole('tab').map((t) => t.textContent)).toEqual([
-      'ターミナル 1×',
-      'ターミナル 3×',
+      'ターミナル×',
+      'ターミナル×',
     ])
     expect(view.getAllByRole('tab').map((t) => t.getAttribute('aria-selected'))).toEqual([
       'false',
@@ -110,6 +110,7 @@ describe('TerminalPanel', () => {
     )
     expect(view.getAllByRole('menuitem').map((i) => i.textContent)).toEqual([
       'タブを開く',
+      'タイトルを設定…',
       'ログを開始',
     ])
     fireEvent.click(view.getByText('タブを開く'))
@@ -123,12 +124,13 @@ describe('TerminalPanel', () => {
     fireEvent.contextMenu(view.getAllByRole('tab')[1], { clientX: 5, clientY: 6 })
     expect(view.getAllByRole('menuitem').map((i) => i.textContent)).toEqual([
       'タブを開く',
+      'タイトルを設定…',
       'ログを開始',
     ])
     fireEvent.click(view.getByText('ログを開始'))
     expect(startTerminalLog).toHaveBeenCalledWith(3)
     expect((await view.findByTitle('/data/terminal-3.log')).textContent).toBe('●')
-    expect(view.getAllByRole('tab')[0].textContent).toBe('ターミナル 1×')
+    expect(view.getAllByRole('tab')[0].textContent).toBe('ターミナル×')
   })
 
   it('記録中のタブでは、「ログを停止」を出し、選ぶと、記録を止めて、印を消すこと', async () => {
@@ -160,5 +162,52 @@ describe('TerminalPanel', () => {
     fireEvent.contextMenu(view.getAllByRole('tab')[0], { clientX: 5, clientY: 6 })
     fireEvent.click(view.getByText('ログを停止'))
     await vi.waitFor(() => expect(stopTerminalLog).toHaveBeenCalled())
+  })
+
+  it('「タイトルを設定…」で名前を付け、Enter で決め、空にすると「ターミナル」に戻ること', () => {
+    const { view, onSelect } = setup()
+    const rename = (index: number) => {
+      fireEvent.contextMenu(view.getAllByRole('tab')[index], { clientX: 5, clientY: 6 })
+      fireEvent.click(view.getByText('タイトルを設定…'))
+    }
+    rename(1)
+    const input = view.getByLabelText('タイトル') as HTMLInputElement
+    expect(input.value).toBe('ターミナル')
+    // 入力欄を押しても、タブは選ばない
+    fireEvent.click(input)
+    expect(onSelect).not.toHaveBeenCalled()
+    fireEvent.change(input, { target: { value: '  作業  ' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(view.getAllByRole('tab').map((t) => t.textContent)).toEqual(['ターミナル×', '作業×'])
+    // 付けた名前が、入力欄の初めの文字列になる. 空にして決めると、戻る
+    rename(1)
+    const again = view.getByLabelText('タイトル') as HTMLInputElement
+    expect(again.value).toBe('作業')
+    fireEvent.change(again, { target: { value: ' ' } })
+    fireEvent.keyDown(again, { key: 'Enter' })
+    expect(view.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'ターミナル×',
+      'ターミナル×',
+    ])
+  })
+
+  it('名前を変えている途中で Escape を押すと、変えずにやめ、入力欄を離れると、決めること', () => {
+    const { view } = setup()
+    fireEvent.contextMenu(view.getAllByRole('tab')[0], { clientX: 5, clientY: 6 })
+    fireEvent.click(view.getByText('タイトルを設定…'))
+    const input = view.getByLabelText('タイトル')
+    fireEvent.change(input, { target: { value: '捨てる' } })
+    fireEvent.keyDown(input, { key: 'Escape' })
+    expect(view.queryByLabelText('タイトル')).toBeNull()
+    expect(view.getAllByRole('tab')[0].textContent).toBe('ターミナル×')
+    // Escape と Enter 以外のキーは、何もしない
+    fireEvent.contextMenu(view.getAllByRole('tab')[0], { clientX: 5, clientY: 6 })
+    fireEvent.click(view.getByText('タイトルを設定…'))
+    const second = view.getByLabelText('タイトル')
+    fireEvent.keyDown(second, { key: 'a' })
+    expect(view.getByLabelText('タイトル')).toBe(second)
+    fireEvent.change(second, { target: { value: '残す' } })
+    fireEvent.blur(second)
+    expect(view.getAllByRole('tab')[0].textContent).toBe('残す×')
   })
 })

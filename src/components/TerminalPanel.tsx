@@ -66,6 +66,21 @@ export default function TerminalPanel({
   // 出力を記録中のタブの ID と、記録するファイルのパス (ID は使い回さないので、閉じたタブの分が残っても害はない)
   const [logs, setLogs] = useState<Record<number, string>>({})
 
+  // 手で付けたタブの名前 (無ければ「ターミナル」). ID は使い回さないので、閉じたタブの分が残っても害はない
+  const [names, setNames] = useState<Record<number, string>>({})
+  // 名前を変えている途中のタブの ID と、入力欄の文字列
+  const [renaming, setRenaming] = useState<{ id: number; value: string } | null>(null)
+
+  /** タブの名前を決める (空にすると、手で付けた名前をやめる). */
+  const rename = (id: number, value: string): void => {
+    const name = value.trim()
+    setNames((current) => {
+      const rest = Object.entries(current).filter(([key]) => Number(key) !== id)
+      return Object.fromEntries(name === '' ? rest : [...rest, [id, name]])
+    })
+    setRenaming(null)
+  }
+
   /** タブの出力の記録を、始める (記録中なら止める). 失敗したら、ログに残す. */
   const toggleLog = (id: number): void => {
     if (logs[id] !== undefined) {
@@ -118,7 +133,24 @@ export default function TerminalPanel({
               setMenu({ id, x: event.clientX, y: event.clientY })
             }}
           >
-            {t('Terminal {n}', { n: String(id) })}
+            {renaming?.id === id ? (
+              <input
+                className="terminal-tab-rename"
+                aria-label={t('Title')}
+                autoFocus
+                onClick={(event) => event.stopPropagation()}
+                onFocus={(event) => event.target.select()}
+                value={renaming.value}
+                onChange={(event) => setRenaming({ id, value: event.target.value })}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') rename(id, renaming.value)
+                  else if (event.key === 'Escape') setRenaming(null)
+                }}
+                onBlur={() => rename(id, renaming.value)}
+              />
+            ) : (
+              (names[id] ?? t('Terminal'))
+            )}
             {logs[id] !== undefined && (
               <span className="terminal-tab-recording" title={logs[id]}>
                 ●
@@ -147,6 +179,10 @@ export default function TerminalPanel({
           onClose={() => setMenu(null)}
           items={[
             { label: t('Open new tab'), onSelect: onNew },
+            {
+              label: t('Set title...'),
+              onSelect: () => setRenaming({ id: menu.id, value: names[menu.id] ?? t('Terminal') }),
+            },
             {
               label: logs[menu.id] === undefined ? t('Start logging') : t('Stop logging'),
               onSelect: () => toggleLog(menu.id),

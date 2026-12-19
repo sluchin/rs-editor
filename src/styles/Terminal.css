@@ -71,3 +71,14 @@
   color: #e5484d;
   font-size: 0.7em;
 }
+
+/* 名前を変えているタブの入力欄 */
+.terminal-tab-rename {
+  width: 120px;
+  padding: 0 4px;
+  background: transparent;
+  border: 1px solid #4a90d9;
+  border-radius: 3px;
+  color: inherit;
+  font: inherit;
+}
