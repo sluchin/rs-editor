@@ -2702,7 +2702,7 @@ dependencies = [
 
 [[package]]
 name = "rseditor"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64 0.23.1",
  "chrono",
@@ -2720,7 +2720,7 @@ dependencies = [
 
 [[package]]
 name = "rseditor-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "chrono",
  "dirs",
@@ -2738,7 +2738,7 @@ dependencies = [
 
 [[package]]
 name = "rseditor-tui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ncurses",
  "rseditor-core",

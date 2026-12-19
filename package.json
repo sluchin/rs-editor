@@ -1,6 +1,6 @@
 {
   "name": "rseditor",
-  "version": "1.0.0",
+  "version": "0.2.0",
   "description": "Scheme editor built with Tauri + React + Rust",
   "type": "module",
   "scripts": {
