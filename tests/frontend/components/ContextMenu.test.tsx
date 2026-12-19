@@ -40,7 +40,7 @@ describe('ContextMenu', () => {
     expect(onClose).not.toHaveBeenCalled()
     fireEvent.mouseDown(document.body)
     expect(onClose).toHaveBeenCalledTimes(1)
-    // 修飾キーだけでは、閉じない
+    // 修飾キーと, 状態を変えるだけのキー (入力の途中を含む) では, 閉じない
     for (const key of [
       'Shift',
       'Control',
@@ -51,7 +51,15 @@ describe('ContextMenu', () => {
       'Super',
       'Hyper',
       'CapsLock',
+      'NumLock',
+      'ScrollLock',
       'Fn',
+      'FnLock',
+      'Symbol',
+      'SymbolLock',
+      'Dead',
+      'Process',
+      'Compose',
     ])
       fireEvent.keyDown(window, { key })
     expect(onClose).toHaveBeenCalledTimes(1)

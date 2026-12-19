@@ -5,7 +5,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { ReactElement } from 'react'
 
-/** 押しても, メニューを閉じない, 修飾キー. */
+/** 押しても, メニューを閉じない, 修飾キーと, 状態を変えるだけのキー (入力の途中の `Dead` と `Process` を含む). */
 const MODIFIER_KEYS = [
   'Shift',
   'Control',
@@ -16,7 +16,15 @@ const MODIFIER_KEYS = [
   'Super',
   'Hyper',
   'CapsLock',
+  'NumLock',
+  'ScrollLock',
   'Fn',
+  'FnLock',
+  'Symbol',
+  'SymbolLock',
+  'Dead',
+  'Process',
+  'Compose',
 ]
 
 /** メニューの項目. */
