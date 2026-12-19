@@ -713,11 +713,26 @@ impl<F: Front> Session<F> {
 ///
 /// # Returns
 ///
-/// ディレクトリ (最後の `/` は取る). 決めていなければ [`None`].
+/// ディレクトリ (最後の `/` は取る. `/` と `C:/` のような根は残す). 決めていなければ [`None`].
 pub fn configured_root(printed: &str) -> Option<String> {
-    let dir = printed.strip_prefix('"')?.strip_suffix('"')?;
-    let dir = dir.trim_end_matches('/');
-    Some(if dir.is_empty() { "/" } else { dir }.to_string())
+    let quoted = printed.strip_prefix('"')?.strip_suffix('"')?;
+    // 出力では, `\` は `\\` に, `"` は `\"` になる. 元に戻す
+    let mut dir = String::new();
+    let mut chars = quoted.chars();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' => dir.extend(chars.next()),
+            other => dir.push(other),
+        }
+    }
+    let trimmed = dir.trim_end_matches('/');
+    let is_drive = |s: &str| matches!(s.as_bytes(), [d, b':'] if d.is_ascii_alphabetic());
+    Some(if trimmed.is_empty() || is_drive(trimmed) {
+        // `C:` は, ドライブの今のディレクトリのことなので, 根の `C:/` のままにする
+        format!("{trimmed}/")
+    } else {
+        trimmed.to_string()
+    })
 }
 
 /// 入力が無いまま, 自動保存するまでの時間 (Emacs の `auto-save-timeout`).

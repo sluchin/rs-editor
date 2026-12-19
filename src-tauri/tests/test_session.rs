@@ -903,6 +903,14 @@ fn test_configured_root_takes_the_directory_out_of_the_printed_value() {
         Some("/work/src".to_string())
     );
     assert_eq!(configured_root("\"/\""), Some("/".to_string()));
+    // 出力で escape した `\` と `"` は, 元に戻す
+    assert_eq!(
+        configured_root(r#""C:\\work\\a\"b/""#),
+        Some(r#"C:\work\a"b"#.to_string())
+    );
+    // ドライブの根は, `C:` にしない
+    assert_eq!(configured_root("\"C:/\""), Some("C:/".to_string()));
+    assert_eq!(configured_root("\"c:\""), Some("c:/".to_string()));
     assert_eq!(configured_root("#f"), None);
 }
 
