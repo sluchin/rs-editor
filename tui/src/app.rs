@@ -134,13 +134,21 @@ impl App {
 
     /// 画面を描いて, キーを読み, 終わるまで繰り返します.
     pub fn run(&mut self) {
+        let mut idle = std::time::Duration::ZERO;
         loop {
             self.draw();
+            // 待つ間は, 1 秒ごとに, 外で書き換わったファイルを読み直す (`auto-revert-mode`).
             // 入力が 30 秒止まったら, 自動保存する (Emacs の `auto-save-timeout`)
-            if !wait_key(&self.state, files::AUTO_SAVE_TIMEOUT) {
-                self.auto_save();
+            if !wait_key(&self.state, files::IDLE_TICK) {
+                self.auto_revert();
+                idle += files::IDLE_TICK;
+                if idle >= files::AUTO_SAVE_TIMEOUT {
+                    idle = std::time::Duration::ZERO;
+                    self.auto_save();
+                }
                 continue;
             }
+            idle = std::time::Duration::ZERO;
             match next_key(&self.state) {
                 Some((key, from_screen)) => {
                     // 新しいコマンドの始めのキーは, マクロを終えるコマンドのキーを除くために, 覚える前に知らせる
@@ -173,6 +181,11 @@ impl App {
                 None => break,
             }
         }
+    }
+
+    /// ファイルが外で書き換わっていれば, `auto-revert-mode` のバッファを読み直します (`auto-revert-interval` 秒ごと).
+    pub fn auto_revert(&mut self) {
+        let _ = self.commands.eval("(auto-revert-tick)");
     }
 
     /// 書き換えたファイルのバッファを, 自動保存のファイル (`#名前#`) に書きます (Emacs の `do-auto-save`).

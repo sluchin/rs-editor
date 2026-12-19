@@ -352,11 +352,8 @@ impl<F: Front> SessionUi<F> {
                     move_point(&mut self.editor.lock_recover(), window, pos, anchor);
                     continue;
                 }
-                Input::Completions {
-                    items,
-                    selected,
-                    width,
-                } => completions_code(&items, selected, width),
+                #[rustfmt::skip]
+                Input::Completions { items, selected, width } => completions_code(&items, selected, width),
                 Input::SelectTab { number } => format!("(tab-bar-select-tab {number})"),
                 Input::MoveTab { from, to } => format!("(tab-bar-move-tab-to {from} {to})"),
                 Input::CloseTab { number } => format!("(tab-close {number})"),
@@ -388,9 +385,7 @@ impl<F: Front> Host for SessionUi<F> {
         // 答えと同時に届いた分も、取りこぼさない
         self.handle_waiting(eval);
         // 補完の候補のウィンドウは、問いが済んだら閉じる
-        if let Err(e) = eval(COMPLETIONS_HIDE) {
-            self.show_message(&e);
-        }
+        let _ = eval(COMPLETIONS_HIDE);
         self.send_frame();
         answer
     }
@@ -622,6 +617,22 @@ impl<F: Front> Session<F> {
         }
     }
 
+    /// Lisp の式を評価し, 失敗したらエコー領域に出します.
+    fn eval_showing_error(&mut self, code: &str) {
+        if let Err(e) = self.commands.eval(code) {
+            self.host().ui().show_message(&e);
+        }
+    }
+
+    /// ファイルが外で書き換わっていれば, `auto-revert-mode` のバッファを読み直します (`auto-revert-interval` 秒ごと).
+    /// 読み直したら描きます.
+    pub fn auto_revert(&mut self) {
+        let reverted = self.commands.eval("(auto-revert-tick)");
+        if reverted.is_ok_and(|count| count != "0") {
+            self.host().ui().send_frame();
+        }
+    }
+
     /// ウィンドウを選び, カーソルを動かします (マウスで押した所. `anchor` が違えばそこから選ぶ).
     fn point(&mut self, window: usize, pos: usize, anchor: Option<usize>) {
         move_point(&mut self.host().editor(), window, pos, anchor);
@@ -645,38 +656,20 @@ impl<F: Front> Session<F> {
             Input::Command { name } => self.commands.execute(&name),
             Input::FindFile { path } => {
                 let code = format!("(find-file {})", Value::String(path));
-                let _ = self
-                    .commands
-                    .eval(&code)
-                    .map_err(|e| self.host().ui().show_message(&e));
+                self.eval_showing_error(&code);
             }
             Input::SelectTab { number } => {
-                let _ = self
-                    .commands
-                    .eval(&format!("(tab-bar-select-tab {number})"))
-                    .map_err(|e| self.host().ui().show_message(&e));
+                self.eval_showing_error(&format!("(tab-bar-select-tab {number})"));
             }
             Input::MoveTab { from, to } => {
-                let _ = self
-                    .commands
-                    .eval(&format!("(tab-bar-move-tab-to {from} {to})"))
-                    .map_err(|e| self.host().ui().show_message(&e));
+                self.eval_showing_error(&format!("(tab-bar-move-tab-to {from} {to})"));
             }
             Input::CloseTab { number } => {
-                let _ = self
-                    .commands
-                    .eval(&format!("(tab-close {number})"))
-                    .map_err(|e| self.host().ui().show_message(&e));
+                self.eval_showing_error(&format!("(tab-close {number})"));
             }
-            Input::Completions {
-                items,
-                selected,
-                width,
-            } => {
-                let _ = self
-                    .commands
-                    .eval(&completions_code(&items, selected, width))
-                    .map_err(|e| self.host().ui().show_message(&e));
+            #[rustfmt::skip]
+            Input::Completions { items, selected, width } => {
+                self.eval_showing_error(&completions_code(&items, selected, width));
             }
             Input::Resize { heights } => self.host().ui().state().heights = heights,
             Input::Redraw => self.host().ui().state().frames.reset(),
@@ -739,7 +732,8 @@ pub fn configured_root(printed: &str) -> Option<String> {
 pub const AUTO_SAVE_TIMEOUT: Duration = rseditor_core::files::AUTO_SAVE_TIMEOUT;
 
 /// 画面のエディタを動かします: 作って, 起動の引数を当て, 初期設定ファイルを読み, 引数のファイルを開き, 描いてから入力を順に処理します.
-/// 入力が `auto_save_timeout` の間無ければ自動保存します. 入力の送り手が無くなったら, 終わります.
+/// 入力が `auto_save_timeout` の間無ければ自動保存し, 待つ間は 1 秒ごとに, 外で書き換わったファイルを読み直します (`auto-revert-mode`).
+/// 入力の送り手が無くなったら, 終わります.
 ///
 /// # Errors
 ///
@@ -757,10 +751,23 @@ pub fn run<F: Front>(
     session.send_project_root();
     session.open_files(&startup.files);
     session.host().ui().send_frame();
+    // 入力が無い間は, `IDLE_TICK` ごとに, ファイルの書き換わりを見る. 入力が止まった時間が `auto_save_timeout` になったら, 自動保存する
+    let tick = auto_save_timeout.min(rseditor_core::files::IDLE_TICK);
+    let mut idle = Duration::ZERO;
     loop {
-        match inputs.recv_timeout(auto_save_timeout) {
-            Ok(input) => session.handle(input),
-            Err(RecvTimeoutError::Timeout) => session.auto_save(),
+        match inputs.recv_timeout(tick) {
+            Ok(input) => {
+                idle = Duration::ZERO;
+                session.handle(input);
+            }
+            Err(RecvTimeoutError::Timeout) => {
+                session.auto_revert();
+                idle += tick;
+                if idle >= auto_save_timeout {
+                    idle = Duration::ZERO;
+                    session.auto_save();
+                }
+            }
             Err(RecvTimeoutError::Disconnected) => return Ok(()),
         }
     }

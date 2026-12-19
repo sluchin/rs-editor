@@ -198,6 +198,81 @@ msgid ""
 "Effective when explicitly called even when `abbrev-mode' is nil."
 msgstr ""
 
+#: lisp/autorevert.scm
+msgctxt "variable:auto-revert-interval"
+msgid "Time, in seconds, between the checks of the files that Auto-Revert mode watches."
+msgstr ""
+
+#: lisp/autorevert.scm
+msgctxt "variable:auto-revert-verbose"
+msgid "When false, Auto-Revert mode shows no message when it reverts a buffer."
+msgstr ""
+
+#: lisp/autorevert.scm
+msgctxt "variable:global-auto-revert-non-file-buffers"
+msgid "When true, Global Auto-Revert mode also reverts the Dired buffers when their directory changes."
+msgstr ""
+
+#: lisp/autorevert.scm
+msgctxt "variable:auto-revert--last-check"
+msgid "The time of the last check made by `auto-revert-tick'."
+msgstr ""
+
+#: lisp/autorevert.scm
+msgctxt "variable:auto-revert--directory-times"
+msgid "List of (BUFFER-NAME TIME): the modification time of the directory of each Dired buffer when it was last seen."
+msgstr ""
+
+#: lisp/autorevert.scm
+msgctxt "function:auto-revert--after-mode"
+msgid "When the mode was turned ON, check the files at once, like Emacs does.  Return ON."
+msgstr ""
+
+#: lisp/autorevert.scm
+msgctxt "function:auto-revert-mode"
+msgid ""
+"Toggle reverting the buffer when its file changes on disk (Auto-Revert mode) in the current buffer.\n"
+"A modified buffer is not reverted.  With a positive argument, turn it on; with zero or a negative one, turn it off."
+msgstr ""
+
+#: lisp/autorevert.scm
+msgctxt "function:global-auto-revert-mode"
+msgid ""
+"Toggle Auto-Revert mode in all buffers that visit a file.\n"
+"With `global-auto-revert-non-file-buffers' true, it also reverts the Dired buffers."
+msgstr ""
+
+#: lisp/autorevert.scm
+msgctxt "function:auto-revert--file-stale-p"
+msgid "Return true if the current buffer is not modified and its file on disk is newer than its text."
+msgstr ""
+
+#: lisp/autorevert.scm
+msgctxt "function:auto-revert--dired-stale-p"
+msgid ""
+"Return true if the current buffer is a Dired buffer whose directory changed since it was last seen.\n"
+"The first time a Dired buffer is seen, it only remembers the time."
+msgstr ""
+
+#: lisp/autorevert.scm
+msgctxt "function:auto-revert--revert"
+msgid "Revert the current buffer without asking, and say so unless `auto-revert-verbose' is false."
+msgstr ""
+
+#: lisp/autorevert.scm
+msgctxt "function:auto-revert-buffers"
+msgid ""
+"Revert the buffers that Auto-Revert mode watches and whose files (or directories) changed on disk.\n"
+"Return the number of the buffers reverted."
+msgstr ""
+
+#: lisp/autorevert.scm
+msgctxt "function:auto-revert-tick"
+msgid ""
+"Call `auto-revert-buffers' if `auto-revert-interval' seconds have passed since the last check.\n"
+"Return the number of the buffers reverted."
+msgstr ""
+
 #: lisp/bookmark.scm
 msgctxt "variable:bookmark-default-file"
 msgid "File in which to save bookmarks by default."
@@ -1007,6 +1082,171 @@ msgid ""
 "Completion on current word.\n"
 "Like `dabbrev-expand' but finds all expansions in the current buffer\n"
 "and presents suggestions for completion."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--run"
+msgid "Run the shell COMMAND in the directory of the Dired buffer.  Return (STATUS OUTPUT)."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--quote-names"
+msgid "Return the file NAMES, quoted, joined by spaces."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--fail"
+msgid "Signal an error for COMMAND, whose RESULT is (STATUS OUTPUT) with a status other than 0."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--ln"
+msgid "Return a procedure of the source and the target that makes a link with PROGRAM (like \"ln -s\")."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--keep"
+msgid "Return a procedure that puts the mark CHAR on the new file and keeps the other marks."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-hardlink"
+msgid "Add names (hard links) current file or all marked (or next ARG) files."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-symlink"
+msgid ""
+"Make symbolic links to current file or all marked (or next ARG) files.\n"
+"When operating on just the current file, you specify the new name.\n"
+"When operating on multiple or marked files, you specify a directory."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-relsymlink"
+msgid ""
+"Relative symlink all marked (or next ARG) files into a directory.\n"
+"Otherwise make a relative symbolic link to the current file."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--change"
+msgid "Run PROGRAM with a value read with PROMPT on the marked (or current) files.  WHAT names the change."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-chmod"
+msgid ""
+"Change the mode of the marked (or next ARG) files.\n"
+"Both octal numeric modes like `644' and symbolic modes like `g+w' are supported."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-chgrp"
+msgid "Change the group of the marked (or next ARG) files."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-chown"
+msgid "Change the owner of the marked (or next ARG) files."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-touch"
+msgid ""
+"Change the timestamp of the marked (or next ARG) files.\n"
+"The timestamp is read as `touch -t' does (like 202601011200), or `touch -d' with a word like \"yesterday\"."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--substitute"
+msgid ""
+"Return the list of the command lines for COMMAND on NAMES (like `dired-shell-stuff-it').\n"
+"A `*' between spaces is replaced by all the names, once.  A `?' between spaces (or `?' in backquotes) is\n"
+"replaced by one name, for each name.  Else the name is added at the end, for each name."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--shell-command"
+msgid "Run COMMAND on NAMES, and show the output in `*Shell Command Output*'."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-shell-command"
+msgid ""
+"Run a shell command COMMAND on the marked files.\n"
+"If no files are marked or a numeric prefix arg is given, the next ARG files are used.\n"
+"Just \\[universal-argument] means the current file.\n"
+"If there is a `*' in COMMAND, surrounded by whitespace, this runs COMMAND just once with the entire\n"
+"file list substituted there.  If there is no `*', but there is a `?' in COMMAND, surrounded by\n"
+"whitespace, this runs COMMAND on each file individually with the file name substituted for `?'.\n"
+"Otherwise, this runs COMMAND on each file individually with the file name added at the end of COMMAND."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-async-shell-command"
+msgid ""
+"Run a shell command COMMAND on the marked files asynchronously.\n"
+"Like `dired-do-shell-command'.  In this editor the command is run to the end first."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-diff"
+msgid ""
+"Compare file at point with FILE using `diff'.\n"
+"FILE is the first argument given to `diff'.  The file at point is the second argument.\n"
+"With prefix arg, prompt for the switches of `diff' (the default is -u)."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-show-file-type"
+msgid ""
+"Print the type of the file on this line, according to the `file' command.\n"
+"With a prefix argument, and a symbolic link, print the type of the target of the link instead."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "variable:dired--switches"
+msgid "List of (BUFFER-NAME SWITCHES): the `ls' switches of the Dired buffers that do not use the default."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--switches"
+msgid "Return the `ls' switches of the current Dired buffer."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--set-switches"
+msgid "Make the current Dired buffer use the `ls' SWITCHES, and list it again."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-sort-toggle-or-edit"
+msgid ""
+"Toggle sorting by date, and list the Dired buffer again.\n"
+"With a prefix argument, edit the current listing switches instead."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--size-string"
+msgid "Return SIZE (bytes) like Emacs's `file-size-human-readable': 100, 1.5k, 2M."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-number-of-marked-files"
+msgid "Display the number and total size of the marked files."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-change-marks"
+msgid "Change all OLD marks to NEW marks.  OLD and NEW are both characters (strings of one character)."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-mark-files-containing-regexp"
+msgid ""
+"Mark all files with contents containing REGEXP for use in later commands.\n"
+"A prefix argument means to unmark them instead.  `.' and `..' are never marked."
 msgstr ""
 
 #: lisp/dired.scm
@@ -10513,6 +10753,18 @@ msgid ""
 "Interactively, read the function name in the minibuffer."
 msgstr ""
 
+#: lisp/autorevert.scm
+msgid "Auto-Revert mode"
+msgstr ""
+
+#: lisp/autorevert.scm
+msgid "Global Auto-Revert mode"
+msgstr ""
+
+#: lisp/autorevert.scm
+msgid "Reverting buffer `%s'."
+msgstr ""
+
 #: lisp/bookmark.scm
 msgid "A bookmark named \"%s\" already exists"
 msgstr ""
@@ -10641,16 +10893,128 @@ msgstr ""
 msgid "No dynamic expansion for \"%s\" found in this-buffer"
 msgstr ""
 
+#: lisp/dired-aux.scm
+msgid "%s: %s"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Hardlink"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Hardlink %s to: "
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Symlink"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Symlink %s to: "
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "RelSymLink"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "RelSymLink %s to: "
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "No %s specified"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Change timestamp of %s to: "
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "No timestamp specified"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "(Shell command succeeded with no output)"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "%s"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "! on %s: "
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "& on %s: "
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "No file on this line"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Diff %s with: "
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Diff switches: "
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "No differences found"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Switches must contain -l"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Not a Dired buffer"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "ls switches (must contain -l): "
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "No marked files"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "%d marked file%s (%s total size)"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Change (old mark): "
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Invalid mark character: `%s'"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Unmark files containing (regexp): "
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Mark files containing (regexp): "
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "matching file"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Checking %s"
+msgstr ""
+
 #: lisp/dired.scm
 msgid "Dired (directory): "
 msgstr ""
 
 #: lisp/dired.scm
 msgid "Dired in other window (directory): "
-msgstr ""
-
-#: lisp/dired.scm
-msgid "Not a Dired buffer"
 msgstr ""
 
 #: lisp/dired.scm
@@ -10714,10 +11078,6 @@ msgid "symbolic link"
 msgstr ""
 
 #: lisp/dired.scm
-msgid "matching file"
-msgstr ""
-
-#: lisp/dired.scm
 msgid "Unmark files (regexp): "
 msgstr ""
 
@@ -10759,10 +11119,6 @@ msgstr ""
 
 #: lisp/dired.scm
 msgid "Killed %d lines."
-msgstr ""
-
-#: lisp/dired.scm
-msgid "No file on this line"
 msgstr ""
 
 #: lisp/dired.scm
@@ -10811,10 +11167,6 @@ msgstr ""
 
 #: lisp/dired.scm
 msgid "Create directory: "
-msgstr ""
-
-#: lisp/dired.scm
-msgid "%s"
 msgstr ""
 
 #: lisp/eldoc.scm
@@ -12086,10 +12438,6 @@ msgid "No recursive edit is in progress"
 msgstr ""
 
 #: lisp/simple.scm
-msgid "(Shell command succeeded with no output)"
-msgstr ""
-
-#: lisp/simple.scm
 msgid "The mark is not set now, so there is no region"
 msgstr ""
 
@@ -12549,6 +12897,10 @@ msgstr ""
 msgid "Required feature was not provided: %s"
 msgstr ""
 
+#: core/src/scheme/system.rs
+msgid "Invalid listing switches: %s"
+msgstr ""
+
 #: core/src/search.rs
 msgid "Invalid character class name: %s"
 msgstr ""
@@ -12660,9 +13012,10 @@ msgstr ""
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:directory-listing"
 msgid ""
-"Return the names in the directory DIRECTORY, one per line, as a string.\n"
+"Return the listing of the directory DIRECTORY, made by `ls'.\n"
+"SWITCHES is a string of the switches of `ls' (words like -al or -alt); the default is \"-al\".\n"
 "\n"
-"(directory-listing DIRECTORY)"
+"(directory-listing DIRECTORY [SWITCHES])"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

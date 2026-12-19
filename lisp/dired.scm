@@ -25,7 +25,7 @@
   "Return the text of the Dired buffer of DIR: the directory, then the `ls -al' lines indented by two spaces."
   (let ((lines (filter (lambda (line) (and (not (equal? line ""))
                                            (not (string-prefix? "total " line))))
-                       (split-string (directory-listing dir) "\n"))))
+                       (split-string (directory-listing dir (dired-aux--switches)) "\n"))))
     (apply string-append
            (map (lambda (line) (string-append "  " line "\n"))
                 (cons (string-append dir ":") lines)))))
@@ -855,7 +855,12 @@ With a zero prefix arg, use the absolute file name of each marked file."
     ("d" dired-flag-file-deletion) ("x" dired-do-flagged-delete) ("#" dired-flag-auto-save-files)
     ("~" dired-flag-backup-files) ("D" dired-do-delete) ("C" dired-do-copy) ("R" dired-do-rename)
     ("+" dired-create-directory) ("g" revert-buffer) ("l" dired-do-redisplay) ("k" dired-do-kill-lines)
-    ("w" dired-copy-filename-as-kill))
+    ("w" dired-copy-filename-as-kill)
+    ("H" dired-do-hardlink) ("S" dired-do-symlink) ("Y" dired-do-relsymlink)
+    ("M" dired-do-chmod) ("G" dired-do-chgrp) ("O" dired-do-chown) ("T" dired-do-touch)
+    ("!" dired-do-shell-command) ("X" dired-do-shell-command) ("&" dired-do-async-shell-command)
+    ("=" dired-diff) ("y" dired-show-file-type) ("s" dired-sort-toggle-or-edit)
+    ("* N" dired-number-of-marked-files) ("* c" dired-change-marks) ("% g" dired-mark-files-containing-regexp))
   "The keys of the Dired buffers (part of Emacs's `dired-mode-map').")
 
 (define (dired--set-keys)

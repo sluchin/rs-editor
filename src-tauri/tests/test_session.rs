@@ -1050,3 +1050,53 @@ fn test_the_selected_completion_is_highlighted_with_a_javascript_regexp() {
     // 選んでいなければ, 強調しない
     assert!(highlights(None).is_empty());
 }
+
+#[test]
+fn test_auto_revert_reads_the_changed_file_and_draws() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("a.txt");
+    let path = file.to_string_lossy().into_owned();
+    std::fs::write(&file, "old\n").unwrap();
+    let (mut session, front) = setup();
+    session.eval(&format!("(find-file {path:?})")).unwrap();
+    session.eval("(auto-revert-mode 1)").unwrap();
+    // 外で書き換わると, 読み直して描く
+    std::fs::write(&file, "new\n").unwrap();
+    let later = std::time::SystemTime::now() + std::time::Duration::from_secs(10);
+    std::fs::File::options()
+        .write(true)
+        .open(&file)
+        .unwrap()
+        .set_modified(later)
+        .unwrap();
+    session.auto_revert();
+    let frame = last(&front);
+    assert_eq!(frame.message, "Reverting buffer `a.txt'.");
+    let buffer = frame.buffers.iter().find(|b| b.name == "a.txt").unwrap();
+    // 本文は, 変更 (`changes`) か, 全体 (`text`) で送る
+    assert!(format!("{:?} {:?}", buffer.text, buffer.changes).contains("new"));
+    // 変わっていなければ, 描かない (`auto-revert-interval` の間も, 見ない)
+    let count = front.frames.lock().unwrap().len();
+    session.auto_revert();
+    assert_eq!(front.frames.lock().unwrap().len(), count);
+}
+
+#[test]
+fn test_a_click_while_the_minibuffer_waits_moves_point() {
+    let (mut session, front) = setup();
+    session.handle(Input::Text {
+        text: "hello".to_string(),
+    });
+    *front.waiting.lock().unwrap() = vec![Input::Point {
+        window: 1,
+        pos: 2,
+        anchor: None,
+    }];
+    front
+        .answers
+        .lock()
+        .unwrap()
+        .push_back(Value::String("typed".to_string()));
+    session.eval("(read-string \"Name: \")").unwrap();
+    assert_eq!(session.eval("(point)").unwrap(), "3");
+}

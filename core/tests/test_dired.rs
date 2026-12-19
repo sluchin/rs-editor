@@ -274,3 +274,45 @@ fn test_directory_files_rename_file_and_while() {
     // ding: 鳴らせない画面でも失敗しない
     assert_eq!(run("(ding)").unwrap(), "nil");
 }
+
+#[test]
+fn test_directory_listing_with_switches() {
+    use rseditor_core::scheme::system::directory_listing_with;
+    let dir = temp_dir("switches");
+    std::fs::write(dir.join("b.txt"), "hello world\n").unwrap();
+    let text = directory_listing_with("ls", "-al", &dir).unwrap();
+    assert!(text.contains(" a.txt\n") && text.contains(" b.txt\n"));
+    // 日付の順 (-t) と, 逆順 (-r)
+    let sorted = directory_listing_with("ls", "-alt", &dir).unwrap();
+    assert!(sorted.contains(" a.txt\n"));
+    let reversed = directory_listing_with("ls", "-alr", &dir).unwrap();
+    assert!(reversed.find(" b.txt").unwrap() < reversed.find(" a.txt").unwrap());
+    // 英数字のスイッチだけ受ける (`--` の長い名前や, 値や, 空は受けない)
+    for bad in ["", "-", "al", "--color=always", "-al; rm", "-a -l=1"] {
+        let err = directory_listing_with("ls", bad, &dir)
+            .unwrap_err()
+            .to_string();
+        assert!(err.starts_with("Invalid listing switches"), "{bad}: {err}");
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn test_directory_listing_builtin_takes_switches_and_checks_the_count() {
+    let (ev, host) = setup();
+    let dir = temp_dir("builtin");
+    let path = dir.to_string_lossy();
+    let plain = ev
+        .eval_with(&format!("(directory-listing {path:?})"), &host)
+        .unwrap();
+    let with = ev
+        .eval_with(&format!("(directory-listing {path:?} \"-alt\")"), &host)
+        .unwrap();
+    assert!(plain.contains("a.txt") && with.contains("a.txt"));
+    let err = ev
+        .eval_with(&format!("(directory-listing {path:?} \"-al\" 1)"), &host)
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("expects 1 or 2 arguments"), "{err}");
+    std::fs::remove_dir_all(dir).unwrap();
+}

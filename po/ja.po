@@ -256,6 +256,91 @@ msgstr ""
 "ポイントの前に略語があれば展開する.\n"
 "`abbrev-mode' が nil でも, 明示的に呼べば効く."
 
+#: lisp/autorevert.scm
+msgctxt "variable:auto-revert-interval"
+msgid "Time, in seconds, between the checks of the files that Auto-Revert mode watches."
+msgstr "Auto-Revert モードが, ファイルを確かめる間隔 (秒)."
+
+#: lisp/autorevert.scm
+msgctxt "variable:auto-revert-verbose"
+msgid "When false, Auto-Revert mode shows no message when it reverts a buffer."
+msgstr "偽なら, Auto-Revert モードは, バッファを読み直したときに, 何も知らせない."
+
+#: lisp/autorevert.scm
+msgctxt "variable:global-auto-revert-non-file-buffers"
+msgid "When true, Global Auto-Revert mode also reverts the Dired buffers when their directory changes."
+msgstr "真なら, Global Auto-Revert モードは, ディレクトリが変わった Dired のバッファも読み直す."
+
+#: lisp/autorevert.scm
+msgctxt "variable:auto-revert--last-check"
+msgid "The time of the last check made by `auto-revert-tick'."
+msgstr "`auto-revert-tick' が, 最後に確かめた時刻."
+
+#: lisp/autorevert.scm
+msgctxt "variable:auto-revert--directory-times"
+msgid "List of (BUFFER-NAME TIME): the modification time of the directory of each Dired buffer when it was last seen."
+msgstr "(バッファの名前 時刻) の並び. Dired のバッファごとに, ディレクトリの更新時刻を, 最後に見たときのまま覚える."
+
+#: lisp/autorevert.scm
+msgctxt "function:auto-revert--after-mode"
+msgid "When the mode was turned ON, check the files at once, like Emacs does.  Return ON."
+msgstr "モードを入れたら (ON), Emacs と同じに, すぐファイルを確かめる. ON を返す."
+
+#: lisp/autorevert.scm
+msgctxt "function:auto-revert-mode"
+msgid ""
+"Toggle reverting the buffer when its file changes on disk (Auto-Revert mode) in the current buffer.\n"
+"A modified buffer is not reverted.  With a positive argument, turn it on; with zero or a negative one, turn it off."
+msgstr ""
+"ファイルがディスクで書き換わったら, 今のバッファを読み直す (Auto-Revert モード) かを切り替える.\n"
+"書き換えたバッファは, 読み直さない. 正の引数なら入れ, 0 か負の引数なら切る."
+
+#: lisp/autorevert.scm
+msgctxt "function:global-auto-revert-mode"
+msgid ""
+"Toggle Auto-Revert mode in all buffers that visit a file.\n"
+"With `global-auto-revert-non-file-buffers' true, it also reverts the Dired buffers."
+msgstr ""
+"ファイルを訪れている全てのバッファの Auto-Revert モードを切り替える.\n"
+"`global-auto-revert-non-file-buffers' が真なら, Dired のバッファも読み直す."
+
+#: lisp/autorevert.scm
+msgctxt "function:auto-revert--file-stale-p"
+msgid "Return true if the current buffer is not modified and its file on disk is newer than its text."
+msgstr "今のバッファが書き換わっておらず, ディスクのファイルが, 本文より新しければ, 真を返す."
+
+#: lisp/autorevert.scm
+msgctxt "function:auto-revert--dired-stale-p"
+msgid ""
+"Return true if the current buffer is a Dired buffer whose directory changed since it was last seen.\n"
+"The first time a Dired buffer is seen, it only remembers the time."
+msgstr ""
+"今のバッファが Dired で, ディレクトリが, 最後に見てから変わっていれば, 真を返す.\n"
+"Dired のバッファを初めて見たときは, 時刻を覚えるだけ."
+
+#: lisp/autorevert.scm
+msgctxt "function:auto-revert--revert"
+msgid "Revert the current buffer without asking, and say so unless `auto-revert-verbose' is false."
+msgstr "今のバッファを, 聞かずに読み直す. `auto-revert-verbose' が偽でなければ, 知らせる."
+
+#: lisp/autorevert.scm
+msgctxt "function:auto-revert-buffers"
+msgid ""
+"Revert the buffers that Auto-Revert mode watches and whose files (or directories) changed on disk.\n"
+"Return the number of the buffers reverted."
+msgstr ""
+"Auto-Revert モードが見ているバッファのうち, ファイル (かディレクトリ) がディスクで書き換わったものを読み直す.\n"
+"読み直したバッファの数を返す."
+
+#: lisp/autorevert.scm
+msgctxt "function:auto-revert-tick"
+msgid ""
+"Call `auto-revert-buffers' if `auto-revert-interval' seconds have passed since the last check.\n"
+"Return the number of the buffers reverted."
+msgstr ""
+"最後に確かめてから `auto-revert-interval' 秒たっていれば, `auto-revert-buffers' を呼ぶ.\n"
+"読み直したバッファの数を返す."
+
 #: lisp/bookmark.scm
 msgctxt "variable:bookmark-default-file"
 msgid "File in which to save bookmarks by default."
@@ -1203,6 +1288,199 @@ msgstr ""
 "ポイントの単語の補完.\n"
 "`dabbrev-expand' と同じように, 今のバッファの中の全ての展開を探し,\n"
 "補完の候補として示す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--run"
+msgid "Run the shell COMMAND in the directory of the Dired buffer.  Return (STATUS OUTPUT)."
+msgstr "シェルのコマンド COMMAND を, 今の Dired のバッファのディレクトリで動かす. (終了コード 出力) を返す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--quote-names"
+msgid "Return the file NAMES, quoted, joined by spaces."
+msgstr "ファイルの名前 NAMES を, 引用して, 空白で並べて返す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--fail"
+msgid "Signal an error for COMMAND, whose RESULT is (STATUS OUTPUT) with a status other than 0."
+msgstr "COMMAND の失敗のエラーを出す. RESULT は (終了コード 出力) で, 終了コードは 0 でない."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--ln"
+msgid "Return a procedure of the source and the target that makes a link with PROGRAM (like \"ln -s\")."
+msgstr "PROGRAM (\"ln -s\" など) でリンクを作る手続き (元と先を取る) を返す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--keep"
+msgid "Return a procedure that puts the mark CHAR on the new file and keeps the other marks."
+msgstr "新しいファイルに印 CHAR を付け, ほかの印はそのままにする手続きを返す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-hardlink"
+msgid "Add names (hard links) current file or all marked (or next ARG) files."
+msgstr "印を付けた (または次の ARG 個の) ファイル, または今のファイルに, 名前 (ハードリンク) を足す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-symlink"
+msgid ""
+"Make symbolic links to current file or all marked (or next ARG) files.\n"
+"When operating on just the current file, you specify the new name.\n"
+"When operating on multiple or marked files, you specify a directory."
+msgstr ""
+"今のファイル, または印を付けた (または次の ARG 個の) ファイルへの, シンボリックリンクを作る.\n"
+"今のファイルだけなら, 新しい名前を聞く.\n"
+"複数のファイルなら, ディレクトリを聞く."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-relsymlink"
+msgid ""
+"Relative symlink all marked (or next ARG) files into a directory.\n"
+"Otherwise make a relative symbolic link to the current file."
+msgstr ""
+"印を付けた (または次の ARG 個の) ファイルへの, 相対パスのシンボリックリンクを, ディレクトリの中に作る.\n"
+"そうでなければ, 今のファイルへの相対パスのシンボリックリンクを作る."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--change"
+msgid "Run PROGRAM with a value read with PROMPT on the marked (or current) files.  WHAT names the change."
+msgstr "印を付けた (または今の) ファイルに, PROMPT で読んだ値を渡して, PROGRAM を動かす. WHAT は, 変えるものの名前."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-chmod"
+msgid ""
+"Change the mode of the marked (or next ARG) files.\n"
+"Both octal numeric modes like `644' and symbolic modes like `g+w' are supported."
+msgstr ""
+"印を付けた (または次の ARG 個の) ファイルの権限を変える.\n"
+"`644' のような 8 進数も, `g+w' のような記号も使える."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-chgrp"
+msgid "Change the group of the marked (or next ARG) files."
+msgstr "印を付けた (または次の ARG 個の) ファイルのグループを変える."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-chown"
+msgid "Change the owner of the marked (or next ARG) files."
+msgstr "印を付けた (または次の ARG 個の) ファイルの所有者を変える."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-touch"
+msgid ""
+"Change the timestamp of the marked (or next ARG) files.\n"
+"The timestamp is read as `touch -t' does (like 202601011200), or `touch -d' with a word like \"yesterday\"."
+msgstr ""
+"印を付けた (または次の ARG 個の) ファイルの更新日時を変える.\n"
+"日時は, `touch -t' のとおり (202601011200 など). `yesterday' のような語は `touch -d' に渡す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--substitute"
+msgid ""
+"Return the list of the command lines for COMMAND on NAMES (like `dired-shell-stuff-it').\n"
+"A `*' between spaces is replaced by all the names, once.  A `?' between spaces (or `?' in backquotes) is\n"
+"replaced by one name, for each name.  Else the name is added at the end, for each name."
+msgstr ""
+"COMMAND を NAMES に対して動かす行の並びを返す (Emacs の `dired-shell-stuff-it').\n"
+"空白に挟まれた `*' は, 全部の名前で 1 回. 空白に挟まれた `?' (か, バッククォートの中の `?') は, 名前ごとに 1 回.\n"
+"どちらも無ければ, 名前を末尾に足して, 名前ごとに 1 回."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--shell-command"
+msgid "Run COMMAND on NAMES, and show the output in `*Shell Command Output*'."
+msgstr "COMMAND を NAMES に対して動かし, 出力を `*Shell Command Output*' に出す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-shell-command"
+msgid ""
+"Run a shell command COMMAND on the marked files.\n"
+"If no files are marked or a numeric prefix arg is given, the next ARG files are used.\n"
+"Just \\[universal-argument] means the current file.\n"
+"If there is a `*' in COMMAND, surrounded by whitespace, this runs COMMAND just once with the entire\n"
+"file list substituted there.  If there is no `*', but there is a `?' in COMMAND, surrounded by\n"
+"whitespace, this runs COMMAND on each file individually with the file name substituted for `?'.\n"
+"Otherwise, this runs COMMAND on each file individually with the file name added at the end of COMMAND."
+msgstr ""
+"印を付けたファイルに, シェルのコマンド COMMAND を動かす.\n"
+"印が無いか, 数の前置引数があれば, 次の ARG 個のファイルを使う. `C-u' だけなら, 今のファイル.\n"
+"COMMAND に, 空白に挟まれた `*' があれば, 全部のファイルの名前を入れて 1 回だけ動かす.\n"
+"`*' が無くて, 空白に挟まれた `?' があれば, ファイルごとに, 名前を入れて動かす.\n"
+"どちらも無ければ, ファイルごとに, 名前を COMMAND の末尾に足して動かす."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-async-shell-command"
+msgid ""
+"Run a shell command COMMAND on the marked files asynchronously.\n"
+"Like `dired-do-shell-command'.  In this editor the command is run to the end first."
+msgstr ""
+"印を付けたファイルに, シェルのコマンド COMMAND を非同期で動かす.\n"
+"`dired-do-shell-command' と同じ. このエディタでは, 終わるまで待つ."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-diff"
+msgid ""
+"Compare file at point with FILE using `diff'.\n"
+"FILE is the first argument given to `diff'.  The file at point is the second argument.\n"
+"With prefix arg, prompt for the switches of `diff' (the default is -u)."
+msgstr ""
+"今のファイルを, FILE と `diff' で比べる.\n"
+"FILE が `diff' の最初の引数で, 今のファイルが 2 番目.\n"
+"前置引数があれば, `diff' のスイッチを聞く (既定は -u)."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-show-file-type"
+msgid ""
+"Print the type of the file on this line, according to the `file' command.\n"
+"With a prefix argument, and a symbolic link, print the type of the target of the link instead."
+msgstr ""
+"今の行のファイルの種類を, `file' コマンドで出す.\n"
+"前置引数があって, シンボリックリンクなら, リンク先の種類を出す."
+
+#: lisp/dired-aux.scm
+msgctxt "variable:dired--switches"
+msgid "List of (BUFFER-NAME SWITCHES): the `ls' switches of the Dired buffers that do not use the default."
+msgstr "(バッファの名前 スイッチ) の並び. 既定でない `ls' のスイッチを使う Dired のバッファ."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--switches"
+msgid "Return the `ls' switches of the current Dired buffer."
+msgstr "今の Dired のバッファの `ls' のスイッチを返す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--set-switches"
+msgid "Make the current Dired buffer use the `ls' SWITCHES, and list it again."
+msgstr "今の Dired のバッファに, `ls' のスイッチ SWITCHES を使わせて, 一覧を作り直す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-sort-toggle-or-edit"
+msgid ""
+"Toggle sorting by date, and list the Dired buffer again.\n"
+"With a prefix argument, edit the current listing switches instead."
+msgstr ""
+"日付順の並べ替えを切り替えて, Dired のバッファを作り直す.\n"
+"前置引数があれば, 代わりに今のスイッチを直す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--size-string"
+msgid "Return SIZE (bytes) like Emacs's `file-size-human-readable': 100, 1.5k, 2M."
+msgstr "SIZE (バイト) を, Emacs の `file-size-human-readable' のように書く (100, 1.5k, 2M)."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-number-of-marked-files"
+msgid "Display the number and total size of the marked files."
+msgstr "印を付けたファイルの数と, 大きさの合計を出す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-change-marks"
+msgid "Change all OLD marks to NEW marks.  OLD and NEW are both characters (strings of one character)."
+msgstr "印 OLD を, 全て印 NEW に変える. OLD と NEW は, どちらも 1 文字の文字列."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-mark-files-containing-regexp"
+msgid ""
+"Mark all files with contents containing REGEXP for use in later commands.\n"
+"A prefix argument means to unmark them instead.  `.' and `..' are never marked."
+msgstr ""
+"中身が REGEXP に合うファイルに, 後のコマンドのために印を付ける.\n"
+"前置引数があれば, 代わりに印を外す. `.' と `..' には付けない."
 
 #: lisp/dired.scm
 msgctxt "variable:dired--directories"
@@ -11993,6 +12271,18 @@ msgstr ""
 "*Help* に説明を出した関数のソースへ, 別の窓で移る.\n"
 "対話では, 関数の名前をミニバッファで聞く."
 
+#: lisp/autorevert.scm
+msgid "Auto-Revert mode"
+msgstr "Auto-Revert モード"
+
+#: lisp/autorevert.scm
+msgid "Global Auto-Revert mode"
+msgstr "Global Auto-Revert モード"
+
+#: lisp/autorevert.scm
+msgid "Reverting buffer `%s'."
+msgstr "バッファ `%s' を読み直している."
+
 #: lisp/bookmark.scm
 msgid "A bookmark named \"%s\" already exists"
 msgstr "\"%s\" という名前のブックマークは、すでにあります"
@@ -12121,6 +12411,122 @@ msgstr "\"%s\" の動的な展開は見つかりません"
 msgid "No dynamic expansion for \"%s\" found in this-buffer"
 msgstr "\"%s\" の動的な展開は、このバッファに見つかりません"
 
+#: lisp/dired-aux.scm
+msgid "%s: %s"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Hardlink"
+msgstr "ハードリンク"
+
+#: lisp/dired-aux.scm
+msgid "Hardlink %s to: "
+msgstr "%s のハードリンク先: "
+
+#: lisp/dired-aux.scm
+msgid "Symlink"
+msgstr "シンボリックリンク"
+
+#: lisp/dired-aux.scm
+msgid "Symlink %s to: "
+msgstr "%s のシンボリックリンク先: "
+
+#: lisp/dired-aux.scm
+msgid "RelSymLink"
+msgstr "相対シンボリックリンク"
+
+#: lisp/dired-aux.scm
+msgid "RelSymLink %s to: "
+msgstr "%s の相対シンボリックリンク先: "
+
+#: lisp/dired-aux.scm
+msgid "No %s specified"
+msgstr "%s が指定されていない"
+
+#: lisp/dired-aux.scm
+msgid "Change timestamp of %s to: "
+msgstr "%s の更新日時: "
+
+#: lisp/dired-aux.scm
+msgid "No timestamp specified"
+msgstr "更新日時が指定されていない"
+
+#: lisp/dired-aux.scm
+msgid "(Shell command succeeded with no output)"
+msgstr "(シェルコマンドは成功しました。出力はありません)"
+
+#: lisp/dired-aux.scm
+msgid "%s"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "! on %s: "
+msgstr "%s に対して ! : "
+
+#: lisp/dired-aux.scm
+msgid "& on %s: "
+msgstr "%s に対して & : "
+
+#: lisp/dired-aux.scm
+msgid "No file on this line"
+msgstr "この行にファイルはありません"
+
+#: lisp/dired-aux.scm
+msgid "Diff %s with: "
+msgstr "%s と比べるファイル: "
+
+#: lisp/dired-aux.scm
+msgid "Diff switches: "
+msgstr "diff のスイッチ: "
+
+#: lisp/dired-aux.scm
+msgid "No differences found"
+msgstr "違いは無い"
+
+#: lisp/dired-aux.scm
+msgid "Switches must contain -l"
+msgstr "スイッチには -l が要る"
+
+#: lisp/dired-aux.scm
+msgid "Not a Dired buffer"
+msgstr "Dired のバッファではありません"
+
+#: lisp/dired-aux.scm
+msgid "ls switches (must contain -l): "
+msgstr "ls のスイッチ (-l が要る): "
+
+#: lisp/dired-aux.scm
+msgid "No marked files"
+msgstr "印を付けたファイルは無い"
+
+#: lisp/dired-aux.scm
+msgid "%d marked file%s (%s total size)"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Change (old mark): "
+msgstr "変える印 (今の印): "
+
+#: lisp/dired-aux.scm
+msgid "Invalid mark character: `%s'"
+msgstr "印の文字が正しくない: `%s'"
+
+#: lisp/dired-aux.scm
+msgid "Unmark files containing (regexp): "
+msgstr "印を外すファイルの中身 (正規表現): "
+
+#: lisp/dired-aux.scm
+msgid "Mark files containing (regexp): "
+msgstr "印を付けるファイルの中身 (正規表現): "
+
+#: lisp/dired-aux.scm
+msgid "matching file"
+msgstr "一致したファイル"
+
+#: lisp/dired-aux.scm
+msgid "Checking %s"
+msgstr "%s を調べている"
+
 #: lisp/dired.scm
 msgid "Dired (directory): "
 msgstr "Dired (ディレクトリ): "
@@ -12128,10 +12534,6 @@ msgstr "Dired (ディレクトリ): "
 #: lisp/dired.scm
 msgid "Dired in other window (directory): "
 msgstr "別のウィンドウで Dired (ディレクトリ): "
-
-#: lisp/dired.scm
-msgid "Not a Dired buffer"
-msgstr "Dired のバッファではありません"
 
 #: lisp/dired.scm
 msgid "(Wraparound for next marked file)"
@@ -12194,10 +12596,6 @@ msgid "symbolic link"
 msgstr "シンボリックリンク"
 
 #: lisp/dired.scm
-msgid "matching file"
-msgstr "一致したファイル"
-
-#: lisp/dired.scm
 msgid "Unmark files (regexp): "
 msgstr "印を外すファイル (正規表現): "
 
@@ -12240,10 +12638,6 @@ msgstr "%d 行を消しました。"
 #: lisp/dired.scm
 msgid "Killed %d lines."
 msgstr "%d 行を消しました。"
-
-#: lisp/dired.scm
-msgid "No file on this line"
-msgstr "この行にファイルはありません"
 
 #: lisp/dired.scm
 msgid "Deleting... "
@@ -12292,10 +12686,6 @@ msgstr "%s の新しい名前: "
 #: lisp/dired.scm
 msgid "Create directory: "
 msgstr "作るディレクトリ: "
-
-#: lisp/dired.scm
-msgid "%s"
-msgstr ""
 
 #: lisp/eldoc.scm
 msgid "Eldoc mode enabled"
@@ -13566,10 +13956,6 @@ msgid "No recursive edit is in progress"
 msgstr "再帰編集は、行われていません"
 
 #: lisp/simple.scm
-msgid "(Shell command succeeded with no output)"
-msgstr "(シェルコマンドは成功しました。出力はありません)"
-
-#: lisp/simple.scm
 msgid "The mark is not set now, so there is no region"
 msgstr "今はマークがないので、リージョンがありません"
 
@@ -14029,6 +14415,10 @@ msgstr "予期しない文字です: %s"
 msgid "Required feature was not provided: %s"
 msgstr "必要な機能が提供されていません: %s"
 
+#: core/src/scheme/system.rs
+msgid "Invalid listing switches: %s"
+msgstr ""
+
 #: core/src/search.rs
 msgid "Invalid character class name: %s"
 msgstr "文字クラスの名前が正しくありません: %s"
@@ -14176,13 +14566,15 @@ msgstr ""
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:directory-listing"
 msgid ""
-"Return the names in the directory DIRECTORY, one per line, as a string.\n"
+"Return the listing of the directory DIRECTORY, made by `ls'.\n"
+"SWITCHES is a string of the switches of `ls' (words like -al or -alt); the default is \"-al\".\n"
 "\n"
-"(directory-listing DIRECTORY)"
+"(directory-listing DIRECTORY [SWITCHES])"
 msgstr ""
-"ディレクトリ DIRECTORY の中の名前を, 1 行に 1 つずつ並べた文字列で返す.\n"
+"ディレクトリ DIRECTORY の一覧 (`ls' の出力) を返す.\n"
+"SWITCHES は, `ls' のスイッチの文字列 (-al, -alt のような語). 既定は \"-al\".\n"
 "\n"
-"(directory-listing DIRECTORY)"
+"(directory-listing DIRECTORY [SWITCHES])"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:editor-command-names"

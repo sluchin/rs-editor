@@ -1514,11 +1514,36 @@ fn test_auto_save_when_the_input_stops() {
     fx.feed("x");
     fx.app.run();
     assert!(!auto.exists());
-    // 入力が止まると, 自動保存する. キーボードマクロのキーは, 待たない
-    fx.feed("<idle>");
+    // 入力が 30 秒 (1 秒の待ちが 30 回) 止まると, 自動保存する. キーボードマクロのキーは, 待たない
+    fx.feed(&["<idle>"; 30].join(" "));
     fx.app.run();
     assert_eq!(std::fs::read_to_string(&auto).unwrap(), "xhi\n");
     assert_eq!(fx.app.message(), "Auto-saving...done");
+}
+
+#[test]
+fn test_auto_revert_reads_the_file_again_when_the_input_stops() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("a.txt");
+    std::fs::write(&file, "old\n").unwrap();
+    let mut fx = Fixture::sized(12, 30, &[file.to_string_lossy().into_owned()]).unwrap();
+    fx.app.eval("(auto-revert-mode 1)").unwrap();
+    // ファイルが外で書き換わっても, 待つまでは, そのまま
+    std::fs::write(&file, "new\n").unwrap();
+    let later = std::time::SystemTime::now() + std::time::Duration::from_secs(10);
+    std::fs::File::options()
+        .write(true)
+        .open(&file)
+        .unwrap()
+        .set_modified(later)
+        .unwrap();
+    fx.feed("");
+    assert_eq!(fx.text(), "old\n");
+    // 入力が止まると, 読み直す
+    fx.feed("<idle>");
+    fx.app.run();
+    assert_eq!(fx.text(), "new\n");
+    assert_eq!(fx.app.message(), "Reverting buffer `a.txt'.");
 }
 
 #[test]
@@ -1865,4 +1890,68 @@ fn test_startup_options_and_the_init_file() {
         .open_files(&[file.to_string_lossy().into_owned()])
         .unwrap();
     assert_eq!(fx.app.eval("(buffer-string)").unwrap(), "\"A\"");
+}
+
+/// ファイル (かディレクトリ) の更新時刻を, 今から `seconds` 秒先にする (外での書き換えを, 時刻の細かさに頼らず, 作る).
+fn touch_later(path: &std::path::Path, seconds: u64) {
+    let later = std::time::SystemTime::now() + std::time::Duration::from_secs(seconds);
+    std::fs::File::open(path)
+        .unwrap()
+        .set_modified(later)
+        .unwrap();
+}
+
+#[test]
+fn test_global_auto_revert_checks_the_files_once_in_the_interval() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("a.txt");
+    std::fs::write(&file, "old\n").unwrap();
+    let fx = Fixture::sized(12, 30, &[file.to_string_lossy().into_owned()]).unwrap();
+    // グローバルモードは, バッファごとのモードが無くても, ファイルのバッファを読み直す
+    fx.app.eval("(global-auto-revert-mode 1)").unwrap();
+    fx.app.eval("(set! auto-revert-verbose #f)").unwrap();
+    std::fs::write(&file, "one\n").unwrap();
+    touch_later(&file, 10);
+    assert_eq!(fx.app.eval("(auto-revert-tick)").unwrap(), "1");
+    assert_eq!(fx.text(), "one\n");
+    // `auto-revert-verbose` が偽なら, 知らせない
+    assert!(
+        !fx.app.message().contains("Reverting"),
+        "{}",
+        fx.app.message()
+    );
+    // 間隔 (5 秒) の間は, 見ない
+    std::fs::write(&file, "two\n").unwrap();
+    touch_later(&file, 20);
+    assert_eq!(fx.app.eval("(auto-revert-tick)").unwrap(), "0");
+    assert_eq!(fx.text(), "one\n");
+    fx.app.eval("(set! auto-revert--last-check 0)").unwrap();
+    assert_eq!(fx.app.eval("(auto-revert-tick)").unwrap(), "1");
+    assert_eq!(fx.text(), "two\n");
+}
+
+#[test]
+fn test_auto_revert_lists_a_dired_buffer_again_only_when_asked() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("a.txt"), "a\n").unwrap();
+    let path = dir.path().to_string_lossy().into_owned();
+    let fx = Fixture::new();
+    fx.app.eval(&format!("(dired {path:?})")).unwrap();
+    fx.app.eval("(global-auto-revert-mode 1)").unwrap();
+    // 既定では, ファイルを訪れていないバッファ (dired) は, 読み直さない
+    std::fs::write(dir.path().join("b.txt"), "b\n").unwrap();
+    touch_later(dir.path(), 10);
+    assert_eq!(fx.app.eval("(auto-revert-buffers)").unwrap(), "0");
+    // 有効にすると, 初めは時刻を覚えるだけで, 変わったら読み直す
+    fx.app
+        .eval("(set! global-auto-revert-non-file-buffers #t)")
+        .unwrap();
+    assert_eq!(fx.app.eval("(auto-revert-buffers)").unwrap(), "0");
+    std::fs::write(dir.path().join("c.txt"), "c\n").unwrap();
+    touch_later(dir.path(), 20);
+    assert_eq!(fx.app.eval("(auto-revert-buffers)").unwrap(), "1");
+    let text = fx.app.eval("(buffer-string)").unwrap();
+    assert!(text.contains("c.txt") && text.contains("b.txt"), "{text}");
+    // 変わらなければ, 読み直さない
+    assert_eq!(fx.app.eval("(auto-revert-buffers)").unwrap(), "0");
 }

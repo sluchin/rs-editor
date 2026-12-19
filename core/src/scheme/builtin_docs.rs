@@ -39,7 +39,7 @@ pub static DOCS: &[(&str, &str)] = &[
     ("comment-region-op", "Internal helper of `comment-region'.\n\n(comment-region-op FROM TO INDENT-TABS-MODE)"),
     ("current-prefix-arg", "Return the prefix argument of the current command.\n\n(current-prefix-arg)"),
     ("deactivate-mark-requested", "Return #t if a command asked to deactivate the mark.\n\n(deactivate-mark-requested)"),
-    ("directory-listing", "Return the names in the directory DIRECTORY, one per line, as a string.\n\n(directory-listing DIRECTORY)"),
+    ("directory-listing", "Return the listing of the directory DIRECTORY, made by `ls'.\nSWITCHES is a string of the switches of `ls' (words like -al or -alt); the default is \"-al\".\n\n(directory-listing DIRECTORY [SWITCHES])"),
     ("editor-command-names", "Return the names of the commands defined by the screen (front end).\n\n(editor-command-names)"),
     ("end-of-defun-position", "Return the position that `end-of-defun' moves to from POSITION.\n\n(end-of-defun-position POSITION ARG SCAN-ERRORS)"),
     ("eq?", "Return #t if A and B are the same object (numbers and symbols by value).\n\n(eq? A B)"),

@@ -1,0 +1,36 @@
+(define (sh cmd) (call-shell-command cmd #f #f))
+(define (show label) (princ (format "%s %S %S\n" label (buffer-string) (if (buffer-modified-p) 't 'nil))))
+(find-file "a.txt")
+(show "visit")
+;; モードが無ければ, 読み直さない
+(sh "printf changed > a.txt; touch -d @1000000000 a.txt")
+(auto-revert-buffers)
+(show "off")
+;; 入れると, 書き換えていないバッファを読み直す
+(auto-revert-mode 1)
+(sh "printf second > a.txt; touch -d @1000000100 a.txt")
+(auto-revert-buffers)
+(show "on")
+;; 書き換えたバッファは, そのまま
+(insert "X")
+(sh "printf third > a.txt; touch -d @1000000200 a.txt")
+(auto-revert-buffers)
+(show "modified")
+;; 書き換えを戻すと, 読み直す
+(set-buffer-modified-p #f)
+(auto-revert-buffers)
+(show "clean")
+;; 変わっていなければ, 何もしない (点の位置も)
+(goto-char 3)
+(auto-revert-buffers)
+(princ (format "%d\n" (point)))
+;; 切ると, 読み直さない
+(auto-revert-mode 0)
+(sh "printf fourth > a.txt; touch -d @1000000300 a.txt")
+(auto-revert-buffers)
+(show "off again")
+;; ファイルが無くなっても, バッファは残る
+(auto-revert-mode 1)
+(sh "rm a.txt")
+(auto-revert-buffers)
+(show "deleted")

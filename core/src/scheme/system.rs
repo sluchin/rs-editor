@@ -268,7 +268,7 @@ fn sys_make_directory(machine: &mut Machine, name: &str, args: Vec<Value>) -> Re
     })
 }
 
-/// `(directory-listing DIR)`: ディレクトリの一覧 (`ls` の出力) を返します.
+/// `(directory-listing DIR [SWITCHES])`: ディレクトリの一覧 (`ls` の出力) を返します. `SWITCHES` の既定は `-al`.
 ///
 /// # Arguments
 ///
@@ -284,10 +284,17 @@ fn sys_directory_listing(
     name: &str,
     args: Vec<Value>,
 ) -> Result<Value, Error> {
-    fixed::<1>(name, args).and_then(|args| {
-        let path = expand_args(machine, name, &args)?;
-        directory_listing("ls", &path).map(Value::String)
-    })
+    if !(1..=2).contains(&args.len()) {
+        return Err("directory-listing expects 1 or 2 arguments"
+            .to_string()
+            .into());
+    }
+    let path = machine.expand_file_name(string(name, &args[0])?);
+    let switches = match args.get(1) {
+        Some(value) => string(name, value)?,
+        None => "-al",
+    };
+    directory_listing_with("ls", switches, Path::new(&path)).map(Value::String)
 }
 
 /// `(make-temp-file PREFIX [DIR-FLAG])`: 一時ファイル (かディレクトリ) を作って, パスを返します.
@@ -1052,9 +1059,32 @@ pub fn slashed(text: String, windows: bool) -> String {
 ///
 /// `ls` の出力. 読めない, または `ls` が失敗したときは, 理由の文字列の [`Err`].
 pub fn directory_listing(program: &str, path: &Path) -> Result<String, Error> {
+    directory_listing_with(program, "-al", path)
+}
+
+/// ディレクトリの一覧を, 指定のスイッチの `ls` で作ります.
+///
+/// # Arguments
+///
+/// * `program` - `ls` のプログラム.
+/// * `switches` - `ls` のスイッチ (空白で区切る. 各語は `-al`, `-alt` のような, 英数字のスイッチだけ).
+/// * `path` - ディレクトリ.
+///
+/// # Returns
+///
+/// `ls` の出力. スイッチが正しくない, 読めない, または `ls` が失敗したときは, 理由の文字列の [`Err`].
+pub fn directory_listing_with(program: &str, switches: &str, path: &Path) -> Result<String, Error> {
+    let switches: Vec<&str> = switches.split_whitespace().collect();
+    let valid = |s: &&str| {
+        s.len() > 1 && s.starts_with('-') && s[1..].chars().all(|c| c.is_ascii_alphanumeric())
+    };
+    if switches.is_empty() || !switches.iter().all(valid) {
+        return Err(format!("Invalid listing switches: {}", switches.join(" ")).into());
+    }
     std::fs::read_dir(path).map_err(|e| Error::from(format!("{}: {}", path.display(), e)))?;
     let output = std::process::Command::new(program)
-        .args(["-al", "--"])
+        .args(&switches)
+        .arg("--")
         .arg(path)
         .env("LC_ALL", "C")
         .output()

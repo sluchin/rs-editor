@@ -55,6 +55,11 @@ fn test_translate_formatted_takes_the_values_in_order() {
         translate_formatted("ja", "No such window: 3").as_deref(),
         Some("そのウィンドウはありません: 3")
     );
+    // `%s` が 2 つあれば, 間の固定の部分で分ける
+    assert_eq!(
+        translate_formatted("ja", "bookmark locus from here").as_deref(),
+        Some("bookmark の位置 (here から)")
+    );
     // 固定の部分が合わなければ None. 末尾が違うのも None
     assert_eq!(translate_formatted("ja", "No such window"), None);
     assert_eq!(
