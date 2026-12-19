@@ -4,6 +4,7 @@
 //! ターミナル (ncurses) が, それぞれ行います. 種類は, Emacs の font-lock の face に当たります.
 //! 手本は, Emacs 30 の `c-mode` です (`tests/c-highlight/` で Emacs の結果と比べる).
 
+mod conf;
 mod decl;
 mod elisp_keywords;
 mod lang;
@@ -125,6 +126,8 @@ pub fn tokenize(language: Language, text: &str) -> Vec<Span> {
         match language {
             Language::Rust => return rust::tokenize(text),
             Language::TypeScript => return typescript::tokenize(text),
+            Language::ConfUnix => return conf::tokenize(conf::Flavor::Unix, text),
+            Language::ConfToml => return conf::tokenize(conf::Flavor::Toml, text),
             _ => {}
         }
         let dialect = if language == Language::Scheme {

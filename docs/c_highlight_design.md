@@ -132,6 +132,18 @@ Emacs 30.2 の `c-mode` で、`font-lock-ensure` の結果を確かめた点で�
 - 扱わない形: `class` の framework の宣言 (Dojo, ExtJS, Prototype。typescript-mode の `typescript-enabled-frameworks`)。Emacs が `scan-error` で止まる入力 (閉じ括弧だけがあるアロー関数など) は、引数を探すのをやめるだけです。
 - `.js` と `.jsx` は含めません。Emacs は、これらを組み込みの `js-mode` で開き、font-lock の規則が違うためです (`.ts` `.tsx` `.mts` `.cts` だけが `typescript-mode`)。
 
+### 3.7 設定ファイル (conf-unix-mode と conf-toml-mode)
+
+- `core/src/highlight/conf.rs` が、Emacs の `conf-mode.el` の font-lock (`conf-font-lock-keywords` と `conf-toml-font-lock-keywords`) の規則を、同じ順に当てます。
+- 構文を先に読みます: `#` から行末まではコメント、`"` と `'` は文字列 (行をまたぐ。`\` は次の 1 文字を飛ばす。閉じなければ、本文の終わりまで)。
+- `conf-unix-mode` の規則は 3 つです: `[section]` の名前 (型)、`name = ...` の名前 (変数名) と `name[index] = ...` の添え字 (定数)、`name {` の名前 (型。先の色を上書きする)。
+- `conf-toml-mode` の規則は 3 つです: `[section]` と `[[section]]` の名前 (型。上書きする)、`name = ...` の名前と添え字 (conf-unix-mode と同じ)、`false` と `true` (キーワード)。
+- TOML の `[section]` は、`conf-toml-recognize-section` と同じです。最後の `[` に対応する括弧 (`forward-list`。コメントを飛ばし、文字列の中は数えず、括弧の種類は見比べない) の中が名前です。閉じていなければ、行末までです。名前に `,` があれば配列と見なして、Emacs と同じく、そこで探すのをやめます (後ろの section には、色を付けません)。
+- `false` と `true` の正規表現 `\_<false\|true\_>` は、`\_<false` と `true\_>` の選択なので、`falsey` の `false` と、`untrue` の `true` にも色が付きます。
+- `.toml` と `Cargo.lock` は `conf-toml-mode`、`.gitmodules` と `.gitconfig` は `conf-unix-mode` です。Emacs の `-Q` は、`.gitmodules` と `Cargo.lock` を `fundamental-mode` で開きますが (`.gitconfig` は `conf-mode` で開き、中身から `conf-unix-mode` に決まる)、ここでは色を付けます。
+- 比べ方: `tests/conf-highlight/` (`npm run test:conf-highlight`)。Emacs の結果は `tests/conf-highlight/expected/` に入れてあり (`run.sh -u` で作り直す)、`core/tests/test_highlight_conf.rs` が、Emacs 無しで比べます。
+- 扱わないもの: `conf-mode` が内容から選ぶ、ほかの方言 (`conf-space-mode`、`conf-colon-mode`、`conf-javaprop-mode`、`conf-windows-mode`、`conf-ppd-mode`、`conf-xdefaults-mode`)。
+
 ## 4. 言語とモードの結び付け
 
 - 方言 (`Dialect`) は、Lisp の構文表、字下げ、段落、コメントに使われていて、`Fundamental` でなければ Lisp として扱う箇所が多くあります。そのため、C は方言を増やさず、`text-mode` と同じく、方言は `Fundamental` のままで、`major-mode` の名前 (`Buffer::mode_name`) を `c-mode` にします。`Buffer::highlight_language()` が、この名前から言語を決めます。

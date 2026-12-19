@@ -505,6 +505,14 @@ fn test_set_auto_mode_chooses_c_mode_for_c_files() {
         ("/tmp/a.tsx", "typescript-mode"),
         ("/tmp/a.mts", "typescript-mode"),
         ("/tmp/a.cts", "typescript-mode"),
+        ("/tmp/Cargo.toml", "conf-toml-mode"),
+        ("/tmp/Cargo.lock", "conf-toml-mode"),
+        ("Cargo.lock", "conf-toml-mode"),
+        ("/tmp/.gitmodules", "conf-unix-mode"),
+        ("/tmp/.gitconfig", "conf-unix-mode"),
+        ("/tmp/gitconfig", "conf-unix-mode"),
+        ("/tmp/a.gitmodules", "fundamental-mode"),
+        ("/tmp/MyCargo.lock", "fundamental-mode"),
         ("/tmp/a.txt2", "fundamental-mode"),
     ] {
         ev.eval_with(

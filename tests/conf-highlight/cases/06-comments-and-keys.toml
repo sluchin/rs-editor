@@ -1,0 +1,14 @@
+# top # comment
+key = "v" # trailing
+"quoted key" = 1
+'single key' = 2
+a.b.c = 3
+arr[0] = x
+empty =
+ = nothing
+[section] # trailing comment
+[section.with."dots"] # c
+k = 'it''s'
+j = "\"" # esc
+日本語 = "値" # コメント
+true = false

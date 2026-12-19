@@ -1,0 +1,7 @@
+[ok]
+a = 1
+[broken
+b = true
+[c]
+d = "x
+[e]

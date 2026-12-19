@@ -1,0 +1,17 @@
+12	44	string
+47	51	variable-name
+86	89	variable-name
+141	159	comment
+161	165	type
+168	172	variable-name
+192	197	variable-name
+200	215	string
+217	221	type
+224	230	variable-name
+258	266	variable-name
+276	281	type
+284	286	variable-name
+299	301	variable-name
+332	341	string
+347	364	string
+367	376	variable-name

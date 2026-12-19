@@ -134,6 +134,8 @@ impl Buffer {
             "c++-mode" => "C++",
             "rust-mode" => "Rust",
             "typescript-mode" => "TypeScript",
+            "conf-unix-mode" => "Conf[Unix]",
+            "conf-toml-mode" => "Conf[TOML]",
             "org-mode" => "Org",
             "text-mode" => "Text",
             "prog-mode" => "Prog",

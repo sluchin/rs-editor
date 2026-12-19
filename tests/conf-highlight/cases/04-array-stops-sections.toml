@@ -1,0 +1,10 @@
+[first]
+a = true
+[second]
+nested = [
+[1, 2],
+[3, 4],
+]
+[third]
+b = false
+[fourth]

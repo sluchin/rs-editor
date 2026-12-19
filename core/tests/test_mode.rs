@@ -112,6 +112,8 @@ fn test_mode_info_names() {
         ("(c++-mode)", "C++"),
         ("(rust-mode)", "Rust"),
         ("(typescript-mode)", "TypeScript"),
+        ("(conf-unix-mode)", "Conf[Unix]"),
+        ("(conf-toml-mode)", "Conf[TOML]"),
         ("(scheme-mode)", "Scheme"),
         ("(emacs-lisp-mode)", "ELisp/d"),
         ("(lisp-data-mode)", "Lisp-Data"),

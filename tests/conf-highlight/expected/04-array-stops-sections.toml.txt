@@ -1,0 +1,7 @@
+2	7	type
+9	10	variable-name
+13	17	keyword
+19	25	type
+27	33	variable-name
+64	65	variable-name
+68	73	keyword

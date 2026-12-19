@@ -1,0 +1,25 @@
+true
+false
+falsey = true
+untrue = false
+flag = true_
+x.true = 1
+y-false = 2
+trueish = truefalse
+a = "true" # false
+b = true # true
+[a]
+[ b ]
+[[c]]
+[d.e."f.g".h]
+[x.'y]'.z]
+x = """
+multi # not comment
+[fake]
+"""
+y = '''
+literal
+'''
+z = [1, 2, true]
+[after.arrays]
+q = false

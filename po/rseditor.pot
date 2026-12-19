@@ -1561,7 +1561,7 @@ msgstr ""
 msgctxt "variable:auto-mode-alist"
 msgid ""
 "List of (REGEXP MODE) to choose the major mode of a visited file.\n"
-"MODE is a syntax dialect (elisp, scheme), lisp-data-mode, or a major mode on the Fundamental dialect (text-mode, c-mode, c++-mode, rust-mode, typescript-mode).\n"
+"MODE is a syntax dialect (elisp, scheme), lisp-data-mode, or a major mode on the Fundamental dialect (text-mode, c-mode, c++-mode, rust-mode, typescript-mode, conf-unix-mode, conf-toml-mode).\n"
 "The first REGEXP (Rust regex syntax) that matches the file name decides; other files are Fundamental."
 msgstr ""
 
@@ -9269,6 +9269,20 @@ msgctxt "function:typescript-mode"
 msgid ""
 "Major mode for editing TypeScript code.\n"
 "Comments, strings, template literals, regexps, keywords, types and names are highlighted."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:conf-unix-mode"
+msgid ""
+"Major mode for editing Unix style configuration files (.gitmodules, .gitconfig).\n"
+"Comments start with `#' and assignments are with `='.  Sections, names and strings are highlighted."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:conf-toml-mode"
+msgid ""
+"Major mode for editing TOML files (Cargo.toml, Cargo.lock).\n"
+"Comments start with `#' and assignments are with `='.  Sections, names, strings and booleans are highlighted."
 msgstr ""
 
 #: lisp/simple.scm

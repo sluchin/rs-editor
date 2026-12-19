@@ -3238,6 +3238,20 @@ Comments, strings, template literals, regexps, keywords, types and names are hig
   (set-major-mode-name 'typescript-mode)
   #f)
 
+(define-command (conf-unix-mode)
+  "Major mode for editing Unix style configuration files (.gitmodules, .gitconfig).
+Comments start with `#' and assignments are with `='.  Sections, names and strings are highlighted."
+  (set-syntax-dialect 'fundamental)
+  (set-major-mode-name 'conf-unix-mode)
+  #f)
+
+(define-command (conf-toml-mode)
+  "Major mode for editing TOML files (Cargo.toml, Cargo.lock).
+Comments start with `#' and assignments are with `='.  Sections, names, strings and booleans are highlighted."
+  (set-syntax-dialect 'fundamental)
+  (set-major-mode-name 'conf-toml-mode)
+  #f)
+
 (define-command (lisp-interaction-mode)
   "Major mode for typing and evaluating Lisp forms (Scheme forms, in this editor)."
   (set-syntax-dialect 'scheme)

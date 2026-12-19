@@ -1,0 +1,11 @@
+2	4	type
+6	7	variable-name
+13	19	type
+20	21	variable-name
+24	28	keyword
+30	31	type
+33	34	variable-name
+37	39	string
+40	41	string
+41	42	type
+42	43	string

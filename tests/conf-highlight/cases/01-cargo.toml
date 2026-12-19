@@ -1,0 +1,33 @@
+[package]
+name = "rseditor"
+version = "0.1.0"
+edition = "2021"
+description = 'single quoted'
+publish = false
+default-run = "rseditor"
+
+[lib]
+name = "rseditor"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rseditor-tui"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+rs-pty = { git = "https://github.com/sluchin/rs-pty" }
+tempfile = "3"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2" # unix only
+
+[profile.release]
+lto = true
+opt-level = 3
+strip = false
+
+[features]
+default = ["a", "b"]
+a = []

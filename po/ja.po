@@ -1827,11 +1827,11 @@ msgstr ""
 msgctxt "variable:auto-mode-alist"
 msgid ""
 "List of (REGEXP MODE) to choose the major mode of a visited file.\n"
-"MODE is a syntax dialect (elisp, scheme), lisp-data-mode, or a major mode on the Fundamental dialect (text-mode, c-mode, c++-mode, rust-mode, typescript-mode).\n"
+"MODE is a syntax dialect (elisp, scheme), lisp-data-mode, or a major mode on the Fundamental dialect (text-mode, c-mode, c++-mode, rust-mode, typescript-mode, conf-unix-mode, conf-toml-mode).\n"
 "The first REGEXP (Rust regex syntax) that matches the file name decides; other files are Fundamental."
 msgstr ""
 "訪れたファイルのメジャーモードを選ぶ (REGEXP MODE) のリスト.\n"
-"MODE は、構文の方言 (elisp, scheme)、lisp-data-mode、または Fundamental の方言の上のメジャーモード (text-mode, c-mode, c++-mode, rust-mode, typescript-mode).\n"
+"MODE は、構文の方言 (elisp, scheme)、lisp-data-mode、または Fundamental の方言の上のメジャーモード (text-mode, c-mode, c++-mode, rust-mode, typescript-mode, conf-unix-mode, conf-toml-mode).\n"
 "ファイルの名前に合う初めの REGEXP (Rust の regex の書き方) で決まる. 合わなければ Fundamental."
 
 #: lisp/files.scm
@@ -10561,6 +10561,24 @@ msgid ""
 msgstr ""
 "TypeScript のコードを編集するメジャーモード.\n"
 "コメント, 文字列, テンプレートリテラル, 正規表現, キーワード, 型, 名前を色付けする."
+
+#: lisp/simple.scm
+msgctxt "function:conf-unix-mode"
+msgid ""
+"Major mode for editing Unix style configuration files (.gitmodules, .gitconfig).\n"
+"Comments start with `#' and assignments are with `='.  Sections, names and strings are highlighted."
+msgstr ""
+"Unix 風の設定ファイル (.gitmodules, .gitconfig) を編集するメジャーモード.\n"
+"コメントは `#' で始まり, 代入は `=' で書く. セクション, 名前, 文字列を色付けする."
+
+#: lisp/simple.scm
+msgctxt "function:conf-toml-mode"
+msgid ""
+"Major mode for editing TOML files (Cargo.toml, Cargo.lock).\n"
+"Comments start with `#' and assignments are with `='.  Sections, names, strings and booleans are highlighted."
+msgstr ""
+"TOML のファイル (Cargo.toml, Cargo.lock) を編集するメジャーモード.\n"
+"コメントは `#' で始まり, 代入は `=' で書く. セクション, 名前, 文字列, 真偽値を色付けする."
 
 #: lisp/simple.scm
 msgctxt "function:lisp-interaction-mode"

@@ -14,6 +14,10 @@ pub enum Language {
     Rust,
     /// TypeScript (`typescript-mode`. 解析は `typescript.rs`).
     TypeScript,
+    /// Unix 風の設定ファイル (`conf-unix-mode`. `.gitmodules` `.gitconfig`. 解析は `conf.rs`).
+    ConfUnix,
+    /// TOML (`conf-toml-mode`. `.toml` `Cargo.lock`. 解析は `conf.rs`).
+    ConfToml,
     /// Scheme (`scheme-mode`. 解析は `lisp.rs`).
     Scheme,
     /// Emacs Lisp (`emacs-lisp-mode`. 解析は `lisp.rs`).
@@ -223,17 +227,24 @@ impl Language {
         match self {
             Language::C => Some(&C),
             Language::Cpp => Some(&CPP),
-            Language::Rust | Language::TypeScript | Language::Scheme | Language::Elisp => None,
+            Language::Rust
+            | Language::TypeScript
+            | Language::ConfUnix
+            | Language::ConfToml
+            | Language::Scheme
+            | Language::Elisp => None,
         }
     }
 
-    /// `major-mode` の名前から, 言語を決めます (C, C++, Rust, TypeScript, `lisp-interaction-mode` の Scheme. それ以外は `None`. Lisp の他のモードは, 構文の方言で決まる).
+    /// `major-mode` の名前から, 言語を決めます (C, C++, Rust, TypeScript, 設定ファイル, `lisp-interaction-mode` の Scheme. それ以外は `None`. Lisp の他のモードは, 構文の方言で決まる).
     pub fn from_mode_name(name: &str) -> Option<Language> {
         match name {
             "c-mode" => Some(Language::C),
             "c++-mode" => Some(Language::Cpp),
             "rust-mode" => Some(Language::Rust),
             "typescript-mode" => Some(Language::TypeScript),
+            "conf-unix-mode" => Some(Language::ConfUnix),
+            "conf-toml-mode" => Some(Language::ConfToml),
             // `*scratch*` は, Scheme を評価する
             "lisp-interaction-mode" => Some(Language::Scheme),
             _ => None,
