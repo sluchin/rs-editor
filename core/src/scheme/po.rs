@@ -55,6 +55,10 @@ fn catalogs() -> &'static HashMap<&'static str, Catalog> {
 ///
 /// 翻訳の書式. 言語か翻訳が無ければ [`None`].
 pub fn translate_message(language: &str, format: &str) -> Option<String> {
+    // 空の項目 (msgid が空) は, PO のヘッダー. 空の文は, 訳さない
+    if format.is_empty() {
+        return None;
+    }
     let translated = catalogs().get(language)?.gettext(format);
     (translated != format).then(|| translated.to_string())
 }
@@ -64,6 +68,7 @@ pub fn translate_message(language: &str, format: &str) -> Option<String> {
 /// 一覧の書式 (`No such buffer: %s` など) のうち, 文に当てはまるもの (書式の固定の部分が, 順に現れるもの) を探し,
 /// `%s` に当たる値を取り出して, 訳の書式に順に入れます.
 /// 当てはまるものが複数あれば, 固定の部分が長い (より具体的な) ものを使います.
+/// 固定の部分に文字が無い書式 (`%s: %s.` など) は, 使いません.
 ///
 /// # Arguments
 ///
@@ -77,6 +82,13 @@ pub fn translate_formatted(language: &str, text: &str) -> Option<String> {
     let (_, list) = TEMPLATES.iter().find(|(name, _)| *name == language)?;
     let mut best: Option<(usize, String)> = None;
     for (id, translated) in list.lines().filter_map(|line| line.split_once('\u{1}')) {
+        // 固定の部分に文字が無い書式 (`%s: %s.` など) は, どんな文にも当てはまるので, 使わない
+        if !id
+            .split("%s")
+            .any(|part| part.chars().any(char::is_alphabetic))
+        {
+            continue;
+        }
         let Some(values) = capture(id, text) else {
             continue;
         };

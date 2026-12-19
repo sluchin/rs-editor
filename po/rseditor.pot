@@ -1902,7 +1902,7 @@ msgctxt "variable:message-language"
 msgid ""
 "Language of the messages (`message', `error' and `user-error') shown in the echo area, such as \"ja\".\n"
 "If there is no translation in this language, or it is \"en\", show the original message.\n"
-"The applications set it to the value of `help-language' when they start."
+"The default is \"en\"; to get the translated messages, set it in the init file, for example to the value of `help-language'."
 msgstr ""
 
 #: lisp/help-fns.scm

@@ -63,3 +63,16 @@ fn test_translate_formatted_takes_the_values_in_order() {
     );
     assert_eq!(translate_formatted("xx", "No such window: 3"), None);
 }
+
+#[test]
+fn test_an_empty_message_is_not_translated() {
+    // 空の msgid は PO のヘッダー. 空の文を, ヘッダーにしない
+    assert_eq!(translate_message("ja", ""), None);
+}
+
+#[test]
+fn test_a_format_without_words_does_not_match_any_text() {
+    // `%s: %s.` は, 英字が無いので, 関係の無い文を訳さない
+    assert_eq!(translate_formatted("ja", "Invalid value: 3."), None);
+    assert_eq!(translate_formatted("ja", ""), None);
+}

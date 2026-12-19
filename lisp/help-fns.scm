@@ -30,7 +30,7 @@ The default is taken from the environment variable LANG.")
 (define message-language "en"
   "Language of the messages (`message', `error' and `user-error') shown in the echo area, such as \"ja\".
 If there is no translation in this language, or it is \"en\", show the original message.
-The applications set it to the value of `help-language' when they start.")
+The default is \"en\"; to get the translated messages, set it in the init file, for example to the value of `help-language'.")
 
 (define (help-file-name-nondirectory file)
   "Return FILE without its directory."

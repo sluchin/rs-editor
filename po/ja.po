@@ -2271,11 +2271,11 @@ msgctxt "variable:message-language"
 msgid ""
 "Language of the messages (`message', `error' and `user-error') shown in the echo area, such as \"ja\".\n"
 "If there is no translation in this language, or it is \"en\", show the original message.\n"
-"The applications set it to the value of `help-language' when they start."
+"The default is \"en\"; to get the translated messages, set it in the init file, for example to the value of `help-language'."
 msgstr ""
 "エコー領域に出すメッセージ (`message', `error', `user-error') の言語. \"ja\" など.\n"
 "この言語の翻訳が無いか, \"en\" なら, 元のメッセージを出す.\n"
-"アプリは, 起動のときに, `help-language' の値にする."
+"既定は \"en\". 翻訳したメッセージを出すには, 初期設定ファイルで, たとえば `help-language' の値にする."
 
 #: lisp/help-fns.scm
 msgctxt "function:help-file-name-nondirectory"
