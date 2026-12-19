@@ -147,13 +147,13 @@ pub fn delete_path(path: String) -> Result<(), String> {
     result.map_err(|e| format!("{path}: {e}"))
 }
 
-/// 画面の表示の言語を返します (環境変数 `LC_ALL`, `LC_MESSAGES`, `LANG` から. Lisp の `help-language` と同じ決め方).
+/// 画面の表示の言語を返します (環境変数 `LC_ALL`, `LC_MESSAGES`, `LANG` から).
 ///
 /// # Returns
 ///
-/// 言語の符号 (`ja`, `en` など).
+/// 言語の符号 (`ja`, `en` など). どの変数も無ければ [`None`] (画面は, ブラウザーの言語を使う).
 #[tauri::command]
-pub fn ui_language() -> String {
+pub fn ui_language() -> Option<String> {
     rseditor_core::startup::locale_language(|name| std::env::var(name).ok())
 }
 

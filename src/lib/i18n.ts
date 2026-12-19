@@ -115,7 +115,8 @@ export function translateError(message: string): string {
  */
 export async function initLanguage(): Promise<void> {
   try {
-    setLanguage(await invoke<string>('ui_language'))
+    const language = await invoke<string | null>('ui_language')
+    if (language !== null) setLanguage(language)
   } catch {
     // 言語が取れなければ、ブラウザーの言語のまま使う
   }

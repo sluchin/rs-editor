@@ -125,5 +125,5 @@ fn test_create_rename_and_delete_paths() {
 #[test]
 fn test_ui_language_follows_the_environment() {
     // 環境変数は, プロセスで共有されるので, 決め方は `locale_language` のテストで確かめる
-    assert!(!rseditor::commands::ui_language().is_empty());
+    assert!(rseditor::commands::ui_language().is_none_or(|language| !language.is_empty()));
 }

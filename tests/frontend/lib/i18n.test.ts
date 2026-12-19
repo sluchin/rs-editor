@@ -57,6 +57,10 @@ describe('i18n', () => {
     expect(fresh.getLanguage()).toBe('en')
     expect(core.invoke).toHaveBeenCalledWith('ui_language')
     fresh.setLanguage('ja')
+    // 環境変数が無ければ (Windows など), 今の言語のまま
+    vi.mocked(core.invoke).mockResolvedValueOnce(null)
+    await fresh.initLanguage()
+    expect(fresh.getLanguage()).toBe('ja')
     vi.mocked(core.invoke).mockRejectedValueOnce(new Error('no backend'))
     await fresh.initLanguage()
     expect(fresh.getLanguage()).toBe('ja')

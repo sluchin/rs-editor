@@ -281,7 +281,7 @@ fn test_locale_language_follows_the_order_of_posix() {
     // LC_ALL が先. 空の値は飛ばす
     assert_eq!(
         locale_language(env(&[("LC_ALL", "en_US.UTF-8"), ("LANG", "ja_JP.UTF-8")])),
-        "en"
+        Some("en".to_string())
     );
     assert_eq!(
         locale_language(env(&[
@@ -289,12 +289,25 @@ fn test_locale_language_follows_the_order_of_posix() {
             ("LC_MESSAGES", "ja_JP.UTF-8"),
             ("LANG", "en_US")
         ])),
-        "ja"
+        Some("ja".to_string())
     );
-    assert_eq!(locale_language(env(&[("LANG", "ja_JP.UTF-8")])), "ja");
-    assert_eq!(locale_language(env(&[("LANG", "de@euro")])), "de");
-    // 無いか, C か POSIX は, 英語
-    assert_eq!(locale_language(env(&[])), "en");
-    assert_eq!(locale_language(env(&[("LANG", "C")])), "en");
-    assert_eq!(locale_language(env(&[("LC_ALL", "POSIX")])), "en");
+    assert_eq!(
+        locale_language(env(&[("LANG", "ja_JP.UTF-8")])),
+        Some("ja".to_string())
+    );
+    assert_eq!(
+        locale_language(env(&[("LANG", "de@euro")])),
+        Some("de".to_string())
+    );
+    // C か POSIX は, 英語. 変数が無ければ, 決められない
+    assert_eq!(locale_language(env(&[])), None);
+    assert_eq!(locale_language(env(&[("LANG", ""), ("LC_ALL", "")])), None);
+    assert_eq!(
+        locale_language(env(&[("LANG", "C")])),
+        Some("en".to_string())
+    );
+    assert_eq!(
+        locale_language(env(&[("LC_ALL", "POSIX")])),
+        Some("en".to_string())
+    );
 }
