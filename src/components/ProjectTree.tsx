@@ -62,6 +62,51 @@ interface VisibleRow {
   parent: string
 }
 
+/** 拡張子ごとの, 色の種類 (CSS のクラス名の後ろ). 無い拡張子は, 色を付けない. */
+const EXTENSION_KINDS: Record<string, string> = {
+  rs: 'source',
+  ts: 'source',
+  tsx: 'source',
+  js: 'source',
+  jsx: 'source',
+  c: 'source',
+  h: 'source',
+  cpp: 'source',
+  hpp: 'source',
+  py: 'source',
+  scm: 'source',
+  el: 'source',
+  sh: 'source',
+  css: 'source',
+  html: 'source',
+  md: 'document',
+  org: 'document',
+  txt: 'document',
+  json: 'config',
+  toml: 'config',
+  yaml: 'config',
+  yml: 'config',
+  lock: 'config',
+  png: 'media',
+  jpg: 'media',
+  jpeg: 'media',
+  gif: 'media',
+  svg: 'media',
+  webp: 'media',
+}
+
+/**
+ * ファイルの名前から, 色の種類を決めます. 名前が `.` で始まるファイルは `hidden`.
+ *
+ * @param name - ファイルの名前.
+ * @returns 色の種類 (`hidden`, `source`, `document`, `config`, `media`). 色を付けないときは `null`.
+ */
+function fileKind(name: string): string | null {
+  if (name.startsWith('.')) return 'hidden'
+  const dot = name.lastIndexOf('.')
+  return dot < 0 ? null : (EXTENSION_KINDS[name.slice(dot + 1).toLowerCase()] ?? null)
+}
+
 /**
  * ディレクトリと名前をつなげます.
  *
@@ -454,6 +499,8 @@ export default function ProjectTree({
         'project-tree-item',
         isDirectory ? 'project-tree-directory' : 'project-tree-file',
       ]
+      const kind = isDirectory ? (name.startsWith('.') ? 'hidden' : null) : fileKind(name)
+      if (kind !== null) classes.push(`project-tree-${kind}`)
       if (path === currentFile) classes.push('project-tree-current')
       if (path === cursor) classes.push('project-tree-cursor')
       return (

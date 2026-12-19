@@ -112,3 +112,29 @@
 .project-tree-resizer:hover {
   background: rgba(128, 128, 128, 0.4);
 }
+
+/* 名前の色 (Emacs の face と同じ変数を使うので, 背景が暗いときは, 暗い背景の色になる) */
+.project-tree-directory {
+  color: var(--font-lock-function-name);
+  font-weight: bold;
+}
+
+.project-tree-source {
+  color: var(--font-lock-type);
+}
+
+.project-tree-document {
+  color: var(--font-lock-string);
+}
+
+.project-tree-config {
+  color: var(--font-lock-constant);
+}
+
+.project-tree-media {
+  color: var(--font-lock-keyword);
+}
+
+.project-tree-hidden {
+  color: var(--org-shadow);
+}

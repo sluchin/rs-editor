@@ -518,4 +518,36 @@ describe('ProjectTree', () => {
     expect(ops.onSetRoot).toHaveBeenCalledWith('/p/src')
     expect(view.queryByRole('menu')).toBeNull()
   })
+
+  it('名前の種類で、色のクラスを付けること (隠す名前、拡張子の種類、種類の無い名前)', async () => {
+    const files = ['.env', 'a.RS', 'b.md', 'c.json', 'd.png', 'Makefile', 'e.unknown']
+    const listDirectory = vi.fn(async () => ['.cache/', 'src/', ...files])
+    const view = render(
+      <ProjectTree
+        {...ops}
+        root="/p"
+        currentFile={null}
+        listDirectory={listDirectory}
+        onOpenFile={vi.fn()}
+      />,
+    )
+    await act(async () => {})
+    const kinds = Object.fromEntries(
+      [...view.container.querySelectorAll('.project-tree-item')].map((row) => [
+        row.textContent?.replace(/^[▸▾]/, ''),
+        [...row.classList].filter((c) => !/^project-tree-(item|file|directory)$/.test(c)),
+      ]),
+    )
+    expect(kinds).toEqual({
+      '.cache': ['project-tree-hidden'],
+      src: [],
+      '.env': ['project-tree-hidden'],
+      'a.RS': ['project-tree-source'],
+      'b.md': ['project-tree-document'],
+      'c.json': ['project-tree-config'],
+      'd.png': ['project-tree-media'],
+      Makefile: [],
+      'e.unknown': [],
+    })
+  })
 })
