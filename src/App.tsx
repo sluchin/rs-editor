@@ -666,7 +666,8 @@ function App() {
                     highlights={toHighlights(b.highlights)}
                     tokens={stableTokens(b.name, b.tokens)}
                     onInput={(input) => {
-                      send(input)
+                      // 問いの間に *Completions* の候補を押したら, 候補を入力に入れるだけにする.
+                      // 核に位置を送ると, *Completions* のウィンドウが選ばれ, 答えた後のコマンドが, そのウィンドウで動くため
                       if (
                         input.kind === 'point' &&
                         b.name === COMPLETIONS_BUFFER &&
@@ -674,7 +675,9 @@ function App() {
                       ) {
                         const text = candidateAt(docs.current.get(b.name), input.pos)
                         if (text !== null) setPicked((last) => ({ text, n: (last?.n ?? 0) + 1 }))
+                        return
                       }
+                      send(input)
                     }}
                     handle={(handle) => {
                       if (handle) views.current.set(w.id, handle)

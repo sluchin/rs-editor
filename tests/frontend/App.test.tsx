@@ -675,8 +675,12 @@ describe('App (問い)', () => {
       ],
       buffers: [buf('*scratch*', { text: ';; scratch' }), buf('*Completions*', { text })],
     })
+    const points = () => inputs().filter((i) => (i as { kind: string }).kind === 'point').length
+    const before = points()
     fireEvent.mouseUp(view.container.querySelectorAll('.cm-content')[1])
     expect(minibufferInput(view).value).toBe('kill-word')
+    // 問いの間は、*Completions* のウィンドウを選ばない (位置を送らない)
+    expect(points()).toBe(before)
     fireEvent.keyDown(minibufferInput(view), { key: 'Escape' })
     await reply(id)
     // 問いが済んだあとは、*Completions* を押しても、何も起きない
