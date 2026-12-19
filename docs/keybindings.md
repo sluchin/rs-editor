@@ -307,7 +307,7 @@ Emacs との違いは、次のとおりです。
 
 ## Dired (ディレクトリの編集)
 
-Emacs 30 の dired の既定のキーです (`emacs -Q` の `dired-mode-map` から取り出した)。rs-editor の dired は `lisp/dired.scm` で、一覧は `ls -al` で作ります。
+Emacs 30 の dired の既定のキーです (`emacs -Q` の `dired-mode-map` から取り出した)。rs-editor の dired は `lisp/dired.scm` と `lisp/dired-aux.scm` で、一覧は `ls -al` で作ります。
 `C-x C-f` などでディレクトリを開いても dired になります。一覧のバッファは読み込み専用で、割り当ての無い文字は `undefined`(`z is undefined`)、数字と `-` は前置引数です。
 `tests/batch/cases/42-dired-keys`、`48-dired-add`、`74-dired-marks`、`75-dired-visit` で、Emacs と同じに動くことを確かめています。
 rs-filer のキーとの違いは [dired_vs_rs_filer.md](dired_vs_rs_filer.md) にまとめています。
@@ -351,14 +351,14 @@ rs-filer のキーとの違いは [dired_vs_rs_filer.md](dired_vs_rs_filer.md) �
 | `a` | dired-find-alternate-file | dired のバッファを、開いたファイルに置き換える (既定では無効) | 未実装 |
 | `E` | dired-do-open | 外部のアプリで開く | 未実装 |
 | `W` | browse-url-of-dired-file | ブラウザで開く | 未実装 |
-| `y` | dired-show-file-type | ファイルの種類を表示 (`file` コマンド) | 未実装 |
+| `y` | dired-show-file-type | ファイルの種類を表示 (`file` コマンド) | 実装済み |
 | `i` | dired-maybe-insert-subdir | サブディレクトリの中身を、同じバッファの下に足す | 未実装 |
 | `$` | dired-hide-subdir | サブディレクトリを畳む / 開く | 未実装 |
 | `M-$` | dired-hide-all | 全てのサブディレクトリを畳む / 開く | 未実装 |
 | `k` | dired-do-kill-lines | マークした行を表示から消す (ファイルは消さない) | 実装済み |
 | `l` | dired-do-redisplay | マークした行を読み直す | 一部 (全ての行を読み直す。行の順と印は残す) |
 | `g` | revert-buffer | 一覧を読み直す | 実装済み (印と、カーソルのファイルは残る) |
-| `s` | dired-sort-toggle-or-edit | 名前順と日付順を切り替える | 未実装 |
+| `s` | dired-sort-toggle-or-edit | 名前順と日付順を切り替える | 実装済み |
 | `(` | dired-hide-details-mode | 詳細 (権限、サイズ、日付) を隠す / 出す | 未実装 |
 | `w` | dired-copy-filename-as-kill | ファイル名を kill-ring にコピー (`C-u 0 w` でフルパス) | 実装済み (サブディレクトリが無いので、`C-u w` は `w` と同じ) |
 
@@ -377,9 +377,9 @@ rs-filer のキーとの違いは [dired_vs_rs_filer.md](dired_vs_rs_filer.md) �
 | `* @` | dired-mark-symlinks | シンボリックリンクをマーク | 実装済み |
 | `* s` | dired-mark-subdir-files | 今のサブディレクトリのファイルを全てマーク | 未実装 |
 | `* %` / `% m` | dired-mark-files-regexp | 名前が正規表現に合うファイルをマーク | 実装済み |
-| `% g` | dired-mark-files-containing-regexp | 中身が正規表現に合うファイルをマーク | 未実装 |
-| `* c` | dired-change-marks | マークの文字を変える | 未実装 |
-| `* N` | dired-number-of-marked-files | マークした数とサイズを表示 | 未実装 |
+| `% g` | dired-mark-files-containing-regexp | 中身が正規表現に合うファイルをマーク | 実装済み |
+| `* c` | dired-change-marks | マークの文字を変える | 実装済み |
+| `* N` | dired-number-of-marked-files | マークした数とサイズを表示 | 実装済み |
 
 ### 削除のフラグ
 
@@ -401,18 +401,18 @@ rs-filer のキーとの違いは [dired_vs_rs_filer.md](dired_vs_rs_filer.md) �
 | `R` | dired-do-rename | 名前の変更・移動 | 実装済み |
 | `D` | dired-do-delete | 削除 (確認あり) | 実装済み |
 | `+` | dired-create-directory | ディレクトリを作る | 実装済み |
-| `H` | dired-do-hardlink | ハードリンクを作る | 未実装 |
-| `S` | dired-do-symlink | シンボリックリンクを作る | 未実装 |
-| `Y` | dired-do-relsymlink | 相対パスのシンボリックリンクを作る | 未実装 |
-| `M` | dired-do-chmod | 権限を変える | 未実装 |
-| `G` | dired-do-chgrp | グループを変える | 未実装 |
-| `O` | dired-do-chown | 所有者を変える | 未実装 |
-| `T` | dired-do-touch | 更新日時を変える | 未実装 |
+| `H` | dired-do-hardlink | ハードリンクを作る | 実装済み |
+| `S` | dired-do-symlink | シンボリックリンクを作る | 実装済み |
+| `Y` | dired-do-relsymlink | 相対パスのシンボリックリンクを作る | 実装済み |
+| `M` | dired-do-chmod | 権限を変える | 実装済み |
+| `G` | dired-do-chgrp | グループを変える | 実装済み |
+| `O` | dired-do-chown | 所有者を変える | 実装済み |
+| `T` | dired-do-touch | 更新日時を変える | 実装済み |
 | `Z` | dired-do-compress | 圧縮 / 展開 | 未実装 |
 | `c` | dired-do-compress-to | 1 つのアーカイブにまとめる | 未実装 |
-| `=` | dired-diff | 別のファイルと diff | 未実装 |
-| `!` / `X` | dired-do-shell-command | シェルのコマンドを実行 | 未実装 |
-| `&` | dired-do-async-shell-command | シェルのコマンドを非同期で実行 | 未実装 |
+| `=` | dired-diff | 別のファイルと diff | 実装済み |
+| `!` / `X` | dired-do-shell-command | シェルのコマンドを実行 | 実装済み |
+| `&` | dired-do-async-shell-command | シェルのコマンドを非同期で実行 | 実装済み |
 | `A` | dired-do-find-regexp | 中身を正規表現で検索 | 未実装 |
 | `Q` | dired-do-find-regexp-and-replace | 中身を正規表現で置換 | 未実装 |
 | `B` | dired-do-byte-compile | Emacs Lisp をバイトコンパイル | 未実装 |

@@ -79,7 +79,7 @@ rs-editor が、Emacs の初期状態 (`emacs -Q`) の機能のうち、実装�
 - C-x s - 変更したバッファを保存 (save-some-buffers)
 - M-x revert-buffer, M-x recover-this-file - ファイル、自動保存のファイルから読み直す
 - 自動保存 (`#名前#`) と、バックアップ (`名前~`)
-- C-x d - ディレクトリの一覧 (dired。一覧を出すだけ)
+- C-x d - ディレクトリの一覧 (dired。ファイルを開く、マーク、削除、コピー、リンク、属性、シェルのコマンドなど。サブディレクトリを足すことは無い)
 
 ### バッファ管理
 
@@ -150,7 +150,7 @@ rs-editor が、Emacs の初期状態 (`emacs -Q`) の機能のうち、実装�
 | `C-x ^` / `C-x {` / `C-x }` / `C-x +` | enlarge-window など | ウィンドウの大きさ |
 | `C-M-v` | scroll-other-window | ほかのウィンドウをスクロール |
 | `C-x 4 ...` / `C-x 5 ...` | find-file-other-window など | ほかのウィンドウ、フレームで開く |
-| dired の中のキー | dired-find-file など | dired での、ファイルを開く、マーク、削除、コピーなど (`C-x d` は、一覧を出すだけ) |
+| dired の中のキー | dired-find-file など | dired での、ファイルを開く、マーク、削除、コピーなど (サブディレクトリを足すこと、圧縮、wdired は無い) |
 
 ### 検索
 

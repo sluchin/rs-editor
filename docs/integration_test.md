@@ -193,6 +193,12 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-083 | IT-080 の続き | `C-x d` `~/work/sub` RET | `~/work/sub` の dired が別のバッファで開く。`C-x d` `~/work` RET で、元の dired に戻る |
 | IT-084 | 同上 | `C-x C-b` | 一覧の `Mode` の列に `Dired by name` が出る |
 | IT-085 | `a.txt` を開いている | `M-x` `dired-jump` RET | `a.txt` のあるディレクトリの dired が開く |
+| IT-220 | `~/work` の dired で、`a.txt` の行 | `M` `600` RET、`M-x` `revert-buffer` RET | `a.txt` の行の権限が `-rw-------` になる |
+| IT-221 | 同上 | `T` `202601011200` RET | `a.txt` の日付が `Jan  1 12:00` (または `2026`) に変わる |
+| IT-222 | 同上 | `S` `~/work/ln` RET (`S` は大文字) | `ln -> ...a.txt` の行が足され、行の左に `S` の印が付く。`H` は、同じ中身の別の名前 (ハードリンク) を、`Y` は、相対パスのリンクを作る |
+| IT-223 | `a.txt` と `b.txt` に `m` で印を付ける | `!` `wc -c` RET、`!` `cat *` RET | 1 つ目は、ファイルごとに動き、結果が `*Shell Command Output*` に出る。2 つ目は `*` が全ての名前になり、1 回だけ動いて、2 つのファイルの中身が続けて出る |
+| IT-224 | `a.txt` の行 | `=` `b.txt` RET、`y`、`s`、もう一度 `s` | `=` で `*Diff*` が出る (同じなら `No differences found`)。`y` で `a.txt: ASCII text`。`s` で日付の新しい順に、もう一度で名前順に戻る |
+| IT-225 | `a.txt` に `* c` | `m` で印を付け、`* c` `*` `D` | 印が `*` から `D` に変わる。`% g` `note` RET で、中身に `note` を含むファイルに印が付く。`* N` で `1 marked file (5 total size)` |
 
 ### 4.9 ブックマーク
 
@@ -272,13 +278,42 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-161 | `~/work/a.txt` がある | `M-x` `copy-file` RET `~/work/a.txt` RET `~/work/sub/` RET (ディレクトリ) | `~/work/sub/a.txt` に写る |
 | IT-162 | `~/work/a.txt` を開いた | `M-x` `set-visited-file-name` RET `~/work/v.txt` RET、`M-x` `basic-save-buffer` RET | バッファの名前が `v.txt` になり、`~/work/v.txt` に書かれる |
 | IT-163 | ファイルを開いて書き換えた | `M-x` `do-auto-save` RET | `Auto-saving...done` と出て、`#名前#` ができる |
+| IT-226 | `a.txt` を開き、`M-x` `auto-revert-mode` RET | 別のエディタで `a.txt` を書き換えて保存し、5 秒ほど待つ | 画面下に ``Reverting buffer `a.txt'.`` と出て、新しい中身になる。バッファを書き換えていたときは、読み直さない |
+| IT-227 | `M-x` `global-auto-revert-mode` RET、`~/work` の dired を開く | 別の端末で `touch ~/work/new2.txt`、5 秒ほど待つ | ファイルのバッファは読み直される。dired は、`global-auto-revert-non-file-buffers` を真にしたときだけ、`new2.txt` の行が足される |
+
+### 4.16 ビューア (Markdown、AsciiDoc、HTML)
+
+| 番号 | 事前の状態 | 操作 | 期待する結果 |
+| --- | --- | --- | --- |
+| IT-230 | `~/work/m.md` に見出し、リスト、コードのブロック、リンクを書き、開いた | タブを右クリックして「ビューアを開く」 | エディタの右にビューアが出て、見出し、リスト、コードの色、リンクが描かれる。本文を直すと、打つのが止まってから描き直される |
+| IT-231 | `~/work/m.md` に `<script>alert(1)</script>` を書く | ビューアを見る | スクリプトは動かず、文字として出る |
+| IT-232 | `~/work/d.adoc` に見出しと表を書き、開いた | ビューアを開く | AsciiDoc が HTML で描かれる (見出し、表)。初めて開くときだけ少し待つ |
+| IT-233 | `~/work/p.html` に `<script>` と `<h1>` を書き、開いた | ビューアを開く | `<h1>` は描かれ、スクリプトは動かない (外にも接続しない) |
+| IT-234 | ビューアを開いている | ビューアのタブ (か閉じる操作) で閉じる | ビューアが消え、エディタの幅が元に戻る |
+
+### 4.17 シンタックスハイライト
+
+| 番号 | 事前の状態 | 操作 | 期待する結果 |
+| --- | --- | --- | --- |
+| IT-240 | `~/work/x.css`、`~/work/x.html` (`<script>` と `<style>` を含む)、`~/work/x.js`、`~/work/x.json` を、順に開く | 見る | モードラインが `CSS`、`HTML`、`JavaScript`、`JSON` になる。キーワード、文字列、コメント、数が色分けされる。HTML の `<script>` の中は JavaScript の色、`<style>` の中は CSS の色 |
+| IT-241 | `~/work/x.toml`、`Cargo.lock` を開く | 見る | 節の見出し `[package]`、キー、文字列、コメントに色が付く |
+| IT-242 | `~/work/src/main.rs` と `~/work/x.ts` を開く | 見る | `fn`、型、文字列、コメント、属性に色が付く。TypeScript は `interface`、型の注釈にも付く |
+| IT-243 | `~/work/x.c` と `~/work/x.cc` を開く | 見る | キーワード、型、関数の名前、前処理、文字列、コメントに色が付く。TUI (`rseditor-tui`) でも同じ種類の色が出る |
+
+### 4.18 `*Completions*`
+
+| 番号 | 事前の状態 | 操作 | 期待する結果 |
+| --- | --- | --- | --- |
+| IT-250 | 起動直後 | `M-x` `describe-` Tab Tab | 候補が `*Completions*` に、列を揃えて並ぶ (窓の幅で列の数が変わる)。`Possible completions are:` の行がある |
+| IT-251 | IT-250 の続き | 候補の上でマウスで押す (か、`M-v` で `*Completions*` に移って RET) | その候補が入力に入る |
+| IT-252 | `C-x C-f` `~/` Tab Tab | 候補が長いとき | 1 列で並ぶ。`C-g` で入力をやめると、`*Completions*` の窓が消える |
 
 ### 4.15 速さ
 
 | 番号 | 事前の状態 | 操作 | 期待する結果 |
 | --- | --- | --- | --- |
-| IT-160 | 10 MB のファイル (`seq 1 1500000 > ~/work/big.txt`) | `C-x C-f` で開く | 数秒以内に開く |
-| IT-161 | IT-160 の後 | 文字を打ち続ける、`C-n` を押し続ける、`M->`、`M-<` | 打った文字とカーソルが遅れずに出る |
+| IT-218 | 10 MB のファイル (`seq 1 1500000 > ~/work/big.txt`) | `C-x C-f` で開く | 数秒以内に開く |
+| IT-219 | IT-218 の後 | 文字を打ち続ける、`C-n` を押し続ける、`M->`、`M-<` | 打った文字とカーソルが遅れずに出る |
 
 ## 5. 結果の記録
 

@@ -172,7 +172,8 @@
 - [x] `C-x d` (dired): dired の中のキー (`RET`、`^`、`g`、`m`、`d` など) と、読み込み専用 (`tests/batch/cases/74-dired-marks`、`75-dired-visit`)。
 - [ ] dired: Emacs 30 は、始めの行に空きの量 (`available`) を出す。今は出さない。
 - [ ] dired の `v` (dired-view-file): Emacs は view-mode で開く (`SPC` で送り、`q` で dired に戻る)。今は読み込み専用で開くだけ。
-- [ ] dired の `s` (並べ替え)、`i` (サブディレクトリを足す)、`(` (詳細を隠す)、`M`、`G`、`O`、`T` (属性を変える)、`S`、`H` (リンク)、`!` (シェルのコマンド)、`% R` など (正規表現で名前を変える)、wdired (`C-x C-q`)。
+- [x] dired の `s` (並べ替え)、`M`、`G`、`O`、`T` (属性を変える)、`S`、`H`、`Y` (リンク)、`!`、`X`、`&` (シェルのコマンド)、`=` (diff)、`y` (ファイルの種類)、`* N`、`* c`、`% g` (`lisp/dired-aux.scm`。`tests/batch/cases/77-dired-aux`、`tui/tests/test_dired_aux.rs`)。違い: `&` は終わるまで待つ。`!` の末尾の `;` と `&` は、特別に扱わない。
+- [ ] dired の残り: `i` (サブディレクトリを足す)、`$`、`M-$`、`C-M-n` など (サブディレクトリ)、`(` (詳細を隠す)、`Z`、`c` (圧縮)、`A`、`Q` (中身の検索と置換)、`B`、`L`、`I`、`N`、`P`、`E`、`W`、`a`、`.`、`% C` など (正規表現で名前を変える)、wdired (`C-x C-q`)。
 - [ ] dired の `l` (dired-do-redisplay): Emacs は印を付けた行だけを読み直す。今は、全ての行を読み直す (行の順と印は残す)。
 - [ ] `default-directory`: Emacs はバッファごとに持ち、相対パス (`(find-file ".")` など) は、そこから読む。今は、変数が無く、エディタを動かしたディレクトリから読む。
 - [ ] `window-list`: Emacs は選んだウィンドウから並べる。今は画面の上から並べる。
@@ -287,7 +288,7 @@
 - [x] `C-x C-r` (find-file-read-only), `C-x C-q` (read-only-mode)。
 - [x] `C-x C-d` (list-directory), `C-x C-j` (dired-jump), `C-x 4 d` (dired-other-window)。
 - [x] dired の中のキー (docs/keybindings.md の Dired の表。 `RET`、`^`、`g`、`m`、`u`、`d`、`x`、`C`、`R`、`D`、`+`、`t`、`* /`、`% m`、`k`、`w`、`o`、`C-o`、`j`、`<`、`>`、`M-}` など。前置引数も)。
-- [ ] `auto-revert-mode` (ファイルが書き換わったら読み直す)。
+- [x] `auto-revert-mode`, `global-auto-revert-mode` (`lisp/autorevert.scm`。入力を待つ間に 1 秒ごと `auto-revert-tick` を呼び、`auto-revert-interval` (5 秒) ごとに、書き換えていないバッファを読み直す。`global-auto-revert-non-file-buffers` で dired も)。違い: ファイルの通知 (`auto-revert-use-notify`)、`auto-revert-tail-mode` は無い。
 - [x] 保存するときに、ファイルが外で書き換わっていないか確かめる (`verify-visited-file-modtime`、`set-visited-file-modtime`。Emacs の「X has changed since visited or saved.  Save anyway?」)。
 - [x] 外で書き換わったファイルのバッファを、初めて書き換えるときに確かめる (`ask-user-about-supersession-threat`。「X changed on disk; really edit the buffer? (y, n, r or C-h)」。書き換えの入口 `ensure_writable` が `file-supersession-threat` のエラーを返し、`EditorHost` が聞いてやり直す)。
 - [ ] ファイルの錠 (`.#名前`。`create-lockfiles`)。
@@ -656,6 +657,8 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 ### 作りと画面
 
 - [ ] Scheme のインタプリタを独立させる: `core/src/scheme/` を、エディタの核 (`Editor`, `Buffer`) に頼らない別のクレートに分け、エディタ無しでも使えるようにする。
+- [ ] プロジェクトのツリーで、git の差分があるファイルに色を付ける (年内か年明けのリリースのあと)。案: Tauri のコマンド `git_status(root)` が `git status --porcelain=v1 -z` を読み (他に `git2` / `gix`)、パスごとの状態 (変更、追加、未追跡、削除、衝突) を返す。フロントエンドは `project-tree-<kind>` の色のクラスに状態のクラスを足す。ディレクトリは、中に変更があれば印を付ける。更新は、ツリーを開いたとき、更新ボタン、保存、ウィンドウに戻ったとき。あとで、エディタの左の余白に差分の印 (hunk) も出せる。
+- [ ] AI エージェントとの連携 (案。調べてから決める)。(1) `auto-revert-mode` (済み): エージェントが書き換えたファイルを読み直す。(2) 下のターミナルで `claude` を動かし、リージョン、ファイルのパス、エラーの行をそこへ送るコマンドを足す。(3) rs-editor を MCP サーバにする (`open_file`、`get_buffers`、`get_selection`、`eval`。自分の端末だけに開き、トークンで守る。Claude Code の IDE の仕組みに合わせられるかは未確認)。(4) ACP のクライアントにして、チャットのバッファを持つ。
 - [ ] 画面 (Tauri) でも `*Messages*` バッファでメッセージの記録を見られるようにするか検討する。ターミナルのアプリは `view-echo-area-messages` (`C-h e`) で見られる。
 - [ ] w3m のように、Web のページをエディタの中で見る機能を、Tauri の webview で作れるか検討する。
 
