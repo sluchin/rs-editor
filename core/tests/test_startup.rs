@@ -216,15 +216,14 @@ fn test_load_site_start() {
 }
 
 #[test]
-fn test_apply_options_sets_the_message_language_from_the_help_language() {
+fn test_apply_options_keeps_the_message_language_english_whatever_the_help_language() {
     let commands = setup();
-    // 試験や Emacs との比べは, 英語のまま
-    assert_eq!(commands.eval("message-language").unwrap(), "\"en\"");
     commands.eval("(set! help-language \"ja\")").unwrap();
 
     apply_options(&commands, &Options::default());
 
-    assert_eq!(commands.eval("message-language").unwrap(), "\"ja\"");
+    // ミニバッファに出す文 (問い, メッセージ, 失敗) は, Emacs と同じく英語のまま
+    assert_eq!(commands.eval("message-language").unwrap(), "\"en\"");
 }
 
 #[test]

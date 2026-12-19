@@ -106,7 +106,7 @@ npm run check       # po:check (作り直し忘れ) を含む
 
 - 訳した書式に、`%s` や `%d` を、元と同じ順序と個数で入れる (位置を指定する `%1$s` は使えない)。
 - 実行のときは、`message`、`error`、`user-error` が、最初の引数を、変数 `message-language` の言語で引き直してから、`format` に渡す。訳が無ければ、英語のまま出す。
-- `message-language` の既定は `"en"`。画面のアプリと、ターミナルのアプリは、起動のとき (`startup::apply_options`) に、`help-language` の値 (環境変数から決まる。下の `help-language` を見る) にする。バッチモード (`--batch`) と試験は、英語のまま。
+- `message-language` の既定は `"en"`。ミニバッファとエコー領域に出す文を、Emacs と同じ英語のままにするため、アプリも起動のときに変えない。日本語で出すときは、初期設定ファイルに `(set! message-language "ja")` と書く。
 - Rust が出す失敗は、コマンドが失敗してエコー領域に出すとき (`CommandLoop::finish`) に、`message-language` の言語で訳す。`tools/po/update.py` は、`core/src/error.rs` の種類の説明 (`End of buffer` など) と、`core/src/` の静的な `Err("...")` と `Error::plain("...")` の文を集める。ただし、先頭が小文字の文 (関数や変数の名前で始まる文) と、`expects` を含む文 (Scheme の手続きの使い方の誤り) は集めない。
 - 値を埋め込んだ後の文 (`No such buffer: foo.txt`) は、`%s` を含む書式の一覧 (`core/build.rs` が、PO から `ja.fmt` として作る) と照らして訳す。`tools/po/update.py` は、`Err(format!("..."))` の `{...}` を `%s` に変えて集める。
 - 訳すのは、文全体か、コロンの前の説明だけ (`Wrong type argument: stringp, 3` の `Wrong type argument`)。値を埋め込んだ文の、値の部分は訳さない。

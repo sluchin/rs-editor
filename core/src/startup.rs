@@ -228,10 +228,6 @@ pub fn apply_options<U: Host + LoopUi>(commands: &CommandLoop<U>, options: &Opti
         };
         global.define("user-emacs-directory", Value::String(dir));
     }
-    // メッセージは, アプリでだけ, 環境の言語で出す (`help-language` と同じ. 試験や Emacs との比べは, 英語のまま).
-    if let Some(language) = global.get("help-language") {
-        global.define("message-language", language);
-    }
     global.define("init-file-debug", Value::Boolean(options.debug_init));
     if !options.no_site_lisp {
         if let Some(Value::List(dirs)) = global.get("load-path") {
