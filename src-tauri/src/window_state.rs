@@ -7,6 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{Manager, WebviewWindow};
 
 /// ウィンドウの状態を保存するファイルの名前.
@@ -193,21 +194,58 @@ pub fn position_supported_by(env: &dyn Fn(&str) -> Option<String>) -> bool {
     )
 }
 
+/// アプリが, 環境変数 `GDK_BACKEND` を `x11` にしたか (ターミナルのシェルに, この値を引き継がないための印).
+static FORCED_X11: AtomicBool = AtomicBool::new(false);
+
+/// アプリが, 環境変数 `GDK_BACKEND` を `x11` にしたかを返します.
+///
+/// # Returns
+///
+/// `prefer_x11` が設定したら `true`.
+pub fn forced_x11() -> bool {
+    FORCED_X11.load(Ordering::Relaxed)
+}
+
+/// ターミナルのシェルに渡す, `GDK_BACKEND` を返します.
+///
+/// アプリが `x11` にした値は, シェルから起動する GTK のアプリには, 関係が無いので, GTK の既定の順
+/// (`wayland`, `x11`) に戻します.
+///
+/// # Arguments
+///
+/// * `forced` - アプリが `GDK_BACKEND` を `x11` にしたか.
+///
+/// # Returns
+///
+/// 渡す環境変数 (名前, 値). 引き継いでよければ [`None`].
+pub fn child_gdk_backend(forced: bool) -> Option<(String, String)> {
+    forced.then(|| ("GDK_BACKEND".to_string(), "wayland,x11".to_string()))
+}
+
 /// Wayland の環境で, アプリを XWayland (X11) で動かすよう, 環境変数を設定します.
 ///
 /// # Arguments
 ///
 /// * `env` - 環境変数を読む関数.
 /// * `set_env` - 環境変数を設定する関数 (名前, 値).
+///
+/// # Returns
+///
+/// 設定したら `true`.
 #[cfg(target_os = "linux")]
-pub fn prefer_x11_with(env: &dyn Fn(&str) -> Option<String>, set_env: &mut dyn FnMut(&str, &str)) {
-    if should_use_x11(
+pub fn prefer_x11_with(
+    env: &dyn Fn(&str) -> Option<String>,
+    set_env: &mut dyn FnMut(&str, &str),
+) -> bool {
+    let use_x11 = should_use_x11(
         env("WAYLAND_DISPLAY").as_deref(),
         env("DISPLAY").as_deref(),
         env("GDK_BACKEND").as_deref(),
-    ) {
+    );
+    if use_x11 {
         set_env("GDK_BACKEND", "x11");
     }
+    use_x11
 }
 
 /// Linux の Wayland の環境では, アプリを XWayland (X11) で動かすよう, 環境変数を設定します.
@@ -217,7 +255,8 @@ pub fn prefer_x11_with(env: &dyn Fn(&str) -> Option<String>, set_env: &mut dyn F
 #[cfg(target_os = "linux")]
 #[cfg(not(tarpaulin_include))]
 pub fn prefer_x11() {
-    prefer_x11_with(&env_var, &mut |name, value| std::env::set_var(name, value));
+    let forced = prefer_x11_with(&env_var, &mut |name, value| std::env::set_var(name, value));
+    FORCED_X11.store(forced, Ordering::Relaxed);
 }
 
 /// 画面 (モニター) の領域. 物理ピクセル.

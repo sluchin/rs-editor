@@ -85,10 +85,14 @@ pub fn start_terminal<R: tauri::Runtime>(
     cwd: Option<String>,
 ) -> Result<(), String> {
     use tauri::{Emitter, Manager};
-    let shell = terminal_shell(
+    let mut shell = terminal_shell(
         &rs_pty::shell::detect_mingw_shells(),
         &rs_pty::pty::default_shell(),
     )?;
+    // アプリが XWayland にした設定を, シェルから起動するアプリに引き継がない
+    shell.env.extend(crate::window_state::child_gdk_backend(
+        crate::window_state::forced_x11(),
+    ));
     let output_app = app.clone();
     let exit_app = app.clone();
     let session = rs_pty::pty::PtySession::spawn(

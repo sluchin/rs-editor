@@ -240,21 +240,33 @@ fn fake_env(vars: &'static [(&'static str, &'static str)]) -> impl Fn(&str) -> O
 #[test]
 fn test_prefer_x11_with_conditions() {
     let mut set = Vec::new();
-    prefer_x11_with(
+    assert!(prefer_x11_with(
         &fake_env(&[("WAYLAND_DISPLAY", "wayland-0"), ("DISPLAY", ":0")]),
         &mut |name, value| set.push((name.to_string(), value.to_string())),
-    );
+    ));
     assert_eq!(set, vec![("GDK_BACKEND".to_string(), "x11".to_string())]);
 
     // 利用者が GDK_BACKEND を指定していれば, 変えない.
-    prefer_x11_with(
+    assert!(!prefer_x11_with(
         &fake_env(&[
             ("WAYLAND_DISPLAY", "wayland-0"),
             ("DISPLAY", ":0"),
             ("GDK_BACKEND", "wayland"),
         ]),
         &mut |_, _| panic!("呼ばれないこと"),
+    ));
+}
+
+#[test]
+fn test_the_shell_does_not_inherit_the_x11_setting_of_the_app() {
+    // アプリが x11 にしたときだけ, シェルには, GTK の既定の順を渡す
+    assert_eq!(
+        child_gdk_backend(true),
+        Some(("GDK_BACKEND".to_string(), "wayland,x11".to_string()))
     );
+    assert_eq!(child_gdk_backend(false), None);
+    // 試験では, prefer_x11 を呼ばない
+    assert!(!forced_x11());
 }
 
 /// テスト用のウィンドウ. `fail` が `true` の場合は, すべての操作に失敗する.
