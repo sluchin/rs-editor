@@ -401,6 +401,8 @@ impl Editor {
         }
         if shown != name {
             let previous = std::mem::replace(shown, name.to_string());
+            // 別のバッファを出し直したら, `display-buffer` が作った印は, 無くなる
+            self.display_created.remove(&window);
             let names = self.window_prev.entry(window).or_default();
             names.retain(|n| *n != previous && n != name);
             names.insert(0, previous);

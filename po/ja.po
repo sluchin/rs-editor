@@ -5165,6 +5165,151 @@ msgctxt "function:howm-menu-last-update"
 msgid "Return the current date and time for the menu, for %here%."
 msgstr "メニューの, 今の日時を返す (%here% 用)"
 
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-current-buffer"
+msgid ""
+"Return the name of the buffer on the current line.\n"
+"If there is none, signal an error unless OPTIONAL (the first argument) is non-nil."
+msgstr ""
+"今の行のバッファの名前を返す.\n"
+"無ければ, OPTIONAL (最初の引数) が nil でない場合を除き, エラーにする."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-forward"
+msgid "Mark the buffers on the next ARG lines with `>' (the one on this line first)."
+msgstr "次の ARG 行のバッファに `>' の印を付ける (この行が最初)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-unmark-forward"
+msgid "Unmark the buffers on the next ARG lines."
+msgstr "次の ARG 行のバッファの印を消す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-unmark-backward"
+msgid "Move up and unmark the buffer there."
+msgstr "1 行上に動いて, そこのバッファの印を消す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-for-delete"
+msgid "Mark the buffers on the next ARG lines for deletion with `x'."
+msgstr "次の ARG 行のバッファに, `x' で消す印を付ける."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-toggle-marks"
+msgid "Toggle which buffers are marked with `>'."
+msgstr "`>' の印のバッファを入れ替える."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-unmark-all-marks"
+msgid "Unmark all buffers."
+msgstr "全てのバッファの印を消す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-update"
+msgid "Regenerate the list of all buffers, and show the killed lines again."
+msgstr "全てのバッファの一覧を作り直し, 隠した行をまた出す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-kill-lines"
+msgid "Hide all of the marked lines in the Ibuffer list."
+msgstr "印を付けた行を, 一覧から隠す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-kill-on-deletion-marks"
+msgid "Kill buffers marked for deletion as with `d'."
+msgstr "`d' で消す印を付けたバッファを消す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-visit-buffer"
+msgid "Visit the buffer on this line."
+msgstr "この行のバッファを出す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-visit-buffer-other-window"
+msgid "Visit the buffer on this line in another window."
+msgstr "この行のバッファを, 別のウィンドウに出す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-save"
+msgid "Save marked buffers as with `save-buffer'."
+msgstr "印を付けたバッファを, `save-buffer' のように保存する."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-toggle-read-only"
+msgid "Toggle read only status in marked buffers."
+msgstr "印を付けたバッファの, 読み込み専用を切り替える."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-delete"
+msgid "Kill marked buffers as with `kill-this-buffer'."
+msgstr "印を付けたバッファを消す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-unsaved-buffers"
+msgid "Mark all modified buffers that have an associated file."
+msgstr "ファイルがあり, 変えたバッファ全てに印を付ける."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-read-only-buffers"
+msgid "Mark all read-only buffers."
+msgstr "読み込み専用のバッファ全てに印を付ける."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-by-name-regexp"
+msgid ""
+"Mark all buffers whose name matches REGEXP.\n"
+"Interactively, read REGEXP in the minibuffer."
+msgstr ""
+"名前が REGEXP に合うバッファ全てに印を付ける.\n"
+"対話では, REGEXP をミニバッファで読む."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-sort-by-alphabetic"
+msgid "Sort the buffers by their names."
+msgstr "バッファを名前で並べる."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-sort-by-recency"
+msgid "Sort the buffers by how recently they were used."
+msgstr "バッファを, 使った新しい順に並べる."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-sort-by-major-mode"
+msgid "Sort the buffers by their major modes."
+msgstr "バッファをメジャーモードで並べる."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-sort-by-filename/process"
+msgid "Sort the buffers by their file names."
+msgstr "バッファをファイル名で並べる."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-sort-by-size"
+msgid "Sort the buffers by their sizes."
+msgstr "バッファを大きさで並べる."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-invert-sorting"
+msgid "Toggle whether or not sorting is in reverse order."
+msgstr "並べ方の向きを逆にする."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-toggle-sorting-mode"
+msgid "Toggle the current sorting mode."
+msgstr "並べ方を切り替える."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer"
+msgid ""
+"Begin using Ibuffer to edit a list of buffers.\n"
+"Type `h' after entering ibuffer for more information.\n"
+"The optional arguments are OTHER-WINDOW-P (use another window), NAME (the name of the\n"
+"Ibuffer buffer), QUALIFIERS (ignored) and NOSELECT (do not select the Ibuffer buffer)."
+msgstr ""
+"Ibuffer でバッファの一覧を使い始める.\n"
+"`h' を押すと, 使い方が出る.\n"
+"引数は, OTHER-WINDOW-P (別のウィンドウを使う), NAME (Ibuffer のバッファの名前), QUALIFIERS (無視する), NOSELECT (Ibuffer のバッファを選ばない)."
+
 #: lisp/ielm.scm
 msgctxt "variable:ielm-prompt"
 msgid "Prompt used in the *ielm* buffer."
@@ -12948,11 +13093,6 @@ msgstr ""
 "前置引数があれば, 後ろに回さずバッファを消す."
 
 #: lisp/window.scm
-msgctxt "function:window--prev-buffer-than"
-msgid "The buffer the selected window showed before, other than NAME and still live; #f if none."
-msgstr ""
-
-#: lisp/window.scm
 msgctxt "function:scroll-other-window"
 msgid ""
 "Scroll next window upward ARG lines; or near full screen if no ARG.\n"
@@ -14210,6 +14350,26 @@ msgstr "ここで動かせる操作はありません"
 #: lisp/howm.scm
 msgid "No menu: %s"
 msgstr "メニューがありません: %s"
+
+#: lisp/ibuffer.scm
+msgid "No buffers marked; use `d' to mark a buffer"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Operation finished; killed %d buffers"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Marked %d buffers"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Mark by name (regexp): "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Commands: m, u, t, RET, g, k, S, D, Q; q to quit; h for help"
+msgstr ""
 
 #: lisp/ielm.scm
 msgid "No prompt in this buffer"

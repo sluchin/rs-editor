@@ -292,7 +292,7 @@ With a prefix argument, kill the buffer instead of burying it."
     (if (and kill (get-buffer name)) (kill-buffer name))))
 
 (define (window--prev-buffer-than name)
-  "The buffer the selected window showed before, other than NAME and still live; #f if none."
+  ;; The buffer the selected window showed before, other than NAME and still live; #f if none.
   (let loop ((names (window-prev-buffers (selected-window))))
     (cond ((null? names) #f)
           ((and (not (equal? (car names) name)) (get-buffer (car names))) (car names))

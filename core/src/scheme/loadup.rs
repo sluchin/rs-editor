@@ -36,6 +36,10 @@ pub const FILES: &[(&str, &str)] = &[
         "lisp/buff-menu.scm",
         include_str!("../../../lisp/buff-menu.scm"),
     ),
+    (
+        "lisp/ibuffer.scm",
+        include_str!("../../../lisp/ibuffer.scm"),
+    ),
 ];
 
 /// エディタの基本のコマンド (Emacs の `simple.el` などに当たる). 画面とターミナルのアプリが, コマンドループを作るときに,

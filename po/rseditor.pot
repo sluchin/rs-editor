@@ -4574,6 +4574,144 @@ msgctxt "function:howm-menu-last-update"
 msgid "Return the current date and time for the menu, for %here%."
 msgstr ""
 
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-current-buffer"
+msgid ""
+"Return the name of the buffer on the current line.\n"
+"If there is none, signal an error unless OPTIONAL (the first argument) is non-nil."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-forward"
+msgid "Mark the buffers on the next ARG lines with `>' (the one on this line first)."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-unmark-forward"
+msgid "Unmark the buffers on the next ARG lines."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-unmark-backward"
+msgid "Move up and unmark the buffer there."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-for-delete"
+msgid "Mark the buffers on the next ARG lines for deletion with `x'."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-toggle-marks"
+msgid "Toggle which buffers are marked with `>'."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-unmark-all-marks"
+msgid "Unmark all buffers."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-update"
+msgid "Regenerate the list of all buffers, and show the killed lines again."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-kill-lines"
+msgid "Hide all of the marked lines in the Ibuffer list."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-kill-on-deletion-marks"
+msgid "Kill buffers marked for deletion as with `d'."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-visit-buffer"
+msgid "Visit the buffer on this line."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-visit-buffer-other-window"
+msgid "Visit the buffer on this line in another window."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-save"
+msgid "Save marked buffers as with `save-buffer'."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-toggle-read-only"
+msgid "Toggle read only status in marked buffers."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-delete"
+msgid "Kill marked buffers as with `kill-this-buffer'."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-unsaved-buffers"
+msgid "Mark all modified buffers that have an associated file."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-read-only-buffers"
+msgid "Mark all read-only buffers."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-by-name-regexp"
+msgid ""
+"Mark all buffers whose name matches REGEXP.\n"
+"Interactively, read REGEXP in the minibuffer."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-sort-by-alphabetic"
+msgid "Sort the buffers by their names."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-sort-by-recency"
+msgid "Sort the buffers by how recently they were used."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-sort-by-major-mode"
+msgid "Sort the buffers by their major modes."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-sort-by-filename/process"
+msgid "Sort the buffers by their file names."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-sort-by-size"
+msgid "Sort the buffers by their sizes."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-invert-sorting"
+msgid "Toggle whether or not sorting is in reverse order."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-toggle-sorting-mode"
+msgid "Toggle the current sorting mode."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer"
+msgid ""
+"Begin using Ibuffer to edit a list of buffers.\n"
+"Type `h' after entering ibuffer for more information.\n"
+"The optional arguments are OTHER-WINDOW-P (use another window), NAME (the name of the\n"
+"Ibuffer buffer), QUALIFIERS (ignored) and NOSELECT (do not select the Ibuffer buffer)."
+msgstr ""
+
 #: lisp/ielm.scm
 msgctxt "variable:ielm-prompt"
 msgid "Prompt used in the *ielm* buffer."
@@ -11352,11 +11490,6 @@ msgid ""
 msgstr ""
 
 #: lisp/window.scm
-msgctxt "function:window--prev-buffer-than"
-msgid "The buffer the selected window showed before, other than NAME and still live; #f if none."
-msgstr ""
-
-#: lisp/window.scm
 msgctxt "function:scroll-other-window"
 msgid ""
 "Scroll next window upward ARG lines; or near full screen if no ARG.\n"
@@ -12564,6 +12697,26 @@ msgstr ""
 
 #: lisp/howm.scm
 msgid "No menu: %s"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "No buffers marked; use `d' to mark a buffer"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Operation finished; killed %d buffers"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Marked %d buffers"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Mark by name (regexp): "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Commands: m, u, t, RET, g, k, S, D, Q; q to quit; h for help"
 msgstr ""
 
 #: lisp/ielm.scm

@@ -1,0 +1,402 @@
+;;; ibuffer.scm --- an advanced buffer list -*- scheme -*-
+
+;; Emacs の ibuffer.el に当たるもの (`ibuffer`).
+;; 見出しの行 (header-line) が無いので, 見出しを本文に書く (Emacs のバッチモードと同じ).
+;; 一覧は, 1 つのグループ ("Default") だけ. フィルターとグループは無い.
+
+(define ibuffer--marks '())
+
+(define ibuffer--killed '())
+
+(define ibuffer--names '())
+
+(define ibuffer--sorting-mode 'recency)
+
+(define ibuffer--sorting-reversep #f)
+
+(define ibuffer-sorting-modes '(recency alphabetic filename/process major-mode size))
+
+(define ibuffer--first-line 4)
+
+;; Pad or elide TEXT to WIDTH columns, then add the one space between columns.
+(define (ibuffer--column text width right)
+  (let* ((text (if (> (string-width text) width)
+                   (string-append (substring text 0 (- width 3)) "...")
+                   text))
+         (fill (buff-menu--spaces (- width (string-width text)))))
+    (if right
+        (string-append fill text " ")
+        (string-append text fill " "))))
+
+(define (ibuffer--listed-p name)
+  (not (or (equal? (substring name 0 1) " ")
+           (equal? name "*Ibuffer*"))))
+
+(define (ibuffer--buffer-size name)
+  (with-current-buffer name (buffer-size)))
+
+(define (ibuffer--mode-name name)
+  (buff-menu--mode-name (with-current-buffer name (syntax-dialect))))
+
+;; Return the predicate that orders two buffer names for the sorting MODE.
+(define (ibuffer--sort-key-less mode)
+  (case mode
+    ((alphabetic) string<)
+    ((filename/process) (lambda (a b) (string< (or (buffer-file-name a) "") (or (buffer-file-name b) ""))))
+    ((major-mode) (lambda (a b) (string< (ibuffer--mode-name a) (ibuffer--mode-name b))))
+    ((size) (lambda (a b) (< (ibuffer--buffer-size a) (ibuffer--buffer-size b))))
+    (else #f)))
+
+(define (ibuffer--insert-sort less names)
+  (let loop ((rest names) (sorted '()))
+    (if (null? rest)
+        sorted
+        (loop (cdr rest)
+              (let place ((before '()) (after sorted))
+                (cond ((null? after) (append (reverse before) (list (car rest))))
+                      ((less (car rest) (car after))
+                       (append (reverse before) (cons (car rest) after)))
+                      (else (place (cons (car after) before) (cdr after)))))))))
+
+(define (ibuffer--sorted names)
+  (let* ((less (ibuffer--sort-key-less ibuffer--sorting-mode))
+         (sorted (if less (ibuffer--insert-sort less names) names)))
+    (if ibuffer--sorting-reversep (reverse sorted) sorted)))
+
+(define (ibuffer--mark name)
+  (let ((entry (assoc name ibuffer--marks)))
+    (if entry (cadr entry) " ")))
+
+(define (ibuffer--row name)
+  (let ((file (buffer-file-name name)))
+    (string-append (ibuffer--mark name)
+                   (if (buffer-modified-p name) "*" " ")
+                   (if (with-current-buffer name (buffer-read-only)) "%" " ")
+                   "  "
+                   (ibuffer--column name 18 #f)
+                   (ibuffer--column (number->string (ibuffer--buffer-size name)) 9 #t)
+                   (ibuffer--column (ibuffer--mode-name name) 16 #f)
+                   (if file (buff-menu--file-name file) "")
+                   "\n")))
+
+(define (ibuffer--summary names)
+  (let* ((files (length (filter buffer-file-name names)))
+         (total (apply + (map ibuffer--buffer-size names))))
+    (string-append "     "
+                   (ibuffer--column (format "%d buffer%s" (length names) (if (= (length names) 1) "" "s")) 18 #f)
+                   (ibuffer--column (number->string total) 9 #t)
+                   (ibuffer--column "" 16 #f)
+                   (cond ((= files 0) "No files")
+                         ((= files 1) "1 file")
+                         (else (format "%d files" files)))
+                   ", no processes")))
+
+;; Rewrite the list in *Ibuffer*.
+;; The point goes to the line of the buffer CURRENT, or, if CURRENT is `keep', stays where it was.
+;; If REUSE (the first of the other arguments) is non-nil, sort the lines as they are, instead of
+;; the list of buffers (as `ibuffer-redisplay' does after a change of the sorting).
+(define (ibuffer--redraw current . reuse)
+  (let* ((old-point (point))
+         (listed (filter (lambda (name) (and (ibuffer--listed-p name) (not (member name ibuffer--killed))))
+                         (buffer-list)))
+         (base (if (and (pair? reuse) (car reuse))
+                   (filter (lambda (name) (member name listed)) ibuffer--names)
+                   listed))
+         (names (ibuffer--sorted base)))
+    (set! ibuffer--names names)
+    (set! ibuffer--marks (filter (lambda (entry) (member (car entry) names)) ibuffer--marks))
+    (set-buffer-read-only #f)
+    (delete-region (point-min) (point-max))
+    (insert (string-append " MRL " (ibuffer--column "Name" 18 #f) (ibuffer--column "Size" 9 #t)
+                           (ibuffer--column "Mode" 16 #f) "Filename/Process\n"
+                           " --- " (ibuffer--column "----" 18 #f) (ibuffer--column "----" 9 #t)
+                           (ibuffer--column "----" 16 #f) "----------------\n"
+                           "[ Default ]\n"
+                           (apply string-append (map ibuffer--row names))
+                           "\n"
+                           (ibuffer--summary names)))
+    (set-buffer-modified-p #f)
+    (set-buffer-read-only #t)
+    (goto-char (point-min))
+    (forward-line (- ibuffer--first-line 1))
+    (if (eq? current 'keep)
+        (begin (goto-char (min old-point (point-max))) (beginning-of-line))
+        (let ((index (let loop ((rest names) (i 0))
+                       (cond ((null? rest) #f)
+                             ((equal? (car rest) current) i)
+                             (else (loop (cdr rest) (+ i 1)))))))
+          (if index (forward-line index))))))
+
+;; Return the index in `ibuffer--names' of the current line, or #f off the list of buffers.
+(define (ibuffer--line-index)
+  (let ((n (- (simple--count-lines (point-min) (line-beginning-position)) (- ibuffer--first-line 1))))
+    (and (>= n 0) (< n (length ibuffer--names)) n)))
+
+(define (ibuffer-current-buffer . args)
+  "Return the name of the buffer on the current line.
+If there is none, signal an error unless OPTIONAL (the first argument) is non-nil."
+  (let* ((n (ibuffer--line-index))
+         (name (and n (list-ref ibuffer--names n))))
+    (cond ((and name (member name (buffer-list))) name)
+          ((and (pair? args) (car args)) #f)
+          (name (error "This buffer has been killed"))
+          (else (error "No buffer on this line")))))
+
+(define (ibuffer--current-or-false)
+  (ibuffer-current-buffer #t))
+
+(define (ibuffer--set-mark name mark)
+  (set! ibuffer--marks
+        (let ((rest (filter (lambda (entry) (not (equal? (car entry) name))) ibuffer--marks)))
+          (if (equal? mark " ") rest (cons (list name mark) rest)))))
+
+;; The names of the buffers marked with MARK.
+(define (ibuffer--marked mark)
+  (filter (lambda (name) (equal? (ibuffer--mark name) mark)) ibuffer--names))
+
+;; The buffers the operation works on: the marked ones, or else the one of the current line.
+(define (ibuffer--targets)
+  (let ((marked (ibuffer--marked ">")))
+    (if (null? marked)
+        (let ((name (ibuffer-current-buffer)))
+          (ibuffer--set-mark name ">")
+          (list name))
+        marked)))
+
+;; Redraw the list, keeping the point on the buffer of the current line if it is still listed.
+(define (ibuffer--refresh)
+  (let ((name (ibuffer--current-or-false)))
+    (ibuffer--redraw (if (and name (ibuffer--listed-p name)) name 'keep))))
+
+;; Put MARK on the current line, then move MOVE lines.
+(define (ibuffer--mark-line mark move)
+  (let ((name (ibuffer-current-buffer)))
+    (ibuffer--set-mark name mark)
+    (ibuffer--redraw 'keep)
+    (forward-line move)))
+
+(define-command (ibuffer-mark-forward . args)
+  "Mark the buffers on the next ARG lines with `>' (the one on this line first)."
+  (let ((n (simple--arg args)))
+    (let loop ((i (abs n)))
+      (when (> i 0)
+        (ibuffer--mark-line ">" (if (< n 0) -1 1))
+        (loop (- i 1)))))
+  #f)
+
+(define-command (ibuffer-unmark-forward . args)
+  "Unmark the buffers on the next ARG lines."
+  (let ((n (simple--arg args)))
+    (let loop ((i (abs n)))
+      (when (> i 0)
+        (ibuffer--mark-line " " (if (< n 0) -1 1))
+        (loop (- i 1)))))
+  #f)
+
+(define-command (ibuffer-unmark-backward . args)
+  "Move up and unmark the buffer there."
+  (let ((n (simple--arg args)))
+    (let loop ((i (abs n)))
+      (when (> i 0)
+        (forward-line (if (< n 0) 1 -1))
+        (ibuffer--mark-line " " 0)
+        (loop (- i 1)))))
+  #f)
+
+(define-command (ibuffer-mark-for-delete . args)
+  "Mark the buffers on the next ARG lines for deletion with `x'."
+  (let ((n (simple--arg args)))
+    (let loop ((i (abs n)))
+      (when (> i 0)
+        (ibuffer--mark-line "D" (if (< n 0) -1 1))
+        (loop (- i 1)))))
+  #f)
+
+(define-command (ibuffer-toggle-marks)
+  "Toggle which buffers are marked with `>'."
+  (begin
+    (for-each (lambda (name)
+                (let ((mark (ibuffer--mark name)))
+                  (cond ((equal? mark ">") (ibuffer--set-mark name " "))
+                        ((equal? mark " ") (ibuffer--set-mark name ">")))))
+              ibuffer--names)
+    (ibuffer--redraw 'keep))
+  #f)
+
+(define-command (ibuffer-unmark-all-marks)
+  "Unmark all buffers."
+  (begin
+    (set! ibuffer--marks '())
+    (ibuffer--redraw 'keep))
+  #f)
+
+(define-command (ibuffer-update . args)
+  "Regenerate the list of all buffers, and show the killed lines again."
+  (set! ibuffer--killed '())
+  (ibuffer--refresh)
+  #f)
+
+(define-command (ibuffer-do-kill-lines)
+  "Hide all of the marked lines in the Ibuffer list."
+  (let ((marked (filter (lambda (name) (not (equal? (ibuffer--mark name) " "))) ibuffer--names)))
+    (set! ibuffer--killed (append marked ibuffer--killed))
+    (set! ibuffer--marks (filter (lambda (entry) (not (member (car entry) ibuffer--killed))) ibuffer--marks))
+    (ibuffer--redraw 'keep))
+  #f)
+
+(define-command (ibuffer-do-kill-on-deletion-marks)
+  "Kill buffers marked for deletion as with `d'."
+  (let ((marked (ibuffer--marked "D")))
+    (if (null? marked)
+        (message "No buffers marked; use `d' to mark a buffer")
+        (when (y-or-n-p (format "Really kill %d buffers? " (length marked)))
+          (for-each (lambda (name) (if (get-buffer name) (kill-buffer name))) marked)
+          (ibuffer--refresh)
+          (message "Operation finished; killed %d buffers" (length marked)))))
+  #f)
+
+(define-command (ibuffer-visit-buffer)
+  "Visit the buffer on this line."
+  (switch-to-buffer (ibuffer-current-buffer))
+  #f)
+
+(define-command (ibuffer-visit-buffer-other-window)
+  "Visit the buffer on this line in another window."
+  (switch-to-buffer-other-window (ibuffer-current-buffer))
+  #f)
+
+(define-command (ibuffer-do-save)
+  "Save marked buffers as with `save-buffer'."
+  (for-each (lambda (name)
+              (when (and (buffer-file-name name) (buffer-modified-p name))
+                (with-current-buffer name (save-buffer))))
+            (ibuffer--targets))
+  (ibuffer--refresh)
+  #f)
+
+(define-command (ibuffer-do-toggle-read-only)
+  "Toggle read only status in marked buffers."
+  (for-each (lambda (name) (with-current-buffer name (set-buffer-read-only (not (buffer-read-only)))))
+            (ibuffer--targets))
+  (ibuffer--refresh)
+  #f)
+
+(define-command (ibuffer-do-delete)
+  "Kill marked buffers as with `kill-this-buffer'."
+  (let ((targets (ibuffer--targets)))
+    (when (y-or-n-p (format "Really kill %d buffers? " (length targets)))
+      (for-each (lambda (name) (if (get-buffer name) (kill-buffer name))) targets)
+      (ibuffer--refresh)))
+  #f)
+
+(define (ibuffer--mark-matching test)
+  (let ((count 0))
+    (for-each (lambda (name)
+                (when (test name)
+                  (ibuffer--set-mark name ">")
+                  (set! count (+ count 1))))
+              ibuffer--names)
+    (ibuffer--redraw 'keep)
+    (message "Marked %d buffers" count)))
+
+(define-command (ibuffer-mark-unsaved-buffers)
+  "Mark all modified buffers that have an associated file."
+  (ibuffer--mark-matching (lambda (name) (and (buffer-file-name name) (buffer-modified-p name))))
+  #f)
+
+(define-command (ibuffer-mark-read-only-buffers)
+  "Mark all read-only buffers."
+  (ibuffer--mark-matching (lambda (name) (with-current-buffer name (buffer-read-only))))
+  #f)
+
+(define-command (ibuffer-mark-by-name-regexp . args)
+  "Mark all buffers whose name matches REGEXP.
+Interactively, read REGEXP in the minibuffer."
+  (let ((regexp (if (pair? args) (car args) (read-string "Mark by name (regexp): "))))
+    (ibuffer--mark-matching (lambda (name) (string-match regexp name))))
+  #f)
+
+(define (ibuffer--sort-by mode)
+  (if (eq? ibuffer--sorting-mode mode)
+      (set! ibuffer--sorting-reversep (not ibuffer--sorting-reversep))
+      (set! ibuffer--sorting-mode mode))
+  (ibuffer--redraw 'keep #t))
+
+(define-command (ibuffer-do-sort-by-alphabetic)
+  "Sort the buffers by their names."
+  (ibuffer--sort-by 'alphabetic)
+  #f)
+
+(define-command (ibuffer-do-sort-by-recency)
+  "Sort the buffers by how recently they were used."
+  (ibuffer--sort-by 'recency)
+  #f)
+
+(define-command (ibuffer-do-sort-by-major-mode)
+  "Sort the buffers by their major modes."
+  (ibuffer--sort-by 'major-mode)
+  #f)
+
+(define-command (ibuffer-do-sort-by-filename/process)
+  "Sort the buffers by their file names."
+  (ibuffer--sort-by 'filename/process)
+  #f)
+
+(define-command (ibuffer-do-sort-by-size)
+  "Sort the buffers by their sizes."
+  (ibuffer--sort-by 'size)
+  #f)
+
+(define-command (ibuffer-invert-sorting)
+  "Toggle whether or not sorting is in reverse order."
+  (set! ibuffer--sorting-reversep (not ibuffer--sorting-reversep))
+  (ibuffer--redraw 'keep #t)
+  #f)
+
+(define-command (ibuffer-toggle-sorting-mode)
+  "Toggle the current sorting mode."
+  (let ((rest (member ibuffer--sorting-mode ibuffer-sorting-modes)))
+    (set! ibuffer--sorting-mode
+          (if (and rest (pair? (cdr rest))) (cadr rest) (car ibuffer-sorting-modes))))
+  (ibuffer--redraw 'keep #t)
+  #f)
+
+(define (ibuffer--longer-p list n)
+  ;; Return #t if LIST has more than N elements.
+  (> (length list) n))
+
+(define (ibuffer--install-keys)
+  (for-each (lambda (binding) (local-set-key (car binding) (cadr binding)))
+            '(("m" ibuffer-mark-forward) ("u" ibuffer-unmark-forward) ("DEL" ibuffer-unmark-backward)
+              ("d" ibuffer-mark-for-delete) ("C-d" ibuffer-mark-for-delete) ("t" ibuffer-toggle-marks)
+              ("U" ibuffer-unmark-all-marks) ("g" ibuffer-update) ("k" ibuffer-do-kill-lines)
+              ("x" ibuffer-do-kill-on-deletion-marks) ("q" quit-window)
+              ("RET" ibuffer-visit-buffer) ("e" ibuffer-visit-buffer) ("f" ibuffer-visit-buffer)
+              ("o" ibuffer-visit-buffer-other-window) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
+              ("D" ibuffer-do-delete) ("n" next-line) ("p" previous-line) ("SPC" next-line)
+              ("s a" ibuffer-do-sort-by-alphabetic) ("s v" ibuffer-do-sort-by-recency)
+              ("s m" ibuffer-do-sort-by-major-mode) ("s f" ibuffer-do-sort-by-filename/process)
+              ("s s" ibuffer-do-sort-by-size) ("s i" ibuffer-invert-sorting) ("," ibuffer-toggle-sorting-mode)
+              ("* u" ibuffer-mark-unsaved-buffers) ("* r" ibuffer-mark-read-only-buffers)
+              ("% n" ibuffer-mark-by-name-regexp))))
+
+(define-command (ibuffer . args)
+  "Begin using Ibuffer to edit a list of buffers.
+Type `h' after entering ibuffer for more information.
+The optional arguments are OTHER-WINDOW-P (use another window), NAME (the name of the
+Ibuffer buffer), QUALIFIERS (ignored) and NOSELECT (do not select the Ibuffer buffer)."
+  (let* ((other-window (and (pair? args) (car args)))
+         (name (or (and (pair? args) (pair? (cdr args)) (cadr args)) "*Ibuffer*"))
+         (noselect (and (ibuffer--longer-p args 3) (list-ref args 3)))
+         (old (buffer-name)))
+    (get-buffer-create name)
+    (set! ibuffer--killed '())
+    (set! ibuffer--marks '())
+    (with-current-buffer name
+      (ibuffer--install-keys)
+      (ibuffer--redraw #f))
+    (cond (noselect (display-buffer name))
+          (other-window (switch-to-buffer-other-window name))
+          (else (switch-to-buffer name)))
+    (message "Commands: m, u, t, RET, g, k, S, D, Q; q to quit; h for help"))
+  #f)
