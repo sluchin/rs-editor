@@ -387,8 +387,7 @@ The optional arguments are OTHER-WINDOW-P (use another window), NAME (the name o
 Ibuffer buffer), QUALIFIERS (ignored) and NOSELECT (do not select the Ibuffer buffer)."
   (let* ((other-window (and (pair? args) (car args)))
          (name (or (and (pair? args) (pair? (cdr args)) (cadr args)) "*Ibuffer*"))
-         (noselect (and (ibuffer--longer-p args 3) (list-ref args 3)))
-         (old (buffer-name)))
+         (noselect (and (ibuffer--longer-p args 3) (list-ref args 3))))
     (get-buffer-create name)
     (set! ibuffer--killed '())
     (set! ibuffer--marks '())
