@@ -834,7 +834,13 @@ If DO-NOT-MOVE (the optional second argument) is true, do not rotate the yanking
   "Delete the text between FROM and TO and save it in the kill ring.
 If the previous command was a kill, append the text to its kill."
   (let ((text (buffer-substring from to)))
-    (delete-region from to)
+    (condition-case err
+        (delete-region from to)
+      (text-read-only
+       ;; like Emacs, copy the read-only text to the kill ring, and name the buffer in the error
+       (kill-new text)
+       (set! this-command 'kill-region)
+       (signal 'text-read-only (list (string->symbol (format "#<buffer %s>" (buffer-name)))))))
     (if (equal? last-command 'kill-region)
         (kill-append text (< to from))
         (kill-new text))

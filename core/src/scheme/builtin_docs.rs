@@ -113,6 +113,17 @@ pub static DOCS: &[(&str, &str)] = &[
     ("scan-error-reason", "Return the message of the scan error ERROR.\n\n(scan-error-reason ERROR)"),
     ("set-buffer-directory", "Set the default directory of the current buffer.\n\n(set-buffer-directory DIRECTORY)"),
     ("set-buffer-minor-mode", "Turn the minor mode NAME on (VALUE true) or off (VALUE false) in the current buffer only.\nThe screen shows `visual-line', `display-line-numbers' and `hl-line'.\n\n(set-buffer-minor-mode NAME VALUE)"),
+    ("put-text-property", "Set the `read-only' property of the text from START to END to VALUE (the other properties are not supported).\n\n(put-text-property START END PROP VALUE)"),
+    ("remove-text-properties", "Remove the `read-only' property of the text from START to END, when PROPS (a list like (read-only nil)) names it.\n\n(remove-text-properties START END PROPS)"),
+    ("put-read-only-text", "Make the text from START to END read-only, like (put-text-property START END 'read-only t), with the stickiness of the text properties.
+FRONT-STICKY true: inserting before the text is refused too (`front-sticky'). REAR-NONSTICKY true: inserting after it is allowed (`rear-nonsticky').
+LAZY true: the text is read-only after the first change of its line (the change goes through), as Emacs's wdired does with `before-change-functions'.
+
+(put-read-only-text START END [FRONT-STICKY [REAR-NONSTICKY [LAZY]]])"),
+    ("set-inhibit-read-only", "Let the read-only text of the current buffer be changed (VALUE true), like binding `inhibit-read-only'.
+
+(set-inhibit-read-only VALUE)"),
+    ("get-text-property", "Return true if the character at POSITION has the `read-only' property (any other PROP gives #f).\n\n(get-text-property POSITION PROP)"),
     ("set-buffer-read-only", "Make the current buffer read-only (VALUE true) or writable (VALUE false).\n\n(set-buffer-read-only VALUE)"),
     ("set-buffer-undo-list", "Set the undo list of the current buffer to LIST.\n\n(set-buffer-undo-list LIST)"),
     ("set-current-prefix-arg", "Set the prefix argument of the current command to ARG.\n\n(set-current-prefix-arg ARG)"),

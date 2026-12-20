@@ -431,7 +431,7 @@ rs-filer のキーとの違いは [dired_vs_rs_filer.md](dired_vs_rs_filer.md) �
 
 | キー | コマンド | 説明 | 状況 |
 | ------ | --------- | ------ | ------ |
-| `C-x C-q` | dired-toggle-read-only | 一覧を編集して名前を変える (wdired。`C-c C-c` で確定、`C-c ESC` か `C-c C-k` で取り消し。権限は、`wdired-allow-to-change-permissions` が真のときだけ書き換える。名前の外を、読み込み専用にはしない) | 一部 |
+| `C-x C-q` | dired-toggle-read-only | 一覧を編集して名前を変える (wdired。`C-c C-c` で確定、`C-c ESC` か `C-c C-k` で取り消し。名前より前 (印、権限、日付) と、リンクの矢印は読み込み専用で、行の最初の変更の後から効く。権限は、`wdired-allow-to-change-permissions` が真のときだけ書き換える) | 一部 |
 | `C-/` / `C-x u` | dired-undo | マークなどを元に戻す | 実装済み |
 | `M-s f C-s` / `M-s f C-M-s` | dired-isearch-filenames(-regexp) | ファイル名だけを isearch | 実装済み |
 | `M-s a C-s` / `M-s a C-M-s` | dired-do-isearch(-regexp) | マークしたファイルの中身を isearch | 実装済み (失敗した後の `C-s` で、次のファイルへ移る) |
@@ -463,7 +463,7 @@ rs-filer のキーとの違いは [dired_vs_rs_filer.md](dired_vs_rs_filer.md) �
 ### 未実装
 
 - そのほかのヘルプ (C-h f, C-h v など)
-- Dired の、`V` (メール)、画像 (`C-t`)、開始行の空き容量 (`available`)、wdired で名前の外を読み込み専用にすること、`B` のバイトコンパイル
+- Dired の、`V` (メール)、画像 (`C-t`)、開始行の空き容量 (`available`)、`B` のバイトコンパイル
 
 ## howm (`lisp/howm.scm` を読み込んだとき)
 

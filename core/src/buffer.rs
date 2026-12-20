@@ -73,6 +73,17 @@ const CHANGES_MAX: usize = 1000;
 /// 覚えておく変更の文字の数の上限 (UTF-8 のバイト数).
 const CHANGE_BYTES_MAX: usize = 1 << 20;
 
+/// 書き換えられない文字の範囲 (Emacs のテキストプロパティ `read-only`. 0 から数え, 終わりは含まない).
+#[derive(Debug, Clone, Copy)]
+struct ReadOnlyRange {
+    from: usize,
+    to: usize,
+    /// 前の端での挿入も断るか (Emacs の `front-sticky`).
+    front_sticky: bool,
+    /// 後ろの端での挿入を断るか (Emacs の既定. `rear-nonsticky` なら偽).
+    rear_sticky: bool,
+}
+
 /// バッファ.
 #[derive(Debug, Clone)]
 pub struct Buffer {
@@ -120,6 +131,13 @@ pub struct Buffer {
     saved_restrictions: Vec<Option<Option<(usize, usize)>>>,
     /// 読み取り専用か (Emacs の `buffer-read-only`).
     read_only: bool,
+    /// 書き換えられない文字の範囲 (Emacs のテキストプロパティ `read-only`. 0 から数え, 終わりは含まない).
+    read_only_text: Vec<ReadOnlyRange>,
+    /// 行を変えるまで効かない, 書き換えられない範囲 (Emacs の wdired は, 変更の前に呼ぶ `before-change-functions` で,
+    /// その行の保護を付けるので, 行の最初の変更だけは通る).
+    read_only_lazy: Vec<ReadOnlyRange>,
+    /// 書き換えられない文字も書き換えるか (Emacs の変数 `inhibit-read-only`).
+    inhibit_text_read_only: bool,
     /// バッファだけのキー (Emacs の `local-set-key`. キーの並び (`C-c C-c`) と, コマンドの名前).
     local_keys: Vec<(String, String)>,
     /// dired のディレクトリ (Lisp の `set-buffer-directory`. dired でなければ `None`).
@@ -194,6 +212,9 @@ impl Buffer {
                 None
             },
             markers: Vec::new(),
+            read_only_text: Vec::new(),
+            read_only_lazy: Vec::new(),
+            inhibit_text_read_only: false,
             point_at_boundary: None,
             deactivate_requested: false,
             highlights: Vec::new(),
@@ -362,6 +383,8 @@ impl Buffer {
     /// 本文を読み込みます (ファイルを開いたとき). カーソルは始め, 書き換えていない状態で, 履歴は空にする.
     pub fn load(&mut self, text: &str) {
         self.note_reload();
+        self.read_only_text.clear();
+        self.read_only_lazy.clear();
         self.text = Rope::from_str(text);
         self.point = 0;
         self.mark = None;
@@ -495,6 +518,165 @@ impl Buffer {
     /// 読み取り専用かを決めます.
     pub fn set_read_only(&mut self, read_only: bool) {
         self.read_only = read_only;
+    }
+
+    /// 範囲の文字を, 書き換えられなくします (`read_only` が偽なら, 書き換えられるように戻します).
+    /// Emacs のテキストプロパティ `read-only` に当たります. 粘りは Emacs の既定と同じで,
+    /// 範囲の後ろの端での挿入は断り, 前の端では許します. 範囲は, 逆でもよく, 位置は 0 から数えます.
+    pub fn set_text_read_only(&mut self, from: usize, to: usize, read_only: bool) {
+        self.put_text_read_only(from, to, read_only, false, true, false);
+    }
+
+    /// `set_text_read_only` に加えて, 粘りと遅らせるかを決めます.
+    /// `front_sticky` が真なら, 範囲の前の端での挿入も断る (Emacs の `front-sticky`).
+    /// `rear_sticky` が偽なら, 後ろの端での挿入を許す (Emacs の `rear-nonsticky`).
+    /// `lazy` が真なら, 範囲を含む行を初めて変えた後から効く (その変更は通る).
+    pub fn put_text_read_only(
+        &mut self,
+        from: usize,
+        to: usize,
+        read_only: bool,
+        front_sticky: bool,
+        rear_sticky: bool,
+        lazy: bool,
+    ) {
+        let (from, to) = if from <= to { (from, to) } else { (to, from) };
+        let to = to.min(self.len());
+        let target = if lazy {
+            &mut self.read_only_lazy
+        } else {
+            &mut self.read_only_text
+        };
+        // 重なる範囲は, 外してから, 足す (足すときは, 粘りが同じならつなげる)
+        let mut kept = Vec::new();
+        let mut merged = ReadOnlyRange {
+            from,
+            to,
+            front_sticky,
+            rear_sticky,
+        };
+        for range in std::mem::take(target) {
+            if range.to < from || range.from > to {
+                kept.push(range);
+            } else if read_only {
+                if range.front_sticky == front_sticky && range.rear_sticky == rear_sticky {
+                    merged.from = merged.from.min(range.from);
+                    merged.to = merged.to.max(range.to);
+                } else {
+                    kept.push(range);
+                }
+            } else {
+                if range.from < from {
+                    kept.push(ReadOnlyRange { to: from, ..range });
+                }
+                if range.to > to {
+                    kept.push(ReadOnlyRange { from: to, ..range });
+                }
+            }
+        }
+        if read_only && merged.from < merged.to {
+            kept.push(merged);
+        }
+        kept.sort_by_key(|r| (r.from, r.to));
+        *target = kept;
+        if !read_only {
+            // 外すときは, 遅らせている範囲からも外す
+            let other = if lazy {
+                &mut self.read_only_text
+            } else {
+                &mut self.read_only_lazy
+            };
+            let rest = std::mem::take(other);
+            *other = rest
+                .into_iter()
+                .flat_map(|range| {
+                    if range.to <= from || range.from >= to {
+                        vec![range]
+                    } else {
+                        let mut parts = Vec::new();
+                        if range.from < from {
+                            parts.push(ReadOnlyRange { to: from, ..range });
+                        }
+                        if range.to > to {
+                            parts.push(ReadOnlyRange { from: to, ..range });
+                        }
+                        parts
+                    }
+                })
+                .collect();
+        }
+    }
+
+    /// 位置の文字が, 書き換えられないか (Emacs の `get-text-property` の `read-only`).
+    pub fn text_read_only_at(&self, pos: usize) -> bool {
+        self.read_only_text
+            .iter()
+            .any(|r| r.from <= pos && pos < r.to)
+    }
+
+    /// 書き換えられない文字を書き換えるか決めます (Emacs の変数 `inhibit-read-only`).
+    pub fn set_inhibit_text_read_only(&mut self, inhibit: bool) {
+        self.inhibit_text_read_only = inhibit;
+    }
+
+    /// 書き換えられない範囲を, 遅らせているものも含めて, 全て外します.
+    pub fn clear_text_read_only(&mut self) {
+        self.read_only_text.clear();
+        self.read_only_lazy.clear();
+    }
+
+    /// 書き換えられない文字を, 書き換えようとしていないか調べます.
+    /// 挿入は, 範囲の中と, 粘る端で断る. 削除は, 範囲と重なれば断る.
+    fn ensure_text_writable(&self, from: usize, to: usize) -> Result<(), Error> {
+        if self.inhibit_text_read_only {
+            return Ok(());
+        }
+        let blocked = self.read_only_text.iter().any(|r| {
+            if from == to {
+                (r.from < from && from < r.to)
+                    || (from == r.from && r.front_sticky)
+                    || (from == r.to && r.rear_sticky)
+            } else {
+                from < r.to && r.from < to
+            }
+        });
+        if blocked {
+            Err(Error::new("text-read-only", Vec::new()))
+        } else {
+            Ok(())
+        }
+    }
+
+    /// 変更が触る行 (`from` の行の始めから, `to` の行の終わりまで) にある, 遅らせていた範囲を, 効くようにします.
+    fn activate_lazy_text_read_only(&mut self, from: usize, to: usize) {
+        if self.read_only_lazy.is_empty() {
+            return;
+        }
+        let len = self.len();
+        let first = self.text.char_to_line(from.min(len));
+        let last = self.text.char_to_line(to.min(len));
+        let start = self.text.line_to_char(first);
+        let end = if last + 1 < self.text.len_lines() {
+            self.text.line_to_char(last + 1) - 1
+        } else {
+            len
+        };
+        let (touched, rest): (Vec<_>, Vec<_>) = std::mem::take(&mut self.read_only_lazy)
+            .into_iter()
+            .partition(|r| (start <= r.from && r.from <= end) || (end == len && r.to == len));
+        self.read_only_lazy = rest;
+        self.read_only_text.extend(touched);
+        self.read_only_text.sort_by_key(|r| (r.from, r.to));
+    }
+
+    /// カーソルの所に文字を入れられるか調べます (`ensure_writable` に加えて, 書き換えられない文字の中でないか).
+    ///
+    /// # Errors
+    ///
+    /// 読み取り専用のとき, 書き換えられない文字の中のとき.
+    pub fn ensure_insertable(&self) -> Result<(), Error> {
+        self.ensure_writable()?;
+        self.ensure_text_writable(self.point, self.point)
     }
 
     /// 書き換えられるか調べます (Emacs の `barf-if-buffer-read-only`).
@@ -891,6 +1073,18 @@ impl Buffer {
         self.mark.iter_mut().for_each(shift);
         self.mark_ring.iter_mut().for_each(shift);
         self.markers.iter_mut().flatten().for_each(shift);
+        for range in self
+            .read_only_text
+            .iter_mut()
+            .chain(&mut self.read_only_lazy)
+        {
+            if range.from >= pos {
+                range.from += len;
+            }
+            if range.to > pos {
+                range.to += len;
+            }
+        }
         // 絞り込みの始めは動かず, 終わりは, 終わりに入れた文字も含める
         let grow = |to: &mut usize| {
             if *to >= pos {
@@ -925,6 +1119,16 @@ impl Buffer {
         self.mark.iter_mut().for_each(shift);
         self.mark_ring.iter_mut().for_each(shift);
         self.markers.iter_mut().flatten().for_each(shift);
+        for range in self
+            .read_only_text
+            .iter_mut()
+            .chain(&mut self.read_only_lazy)
+        {
+            shift(&mut range.from);
+            shift(&mut range.to);
+        }
+        self.read_only_text.retain(|r| r.from < r.to);
+        self.read_only_lazy.retain(|r| r.from < r.to);
         for (restricted_from, restricted_to) in self
             .restriction
             .iter_mut()
@@ -982,6 +1186,8 @@ impl Buffer {
             return Ok(());
         }
         self.ensure_writable()?;
+        self.ensure_text_writable(pos, pos)?;
+        self.activate_lazy_text_read_only(pos, pos);
         self.note_change(pos, pos, text);
         self.text.insert(pos, text);
         self.deactivate_requested = true;
@@ -1018,6 +1224,8 @@ impl Buffer {
             return Ok(String::new());
         }
         self.ensure_writable()?;
+        self.ensure_text_writable(from, to)?;
+        self.activate_lazy_text_read_only(from, to);
         let text = self.text.slice(from..to).to_string();
         self.note_change(from, to, "");
         self.text.remove(from..to);

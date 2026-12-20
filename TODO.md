@@ -172,12 +172,10 @@
 - [x] `C-x d` (dired): dired の中のキー (`RET`、`^`、`g`、`m`、`d` など) と、読み込み専用 (`tests/batch/cases/74-dired-marks`、`75-dired-visit`)。
 - [ ] dired の残りの実装計画 (Emacs と違うところは、Emacs と同じにするか、未実装として残す。上から順に着手する):
   Emacs と違うところは、Emacs と同じにするか、未実装としてここに残す。上から順に着手する。
-  1. [ ] wdired: ファイル名の外を読み込み専用にする (Emacs は `Text is read-only`)。
-     - core: バッファに、読み込み専用の範囲 (テキストプロパティ `read-only` の部分) を持たせる。
-       挿入と削除で範囲をずらし、範囲の中の変更は `text-read-only` のエラーにする。
-     - Lisp: `put-text-property`、`remove-text-properties` を、`read-only` だけ受ける形で足す。
-     - wdired: 行の、名前より前 (印、権限、日付) と、名前の後ろの改行を、読み込み専用にする。
-       抜けるときは外す。`tests/batch/cases/81` で、Emacs の `Text is read-only` と比べる。
+  1. [x] wdired: ファイル名の外を読み込み専用にする (Emacs は `Text is read-only`)。`tests/batch/cases/89` で Emacs と比べた。
+     - core: バッファに、読み込み専用の範囲 (粘り `front-sticky` と `rear-nonsticky`、行の最初の変更の後から効く遅延つき) を持たせた。
+     - Lisp: `put-text-property`、`remove-text-properties`、`get-text-property` (`read-only` だけ)、`put-read-only-text`、`set-inhibit-read-only`。
+     - `kill-region` は、Emacs と同じく、文字を kill-ring に写してから `Text is read-only: #<buffer 名前>` を知らせる。
   2. [ ] view-mode: `RET` と `y` は、Emacs と同じに窓を 1 行送る。`s`、`r`、`m`、`'`、`h` を足す。
      - `scroll-up-line`、`scroll-down-line` に当たるものを使う。
   3. [ ] `I`、`N`: Info のモード、Man のモードで開く。`lisp/info.scm` に、`info` の出力を読む入り口を足す。
@@ -200,7 +198,7 @@
 - [ ] dired の `V` (run-mail)、`C-t` (image-dired): メールと画像のサムネイルは、無い。
 - [x] dired の `i` の前置引数 (サブディレクトリごとの `ls` のスイッチ。`tests/batch/cases/86`)。
 - [x] wdired の権限の編集 (`wdired-allow-to-change-permissions`。`tests/batch/cases/85`)。
-- [ ] wdired: ファイル名の外を読み込み専用にすること (Emacs は `Text is read-only`)。バッファに、部分的な読み込み専用 (テキストプロパティ) が要る。
+- [x] wdired: ファイル名の外を読み込み専用にすること (Emacs は `Text is read-only`。`tests/batch/cases/89`)。
 - [ ] dired の `$`、`M-$` は、GUI だけで隠れる (TUI とバッチでは見た目が変わらない)。
 - [x] dired の `l` (dired-do-redisplay): 印を付けた行 (無ければ今の行) だけを読み直す (`tests/batch/cases/88`)。
 - [ ] `default-directory`: Emacs はバッファごとに持ち、相対パス (`(find-file ".")` など) は、そこから読む。今は、変数が無く、エディタを動かしたディレクトリから読む。

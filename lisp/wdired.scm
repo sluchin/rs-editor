@@ -78,7 +78,11 @@ OLD-FILES is a list of (LINE-NUMBER NAME LINK-TARGET) of the lines that list a f
   (let ((char (format "%s" last-command-event))
         (column (- (point) (line-beginning-position))))
     (if (and (>= column 3) (< column 12) (dired--modes) (not (dired--details-hidden-p)))
-        (begin (delete-char 1) (insert char))
+        (begin
+          (set-inhibit-read-only #t)
+          (unwind-protect
+              (begin (delete-char 1) (insert char))
+            (set-inhibit-read-only #f)))
         (insert char)))
   #f)
 
@@ -127,6 +131,29 @@ Toggle between Dired and Wdired modes."
       (wdired-change-to-wdired-mode))
   #f)
 
+(define (wdired--protect)
+  "Protect the text before the file name of each file line (the mark, the permissions and the date), the arrow
+and the target of a link (unless `wdired-allow-to-redirect-links' is true), and the last character of the buffer.
+Like Emacs, the protection of a line begins after the first change of that line.  The text before the name is
+front-sticky, so that nothing is inserted at the beginning of the line, and rear-nonsticky, so that the name can
+be extended at its beginning.  The other lines (the headings and the empty lines) are not protected."
+  (save-excursion
+    (goto-char (point-min))
+    (while (not (eobp))
+      (let ((bol (line-beginning-position))
+            (eol (line-end-position))
+            (start (dired--filename-start))
+            (name (dired--name-here)))
+        (when (and start name (not (member (dired--base-name name) '("." ".."))))
+          (put-read-only-text bol start #t #t #t)
+          (when (and (not (dired--details-hidden-p)) (equal? (dired--type) "l") (not wdired-allow-to-redirect-links))
+            (let ((arrow (string-match " -> " (buffer-substring start eol))))
+              (when arrow (put-read-only-text (+ start arrow) eol #f #f #t))))
+          #f))
+      (forward-line 1)))
+  (when (> (point-max) (point-min))
+    (put-read-only-text (- (point-max) 1) (point-max) #f #f #t)))
+
 (define-command (wdired-change-to-wdired-mode)
   "Put a Dired buffer in Writable Dired (WDired) mode.
 In WDired mode, you can edit the names of the files in the buffer and the target of the links.
@@ -137,6 +164,7 @@ After typing \\[wdired-finish-edit], the editor modifies the files and directori
                             (filter (lambda (e) (not (equal? (car e) (buffer-name)))) wdired--state)))
   (wdired--set-keys)
   (set-buffer-read-only #f)
+  (wdired--protect)
   (set-buffer-modified-p #f)
   (message "Press C-c C-c when finished or C-c ESC to abort changes")
   #f)
@@ -144,6 +172,7 @@ After typing \\[wdired-finish-edit], the editor modifies the files and directori
 (define (wdired--change-to-dired-mode)
   "Change the mode back to Dired."
   (unless (wdired--mode-p) (error "Not a Wdired buffer"))
+  (remove-text-properties (point-min) (point-max) '(read-only nil))
   (set-buffer-read-only #t)
   (wdired--restore-keys)
   (set! wdired--state (filter (lambda (e) (not (equal? (car e) (buffer-name)))) wdired--state)))
@@ -153,6 +182,7 @@ After typing \\[wdired-finish-edit], the editor modifies the files and directori
   (let ((entry (wdired--entry)))
     (unless entry (error "Not a Wdired buffer"))
     (set-buffer-read-only #f)
+    (remove-text-properties (point-min) (point-max) '(read-only nil))
     (erase-buffer)
     (insert (list-ref entry 1))
     (goto-char (min (list-ref entry 2) (point-max)))

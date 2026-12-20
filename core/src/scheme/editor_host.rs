@@ -1009,14 +1009,29 @@ impl<U: Host> EditorHost<U> {
                     args,
                     0,
                 )?;
-                let killed = ed.current_buffer_mut().delete_region(from, to)?;
+                let killed = match ed.current_buffer_mut().delete_region(from, to) {
+                    Ok(killed) => killed,
+                    Err(error) if error.kind() == "text-read-only" => {
+                        // 書き換えられない文字は, kill-ring に写してから, バッファの名前を添えて知らせる (Emacs の `kill-region`)
+                        let copy = ed.current_buffer().substring(from, to)?;
+                        ed.kill_ring.kill_new(&copy, false);
+                        return Err(Error::new(
+                            "text-read-only",
+                            vec![Value::Symbol(format!(
+                                "#<buffer {}>",
+                                ed.current_buffer_name()
+                            ))],
+                        ));
+                    }
+                    Err(error) => return Err(error),
+                };
                 ed.kill_ring.kill_new(&killed, false);
                 return Ok(Some(Value::Nil));
             }
             "insert-for-yank" => {
                 let buffer = ed.current_buffer_mut();
                 if !text(op, args, 0)?.is_empty() {
-                    buffer.ensure_writable()?;
+                    buffer.ensure_insertable()?;
                 }
                 buffer.insert(text(op, args, 0)?);
                 return Ok(Some(Value::Nil));
@@ -1039,7 +1054,7 @@ impl<U: Host> EditorHost<U> {
                 for i in 0..args.len() {
                     let piece = text(op, args, i)?;
                     if !piece.is_empty() {
-                        b.ensure_writable()?;
+                        b.ensure_insertable()?;
                     }
                     b.insert(piece);
                 }
@@ -1048,7 +1063,7 @@ impl<U: Host> EditorHost<U> {
             "insert-before-markers" => {
                 let piece = text(op, args, 0)?;
                 if !piece.is_empty() {
-                    b.ensure_writable()?;
+                    b.ensure_insertable()?;
                 }
                 b.insert_before_markers(piece);
                 Value::Nil
@@ -1057,6 +1072,49 @@ impl<U: Host> EditorHost<U> {
                 let (from, to) = region(Some(b.name()), (b.begv(), b.zv()), op, args, 0)?;
                 b.delete_region(from, to)?;
                 Value::Nil
+            }
+            "put-text-property" => {
+                let (from, to) = region(Some(b.name()), (b.begv(), b.zv()), op, args, 0)?;
+                let property = name(op, args, 2)?;
+                if property != "read-only" {
+                    return Err(Error::new(
+                        "error",
+                        vec![Value::String(format!(
+                            "Unsupported text property: {property}"
+                        ))],
+                    ));
+                }
+                b.set_text_read_only(from, to, args.get(3).is_some_and(Value::is_non_nil));
+                Value::Nil
+            }
+            "remove-text-properties" => {
+                let (from, to) = region(Some(b.name()), (b.begv(), b.zv()), op, args, 0)?;
+                // 外すのは, 性質の並び (`(read-only nil)`) に `read-only` があるときだけ
+                let listed = match args.get(2) {
+                    Some(Value::List(items)) => items
+                        .iter()
+                        .any(|item| matches!(item, Value::Symbol(s) if s == "read-only")),
+                    _ => false,
+                };
+                if listed {
+                    b.set_text_read_only(from, to, false);
+                }
+                Value::Nil
+            }
+            "put-read-only-text" => {
+                // (put-read-only-text START END [FRONT-STICKY [REAR-NONSTICKY [LAZY]]])
+                let (from, to) = region(Some(b.name()), (b.begv(), b.zv()), op, args, 0)?;
+                let flag = |i: usize| args.get(i).is_some_and(Value::is_non_nil);
+                b.put_text_read_only(from, to, true, flag(2), !flag(3), flag(4));
+                Value::Nil
+            }
+            "set-inhibit-read-only" => {
+                b.set_inhibit_text_read_only(args.first().is_some_and(Value::is_non_nil));
+                Value::Nil
+            }
+            "get-text-property" => {
+                let at = pos(op, args, 0)?;
+                Value::Boolean(name(op, args, 1)? == "read-only" && b.text_read_only_at(at))
             }
             "erase-buffer" => {
                 // 絞り込んでいても, 全てを消す (Emacs の `erase-buffer` は, 先に `widen` する)

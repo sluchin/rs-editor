@@ -10880,6 +10880,16 @@ msgid ""
 msgstr ""
 
 #: lisp/wdired.scm
+msgctxt "function:wdired--protect"
+msgid ""
+"Protect the text before the file name of each file line (the mark, the permissions and the date), the arrow\n"
+"and the target of a link (unless `wdired-allow-to-redirect-links' is true), and the last character of the buffer.\n"
+"Like Emacs, the protection of a line begins after the first change of that line.  The text before the name is\n"
+"front-sticky, so that nothing is inserted at the beginning of the line, and rear-nonsticky, so that the name can\n"
+"be extended at its beginning.  The other lines (the headings and the empty lines) are not protected."
+msgstr ""
+
+#: lisp/wdired.scm
 msgctxt "function:wdired-change-to-wdired-mode"
 msgid ""
 "Put a Dired buffer in Writable Dired (WDired) mode.\n"
@@ -14574,6 +14584,48 @@ msgid ""
 "The screen shows `visual-line', `display-line-numbers' and `hl-line'.\n"
 "\n"
 "(set-buffer-minor-mode NAME VALUE)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:put-text-property"
+msgid ""
+"Set the `read-only' property of the text from START to END to VALUE (the other properties are not supported).\n"
+"\n"
+"(put-text-property START END PROP VALUE)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:remove-text-properties"
+msgid ""
+"Remove the `read-only' property of the text from START to END, when PROPS (a list like (read-only nil)) names it.\n"
+"\n"
+"(remove-text-properties START END PROPS)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:put-read-only-text"
+msgid ""
+"Make the text from START to END read-only, like (put-text-property START END 'read-only t), with the stickiness of the text properties.\n"
+"FRONT-STICKY true: inserting before the text is refused too (`front-sticky'). REAR-NONSTICKY true: inserting after it is allowed (`rear-nonsticky').\n"
+"LAZY true: the text is read-only after the first change of its line (the change goes through), as Emacs's wdired does with `before-change-functions'.\n"
+"\n"
+"(put-read-only-text START END [FRONT-STICKY [REAR-NONSTICKY [LAZY]]])"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:set-inhibit-read-only"
+msgid ""
+"Let the read-only text of the current buffer be changed (VALUE true), like binding `inhibit-read-only'.\n"
+"\n"
+"(set-inhibit-read-only VALUE)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:get-text-property"
+msgid ""
+"Return true if the character at POSITION has the `read-only' property (any other PROP gives #f).\n"
+"\n"
+"(get-text-property POSITION PROP)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

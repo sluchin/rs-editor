@@ -24,6 +24,23 @@ enum Kind {
 /// 手続きの引数の決まり: 名前, 引数の種類 (前の `required` 個は省けない), 省けない引数の数.
 const SPECS: &[(&str, &[Kind], usize)] = &[
     ("erase-buffer", &[], 0),
+    (
+        "put-text-property",
+        &[Kind::Number, Kind::Number, Kind::Name, Kind::Any],
+        4,
+    ),
+    (
+        "remove-text-properties",
+        &[Kind::Number, Kind::Number, Kind::Any],
+        3,
+    ),
+    ("get-text-property", &[Kind::Number, Kind::Name], 2),
+    (
+        "put-read-only-text",
+        &[Kind::Number, Kind::Number, Kind::Any, Kind::Any, Kind::Any],
+        2,
+    ),
+    ("set-inhibit-read-only", &[Kind::Any], 1),
     ("buffer-size", &[], 0),
     ("char-after", &[Kind::Number], 0),
     ("char-before", &[Kind::Number], 0),
