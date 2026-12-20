@@ -5,6 +5,6 @@
 (dired-do-find-regexp "alpha")
 (dump "*xref*")
 (dired-unmark-all-marks)
-(dired-goto-file (concat default-directory "b.txt"))
+(dired-goto-file (expand-file-name "b.txt" default-directory))
 (dired-do-find-regexp "zzz")
 (dump "*xref*")

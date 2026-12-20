@@ -1654,6 +1654,20 @@ impl<U: Host> EditorHost<U> {
                 .to_string(),
             ),
             "major-mode-name" => Value::Symbol(b.major_mode()),
+            // Emacs の `default-directory`: dired なら, そのディレクトリ. ファイルを訪れていれば, そのディレクトリ. 無ければ #f
+            "buffer-default-directory" => {
+                let dir = b.directory().map(str::to_string).or_else(|| {
+                    b.file()
+                        .and_then(|file| std::path::Path::new(file).parent())
+                        .map(|parent| parent.to_string_lossy().into_owned())
+                });
+                match dir {
+                    Some(dir) if !dir.is_empty() => {
+                        Value::String(format!("{}/", dir.trim_end_matches('/')))
+                    }
+                    _ => Value::Boolean(false),
+                }
+            }
             // 1 行目の `-*- mode: NAME -*-` の NAME (無ければ #f)
             "file-local-mode" => match b.file_variables().mode {
                 Some(mode) => Value::String(mode),

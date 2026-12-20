@@ -524,6 +524,14 @@ impl<'a> Machine<'a> {
         }
     }
 
+    /// 今のバッファのディレクトリ (Emacs の `default-directory`). dired か, ファイルを訪れたバッファだけ.
+    fn buffer_directory(&self) -> Option<std::path::PathBuf> {
+        match self.host.call("buffer-default-directory", vec![]) {
+            Ok(Value::String(dir)) => Some(std::path::PathBuf::from(dir)),
+            _ => None,
+        }
+    }
+
     /// 絶対パス.
     pub(crate) fn expand_file_name(&self, path: &str) -> String {
         let home = dirs::home_dir().unwrap_or_default();
@@ -532,6 +540,7 @@ impl<'a> Machine<'a> {
             .load_dirs
             .last()
             .cloned()
+            .or_else(|| self.buffer_directory())
             .or(default)
             .unwrap_or_else(|| home.clone());
         system::path_string(&system::expand_file_name(path, &base, &home))
@@ -587,6 +596,18 @@ impl<'a> Machine<'a> {
         match (&value, expr) {
             (Err(_), Value::Symbol(name)) if name == "major-mode" => {
                 self.host.call("major-mode-name", vec![])
+            }
+            // Emacs の `default-directory`: 今のバッファのディレクトリ (無ければ, 起動したディレクトリ)
+            (Err(_), Value::Symbol(name)) if name == "default-directory" => {
+                let dir = self
+                    .buffer_directory()
+                    .or_else(|| self.evaluator.default_directory.lock_recover().clone())
+                    .or_else(|| std::env::current_dir().ok())
+                    .unwrap_or_default();
+                Ok(Value::String(format!(
+                    "{}/",
+                    system::path_string(&dir).trim_end_matches('/')
+                )))
             }
             _ => value,
         }

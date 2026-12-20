@@ -140,6 +140,7 @@ impl Host for FakeEditor {
                 _ => return Err("Undefined command".into()),
             },
             "toggle-project-tree" => Value::Nil,
+            "buffer-default-directory" => Value::Boolean(false),
             _ => panic!("unknown op {}", op),
         })
     }

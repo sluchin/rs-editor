@@ -193,6 +193,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("syntax-dialect", &[], 0),
     ("set-syntax-dialect", &[Kind::Name], 1),
     ("major-mode-name", &[], 0),
+    ("buffer-default-directory", &[], 0),
     ("file-local-mode", &[], 0),
     ("set-major-mode-name", &[Kind::Name], 1),
     ("selected-window", &[], 0),

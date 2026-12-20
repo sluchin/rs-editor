@@ -90,6 +90,10 @@ impl Recorder {
 
 impl Host for Recorder {
     fn call(&self, op: &str, args: Vec<Value>) -> Result<Value, rseditor_core::error::Error> {
+        // 相対パスを開くたびに聞かれる (呼び出しの記録には入れない)
+        if op == "buffer-default-directory" {
+            return Ok(Value::Boolean(false));
+        }
         let shown: Vec<String> = args.iter().map(|a| a.to_string()).collect();
         self.calls
             .lock()

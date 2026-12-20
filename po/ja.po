@@ -15756,6 +15756,19 @@ msgstr ""
 "(boolean? OBJECT)"
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:buffer-default-directory"
+msgid ""
+"Return the directory of the current buffer, with a trailing slash, or #f.\n"
+"The directory of a Dired buffer, or of the file the buffer visits; Emacs's `default-directory'.\n"
+"\n"
+"(buffer-default-directory)"
+msgstr ""
+"今のバッファのディレクトリを, 最後に / を付けて返す. 無ければ #f.\n"
+"dired のバッファのディレクトリか, バッファが訪れているファイルのディレクトリ. Emacs の `default-directory' に当たる.\n"
+"\n"
+"(buffer-default-directory)"
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:buffer-minor-mode-p"
 msgid ""
 "Return #t if the minor mode NAME (a symbol such as `overwrite') is on in the current buffer.\n"
