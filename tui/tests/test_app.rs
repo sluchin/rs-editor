@@ -1099,6 +1099,8 @@ fn test_narrowing_with_the_keys() {
     let mut fx = Fixture::new();
     fx.feed("(a)\n\u{c}\n(b)\n(c)");
     fx.press("C-x [");
+    // 使えない (disabled) コマンドなので, ! で全てを有効にする
+    fx.feed("!");
     fx.press("C-x n p");
     assert!(fx.app.host().editor().current_buffer().narrowed());
     fx.press("C-x n w");
@@ -1764,6 +1766,15 @@ fn test_disabled_commands_ask_before_they_run() {
     assert_eq!(fx.point(), 2);
     fx.press("C-x C-u");
     assert_eq!(fx.text(), "AB");
+    // C-x n n と C-x n p も聞く (n でやめる)
+    let mut fx = Fixture::new();
+    fx.press("a b C-a C-SPC C-e");
+    fx.feed("n");
+    fx.press("C-x n n");
+    assert!(!fx.app.host().editor().current_buffer().narrowed());
+    fx.feed("n");
+    fx.press("C-x n p");
+    assert!(!fx.app.host().editor().current_buffer().narrowed());
     // M-x でも聞く (プログラムから呼ぶときは聞かない)
     let mut fx = Fixture::new();
     fx.press("a b C-a C-SPC C-e");

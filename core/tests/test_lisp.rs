@@ -154,6 +154,9 @@ fn test_against_emacs() {
             .unwrap();
         ev.eval_with(include_str!("../../lisp/rect.scm"), &host)
             .unwrap();
+        // Emacs の `call-interactively` は, 使えない (disabled) コマンドを確かめない (確かめるのは, キーとコマンド名の実行)
+        ev.eval_with("(set! disabled-command-function #f)", &host)
+            .unwrap();
         {
             host.editor().set_buffer("*scratch*").unwrap();
         }

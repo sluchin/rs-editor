@@ -144,7 +144,7 @@ If goal-column is a number, move to that column instead.  Signal an error at the
 (define disabled-command-function #t
   "Non-nil means that a disabled command asks before it runs.  Answering ! turns this off for the session.")
 
-(define disabled-commands '(upcase-region downcase-region set-goal-column scroll-left)
+(define disabled-commands '(upcase-region downcase-region set-goal-column scroll-left narrow-to-region narrow-to-page)
   "The commands that ask before they run when they are invoked from a key or M-x (Emacs marks them disabled).")
 
 (define (simple--disabled-ok command)
@@ -2009,11 +2009,12 @@ With argument N, mark the page N pages forward (backward if negative)."
   "Restrict editing in this buffer to the current region.
 The rest of the text becomes temporarily invisible and unchangeable.
 Called from Lisp with START and END, restrict to that range instead."
-  (if (and (pair? args) (pair? (cdr args)))
-      (simple--narrow-to-region (car args) (cadr args))
-      (let ((from (region-beginning))
-            (to (region-end)))
-        (simple--narrow-to-region from to))))
+  (when (or (pair? args) (simple--disabled-ok 'narrow-to-region))
+    (if (and (pair? args) (pair? (cdr args)))
+        (simple--narrow-to-region (car args) (cadr args))
+        (let ((from (region-beginning))
+              (to (region-end)))
+          (simple--narrow-to-region from to)))))
 
 (define-command (widen . args)
   "Remove restrictions (narrowing) from the current buffer.
@@ -2028,7 +2029,8 @@ This allows the buffer's full text to be seen and edited."
   "Make text outside current page invisible.
 A numeric argument specifies to move forward or backward by that many pages,
 thus showing a page other than the one point was originally in."
-  (let ((arg (let ((raw (simple--raw-arg args))) (if raw (prefix-numeric-value raw) 0))))
+  (when (simple--disabled-ok 'narrow-to-page)
+   (let ((arg (let ((raw (simple--raw-arg args))) (if raw (prefix-numeric-value raw) 0))))
     (save-excursion
       (widen)
       (cond ((> arg 0) (forward-page arg))
@@ -2049,7 +2051,7 @@ thus showing a page other than the one point was originally in."
                       (forward-page -1)
                       (if (and (eolp) (not (bobp))) (forward-line 1))
                       (point))))
-        (narrow-to-region start end)))))
+        (simple--narrow-to-region start end))))))
 
 (define narrow-to-defun-include-comments #f
   "Whether narrow-to-defun includes the comments before a defun.")

@@ -248,7 +248,8 @@
       `scroll-left` は、Emacs と同じく、使えない (disabled) コマンド。長い行を切る設定 (`truncate-lines`) のときだけ、画面が変わる。
       カーソルが端から 5 桁より内に入ると、真ん中に置く (`auto-hscroll-mode`、`hscroll-step` が 0 のとき。バッチでは確かめられない)。GUI (Tauri) は、行を切る設定が無いので、ずらさない。
 - [ ] `C-M-l` (reposition-window): 画面の位置。
-- [ ] 使えない (disabled) コマンドのうち、`erase-buffer`、`narrow-to-region`、`narrow-to-page` は、まだ確かめない。
+- [x] 使えない (disabled) コマンド `narrow-to-region` (`C-x n n`) と `narrow-to-page` (`C-x n p`) も、初めて押すと確かめる。
+- [ ] `erase-buffer` も、Emacs では使えないコマンド (`M-x` で呼ぶとき)。まだ確かめない。
 - [x] `C-x C-@` (pop-global-mark)。
 - [x] `C-u C-SPC` (前のマークへ戻る。 mark-ring): マークの履歴 (`tests/batch/cases/61-repeat`)。
 
