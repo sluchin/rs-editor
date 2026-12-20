@@ -466,6 +466,11 @@ fn test_regexp() {
         "((1 3) (2 3) #f)\n#f"
     );
     assert_eq!(eval("(regexp-quote \"a.b*\")"), "\"a\\\\.b\\\\*\"");
+    // Emacs の `regexp-quote` (値は `emacs -Q --batch`): `(` `)` `{` `}` `|` `]` は, そのまま
+    assert_eq!(
+        eval("(regexp-quote \"(foo) a|b{2}+? .*[]^$\\\\\")"),
+        "\"(foo) a|b{2}\\\\+\\\\? \\\\.\\\\*\\\\[]\\\\^\\\\$\\\\\\\\\""
+    );
     // 同じ正規表現を何度も使い, 覚えておく数を超える (覚えるのは, 1 回の評価のあいだ)
     let code: String = (0..70)
         .map(|i| {

@@ -58,6 +58,26 @@
 (define (isearch--words string)
   (filter (lambda (w) (not (equal? w ""))) (split-string string "\\W+")))
 
+(define isearch--lax #t)
+
+(define search-whitespace-regexp "[ \t]+"
+  "If non-nil, regular expression to match a sequence of whitespace chars.
+When you enter a space or spaces in the incremental search, it will match any sequence
+matched by this regexp.  M-s SPC toggles this.")
+
+(define (isearch--lax-regexp string)
+  ;; Return the regexp that matches STRING, with each run of spaces matching `search-whitespace-regexp'.
+  (let ((n (string-length string)))
+    (let loop ((i 0) (start 0) (parts '()))
+      (define (literal end) (if (> end start) (cons (regexp-quote (substring string start end)) parts) parts))
+      (cond ((>= i n) (apply string-append (reverse (literal n))))
+            ((equal? (substring string i (+ i 1)) " ")
+             (let skip ((j i))
+               (if (and (< j n) (equal? (substring string j (+ j 1)) " "))
+                   (skip (+ j 1))
+                   (loop j j (cons search-whitespace-regexp (literal i))))))
+            (else (loop (+ i 1) start parts))))))
+
 (define (isearch--pattern)
   "Return the regexp to search for, or #f to search for the string itself."
   (cond ((eq? isearch--function 'symbol)
@@ -65,6 +85,8 @@
         ((eq? isearch--function 'word)
          (string-append "\\b" (string-join (map regexp-quote (isearch--words isearch--string)) "\\W+") "\\b"))
         (isearch--regexp isearch--string)
+        ((and isearch--lax search-whitespace-regexp (string-search " " isearch--string))
+         (isearch--lax-regexp isearch--string))
         (else #f)))
 
 (define (isearch--update-fold)
@@ -427,6 +449,7 @@ M-% and C-M-% exit and run query-replace (or query-replace-regexp) on the search
 C-y adds the last kill, C-M-w adds the symbol (or the character) at point, C-M-y adds the character at point,
 C-M-d deletes the last character and searches again, M-s o runs occur on the search string, M-s c toggles case folding,
 M-s w and M-s _ toggle searching for whole words and symbols, M-s i is accepted and changes nothing,
+M-s SPC toggles matching any white space for a space,
 RET exits, C-g backs up to the last match or, if it was found, cancels the search.
 Another key exits the search, and is ignored."
   (set! isearch--forward forward)
@@ -468,6 +491,10 @@ Another key exits the search, and is ignored."
             ((equal? key "M-s")
              (let ((next (read-key "M-s ")))
                (cond ((equal? next "o") (isearch--occur))
+                     ((equal? next " ")
+                      (set! isearch--lax (not isearch--lax))
+                      (set! isearch--success #t)
+                      (loop))
                      ((member next '("w" "_"))
                       (isearch--toggle-function (if (equal? next "w") 'word 'symbol))
                       (loop))

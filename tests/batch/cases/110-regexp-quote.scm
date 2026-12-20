@@ -1,0 +1,6 @@
+(for-each (lambda (s) (princ (format "%S -> %S\n" s (regexp-quote s))))
+  '("(foo)" "a|b{2}+?" ".*[]^$\\" "plain text" "" "日本語.txt" "a-b#c&d"))
+(let ((b (generate-new-buffer "q")))
+  (with-current-buffer b (insert "f(x) = (y)") (goto-char (point-min))
+    (princ (format "%S\n" (list (re-search-forward (regexp-quote "(x)") #f #t) (re-search-forward (regexp-quote "(y)") #f #t)))))
+  (kill-buffer b))

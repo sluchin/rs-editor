@@ -701,7 +701,17 @@ fn sys_regexp_match_and_regexp_match_positions(
 ///
 /// 結果, または失敗の内容.
 fn sys_regexp_quote(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
-    fixed::<1>(name, args).and_then(|[text]| Ok(Value::String(regex::escape(string(name, &text)?))))
+    fixed::<1>(name, args).and_then(|[text]| {
+        // Emacs の書き方: 特別な文字 `[` `*` `.` `\` `?` `+` `^` `$` だけを, `\` で打ち消す (`(` `)` `{` `}` `|` は, そのまま)
+        let mut quoted = String::new();
+        for c in string(name, &text)?.chars() {
+            if "[*.\\?+^$".contains(c) {
+                quoted.push('\\');
+            }
+            quoted.push(c);
+        }
+        Ok(Value::String(quoted))
+    })
 }
 
 /// `(rust-grep PATTERN FILES)`: ファイルの中から, 正規表現に合う行を探します.
