@@ -778,6 +778,24 @@ impl<U: Host> EditorHost<U> {
                     .map(|b| Value::String(b.to_string()))
                     .ok_or_else(|| format!("No such window: {w}"))?
             }
+            "window-prev-buffers" => {
+                let w = window(ed, op, args, 0)?;
+                Value::List(
+                    ed.window_prev_buffers(w)
+                        .into_iter()
+                        .map(Value::String)
+                        .collect(),
+                )
+            }
+            "window-display-created-p" => {
+                let w = window(ed, op, args, 0)?;
+                Value::Boolean(ed.window_display_created(w))
+            }
+            "window-forget-prev-buffer" => {
+                let w = window(ed, op, args, 0)?;
+                ed.forget_prev_buffer(w, text(op, args, 1)?);
+                Value::Nil
+            }
             "pop-to-buffer-same-window" => {
                 let name = text(op, args, 0)?;
                 ed.get_buffer_create(name);
@@ -790,8 +808,12 @@ impl<U: Host> EditorHost<U> {
                 let name = text(op, args, 0)?.to_string();
                 ed.get_buffer_create(&name);
                 // 別のウィンドウ (専用でないもの) に出す. 無ければ, 分ける
+                let before = ed.window_list().len();
                 let target = ed.window_for_display();
                 ed.set_window_buffer(target, &name)?;
+                if ed.window_list().len() > before {
+                    ed.note_display_created(target, &name);
+                }
                 if let Some(line) = pos_opt(op, args, 1)? {
                     let buffer = ed.get_buffer_mut(&name).unwrap();
                     buffer.set_point(0);

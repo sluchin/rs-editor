@@ -12932,12 +12932,18 @@ msgstr "今のバッファを消して, 選んでいる窓も消す."
 msgctxt "function:quit-window"
 msgid ""
 "Quit the selected window and bury its buffer.\n"
-"If there are other windows, delete the window; otherwise show another buffer in it.\n"
+"If `display-buffer' split the window off, delete it; otherwise show the buffer\n"
+"the window showed before.\n"
 "With a prefix argument, kill the buffer instead of burying it."
 msgstr ""
 "選んでいる窓をやめて, そのバッファを後ろに回す.\n"
-"別の窓があれば窓を消し, 無ければ別のバッファを出す.\n"
+"`display-buffer' が分けて作った窓なら消し, そうでなければ窓が前に出していたバッファを出す.\n"
 "前置引数があれば, 後ろに回さずバッファを消す."
+
+#: lisp/window.scm
+msgctxt "function:window--prev-buffer-than"
+msgid "The buffer the selected window showed before, other than NAME and still live; #f if none."
+msgstr ""
 
 #: lisp/window.scm
 msgctxt "function:scroll-other-window"
@@ -17127,6 +17133,41 @@ msgstr ""
 "フレームの全てのウィンドウを, 同じ大きさにする.\n"
 "\n"
 "(window-balance)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:window-display-created-p"
+msgid ""
+"Return #t if `display-buffer' split WINDOW off and it still shows that buffer.\n"
+"`quit-window' deletes such a window.\n"
+"\n"
+"(window-display-created-p WINDOW)"
+msgstr ""
+"`display-buffer' が WINDOW を分けて作り, まだそのバッファを出していれば #t を返す.\n"
+"`quit-window' は, そのウィンドウを消す.\n"
+"\n"
+"(window-display-created-p WINDOW)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:window-forget-prev-buffer"
+msgid ""
+"Remove the buffer NAME from the buffers WINDOW showed before.\n"
+"\n"
+"(window-forget-prev-buffer WINDOW NAME)"
+msgstr ""
+"WINDOW が前に出していたバッファから, バッファ NAME を外す.\n"
+"\n"
+"(window-forget-prev-buffer WINDOW NAME)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:window-prev-buffers"
+msgid ""
+"Return the names of the buffers WINDOW showed before, newest first.\n"
+"\n"
+"(window-prev-buffers WINDOW)"
+msgstr ""
+"WINDOW が前に出していたバッファの名前を, 新しい順に返す.\n"
+"\n"
+"(window-prev-buffers WINDOW)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:window-screen-list"

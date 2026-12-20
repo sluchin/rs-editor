@@ -1086,3 +1086,25 @@ fn test_set_tab_bar_takes_a_list_of_names() {
         run_last("(set-tab-bar '(1) 0)").starts_with("ERR set-tab-bar: tab names must be strings")
     );
 }
+
+#[test]
+fn test_window_prev_buffers_ops() {
+    // 前に出していたバッファ (新しい順). 隠したバッファは履歴から外せる
+    assert_eq!(
+        run_last("(switch-to-buffer \"a\") (switch-to-buffer \"b\") (window-prev-buffers 1)"),
+        "(\"a\" \"*scratch*\")"
+    );
+    assert_eq!(
+        run_last("(switch-to-buffer \"a\") (switch-to-buffer \"b\") (window-forget-prev-buffer 1 \"a\") (window-prev-buffers 1)"),
+        "(\"*scratch*\")"
+    );
+    // `display-buffer` が分けて作ったウィンドウだけ, 覚える
+    assert_eq!(
+        run_last("(display-buffer \"x\") (list (window-display-created-p 1) (window-display-created-p 2))"),
+        "(#f #t)"
+    );
+    assert_eq!(
+        run_last("(split-window) (display-buffer \"x\") (list (window-display-created-p 1) (window-display-created-p 2))"),
+        "(#f #f)"
+    );
+}

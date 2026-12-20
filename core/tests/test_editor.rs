@@ -303,3 +303,47 @@ fn test_split_root_balance_and_resize_windows() {
         "Cannot resize window 1"
     );
 }
+
+#[test]
+fn test_window_prev_buffers_and_display_created() {
+    let mut editor = Editor::new();
+    for name in ["a", "b", "c"] {
+        editor.get_buffer_create(name);
+    }
+    // 出すバッファを変えるたびに, 前のバッファを新しい順に覚える (同じ名前は 1 つ)
+    editor.set_window_buffer(1, "a").unwrap();
+    editor.set_window_buffer(1, "b").unwrap();
+    editor.set_window_buffer(1, "a").unwrap();
+    editor.set_window_buffer(1, "a").unwrap();
+    assert_eq!(editor.window_prev_buffers(1), vec!["b", SCRATCH]);
+    assert!(editor.window_prev_buffers(9).is_empty());
+    editor.forget_prev_buffer(1, "b");
+    editor.forget_prev_buffer(9, "b");
+    assert_eq!(editor.window_prev_buffers(1), vec![SCRATCH]);
+    // 分けると履歴も引き継ぐ. 消したバッファは履歴から外れ, 名前を変えれば追う
+    editor.set_window_buffer(1, "b").unwrap();
+    let new = editor.split_window(Direction::Right);
+    assert_eq!(editor.window_prev_buffers(new), vec!["a", SCRATCH]);
+    editor.kill_buffer("a").unwrap();
+    assert_eq!(editor.window_prev_buffers(new), vec![SCRATCH]);
+    editor.select_window(1).unwrap();
+    editor.set_buffer("b").unwrap();
+    editor.rename_buffer("renamed", false).unwrap();
+    editor.set_window_buffer(1, "c").unwrap();
+    assert_eq!(editor.window_prev_buffers(1), vec!["renamed", SCRATCH]);
+    // `display-buffer` が作ったウィンドウは, そのバッファを出している間だけ
+    assert!(!editor.window_display_created(new));
+    editor.note_display_created(new, "renamed");
+    assert!(editor.window_display_created(new));
+    editor.set_window_buffer(new, "c").unwrap();
+    assert!(!editor.window_display_created(new));
+    editor.note_display_created(new, "c");
+    editor.delete_window(new).unwrap();
+    assert!(!editor.window_display_created(new));
+    assert!(editor.window_prev_buffers(new).is_empty());
+    let other = editor.split_window(Direction::Below);
+    editor.note_display_created(other, "c");
+    editor.delete_other_windows();
+    assert!(editor.window_prev_buffers(other).is_empty());
+    assert!(!editor.window_display_created(other));
+}

@@ -68,6 +68,10 @@ pub struct Editor {
     pub string_match: Option<(Groups, u64)>,
     /// バッファに専用のウィンドウ (Emacs の `window-dedicated-p`). 値は `t` (強く専用) か, 記号の名前.
     pub dedicated: BTreeMap<usize, String>,
+    /// ウィンドウごとの, 前に出していたバッファの名前 (Emacs の `window-prev-buffers`. 新しいものが先).
+    window_prev: BTreeMap<usize, Vec<String>>,
+    /// `display-buffer` が分けて作ったウィンドウと, そこに出したバッファの名前 (Emacs の `quit-restore` ウィンドウパラメーター).
+    display_created: BTreeMap<usize, String>,
     /// 全てのバッファで入れている副モード (`line-number`, `column-number`, `global-hl-line` の `hl-line` など).
     global_modes: BTreeSet<String>,
 }
@@ -116,6 +120,8 @@ impl Editor {
             tab_bar: (Vec::new(), 0),
             string_match: None,
             dedicated: BTreeMap::new(),
+            window_prev: BTreeMap::new(),
+            display_created: BTreeMap::new(),
             global_modes: BTreeSet::from(
                 [
                     "line-number",
@@ -254,6 +260,9 @@ impl Editor {
         self.current_buffer_mut().set_name(&new);
         self.current = new.clone();
         self.window_buffers.values_mut().for_each(rename);
+        self.window_prev
+            .values_mut()
+            .for_each(|names| names.iter_mut().for_each(rename));
         for configuration in &mut self.window_configurations {
             configuration.window_buffers.values_mut().for_each(rename);
         }
@@ -333,6 +342,9 @@ impl Editor {
         let other = self.buffers[index.min(self.buffers.len() - 1)]
             .name()
             .to_string();
+        for names in self.window_prev.values_mut() {
+            names.retain(|n| n != name);
+        }
         for shown in self.window_buffers.values_mut() {
             if shown == name {
                 *shown = other.clone();
@@ -387,8 +399,37 @@ impl Editor {
                 None => {}
             }
         }
-        *shown = name.to_string();
+        if shown != name {
+            let previous = std::mem::replace(shown, name.to_string());
+            let names = self.window_prev.entry(window).or_default();
+            names.retain(|n| *n != previous && n != name);
+            names.insert(0, previous);
+        }
         Ok(())
+    }
+
+    /// `display-buffer` が分けて作ったウィンドウに, 出したバッファを覚えます.
+    pub fn note_display_created(&mut self, window: usize, name: &str) {
+        self.display_created.insert(window, name.to_string());
+    }
+
+    /// ウィンドウが, `display-buffer` が分けて作ったもので, まだそのバッファを出しているか.
+    pub fn window_display_created(&self, window: usize) -> bool {
+        self.display_created
+            .get(&window)
+            .is_some_and(|name| Some(name.as_str()) == self.window_buffer(window))
+    }
+
+    /// ウィンドウの前のバッファの履歴から, バッファを外します (`quit-window` で隠したバッファ).
+    pub fn forget_prev_buffer(&mut self, window: usize, name: &str) {
+        if let Some(names) = self.window_prev.get_mut(&window) {
+            names.retain(|n| n != name);
+        }
+    }
+
+    /// ウィンドウが前に出していたバッファの名前 (Emacs の `window-prev-buffers`. 新しいものが先).
+    pub fn window_prev_buffers(&self, window: usize) -> Vec<String> {
+        self.window_prev.get(&window).cloned().unwrap_or_default()
     }
 
     /// 別のバッファを出すのに使うウィンドウ (`display-buffer`): 選んでいないウィンドウのうち, 専用でない最初のもの.
@@ -434,6 +475,9 @@ impl Editor {
         self.layout = layout.split(self.selected, new, direction);
         let shown = self.window_buffers[&self.selected].clone();
         self.window_buffers.insert(new, shown);
+        if let Some(names) = self.window_prev.get(&self.selected).cloned() {
+            self.window_prev.insert(new, names);
+        }
         new
     }
 
@@ -456,6 +500,8 @@ impl Editor {
             Some(layout) => {
                 self.layout = layout;
                 self.window_buffers.remove(&window);
+                self.window_prev.remove(&window);
+                self.display_created.remove(&window);
                 if self.selected == window {
                     // 消したウィンドウの前 (無ければ次) のウィンドウを選ぶ
                     let index = ids.iter().position(|w| *w == window).unwrap_or(0);
@@ -472,6 +518,9 @@ impl Editor {
         self.layout = Layout::Window(self.selected);
         let shown = self.window_buffers[&self.selected].clone();
         self.window_buffers = BTreeMap::from([(self.selected, shown)]);
+        let selected = self.selected;
+        self.window_prev.retain(|window, _| *window == selected);
+        self.display_created.retain(|window, _| *window == selected);
     }
 
     /// 画面の大きさ (行, 桁) を知らせます. 窓の大きさを, 行と桁で数えるのに使う.

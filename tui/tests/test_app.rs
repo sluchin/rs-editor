@@ -1222,10 +1222,10 @@ fn test_window_keys() {
         fx.app.host().editor().window_total_height(selected),
         Some(4)
     );
-    // C-x w q: 窓を 1 つ消す
+    // C-x w q: 分けただけの窓は消さず, 前のバッファに戻す
     fx.press("C-x 2 C-x -");
     fx.press("C-x w q");
-    assert_eq!(fx.app.host().editor().window_list().len(), 2);
+    assert_eq!(fx.app.host().editor().window_list().len(), 3);
 }
 
 #[test]

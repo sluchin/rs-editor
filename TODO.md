@@ -204,7 +204,7 @@
 - [x] dired の `l` (dired-do-redisplay): 印を付けた行 (無ければ今の行) だけを読み直す (`tests/batch/cases/88`)。
 - [x] `default-directory`: 今のバッファの値 (dired と、ファイルを訪れたバッファはそのディレクトリ。それ以外は起動したディレクトリ) を読め、相対パスはそこから読む (`tests/batch/cases/101`)。Emacs と違い、`setq` や `cd` で変えることと、バッファごとに別の値を持つこと (ディレクトリを訪れない `*scratch*` など) は無い。
 - [x] `window-list`、`next-window`: Emacs と同じく、選んだウィンドウ (か引数 WINDOW) から巡る順に並べる (`tests/batch/cases/94`)。画面の順は `window-screen-list`。
-- [ ] `quit-window`: Emacs は、ウィンドウに前に出していたバッファに戻す。今は、`buffer-list` の他のバッファを出す。
+- [x] `quit-window`: ウィンドウに前に出していたバッファに戻す (`tests/batch/cases/102`)。`display-buffer` が分けて作ったウィンドウは、消す。Emacs と違い、隠したバッファを `buffer-list` の最後に回すことと、`quit-restore` で元のウィンドウの設定に戻すことは無い。
 - [x] isearch の `M-p`、`M-n`: Emacs (`search-ring-update` が `nil`) と同じく、履歴の文字を、ミニバッファで直させる (`tests/batch/cases/59-isearch-edit`)。
 - [x] ミニバッファの `M-n`: Emacs は、履歴の先で、既定の値 (`C-x C-f` なら今のファイルの名前など) を出す。今は出さない。
 - [ ] `M-x grep`: Emacs は、grep のコマンドの行 (`grep --color=auto -nH --null -e`) を聞き、外の grep を動かす。今は、正規表現とディレクトリを聞き、      エディタが、ディレクトリの下を深くまで探す (`rgrep` に近い)。正規表現は Rust の regex の書き方。大文字が無ければ、大文字と小文字を区別しない

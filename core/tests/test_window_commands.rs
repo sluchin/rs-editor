@@ -172,7 +172,12 @@ fn test_delete_windows_on_kill_buffer_and_quit_window() {
         eval(&format!(
             "{TWO_WINDOWS} (quit-window) (list (length (window-screen-list)) (get-buffer \"big\"))"
         )),
-        "(1 \"big\")"
+        "(2 \"big\")"
+    );
+    // `display-buffer` が分けて作った窓は消す
+    assert_eq!(
+        eval("(get-buffer-create \"b\") (display-buffer \"b\") (other-window 1) (quit-window) (list (length (window-screen-list)) (buffer-name))"),
+        "(1 \"*scratch*\")"
     );
     assert_eq!(
         eval("(get-buffer-create \"b\") (switch-to-buffer \"b\") (quit-window) (buffer-name)"),
@@ -182,7 +187,7 @@ fn test_delete_windows_on_kill_buffer_and_quit_window() {
         eval(&format!(
             "{TWO_WINDOWS} (quit-window '(4)) (list (length (window-screen-list)) (get-buffer \"*scratch*\"))"
         )),
-        "(1 #f)"
+        "(2 #f)"
     );
 }
 

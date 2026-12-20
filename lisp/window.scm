@@ -275,15 +275,28 @@ Called from Lisp with a name, kill the buffer without asking (an error if it vis
 
 (define-command (quit-window . args)
   "Quit the selected window and bury its buffer.
-If there are other windows, delete the window; otherwise show another buffer in it.
+If `display-buffer' split the window off, delete it; otherwise show the buffer
+the window showed before.
 With a prefix argument, kill the buffer instead of burying it."
   (let ((name (buffer-name))
         (kill (simple--raw-arg args)))
-    (if (null? (cdr (window-screen-list)))
-        (let ((other (window--other-buffer-than name)))
-          (if other (window--pop-to-buffer-same-window other)))
-        (delete-window (selected-window)))
+    (if (and (pair? (cdr (window-screen-list)))
+             (window-display-created-p (selected-window)))
+        (delete-window (selected-window))
+        (let ((window (selected-window))
+              (other (or (window--prev-buffer-than name)
+                         (window--other-buffer-than name))))
+          (when other
+            (window--pop-to-buffer-same-window other)
+            (window-forget-prev-buffer window name))))
     (if (and kill (get-buffer name)) (kill-buffer name))))
+
+(define (window--prev-buffer-than name)
+  "The buffer the selected window showed before, other than NAME and still live; #f if none."
+  (let loop ((names (window-prev-buffers (selected-window))))
+    (cond ((null? names) #f)
+          ((and (not (equal? (car names) name)) (get-buffer (car names))) (car names))
+          (else (loop (cdr names))))))
 
 (define-command (scroll-other-window . args)
   "Scroll next window upward ARG lines; or near full screen if no ARG.
