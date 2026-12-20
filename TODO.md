@@ -292,7 +292,8 @@
 - [x] isearch の大文字と小文字: 探す文字が小文字だけなら、大文字と小文字を区別しない (`case-fold-search`、`search-upper-case`)。`M-c` で区別を切り替える。
 - [x] isearch の中の `M-c` (大文字と小文字), `M-r` (正規表現との切り替え)。
 - [x] isearch の中の `M-e` (文字をミニバッファで直す。ミニバッファの `M-p` は検索の履歴)。
-- [ ] isearch の中の `C-q`、`M-%` (置換へ),
+- [x] isearch の中の `M-%`、`C-M-%` (置換へ。`tests/batch/cases/99`)。`C-q` は済。
+- [ ] isearch の中の,
       `M-s o` (occur へ), `C-M-w` / `C-M-y` (1 文字削る・足す), `DEL` で 1 つ前の状態に戻る (今は文字を消すだけ),
       合わないときの `C-g` (合った所までに戻す)、本文の端で折り返す (`Wrapped I-search`)。
 - [ ] isearch の、合った所の全てを強調する (`isearch-lazy-highlight`) と、合った数を出す (`isearch-lazy-count`)。

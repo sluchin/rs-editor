@@ -354,12 +354,26 @@ DEL after that goes back to the state before the edit."
         ((= (string-length key) 1) key)
         (else #f)))
 
+(define (isearch--query-replace regexp)
+  "Exit the search and run `query-replace' (or `query-replace-regexp' if REGEXP) with the search string as the string to replace.
+Like Emacs, the replacement goes forward from point, also after a backward search."
+  (let ((from isearch--string)
+        (start (and isearch--forward isearch--other-end))
+        (delimited (and isearch--function #t)))
+    (isearch--done #f)
+    (deactivate-mark)
+    (when start (goto-char start))
+    (let ((to (read-string (format (if regexp "Query replace regexp %s with: " "Query replace %s with: ") from))))
+      (perform-replace from (query-replace-compile-replacement to regexp) #t regexp delimited
+                       (if (use-region-p) (region-beginning) #f) (if (use-region-p) (region-end) #f) #f))))
+
 (define (isearch-mode forward regexp function . initial)
   "Search incrementally.  FORWARD is the direction, REGEXP #t for a regexp search, FUNCTION #f, `word' or `symbol'.
 INITIAL is (STRING GOTO ERROR): the initial search string, a position to move to, and an error to show.
 The keys: C-s and C-r repeat the search forward or backward, DEL deletes the last character,
 C-w adds the word at point, C-q quotes the next key, M-r toggles the regexp mode, M-c toggles case folding,
 M-e edits the search string in the minibuffer, M-p and M-n edit the previous or next search string,
+M-% and C-M-% exit and run query-replace (or query-replace-regexp) on the search string,
 RET exits, C-g backs up to the last match or, if it was found, cancels the search.
 Another key exits the search, and is ignored."
   (set! isearch--forward forward)
@@ -399,6 +413,8 @@ Another key exits the search, and is ignored."
              (if isearch--regexp (set! isearch--function #f))
              (set! isearch--success #t)
              (loop))
+            ((equal? key "M-%") (isearch--query-replace isearch--regexp))
+            ((equal? key "C-M-%") (isearch--query-replace #t))
             ((equal? key "M-e") (if (eq? (isearch--edit-string) 'continue) (loop)))
             ((equal? key "M-n") (if (eq? (isearch--ring-adjust #t) 'continue) (loop)))
             ((equal? key "M-p") (if (eq? (isearch--ring-adjust #f) 'continue) (loop)))
