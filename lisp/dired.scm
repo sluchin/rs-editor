@@ -61,7 +61,7 @@
   "Return the text of the listing of DIR: the directory, then the `ls -al' lines indented by two spaces."
   (let ((lines (filter (lambda (line) (and (not (equal? line ""))
                                            (not (string-prefix? "total " line))))
-                       (split-string (directory-listing dir (dired-aux--switches)) "\n"))))
+                       (split-string (directory-listing dir (dired-aux--dir-switches dir)) "\n"))))
     (if (member (buffer-name) dired--hide-details)
         (apply string-append
                (string-append "  " dir ":\n")
@@ -160,6 +160,11 @@ The listing is made by `ls -al'.  An existing Dired buffer of the directory is s
     (display-buffer (dired-noselect dirname))
     (other-window 1)
     #f))
+
+(define-command (dired-other-frame . args)
+  "\"Edit\" directory DIRNAME.  Like `dired' but selects in another frame.
+This editor has no frames, so it works like `dired-other-window'."
+  (apply dired-other-window args))
 
 (define (dired--join dir name)
   (if (string-suffix? "/" dir) (string-append dir name) (string-append dir "/" name)))
@@ -772,9 +777,43 @@ if it is gone, point goes to ANCHOR (the next file that remains)."
 (define (dired--others marks names)
   (filter (lambda (entry) (not (member (car entry) names))) marks))
 
+(define (dired--fresh-line dir base)
+  "Return the `ls' line of the file BASE in DIR, or #f if there is no such file."
+  (let loop ((lines (split-string (directory-listing dir (dired-aux--dir-switches dir)) "\n")))
+    (cond ((null? lines) #f)
+          ((let ((m (regexp-match (string-append "^(.{10}).*?" dired--filename-regexp "(.*)$") (car lines))))
+             (and m (equal? (car (split-string (caddr m) " -> ")) base)))
+           (car lines))
+          (else (loop (cdr lines))))))
+
 (define-command (dired-do-redisplay . args)
-  "Redisplay the Dired buffer, keeping the marks and the order of the lines."
-  (dired--relist (dired--marks))
+  "Redisplay all marked (or next ARG) files.
+If on a subdir line, redisplay that subdirectory.  Otherwise, the lines of the other files stay as they are:
+a file that is gone is removed from the buffer."
+  (let ((names (if (dired--heading-p) '() (dired--marked-or-current))))
+    (if (or (dired--details-hidden-p) (dired--heading-p))
+        (dired--relist (dired--marks))
+        (let ((here (dired--name-here)))
+          (for-each
+           (lambda (name)
+             (when (dired--goto-file name)
+               (let* ((parts (dired--split name))
+                      (fresh (dired--fresh-line (car parts) (cadr parts)))
+                      (start (line-beginning-position))
+                      (end (line-end-position)))
+                 (dired--writable
+                  (lambda ()
+                    (if fresh
+                        (begin (delete-region (+ start 2) end)
+                               (goto-char (+ start 2))
+                               (insert fresh))
+                        (begin
+                          (delete-region start (min (point-max) (+ end 1)))
+                          (error "Reading directory: No such file or directory, %s" (cadr parts)))))))))
+           names)
+          (unless (and here (dired--goto-file here))
+            (unless (and (pair? names) (dired--goto-file (car (reverse names))))
+              (dired--goto-first-file))))))
   #f)
 
 (define-command (dired-do-kill-lines . args)
@@ -982,9 +1021,9 @@ With a zero prefix arg, use the absolute file name of each marked file."
   #f)
 
 (define-command (dired-view-file)
-  "In Dired, examine a file read-only.  A directory is shown with Dired."
+  "In Dired, examine a file in View mode.  A directory is shown with Dired."
   (let ((file (dired--file-for-visit)))
-    (if (file-directory? file) (dired file) (find-file-read-only file)))
+    (if (file-directory? file) (dired file) (view-file file)))
   #f)
 
 (define-command (dired-up-directory)
@@ -1023,7 +1062,7 @@ With a zero prefix arg, use the absolute file name of each marked file."
     ("!" dired-do-shell-command) ("X" dired-do-shell-command) ("&" dired-do-async-shell-command)
     ("=" dired-diff) ("y" dired-show-file-type) ("s" dired-sort-toggle-or-edit)
     ("* N" dired-number-of-marked-files) ("* c" dired-change-marks) ("% g" dired-mark-files-containing-regexp)
-    ("a" dired-find-alternate-file) ("W" browse-url-of-dired-file) ("E" dired-do-open) ("F" dired-do-find-marked-files)
+    ("h" describe-mode) ("a" dired-find-alternate-file) ("W" browse-url-of-dired-file) ("E" dired-do-open) ("F" dired-do-find-marked-files)
     ("L" dired-do-load) ("B" dired-do-byte-compile) ("I" dired-do-info) ("N" dired-do-man) ("P" dired-do-print)
     ("Z" dired-do-compress) ("c" dired-do-compress-to) ("." dired-clean-directory)
     ("A" dired-do-find-regexp) ("Q" dired-do-find-regexp-and-replace)
@@ -1033,6 +1072,9 @@ With a zero prefix arg, use the absolute file name of each marked file."
     ("i" dired-maybe-insert-subdir) ("$" dired-hide-subdir) ("M-$" dired-hide-all)
     ("C-M-n" dired-next-subdir) ("C-M-p" dired-prev-subdir) ("C-M-u" dired-tree-up) ("C-M-d" dired-tree-down)
     ("M-G" dired-goto-subdir) ("* s" dired-mark-subdir-files) ("(" dired-hide-details-mode) ("C-x C-q" dired-toggle-read-only)
+    (": d" epa-dired-do-decrypt) (": e" epa-dired-do-encrypt) (": s" epa-dired-do-sign) (": v" epa-dired-do-verify)
+    ("M-s a C-s" dired-do-isearch) ("M-s a C-M-s" dired-do-isearch-regexp)
+    ("M-s f C-s" dired-isearch-filenames) ("M-s f C-M-s" dired-isearch-filenames-regexp)
     ("C-/" dired-undo) ("C-_" dired-undo) ("C-x u" dired-undo))
   "The keys of the Dired buffers (part of Emacs's `dired-mode-map').")
 
@@ -1044,7 +1086,7 @@ and `-' make a prefix argument (like Emacs's `suppress-keymap')."
       (let ((key (char-to-string code)))
         (cond ((and (>= code 48) (<= code 57)) (local-set-key key 'digit-argument))
               ((equal? key "-") (local-set-key key 'negative-argument))
-              ((not (or (assoc key dired--keys) (member key '("*" "%"))))
+              ((not (or (assoc key dired--keys) (member key '("*" "%" ":"))))
                (local-set-key key 'undefined))))
       (loop (+ code 1))))
   (for-each (lambda (binding) (local-set-key (car binding) (cadr binding))) dired--keys))

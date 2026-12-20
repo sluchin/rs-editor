@@ -1,0 +1,7 @@
+(define (show) (princ (format "%s|at %s\n" (string-join (map (lambda (l) (replace-regexp-in-string "[A-Z][a-z][a-z] +[0-9]+ +[0-9:]+" "DATE" (replace-regexp-in-string " [a-z]+ [a-z]+ " " U G " l))) (split-string (buffer-string) "\n")) "/") (or (dired-get-filename #t) "-"))))
+(define (try keys) (condition-case e (execute-kbd-macro (kbd keys)) (error (princ (format "error %s\n" (error-message-string e))))))
+(find-file "sub")
+(call-shell-command "printf zzzzzz > f1; printf yyy > f2; rm f3" #f (dired--directory))
+(try "C-s f 2 RET C-a m C-s f 3 RET C-a m C-s f 1 RET C-a l") (show)
+(try "l") (show)
+(try "j f 1 RET l") (show)

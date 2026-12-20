@@ -201,6 +201,19 @@ With a prefix argument, and a symbolic link, print the type of the target of the
   (let ((entry (assoc (buffer-name) dired--switches)))
     (if entry (cadr entry) "-al")))
 
+(define dired--subdir-switches '()
+  "List of ((BUFFER-NAME DIRECTORY) SWITCHES): the `ls' switches of the listings that do not use those of their buffer.")
+
+(define (dired-aux--dir-switches dir)
+  "Return the `ls' switches of the listing of DIR in the current Dired buffer."
+  (let ((entry (assoc (list (buffer-name) dir) dired--subdir-switches)))
+    (if entry (cadr entry) (dired-aux--switches))))
+
+(define (dired-aux--set-dir-switches dir switches)
+  (set! dired--subdir-switches
+        (cons (list (list (buffer-name) dir) switches)
+              (filter (lambda (e) (not (equal? (car e) (list (buffer-name) dir)))) dired--subdir-switches))))
+
 (define (dired-aux--set-switches switches)
   "Make the current Dired buffer use the `ls' SWITCHES, and list it again."
   (unless (string-match-p "l" (car (regexp-match "^-?([a-zA-Z0-9]*)" (car (split-string switches " ")))))
@@ -906,7 +919,7 @@ With a prefix argument, unmark or unflag the files instead."
 (define (dired--goto-subdir dir)
   "Go to the end of the heading line of the listing of DIR.  Return the position, or #f if the buffer does not list DIR."
   (let ((start (dired--subdir-start (dired--directory-file-name dir))))
-    (and start (begin (goto-char start) (end-of-line) (point)))))
+    (and start (begin (goto-char start) (goto-char (line-end-position)) (point)))))
 
 (define (dired--initial-position dir)
   "Move to the first nontrivial file of the listing of DIR (after its heading)."
@@ -926,7 +939,7 @@ With a prefix argument, unmark or unflag the files instead."
     (if (and (>= index 0) (< index (length dirs)))
         (let ((dir (list-ref dirs index)))
           (goto-char (dired--subdir-start dir))
-          (unless no-skip (end-of-line))
+          (unless no-skip (goto-char (line-end-position)))
           (point))
         (if no-error
             #f
@@ -1001,14 +1014,25 @@ When called interactively, prompt for the inserted subdirectory to go to."
 (define-command (dired-maybe-insert-subdir . args)
   "Insert this subdirectory into the same Dired buffer.
 If it is already present, just move to it (type \\[dired-do-redisplay] to refresh),
-else inserts it at its natural place (as `ls -lR' would have done)."
+else inserts it at its natural place (as `ls -lR' would have done).
+With a prefix argument, read the `ls' switches for the listing; the listing is made again if it is present."
   (let* ((opoint (point))
+         (switches (cond ((and (pair? args) (pair? (cdr args))) (cadr args))
+                         ((and (null? args) (current-prefix-arg))
+                          (read-string "Switches for listing: " (dired-aux--switches)))
+                         (else #f)))
          (name (if (pair? args) (car args) (or (dired-get-filename) (error "No file on this line"))))
          (dir (dired--directory-file-name (expand-file-name name))))
-    (if (dired--goto-subdir dir)
+    (when switches
+      (unless (string-match-p "l" (car (regexp-match "^-?([a-zA-Z0-9]*)" (car (split-string switches " ")))))
+        (error "Switches must contain -l"))
+      (when (and (dired--subdir-start dir) (not (equal? dir (dired--directory))))
+        (dired-kill-subdir dir)))
+    (if (and (not switches) (dired--goto-subdir dir))
         (unless (member dir (dired--hidden-list)) (dired--initial-position dir))
         (begin
           (unless (file-directory? dir) (error "Attempt to insert a non-directory: %s" (dired--join dir "")))
+          (when switches (dired-aux--set-dir-switches dir switches))
           (dired-aux--insert-subdir dir)
           (dired--goto-subdir dir)
           (dired--initial-position dir)))
@@ -1123,6 +1147,131 @@ You can use it to recover marks, killed lines or subdirs."
     (when (pair? dirs) (dired--set-subdir-list dirs)))
   (dired--move-to-filename)
   #f)
+
+
+;;; ファイル名だけの isearch
+
+(define (dired-aux--filename-match-p beg end)
+  "Return true if BEG and END are inside the file name of one line."
+  (save-excursion
+    (goto-char beg)
+    (let ((start (dired--filename-start)))
+      (and start (>= beg start) (<= end (line-end-position))))))
+
+(define (dired-aux--isearch-filenames regexp)
+  (let ((saved isearch-filter-predicate))
+    (set! isearch-filter-predicate dired-aux--filename-match-p)
+    (unwind-protect
+        (isearch-mode #t regexp #f)
+      (set! isearch-filter-predicate saved))))
+
+(define-command (dired-isearch-filenames . args)
+  "Search for a string using Isearch only in file names in the Dired buffer."
+  (dired-aux--isearch-filenames #f)
+  #f)
+
+(define-command (dired-isearch-filenames-regexp . args)
+  "Search for a regexp using Isearch only in file names in the Dired buffer."
+  (dired-aux--isearch-filenames #t)
+  #f)
+
+(define (dired-aux--isearch-marked regexp)
+  (let ((files (filter (lambda (f) (not (file-directory? f)))
+                       (map dired-aux--path (dired--marked-or-current)))))
+    (if (null? files)
+        (error "No marked files")
+        (isearch-multi-files-search files regexp))))
+
+(define-command (dired-do-isearch . args)
+  "Search for a string through all marked files using Isearch."
+  (dired-aux--isearch-marked #f)
+  #f)
+
+(define-command (dired-do-isearch-regexp . args)
+  "Search for a regexp through all marked files using Isearch."
+  (dired-aux--isearch-marked #t)
+  #f)
+
+
+;;; GnuPG (epa-dired-do-*)
+
+(define epa-gpg-program "gpg"
+  "The name of the GnuPG program that the epa commands of Dired run.")
+
+(define (dired-aux--gpg args)
+  "Run the GnuPG program with ARGS (a string), and return its (STATUS OUTPUT)."
+  (call-shell-command (string-append epa-gpg-program " --batch --yes " args " 2>&1") #f (dired--directory)))
+
+(define (dired-aux--epa name verb make-args)
+  "For each of the marked (or the current) files, run GnuPG with the argument that MAKE-ARGS makes of the
+absolute file name; a failure is an error.  Report VERB (like \"Encrypted\") and list the directory again."
+  (let ((files (map dired-aux--path (dired--marked-or-current))))
+    (for-each
+     (lambda (file)
+       (let ((result (dired-aux--gpg (make-args file))))
+         (unless (= (car result) 0)
+           (error "%s %s failed: %s" name (dired--base-name file) (cadr result)))))
+     files)
+    (message "%s %d file%s" verb (length files) (if (= (length files) 1) "" "s"))
+    (dired--relist (dired--marks))
+    #f))
+
+(define-command (epa-dired-do-encrypt . args)
+  "Encrypt marked files.  The recipients are read (comma separated); with none, a passphrase is used."
+  (let* ((recipients (if (pair? args)
+                         (car args)
+                         (read-string "Recipients (comma separated; empty for a passphrase): ")))
+         (options (if (equal? recipients "")
+                      "--symmetric"
+                      (string-append
+                       (apply string-append
+                              (map (lambda (r) (string-append "-r " (shell-quote-argument r) " "))
+                                   (split-string recipients ",")))
+                       "--encrypt"))))
+    (dired-aux--epa "Encrypt" "Encrypted"
+                    (lambda (file)
+                      (format "-o %s %s %s" (shell-quote-argument (string-append file ".gpg")) options
+                              (shell-quote-argument file))))))
+
+(define (dired-aux--decrypted-name file)
+  "Return the name that the decrypted FILE is saved under: without its .gpg, .pgp or .asc extension."
+  (if (string-match "\\.\\(gpg\\|pgp\\|asc\\)$" file)
+      (substring file 0 (string-match "\\.\\(gpg\\|pgp\\|asc\\)$" file))
+      (string-append file ".decrypted")))
+
+(define-command (epa-dired-do-decrypt . args)
+  "Decrypt marked files."
+  (dired-aux--epa "Decrypt" "Decrypted"
+                  (lambda (file)
+                    (format "-o %s --decrypt %s" (shell-quote-argument (dired-aux--decrypted-name file))
+                            (shell-quote-argument file)))))
+
+(define-command (epa-dired-do-sign . args)
+  "Sign marked files: a detached signature is saved as the file name with .sig."
+  (dired-aux--epa "Sign" "Signed"
+                  (lambda (file)
+                    (format "-o %s --detach-sign %s" (shell-quote-argument (string-append file ".sig"))
+                            (shell-quote-argument file)))))
+
+(define-command (epa-dired-do-verify . args)
+  "Verify marked files, and show the result."
+  (let ((output ""))
+    (for-each
+     (lambda (file)
+       (let* ((data (and (string-match "\\.\\(sig\\|asc\\)$" file)
+                         (substring file 0 (string-match "\\.\\(sig\\|asc\\)$" file))))
+              (result (dired-aux--gpg (string-append "--verify " (shell-quote-argument file)
+                                                     (if (and data (file-exists? data))
+                                                         (string-append " " (shell-quote-argument data))
+                                                         "")))))
+         (set! output (string-append output (cadr result)))
+         (unless (= (car result) 0)
+           (dired-aux--show-output "*Verify*" output)
+           (error "Verify %s failed" (dired--base-name file)))))
+     (map dired-aux--path (dired--marked-or-current)))
+    (dired-aux--show-output "*Verify*" output)
+    (message "Verified")
+    #f))
 
 (provide 'dired-aux)
 

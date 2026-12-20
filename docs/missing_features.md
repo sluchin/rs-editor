@@ -150,7 +150,7 @@ rs-editor が、Emacs の初期状態 (`emacs -Q`) の機能のうち、実装�
 | `C-x ^` / `C-x {` / `C-x }` / `C-x +` | enlarge-window など | ウィンドウの大きさ |
 | `C-M-v` | scroll-other-window | ほかのウィンドウをスクロール |
 | `C-x 4 ...` / `C-x 5 ...` | find-file-other-window など | ほかのウィンドウ、フレームで開く |
-| dired の中のキー | dired-find-file など | dired での、ファイルを開く、マーク、削除、コピーなど (サブディレクトリを足すこと、圧縮、wdired は無い) |
+| dired の中のキー | dired-find-file など | dired での、ファイルを開く、マーク、削除、コピーなど (`V`、画像のサムネイル `C-t` は無い) |
 
 ### 検索
 

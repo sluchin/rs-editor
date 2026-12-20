@@ -3,7 +3,7 @@
 ;; Emacs の wdired.el に当たるもの. Dired のバッファで `C-x C-q` を押すと, ファイルの名前 (と, シンボリックリンクの先) を
 ;; 書き換えられる. `C-c C-c` でその通りにファイルの名前を変え, `C-c ESC` (`C-c C-k`) で取り消す.
 ;; Emacs と違い, 名前の外 (印, 権限, 日付) は読み込み専用にしない. 書き換えても, 名前だけが使われる.
-;; 権限の変更 (`wdired-allow-to-change-permissions`) は無い. `lisp/dired-aux.scm` の後に読む.
+;; 権限は, `wdired-allow-to-change-permissions` が真のときだけ, 書き換えた通りに `chmod` する. `lisp/dired-aux.scm` の後に読む.
 
 (define wdired--state '()
   "List of (BUFFER-NAME OLD-TEXT OLD-POINT OLD-MARKS OLD-FILES) of the buffers in WDired mode.
@@ -20,6 +20,30 @@ OLD-FILES is a list of (LINE-NUMBER NAME LINK-TARGET) of the lines that list a f
 
 (define wdired-allow-to-redirect-links #t
   "If non-nil, the target of the symbolic links can be changed also.")
+
+(define wdired-allow-to-change-permissions #f
+  "If non-nil, the permissions bits of the files can be changed too (with `chmod' when the edit is finished).")
+
+(define wdired--mode-regexp "^.\\([-r]\\)\\([-w]\\)\\([-xsS]\\)\\([-r]\\)\\([-w]\\)\\([-xsS]\\)\\([-r]\\)\\([-w]\\)\\([-xtT]\\)$")
+
+(define (wdired--mode-bits modes)
+  "Return the number of the permission string MODES (like \"-rwxr-sr-T\"), or #f if it is not valid."
+  (and modes
+       (string-match wdired--mode-regexp modes)
+       (let loop ((i 1) (bits 0))
+         (if (= i 10)
+             bits
+             (let* ((c (substring modes i (+ i 1)))
+                    (group (quotient (- i 1) 3))
+                    (place (modulo (- i 1) 3))
+                    (weight (* (list-ref (list 64 8 1) group) (list-ref (list 4 2 1) place)))
+                    (special (list-ref (list 2048 1024 512) group)))
+               (loop (+ i 1)
+                     (+ bits
+                        (cond ((equal? c "-") 0)
+                              ((member c '("r" "w" "x")) weight)
+                              ((member c '("s" "t")) (+ weight special))
+                              (else special)))))))))
 
 (define (wdired--entry) (assoc (buffer-name) wdired--state))
 
@@ -42,12 +66,21 @@ OLD-FILES is a list of (LINE-NUMBER NAME LINK-TARGET) of the lines that list a f
       (if (eobp)
           (reverse files)
           (let ((name (dired--name-here)))
-            (let ((next (if name (cons (list (line-number-at-pos) name (wdired--link-target)) files) files)))
+            (let ((next (if name (cons (list (line-number-at-pos) name (wdired--link-target) (dired--modes)) files) files)))
               (forward-line 1)
               (loop next)))))))
 
 (define (wdired--restore-keys)
   (dired--set-keys))
+
+(define-command (wdired-self-insert . args)
+  "Insert the character typed; in the permission bits of a file line, replace the bit at point instead."
+  (let ((char (format "%s" last-command-event))
+        (column (- (point) (line-beginning-position))))
+    (if (and (>= column 3) (< column 12) (dired--modes) (not (dired--details-hidden-p)))
+        (begin (delete-char 1) (insert char))
+        (insert char)))
+  #f)
 
 (define (wdired--set-keys)
   "Give the current buffer the keys of WDired mode: the characters are inserted again."
@@ -56,6 +89,9 @@ OLD-FILES is a list of (LINE-NUMBER NAME LINK-TARGET) of the lines that list a f
       (local-set-key (char-to-string code) #f)
       (loop (+ code 1))))
   (local-set-key "SPC" #f)
+  (when wdired-allow-to-change-permissions
+    (for-each (lambda (key) (local-set-key key 'wdired-self-insert))
+              '("r" "w" "x" "s" "S" "t" "T" "-")))
   (for-each (lambda (binding) (local-set-key (car binding) (cadr binding)))
             '(("S-SPC" #f) ("DEL" delete-backward-char) ("M-DEL" backward-kill-word)
               ("M-}" forward-paragraph) ("M-{" backward-paragraph)
@@ -189,6 +225,15 @@ Return (ERRORS SUCCESSFUL-NEWS)."
                   (new (and base (not (equal? base "")) (dired--relname (dired--join dir base))))
                   (link (wdired--link-target))
                   (path (lambda (name) (expand-file-name name top))))
+             ;; the permissions
+             (when (and wdired-allow-to-change-permissions (list-ref old 3))
+               (let ((bits (wdired--mode-bits (dired--modes))))
+                 (when (and bits (not (equal? (dired--modes) (list-ref old 3))))
+                   (set! changes #t)
+                   (condition-case err
+                       (call-shell-command (format "chmod %o -- %s" bits (shell-quote-argument (path (cadr old)))) #f top)
+                     (error (set! errors (+ errors 1))
+                            (message "Setting permissions of `%s' failed: %s" (cadr old) (error-message-string err)))))))
              ;; the target of a link
              (when (and wdired-allow-to-redirect-links (caddr old) link (not (equal? link (caddr old))))
                (set! changes #t)

@@ -318,7 +318,7 @@ rs-filer のキーとの違いは [dired_vs_rs_filer.md](dired_vs_rs_filer.md) �
 | ------ | --------- | ------ | ------ |
 | `C-x d` | dired | ディレクトリを開く | 実装済み |
 | `C-x 4 d` | dired-other-window | 別のウィンドウでディレクトリを開く | 実装済み |
-| `C-x 5 d` | dired-other-frame | 別のフレームでディレクトリを開く | 未実装 |
+| `C-x 5 d` | dired-other-frame | 別のフレームでディレクトリを開く | 一部 (フレームは無いので、`C-x 4 d` と同じ) |
 | `C-x C-j` | dired-jump | 今のファイルのディレクトリを開き、そのファイルにカーソルを合わせる | 実装済み |
 | `C-x 4 C-j` | dired-jump-other-window | `C-x C-j` を別のウィンドウで | 実装済み |
 
@@ -347,16 +347,16 @@ rs-filer のキーとの違いは [dired_vs_rs_filer.md](dired_vs_rs_filer.md) �
 | `RET` / `e` / `f` | dired-find-file | ファイルを開く (ディレクトリなら、その dired) | 実装済み |
 | `o` | dired-find-file-other-window | 別のウィンドウで開く | 実装済み |
 | `C-o` | dired-display-file | 別のウィンドウに出す (カーソルは dired に残る) | 実装済み |
-| `v` | dired-view-file | 読むだけのモードで開く | 一部 (読み込み専用で開く。view-mode は無い) |
+| `v` | dired-view-file | 読むだけのモードで開く | 実装済み (view-mode: `SPC`、`DEL` で送り、`<`、`>`、`g`、`/`、`\`、`n`、`p`、`q` で戻る、`e` で view-mode だけ抜ける。`RET` と `y` は、1 行ずつ動く) |
 | `a` | dired-find-alternate-file | dired のバッファを、開いたファイルに置き換える (既定では無効) | 実装済み |
 | `E` | dired-do-open | 外部のアプリで開く | 実装済み |
 | `W` | browse-url-of-dired-file | ブラウザで開く | 実装済み |
 | `y` | dired-show-file-type | ファイルの種類を表示 (`file` コマンド) | 実装済み |
-| `i` | dired-maybe-insert-subdir | サブディレクトリの中身を、同じバッファの下に足す | 実装済み |
+| `i` | dired-maybe-insert-subdir | サブディレクトリの中身を、同じバッファの下に足す (前置引数で `ls` のスイッチを聞く) | 実装済み |
 | `$` | dired-hide-subdir | サブディレクトリを畳む / 開く | 実装済み |
 | `M-$` | dired-hide-all | 全てのサブディレクトリを畳む / 開く | 実装済み |
 | `k` | dired-do-kill-lines | マークした行を表示から消す (ファイルは消さない) | 実装済み |
-| `l` | dired-do-redisplay | マークした行を読み直す | 一部 (全ての行を読み直す。行の順と印は残す) |
+| `l` | dired-do-redisplay | マークした行を読み直す | 実装済み (印の無いときは、今の行。見出しの行なら、全体) |
 | `g` | revert-buffer | 一覧を読み直す | 実装済み (印と、カーソルのファイルは残る) |
 | `s` | dired-sort-toggle-or-edit | 名前順と日付順を切り替える | 実装済み |
 | `(` | dired-hide-details-mode | 詳細 (権限、サイズ、日付) を隠す / 出す | 実装済み |
@@ -424,19 +424,19 @@ rs-filer のキーとの違いは [dired_vs_rs_filer.md](dired_vs_rs_filer.md) �
 | `% R` / `% r` | dired-do-rename-regexp | 正規表現で名前を変える | 実装済み |
 | `% H` / `% S` / `% Y` | dired-do-hardlink-regexp ほか | 正規表現で名前を変えてリンクを作る | 実装済み |
 | `% u` / `% l` | dired-upcase / dired-downcase | 名前を大文字 / 小文字にする | 実装済み |
-| `: e` / `: d` / `: s` / `: v` | epa-dired-do-encrypt ほか | GnuPG で暗号化 / 復号 / 署名 / 検証 | 未実装 |
+| `: e` / `: d` / `: s` / `: v` | epa-dired-do-encrypt ほか | GnuPG で暗号化 / 復号 / 署名 / 検証 | 実装済み (`gpg` を動かす。署名は分離署名で、`.sig`) |
 | `C-t` で始まるキー | image-dired-* | 画像のサムネイル (`C-t d` で表示など) | 未実装 |
 
 ### そのほか
 
 | キー | コマンド | 説明 | 状況 |
 | ------ | --------- | ------ | ------ |
-| `C-x C-q` | dired-toggle-read-only | 一覧を編集して名前を変える (wdired。`C-c C-c` で確定、`C-c ESC` か `C-c C-k` で取り消し。権限の変更は無い) | 一部 |
+| `C-x C-q` | dired-toggle-read-only | 一覧を編集して名前を変える (wdired。`C-c C-c` で確定、`C-c ESC` か `C-c C-k` で取り消し。権限は、`wdired-allow-to-change-permissions` が真のときだけ書き換える。名前の外を、読み込み専用にはしない) | 一部 |
 | `C-/` / `C-x u` | dired-undo | マークなどを元に戻す | 実装済み |
-| `M-s f C-s` / `M-s f C-M-s` | dired-isearch-filenames(-regexp) | ファイル名だけを isearch | 未実装 |
-| `M-s a C-s` / `M-s a C-M-s` | dired-do-isearch(-regexp) | マークしたファイルの中身を isearch | 未実装 |
+| `M-s f C-s` / `M-s f C-M-s` | dired-isearch-filenames(-regexp) | ファイル名だけを isearch | 実装済み |
+| `M-s a C-s` / `M-s a C-M-s` | dired-do-isearch(-regexp) | マークしたファイルの中身を isearch | 実装済み (失敗した後の `C-s` で、次のファイルへ移る) |
 | `?` | dired-summary | 主なキーを 1 行で表示 | 実装済み |
-| `h` | describe-mode | dired の説明を表示 | 未実装 |
+| `h` | describe-mode | dired の説明を表示 | 実装済み (`C-h m` と同じ) |
 | `q` | quit-window | dired のウィンドウを閉じる | 実装済み |
 
 ## 実装状況
@@ -463,7 +463,7 @@ rs-filer のキーとの違いは [dired_vs_rs_filer.md](dired_vs_rs_filer.md) �
 ### 未実装
 
 - そのほかのヘルプ (C-h f, C-h v など)
-- Dired の、`dired-undo`、ファイル名だけの isearch (`M-s f C-s`)、マークしたファイルの isearch (`M-s a C-s`)、GnuPG (`:`)、画像 (`C-t`)、`C-x 5 d`、wdired での権限の変更、サブディレクトリごとの `ls` のスイッチ
+- Dired の、`V` (メール)、画像 (`C-t`)、開始行の空き容量 (`available`)、wdired で名前の外を読み込み専用にすること、`B` のバイトコンパイル
 
 ## howm (`lisp/howm.scm` を読み込んだとき)
 

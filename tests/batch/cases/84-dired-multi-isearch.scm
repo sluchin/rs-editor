@@ -1,0 +1,6 @@
+(define (show) (princ (format "at %s %d\n" (buffer-name) (point))))
+(define (try keys) (condition-case e (execute-kbd-macro (kbd keys)) (error (princ (format "error %s\n" (error-message-string e))))))
+(define d (expand-file-name "sub"))
+(define (back) (find-file d))
+(find-file d)
+(try "C-s f 1 RET C-a m C-s f 3 RET C-a m") (try "M-s a C-s f o o RET") (show)

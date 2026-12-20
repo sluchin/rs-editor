@@ -1445,6 +1445,16 @@ msgid "Return the `ls' switches of the current Dired buffer."
 msgstr "今の Dired のバッファの `ls' のスイッチを返す."
 
 #: lisp/dired-aux.scm
+msgctxt "variable:dired--subdir-switches"
+msgid "List of ((BUFFER-NAME DIRECTORY) SWITCHES): the `ls' switches of the listings that do not use those of their buffer."
+msgstr "((BUFFER-NAME DIRECTORY) SWITCHES) のリスト: バッファのスイッチを使わない一覧の `ls' のスイッチ."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--dir-switches"
+msgid "Return the `ls' switches of the listing of DIR in the current Dired buffer."
+msgstr "今の Dired のバッファの, DIR の一覧の `ls' のスイッチを返す."
+
+#: lisp/dired-aux.scm
 msgctxt "function:dired-aux--set-switches"
 msgid "Make the current Dired buffer use the `ls' SWITCHES, and list it again."
 msgstr "今の Dired のバッファに, `ls' のスイッチ SWITCHES を使わせて, 一覧を作り直す."
@@ -1857,11 +1867,13 @@ msgctxt "function:dired-maybe-insert-subdir"
 msgid ""
 "Insert this subdirectory into the same Dired buffer.\n"
 "If it is already present, just move to it (type \\[dired-do-redisplay] to refresh),\n"
-"else inserts it at its natural place (as `ls -lR' would have done)."
+"else inserts it at its natural place (as `ls -lR' would have done).\n"
+"With a prefix argument, read the `ls' switches for the listing; the listing is made again if it is present."
 msgstr ""
 "このサブディレクトリを, 同じ Dired のバッファに入れる.\n"
-"もう入れてあれば, そこへ動くだけ (読み直すには \\[dired-do-redisplay]),\n"
-"無ければ, `ls -lR' なら置く所に入れる."
+"もう入れてあれば, そこへ動くだけ (読み直すには \\\\[dired-do-redisplay]),\n"
+"無ければ, `ls -lR' なら置く所に入れる.\n"
+"前置引数があれば, 一覧の `ls' のスイッチを読む. 一覧がもうあれば, 作り直す."
 
 #: lisp/dired-aux.scm
 msgctxt "function:dired-kill-subdir"
@@ -1920,6 +1932,78 @@ msgid ""
 "This doesn't recover lost files, it just undoes changes in the buffer itself.\n"
 "You can use it to recover marks, killed lines or subdirs."
 msgstr ""
+"Dired のバッファで元に戻す.\n"
+"無くしたファイルは戻らず, バッファの中の変更だけを戻す.\n"
+"印, 消した行, サブディレクトリを戻すのに使える."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--filename-match-p"
+msgid "Return true if BEG and END are inside the file name of one line."
+msgstr "BEG と END が, 1 つの行のファイルの名前の中なら真を返す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-isearch-filenames"
+msgid "Search for a string using Isearch only in file names in the Dired buffer."
+msgstr "Dired のバッファの, ファイルの名前の中だけを isearch で文字列で探す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-isearch-filenames-regexp"
+msgid "Search for a regexp using Isearch only in file names in the Dired buffer."
+msgstr "Dired のバッファの, ファイルの名前の中だけを isearch で正規表現で探す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-isearch"
+msgid "Search for a string through all marked files using Isearch."
+msgstr "印を付けた全てのファイルを通して, isearch で文字列を探す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-isearch-regexp"
+msgid "Search for a regexp through all marked files using Isearch."
+msgstr "印を付けた全てのファイルを通して, isearch で正規表現を探す."
+
+#: lisp/dired-aux.scm
+msgctxt "variable:epa-gpg-program"
+msgid "The name of the GnuPG program that the epa commands of Dired run."
+msgstr "Dired の epa のコマンドが動かす, GnuPG のプログラムの名前."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--gpg"
+msgid "Run the GnuPG program with ARGS (a string), and return its (STATUS OUTPUT)."
+msgstr "GnuPG を ARGS (文字列) で動かし, (STATUS OUTPUT) を返す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--epa"
+msgid ""
+"For each of the marked (or the current) files, run GnuPG with the argument that MAKE-ARGS makes of the\n"
+"absolute file name; a failure is an error.  Report VERB (like \"Encrypted\") and list the directory again."
+msgstr ""
+"印を付けた (か, 今の) ファイルそれぞれの絶対パスから MAKE-ARGS が作る引数で GnuPG を動かす. 失敗はエラー.\n"
+"VERB (\"Encrypted\" など) を知らせ, ディレクトリを読み直す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:epa-dired-do-encrypt"
+msgid "Encrypt marked files.  The recipients are read (comma separated); with none, a passphrase is used."
+msgstr "印を付けたファイルを暗号化する. 宛先 (コンマで区切る) を読む. 無ければ, 合言葉を使う."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--decrypted-name"
+msgid "Return the name that the decrypted FILE is saved under: without its .gpg, .pgp or .asc extension."
+msgstr "復号した FILE を保存する名前を返す: 拡張子 .gpg, .pgp, .asc を除いたもの."
+
+#: lisp/dired-aux.scm
+msgctxt "function:epa-dired-do-decrypt"
+msgid "Decrypt marked files."
+msgstr "印を付けたファイルを復号する."
+
+#: lisp/dired-aux.scm
+msgctxt "function:epa-dired-do-sign"
+msgid "Sign marked files: a detached signature is saved as the file name with .sig."
+msgstr "印を付けたファイルに署名する: 分離署名を, ファイルの名前に .sig を付けて保存する."
+
+#: lisp/dired-aux.scm
+msgctxt "function:epa-dired-do-verify"
+msgid "Verify marked files, and show the result."
+msgstr "印を付けたファイルの署名を確かめ, 結果を出す."
 
 #: lisp/dired.scm
 msgctxt "variable:dired--directories"
@@ -2025,6 +2109,15 @@ msgstr ""
 msgctxt "function:dired-other-window"
 msgid "\"Edit\" directory DIRNAME.  Like `dired' but selects in another window."
 msgstr "ディレクトリ DIRNAME を「編集」する. `dired' と同じだが, 別のウィンドウで選ぶ."
+
+#: lisp/dired.scm
+msgctxt "function:dired-other-frame"
+msgid ""
+"\"Edit\" directory DIRNAME.  Like `dired' but selects in another frame.\n"
+"This editor has no frames, so it works like `dired-other-window'."
+msgstr ""
+"ディレクトリ DIRNAME を「編集」する. `dired' と同じだが, 別のフレームで選ぶ.\n"
+"このエディタにフレームは無いので, `dired-other-window' と同じに動く."
 
 #: lisp/dired.scm
 msgctxt "function:dired--split"
@@ -2454,9 +2547,20 @@ msgstr ""
 "そのファイルが無くなっていれば, ANCHOR (残っている次のファイル) へ."
 
 #: lisp/dired.scm
+msgctxt "function:dired--fresh-line"
+msgid "Return the `ls' line of the file BASE in DIR, or #f if there is no such file."
+msgstr "DIR の中のファイル BASE の `ls' の行を返す. そのファイルが無ければ #f."
+
+#: lisp/dired.scm
 msgctxt "function:dired-do-redisplay"
-msgid "Redisplay the Dired buffer, keeping the marks and the order of the lines."
-msgstr "Dired バッファを作り直す (印と行の順は残す)."
+msgid ""
+"Redisplay all marked (or next ARG) files.\n"
+"If on a subdir line, redisplay that subdirectory.  Otherwise, the lines of the other files stay as they are:\n"
+"a file that is gone is removed from the buffer."
+msgstr ""
+"印を付けた (か, 次の ARG 個の) ファイルを読み直す.\n"
+"サブディレクトリの行なら, そのサブディレクトリを読み直す. ほかのファイルの行は, そのまま.\n"
+"もう無いファイルは, バッファから消す."
 
 #: lisp/dired.scm
 msgctxt "function:dired-do-kill-lines"
@@ -2561,8 +2665,8 @@ msgstr "Dired で, このファイルかディレクトリを, 別のウィン�
 
 #: lisp/dired.scm
 msgctxt "function:dired-view-file"
-msgid "In Dired, examine a file read-only.  A directory is shown with Dired."
-msgstr "Dired で, ファイルを読み込み専用で開く. ディレクトリなら Dired で出す."
+msgid "In Dired, examine a file in View mode.  A directory is shown with Dired."
+msgstr "Dired で, ファイルを View モードで見る. ディレクトリは Dired で出す."
 
 #: lisp/dired.scm
 msgctxt "function:dired-up-directory"
@@ -5190,6 +5294,15 @@ msgid "Fold case while the search string has no upper case letter, unless M-c fi
 msgstr "検索の文字列に大文字が無い間は, 大文字と小文字を区別しない. M-c で決めたときは, そのまま."
 
 #: lisp/isearch.scm
+msgctxt "variable:isearch-filter-predicate"
+msgid ""
+"Predicate that isearch uses to filter the matches, or #f.\n"
+"It is called with the beginning and the end of a match, and returns #f to skip the match."
+msgstr ""
+"isearch が合った所を選ぶのに使う述語. 無ければ #f.\n"
+"合った所の初めと終わりを渡して呼ぶ. #f を返すと, その所を飛ばす."
+
+#: lisp/isearch.scm
 msgctxt "function:isearch--search-string"
 msgid "Search from point for the search string.  Return #t (point moved to the match) or #f."
 msgstr "点から検索の文字列を検索する. 一致すれば (点を一致の位置へ動かして) #t を, 無ければ #f を返す."
@@ -5203,6 +5316,21 @@ msgstr "今の検索の文字列で検索する."
 msgctxt "function:isearch--looking-at"
 msgid "Return #t if the search string matches at point."
 msgstr "検索の文字列が点の位置で一致すれば #t を返す."
+
+#: lisp/isearch.scm
+msgctxt "variable:isearch-multi-files"
+msgid "List of the files that the Isearch in progress goes through, or #f for the current buffer only."
+msgstr "動いている isearch が通るファイルのリスト. 今のバッファだけなら #f."
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--multi-next"
+msgid "Go to the next (previous when searching backward) file of `isearch-multi-files', wrapping at the end."
+msgstr "`isearch-multi-files' の次の (後ろへ探すなら前の) ファイルへ動く. 端まで行ったら, 反対の端へ回る."
+
+#: lisp/isearch.scm
+msgctxt "function:isearch-multi-files-search"
+msgid "Do an Isearch through FILES, in this order, starting with the first one."
+msgstr "FILES を順に通して, 最初のものから isearch する."
 
 #: lisp/isearch.scm
 msgctxt "function:isearch--odd-backslashes"
@@ -12108,6 +12236,75 @@ msgctxt "function:uniquify--rename-buffer-advice"
 msgid "Rationalize after the current buffer was renamed from OLD to NEWNAME (UNIQUE as `rename-buffer')."
 msgstr "今のバッファの名前が OLD から NEWNAME に変わったあとに, 付け直す (UNIQUE は `rename-buffer' と同じ)."
 
+#: lisp/view.scm
+msgctxt "variable:view--state"
+msgid ""
+"List of (BUFFER-NAME RETURN-BUFFER KILL-ON-QUIT WAS-READ-ONLY) of the buffers in View mode.\n"
+"RETURN-BUFFER is the name of the buffer to go back to when the view ends, or #f."
+msgstr ""
+"View モードのバッファの (BUFFER-NAME RETURN-BUFFER KILL-ON-QUIT WAS-READ-ONLY) のリスト.\n"
+"RETURN-BUFFER は, 見終わったら戻るバッファの名前. 無ければ #f."
+
+#: lisp/view.scm
+msgctxt "function:view-mode"
+msgid ""
+"Toggle View mode, a minor mode for viewing text but not editing it.\n"
+"SPC and DEL scroll, RET and y move by lines, < and > go to the ends, g goes to a line,\n"
+"/ and \\ search, n and p repeat the search, q quits and e exits (keeping the buffer)."
+msgstr ""
+"View モード (読むだけで, 編集しないためのマイナーモード) を切り替える.\n"
+"SPC と DEL で送り, RET と y で 1 行動き, < と > で端へ行き, g で行へ行き,\n"
+"/ と \\\\ で探し, n と p で探し直し, q で抜けて戻り, e で抜けてバッファは残す."
+
+#: lisp/view.scm
+msgctxt "function:view-buffer"
+msgid "Switch to BUFFER, enter View mode, and go back to this buffer when the view ends."
+msgstr "BUFFER に切り替えて View モードにし, 見終わったらこのバッファへ戻る."
+
+#: lisp/view.scm
+msgctxt "function:view-file"
+msgid ""
+"View FILE in View mode, and go back to the current buffer when the view ends.\n"
+"The buffer is killed at the end if the file was not being visited before."
+msgstr ""
+"FILE を View モードで見て, 見終わったら今のバッファへ戻る.\n"
+"前にそのファイルを開いていなければ, 見終わったときにバッファを消す."
+
+#: lisp/view.scm
+msgctxt "function:view-exit"
+msgid "Exit View mode, but stay in the current buffer."
+msgstr "View モードを抜ける. 今のバッファに残る."
+
+#: lisp/view.scm
+msgctxt "function:view-quit"
+msgid "Quit View mode: kill the buffer if it was made for the view, and go back to the buffer that was current before."
+msgstr "View モードをやめる: 見るために作ったバッファなら消し, その前のバッファへ戻る."
+
+#: lisp/view.scm
+msgctxt "function:view--search"
+msgid "Search for REGEXP from point; when there is no match, leave point where it is and say so."
+msgstr "点から REGEXP を探す. 合わなければ, 点を動かさずに知らせる."
+
+#: lisp/view.scm
+msgctxt "function:view-search-regexp-forward"
+msgid "Search forward for the REGEXP that is read."
+msgstr "読んだ正規表現 REGEXP を後ろへ探す."
+
+#: lisp/view.scm
+msgctxt "function:view-search-regexp-backward"
+msgid "Search backward for the REGEXP that is read."
+msgstr "読んだ正規表現 REGEXP を前へ探す."
+
+#: lisp/view.scm
+msgctxt "function:view-search-last-regexp-forward"
+msgid "Search forward for the last regexp."
+msgstr "前の正規表現を後ろへ探す."
+
+#: lisp/view.scm
+msgctxt "function:view-search-last-regexp-backward"
+msgid "Search backward for the last regexp."
+msgstr "前の正規表現を前へ探す."
+
 #: lisp/wdired.scm
 msgctxt "variable:wdired--state"
 msgid ""
@@ -12138,6 +12335,16 @@ msgid "If non-nil, the target of the symbolic links can be changed also."
 msgstr "non-nil なら, シンボリックリンクの先も変えられる."
 
 #: lisp/wdired.scm
+msgctxt "variable:wdired-allow-to-change-permissions"
+msgid "If non-nil, the permissions bits of the files can be changed too (with `chmod' when the edit is finished)."
+msgstr "non-nil なら, ファイルの権限も書き換えられる (書き換えを終えるとき `chmod' する)."
+
+#: lisp/wdired.scm
+msgctxt "function:wdired--mode-bits"
+msgid "Return the number of the permission string MODES (like \"-rwxr-sr-T\"), or #f if it is not valid."
+msgstr "権限の文字列 MODES (\"-rwxr-sr-T\" など) の数を返す. 正しくなければ #f."
+
+#: lisp/wdired.scm
 msgctxt "function:wdired--link-target"
 msgid "Return the target of the symbolic link listed on the current line, or #f."
 msgstr "今の行に出しているシンボリックリンクの先を返す. 無ければ #f."
@@ -12146,6 +12353,11 @@ msgstr "今の行に出しているシンボリックリンクの先を返す. �
 msgctxt "function:wdired--files"
 msgid "Return a list of (LINE-NUMBER NAME LINK-TARGET) of the lines that list a file."
 msgstr "ファイルを出している行の (LINE-NUMBER NAME LINK-TARGET) のリストを返す."
+
+#: lisp/wdired.scm
+msgctxt "function:wdired-self-insert"
+msgid "Insert the character typed; in the permission bits of a file line, replace the bit at point instead."
+msgstr "打った文字を入れる. ファイルの行の権限の所なら, 点の所の 1 文字を置き換える."
 
 #: lisp/wdired.scm
 msgctxt "function:wdired--set-keys"
@@ -13296,6 +13508,10 @@ msgid "%s: Not in this directory tree"
 msgstr "%s: このディレクトリの木の中に無い"
 
 #: lisp/dired-aux.scm
+msgid "Switches for listing: "
+msgstr "一覧のスイッチ: "
+
+#: lisp/dired-aux.scm
 msgid "Attempt to insert a non-directory: %s"
 msgstr "ディレクトリでないものを入れようとした: %s"
 
@@ -13306,6 +13522,26 @@ msgstr "一番上のディレクトリを消そうとした"
 #: lisp/dired-aux.scm
 msgid "Dired-Hide-Details mode %s in current buffer"
 msgstr "今のバッファで Dired-Hide-Details モードを%s"
+
+#: lisp/dired-aux.scm
+msgid "%s %s failed: %s"
+msgstr "%s %s に失敗: %s"
+
+#: lisp/dired-aux.scm
+msgid "%s %d file%s"
+msgstr "%s: %d 個のファイル"
+
+#: lisp/dired-aux.scm
+msgid "Recipients (comma separated; empty for a passphrase): "
+msgstr "宛先 (コンマで区切る. 空なら合言葉): "
+
+#: lisp/dired-aux.scm
+msgid "Verify %s failed"
+msgstr "%s の確認に失敗"
+
+#: lisp/dired-aux.scm
+msgid "Verified"
+msgstr "確かめた"
 
 #: lisp/dired.scm
 msgid "Dired (directory): "
@@ -13406,6 +13642,10 @@ msgstr "印を %d 個外しました"
 #: lisp/dired.scm
 msgid "Remove marks (RET means all): "
 msgstr "外す印 (RET で全て): "
+
+#: lisp/dired.scm
+msgid "Reading directory: No such file or directory, %s"
+msgstr "ディレクトリを読む: そのようなファイルやディレクトリは無い, %s"
 
 #: lisp/dired.scm
 msgid "Can only kill file lines"
@@ -14839,6 +15079,26 @@ msgstr "言語: "
 msgid "Bad value for uniquify-buffer-name-style: %s"
 msgstr "uniquify-buffer-name-style の値が正しくありません: %s"
 
+#: lisp/view.scm
+msgid "View file: "
+msgstr "見るファイル: "
+
+#: lisp/view.scm
+msgid "Can’t find occurrence %d of %s"
+msgstr "%d 番目の %s は見つからない"
+
+#: lisp/view.scm
+msgid "Search forward (regexp): "
+msgstr "後ろへ探す (正規表現): "
+
+#: lisp/view.scm
+msgid "Search backward (regexp): "
+msgstr "前へ探す (正規表現): "
+
+#: lisp/view.scm
+msgid "No previous View-mode search"
+msgstr "前の View モードの検索は無い"
+
 #: lisp/wdired.scm
 msgid "Press C-c C-c when finished or C-c ESC to abort changes"
 msgstr "終えるには C-c C-c, 取り消すには C-c ESC を押す"
@@ -14874,6 +15134,10 @@ msgstr "`%s' を `%s' に変えるのに失敗: %s"
 #: lisp/wdired.scm
 msgid "Lines were added or removed"
 msgstr "行が足されたか, 消された"
+
+#: lisp/wdired.scm
+msgid "Setting permissions of `%s' failed: %s"
+msgstr "`%s' の権限の設定に失敗: %s"
 
 #: lisp/wdired.scm
 msgid "Link `%s' failed: %s"

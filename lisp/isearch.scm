@@ -72,14 +72,26 @@
   (when (eq? isearch--fold #t)
     (set! isearch--fold (and case-fold-search (replace--no-upper-p isearch--string isearch--regexp)))))
 
+(define isearch-filter-predicate #f
+  "Predicate that isearch uses to filter the matches, or #f.
+It is called with the beginning and the end of a match, and returns #f to skip the match.")
+
+(define (isearch--search-once pattern)
+  (cond ((and pattern isearch--forward) (re-search-forward pattern #f #t))
+        (pattern (re-search-backward pattern #f #t))
+        (isearch--forward (search-forward isearch--string #f #t))
+        (else (search-backward isearch--string #f #t))))
+
 (define (isearch--search-string)
   "Search from point for the search string.  Return #t (point moved to the match) or #f."
   (let ((pattern (isearch--pattern)))
     (condition-case e
-        (cond ((and pattern isearch--forward) (re-search-forward pattern #f #t))
-              (pattern (re-search-backward pattern #f #t))
-              (isearch--forward (search-forward isearch--string #f #t))
-              (else (search-backward isearch--string #f #t)))
+        (let loop ((found (isearch--search-once pattern)))
+          (if (and found isearch-filter-predicate
+                   (< (match-beginning 0) (match-end 0))
+                   (not (isearch-filter-predicate (match-beginning 0) (match-end 0))))
+              (loop (isearch--search-once pattern))
+              found))
       (error (set! isearch--error "incomplete input") 'error))))
 
 (define (isearch--search)
@@ -131,6 +143,31 @@
       (set! case-fold-search saved)
       result)))
 
+(define isearch-multi-files #f
+  "List of the files that the Isearch in progress goes through, or #f for the current buffer only.")
+
+(define isearch--multi-index 0)
+
+(define (isearch--multi-next)
+  "Go to the next (previous when searching backward) file of `isearch-multi-files', wrapping at the end."
+  (let* ((n (length isearch-multi-files))
+         (next (+ isearch--multi-index (if isearch--forward 1 -1))))
+    (set! isearch--multi-index (modulo next n))
+    (when (or (< next 0) (>= next n)) (set! isearch--wrapped #t))
+    (find-file (list-ref isearch-multi-files isearch--multi-index))
+    (goto-char (if isearch--forward (point-min) (point-max)))))
+
+(define (isearch-multi-files-search files regexp)
+  "Do an Isearch through FILES, in this order, starting with the first one."
+  (let ((saved isearch-multi-files))
+    (set! isearch-multi-files files)
+    (set! isearch--multi-index 0)
+    (find-file (car files))
+    (goto-char (point-min))
+    (unwind-protect
+        (isearch-mode #t regexp #f)
+      (set! isearch-multi-files saved))))
+
 (define (isearch--repeat forward)
   (if (eq? isearch--forward forward)
       (if (equal? isearch--string "")
@@ -139,9 +176,11 @@
                 (set! isearch--error "No previous search string")
                 (set! isearch--string (car ring))))
           (if (not isearch--success)
-              (begin
-                (set! isearch--wrapped #t)
-                (goto-char (if isearch--forward (point-min) (point-max))))))
+              (if isearch-multi-files
+                  (isearch--multi-next)
+                  (begin
+                    (set! isearch--wrapped #t)
+                    (goto-char (if isearch--forward (point-min) (point-max)))))))
       (begin
         (set! isearch--forward (not isearch--forward))
         (set! isearch--success #t)))

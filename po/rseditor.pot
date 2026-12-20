@@ -1216,6 +1216,16 @@ msgid "Return the `ls' switches of the current Dired buffer."
 msgstr ""
 
 #: lisp/dired-aux.scm
+msgctxt "variable:dired--subdir-switches"
+msgid "List of ((BUFFER-NAME DIRECTORY) SWITCHES): the `ls' switches of the listings that do not use those of their buffer."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--dir-switches"
+msgid "Return the `ls' switches of the listing of DIR in the current Dired buffer."
+msgstr ""
+
+#: lisp/dired-aux.scm
 msgctxt "function:dired-aux--set-switches"
 msgid "Make the current Dired buffer use the `ls' SWITCHES, and list it again."
 msgstr ""
@@ -1570,7 +1580,8 @@ msgctxt "function:dired-maybe-insert-subdir"
 msgid ""
 "Insert this subdirectory into the same Dired buffer.\n"
 "If it is already present, just move to it (type \\[dired-do-redisplay] to refresh),\n"
-"else inserts it at its natural place (as `ls -lR' would have done)."
+"else inserts it at its natural place (as `ls -lR' would have done).\n"
+"With a prefix argument, read the `ls' switches for the listing; the listing is made again if it is present."
 msgstr ""
 
 #: lisp/dired-aux.scm
@@ -1617,6 +1628,73 @@ msgid ""
 "Undo in a Dired buffer.\n"
 "This doesn't recover lost files, it just undoes changes in the buffer itself.\n"
 "You can use it to recover marks, killed lines or subdirs."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--filename-match-p"
+msgid "Return true if BEG and END are inside the file name of one line."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-isearch-filenames"
+msgid "Search for a string using Isearch only in file names in the Dired buffer."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-isearch-filenames-regexp"
+msgid "Search for a regexp using Isearch only in file names in the Dired buffer."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-isearch"
+msgid "Search for a string through all marked files using Isearch."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-isearch-regexp"
+msgid "Search for a regexp through all marked files using Isearch."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "variable:epa-gpg-program"
+msgid "The name of the GnuPG program that the epa commands of Dired run."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--gpg"
+msgid "Run the GnuPG program with ARGS (a string), and return its (STATUS OUTPUT)."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--epa"
+msgid ""
+"For each of the marked (or the current) files, run GnuPG with the argument that MAKE-ARGS makes of the\n"
+"absolute file name; a failure is an error.  Report VERB (like \"Encrypted\") and list the directory again."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:epa-dired-do-encrypt"
+msgid "Encrypt marked files.  The recipients are read (comma separated); with none, a passphrase is used."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--decrypted-name"
+msgid "Return the name that the decrypted FILE is saved under: without its .gpg, .pgp or .asc extension."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:epa-dired-do-decrypt"
+msgid "Decrypt marked files."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:epa-dired-do-sign"
+msgid "Sign marked files: a detached signature is saved as the file name with .sig."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:epa-dired-do-verify"
+msgid "Verify marked files, and show the result."
 msgstr ""
 
 #: lisp/dired.scm
@@ -1717,6 +1795,13 @@ msgstr ""
 #: lisp/dired.scm
 msgctxt "function:dired-other-window"
 msgid "\"Edit\" directory DIRNAME.  Like `dired' but selects in another window."
+msgstr ""
+
+#: lisp/dired.scm
+msgctxt "function:dired-other-frame"
+msgid ""
+"\"Edit\" directory DIRNAME.  Like `dired' but selects in another frame.\n"
+"This editor has no frames, so it works like `dired-other-window'."
 msgstr ""
 
 #: lisp/dired.scm
@@ -2094,8 +2179,16 @@ msgid ""
 msgstr ""
 
 #: lisp/dired.scm
+msgctxt "function:dired--fresh-line"
+msgid "Return the `ls' line of the file BASE in DIR, or #f if there is no such file."
+msgstr ""
+
+#: lisp/dired.scm
 msgctxt "function:dired-do-redisplay"
-msgid "Redisplay the Dired buffer, keeping the marks and the order of the lines."
+msgid ""
+"Redisplay all marked (or next ARG) files.\n"
+"If on a subdir line, redisplay that subdirectory.  Otherwise, the lines of the other files stay as they are:\n"
+"a file that is gone is removed from the buffer."
 msgstr ""
 
 #: lisp/dired.scm
@@ -2191,7 +2284,7 @@ msgstr ""
 
 #: lisp/dired.scm
 msgctxt "function:dired-view-file"
-msgid "In Dired, examine a file read-only.  A directory is shown with Dired."
+msgid "In Dired, examine a file in View mode.  A directory is shown with Dired."
 msgstr ""
 
 #: lisp/dired.scm
@@ -4604,6 +4697,13 @@ msgid "Fold case while the search string has no upper case letter, unless M-c fi
 msgstr ""
 
 #: lisp/isearch.scm
+msgctxt "variable:isearch-filter-predicate"
+msgid ""
+"Predicate that isearch uses to filter the matches, or #f.\n"
+"It is called with the beginning and the end of a match, and returns #f to skip the match."
+msgstr ""
+
+#: lisp/isearch.scm
 msgctxt "function:isearch--search-string"
 msgid "Search from point for the search string.  Return #t (point moved to the match) or #f."
 msgstr ""
@@ -4616,6 +4716,21 @@ msgstr ""
 #: lisp/isearch.scm
 msgctxt "function:isearch--looking-at"
 msgid "Return #t if the search string matches at point."
+msgstr ""
+
+#: lisp/isearch.scm
+msgctxt "variable:isearch-multi-files"
+msgid "List of the files that the Isearch in progress goes through, or #f for the current buffer only."
+msgstr ""
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--multi-next"
+msgid "Go to the next (previous when searching backward) file of `isearch-multi-files', wrapping at the end."
+msgstr ""
+
+#: lisp/isearch.scm
+msgctxt "function:isearch-multi-files-search"
+msgid "Do an Isearch through FILES, in this order, starting with the first one."
 msgstr ""
 
 #: lisp/isearch.scm
@@ -10628,6 +10743,68 @@ msgctxt "function:uniquify--rename-buffer-advice"
 msgid "Rationalize after the current buffer was renamed from OLD to NEWNAME (UNIQUE as `rename-buffer')."
 msgstr ""
 
+#: lisp/view.scm
+msgctxt "variable:view--state"
+msgid ""
+"List of (BUFFER-NAME RETURN-BUFFER KILL-ON-QUIT WAS-READ-ONLY) of the buffers in View mode.\n"
+"RETURN-BUFFER is the name of the buffer to go back to when the view ends, or #f."
+msgstr ""
+
+#: lisp/view.scm
+msgctxt "function:view-mode"
+msgid ""
+"Toggle View mode, a minor mode for viewing text but not editing it.\n"
+"SPC and DEL scroll, RET and y move by lines, < and > go to the ends, g goes to a line,\n"
+"/ and \\ search, n and p repeat the search, q quits and e exits (keeping the buffer)."
+msgstr ""
+
+#: lisp/view.scm
+msgctxt "function:view-buffer"
+msgid "Switch to BUFFER, enter View mode, and go back to this buffer when the view ends."
+msgstr ""
+
+#: lisp/view.scm
+msgctxt "function:view-file"
+msgid ""
+"View FILE in View mode, and go back to the current buffer when the view ends.\n"
+"The buffer is killed at the end if the file was not being visited before."
+msgstr ""
+
+#: lisp/view.scm
+msgctxt "function:view-exit"
+msgid "Exit View mode, but stay in the current buffer."
+msgstr ""
+
+#: lisp/view.scm
+msgctxt "function:view-quit"
+msgid "Quit View mode: kill the buffer if it was made for the view, and go back to the buffer that was current before."
+msgstr ""
+
+#: lisp/view.scm
+msgctxt "function:view--search"
+msgid "Search for REGEXP from point; when there is no match, leave point where it is and say so."
+msgstr ""
+
+#: lisp/view.scm
+msgctxt "function:view-search-regexp-forward"
+msgid "Search forward for the REGEXP that is read."
+msgstr ""
+
+#: lisp/view.scm
+msgctxt "function:view-search-regexp-backward"
+msgid "Search backward for the REGEXP that is read."
+msgstr ""
+
+#: lisp/view.scm
+msgctxt "function:view-search-last-regexp-forward"
+msgid "Search forward for the last regexp."
+msgstr ""
+
+#: lisp/view.scm
+msgctxt "function:view-search-last-regexp-backward"
+msgid "Search backward for the last regexp."
+msgstr ""
+
 #: lisp/wdired.scm
 msgctxt "variable:wdired--state"
 msgid ""
@@ -10656,6 +10833,16 @@ msgid "If non-nil, the target of the symbolic links can be changed also."
 msgstr ""
 
 #: lisp/wdired.scm
+msgctxt "variable:wdired-allow-to-change-permissions"
+msgid "If non-nil, the permissions bits of the files can be changed too (with `chmod' when the edit is finished)."
+msgstr ""
+
+#: lisp/wdired.scm
+msgctxt "function:wdired--mode-bits"
+msgid "Return the number of the permission string MODES (like \"-rwxr-sr-T\"), or #f if it is not valid."
+msgstr ""
+
+#: lisp/wdired.scm
 msgctxt "function:wdired--link-target"
 msgid "Return the target of the symbolic link listed on the current line, or #f."
 msgstr ""
@@ -10663,6 +10850,11 @@ msgstr ""
 #: lisp/wdired.scm
 msgctxt "function:wdired--files"
 msgid "Return a list of (LINE-NUMBER NAME LINK-TARGET) of the lines that list a file."
+msgstr ""
+
+#: lisp/wdired.scm
+msgctxt "function:wdired-self-insert"
+msgid "Insert the character typed; in the permission bits of a file line, replace the bit at point instead."
 msgstr ""
 
 #: lisp/wdired.scm
@@ -11694,6 +11886,10 @@ msgid "%s: Not in this directory tree"
 msgstr ""
 
 #: lisp/dired-aux.scm
+msgid "Switches for listing: "
+msgstr ""
+
+#: lisp/dired-aux.scm
 msgid "Attempt to insert a non-directory: %s"
 msgstr ""
 
@@ -11703,6 +11899,26 @@ msgstr ""
 
 #: lisp/dired-aux.scm
 msgid "Dired-Hide-Details mode %s in current buffer"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "%s %s failed: %s"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "%s %d file%s"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Recipients (comma separated; empty for a passphrase): "
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Verify %s failed"
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgid "Verified"
 msgstr ""
 
 #: lisp/dired.scm
@@ -11803,6 +12019,10 @@ msgstr ""
 
 #: lisp/dired.scm
 msgid "Remove marks (RET means all): "
+msgstr ""
+
+#: lisp/dired.scm
+msgid "Reading directory: No such file or directory, %s"
 msgstr ""
 
 #: lisp/dired.scm
@@ -13237,6 +13457,26 @@ msgstr ""
 msgid "Bad value for uniquify-buffer-name-style: %s"
 msgstr ""
 
+#: lisp/view.scm
+msgid "View file: "
+msgstr ""
+
+#: lisp/view.scm
+msgid "Can’t find occurrence %d of %s"
+msgstr ""
+
+#: lisp/view.scm
+msgid "Search forward (regexp): "
+msgstr ""
+
+#: lisp/view.scm
+msgid "Search backward (regexp): "
+msgstr ""
+
+#: lisp/view.scm
+msgid "No previous View-mode search"
+msgstr ""
+
 #: lisp/wdired.scm
 msgid "Press C-c C-c when finished or C-c ESC to abort changes"
 msgstr ""
@@ -13271,6 +13511,10 @@ msgstr ""
 
 #: lisp/wdired.scm
 msgid "Lines were added or removed"
+msgstr ""
+
+#: lisp/wdired.scm
+msgid "Setting permissions of `%s' failed: %s"
 msgstr ""
 
 #: lisp/wdired.scm

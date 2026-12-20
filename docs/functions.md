@@ -564,7 +564,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | `dired` | ◯ | dired | `C-x d` | 実装済み | `C-x d` | Lisp (`lisp/dired.scm`) | 済 |
 | `dired-jump` | | dired | `C-x C-j` | 実装済み | `C-x C-j` | Lisp (`lisp/dired.scm`) | 済 |
 | `dired-jump-other-window` | | dired | `C-x 4 C-j` | 実装済み | `C-x 4 C-j` | Lisp (`lisp/dired.scm`) | 済 |
-| `dired-other-frame` | ◯ | dired | `C-x 5 d` | | | | 12 |
+| `dired-other-frame` | ◯ | dired | `C-x 5 d` | 実装済み | `C-x 5 d` | Lisp (`lisp/dired.scm`) | 済 |
 | `dired-other-tab` | | dired | `C-x t d` | | | | 12 |
 | `dired-other-window` | ◯ | dired | `C-x 4 d` | 実装済み | `C-x 4 d` | Lisp (`lisp/dired.scm`) | 済 |
 | `bookmark-bmenu-list` | | bookmark | `C-x r l` | 実装済み | `C-x r l` | Lisp (`lisp/bookmark.scm`) | 済 |

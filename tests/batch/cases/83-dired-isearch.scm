@@ -1,0 +1,8 @@
+(define (show) (princ (format "at %s %d\n" (or (dired-get-filename #t) "-") (- (point) (line-beginning-position)))))
+(define (try keys) (condition-case e (execute-kbd-macro (kbd keys)) (error (princ (format "error %s\n" (error-message-string e))))))
+(find-file "sub")
+(try "M-s f C-s f RET") (show)
+(try "M-s f C-s f C-s RET") (show)
+(try "M-s f C-s r w x RET") (show)
+(try "M-s f C-M-s f [0-9] RET") (show)
+(try "M-s f C-s d RET") (show)
