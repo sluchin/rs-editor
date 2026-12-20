@@ -124,7 +124,7 @@ status of WINDOW, after toggling it."
 
 (define (window--other-window-for-scrolling)
   "Return the window after the selected one, the one the scrolling commands act on."
-  (let ((windows (window-list)) (selected (selected-window)))
+  (let ((windows (window-screen-list)) (selected (selected-window)))
     (if (null? (cdr windows)) (error "There is no other window"))
     (let loop ((rest windows))
       (cond ((null? rest) (car windows))
@@ -136,7 +136,7 @@ status of WINDOW, after toggling it."
   (let ((old (selected-window)))
     (select-window window)
     (unwind-protect (thunk)
-      (if (member old (window-list)) (select-window old)))))
+      (if (member old (window-screen-list)) (select-window old)))))
 
 (define (window--pop-to-buffer-other-window name)
   "Show buffer NAME in another window (splitting if there is only one) and select that window.
@@ -147,7 +147,7 @@ After `other-window-prefix' or `same-window-prefix', display it as they asked."
 (define (window--pop-to-buffer-other-window-1 name)
   (window--display-buffer name)
   (let ((selected (selected-window)))
-    (let loop ((windows (window-list)))
+    (let loop ((windows (window-screen-list)))
       (cond ((null? windows) #f)
             ((and (not (= (car windows) selected)) (equal? (window-buffer (car windows)) name))
              (select-window (car windows)))
@@ -222,13 +222,13 @@ If it is the only window, show another buffer in it instead."
                                                (buffer-list))))
                     (if (equal? read "") (buffer-name) read)))))
     (for-each (lambda (window)
-                (if (and (member window (window-list))
+                (if (and (member window (window-screen-list))
                          (equal? (window-buffer window) name))
-                    (if (null? (cdr (window-list)))
+                    (if (null? (cdr (window-screen-list)))
                         (let ((other (window--other-buffer-than name)))
                           (if other (window--show-buffer window other)))
                         (delete-window window))))
-              (window-list))))
+              (window-screen-list))))
 
 (define (window--show-buffer window name)
   "Show buffer NAME in WINDOW; if WINDOW is the selected one, make the buffer current too."
@@ -270,7 +270,7 @@ Called from Lisp with a name, kill the buffer without asking (an error if it vis
   "Kill the current buffer and delete the selected window."
   (let ((window (selected-window)))
     (kill-buffer (buffer-name))
-    (if (member window (window-list))
+    (if (member window (window-screen-list))
         (delete-window window))))
 
 (define-command (quit-window . args)
@@ -279,7 +279,7 @@ If there are other windows, delete the window; otherwise show another buffer in 
 With a prefix argument, kill the buffer instead of burying it."
   (let ((name (buffer-name))
         (kill (simple--raw-arg args)))
-    (if (null? (cdr (window-list)))
+    (if (null? (cdr (window-screen-list)))
         (let ((other (window--other-buffer-than name)))
           (if other (window--pop-to-buffer-same-window other)))
         (delete-window (selected-window)))
@@ -392,7 +392,7 @@ Take the lines from the neighbouring window."
 Do nothing if there is only one window."
   (let ((height (window-total-height))
         (fit (window--fit-height)))
-    (if (and (pair? (cdr (window-list))) (> height fit))
+    (if (and (pair? (cdr (window-screen-list))) (> height fit))
         (window-resize (selected-window) (- fit height)))
     #f))
 
@@ -401,7 +401,7 @@ Do nothing if there is only one window."
 Do nothing if there is only one window."
   (let ((height (window-total-height))
         (fit (window--fit-height)))
-    (if (and (pair? (cdr (window-list))) (not (= height fit)))
+    (if (and (pair? (cdr (window-screen-list))) (not (= height fit)))
         (window-resize (selected-window) (- fit height)))
     #f))
 
@@ -453,6 +453,26 @@ Interactively, read DIRECTORY in the minibuffer; the default is the directory of
                        (car args))))
     (toggle-project-tree 'set directory)
     #f))
+
+(define (window-list . args)
+  "Return a list of the windows, starting with WINDOW (the selected window if it is omitted or nil).
+The arguments are (FRAME MINIBUF WINDOW); the windows follow in the cyclic order of `next-window'.
+FRAME and MINIBUF are ignored: there is one frame and the minibuffer is not a window."
+  (let* ((windows (window-screen-list))
+         (start (if (and (pair? args) (pair? (cdr args)) (pair? (cddr args)) (car (cddr args)))
+                    (car (cddr args))
+                    (selected-window)))
+         (tail (member start windows)))
+    (if tail
+        (append tail (let loop ((rest windows) (head '()))
+                       (if (equal? (car rest) start) (reverse head) (loop (cdr rest) (cons (car rest) head)))))
+        windows)))
+
+(define (next-window . args)
+  "Return the window that follows WINDOW (the selected window if it is omitted or nil) in the cyclic order.
+The other arguments (MINIBUF and ALL-FRAMES) are ignored: there is one frame and the minibuffer is not a window."
+  (let ((windows (window-list #f #f (if (and (pair? args) (car args)) (car args) (selected-window)))))
+    (if (null? (cdr windows)) (car windows) (cadr windows))))
 
 (provide 'window)
 

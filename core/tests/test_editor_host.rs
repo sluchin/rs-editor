@@ -263,7 +263,7 @@ const CASES: &[(&str, &str)] = &[
         r##"ERR char-syntax expects a character"##,
     ),
     (
-        r##"(list (selected-window) (window-list) (split-window) (window-list) (split-window 'right) (window-list))"##,
+        r##"(list (selected-window) (window-screen-list) (split-window) (window-screen-list) (split-window 'right) (window-screen-list))"##,
         r##"(1 (1) 2 (1 2) 3 (1 3 2))"##,
     ),
     (
@@ -275,7 +275,7 @@ const CASES: &[(&str, &str)] = &[
         r##"(2 "*scratch*" "*scratch*")"##,
     ),
     (
-        r##"(split-window) (other-window 1) (delete-window) (window-list)"##,
+        r##"(split-window) (other-window 1) (delete-window) (window-screen-list)"##,
         r##"(1)"##,
     ),
     (
@@ -283,7 +283,7 @@ const CASES: &[(&str, &str)] = &[
         r##"ERR Attempt to delete minibuffer or sole ordinary window"##,
     ),
     (
-        r##"(split-window) (delete-other-windows) (window-list)"##,
+        r##"(split-window) (delete-other-windows) (window-screen-list)"##,
         r##"(1)"##,
     ),
     (r##"(get-buffer "x")"##, r##"#f"##),
@@ -511,7 +511,7 @@ fn test_windows_and_buffers_errors() {
     assert_eq!(run_last("(window-buffer 9)"), "ERR No such window: 9");
     assert_eq!(run_last("(delete-window 9)"), "ERR No such window: 9");
     assert_eq!(
-        run_last("(split-window) (delete-window 2) (window-list)"),
+        run_last("(split-window) (delete-window 2) (window-screen-list)"),
         "(1)"
     );
     assert_eq!(run_last("(other-window)"), "nil");
@@ -520,7 +520,7 @@ fn test_windows_and_buffers_errors() {
         "2"
     );
     assert_eq!(
-        run_last("(split-window 'below) (split-window 'right) (window-list)"),
+        run_last("(split-window 'below) (split-window 'right) (window-screen-list)"),
         "(1 3 2)"
     );
     assert_eq!(
@@ -646,11 +646,11 @@ fn test_files() {
 fn test_showing_buffers_in_windows() {
     // 別のウィンドウに出す: 1 つだけなら分け, 2 つ以上なら別のウィンドウに出す. 行を渡すと, その行に置く
     assert_eq!(
-        run_last("(display-buffer \"b\") (list (window-list) (window-buffer 1) (window-buffer 2) (selected-window))"),
+        run_last("(display-buffer \"b\") (list (window-screen-list) (window-buffer 1) (window-buffer 2) (selected-window))"),
         "((1 2) \"*scratch*\" \"b\" 1)"
     );
     assert_eq!(
-        run_last("(split-window) (display-buffer \"b\") (list (window-buffer 1) (window-buffer 2) (length (window-list)))"),
+        run_last("(split-window) (display-buffer \"b\") (list (window-buffer 1) (window-buffer 2) (length (window-screen-list)))"),
         "(\"*scratch*\" \"b\" 2)"
     );
     assert_eq!(

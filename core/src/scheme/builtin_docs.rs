@@ -157,6 +157,7 @@ LAZY true: the text is read-only after the first change of its line (the change 
     ("translate-message", "Return STRING translated into the language of `message-language'.\nReturn STRING itself if there is no translation. Use it to translate a prompt or a message before composing it with other strings; `message', `error' and `user-error' translate their format string by themselves.\n\n(translate-message STRING)"),
     ("up-list-position", "Return the position that `up-list' moves to from POSITION by N levels.\n\n(up-list-position POSITION N)"),
     ("window-balance", "Make all the windows of the frame the same size.\n\n(window-balance)"),
+    ("window-screen-list", "Return the list of the windows in the order of the screen, from the top and left.\nInternal helper of `window-list'.\n\n(window-screen-list)"),
     ("write-file-string", "Write STRING to the file FILENAME.\n\n(write-file-string FILENAME STRING)"),
     ("zero?", "Return #t if the number N is zero.\n\n(zero? N)"),
 ];

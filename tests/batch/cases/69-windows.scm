@@ -1,6 +1,6 @@
 (define (names)
   (princ (format "%S %s\n" (window-list-buffers) (window-buffer (selected-window)))))
-(define (window-list-buffers) (map window-buffer (window-list)))
+(define (window-list-buffers) (map window-buffer (window-screen-list)))
 (define (try thunk)
   (condition-case e (thunk) (error (princ (format "%S\n" (cadr e))))))
 ;; windmove

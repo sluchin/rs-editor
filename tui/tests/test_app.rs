@@ -853,7 +853,9 @@ fn test_window_prefix_dedication_windmove_and_winner() {
     let mut fx = Fixture::new();
     let shown = |fx: &mut Fixture| {
         fx.app
-            .eval("(list (map window-buffer (window-list)) (window-buffer (selected-window)))")
+            .eval(
+                "(list (map window-buffer (window-screen-list)) (window-buffer (selected-window)))",
+            )
             .unwrap()
     };
     // C-x 4 4 C-x b: 新しいウィンドウにバッファを出して, 選ぶ

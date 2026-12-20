@@ -263,7 +263,7 @@ fn test_describe_bindings_lossage_and_messages() {
     assert_eq!(
         eval(
             "(message \"one\") (view-echo-area-messages) \
-             (list (length (window-list)) (with-current-buffer \"*Messages*\" (list (point) (buffer-read-only))))"
+             (list (length (window-screen-list)) (with-current-buffer \"*Messages*\" (list (point) (buffer-read-only))))"
         ),
         "(2 (5 #t))"
     );
@@ -294,13 +294,13 @@ fn test_help_for_help_and_quick_help() {
     assert_eq!(eval("(help-quit)"), "#f");
     // 簡単な説明は, 2 回呼ぶと閉じる
     assert_eq!(
-        eval("(help-quick-toggle) (list (length (window-list)) (if (get-buffer \"*Quick Help*\") #t #f))"),
+        eval("(help-quick-toggle) (list (length (window-screen-list)) (if (get-buffer \"*Quick Help*\") #t #f))"),
         "(2 #t)"
     );
     assert_eq!(
         eval(
             "(help-quick-toggle) (help-quick-toggle) \
-             (list (length (window-list)) (if (get-buffer \"*Quick Help*\") #t #f))"
+             (list (length (window-screen-list)) (if (get-buffer \"*Quick Help*\") #t #f))"
         ),
         "(1 #f)"
     );
@@ -376,7 +376,7 @@ fn test_xref_find_definitions_and_history() {
     // 別の窓
     assert_eq!(
         eval(&format!(
-            "{load}(xref-find-definitions-other-window \"alpha-fn\") (list (buffer-name) (length (window-list)))"
+            "{load}(xref-find-definitions-other-window \"alpha-fn\") (list (buffer-name) (length (window-screen-list)))"
         )),
         "(\"defs.scm\" 2)"
     );
@@ -458,7 +458,7 @@ fn test_xref_identifier_at_point_and_prompt() {
     );
     assert_eq!(
         eval(&format!(
-            "{load}(help-find-source 'beta-cmd) (length (window-list))"
+            "{load}(help-find-source 'beta-cmd) (length (window-screen-list))"
         )),
         "2"
     );
@@ -484,7 +484,7 @@ fn test_xref_find_references_and_apropos() {
     // 名前の記号が既定
     assert_eq!(
         eval(&format!(
-            "{set}(insert \"beta-cmd\") (xref-find-references) (length (window-list))"
+            "{set}(insert \"beta-cmd\") (xref-find-references) (length (window-screen-list))"
         )),
         "2"
     );
@@ -572,7 +572,7 @@ fn test_info() {
     assert!(plain(&eval(&format!("{set}(info) {text}"))).starts_with("This is the Info directory."));
     assert_eq!(
         eval(&format!(
-            "{set}(info-other-window \"m\") (length (window-list))"
+            "{set}(info-other-window \"m\") (length (window-screen-list))"
         )),
         "2"
     );

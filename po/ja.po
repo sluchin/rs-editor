@@ -10246,8 +10246,8 @@ msgstr "START と END の間の単語の数を返す."
 
 #: lisp/simple.scm
 msgctxt "function:simple--count-sentences"
-msgid "Return the number of sentences between START and END."
-msgstr "START と END の間の文の数を返す."
+msgid "Return the number of sentences between START and END, as Emacs's `count-sentences' does."
+msgstr "START と END の間の文の数を, Emacs の `count-sentences' と同じに数えて返す."
 
 #: lisp/simple.scm
 msgctxt "function:simple--count-words-format"
@@ -12982,6 +12982,26 @@ msgid ""
 msgstr ""
 "DIRECTORY を根にして, サイドバーにプロジェクトのツリーを出す.\n"
 "対話的には, DIRECTORY をミニバッファで読む. 初めの値は, 今のバッファのディレクトリ."
+
+#: lisp/window.scm
+msgctxt "function:window-list"
+msgid ""
+"Return a list of the windows, starting with WINDOW (the selected window if it is omitted or nil).\n"
+"The arguments are (FRAME MINIBUF WINDOW); the windows follow in the cyclic order of `next-window'.\n"
+"FRAME and MINIBUF are ignored: there is one frame and the minibuffer is not a window."
+msgstr ""
+"WINDOW (省くか nil なら選んだウィンドウ) から始めて, ウィンドウの一覧を返す.\n"
+"引数は (FRAME MINIBUF WINDOW). 並びは `next-window' の巡る順.\n"
+"FRAME と MINIBUF は使わない (フレームは 1 つで, ミニバッファはウィンドウではない)."
+
+#: lisp/window.scm
+msgctxt "function:next-window"
+msgid ""
+"Return the window that follows WINDOW (the selected window if it is omitted or nil) in the cyclic order.\n"
+"The other arguments (MINIBUF and ALL-FRAMES) are ignored: there is one frame and the minibuffer is not a window."
+msgstr ""
+"WINDOW (省くか nil なら選んだウィンドウ) の次のウィンドウを, 巡る順で返す.\n"
+"他の引数 (MINIBUF と ALL-FRAMES) は使わない (フレームは 1 つで, ミニバッファはウィンドウではない)."
 
 #: lisp/winner.scm
 msgctxt "variable:winner--on"
@@ -16958,6 +16978,17 @@ msgstr ""
 "フレームの全てのウィンドウを, 同じ大きさにする.\n"
 "\n"
 "(window-balance)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:window-screen-list"
+msgid ""
+"Return the list of the windows in the order of the screen, from the top and left.\n"
+"Internal helper of `window-list'.\n"
+"\n"
+"(window-screen-list)"
+msgstr ""
+"ウィンドウの一覧を, 画面の順 (上と左から) で返す.\n"
+"`window-list' の内部の助け."
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:write-file-string"
@@ -21479,24 +21510,6 @@ msgstr ""
 "省ける引数 ABSOLUTE が nil なら, WINDOW が本来属するフレームの位置からの相対の端を返す. ABSOLUTE が nil でなければ, FRAME のディスプレイの原点 (位置 (0, 0)) からの相対の座標を返す. GUI でないシステムでは, この引数は効かない.\n"
 "\n"
 "省ける引数 PIXELWISE が nil なら, WINDOW のフレームの標準の文字の幅と高さを単位にして, 必要なら丸めた座標を返す. PIXELWISE が nil でなければ, ピクセルで返す. このとき RIGHT と BOTTOM の値は, 実際の端の値より 1 大きい. ABSOLUTE が nil でなければ, PIXELWISE も暗黙に nil でないので注意."
-
-#: core/src/scheme/emacs_docs.rs
-msgctxt "function:window-list"
-msgid ""
-"Return a list of windows on FRAME, starting with WINDOW.\n"
-"FRAME nil or omitted means use the selected frame.\n"
-"WINDOW nil or omitted means use the window selected within FRAME.\n"
-"MINIBUF t means include the minibuffer window, even if it isn't active.\n"
-"MINIBUF nil or omitted means include the minibuffer window only\n"
-"if it's active.\n"
-"MINIBUF neither nil nor t means never include the minibuffer window."
-msgstr ""
-"FRAME のウィンドウのリストを, WINDOW から始めて返す.\n"
-"FRAME を省くか nil にすると, 選んでいるフレーム.\n"
-"WINDOW を省くか nil にすると, FRAME の中で選んでいるウィンドウ.\n"
-"MINIBUF が t なら, 使っていなくても, ミニバッファのウィンドウを含める.\n"
-"MINIBUF を省くか nil にすると, ミニバッファのウィンドウは, 使っているときだけ含める.\n"
-"MINIBUF が nil でも t でもなければ, 含めない."
 
 #: core/src/scheme/emacs_docs.rs
 msgctxt "function:window-resize"

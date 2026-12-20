@@ -15,10 +15,10 @@ If true, windmove-up from the top window selects the bottom window, and so on.")
       (window-edges window)))
 
 (define (windmove--frame-bottom)
-  (apply max (map (lambda (w) (list-ref (window-edges w) 3)) (window-list))))
+  (apply max (map (lambda (w) (list-ref (window-edges w) 3)) (window-screen-list))))
 
 (define (windmove--frame-right)
-  (apply max (map (lambda (w) (list-ref (window-edges w) 2)) (window-list))))
+  (apply max (map (lambda (w) (list-ref (window-edges w) 2)) (window-screen-list))))
 
 (define (windmove--at-side-p window side)
   "Return #t if WINDOW is at SIDE (left, top, right or bottom) of the frame."
@@ -122,7 +122,7 @@ symbol minibuffer, for the minibuffer below the windows.  Return #f if there is 
                (set! best-edge-2 w-top)
                (set! best-diff-2 diff)
                (set! best-2 w)))))))
-     (append (window-list) (if minibuf '(minibuffer) '())))
+     (append (window-screen-list) (if minibuf '(minibuffer) '())))
     (or best best-2)))
 
 (define (windmove-find-other-window dir . args)

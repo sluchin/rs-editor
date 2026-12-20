@@ -194,6 +194,8 @@ const DEFAULT: &[(&str, &str)] = &[
     ("S-<insert>", "yank"),
     ("<insert>", "overwrite-mode"),
     ("S-<delete>", "kill-region"),
+    ("ESC ESC ESC", "keyboard-escape-quit"),
+    ("M-ESC ESC", "keyboard-escape-quit"),
     ("C-x ESC ESC", "repeat-complex-command"),
     ("C-x M-ESC", "repeat-complex-command"),
     ("C-y", "yank"),

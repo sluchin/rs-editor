@@ -144,7 +144,7 @@
 - [x] `C-q` (quoted-insert): `C-q` の後の、`C-x`、`C-h`、`M-g` などの前置きのキーを、制御文字としてそのまま入れる。
 - [x] `C-q RET` と `C-q C-m`: Emacs と同じく `^M` (CR) を入れる。
 - [x] `C-q` の後の `M-a` などの、Meta を付けたキー: Emacs と同じく、8 ビット目を立てた文字を入れる。
-- [ ] `C-u M-=` (count-words-region): 前置引数があればバッファ全体を数える。
+- [x] `C-u M-=` (count-words-region): 前置引数があればバッファ全体を数える (絞り込み中は "Narrowed part of buffer")。文の数は、Emacs の `count-sentences` と同じ。
 - [x] `M-f`、`M-b` などの単語: Emacs と同じく、書記体系で単語を切る (日本語は、漢字と送りがなを 1 つの単語にする、など。`tests/batch/cases/56-word-motion`)。
 - [x] kill-ring, 消した矩形 (`C-x r k`)、レジスタ: Emacs と同じく、全てのウィンドウで共通。
 - [x] `C-x r y` (yank-rectangle) と `C-x r i` (insert-register): Emacs は、入れた範囲の端にマークを置く (リージョンは選ばない)。
@@ -203,7 +203,7 @@
 - [ ] dired の `$`、`M-$` は、GUI だけで隠れる (TUI とバッチでは見た目が変わらない)。
 - [x] dired の `l` (dired-do-redisplay): 印を付けた行 (無ければ今の行) だけを読み直す (`tests/batch/cases/88`)。
 - [ ] `default-directory`: Emacs はバッファごとに持ち、相対パス (`(find-file ".")` など) は、そこから読む。今は、変数が無く、エディタを動かしたディレクトリから読む。
-- [ ] `window-list`: Emacs は選んだウィンドウから並べる。今は画面の上から並べる。
+- [x] `window-list`、`next-window`: Emacs と同じく、選んだウィンドウ (か引数 WINDOW) から巡る順に並べる (`tests/batch/cases/94`)。画面の順は `window-screen-list`。
 - [ ] `quit-window`: Emacs は、ウィンドウに前に出していたバッファに戻す。今は、`buffer-list` の他のバッファを出す。
 - [x] isearch の `M-p`、`M-n`: Emacs (`search-ring-update` が `nil`) と同じく、履歴の文字を、ミニバッファで直させる (`tests/batch/cases/59-isearch-edit`)。
 - [x] ミニバッファの `M-n`: Emacs は、履歴の先で、既定の値 (`C-x C-f` なら今のファイルの名前など) を出す。今は出さない。
@@ -368,7 +368,7 @@
 - [x] `M-n` の既定の値 (future history)。`read-string` と `read-file-name` の既定の値を出す。
 - [x] 候補の一覧で選ぶ (`M-<down>`、`M-<up>`、`M-v` で選び、`RET` で入力に入れる。画面のミニバッファだけ。ターミナルは、一覧が 1 行なので選べない)。補完のスタイル `partial-completion` (`f-f` が `find-file` に当たる。前方一致が無いときだけ使い、1 つに決まれば補完する。画面とターミナルの両方)。`*Completions*` のバッファそのもの (別の窓、`completion-styles` の変数) は無い。
 - [x] `yes-or-no-p` で、`yes` と `no` のほかの答えには、聞き直す (「Please answer yes or no.」)。今は、`no` とする。
-- [ ] `M-ESC ESC` (keyboard-escape-quit)。
+- [x] `M-ESC ESC`、`ESC ESC ESC` (keyboard-escape-quit。`tests/batch/cases/93`)。
 - [x] 再帰編集 (`recursive-edit`、`C-M-c`、`C-]`)。違い: コマンドループを入れ子に動かさず、キーを読んで、キーの並びの割り当てのコマンドを呼ぶ。
       前置引数、キーボードマクロの記録、`pre-command-hook` などは、再帰編集の中では使えない。
 - [ ] `M-X` (execute-extended-command-for-buffer), `M-x` で、コマンドのキーを知らせる (「You can run the command ... with C-x ...」)。

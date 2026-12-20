@@ -62,7 +62,7 @@ fn eval(code: &str) -> String {
 const TWO_WINDOWS: &str = "(set-buffer (get-buffer-create \"big\")) \
     (let loop ((i 0)) (if (< i 30) (begin (insert (format \"line%d\\n\" i)) (loop (+ i 1))))) \
     (goto-char 1) (set-buffer \"*scratch*\") \
-    (split-window 'below) (set-window-buffer (car (cdr (window-list))) \"big\")";
+    (split-window 'below) (set-window-buffer (car (cdr (window-screen-list))) \"big\")";
 
 /// 2 番目の窓のバッファの, 点の行 (1 から).
 const OTHER_LINE: &str = "(with-current-buffer \"big\" \
@@ -73,7 +73,7 @@ fn test_switch_to_buffer_other_window_and_display_buffer() {
     assert_eq!(
         eval(
             "(switch-to-buffer-other-window \"other\") \
-             (list (buffer-name) (length (window-list)) (= (selected-window) (car (window-list))))"
+             (list (buffer-name) (length (window-screen-list)) (= (selected-window) (car (window-screen-list))))"
         ),
         "(\"other\" 2 #f)"
     );
@@ -85,7 +85,7 @@ fn test_switch_to_buffer_other_window_and_display_buffer() {
     assert_eq!(
         eval_with(
             &[""],
-            "(switch-to-buffer-other-window) (length (window-list))"
+            "(switch-to-buffer-other-window) (length (window-screen-list))"
         ),
         "1"
     );
@@ -93,19 +93,19 @@ fn test_switch_to_buffer_other_window_and_display_buffer() {
     assert_eq!(
         eval(
             "(display-buffer \"shown\") \
-             (list (buffer-name) (length (window-list)) (window-buffer (car (cdr (window-list)))))"
+             (list (buffer-name) (length (window-screen-list)) (window-buffer (car (cdr (window-screen-list)))))"
         ),
         "(\"*scratch*\" 2 \"shown\")"
     );
     assert_eq!(
         eval_with(
             &["asked"],
-            "(display-buffer) (window-buffer (car (cdr (window-list))))"
+            "(display-buffer) (window-buffer (car (cdr (window-screen-list))))"
         ),
         "\"asked\""
     );
     assert_eq!(
-        eval_with(&[""], "(display-buffer) (length (window-list))"),
+        eval_with(&[""], "(display-buffer) (length (window-screen-list))"),
         "1"
     );
 }
@@ -131,7 +131,7 @@ fn test_next_and_previous_buffer() {
 fn test_delete_windows_on_kill_buffer_and_quit_window() {
     assert_eq!(
         eval(&format!(
-            "{TWO_WINDOWS} (delete-windows-on \"big\") (list (length (window-list)) (buffer-name))"
+            "{TWO_WINDOWS} (delete-windows-on \"big\") (list (length (window-screen-list)) (buffer-name))"
         )),
         "(1 \"*scratch*\")"
     );
@@ -145,7 +145,7 @@ fn test_delete_windows_on_kill_buffer_and_quit_window() {
     // 出していないバッファは, 何もしない
     assert_eq!(
         eval(&format!(
-            "{TWO_WINDOWS} (get-buffer-create \"x\") (delete-windows-on \"x\") (length (window-list))"
+            "{TWO_WINDOWS} (get-buffer-create \"x\") (delete-windows-on \"x\") (length (window-screen-list))"
         )),
         "2"
     );
@@ -153,13 +153,13 @@ fn test_delete_windows_on_kill_buffer_and_quit_window() {
     assert_eq!(
         eval_with(
             &[""],
-            &format!("{TWO_WINDOWS} (delete-windows-on) (length (window-list))")
+            &format!("{TWO_WINDOWS} (delete-windows-on) (length (window-screen-list))")
         ),
         "1"
     );
     assert_eq!(
         eval(&format!(
-            "{TWO_WINDOWS} (kill-buffer-and-window) (list (length (window-list)) (buffer-name) (get-buffer \"*scratch*\"))"
+            "{TWO_WINDOWS} (kill-buffer-and-window) (list (length (window-screen-list)) (buffer-name) (get-buffer \"*scratch*\"))"
         )),
         "(1 \"big\" #f)"
     );
@@ -170,7 +170,7 @@ fn test_delete_windows_on_kill_buffer_and_quit_window() {
     );
     assert_eq!(
         eval(&format!(
-            "{TWO_WINDOWS} (quit-window) (list (length (window-list)) (get-buffer \"big\"))"
+            "{TWO_WINDOWS} (quit-window) (list (length (window-screen-list)) (get-buffer \"big\"))"
         )),
         "(1 \"big\")"
     );
@@ -180,7 +180,7 @@ fn test_delete_windows_on_kill_buffer_and_quit_window() {
     );
     assert_eq!(
         eval(&format!(
-            "{TWO_WINDOWS} (quit-window '(4)) (list (length (window-list)) (get-buffer \"*scratch*\"))"
+            "{TWO_WINDOWS} (quit-window '(4)) (list (length (window-screen-list)) (get-buffer \"*scratch*\"))"
         )),
         "(1 #f)"
     );
@@ -275,14 +275,14 @@ fn test_split_root_and_balance_windows() {
     assert_eq!(
         eval(
             "(split-window-right) (split-root-window-below) \
-             (list (length (window-list)) (selected-window) (window-total-height 3) (window-total-width 3))"
+             (list (length (window-screen-list)) (selected-window) (window-total-height 3) (window-total-width 3))"
         ),
         "(3 1 12 80)"
     );
     assert_eq!(
         eval(
             "(split-window-below) (split-root-window-right) \
-             (list (length (window-list)) (window-total-height 3) (window-total-width 3))"
+             (list (length (window-screen-list)) (window-total-height 3) (window-total-width 3))"
         ),
         "(3 24 40)"
     );
@@ -412,7 +412,7 @@ fn test_display_warning_writes_the_warnings_buffer() {
     assert_eq!(
         eval(
             "(display-warning 'initialization \"first\") (display-warning '(mine sub) \"second\" 'error) \
-             (list (length (window-list)) (with-current-buffer \"*Warnings*\" (buffer-substring 1 (point-max))))"
+             (list (length (window-screen-list)) (with-current-buffer \"*Warnings*\" (buffer-substring 1 (point-max))))"
         ),
         "(2 \"Warning (initialization): first\\nError (mine): second\\n\")"
     );
@@ -420,7 +420,7 @@ fn test_display_warning_writes_the_warnings_buffer() {
     assert_eq!(
         eval(
             "(display-warning 'x \"quiet\" 'debug) \
-             (list (length (window-list)) (with-current-buffer \"*Warnings*\" (buffer-substring 1 (point-max))))"
+             (list (length (window-screen-list)) (with-current-buffer \"*Warnings*\" (buffer-substring 1 (point-max))))"
         ),
         "(1 \"Debug (x): quiet\\n\")"
     );

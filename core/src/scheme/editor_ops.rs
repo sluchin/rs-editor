@@ -196,7 +196,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("file-local-mode", &[], 0),
     ("set-major-mode-name", &[Kind::Name], 1),
     ("selected-window", &[], 0),
-    ("window-list", &[], 0),
+    ("window-screen-list", &[], 0),
     ("split-window", &[Kind::Name], 0),
     ("split-root-window", &[Kind::Name], 0),
     ("window-balance", &[], 0),

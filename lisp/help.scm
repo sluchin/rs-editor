@@ -319,7 +319,7 @@ The options are listed in the *Help* buffer."
 (define-command (search-forward-help-for-help . args)
   "Search forward in the help for help text."
   (help-for-help)
-  (let loop ((windows (window-list)))
+  (let loop ((windows (window-screen-list)))
     (cond ((null? windows) #f)
           ((equal? (window-buffer (car windows)) "*Help*") (select-window (car windows)))
           (else (loop (cdr windows)))))

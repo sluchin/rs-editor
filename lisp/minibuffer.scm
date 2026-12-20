@@ -47,7 +47,7 @@ CREATED is #t if the window was made by the command, and otherwise BUFFER was sh
 
 (define (completion--list-window)
   "Return the window that shows the *Completions* buffer, or #f."
-  (let loop ((windows (window-list)))
+  (let loop ((windows (window-screen-list)))
     (cond ((null? windows) #f)
           ((equal? (window-buffer (car windows)) "*Completions*") (car windows))
           (else (loop (cdr windows))))))
@@ -93,7 +93,7 @@ the text before ITEM on its line."
 The items are laid out in columns for a window WIDTH columns wide, as in Emacs.
 SELECTED is the position of the item to highlight, or -1."
   (let ((buffer (buffer-name))
-        (before (map (lambda (w) (list w (window-buffer w))) (window-list)))
+        (before (map (lambda (w) (list w (window-buffer w))) (window-screen-list)))
         (layout (completion--layout items width)))
     (get-buffer-create "*Completions*")
     (with-current-buffer "*Completions*"
@@ -131,7 +131,7 @@ SELECTED is the position of the item to highlight, or -1."
           (window (cadr completion--list-undo))
           (buffer (caddr completion--list-undo)))
       (set! completion--list-undo #f)
-      (when (member window (window-list))
+      (when (member window (window-screen-list))
         (if created
             (delete-window window)
             (set-window-buffer window buffer))))))

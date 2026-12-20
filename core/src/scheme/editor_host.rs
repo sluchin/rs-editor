@@ -660,7 +660,7 @@ impl<U: Host> EditorHost<U> {
                 Value::Number(prefix_numeric_value(prefix_arg_of(op, args.first())?) as f64)
             }
             "selected-window" => Value::Number(ed.selected_window() as f64),
-            "window-list" => Value::List(
+            "window-screen-list" => Value::List(
                 ed.window_list()
                     .into_iter()
                     .map(|w| Value::Number(w as f64))

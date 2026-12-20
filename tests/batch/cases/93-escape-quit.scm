@@ -1,0 +1,8 @@
+(find-file "t.txt")
+(define (show tag) (princ (format "%s pt=%d mark-active=%s windows=%d kb=%s\n" tag (point) (if (region-active-p) "y" "n") (length (window-list)) (key-binding "ESC ESC ESC"))))
+(define (try keys) (condition-case e (execute-kbd-macro (kbd keys)) (error (princ (format "error %s\n" (error-message-string e))))))
+(princ (format "%s %s\n" (key-binding "M-ESC ESC") (key-binding "ESC ESC ESC")))
+(goto-char 4) (set-mark 1) (activate-mark) (show "before")
+(try "M-ESC ESC") (show "M-ESC ESC")
+(split-window-below) (show "split")
+(try "ESC ESC ESC") (show "ESC ESC ESC")

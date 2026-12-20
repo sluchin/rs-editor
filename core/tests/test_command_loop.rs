@@ -304,7 +304,7 @@ fn test_window_keys() {
     commands.host().editor().set_screen_size(25, 80);
     let buffers = |commands: &mut CommandLoop<Ui>| {
         commands
-            .eval("(list (map window-buffer (window-list)) (window-buffer (selected-window)) (window-dedicated-p))")
+            .eval("(list (map window-buffer (window-screen-list)) (window-buffer (selected-window)) (window-dedicated-p))")
             .unwrap()
     };
     commands.eval("(get-buffer-create \"a\")").unwrap();
@@ -391,7 +391,8 @@ fn test_window_keys() {
 fn test_winner_keys() {
     let commands = &mut setup();
     commands.host().editor().set_screen_size(25, 80);
-    let count = |commands: &mut CommandLoop<Ui>| commands.eval("(length (window-list))").unwrap();
+    let count =
+        |commands: &mut CommandLoop<Ui>| commands.eval("(length (window-screen-list))").unwrap();
     commands.eval("(winner-mode 1)").unwrap();
     // 画面を描く場合は, 変わったウィンドウの設定を, 次のコマンドの後で覚える
     press(commands, "C-x 2 C-a C-x 3 C-a C-x 1 C-a");
@@ -415,12 +416,12 @@ fn test_winner_keys() {
     );
     // 退屈なバッファのウィンドウは, 戻さない
     commands
-        .eval("(delete-other-windows) (split-window-below) (set-window-buffer (cadr (window-list)) (get-buffer-create \"*Completions*\"))")
+        .eval("(delete-other-windows) (split-window-below) (set-window-buffer (cadr (window-screen-list)) (get-buffer-create \"*Completions*\"))")
         .unwrap();
     press(commands, "C-a C-x 1 C-a C-c <left>");
     assert_eq!(
         commands
-            .eval("(member \"*Completions*\" (map window-buffer (window-list)))")
+            .eval("(member \"*Completions*\" (map window-buffer (window-screen-list)))")
             .unwrap(),
         "#f"
     );

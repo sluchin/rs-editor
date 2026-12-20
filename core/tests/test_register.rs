@@ -45,7 +45,7 @@ fn test_window_configuration_register() {
         eval(
             "(insert \"hello world\") (goto-char 3) (split-window-below) (window-configuration-to-register \"w\")
              (delete-other-windows) (goto-char 8) (jump-to-register \"w\")
-             (list (length (window-list)) (point))"
+             (list (length (window-screen-list)) (point))"
         ),
         "(2 3)"
     );

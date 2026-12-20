@@ -1479,7 +1479,7 @@ argument, or go back to just one window."
   (cond ((equal? last-command 'mode-exited) #f)
         ((region-active-p) (deactivate-mark))
         ((current-prefix-arg) #f)
-        ((> (length (window-list)) 1) (delete-other-windows))
+        ((> (length (window-screen-list)) 1) (delete-other-windows))
         (else #f)))
 
 ;;; Prefix arguments
@@ -1612,15 +1612,19 @@ In a narrowed buffer, also show the accessible range as <BEG-END>."
             words)))))
 
 (define (simple--count-sentences start end)
-  "Return the number of sentences between START and END."
+  "Return the number of sentences between START and END, as Emacs's `count-sentences' does."
   (save-excursion
-    (goto-char (min start end))
-    (let ((limit (max start end)))
-      (let loop ((sentences 0))
-        (if (re-search-forward "[.?!…‽][]\"'”’)}»›]*\\($\\|[ \t]\\| \\)[ \t\n]*" limit #t)
-            (loop (+ sentences 1))
-            (let ((rest (buffer-substring (point) limit)))
-              (if (string-search "\\w" rest) (+ sentences 1) sentences)))))))
+    (save-restriction
+      (narrow-to-region (min start end) (max start end))
+      (goto-char (point-min))
+      (let ((sentences 0))
+        (let loop ((prev (point)) (next (begin (forward-sentence 1) (point))))
+          (when (and next (not (= prev next)))
+            (set! sentences (+ sentences 1))
+            (loop next (condition-case err (begin (forward-sentence 1) (point)) (error #f)))))
+        (when (not (= (skip-chars-backward " \t\n") 0))
+          (set! sentences (- sentences 1)))
+        sentences))))
 
 (define (simple--count-words-format label start end)
   "Return the message about the lines, sentences, words and characters between START and END."
@@ -1641,7 +1645,7 @@ With a prefix argument, report on the whole buffer."
   (if (and (pair? args) (pair? (cdr args)))
       (simple--count-words (car args) (cadr args))
       (if (current-prefix-arg)
-          (message (simple--count-words-format "Buffer" (point-min) (point-max)))
+          (message (simple--count-words-format (if (buffer-narrowed-p) "Narrowed part of buffer" "Buffer") (point-min) (point-max)))
           (message (simple--count-words-format "Region" (region-beginning) (region-end))))))
 
 (define fill-column 70
@@ -2606,7 +2610,7 @@ This command assumes point is not in a string or comment."
       (cond ((= lines 0) #f)
             ;; Not in the echo area if the buffer is already displayed in a window.
             ((and (<= lines (max 1 (simple--max-mini-window-lines)))
-                  (not (member name (map window-buffer (window-list)))))
+                  (not (member name (map window-buffer (window-screen-list)))))
              (goto-char (point-max))
              (if (bolp) (backward-char 1))
              (message trimmed))

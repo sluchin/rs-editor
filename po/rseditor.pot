@@ -9048,7 +9048,7 @@ msgstr ""
 
 #: lisp/simple.scm
 msgctxt "function:simple--count-sentences"
-msgid "Return the number of sentences between START and END."
+msgid "Return the number of sentences between START and END, as Emacs's `count-sentences' does."
 msgstr ""
 
 #: lisp/simple.scm
@@ -11377,6 +11377,21 @@ msgctxt "function:project-tree-set-root"
 msgid ""
 "Show the project tree in the side bar with DIRECTORY as its root.\n"
 "Interactively, read DIRECTORY in the minibuffer; the default is the directory of the current buffer."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "function:window-list"
+msgid ""
+"Return a list of the windows, starting with WINDOW (the selected window if it is omitted or nil).\n"
+"The arguments are (FRAME MINIBUF WINDOW); the windows follow in the cyclic order of `next-window'.\n"
+"FRAME and MINIBUF are ignored: there is one frame and the minibuffer is not a window."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "function:next-window"
+msgid ""
+"Return the window that follows WINDOW (the selected window if it is omitted or nil) in the cyclic order.\n"
+"The other arguments (MINIBUF and ALL-FRAMES) are ignored: there is one frame and the minibuffer is not a window."
 msgstr ""
 
 #: lisp/winner.scm
@@ -14955,6 +14970,15 @@ msgid ""
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:window-screen-list"
+msgid ""
+"Return the list of the windows in the order of the screen, from the top and left.\n"
+"Internal helper of `window-list'.\n"
+"\n"
+"(window-screen-list)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:write-file-string"
 msgid ""
 "Write STRING to the file FILENAME.\n"
@@ -18168,18 +18192,6 @@ msgid ""
 "the coordinates in pixels where the values for RIGHT and BOTTOM\n"
 "are one more than the actual value of these edges.  Note that if\n"
 "ABSOLUTE is non-nil, PIXELWISE is implicitly non-nil too."
-msgstr ""
-
-#: core/src/scheme/emacs_docs.rs
-msgctxt "function:window-list"
-msgid ""
-"Return a list of windows on FRAME, starting with WINDOW.\n"
-"FRAME nil or omitted means use the selected frame.\n"
-"WINDOW nil or omitted means use the window selected within FRAME.\n"
-"MINIBUF t means include the minibuffer window, even if it isn't active.\n"
-"MINIBUF nil or omitted means include the minibuffer window only\n"
-"if it's active.\n"
-"MINIBUF neither nil nor t means never include the minibuffer window."
 msgstr ""
 
 #: core/src/scheme/emacs_docs.rs

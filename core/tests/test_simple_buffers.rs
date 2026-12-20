@@ -184,7 +184,7 @@ fn test_find_file_read_only_and_revert_quick() {
     );
     assert_eq!(
         eval(&format!(
-            "(find-file-read-only-other-window {file:?}) (list (buffer-read-only) (length (window-list)))"
+            "(find-file-read-only-other-window {file:?}) (list (buffer-read-only) (length (window-screen-list)))"
         )),
         "(#t 2)"
     );
@@ -249,12 +249,15 @@ fn test_clone_buffer() {
     // 数の付いた名前から作ると, 数を付け直す
     assert_eq!(eval("(rename-buffer \"a<2>\") (clone-buffer)"), "\"a\"");
     // 対話では, 表示する. 前置引数があれば名前を読む
-    assert_eq!(eval("(clone-buffer) (length (window-list))"), "2");
+    assert_eq!(eval("(clone-buffer) (length (window-screen-list))"), "2");
     assert_eq!(
         eval_with(&["named"], "(set-current-prefix-arg '(4)) (clone-buffer)").0,
         "\"named\""
     );
-    assert_eq!(eval("(clone-buffer \"x\" #t) (length (window-list))"), "2");
+    assert_eq!(
+        eval("(clone-buffer \"x\" #t) (length (window-screen-list))"),
+        "2"
+    );
     // ファイルのバッファは複製できない
     let dir = tempdir().unwrap();
     let path = dir.path().join("f.txt");
@@ -326,10 +329,13 @@ fn test_shell_commands() {
         "\"ABC\""
     );
     // 長い出力は, バッファを出して, エコー領域には出さない
-    let (_, messages) = eval_with(&[], "(shell-command \"seq 1 20\") (length (window-list))");
+    let (_, messages) = eval_with(
+        &[],
+        "(shell-command \"seq 1 20\") (length (window-screen-list))",
+    );
     assert!(messages.is_empty());
     assert_eq!(
-        eval("(shell-command \"seq 1 20\") (length (window-list))"),
+        eval("(shell-command \"seq 1 20\") (length (window-screen-list))"),
         "2"
     );
     // 出力が無ければ, 終了コードを知らせる
@@ -421,4 +427,27 @@ fn test_shell_quote_argument_and_list_directory() {
     )
     .0;
     assert!(brief.contains("one.txt"), "{brief}");
+}
+
+#[test]
+fn test_count_words_region_with_a_prefix_counts_the_buffer_like_emacs() {
+    // 期待値は, `emacs -Q --batch` の結果 (文の数は `count-sentences`, 絞り込み中は "Narrowed part of buffer")
+    let (_, messages) = eval_with(
+        &[],
+        "(insert \"one two. three\\nfour five\\n\\nsix\\n\")
+         (goto-char 8) (set-mark 8) (goto-char (point-max))
+         (count-words-region)
+         (set-current-prefix-arg '(4))
+         (count-words-region)
+         (narrow-to-region 5 20)
+         (count-words-region)",
+    );
+    assert_eq!(
+        messages,
+        vec![
+            "Region has 4 lines, 2 sentences, 4 words, and 23 characters",
+            "Buffer has 4 lines, 2 sentences, 6 words, and 30 characters",
+            "Narrowed part of buffer has 2 lines, 1 sentence, 3 words, and 15 characters",
+        ]
+    );
 }
