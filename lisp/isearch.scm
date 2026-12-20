@@ -250,6 +250,50 @@ It is called with the beginning and the end of a match, and returns #f to skip t
     (isearch--add text)
     (set! isearch--yank-flag #f)))
 
+(define (isearch--yank-internal jump)
+  "Add the text from point (or from the current match, in a backward search) to where JUMP moves point."
+  (let ((text (save-excursion
+                (if (and (not isearch--forward) isearch--other-end) (goto-char isearch--other-end))
+                (let ((start (point)))
+                  (jump)
+                  (buffer-substring start (point))))))
+    (set! isearch--yank-flag #t)
+    (isearch--add text)
+    (set! isearch--yank-flag #f)))
+
+(define (isearch--yank-char)
+  "Add the character after point to the search string (C-M-y)."
+  (isearch--yank-internal (lambda () (forward-char 1))))
+
+(define (isearch--word-or-symbol-char-p char)
+  (and char (member (char-syntax char) '("w" "_" ?w ?_)) #t))
+
+(define (isearch--yank-symbol-or-char)
+  "Add the symbol after point, or the character if point is not in a symbol, to the search string (C-M-w)."
+  (isearch--yank-internal
+   (lambda ()
+     (if (or (isearch--word-or-symbol-char-p (char-after (point)))
+             (and (> (point) (point-min)) (isearch--word-or-symbol-char-p (char-after (- (point) 1)))))
+         (begin (skip-syntax-forward "^w_") (skip-syntax-forward "w_"))
+         (forward-char 1)))))
+
+(define (isearch--yank-kill)
+  "Add the last kill to the search string (C-y)."
+  (isearch--add (current-kill 0)))
+
+(define (isearch--del-char)
+  "Delete the last character of the search string and search again (C-M-d)."
+  (when (> (string-length isearch--string) 0)
+    (set! isearch--string (substring isearch--string 0 (- (string-length isearch--string) 1)))
+    (set! isearch--success #t)
+    (isearch--search-and-update)))
+
+(define (isearch--occur)
+  "Exit the search and run `occur' on the search string (M-s o)."
+  (let ((string isearch--string) (regexp isearch--regexp))
+    (isearch--done #f)
+    (occur (if regexp string (regexp-quote string)))))
+
 (define (isearch--update-ring)
   (when (not (equal? isearch--string ""))
     (let ((ring (if isearch--regexp isearch-regexp-ring isearch-ring)))
@@ -374,6 +418,8 @@ The keys: C-s and C-r repeat the search forward or backward, DEL deletes the las
 C-w adds the word at point, C-q quotes the next key, M-r toggles the regexp mode, M-c toggles case folding,
 M-e edits the search string in the minibuffer, M-p and M-n edit the previous or next search string,
 M-% and C-M-% exit and run query-replace (or query-replace-regexp) on the search string,
+C-y adds the last kill, C-M-w adds the symbol (or the character) at point, C-M-y adds the character at point,
+C-M-d deletes the last character and searches again, M-s o runs occur on the search string, M-s c toggles case folding,
 RET exits, C-g backs up to the last match or, if it was found, cancels the search.
 Another key exits the search, and is ignored."
   (set! isearch--forward forward)
@@ -408,6 +454,18 @@ Another key exits the search, and is ignored."
             ((equal? key "C-g") (if (eq? (isearch--abort) 'continue) (loop)))
             ((equal? key "C-w") (isearch--yank-word) (loop))
             ((equal? key "C-q") (isearch--add (read-key "Quote: ")) (loop))
+            ((equal? key "C-y") (isearch--yank-kill) (loop))
+            ((equal? key "C-M-y") (isearch--yank-char) (loop))
+            ((equal? key "C-M-w") (isearch--yank-symbol-or-char) (loop))
+            ((equal? key "C-M-d") (isearch--del-char) (loop))
+            ((equal? key "M-s")
+             (let ((next (read-key "M-s ")))
+               (cond ((equal? next "o") (isearch--occur))
+                     ((equal? next "c")
+                      (set! isearch--fold (if isearch--fold #f 'yes))
+                      (set! isearch--success #t)
+                      (loop))
+                     (else (isearch--done #f)))))
             ((equal? key "M-r")
              (set! isearch--regexp (not isearch--regexp))
              (if isearch--regexp (set! isearch--function #f))

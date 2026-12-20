@@ -293,9 +293,8 @@
 - [x] isearch の中の `M-c` (大文字と小文字), `M-r` (正規表現との切り替え)。
 - [x] isearch の中の `M-e` (文字をミニバッファで直す。ミニバッファの `M-p` は検索の履歴)。
 - [x] isearch の中の `M-%`、`C-M-%` (置換へ。`tests/batch/cases/99`)。`C-q` は済。
-- [ ] isearch の中の,
-      `M-s o` (occur へ), `C-M-w` / `C-M-y` (1 文字削る・足す), `DEL` で 1 つ前の状態に戻る (今は文字を消すだけ),
-      合わないときの `C-g` (合った所までに戻す)、本文の端で折り返す (`Wrapped I-search`)。
+- [x] isearch の中の `M-s o` (occur へ)、`C-y`、`C-M-w`、`C-M-y`、`C-M-d`、`M-s c`、`DEL` で 1 つ前の状態に戻る、本文の端で折り返す (`tests/batch/cases/100`)。
+- [ ] isearch の中の, `M-s w`、`M-s _`、`M-s SPC`、`M-s i` (切り替え)、`C-M-z`、`M-y`、合わないときの `C-g` (バッチでは Emacs と比べられない)。
 - [ ] isearch の、合った所の全てを強調する (`isearch-lazy-highlight`) と、合った数を出す (`isearch-lazy-count`)。
 - [x] `M-s w` (isearch-forward-word), `M-s _` (isearch-forward-symbol), `M-s .` (isearch-forward-symbol-at-point), `M-s M-.` (isearch-forward-thing-at-point)。
 - [x] `multi-occur`、`multi-occur-in-matching-buffers` (`lisp/replace.scm`)。Emacs と同じく、後のバッファを先に出し、一致が無ければ `*Occur*` を消す。
