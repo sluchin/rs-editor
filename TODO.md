@@ -148,8 +148,8 @@
 - [x] `M-f`、`M-b` などの単語: Emacs と同じく、書記体系で単語を切る (日本語は、漢字と送りがなを 1 つの単語にする、など。`tests/batch/cases/56-word-motion`)。
 - [x] kill-ring, 消した矩形 (`C-x r k`)、レジスタ: Emacs と同じく、全てのウィンドウで共通。
 - [x] `C-x r y` (yank-rectangle) と `C-x r i` (insert-register): Emacs は、入れた範囲の端にマークを置く (リージョンは選ばない)。
-- [ ] 矩形とレジスタの前置引数: `C-u C-x r k` (短い行も空白で埋める), `C-u C-x r s` (リージョンを消す),
-      `C-u C-x r i` (カーソルを入れた文字の後ろに置く)。
+- [x] 矩形とレジスタの前置引数: `C-u C-x r k` (短い行も空白で埋める), `C-u C-x r s` と `C-u C-x r r` (リージョンを消す),
+      `C-u C-x r i` (カーソルを入れた文字の後ろに置く) (`tests/batch/cases/111`)。
 - [ ] `C-x r t` (string-rectangle): Emacs は、入力しているあいだ、置き換えた結果を見せる (`rectangle-preview`)。
 - [ ] ブックマーク: Emacs は、`~/.emacs.d/bookmarks` に、Lisp の形で終わるときに保存する。
       今は、`~/.config/rseditor/bookmarks` に、JSON で付けるたびに保存する。位置は、Emacs と違い、0 から数える (UTF-16 の位置)。
