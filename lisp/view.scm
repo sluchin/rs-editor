@@ -1,12 +1,20 @@
 ;;; view.scm --- peruse a file or a buffer without changing it -*- scheme -*-
 
 ;; Emacs の view.el に当たるもの. view-mode は, バッファを読み込み専用にして, SPC で送り, DEL で戻し, q で抜ける.
-;; Emacs と違い, 検索の `s` `r`, ブックマークの `m` `'`, `h` (ヘルプ) などは無い.
+;; 窓ではなく点を動かすので, 1 行送る RET と y, 半画面の d と u は, 点を動かす (Emacs は窓だけを動かす).
 
 (define view--keys
   '(("SPC" scroll-up-command) ("S-SPC" scroll-down-command) ("DEL" scroll-down-command)
     ("C-v" scroll-up-command) ("RET" next-line) ("y" previous-line)
-    ("<" beginning-of-buffer) (">" end-of-buffer) ("g" goto-line)
+    ("<" beginning-of-buffer) (">" end-of-buffer) ("g" view-goto-line) ("%" view-goto-percent)
+    ("C-j" next-line) ("s" isearch-forward) ("r" isearch-backward) ("m" point-to-register) ("'" jump-to-register)
+    ("h" describe-mode) ("H" describe-mode) ("?" describe-mode) ("=" what-line)
+    ("." set-mark-command) ("@" view-back-to-mark) ("x" exchange-point-and-mark)
+    ("d" view-scroll-half-page-forward) ("u" view-scroll-half-page-backward)
+    ("o" view-scroll-to-buffer-end) ("c" view-leave) ("C" view-kill-and-leave) ("E" view-exit-and-edit)
+    ("0" digit-argument) ("1" digit-argument) ("2" digit-argument) ("3" digit-argument) ("4" digit-argument)
+    ("5" digit-argument) ("6" digit-argument) ("7" digit-argument) ("8" digit-argument) ("9" digit-argument)
+    ("-" negative-argument)
     ("/" view-search-regexp-forward) ("\\" view-search-regexp-backward)
     ("n" view-search-last-regexp-forward) ("p" view-search-last-regexp-backward)
     ("q" view-quit) ("e" view-exit) ("C-c C-c" view-exit)))
@@ -61,6 +69,65 @@ The buffer is killed at the end if the file was not being visited before."
     (find-file file)
     (view--on return (not existing))
     #f))
+
+(define-command (what-line)
+  "Print the line number of point."
+  (message "Line %d" (line-number-at-pos))
+  #f)
+
+(define-command (view-goto-line . args)
+  "Go to the line of the numeric argument (the first line without one)."
+  (goto-line (if (pair? args) (car args) (prefix-numeric-value (current-prefix-arg))))
+  #f)
+
+(define-command (view-goto-percent . args)
+  "Go to the percent of the buffer given by the numeric argument (the end without one)."
+  (let* ((percent (cond ((pair? args) (car args)) ((current-prefix-arg) (prefix-numeric-value (current-prefix-arg))) (else 100)))
+         (size (- (point-max) (point-min))))
+    (goto-char (+ (point-min) (if (> size 80000) (* (quotient size 100) percent) (quotient (* size percent) 100))))
+    (goto-char (line-beginning-position)))
+  #f)
+
+(define-command (view-back-to-mark)
+  "Return to the mark and pop it, like Emacs's `View-back-to-mark'."
+  (when (mark) (goto-char (mark)))
+  #f)
+
+(define-command (view-scroll-half-page-forward)
+  "Move forward by half a window."
+  (if (eobp) (signal 'end-of-buffer '()))
+  (forward-line (quotient (window-body-height) 2))
+  #f)
+
+(define-command (view-scroll-half-page-backward)
+  "Move backward by half a window."
+  (if (bobp) (signal 'beginning-of-buffer '()))
+  (forward-line (- (quotient (window-body-height) 2)))
+  #f)
+
+(define-command (view-scroll-to-buffer-end)
+  "Go to the last line of the buffer."
+  (goto-char (point-max))
+  (forward-line -1)
+  #f)
+
+(define-command (view-leave)
+  "Quit View mode and stay in the buffer."
+  (view-quit)
+  #f)
+
+(define-command (view-kill-and-leave)
+  "Quit View mode and kill the buffer."
+  (let ((name (buffer-name)))
+    (view-exit)
+    (kill-buffer name))
+  #f)
+
+(define-command (view-exit-and-edit)
+  "Exit View mode and make the buffer editable."
+  (view-exit)
+  (set-buffer-read-only #f)
+  #f)
 
 (define-command (view-exit)
   "Exit View mode, but stay in the current buffer."

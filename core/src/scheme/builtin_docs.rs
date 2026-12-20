@@ -67,6 +67,7 @@ pub static DOCS: &[(&str, &str)] = &[
     ("forward-paragraph-position", "Return the position that `forward-paragraph' moves to from POSITION by N paragraphs.\n\n(forward-paragraph-position POSITION N)"),
     ("forward-sentence-position", "Return the position that `forward-sentence' moves to from POSITION by N sentences.\n\n(forward-sentence-position POSITION N)"),
     ("forward-word-position", "Return the position that `forward-word' moves to from POSITION by N words.\n\n(forward-word-position POSITION N)"),
+    ("get-text-property", "Return true if the character at POSITION has the `read-only' property (any other PROP gives #f).\n\n(get-text-property POSITION PROP)"),
     ("global-mark-pop", "Pop the global mark ring and return the entry.\n\n(global-mark-pop)"),
     ("global-minor-mode-p", "Return #t if the minor mode NAME is on in all buffers (`line-number', `column-number', `hl-line' and so on).\n\n(global-minor-mode-p NAME)"),
     ("grep-files", "Search the files under DIRECTORY and return the matching lines.\n\n(grep-files DIRECTORY)"),
@@ -99,6 +100,12 @@ pub static DOCS: &[(&str, &str)] = &[
     ("pair?", "Return #t if OBJECT is a pair (a cons cell).\n\n(pair? OBJECT)"),
     ("plain-newline-and-indent-op", "Internal helper of `newline-and-indent'.  Delete the horizontal space before point, insert a newline and indent the new line only.\n\n(plain-newline-and-indent-op INDENT-TABS-MODE)"),
     ("procedure?", "Return #t if OBJECT is a procedure.\n\n(procedure? OBJECT)"),
+    ("put-read-only-text", "Make the text from START to END read-only, like (put-text-property START END 'read-only t), with the stickiness of the text properties.
+FRONT-STICKY true: inserting before the text is refused too (`front-sticky'). REAR-NONSTICKY true: inserting after it is allowed (`rear-nonsticky').
+LAZY true: the text is read-only after the first change of its line (the change goes through), as Emacs's wdired does with `before-change-functions'.
+
+(put-read-only-text START END [FRONT-STICKY [REAR-NONSTICKY [LAZY]]])"),
+    ("put-text-property", "Set the `read-only' property of the text from START to END to VALUE (the other properties are not supported).\n\n(put-text-property START END PROP VALUE)"),
     ("quit-requested-p", "Return #t if the user asked to quit (`C-g') while Lisp code was running.\n\n(quit-requested-p)"),
     ("quotient", "Return the integer quotient of N1 divided by N2, truncated toward zero.\n\n(quotient N1 N2)"),
     ("read-file-string", "Return the contents of the file FILENAME as a string.\n\n(read-file-string FILENAME)"),
@@ -106,6 +113,7 @@ pub static DOCS: &[(&str, &str)] = &[
     ("regexp-match", "Match the regular expression REGEXP against STRING and return the matched strings, or #f.\n\n(regexp-match REGEXP STRING)"),
     ("regexp-match-positions", "Like `regexp-match', but return the start and end positions.\n\n(regexp-match-positions REGEXP STRING)"),
     ("remainder", "Return the remainder of N1 divided by N2, with the sign of N1.\n\n(remainder N1 N2)"),
+    ("remove-text-properties", "Remove the `read-only' property of the text from START to END, when PROPS (a list like (read-only nil)) names it.\n\n(remove-text-properties START END PROPS)"),
     ("restriction-restore", "Restore the narrowing saved by `restriction-save'.\n\n(restriction-restore)"),
     ("restriction-save", "Save the narrowing of the current buffer.\n\n(restriction-save)"),
     ("rust-grep", "Return the lines of FILES that match the regular expression PATTERN.\n\n(rust-grep PATTERN FILES)"),
@@ -113,22 +121,14 @@ pub static DOCS: &[(&str, &str)] = &[
     ("scan-error-reason", "Return the message of the scan error ERROR.\n\n(scan-error-reason ERROR)"),
     ("set-buffer-directory", "Set the default directory of the current buffer.\n\n(set-buffer-directory DIRECTORY)"),
     ("set-buffer-minor-mode", "Turn the minor mode NAME on (VALUE true) or off (VALUE false) in the current buffer only.\nThe screen shows `visual-line', `display-line-numbers' and `hl-line'.\n\n(set-buffer-minor-mode NAME VALUE)"),
-    ("put-text-property", "Set the `read-only' property of the text from START to END to VALUE (the other properties are not supported).\n\n(put-text-property START END PROP VALUE)"),
-    ("remove-text-properties", "Remove the `read-only' property of the text from START to END, when PROPS (a list like (read-only nil)) names it.\n\n(remove-text-properties START END PROPS)"),
-    ("put-read-only-text", "Make the text from START to END read-only, like (put-text-property START END 'read-only t), with the stickiness of the text properties.
-FRONT-STICKY true: inserting before the text is refused too (`front-sticky'). REAR-NONSTICKY true: inserting after it is allowed (`rear-nonsticky').
-LAZY true: the text is read-only after the first change of its line (the change goes through), as Emacs's wdired does with `before-change-functions'.
-
-(put-read-only-text START END [FRONT-STICKY [REAR-NONSTICKY [LAZY]]])"),
-    ("set-inhibit-read-only", "Let the read-only text of the current buffer be changed (VALUE true), like binding `inhibit-read-only'.
-
-(set-inhibit-read-only VALUE)"),
-    ("get-text-property", "Return true if the character at POSITION has the `read-only' property (any other PROP gives #f).\n\n(get-text-property POSITION PROP)"),
     ("set-buffer-read-only", "Make the current buffer read-only (VALUE true) or writable (VALUE false).\n\n(set-buffer-read-only VALUE)"),
     ("set-buffer-undo-list", "Set the undo list of the current buffer to LIST.\n\n(set-buffer-undo-list LIST)"),
     ("set-current-prefix-arg", "Set the prefix argument of the current command to ARG.\n\n(set-current-prefix-arg ARG)"),
     ("set-deactivate-mark", "Ask (VALUE true) or cancel (VALUE false) the deactivation of the mark after the command.\n\n(set-deactivate-mark VALUE)"),
     ("set-global-minor-mode", "Turn the minor mode NAME on (VALUE true) or off (VALUE false) in all buffers.\n\n(set-global-minor-mode NAME VALUE)"),
+    ("set-inhibit-read-only", "Let the read-only text of the current buffer be changed (VALUE true), like binding `inhibit-read-only'.
+
+(set-inhibit-read-only VALUE)"),
     ("set-major-mode-name", "Set the name of the major mode of the current buffer.\n\n(set-major-mode-name NAME)"),
     ("set-mark-position", "Set the position of the mark to POSITION.\n\n(set-mark-position POSITION)"),
     ("set-rectangle-mark", "Treat the region as a rectangle (VALUE true) or as ordinary text (VALUE false).\n\n(set-rectangle-mark VALUE)"),

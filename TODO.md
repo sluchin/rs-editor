@@ -176,8 +176,8 @@
      - core: バッファに、読み込み専用の範囲 (粘り `front-sticky` と `rear-nonsticky`、行の最初の変更の後から効く遅延つき) を持たせた。
      - Lisp: `put-text-property`、`remove-text-properties`、`get-text-property` (`read-only` だけ)、`put-read-only-text`、`set-inhibit-read-only`。
      - `kill-region` は、Emacs と同じく、文字を kill-ring に写してから `Text is read-only: #<buffer 名前>` を知らせる。
-  2. [ ] view-mode: `RET` と `y` は、Emacs と同じに窓を 1 行送る。`s`、`r`、`m`、`'`、`h` を足す。
-     - `scroll-up-line`、`scroll-down-line` に当たるものを使う。
+  2. [x] view-mode: `s`、`r`、`m`、`'`、`h`、`=`、`.`、`@`、`x`、`%`、数字、`d`、`u`、`o`、`c`、`C`、`E` を足し、`g` と `%` を Emacs と同じにした (`tests/batch/cases/90`)。
+     - 未実装: `RET`、`y`、`d`、`u` は、窓ではなく点を動かす (窓だけを動かす `scroll-up-line` が無い)。`z`、`w`、`F`、`Q` も無い。
   3. [ ] `I`、`N`: Info のモード、Man のモードで開く。`lisp/info.scm` に、`info` の出力を読む入り口を足す。
      `man` は、`*Man foo*` のバッファで開く (読み込み専用、`q` で戻る)。
   4. [ ] `A`: `*xref*` を、Emacs と同じ形 (ファイルごとにまとめ、`行:桁:` を付ける) にする。`Q` の後の `C-x s`、`ibuffer` 的な扱いも合わせる。

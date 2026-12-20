@@ -1844,7 +1844,7 @@ fn test_dired_buffer_is_read_only_and_has_its_own_keys() {
     // v は, 読み込み専用で開く
     fx.press("M-< n n n v");
     assert_eq!(fx.text(), "from a");
-    fx.press("x");
+    fx.press("k");
     assert_eq!(fx.text(), "from a");
     assert!(
         fx.app.message().contains("read-only"),

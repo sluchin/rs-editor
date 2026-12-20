@@ -347,7 +347,7 @@ rs-filer のキーとの違いは [dired_vs_rs_filer.md](dired_vs_rs_filer.md) �
 | `RET` / `e` / `f` | dired-find-file | ファイルを開く (ディレクトリなら、その dired) | 実装済み |
 | `o` | dired-find-file-other-window | 別のウィンドウで開く | 実装済み |
 | `C-o` | dired-display-file | 別のウィンドウに出す (カーソルは dired に残る) | 実装済み |
-| `v` | dired-view-file | 読むだけのモードで開く | 実装済み (view-mode: `SPC`、`DEL` で送り、`<`、`>`、`g`、`/`、`\`、`n`、`p`、`q` で戻る、`e` で view-mode だけ抜ける。`RET` と `y` は、1 行ずつ動く) |
+| `v` | dired-view-file | 読むだけのモードで開く | 実装済み (view-mode: `SPC`、`DEL` で送り、`<`、`>`、`g`、`/`、`\`、`n`、`p`、`q` で戻る、`e` で view-mode だけ抜ける。`s`、`r` は isearch、`m`、`'` はレジスタ、`h` はヘルプ、`=` は行番号、`.`、`@`、`x` はマーク、`%` は割合、`E` は編集に戻る。`RET`、`y`、`d`、`u` は、窓ではなく点を動かす) |
 | `a` | dired-find-alternate-file | dired のバッファを、開いたファイルに置き換える (既定では無効) | 実装済み |
 | `E` | dired-do-open | 外部のアプリで開く | 実装済み |
 | `W` | browse-url-of-dired-file | ブラウザで開く | 実装済み |

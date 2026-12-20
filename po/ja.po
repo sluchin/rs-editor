@@ -12271,6 +12271,56 @@ msgstr ""
 "前にそのファイルを開いていなければ, 見終わったときにバッファを消す."
 
 #: lisp/view.scm
+msgctxt "function:what-line"
+msgid "Print the line number of point."
+msgstr "点がある行の番号を表示する."
+
+#: lisp/view.scm
+msgctxt "function:view-goto-line"
+msgid "Go to the line of the numeric argument (the first line without one)."
+msgstr "数値引数の行へ行く (引数が無ければ 1 行目)."
+
+#: lisp/view.scm
+msgctxt "function:view-goto-percent"
+msgid "Go to the percent of the buffer given by the numeric argument (the end without one)."
+msgstr "数値引数の割合の所へ行く (引数が無ければ終わり)."
+
+#: lisp/view.scm
+msgctxt "function:view-back-to-mark"
+msgid "Return to the mark and pop it, like Emacs's `View-back-to-mark'."
+msgstr "マークへ戻る (Emacs の `View-back-to-mark')."
+
+#: lisp/view.scm
+msgctxt "function:view-scroll-half-page-forward"
+msgid "Move forward by half a window."
+msgstr "半画面だけ先へ進む."
+
+#: lisp/view.scm
+msgctxt "function:view-scroll-half-page-backward"
+msgid "Move backward by half a window."
+msgstr "半画面だけ前へ戻る."
+
+#: lisp/view.scm
+msgctxt "function:view-scroll-to-buffer-end"
+msgid "Go to the last line of the buffer."
+msgstr "バッファの最後の行へ行く."
+
+#: lisp/view.scm
+msgctxt "function:view-leave"
+msgid "Quit View mode and stay in the buffer."
+msgstr "View モードを抜けて, そのバッファに留まる."
+
+#: lisp/view.scm
+msgctxt "function:view-kill-and-leave"
+msgid "Quit View mode and kill the buffer."
+msgstr "View モードを抜けて, バッファを消す."
+
+#: lisp/view.scm
+msgctxt "function:view-exit-and-edit"
+msgid "Exit View mode and make the buffer editable."
+msgstr "View モードを抜けて, バッファを書き換えられるようにする."
+
+#: lisp/view.scm
 msgctxt "function:view-exit"
 msgid "Exit View mode, but stay in the current buffer."
 msgstr "View モードを抜ける. 今のバッファに残る."
@@ -15095,6 +15145,10 @@ msgstr "uniquify-buffer-name-style の値が正しくありません: %s"
 #: lisp/view.scm
 msgid "View file: "
 msgstr "見るファイル: "
+
+#: lisp/view.scm
+msgid "Line %d"
+msgstr ""
 
 #: lisp/view.scm
 msgid "Can’t find occurrence %d of %s"
