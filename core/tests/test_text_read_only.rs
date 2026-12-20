@@ -232,3 +232,60 @@ fn test_char_from_name_like_emacs() {
     assert_eq!(eval(program).unwrap(), "(945 #f 945 #f #f)");
     assert!(eval("(char-from-name 1)").is_err());
 }
+
+#[test]
+fn test_default_directory_follows_the_buffer() {
+    struct Ui;
+    impl Host for Ui {
+        fn call(&self, op: &str, _args: Vec<Value>) -> Result<Value, rseditor_core::error::Error> {
+            Err(format!("ui: {op}").into())
+        }
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().canonicalize().unwrap();
+    std::fs::write(path.join("f.txt"), "x").unwrap();
+    let host = EditorHost::new(Editor::new(), Ui);
+    let evaluator = Evaluator::new();
+    let last = |code: &str, evaluator: &Evaluator| {
+        evaluator
+            .eval_with(code, &host)
+            .map(|out| out.lines().last().unwrap_or("").to_string())
+            .unwrap()
+    };
+    // ディレクトリが無いバッファ: 起動したディレクトリ (決めていなければ, 今のディレクトリ)
+    let here = std::env::current_dir().unwrap();
+    assert_eq!(
+        last("default-directory", &evaluator),
+        format!("\"{}/\"", here.display())
+    );
+    evaluator.set_default_directory(path.join("start"));
+    assert_eq!(
+        last("default-directory", &evaluator),
+        format!("\"{}/start/\"", path.display())
+    );
+    // ファイルを訪れたバッファ (set-buffer-file-name で足す) と, dired のバッファのディレクトリ
+    evaluator
+        .eval_with(
+            &format!("(files--set-buffer-file-name \"{}/f.txt\")", path.display()),
+            &host,
+        )
+        .unwrap();
+    assert_eq!(
+        last("default-directory", &evaluator),
+        format!("\"{}/\"", path.display())
+    );
+    assert_eq!(
+        last("(expand-file-name \"g.txt\")", &evaluator),
+        format!("\"{}/g.txt\"", path.display())
+    );
+    evaluator
+        .eval_with(
+            &format!("(set-buffer-directory \"{}/sub\")", path.display()),
+            &host,
+        )
+        .unwrap();
+    assert_eq!(
+        last("default-directory", &evaluator),
+        format!("\"{}/sub/\"", path.display())
+    );
+}
