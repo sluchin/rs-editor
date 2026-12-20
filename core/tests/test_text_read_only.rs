@@ -220,3 +220,15 @@ fn test_the_text_property_procedures() {
                    (get-text-property 4 'read-only)";
     assert_eq!(eval(program).unwrap(), "#f");
 }
+
+#[test]
+fn test_char_from_name_like_emacs() {
+    // 期待値は, `emacs -Q --batch` の結果 (`tests/batch/cases/97`)
+    let program = "(list (char-from-name \"GREEK SMALL LETTER ALPHA\")
+                         (char-from-name \"greek small letter alpha\")
+                         (char-from-name \"greek small letter alpha\" #t)
+                         (char-from-name \"greek_small_letter_alpha\" #t)
+                         (char-from-name \"NO SUCH NAME\"))";
+    assert_eq!(eval(program).unwrap(), "(945 #f 945 #f #f)");
+    assert!(eval("(char-from-name 1)").is_err());
+}

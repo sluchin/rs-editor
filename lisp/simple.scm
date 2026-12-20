@@ -286,6 +286,61 @@ Signal an error at the beginning of the buffer."
   (if (bobp) (signal 'beginning-of-buffer '()))
   (forward-line (- 2 (window-body-height))))
 
+(define left-margin 0
+  "Column for the default `indent-line-function' and the margin of the centering commands.")
+
+(define (simple--center-current-line)
+  "Center the text of the current line between `left-margin' and `fill-column'."
+  (save-excursion
+    (goto-char (line-beginning-position))
+    (simple--delete-space " \t" #f)
+    (goto-char (line-end-position))
+    (simple--delete-space " \t" #f)
+    (let ((line-length (current-column)))
+      (when (> (- fill-column left-margin line-length) 0)
+        (indent-line-to (+ left-margin (quotient (- fill-column left-margin line-length) 2)))))))
+
+(define-command (center-line . args)
+  "Center the line point is on, within the width specified by `fill-column'.
+This means adding spaces to the beginning of the line so that all the text
+is centered between the left margin and `fill-column'.
+With a prefix argument N, center N lines (backward when negative)."
+  (let ((nlines (let ((arg (simple--raw-arg args))) (and arg (prefix-numeric-value arg)))))
+    (let loop ()
+      (unless (eqv? nlines 0)
+        (simple--center-current-line)
+        (cond ((not nlines) (set! nlines 0))
+              ((> nlines 0) (set! nlines (- nlines 1)) (unless (eobp) (forward-line 1)))
+              ((< nlines 0) (set! nlines (+ nlines 1)) (unless (bobp) (forward-line -1))))
+        (loop))))
+  #f)
+
+(define-command (center-region . args)
+  "Center each nonblank line starting in the region (FROM and TO)."
+  (let* ((from (if (pair? args) (car args) (region-beginning)))
+         (to (if (pair? args) (cadr args) (region-end)))
+         (low (min from to))
+         (high (max from to)))
+    (save-excursion
+      (save-restriction
+        (narrow-to-region low high)
+        (goto-char low)
+        (while (not (eobp))
+          (unless (save-excursion (skip-chars-forward " \t") (eolp))
+            (simple--center-current-line))
+          (forward-line 1)))))
+  #f)
+
+(define-command (center-paragraph)
+  "Center each nonblank line in the paragraph at or after point."
+  (save-excursion
+    (forward-paragraph 1)
+    (unless (bolp) (newline 1))
+    (let ((end (point)))
+      (backward-paragraph 1)
+      (center-region (point) end)))
+  #f)
+
 (define-command (recenter-top-bottom . args)
   "Put the line of point in the middle of the window."
   (recenter))
@@ -2897,8 +2952,8 @@ Called from Lisp with START and END, it saves the text between them."
 
 (define (read-char-by-name prompt)
   "Read a character in the minibuffer with PROMPT, and return its code.
-The input is a hex number like 3042, or a number with a radix like #x3042, #o30102 or #10r12354.
-Unicode character names are not supported (Emacs completes them)."
+The input is a hex number like 3042, a number with a radix like #x3042, #o30102 or #10r12354,
+or a Unicode character name like \"greek small letter alpha\" (any case; Emacs also completes the names)."
   (let ((input (string-trim (read-string prompt))))
     (cond ((string-match "\\`[0-9a-fA-F]+\\'" input) (simple--valid-char (string->number input 16)))
           ((string-match "\\`#\\([xX]\\|[oO]\\|[bB]\\|\\([0-9]+\\)r\\)\\([0-9a-zA-Z]+\\)\\'" input)
@@ -2908,6 +2963,7 @@ Unicode character names are not supported (Emacs completes them)."
                                ((equal? kind "b") 2)
                                (else (string->number (match-string 2 input))))))
              (simple--valid-char (string->number (match-string 3 input) radix))))
+          ((char-from-name input #t) (char-from-name input #t))
           (else (error "Invalid character")))))
 
 (define (simple--valid-char n)

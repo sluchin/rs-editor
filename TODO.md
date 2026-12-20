@@ -258,8 +258,8 @@
 - [x] `C-x TAB` (indent-rigidly): リージョンを、桁の数だけ字下げする。
 - [x] `C-x C-;` (comment-line), `C-x ;` (comment-set-column)。
 - [x] `C-x 8 RET` (insert-char): 文字を番号 (16 進、`#x`、`#o`、`#10r` など) で入れる。
-- [ ] `C-x 8 RET` で、Unicode の名前で入れる (Emacs は名前を補完する。今は、`Invalid character`)。`C-x 8` で始まる、そのほかの文字。
-- [ ] `read-number`: 既定の値が無く、`M-n` の値だけがあるとき、Emacs は空の入力を聞き直す。今は、`M-n` の最初の値を返す。
+- [ ] `C-x 8 RET` は、Unicode の名前 (大文字と小文字は問わない) でも入れられる (`char-from-name`。`tests/batch/cases/97`)。Emacs の、名前の補完は無い。`C-x 8` で始まる、そのほかの文字。
+- [x] `read-number`: 既定の値が無いとき、空の入力は聞き直す (Emacs と同じ。`tests/batch/cases/96`)。
 - [x] `C-x =` (what-cursor-position): カーソルの文字と位置を出す。
 - [x] `C-x z` (repeat), `C-x ESC ESC` (repeat-complex-command): 前のコマンドの繰り返し。続けて `z` を押すと、また繰り返す。
 - [ ] `C-x z`: Emacs は、ミニバッファで引数を読んだコマンドを、`command-history` に残した同じ引数で繰り返す。今は、引数を聞き直す (`command-history` は、`M-x` のコマンドの名前だけを残す)。
@@ -272,7 +272,7 @@
 - [x] `M-'` (abbrev-prefix-mark), `C-x a ...` (add-global-abbrev など), `C-x '` (expand-abbrev): 略語 (abbrev)。
 - [x] `C-M-i` (complete-symbol), `C-M-/` (dabbrev-completion): 補完の候補の一覧。
 - [x] キーの無いコマンド: `untabify`、`tabify` (`tests/batch/cases/62-tabify`。タブの幅は 8)。
-- [ ] キーの無いコマンド: `align`、`align-regexp`、`center-line`、`whitespace-mode` (ほかの `sort-lines` などは完了)。
+- [ ] キーの無いコマンド: `align`、`align-regexp`、`whitespace-mode` (`center-line`、`center-region`、`center-paragraph` は完了。`tests/batch/cases/95`) (ほかの `sort-lines` などは完了)。
 
 ### リージョン・矩形・レジスタ・ブックマーク
 

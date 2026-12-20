@@ -35,6 +35,7 @@ pub static DOCS: &[(&str, &str)] = &[
     ("buffer-undo-list", "Return the undo list of the current buffer.\n\n(buffer-undo-list)"),
     ("call-shell-command", "Run COMMAND in a shell and return its output.\n\n(call-shell-command COMMAND)"),
     ("casify-region", "Convert the text between START and END according to MODE (upcase, downcase or capitalize).\n\n(casify-region MODE START END)"),
+    ("char-from-name", "Return the character whose Unicode name is NAME, or #f.\nThe name is in capital letters, like \"GREEK SMALL LETTER ALPHA\"; with IGNORE-CASE true, any case is accepted.\n\n(char-from-name NAME [IGNORE-CASE])"),
     ("comment-dwim-op", "Internal helper of `comment-dwim'.\n\n(comment-dwim-op MARK COLUMN INDENT-TABS-MODE)"),
     ("comment-region-op", "Internal helper of `comment-region'.\n\n(comment-region-op FROM TO INDENT-TABS-MODE)"),
     ("current-prefix-arg", "Return the prefix argument of the current command.\n\n(current-prefix-arg)"),

@@ -1,0 +1,6 @@
+(defun try (&rest a) (condition-case e (princ (format "%S\n" (apply #'read-number a))) (error (princ (format "err %S\n" e)))))
+(try "N: ")
+(try "N: ")
+(try "N: " '(nil 7))
+(try "N: " 5)
+(try "N: " '(9 8))

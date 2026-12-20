@@ -8255,6 +8255,35 @@ msgid ""
 msgstr ""
 
 #: lisp/simple.scm
+msgctxt "variable:left-margin"
+msgid "Column for the default `indent-line-function' and the margin of the centering commands."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:simple--center-current-line"
+msgid "Center the text of the current line between `left-margin' and `fill-column'."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:center-line"
+msgid ""
+"Center the line point is on, within the width specified by `fill-column'.\n"
+"This means adding spaces to the beginning of the line so that all the text\n"
+"is centered between the left margin and `fill-column'.\n"
+"With a prefix argument N, center N lines (backward when negative)."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:center-region"
+msgid "Center each nonblank line starting in the region (FROM and TO)."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:center-paragraph"
+msgid "Center each nonblank line in the paragraph at or after point."
+msgstr ""
+
+#: lisp/simple.scm
 msgctxt "function:recenter-top-bottom"
 msgid "Put the line of point in the middle of the window."
 msgstr ""
@@ -9901,8 +9930,8 @@ msgstr ""
 msgctxt "function:read-char-by-name"
 msgid ""
 "Read a character in the minibuffer with PROMPT, and return its code.\n"
-"The input is a hex number like 3042, or a number with a radix like #x3042, #o30102 or #10r12354.\n"
-"Unicode character names are not supported (Emacs completes them)."
+"The input is a hex number like 3042, a number with a radix like #x3042, #o30102 or #10r12354,\n"
+"or a Unicode character name like \"greek small letter alpha\" (any case; Emacs also completes the names)."
 msgstr ""
 
 #: lisp/simple.scm
@@ -14031,6 +14060,15 @@ msgid ""
 "Convert the text between START and END according to MODE (upcase, downcase or capitalize).\n"
 "\n"
 "(casify-region MODE START END)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:char-from-name"
+msgid ""
+"Return the character whose Unicode name is NAME, or #f.\n"
+"The name is in capital letters, like \"GREEK SMALL LETTER ALPHA\"; with IGNORE-CASE true, any case is accepted.\n"
+"\n"
+"(char-from-name NAME [IGNORE-CASE])"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

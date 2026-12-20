@@ -9306,6 +9306,38 @@ msgstr ""
 "バッファの始めではエラーにする."
 
 #: lisp/simple.scm
+msgctxt "variable:left-margin"
+msgid "Column for the default `indent-line-function' and the margin of the centering commands."
+msgstr "標準の `indent-line-function' の桁と, 中央に寄せる命令の左の余白."
+
+#: lisp/simple.scm
+msgctxt "function:simple--center-current-line"
+msgid "Center the text of the current line between `left-margin' and `fill-column'."
+msgstr "今の行の文字を, `left-margin' と `fill-column' の間で中央に寄せる."
+
+#: lisp/simple.scm
+msgctxt "function:center-line"
+msgid ""
+"Center the line point is on, within the width specified by `fill-column'.\n"
+"This means adding spaces to the beginning of the line so that all the text\n"
+"is centered between the left margin and `fill-column'.\n"
+"With a prefix argument N, center N lines (backward when negative)."
+msgstr ""
+"点がある行を, `fill-column' の幅の中で中央に寄せる.\n"
+"行の始めに空白を足して, 左の余白と `fill-column' の間に文字が来るようにする.\n"
+"前置引数 N があれば, N 行を寄せる (負なら, 前へ向かって)."
+
+#: lisp/simple.scm
+msgctxt "function:center-region"
+msgid "Center each nonblank line starting in the region (FROM and TO)."
+msgstr "リージョン (FROM と TO) の中で始まる, 空でない行をそれぞれ中央に寄せる."
+
+#: lisp/simple.scm
+msgctxt "function:center-paragraph"
+msgid "Center each nonblank line in the paragraph at or after point."
+msgstr "点にある (か, 点より後の) 段落の, 空でない行をそれぞれ中央に寄せる."
+
+#: lisp/simple.scm
 msgctxt "function:recenter-top-bottom"
 msgid "Put the line of point in the middle of the window."
 msgstr "点のある行を, 窓の真ん中に置く."
@@ -11269,12 +11301,12 @@ msgstr ""
 msgctxt "function:read-char-by-name"
 msgid ""
 "Read a character in the minibuffer with PROMPT, and return its code.\n"
-"The input is a hex number like 3042, or a number with a radix like #x3042, #o30102 or #10r12354.\n"
-"Unicode character names are not supported (Emacs completes them)."
+"The input is a hex number like 3042, a number with a radix like #x3042, #o30102 or #10r12354,\n"
+"or a Unicode character name like \"greek small letter alpha\" (any case; Emacs also completes the names)."
 msgstr ""
 "PROMPT でミニバッファで文字を聞き, その文字コードを返す.\n"
-"入力は, 3042 のような 16 進の数か, #x3042, #o30102, #10r12354 のような基数付きの数.\n"
-"Unicode の文字の名前は読まない (Emacs は名前を補完する)."
+"入力は, 3042 のような 16 進の数, #x3042, #o30102, #10r12354 のような基数付きの数,\n"
+"か, \"greek small letter alpha\" のような Unicode の名前 (大文字と小文字は問わない. Emacs は名前の補完もする)."
 
 #: lisp/simple.scm
 msgctxt "function:simple--valid-char"
@@ -15686,6 +15718,19 @@ msgstr ""
 "START から END までの文字列を, MODE (upcase, downcase, capitalize) に従って変える.\n"
 "\n"
 "(casify-region MODE START END)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:char-from-name"
+msgid ""
+"Return the character whose Unicode name is NAME, or #f.\n"
+"The name is in capital letters, like \"GREEK SMALL LETTER ALPHA\"; with IGNORE-CASE true, any case is accepted.\n"
+"\n"
+"(char-from-name NAME [IGNORE-CASE])"
+msgstr ""
+"Unicode の名前が NAME の文字を返す. 無ければ #f.\n"
+"名前は, \"GREEK SMALL LETTER ALPHA\" のように大文字で書く. IGNORE-CASE が真なら, 大文字と小文字を区別しない.\n"
+"\n"
+"(char-from-name NAME [IGNORE-CASE])"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:comment-dwim-op"

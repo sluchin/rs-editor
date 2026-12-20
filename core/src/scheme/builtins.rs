@@ -76,6 +76,7 @@ pub fn register(registry: &mut Registry) {
         "string-width" => bi_string_width,
         "string-to-char" => bi_string_to_char,
         "char-to-string" => bi_char_to_string,
+        "char-from-name" => bi_char_from_name,
         "string->utf8" => bi_string_utf8,
         "even?" => bi_even_and_odd,
         "odd?" => bi_even_and_odd,
@@ -811,6 +812,39 @@ fn bi_char_to_string(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Re
     char::from_u32(code as u32)
         .map(|c| Value::String(c.to_string()))
         .ok_or_else(|| format!("{name}: invalid character {code}").into())
+}
+
+/// `(char-from-name NAME [IGNORE-CASE])`: Unicode の名前の文字の番号を返します. 無ければ #f.
+///
+/// # Arguments
+///
+/// * `_machine` - 評価.
+/// * `name` - 手続きの名前.
+/// * `args` - 引数 (名前, 大文字と小文字を区別しないか).
+///
+/// # Returns
+///
+/// 文字の番号か #f, または失敗の内容.
+fn bi_char_from_name(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
+    let (text, ignore_case) = match args.as_slice() {
+        [Value::String(text)] => (text.clone(), false),
+        [Value::String(text), flag] => (text.clone(), flag.is_non_nil()),
+        _ => return Err(format!("{name}: wrong arguments").into()),
+    };
+    // 名前は大文字で書く (Emacs は, IGNORE-CASE が無ければ小文字の名前を認めない)
+    if !ignore_case && text.chars().any(char::is_lowercase) {
+        return Ok(Value::Boolean(false));
+    }
+    // unicode_names2 は, 空白と下線などをゆるく読むので, 正式な名前と合うものだけを返す (Emacs と同じ)
+    Ok(match unicode_names2::character(&text) {
+        Some(c)
+            if unicode_names2::name(c)
+                .is_some_and(|n| n.to_string().eq_ignore_ascii_case(&text)) =>
+        {
+            Value::Number(f64::from(c as u32))
+        }
+        _ => Value::Boolean(false),
+    })
 }
 
 /// `(string->utf8 ...)`: 組み込みの手続きです (動きは本体を見る).

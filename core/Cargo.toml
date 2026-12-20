@@ -19,6 +19,7 @@ ropey = { version = "1", default-features = false }
 fancy-regex = "0.14"
 flate2 = "1"
 gettext = "0.4"
+unicode_names2 = "2"
 
 [build-dependencies]
 polib = "0.3"
