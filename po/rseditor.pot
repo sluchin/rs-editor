@@ -2407,6 +2407,42 @@ msgid ""
 msgstr ""
 
 #: lisp/files.scm
+msgctxt "variable:find-file-wildcards"
+msgid "Non-#f means file-visiting commands should handle wildcards: `find-file' on \"*.c\" visits all the matches."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:wildcard-to-regexp"
+msgid ""
+"Given a shell file name pattern WILDCARD, return an equivalent regexp.\n"
+"The generated regexp will match a file name only if the file name matches that wildcard according to shell rules."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:file-name-as-directory"
+msgid "Return a string representing the file name FILE interpreted as a directory (a trailing slash is added)."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:directory-file-name"
+msgid "Return the file name of the directory named DIRECTORY, without a trailing slash (but \"/\" stays)."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:file-expand-wildcards"
+msgid ""
+"Expand (a.k.a. \"glob\") file-name wildcard pattern PATTERN.\n"
+"Return the list of the file names that match PATTERN, sorted in the `string<' order.\n"
+"The names are relative to the current directory, unless FULL (the first of ARGS) is true.\n"
+"If the second of ARGS is true, PATTERN is a regexp that matches each name element."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:files--wildcard-p"
+msgid "Return true if FILENAME should be expanded as a wildcard."
+msgstr ""
+
+#: lisp/files.scm
 msgctxt "function:find-file"
 msgid ""
 "Edit file FILENAME.\n"

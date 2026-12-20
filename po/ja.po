@@ -2810,6 +2810,48 @@ msgstr ""
 "FILENAME がディレクトリなら, dired のバッファを返す (`dired-noselect`)."
 
 #: lisp/files.scm
+msgctxt "variable:find-file-wildcards"
+msgid "Non-#f means file-visiting commands should handle wildcards: `find-file' on \"*.c\" visits all the matches."
+msgstr "真なら, ファイルを開く命令はワイルドカードを扱う. `find-file' で \"*.c\" を指定すると, 合う全てのファイルを開く."
+
+#: lisp/files.scm
+msgctxt "function:wildcard-to-regexp"
+msgid ""
+"Given a shell file name pattern WILDCARD, return an equivalent regexp.\n"
+"The generated regexp will match a file name only if the file name matches that wildcard according to shell rules."
+msgstr ""
+"シェルのファイル名のパターン WILDCARD と同じ意味の正規表現を返す.\n"
+"その正規表現は, シェルの規則でワイルドカードに合うファイル名だけに合う."
+
+#: lisp/files.scm
+msgctxt "function:file-name-as-directory"
+msgid "Return a string representing the file name FILE interpreted as a directory (a trailing slash is added)."
+msgstr "ファイル名 FILE をディレクトリとして読んだ名前 (最後に / を足したもの) を返す."
+
+#: lisp/files.scm
+msgctxt "function:directory-file-name"
+msgid "Return the file name of the directory named DIRECTORY, without a trailing slash (but \"/\" stays)."
+msgstr "ディレクトリ DIRECTORY のファイル名を, 最後の / 無しで返す (ただし \"/\" はそのまま)."
+
+#: lisp/files.scm
+msgctxt "function:file-expand-wildcards"
+msgid ""
+"Expand (a.k.a. \"glob\") file-name wildcard pattern PATTERN.\n"
+"Return the list of the file names that match PATTERN, sorted in the `string<' order.\n"
+"The names are relative to the current directory, unless FULL (the first of ARGS) is true.\n"
+"If the second of ARGS is true, PATTERN is a regexp that matches each name element."
+msgstr ""
+"ファイル名のワイルドカード PATTERN を展開する (glob).\n"
+"PATTERN に合うファイル名の一覧を, `string<' の順で返す.\n"
+"名前は今のディレクトリからの相対で, FULL (ARGS の 1 つ目) が真なら絶対.\n"
+"ARGS の 2 つ目が真なら, PATTERN は名前の各部分に合う正規表現."
+
+#: lisp/files.scm
+msgctxt "function:files--wildcard-p"
+msgid "Return true if FILENAME should be expanded as a wildcard."
+msgstr "FILENAME をワイルドカードとして展開すべきなら, 真を返す."
+
+#: lisp/files.scm
 msgctxt "function:find-file"
 msgid ""
 "Edit file FILENAME.\n"

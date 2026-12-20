@@ -107,12 +107,94 @@ If FILENAME is a directory, return a Dired buffer (`dired-noselect')."
             ;; フックが名前を変えることもある
             (buffer-name))))))
 
+(define find-file-wildcards #t
+  "Non-#f means file-visiting commands should handle wildcards: `find-file' on \"*.c\" visits all the matches.")
+
+(define (wildcard-to-regexp wildcard)
+  "Given a shell file name pattern WILDCARD, return an equivalent regexp.
+The generated regexp will match a file name only if the file name matches that wildcard according to shell rules."
+  (let ((len (string-length wildcard)))
+    (let loop ((i 0) (result ""))
+      (if (>= i len)
+          (string-append "\\`" result "\\'")
+          (let ((ch (substring wildcard i (+ i 1))))
+            (cond ((equal? ch "*") (loop (+ i 1) (string-append result "[^" (char-to-string 0) "]*")))
+                  ((equal? ch "?") (loop (+ i 1) (string-append result "[^" (char-to-string 0) "]")))
+                  ((and (equal? ch "[") (< (+ i 1) len) (equal? (substring wildcard (+ i 1) (+ i 2)) "]"))
+                   (loop (+ i 1) (string-append result "\\[")))
+                  ((equal? ch "[")
+                   (let* ((start (+ i 1))
+                          (negate (and (< start len) (equal? (substring wildcard start (+ start 1)) "!")))
+                          (start (if negate (+ start 1) start))
+                          (close (string-search "]" wildcard (if (and (< start len) (equal? (substring wildcard start (+ start 1)) "]")) (+ start 1) start))))
+                     (if close
+                         (loop (+ close 1)
+                               (string-append result (if negate "[^" "[") (substring wildcard start close) "]"))
+                         (loop (+ i 1) (string-append result "\\[")))))
+                  ((string-search ch ".+\\^$") (loop (+ i 1) (string-append result "\\" ch)))
+                  (else (loop (+ i 1) (string-append result ch)))))))))
+
+(define (file-name-as-directory file)
+  "Return a string representing the file name FILE interpreted as a directory (a trailing slash is added)."
+  (cond ((equal? file "") "./")
+        ((string-suffix? "/" file) file)
+        (else (string-append file "/"))))
+
+(define (directory-file-name directory)
+  "Return the file name of the directory named DIRECTORY, without a trailing slash (but \"/\" stays)."
+  (let loop ((name directory))
+    (if (and (> (string-length name) 1) (string-suffix? "/" name))
+        (loop (substring name 0 (- (string-length name) 1)))
+        name)))
+
+(define (file-expand-wildcards pattern . args)
+  "Expand (a.k.a. \"glob\") file-name wildcard pattern PATTERN.
+Return the list of the file names that match PATTERN, sorted in the `string<' order.
+The names are relative to the current directory, unless FULL (the first of ARGS) is true.
+If the second of ARGS is true, PATTERN is a regexp that matches each name element."
+  (let* ((full (and (pair? args) (car args)))
+         (regexp (and (pair? args) (pair? (cdr args)) (cadr args)))
+         (nondir (file-name-nondirectory pattern))
+         (dirpart (let ((d (file-name-directory pattern))) (and d (not (equal? d "")) d)))
+         (dirs (if (and dirpart (string-match "[[*?]" dirpart))
+                   (map file-name-as-directory
+                        (file-expand-wildcards (directory-file-name dirpart) #f regexp))
+                   (list dirpart))))
+    (let loop ((dirs (reverse dirs)) (contents '()))
+      (if (null? dirs)
+          contents
+          (let ((dir (car dirs)))
+            (loop (cdr dirs)
+                  (if (or (not dir) (file-directory? dir))
+                      (if (equal? nondir "")
+                          (cons (or dir nondir) contents)
+                          (let* ((matcher (if regexp (string-append "\\`" nondir "\\'") (wildcard-to-regexp nondir)))
+                                 (names (filter (lambda (name)
+                                                  (let ((base (file-name-nondirectory name)))
+                                                    (and (not (member base '("." "..")))
+                                                         (string-match matcher base))))
+                                                (directory-files (or dir ".") full))))
+                            (append (if (and dir (not full)) (map (lambda (name) (string-append dir name)) names) names)
+                                    contents)))
+                      contents)))))))
+
+(define (files--wildcard-p filename wildcards)
+  "Return true if FILENAME should be expanded as a wildcard."
+  (and wildcards find-file-wildcards (string-match "[[*?]" filename)))
+
 (define-command (find-file . args)
   "Edit file FILENAME.
 Switch to a buffer visiting file FILENAME, creating one if none already exists.
 Interactively, read FILENAME in the minibuffer with file name completion."
-  (let ((filename (if (null? args) (read-file-name "Find file: ") (car args))))
-    (switch-to-buffer (find-file-noselect filename))))
+  ;; 対話のとき, か 2 つ目の引数 WILDCARDS が真のとき, ワイルドカードの名前は, 合う全てのファイルを開く
+  (let* ((filename (if (null? args) (read-file-name "Find file: ") (car args)))
+         (wildcards (if (null? args) #t (and (pair? (cdr args)) (cadr args))))
+         (files (if (files--wildcard-p filename wildcards)
+                    (map expand-file-name (file-expand-wildcards filename #t))
+                    '())))
+    (if (null? files)
+        (switch-to-buffer (find-file-noselect filename))
+        (for-each (lambda (file) (switch-to-buffer (find-file-noselect file))) (reverse files)))))
 
 (define-command (find-file-other-window . args)
   "Edit file FILENAME, in another window.

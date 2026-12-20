@@ -322,7 +322,7 @@
 - [ ] `recover-session` (前のセッションの自動保存から、まとめて読み直す), `recentf-open` (最近のファイル)。
 - [x] `append-to-file`, `rename-visited-file`。
 - [x] `find-file` でディレクトリを開いたら dired にする。
-- [ ] `find-file` のワイルドカード (`*.scm` で全てを開く)。
+- [x] `find-file` のワイルドカード (`*.scm` で全てを開く。対話のときだけ。`file-expand-wildcards`、`wildcard-to-regexp`。`tests/batch/cases/98`)。
 
 ### バッファ・ウィンドウ
 
