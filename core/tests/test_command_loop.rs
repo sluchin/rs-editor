@@ -240,6 +240,10 @@ fn test_lisp_keys_local_keys_and_display() {
         .unwrap();
     press(commands, "C-c h C-c x y");
     assert_eq!(text(commands), "hiLL");
+    // 偽にすると, バッファだけの割り当てを外す (全体のキーに戻る)
+    commands.eval("(local-set-key \"C-c h\" #f)").unwrap();
+    press(commands, "C-c h");
+    assert_eq!(text(commands), "hiLLhi");
     // バッファに無いキーは, 全体から
     press(commands, "C-a");
     assert_eq!(commands.host().editor().current_buffer().point(), 0);

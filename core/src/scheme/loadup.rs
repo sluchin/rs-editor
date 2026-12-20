@@ -23,6 +23,7 @@ pub const FILES: &[(&str, &str)] = &[
         "lisp/dired-aux.scm",
         include_str!("../../../lisp/dired-aux.scm"),
     ),
+    ("lisp/wdired.scm", include_str!("../../../lisp/wdired.scm")),
     (
         "lisp/autorevert.scm",
         include_str!("../../../lisp/autorevert.scm"),

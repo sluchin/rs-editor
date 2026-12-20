@@ -319,11 +319,13 @@ impl Buffer {
     /// # Arguments
     ///
     /// * `keys` - キーの並び (Emacs の書き方. `C-c C-c`).
-    /// * `command` - コマンドの名前.
+    /// * `command` - コマンドの名前 (空なら, 割り当てを外す).
     pub fn set_local_key(&mut self, keys: &str, command: &str) {
         self.local_keys.retain(|(k, _)| k != keys);
-        self.local_keys
-            .push((keys.to_string(), command.to_string()));
+        if !command.is_empty() {
+            self.local_keys
+                .push((keys.to_string(), command.to_string()));
+        }
     }
 
     /// 強調する正規表現の並び.

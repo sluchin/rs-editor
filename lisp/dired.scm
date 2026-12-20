@@ -21,14 +21,66 @@
   (let ((m (regexp-match "([^/]+)$" dir)))
     (if m (cadr m) dir)))
 
-(define (dired--text dir)
-  "Return the text of the Dired buffer of DIR: the directory, then the `ls -al' lines indented by two spaces."
+(define dired--subdirs '()
+  "List of (BUFFER-NAME DIRECTORIES) of the Dired buffers: the directories listed in the buffer, the first one is the top one.")
+
+(define dired--hidden '()
+  "List of (BUFFER-NAME DIRECTORIES): the subdirectories that are hidden (see `dired-hide-subdir').")
+
+(define (dired--subdir-list)
+  "Return the directories listed in the current Dired buffer, in the order of the lines."
+  (let ((entry (assoc (buffer-name) dired--subdirs)))
+    (if entry (cadr entry) (list (dired--directory)))))
+
+(define (dired--set-subdir-list dirs)
+  (set! dired--subdirs (cons (list (buffer-name) dirs)
+                             (filter (lambda (e) (not (equal? (car e) (buffer-name)))) dired--subdirs))))
+
+(define (dired--hide-listing dir hide)
+  "Hide (or show, if HIDE is false) the lines of the listing of DIR, but its heading."
+  (let ((start (dired--subdir-start dir)))
+    (when start
+      (let ((from (save-excursion (goto-char start) (line-end-position)))
+            (to (max (save-excursion (goto-char start) (line-end-position)) (- (dired--subdir-end start) 1))))
+        (outline-flag-region from to hide)))))
+
+(define (dired--hidden-list)
+  (let ((entry (assoc (buffer-name) dired--hidden))) (if entry (cadr entry) '())))
+
+(define (dired--set-hidden dirs)
+  (set! dired--hidden (cons (list (buffer-name) dirs)
+                            (filter (lambda (e) (not (equal? (car e) (buffer-name)))) dired--hidden))))
+
+(define (dired--rehide)
+  "Hide again the listings that were hidden (after the buffer was filled again)."
+  (let ((dirs (filter (lambda (dir) (dired--subdir-start dir)) (dired--hidden-list))))
+    (dired--set-hidden dirs)
+    (for-each (lambda (dir) (dired--hide-listing dir #t)) dirs)))
+
+(define (dired--section dir)
+  "Return the text of the listing of DIR: the directory, then the `ls -al' lines indented by two spaces."
   (let ((lines (filter (lambda (line) (and (not (equal? line ""))
                                            (not (string-prefix? "total " line))))
                        (split-string (directory-listing dir (dired-aux--switches)) "\n"))))
-    (apply string-append
-           (map (lambda (line) (string-append "  " line "\n"))
-                (cons (string-append dir ":") lines)))))
+    (if (member (buffer-name) dired--hide-details)
+        (apply string-append
+               (string-append "  " dir ":\n")
+               (map (lambda (line)
+                      (let* ((m (regexp-match (string-append "^(.{10}).*?" dired--filename-regexp "(.*)$") line))
+                             (modes (if m (cadr m) "-"))
+                             (full (if m (caddr m) line))
+                             (arrow (string-match " -> " full))
+                             (name (if (and m (equal? (substring modes 0 1) "l") arrow) (substring full 0 arrow) full)))
+                        (set! dired--pending-details (cons (list (list dir name) modes) dired--pending-details))
+                        (string-append "  " name "\n")))
+                    lines))
+        (apply string-append
+               (map (lambda (line) (string-append "  " line "\n"))
+                    (cons (string-append dir ":") lines))))))
+
+(define (dired--text dirs)
+  "Return the text of the Dired buffer for the directories DIRS: their listings, separated by a blank line."
+  (string-join (map dired--section dirs) "\n"))
 
 (define (dired--trivial-p name)
   "Return true if NAME is \".\", \"..\" or starts with \"#\" or \".#\" (Emacs's `dired-trivial-filenames')."
@@ -50,13 +102,19 @@
     (set-buffer-read-only #t)
     (set-buffer-modified-p #f)))
 
-(define (dired--fill dir)
-  "Replace the text of the current buffer with the listing of DIR."
-  (dired--writable (lambda ()
-                     (delete-region (point-min) (point-max))
-                     (insert (dired--text dir))))
-  (set-buffer-directory dir)
-  (dired--goto-first-file))
+(define (dired--fill dir . subdirs)
+  "Replace the text of the current buffer with the listing of DIR, and of the SUBDIRS that still exist."
+  (let ((dirs (cons dir (filter (lambda (d) (and (not (equal? d dir)) (file-directory? d))) (if (pair? subdirs) (car subdirs) '())))))
+    (dired--set-subdir-list dirs)
+    (set! dired--pending-details '())
+    (let ((text (dired--text dirs)))
+      (dired--set-details-table dired--pending-details)
+      (dired--writable (lambda ()
+                         (delete-region (point-min) (point-max))
+                         (insert text))))
+    (set-buffer-directory dir)
+    (dired--rehide)
+    (dired--goto-first-file)))
 
 (define (dired--live)
   "Forget the Dired buffers that no longer exist."
@@ -72,8 +130,8 @@ An existing Dired buffer of the same directory is reused."
       (if (pair? open)
           (car (car open))
           (let ((name (generate-new-buffer (dired--base-name dir))))
-            (with-current-buffer name (dired--fill dir) (dired--set-keys))
             (set! dired--directories (cons (list name dir) dired--directories))
+            (with-current-buffer name (dired--set-subdir-list (list dir)) (dired--fill dir) (dired--set-keys))
             name)))))
 
 (define (dired--default-directory)
@@ -103,15 +161,53 @@ The listing is made by `ls -al'.  An existing Dired buffer of the directory is s
     (other-window 1)
     #f))
 
+(define (dired--join dir name)
+  (if (string-suffix? "/" dir) (string-append dir name) (string-append dir "/" name)))
+
+(define (dired--split name)
+  "Return (DIRECTORY BASE-NAME) of NAME, a name in the Dired buffer (relative to its top directory, or absolute)."
+  (let ((m (regexp-match "^(.*)/([^/]*)$" name)))
+    (cond ((not m) (list (dired--directory) name))
+          ((string-prefix? "/" name) (list (if (equal? (cadr m) "") "/" (cadr m)) (caddr m)))
+          (else (list (dired--join (dired--directory) (cadr m)) (caddr m))))))
+
+(define (dired--relname path)
+  "Return PATH (absolute) as a name in the Dired buffer: relative to its top directory if it is inside."
+  (let ((top (dired--join (dired--directory) "")))
+    (if (and (not (equal? top "/")) (string-prefix? top path)) (substring path (string-length top)) path)))
+
+(define (dired--subdir-start dir)
+  "Return the position of the heading line of DIR in the buffer, or #f if the buffer does not list it."
+  (save-excursion
+    (goto-char (point-min))
+    (and (re-search-forward (string-append "^  " (regexp-quote dir) ":$") #f #t)
+         (line-beginning-position))))
+
+(define (dired--subdir-end start)
+  "Return the end of the listing that begins at START: the position after its last file line."
+  (save-excursion
+    (goto-char start)
+    (forward-line 1)
+    (while (and (not (eobp)) (not (equal? (buffer-substring (line-beginning-position) (line-end-position)) "")))
+      (forward-line 1))
+    (point)))
+
 (define (dired--goto-file name)
   "Move point to the name NAME in the current Dired buffer.  Return #f, without moving, if the listing has no such file."
-  (let ((found (save-excursion
-                 (goto-char (point-min))
-                 (and (re-search-forward (string-append dired--filename-regexp (regexp-quote name) "\\( -> .*\\)?$")
-                                         #f #t)
-                      (begin (goto-char (match-beginning 0))
-                             (re-search-forward dired--filename-regexp (line-end-position) #t)
-                             (point))))))
+  (let* ((parts (dired--split name))
+         (start (dired--subdir-start (car parts)))
+         (found (and start
+                     (save-excursion
+                       (goto-char start)
+                       (if (dired--details-hidden-p)
+                           (and (re-search-forward (string-append "^  " (regexp-quote (cadr parts)) "$")
+                                                   (dired--subdir-end start) #t)
+                                (+ (match-beginning 0) 2))
+                           (and (re-search-forward (string-append dired--filename-regexp (regexp-quote (cadr parts)) "\\( -> .*\\)?$")
+                                                   (dired--subdir-end start) #t)
+                                (begin (goto-char (match-beginning 0))
+                                       (re-search-forward dired--filename-regexp (line-end-position) #t)
+                                       (point))))))))
     (and found (begin (goto-char found) #t))))
 
 (define (dired--jump other file)
@@ -160,7 +256,7 @@ The marks stay, and point stays on the same file (Emacs's `dired-revert')."
          (let ((point (point))
                (name (dired--name-here))
                (marks (dired--marks)))
-           (dired--fill (cadr entry))
+           (dired--fill (cadr entry) (dired--subdir-list))
            (dired--put-marks marks)
            (unless (and name (dired--goto-file name))
              (goto-char (min point (point-max))))
@@ -173,42 +269,100 @@ The marks stay, and point stays on the same file (Emacs's `dired-revert')."
 (define dired--filename-regexp "[A-Z][a-z][a-z] +[0-9]+ +[0-9:]+ "
   "Regexp that ends the date of an `ls -al' line, so that the file name follows it.")
 
+(define dired--hide-details '()
+  "List of the names of the Dired buffers that hide the details (owner, size, date ...) of the files.")
+
+(define dired--details '()
+  "List of (BUFFER-NAME TABLE): TABLE is a list of ((DIRECTORY NAME) MODES) of the files of a buffer that hides the details.")
+
+(define dired--pending-details '()
+  "The details of the listings made since the last `dired--fill', in a buffer that hides the details.")
+
+(define (dired--details-hidden-p)
+  (and (member (buffer-name) dired--hide-details) #t))
+
+(define (dired--details-table)
+  (let ((entry (assoc (buffer-name) dired--details))) (if entry (cadr entry) '())))
+
+(define (dired--set-details-table table)
+  (set! dired--details (cons (list (buffer-name) table)
+                             (filter (lambda (e) (not (equal? (car e) (buffer-name)))) dired--details))))
+
 (define (dired--filename-start)
   "Return the position of the file name on the current line, or #f if the line has no file."
   (save-excursion
     (goto-char (line-beginning-position))
-    (and (re-search-forward dired--filename-regexp (line-end-position) #t)
-         (point))))
+    (if (dired--details-hidden-p)
+        (and (< (+ (line-beginning-position) 2) (line-end-position))
+             (equal? (buffer-substring (+ (line-beginning-position) 1) (+ (line-beginning-position) 2)) " ")
+             (not (dired--heading-p))
+             (+ (line-beginning-position) 2))
+        (and (re-search-forward dired--filename-regexp (line-end-position) #t)
+             (point)))))
+
+(define (dired--modes)
+  "Return the mode string (like \"drwxr-xr-x\") of the file on the current line, or #f."
+  (let ((start (dired--filename-start)))
+    (and start
+         (if (dired--details-hidden-p)
+             (let ((entry (assoc (list (dired--current-directory) (buffer-substring start (line-end-position)))
+                                 (dired--details-table))))
+               (and entry (cadr entry)))
+             (buffer-substring (+ (line-beginning-position) 2) (+ (line-beginning-position) 12))))))
 
 (define (dired--type)
   "Return the file type character of the current line (\"-\", \"d\", \"l\" ...) or #f if it lists no file."
-  (and (dired--filename-start)
-       (buffer-substring (+ (line-beginning-position) 2) (+ (line-beginning-position) 3))))
+  (let ((modes (dired--modes)))
+    (and modes (substring modes 0 1))))
 
 (define (dired--name-at start)
   "Return the file name that starts at START, without the target of a symbolic link."
   (let ((name (buffer-substring start (line-end-position))))
-    (if (equal? (dired--type) "l")
+    (if (and (not (dired--details-hidden-p)) (equal? (dired--type) "l"))
         (let ((arrow (string-match " -> " name)))
           (if arrow (substring name 0 arrow) name))
         name)))
 
-(define (dired--name-here)
-  "Return the file name on the current line (without the directory), or #f."
+(define dired--heading-regexp "^  \\(/.*\\):$")
+
+(define (dired--heading-p)
+  "Return true if the current line is the heading of a listing (the name of its directory)."
+  (save-excursion
+    (goto-char (line-beginning-position))
+    (looking-at dired--heading-regexp)))
+
+(define (dired--current-directory)
+  "Return the directory of the listing that the current line is in (Emacs's `dired-current-directory')."
+  (save-excursion
+    (goto-char (line-end-position))
+    (if (re-search-backward dired--heading-regexp #f #t)
+        (match-string 1)
+        (dired--directory))))
+
+(define (dired--base-here)
+  "Return the file name on the current line (without any directory), or #f."
   (let ((start (dired--filename-start)))
     (and start (dired--name-at start))))
+
+(define (dired--name-here)
+  "Return the file name on the current line: relative to the top directory of the buffer, or absolute
+for a listing outside of it.  Return #f if the line has no file."
+  (let ((base (dired--base-here)))
+    (and base
+         (let ((dir (dired--current-directory)))
+           (if (equal? dir (dired--directory)) base (dired--relname (dired--join dir base)))))))
 
 (define (dired--dot-p name)
   (or (equal? name ".") (equal? name "..")))
 
 (define (dired-get-filename . args)
-  "Return the name of the file on the current line, or #f.  With LOCALP non-nil, without the directory."
-  (let ((name (dired--name-here))
+  "Return the name of the file on the current line, or #f.\nWith LOCALP non-nil, relative to the top directory of the buffer; with `no-dir', without any directory."
+  (let ((base (dired--base-here))
         (entry (assoc (buffer-name) dired--directories)))
-    (and name entry
-         (if (and (pair? args) (car args))
-             name
-             (string-append (cadr entry) "/" name)))))
+    (and base entry
+         (cond ((and (pair? args) (equal? (car args) 'no-dir)) base)
+               ((and (pair? args) (car args)) (dired--name-here))
+               (else (dired--join (dired--current-directory) base))))))
 
 (define (dired--directory)
   "Return the directory of the current Dired buffer."
@@ -293,16 +447,15 @@ Signal an error with MESSAGE, without moving, if there are not so many."
 
 (define-command (dired-goto-file . args)
   "Go to line describing file FILE in this Dired buffer."
-  (let* ((dir (dired--directory))
+  (let* ((dir (dired--current-directory))
          (file (dired--directory-file-name
                 (expand-file-name (if (null? args)
-                                      (read-file-name "Goto file: " (string-append dir "/"))
+                                      (read-file-name "Goto file: " (dired--join dir ""))
                                       (car args))
                                   dir))))
     (push-mark)
     (let ((start (point)))
-      (if (and (equal? (dired--directory-file-name (or (file-name-directory file) "/")) dir)
-               (dired--goto-file (dired--base-name file)))
+      (if (dired--goto-file file)
           (point)
           (begin (goto-char start) #f)))))
 
@@ -423,8 +576,8 @@ With prefix argument, unmark or unflag all those files."
 With prefix argument, unmark or unflag all those files."
   (dired--mark-if (dired--unflag-char args "*")
                   (lambda (name)
-                    (let ((modes (buffer-substring (+ (line-beginning-position) 2) (+ (line-beginning-position) 12))))
-                      (and (equal? (substring modes 0 1) "-")
+                    (let ((modes (dired--modes)))
+                      (and modes (equal? (substring modes 0 1) "-")
                            (string-match-p "^-..[xs]\\|^-.....[xs]\\|^-........[xs]" modes)
                            #t)))
                   "executable file"))
@@ -582,7 +735,7 @@ Emacs inserts a new entry before this line."
         (append rest new))))
 
 (define (dired--reorder order)
-  "Move the lines of the files in ORDER, one after another, to the end of the buffer.
+  "Move the lines of the files in ORDER, one after another, to the end of their listing.
 Names the listing does not have are skipped.  Emacs keeps the order of the lines
 and inserts a new entry at point, instead of sorting the names again."
   (dired--writable
@@ -593,7 +746,11 @@ and inserts a new entry at point, instead of sorting the names again."
                           (end (min (point-max) (+ (line-end-position) 1)))
                           (text (buffer-substring start end)))
                      (delete-region start end)
-                     (goto-char (point-max))
+                     (goto-char start)
+                     (while (and (not (eobp))
+                                 (not (equal? (buffer-substring (line-beginning-position) (line-end-position)) "")))
+                       (forward-line 1))
+                     (if (and (eobp) (not (bolp))) (insert "\n"))
                      (insert text))))
                order))))
 
@@ -603,7 +760,7 @@ PLACE is (ANCHOR NAMES): the lines of NAMES go before the line of ANCHOR.  Point
 if it is gone, point goes to ANCHOR (the next file that remains)."
   (let ((name (dired--name-here))
         (order (dired--names)))
-    (dired--fill (dired--directory))
+    (dired--fill (dired--directory) (dired--subdir-list))
     (dired--reorder (if (pair? place)
                         (dired--order order (car place) (cadr place))
                         order))
@@ -626,15 +783,22 @@ The files or directories on those lines are _not_ deleted.  Only the Dired listi
 To restore the removals, use \\[revert-buffer]."
   (let ((arg (if (pair? args) (car args) (current-prefix-arg))))
     (if arg
+        (if (dired--heading-p)
+            (dired-kill-subdir)
         (let loop ((n (prefix-numeric-value arg)))
           (cond ((= n 0) (dired--move-to-filename))
                 ((not (dired--filename-start)) (error "Can only kill file lines"))
                 (else
+                 (let ((listed (dired--name-here)))
+                   (when (and listed (equal? (dired--type) "d") (not (dired--dot-p (dired--base-here))))
+                     (let ((dir (dired--join (dired--current-directory) (dired--base-here))))
+                       (when (and (dired--subdir-start dir) (not (equal? dir (dired--directory))))
+                         (save-excursion (dired-kill-subdir dir))))))
                  (dired--writable (lambda ()
                                     (delete-region (line-beginning-position)
                                                    (save-excursion (forward-line 1) (point)))))
                  (if (< n 0) (forward-line -1))
-                 (loop (if (> n 0) (- n 1) (+ n 1))))))
+                 (loop (if (> n 0) (- n 1) (+ n 1)))))))
         (let ((count 0))
           (save-excursion
             (goto-char (point-min))
@@ -707,7 +871,7 @@ with another prefix argument, the current file; else the files marked with `*', 
 (define (dired--target dir name prompt)
   "Read the target with PROMPT.  For one file NAME, return its absolute name (inside the directory if it is one).
 For several files (NAME is #f), return the directory."
-  (let* ((typed (read-file-name prompt (string-append dir "/")))
+  (let* ((typed (read-file-name prompt (dired--join (dired--current-directory) "")))
          (target (dired--directory-file-name (expand-file-name typed dir))))
     (cond ((not name)
            (if (file-directory? target) target (error "Target must be a directory: %s" target)))
@@ -730,12 +894,11 @@ For several files (NAME is #f), return the directory."
         (loop (cdr rest) (+ done 1))))
     (message (if (= (length names) 1) "%s: %d file done" "%s: %d files done")
              (translate-message verb) (length names))
-    (let ((new (dired--base-name target)))
+    (let ((new (dired--relname target)))
       (dired--relist (keep-mark marks names new)
                      anchor
                      (if (and (= (length names) 1)
-                              (equal? (dired--directory-file-name (or (file-name-directory target) ""))
-                                      (dired--directory-file-name dir)))
+                              (dired--subdir-start (dired--directory-file-name (or (file-name-directory target) ""))))
                          (list new)
                          (list)))
       ;; Emacs moves point to the file renamed in the same directory
@@ -759,17 +922,16 @@ For several files (NAME is #f), return the directory."
 
 (define-command (dired-create-directory . args)
   "Create a directory called DIRECTORY."
-  (let* ((dir (dired--directory))
+  (let* ((current (dired--current-directory))
          (target (expand-file-name (if (null? args)
-                                       (read-file-name "Create directory: " (string-append dir "/"))
+                                       (read-file-name "Create directory: " (dired--join current ""))
                                        (car args))
-                                   dir)))
+                                   current)))
     (let ((anchor (dired--anchor (list))))
       (make-directory target)
       (dired--relist (dired--marks) anchor
-                     (if (equal? (dired--directory-file-name (or (file-name-directory target) ""))
-                                 (dired--directory-file-name dir))
-                         (list (dired--base-name target))
+                     (if (dired--subdir-start (dired--directory-file-name (or (file-name-directory target) "")))
+                         (list (dired--relname target))
                          (list)))))
   #f)
 
@@ -860,7 +1022,18 @@ With a zero prefix arg, use the absolute file name of each marked file."
     ("M" dired-do-chmod) ("G" dired-do-chgrp) ("O" dired-do-chown) ("T" dired-do-touch)
     ("!" dired-do-shell-command) ("X" dired-do-shell-command) ("&" dired-do-async-shell-command)
     ("=" dired-diff) ("y" dired-show-file-type) ("s" dired-sort-toggle-or-edit)
-    ("* N" dired-number-of-marked-files) ("* c" dired-change-marks) ("% g" dired-mark-files-containing-regexp))
+    ("* N" dired-number-of-marked-files) ("* c" dired-change-marks) ("% g" dired-mark-files-containing-regexp)
+    ("a" dired-find-alternate-file) ("W" browse-url-of-dired-file) ("E" dired-do-open) ("F" dired-do-find-marked-files)
+    ("L" dired-do-load) ("B" dired-do-byte-compile) ("I" dired-do-info) ("N" dired-do-man) ("P" dired-do-print)
+    ("Z" dired-do-compress) ("c" dired-do-compress-to) ("." dired-clean-directory)
+    ("A" dired-do-find-regexp) ("Q" dired-do-find-regexp-and-replace)
+    ("% R" dired-do-rename-regexp) ("% r" dired-do-rename-regexp) ("% C" dired-do-copy-regexp)
+    ("% H" dired-do-hardlink-regexp) ("% S" dired-do-symlink-regexp) ("% Y" dired-do-relsymlink-regexp)
+    ("% l" dired-downcase) ("% u" dired-upcase) ("?" dired-summary)
+    ("i" dired-maybe-insert-subdir) ("$" dired-hide-subdir) ("M-$" dired-hide-all)
+    ("C-M-n" dired-next-subdir) ("C-M-p" dired-prev-subdir) ("C-M-u" dired-tree-up) ("C-M-d" dired-tree-down)
+    ("M-G" dired-goto-subdir) ("* s" dired-mark-subdir-files) ("(" dired-hide-details-mode) ("C-x C-q" dired-toggle-read-only)
+    ("C-/" dired-undo) ("C-_" dired-undo) ("C-x u" dired-undo))
   "The keys of the Dired buffers (part of Emacs's `dired-mode-map').")
 
 (define (dired--set-keys)

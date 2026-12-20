@@ -1482,6 +1482,445 @@ msgstr ""
 "中身が REGEXP に合うファイルに, 後のコマンドのために印を付ける.\n"
 "前置引数があれば, 代わりに印を外す. `.' と `..' には付けない."
 
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--path"
+msgid "Return the absolute name of NAME, a name in the Dired buffer."
+msgstr "NAME (Dired のバッファの中の名前) の絶対パスを返す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--mark-check"
+msgid ""
+"Call FUNCTION on the absolute name of each of NAMES; it returns #f for a success, else the name that failed.\n"
+"Report the result the way Emacs's `dired-map-over-marks-check' does.\n"
+"With several names, ask first (the word of CONFIRM, or OPERATION, then the names, as in a prompt)."
+msgstr ""
+"NAMES のそれぞれの絶対パスで FUNCTION を呼ぶ. FUNCTION は, 成功なら #f, 失敗なら, 失敗した名前を返す.\n"
+"Emacs の `dired-map-over-marks-check' と同じように, 結果を知らせる.\n"
+"名前が複数なら, 先に聞く (CONFIRM の言葉, 無ければ OPERATION, 続けて名前を, 問いと同じ形で)."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-open"
+msgid "Open all marked (or next ARG) files using an external program (`xdg-open')."
+msgstr "印を付けた (か, 次の ARG 個の) ファイルを, 外のプログラム (`xdg-open') で開く."
+
+#: lisp/dired-aux.scm
+msgctxt "function:browse-url-of-dired-file"
+msgid "In Dired, ask a WWW browser to display the file named on this line."
+msgstr "Dired で, この行のファイルを, WWW ブラウザで開く."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-load"
+msgid "Load the marked (or next ARG) Scheme files."
+msgstr "印を付けた (か, 次の ARG 個の) Scheme のファイルを読み込む."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-byte-compile"
+msgid ""
+"Check the marked (or next ARG) Scheme files: read every form of them.\n"
+"There is no byte compiler in this editor, so a file is read, and a syntax error is reported."
+msgstr ""
+"印を付けた (か, 次の ARG 個の) Scheme のファイルを調べる: 全ての式を読む.\n"
+"このエディタにバイトコンパイラは無いので, ファイルを読み, 構文のエラーを知らせる."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--show-output"
+msgid "Show TEXT in the read-only buffer NAME."
+msgstr "読み込み専用のバッファ NAME に TEXT を出す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-man"
+msgid "In Dired, run `man' on this file."
+msgstr "Dired で, このファイルに `man' を動かす."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-info"
+msgid "In Dired, run `info' on this file."
+msgstr "Dired で, このファイルに `info' を動かす."
+
+#: lisp/dired-aux.scm
+msgctxt "variable:dired-aux-print-command"
+msgid "The command that `dired-do-print' proposes."
+msgstr "`dired-do-print' が出す, 既定のコマンド."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-print"
+msgid ""
+"Print the marked (or next ARG) files.\n"
+"The command to run is read with `dired-aux-print-command' as the default."
+msgstr ""
+"印を付けた (か, 次の ARG 個の) ファイルを印刷する.\n"
+"動かすコマンドは, `dired-aux-print-command' を既定の値として読む."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-find-alternate-file"
+msgid ""
+"In Dired, visit file or directory on current line via `find-alternate-file'.\n"
+"This kills the Dired buffer, then visits the current line's file or directory."
+msgstr ""
+"Dired で, 今の行のファイルかディレクトリを `find-alternate-file' で開く.\n"
+"この Dired のバッファを消してから, 今の行のファイルかディレクトリを開く."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-find-marked-files"
+msgid ""
+"Find all marked files displaying all of them simultaneously.\n"
+"With a prefix argument, the files are displayed one after another in the same window."
+msgstr ""
+"印を付けた全てのファイルを開き, 同時に全て出す.\n"
+"前置引数があれば, 同じウィンドウに, 1 つずつ出す."
+
+#: lisp/dired-aux.scm
+msgctxt "variable:dired-compress-file-suffixes"
+msgid ""
+"List of (REGEXP NEW-SUFFIX COMMAND): how `dired-do-compress' uncompresses the files whose name matches REGEXP.\n"
+"%i in COMMAND is the quoted file name.  Without %i, the name is added at the end."
+msgstr ""
+"(REGEXP NEW-SUFFIX COMMAND) のリスト: 名前が REGEXP に合うファイルを `dired-do-compress' で展開するやり方.\n"
+"COMMAND の %i はファイル名 (引用符を付けたもの). %i が無ければ, 名前を最後に足す."
+
+#: lisp/dired-aux.scm
+msgctxt "variable:dired-compress-files-alist"
+msgid ""
+"List of (REGEXP COMMAND): the command `dired-do-compress-to' runs for an archive whose name matches REGEXP.\n"
+"%i is the quoted names of the files, and %o the quoted name of the archive."
+msgstr ""
+"(REGEXP COMMAND) のリスト: 名前が REGEXP に合う書庫を `dired-do-compress-to' が作るときに動かすコマンド.\n"
+"%i はファイルの名前 (引用符を付けたもの), %o は書庫の名前 (引用符を付けたもの)."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-compress-file"
+msgid "Compress or uncompress FILE.  Return the name of the new file, or #f if nothing changed."
+msgstr "FILE を圧縮する, 圧縮してあれば展開する. 新しいファイルの名前を返す. 何も変えなければ #f."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-compress"
+msgid ""
+"Compress or uncompress marked (or next ARG) files.\n"
+"If invoked on a directory, compress all of the files in the directory and all of its subdirectories,\n"
+"recursively, into a .tar.gz archive.\n"
+"If invoked on a .tar.gz or a .tgz or a .zip or a .7z archive, uncompress and unpack all the files in the archive."
+msgstr ""
+"印を付けた (か, 次の ARG 個の) ファイルを圧縮する, 圧縮してあれば展開する.\n"
+"ディレクトリなら, その中の全てのファイルとサブディレクトリを, 1 つの .tar.gz の書庫にまとめる.\n"
+".tar.gz, .tgz, .zip, .7z の書庫なら, 中の全てのファイルを展開する."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-compress-to"
+msgid ""
+"Compress selected files and directories to an archive.\n"
+"Prompt for the archive file name.  Choose the archiving command based on the archive file-name extension\n"
+"and `dired-compress-files-alist'."
+msgstr ""
+"選んだファイルとディレクトリを, 1 つの書庫にまとめる.\n"
+"書庫のファイルの名前を聞く. 書庫の名前の拡張子と `dired-compress-files-alist' で, 使うコマンドを決める."
+
+#: lisp/dired-aux.scm
+msgctxt "variable:dired-kept-versions"
+msgid "Number of latest versions to keep when cleaning a directory."
+msgstr "ディレクトリを掃除するとき, 残す新しい版の数."
+
+#: lisp/dired-aux.scm
+msgctxt "variable:kept-old-versions"
+msgid "Number of oldest versions to keep when a new numbered backup is made."
+msgstr "番号付きのバックアップを新しく作るとき, 残す古い版の数."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-clean-directory"
+msgid ""
+"Flag numerical backups for deletion.\n"
+"Spares `dired-kept-versions' latest versions, and `kept-old-versions' oldest.\n"
+"Positive prefix arg KEEP overrides `dired-kept-versions';\n"
+"Negative prefix arg KEEP overrides `kept-old-versions' with KEEP made positive."
+msgstr ""
+"番号付きのバックアップに, 消すフラグを付ける.\n"
+"新しい版を `dired-kept-versions' 個, 古い版を `kept-old-versions' 個残す.\n"
+"正の前置引数 KEEP は `dired-kept-versions' に代わる.\n"
+"負の前置引数 KEEP は, 正にして `kept-old-versions' に代わる."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--expand"
+msgid ""
+"Return NEWTEXT with the backslash-ampersand, backslash-digit and double backslash replaced,\n"
+"after the match of the last `string-match' on STRING."
+msgstr ""
+"NEWTEXT の, バックスラッシュとアンパサンド, バックスラッシュと数字, 2 つのバックスラッシュを置き換えて返す.\n"
+"置き換えは, STRING への直前の `string-match' の結果による."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--string-replace-match"
+msgid "Replace the first match (all matches if GLOBAL) of REGEXP in STRING with NEWTEXT, or return #f if it does not match."
+msgstr "STRING の中で, REGEXP に最初に合った所 (GLOBAL なら全て) を NEWTEXT に置き換える. 合わなければ #f を返す."
+
+#: lisp/dired-aux.scm
+msgctxt "variable:dired-aux--answer"
+msgid "The last answer of `dired-aux--query' that stops the questions (\"!\", \"q\" or \"ESC\"), or #f."
+msgstr "`dired-aux--query' の, 問いを止める答 (\"!\", \"q\", \"ESC\"). 無ければ #f."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--query"
+msgid "Ask PROMPT as `dired-query' does.  Return #t to do it, #f to skip."
+msgstr "`dired-query' と同じに PROMPT を聞く. する (#t) か, 飛ばす (#f) かを返す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--relist-places"
+msgid ""
+"List the directory again, keep the order of the lines, and put the new lines in PLACES, a list of\n"
+"(ANCHOR NEW-NAME): the line of NEW-NAME goes before the line of ANCHOR.  Then put MARKS back."
+msgstr ""
+"ディレクトリを読み直し, 行の順は残し, 新しい行を PLACES に置く. PLACES は\n"
+"(ANCHOR NEW-NAME) のリストで, NEW-NAME の行を ANCHOR の行の前に置く. そのあと MARKS を戻す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--next-name"
+msgid "Return the name of the first file after FROM in the Dired buffer that is not in SKIP, or #f."
+msgstr "Dired のバッファで, FROM の後の最初のファイルのうち, SKIP に無いものの名前を返す. 無ければ #f."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--create-regexp"
+msgid ""
+"Make a new file for each of NAMES whose name matches REGEXP, the new name made from NEWNAME.\n"
+"CREATOR takes the old and the new absolute names; MARKER is the mark of the new files (#f: keep the mark of the old).\n"
+"Only the non-directory part of the name is matched, unless WHOLE-NAME."
+msgstr ""
+"NAMES のうち, 名前が REGEXP に合うものそれぞれに, NEWNAME から作った名前で新しいファイルを作る.\n"
+"CREATOR は, 古い絶対パスと新しい絶対パスを取る. MARKER は新しいファイルの印 (#f なら, 古い印を引き継ぐ).\n"
+"WHOLE-NAME でなければ, 名前のうち, ディレクトリの部分を除いた所だけを合わせる."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--read-regexp-args"
+msgid "Return (REGEXP NEWNAME ARG WHOLE-NAME) from ARGS, or read them with the prompts of OPERATION."
+msgstr "ARGS から (REGEXP NEWNAME ARG WHOLE-NAME) を返す. 無ければ, OPERATION の問いで読む."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-rename-regexp"
+msgid ""
+"Rename selected files whose names match REGEXP to NEWNAME.\n"
+"NEWNAME may contain \\N or \\& as in `query-replace-regexp'.\n"
+"With a zero prefix arg, renaming by regexp affects the absolute file name.\n"
+"Normally, only the non-directory part of the file name is used and changed."
+msgstr ""
+"名前が REGEXP に合う, 選んだファイルの名前を NEWNAME に変える.\n"
+"NEWNAME には, `query-replace-regexp' と同じに, \\N と \\& が使える.\n"
+"前置引数が 0 なら, 絶対パス全体の名前を変える.\n"
+"普通は, ファイルの名前のうち, ディレクトリを除いた所だけを使い, 変える."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-copy-regexp"
+msgid ""
+"Copy selected files whose names match REGEXP to NEWNAME.\n"
+"See `dired-do-rename-regexp' for more info."
+msgstr ""
+"名前が REGEXP に合う, 選んだファイルを NEWNAME に写す.\n"
+"詳しくは `dired-do-rename-regexp' を見る."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-hardlink-regexp"
+msgid ""
+"Hardlink selected files whose names match REGEXP to NEWNAME.\n"
+"See `dired-do-rename-regexp' for more info."
+msgstr ""
+"名前が REGEXP に合う, 選んだファイルに, NEWNAME のハードリンクを作る.\n"
+"詳しくは `dired-do-rename-regexp' を見る."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-symlink-regexp"
+msgid ""
+"Symlink selected files whose names match REGEXP to NEWNAME.\n"
+"See `dired-do-rename-regexp' for more info."
+msgstr ""
+"名前が REGEXP に合う, 選んだファイルに, NEWNAME のシンボリックリンクを作る.\n"
+"詳しくは `dired-do-rename-regexp' を見る."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-relsymlink-regexp"
+msgid ""
+"RelSymlink all marked files containing REGEXP to NEWNAME.\n"
+"See `dired-do-rename-regexp' for more info."
+msgstr ""
+"名前が REGEXP に合う, 印を付けた全てのファイルに, NEWNAME の相対シンボリックリンクを作る.\n"
+"詳しくは `dired-do-rename-regexp' を見る."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--rename-with"
+msgid ""
+"Rename the marked (or next ARG) files, the new name made by FUNCTION from the non-directory part.\n"
+"Ask for each file, with OPERATION in the question."
+msgstr ""
+"印を付けた (か, 次の ARG 個の) ファイルの名前を, FUNCTION が, ディレクトリを除いた部分から作った名前に変える.\n"
+"ファイルごとに, OPERATION を入れた問いを聞く."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-upcase"
+msgid "Rename all marked (or next ARG) files to upper case."
+msgstr "印を付けた (か, 次の ARG 個の) ファイルの名前を, 大文字にする."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-downcase"
+msgid "Rename all marked (or next ARG) files to lower case."
+msgstr "印を付けた (か, 次の ARG 個の) ファイルの名前を, 小文字にする."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--grep"
+msgid "Return the lines of FILES (absolute names) that match REGEXP, as a list of (FILE LINE TEXT)."
+msgstr "FILES (絶対パス) のうち, REGEXP に合う行を, (FILE LINE TEXT) のリストで返す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-find-regexp"
+msgid "Find all matches for REGEXP in all marked files."
+msgstr "印を付けた全てのファイルから, REGEXP に合うものを全て探す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-do-find-regexp-and-replace"
+msgid ""
+"Replace matches of FROM with TO, in all marked files.\n"
+"For each file, ask for each match, as `query-replace-regexp' does."
+msgstr ""
+"印を付けた全てのファイルで, FROM に合うものを TO に置き換える.\n"
+"ファイルごとに, `query-replace-regexp' と同じに, 合った所ごとに聞く."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-mark-extension"
+msgid ""
+"Mark all files with a certain extension for use in later commands.\n"
+"A `.' is automatically prepended to EXTENSION when it doesn't have one.\n"
+"With a prefix argument, unmark or unflag the files instead."
+msgstr ""
+"拡張子が合う全てのファイルに, あとのコマンドのための印を付ける.\n"
+"EXTENSION が `.' で始まらなければ, `.' を足す.\n"
+"前置引数があれば, 代わりに印かフラグを外す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-summary"
+msgid "Summarize basic Dired commands."
+msgstr "Dired の基本のコマンドを知らせる."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--tree-lessp"
+msgid "Return true if DIR1 is before DIR2 in the order of `ls -lR': by the components of the names."
+msgstr "`ls -lR' の順で, DIR1 が DIR2 より前なら真を返す: 名前の要素ごとに比べる."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired--goto-subdir"
+msgid "Go to the end of the heading line of the listing of DIR.  Return the position, or #f if the buffer does not list DIR."
+msgstr "DIR の一覧の見出しの行の終わりへ動く. その位置を返す. バッファが DIR を出していなければ #f."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired--initial-position"
+msgid "Move to the first nontrivial file of the listing of DIR (after its heading)."
+msgstr "DIR の一覧 (見出しの後) の, 最初の意味のあるファイルへ動く."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired--next-subdir"
+msgid "Go to the ARGth next listing (previous if ARG is negative; 0: this listing's heading), regardless of level."
+msgstr "ARG 番目に次の一覧 (ARG が負なら前の. 0 ならこの一覧の見出し) へ, 深さに関わらず動く."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-next-subdir"
+msgid "Go to next subdirectory, regardless of level."
+msgstr "次のサブディレクトリへ, 深さに関わらず動く."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-prev-subdir"
+msgid ""
+"Go to previous subdirectory, regardless of level.\n"
+"When called interactively and not on a subdir line, go to this subdir's line instead."
+msgstr ""
+"前のサブディレクトリへ, 深さに関わらず動く.\n"
+"対話的に呼ばれ, サブディレクトリの見出しの行でなければ, このサブディレクトリの見出しの行へ動く."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-tree-up"
+msgid "Go up ARG levels in the Dired tree."
+msgstr "Dired の木を ARG 段上へ動く."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-tree-down"
+msgid "Go down in the Dired tree."
+msgstr "Dired の木を下へ動く."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-goto-subdir"
+msgid ""
+"Go to end of header line of inserted directory DIR in this Dired buffer.\n"
+"When called interactively, prompt for the inserted subdirectory to go to."
+msgstr ""
+"この Dired のバッファに入れたディレクトリ DIR の, 見出しの行の終わりへ動く.\n"
+"対話的に呼ぶと, 動く先のサブディレクトリを聞く."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--insert-subdir"
+msgid "Insert the listing of DIR into the buffer at its place, as `ls -lR' would have done."
+msgstr "DIR の一覧を, `ls -lR' なら置く所に入れる."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-maybe-insert-subdir"
+msgid ""
+"Insert this subdirectory into the same Dired buffer.\n"
+"If it is already present, just move to it (type \\[dired-do-redisplay] to refresh),\n"
+"else inserts it at its natural place (as `ls -lR' would have done)."
+msgstr ""
+"このサブディレクトリを, 同じ Dired のバッファに入れる.\n"
+"もう入れてあれば, そこへ動くだけ (読み直すには \\[dired-do-redisplay]),\n"
+"無ければ, `ls -lR' なら置く所に入れる."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-kill-subdir"
+msgid ""
+"Remove all lines of current subdirectory.\n"
+"Lower levels are unaffected."
+msgstr ""
+"今のサブディレクトリの全ての行を消す.\n"
+"さらに下の段には触らない."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-hide-subdir"
+msgid ""
+"Hide or unhide the current subdirectory and move to next directory.\n"
+"Optional prefix arg is a repeat factor.\n"
+"Use \\[dired-hide-all] to (un)hide all directories."
+msgstr ""
+"今のサブディレクトリを隠す (隠してあれば出す). そのあと, 次のディレクトリへ動く.\n"
+"前置引数は, 繰り返す回数.\n"
+"全てのディレクトリを隠す (出す) には \\[dired-hide-all]."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-hide-all"
+msgid ""
+"Hide all subdirectories, leaving only their header lines.\n"
+"If there is already something hidden, make everything visible again.\n"
+"Use \\[dired-hide-subdir] to (un)hide a particular subdirectory."
+msgstr ""
+"全てのサブディレクトリを隠し, 見出しの行だけを残す.\n"
+"隠したものがもうあれば, 全て出す.\n"
+"特定のサブディレクトリを隠す (出す) には \\[dired-hide-subdir]."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-mark-subdir-files"
+msgid ""
+"Mark all files except `.' and `..' in current subdirectory.\n"
+"If the Dired buffer shows multiple directories, this command marks the files listed in the subdirectory\n"
+"that point is in."
+msgstr ""
+"今のサブディレクトリの, `.' と `..' を除く全てのファイルに印を付ける.\n"
+"Dired のバッファが複数のディレクトリを出していれば, ポイントのあるサブディレクトリのファイルに付ける."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-hide-details-mode"
+msgid ""
+"Toggle visibility of detailed information in current Dired buffer.\n"
+"When this minor mode is enabled, details such as file ownership and permissions are hidden from view."
+msgstr ""
+"今の Dired のバッファで, 詳しい情報を出すか隠すかを切り替える.\n"
+"このマイナーモードが有効なあいだは, 所有者や権限などの詳細が見えなくなる."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-undo"
+msgid ""
+"Undo in a Dired buffer.\n"
+"This doesn't recover lost files, it just undoes changes in the buffer itself.\n"
+"You can use it to recover marks, killed lines or subdirs."
+msgstr ""
+
 #: lisp/dired.scm
 msgctxt "variable:dired--directories"
 msgid "List of (BUFFER-NAME DIRECTORY) for the Dired buffers."
@@ -1498,9 +1937,39 @@ msgid "Return the name of the Dired buffer for DIR (its last component; \"/\" st
 msgstr "DIR の dired のバッファの名前 (最後の部分. \"/\" は, そのまま) を返す."
 
 #: lisp/dired.scm
+msgctxt "variable:dired--subdirs"
+msgid "List of (BUFFER-NAME DIRECTORIES) of the Dired buffers: the directories listed in the buffer, the first one is the top one."
+msgstr "Dired のバッファの (BUFFER-NAME DIRECTORIES) のリスト: バッファに出しているディレクトリ. 最初のものが一番上."
+
+#: lisp/dired.scm
+msgctxt "variable:dired--hidden"
+msgid "List of (BUFFER-NAME DIRECTORIES): the subdirectories that are hidden (see `dired-hide-subdir')."
+msgstr "(BUFFER-NAME DIRECTORIES) のリスト: 隠しているサブディレクトリ (`dired-hide-subdir' を見る)."
+
+#: lisp/dired.scm
+msgctxt "function:dired--subdir-list"
+msgid "Return the directories listed in the current Dired buffer, in the order of the lines."
+msgstr "今の Dired のバッファに出しているディレクトリを, 行の順に返す."
+
+#: lisp/dired.scm
+msgctxt "function:dired--hide-listing"
+msgid "Hide (or show, if HIDE is false) the lines of the listing of DIR, but its heading."
+msgstr "DIR の一覧のうち, 見出しを除く行を隠す (HIDE が偽なら出す)."
+
+#: lisp/dired.scm
+msgctxt "function:dired--rehide"
+msgid "Hide again the listings that were hidden (after the buffer was filled again)."
+msgstr "隠していた一覧を, (バッファを作り直した後に) もう一度隠す."
+
+#: lisp/dired.scm
+msgctxt "function:dired--section"
+msgid "Return the text of the listing of DIR: the directory, then the `ls -al' lines indented by two spaces."
+msgstr "DIR の一覧の本文を返す: ディレクトリ, 続けて `ls -al' の行を 2 文字字下げして."
+
+#: lisp/dired.scm
 msgctxt "function:dired--text"
-msgid "Return the text of the Dired buffer of DIR: the directory, then the `ls -al' lines indented by two spaces."
-msgstr "DIR の dired のバッファの本文を返す: ディレクトリ, 続けて `ls -al' の行を 2 文字字下げして."
+msgid "Return the text of the Dired buffer for the directories DIRS: their listings, separated by a blank line."
+msgstr "ディレクトリ DIRS の Dired のバッファの本文を返す: それぞれの一覧を, 空行で区切って."
 
 #: lisp/dired.scm
 msgctxt "function:dired--trivial-p"
@@ -1519,8 +1988,8 @@ msgstr "今のバッファを書き換えられるようにして THUNK を呼�
 
 #: lisp/dired.scm
 msgctxt "function:dired--fill"
-msgid "Replace the text of the current buffer with the listing of DIR."
-msgstr "今のバッファの本文を, DIR の一覧に置き換える."
+msgid "Replace the text of the current buffer with the listing of DIR, and of the SUBDIRS that still exist."
+msgstr "今のバッファの本文を, DIR と, まだある SUBDIRS の一覧に置き換える."
 
 #: lisp/dired.scm
 msgctxt "function:dired--live"
@@ -1556,6 +2025,26 @@ msgstr ""
 msgctxt "function:dired-other-window"
 msgid "\"Edit\" directory DIRNAME.  Like `dired' but selects in another window."
 msgstr "ディレクトリ DIRNAME を「編集」する. `dired' と同じだが, 別のウィンドウで選ぶ."
+
+#: lisp/dired.scm
+msgctxt "function:dired--split"
+msgid "Return (DIRECTORY BASE-NAME) of NAME, a name in the Dired buffer (relative to its top directory, or absolute)."
+msgstr "NAME (Dired のバッファの中の名前: 一番上のディレクトリからの相対か, 絶対パス) の (DIRECTORY BASE-NAME) を返す."
+
+#: lisp/dired.scm
+msgctxt "function:dired--relname"
+msgid "Return PATH (absolute) as a name in the Dired buffer: relative to its top directory if it is inside."
+msgstr "PATH (絶対パス) を, Dired のバッファの中の名前にして返す: 一番上のディレクトリの中なら, そこからの相対."
+
+#: lisp/dired.scm
+msgctxt "function:dired--subdir-start"
+msgid "Return the position of the heading line of DIR in the buffer, or #f if the buffer does not list it."
+msgstr "バッファの中の DIR の見出しの行の位置を返す. バッファが DIR を出していなければ #f."
+
+#: lisp/dired.scm
+msgctxt "function:dired--subdir-end"
+msgid "Return the end of the listing that begins at START: the position after its last file line."
+msgstr "START で始まる一覧の終わり (最後のファイルの行の次) を返す."
 
 #: lisp/dired.scm
 msgctxt "function:dired--goto-file"
@@ -1611,9 +2100,29 @@ msgid "Regexp that ends the date of an `ls -al' line, so that the file name foll
 msgstr "`ls -al' の行の日付の終わりに合う正規表現. この後にファイルの名前が続く."
 
 #: lisp/dired.scm
+msgctxt "variable:dired--hide-details"
+msgid "List of the names of the Dired buffers that hide the details (owner, size, date ...) of the files."
+msgstr "ファイルの詳細 (所有者, 大きさ, 日付など) を隠している Dired のバッファの名前のリスト."
+
+#: lisp/dired.scm
+msgctxt "variable:dired--details"
+msgid "List of (BUFFER-NAME TABLE): TABLE is a list of ((DIRECTORY NAME) MODES) of the files of a buffer that hides the details."
+msgstr "(BUFFER-NAME TABLE) のリスト: TABLE は, 詳細を隠しているバッファのファイルの ((DIRECTORY NAME) MODES) のリスト."
+
+#: lisp/dired.scm
+msgctxt "variable:dired--pending-details"
+msgid "The details of the listings made since the last `dired--fill', in a buffer that hides the details."
+msgstr "詳細を隠しているバッファで, 前回の `dired--fill' から後に作った一覧の詳細."
+
+#: lisp/dired.scm
 msgctxt "function:dired--filename-start"
 msgid "Return the position of the file name on the current line, or #f if the line has no file."
 msgstr "今の行のファイルの名前の位置を返す. 行にファイルが無ければ #f."
+
+#: lisp/dired.scm
+msgctxt "function:dired--modes"
+msgid "Return the mode string (like \"drwxr-xr-x\") of the file on the current line, or #f."
+msgstr "今の行のファイルの権限の文字列 (\"drwxr-xr-x\" など) を返す. 無ければ #f."
 
 #: lisp/dired.scm
 msgctxt "function:dired--type"
@@ -1626,14 +2135,37 @@ msgid "Return the file name that starts at START, without the target of a symbol
 msgstr "START で始まるファイルの名前を返す. シンボリックリンクの先は除く."
 
 #: lisp/dired.scm
+msgctxt "function:dired--heading-p"
+msgid "Return true if the current line is the heading of a listing (the name of its directory)."
+msgstr "今の行が一覧の見出し (ディレクトリの名前) なら真を返す."
+
+#: lisp/dired.scm
+msgctxt "function:dired--current-directory"
+msgid "Return the directory of the listing that the current line is in (Emacs's `dired-current-directory')."
+msgstr "今の行が入っている一覧のディレクトリを返す (Emacs の `dired-current-directory')."
+
+#: lisp/dired.scm
+msgctxt "function:dired--base-here"
+msgid "Return the file name on the current line (without any directory), or #f."
+msgstr "今の行のファイルの名前 (ディレクトリ無し) を返す. 無ければ #f."
+
+#: lisp/dired.scm
 msgctxt "function:dired--name-here"
-msgid "Return the file name on the current line (without the directory), or #f."
-msgstr "今の行のファイルの名前 (ディレクトリを除く) を返す. 無ければ #f."
+msgid ""
+"Return the file name on the current line: relative to the top directory of the buffer, or absolute\n"
+"for a listing outside of it.  Return #f if the line has no file."
+msgstr ""
+"今の行のファイルの名前を返す: バッファの一番上のディレクトリからの相対. その外の一覧なら, 絶対パス.\n"
+"行にファイルが無ければ #f."
 
 #: lisp/dired.scm
 msgctxt "function:dired-get-filename"
-msgid "Return the name of the file on the current line, or #f.  With LOCALP non-nil, without the directory."
-msgstr "今の行のファイルの名前を返す (無ければ #f). LOCALP が空でなければ, ディレクトリを付けない."
+msgid ""
+"Return the name of the file on the current line, or #f.\n"
+"With LOCALP non-nil, relative to the top directory of the buffer; with `no-dir', without any directory."
+msgstr ""
+"今の行のファイルの名前を返す. 無ければ #f.\n"
+"LOCALP が non-nil なら, バッファの一番上のディレクトリからの相対. `no-dir' なら, ディレクトリ無し."
 
 #: lisp/dired.scm
 msgctxt "function:dired--directory"
@@ -1902,13 +2434,13 @@ msgstr "ORDER (名前の並び) の ANCHOR の前に NEW を置いた並びを�
 #: lisp/dired.scm
 msgctxt "function:dired--reorder"
 msgid ""
-"Move the lines of the files in ORDER, one after another, to the end of the buffer.\n"
+"Move the lines of the files in ORDER, one after another, to the end of their listing.\n"
 "Names the listing does not have are skipped.  Emacs keeps the order of the lines\n"
 "and inserts a new entry at point, instead of sorting the names again."
 msgstr ""
-"ORDER のファイルの行を, 順にバッファの最後へ移す.\n"
-"一覧に無い名前は飛ばす.  Emacs は, 名前を並べ直さず, 行の順を保って,\n"
-"点の所に新しい項目を足す."
+"ORDER の中のファイルの行を, 順に, それぞれの一覧の終わりへ動かす.\n"
+"一覧に無い名前は飛ばす. Emacs は, 行の順を残し,\n"
+"名前を並べ直さず, 新しい項目をポイントに入れる."
 
 #: lisp/dired.scm
 msgctxt "function:dired--relist"
@@ -11576,6 +12108,114 @@ msgctxt "function:uniquify--rename-buffer-advice"
 msgid "Rationalize after the current buffer was renamed from OLD to NEWNAME (UNIQUE as `rename-buffer')."
 msgstr "今のバッファの名前が OLD から NEWNAME に変わったあとに, 付け直す (UNIQUE は `rename-buffer' と同じ)."
 
+#: lisp/wdired.scm
+msgctxt "variable:wdired--state"
+msgid ""
+"List of (BUFFER-NAME OLD-TEXT OLD-POINT OLD-MARKS OLD-FILES) of the buffers in WDired mode.\n"
+"OLD-FILES is a list of (LINE-NUMBER NAME LINK-TARGET) of the lines that list a file."
+msgstr ""
+"WDired モードのバッファの (BUFFER-NAME OLD-TEXT OLD-POINT OLD-MARKS OLD-FILES) のリスト.\n"
+"OLD-FILES は, ファイルを出している行の (LINE-NUMBER NAME LINK-TARGET) のリスト."
+
+#: lisp/wdired.scm
+msgctxt "variable:wdired-confirm-overwrite"
+msgid "Whether to ask before overwriting an existing file when it is renamed."
+msgstr "名前を変えるとき, あるファイルに上書きする前に聞くかどうか."
+
+#: lisp/wdired.scm
+msgctxt "variable:wdired-create-parent-directories"
+msgid "If non-nil, create parent directories of destination files."
+msgstr "non-nil なら, 変えた先のファイルの親のディレクトリを作る."
+
+#: lisp/wdired.scm
+msgctxt "variable:wdired-keep-marker-rename"
+msgid "Controls marking of renamed files.  If true, the new files keep the marks of the old ones."
+msgstr "名前を変えたファイルの印の扱い. 真なら, 新しいファイルが古いファイルの印を引き継ぐ."
+
+#: lisp/wdired.scm
+msgctxt "variable:wdired-allow-to-redirect-links"
+msgid "If non-nil, the target of the symbolic links can be changed also."
+msgstr "non-nil なら, シンボリックリンクの先も変えられる."
+
+#: lisp/wdired.scm
+msgctxt "function:wdired--link-target"
+msgid "Return the target of the symbolic link listed on the current line, or #f."
+msgstr "今の行に出しているシンボリックリンクの先を返す. 無ければ #f."
+
+#: lisp/wdired.scm
+msgctxt "function:wdired--files"
+msgid "Return a list of (LINE-NUMBER NAME LINK-TARGET) of the lines that list a file."
+msgstr "ファイルを出している行の (LINE-NUMBER NAME LINK-TARGET) のリストを返す."
+
+#: lisp/wdired.scm
+msgctxt "function:wdired--set-keys"
+msgid "Give the current buffer the keys of WDired mode: the characters are inserted again."
+msgstr "今のバッファに WDired モードのキーを割り当てる: 文字を, また入れられるようにする."
+
+#: lisp/wdired.scm
+msgctxt "function:wdired-next-line"
+msgid "Move down lines then position at the file name."
+msgstr "下の行へ動き, ファイルの名前の所へ置く."
+
+#: lisp/wdired.scm
+msgctxt "function:wdired-previous-line"
+msgid "Move up lines then position at the file name."
+msgstr "上の行へ動き, ファイルの名前の所へ置く."
+
+#: lisp/wdired.scm
+msgctxt "function:dired-toggle-read-only"
+msgid ""
+"Edit Dired buffer with Wdired, or make it read-only.\n"
+"Toggle between Dired and Wdired modes."
+msgstr ""
+"Dired のバッファを, Wdired で編集できるようにする, か, 読み込み専用に戻す.\n"
+"Dired と Wdired の間を切り替える."
+
+#: lisp/wdired.scm
+msgctxt "function:wdired-change-to-wdired-mode"
+msgid ""
+"Put a Dired buffer in Writable Dired (WDired) mode.\n"
+"In WDired mode, you can edit the names of the files in the buffer and the target of the links.\n"
+"After typing \\[wdired-finish-edit], the editor modifies the files and directories to reflect your edits."
+msgstr ""
+"Dired のバッファを, 書き込める Dired (WDired) モードにする.\n"
+"WDired モードでは, バッファの中のファイルの名前と, リンクの先を書き換えられる.\n"
+"\\[wdired-finish-edit] を打つと, エディタが, 書き換えた通りにファイルとディレクトリを変える."
+
+#: lisp/wdired.scm
+msgctxt "function:wdired--change-to-dired-mode"
+msgid "Change the mode back to Dired."
+msgstr "モードを Dired に戻す."
+
+#: lisp/wdired.scm
+msgctxt "function:wdired-abort-changes"
+msgid "Abort changes and return to `dired-mode'."
+msgstr "変更を取り消し, `dired-mode' に戻る."
+
+#: lisp/wdired.scm
+msgctxt "function:wdired--do-renames"
+msgid ""
+"Rename the files, RENAMES is a list of (OLD NEW) absolute names, in parallel.\n"
+"Return (ERRORS SUCCESSFUL-NEWS)."
+msgstr ""
+"ファイルの名前を, まとめて変える. RENAMES は (OLD NEW) (絶対パス) のリスト.\n"
+"(ERRORS SUCCESSFUL-NEWS) を返す."
+
+#: lisp/wdired.scm
+msgctxt "function:wdired-finish-edit"
+msgid "Actually rename files based on your editing in the Dired buffer."
+msgstr "Dired のバッファでの書き換えの通りに, ファイルの名前を実際に変える."
+
+#: lisp/wdired.scm
+msgctxt "function:wdired-exit"
+msgid ""
+"Exit wdired and return to Dired mode.\n"
+"Just return to Dired mode if there are no changes.  Otherwise, ask a yes-or-no question whether to save\n"
+"or cancel changes, and proceed depending on the answer."
+msgstr ""
+"wdired を終え, Dired のモードに戻る.\n"
+"変更が無ければ, Dired のモードに戻るだけ. 変更があれば, 保存するか取り消すかを yes-or-no で聞き, 答の通りにする."
+
 #: lisp/windmove.scm
 msgctxt "variable:windmove-wrap-around"
 msgid ""
@@ -12501,7 +13141,7 @@ msgstr "印を付けたファイルは無い"
 
 #: lisp/dired-aux.scm
 msgid "%d marked file%s (%s total size)"
-msgstr ""
+msgstr "印を付けたファイル %d 個%s (合計の大きさ %s)"
 
 #: lisp/dired-aux.scm
 msgid "Change (old mark): "
@@ -12526,6 +13166,146 @@ msgstr "一致したファイル"
 #: lisp/dired-aux.scm
 msgid "Checking %s"
 msgstr "%s を調べている"
+
+#: lisp/dired-aux.scm
+msgid "%s: %d file."
+msgstr "%s: %d 個のファイル."
+
+#: lisp/dired-aux.scm
+msgid "%s: %d files."
+msgstr "%s: %d 個のファイル."
+
+#: lisp/dired-aux.scm
+msgid "Failed to %s %d of %d file (%s)"
+msgstr "%s に失敗: %d / %d 個のファイル (%s)"
+
+#: lisp/dired-aux.scm
+msgid "Failed to %s %d of %d files (%s)"
+msgstr "%s に失敗: %d / %d 個のファイル (%s)"
+
+#: lisp/dired-aux.scm
+msgid "Opening file://%s"
+msgstr "file://%s を開く"
+
+#: lisp/dired-aux.scm
+msgid "Load error for %s: %s"
+msgstr "%s の読み込みのエラー: %s"
+
+#: lisp/dired-aux.scm
+msgid "Byte compile error for %s: %s"
+msgstr "%s のバイトコンパイルのエラー: %s"
+
+#: lisp/dired-aux.scm
+msgid "Print %s with: "
+msgstr "%s を印刷するコマンド: "
+
+#: lisp/dired-aux.scm
+msgid "Compress to: "
+msgstr "圧縮して作る書庫: "
+
+#: lisp/dired-aux.scm
+msgid "No compression rule found for %s, see `dired-compress-files-alist'"
+msgstr "%s に合う圧縮の決まりが無い. `dired-compress-files-alist' を見る"
+
+#: lisp/dired-aux.scm
+msgid "Compression aborted"
+msgstr "圧縮を止めた"
+
+#: lisp/dired-aux.scm
+msgid "Compressed %d file to %s"
+msgstr "%d 個のファイルを %s に圧縮した"
+
+#: lisp/dired-aux.scm
+msgid "Compressed %d files to %s"
+msgstr "%d 個のファイルを %s に圧縮した"
+
+#: lisp/dired-aux.scm
+msgid "Cleaning numerical backups (keeping %d late, %d old)..."
+msgstr "番号付きのバックアップを掃除する (新しい版 %d 個, 古い版 %d 個を残す)..."
+
+#: lisp/dired-aux.scm
+msgid "Cleaning numerical backups...done"
+msgstr "番号付きのバックアップを掃除する...完了"
+
+#: lisp/dired-aux.scm
+msgid "Invalid use of `\\' in replacement text"
+msgstr "置き換えの文字列の中の `\\' の使い方が正しくない"
+
+#: lisp/dired-aux.scm
+msgid "%s: `%s' to `%s' failed: %s"
+msgstr "%s: `%s' を `%s' にするのに失敗: %s"
+
+#: lisp/dired-aux.scm
+msgid "%s: %d of %d files failed"
+msgstr "%s: %d / %d 個のファイルが失敗"
+
+#: lisp/dired-aux.scm
+msgid "%s: %d of %d file skipped"
+msgstr "%s: %d / %d 個のファイルを飛ばした"
+
+#: lisp/dired-aux.scm
+msgid "%s: %d of %d files skipped"
+msgstr "%s: %d / %d 個のファイルを飛ばした"
+
+#: lisp/dired-aux.scm
+msgid "%s: %d file done"
+msgstr "%s: %d 個のファイルを終えました"
+
+#: lisp/dired-aux.scm
+msgid "%s: %d files done"
+msgstr "%s: %d 個のファイルを終えました"
+
+#: lisp/dired-aux.scm
+msgid "Search marked files (regexp): "
+msgstr "印を付けたファイルを探す (正規表現): "
+
+#: lisp/dired-aux.scm
+msgid "No matches for: %s"
+msgstr "一致がありません: %s"
+
+#: lisp/dired-aux.scm
+msgid "Query replace in marked files (regexp): "
+msgstr "印を付けたファイルで問い合わせて置き換える (正規表現): "
+
+#: lisp/dired-aux.scm
+msgid "Marking files with extension: "
+msgstr "印を付けるファイルの拡張子: "
+
+#: lisp/dired-aux.scm
+msgid "d-elete, u-ndelete, x-punge, f-ind, o-ther window, R-ename, C-opy, h-elp"
+msgstr "d: 消すフラグ, u: フラグを外す, x: 消す, f: 開く, o: 別のウィンドウ, R: 名前を変える, C: 写す, h: ヘルプ"
+
+#: lisp/dired-aux.scm
+msgid "%s directory"
+msgstr "%s のディレクトリ"
+
+#: lisp/dired-aux.scm
+msgid "Cannot go up to %s - not in this tree"
+msgstr "%s へは上がれない - この木の中に無い"
+
+#: lisp/dired-aux.scm
+msgid "At the bottom"
+msgstr "一番下"
+
+#: lisp/dired-aux.scm
+msgid "Goto inserted directory: "
+msgstr "入れたディレクトリへ移る: "
+
+#: lisp/dired-aux.scm
+msgid "%s: Not in this directory tree"
+msgstr "%s: このディレクトリの木の中に無い"
+
+#: lisp/dired-aux.scm
+msgid "Attempt to insert a non-directory: %s"
+msgstr "ディレクトリでないものを入れようとした: %s"
+
+#: lisp/dired-aux.scm
+msgid "Attempt to kill top level directory"
+msgstr "一番上のディレクトリを消そうとした"
+
+#: lisp/dired-aux.scm
+msgid "Dired-Hide-Details mode %s in current buffer"
+msgstr "今のバッファで Dired-Hide-Details モードを%s"
 
 #: lisp/dired.scm
 msgid "Dired (directory): "
@@ -12658,14 +13438,6 @@ msgstr "対象はディレクトリでなければなりません: %s"
 #: lisp/dired.scm
 msgid "%s: %d of %d"
 msgstr "%s: %d / %d"
-
-#: lisp/dired.scm
-msgid "%s: %d file done"
-msgstr "%s: %d 個のファイルを終えました"
-
-#: lisp/dired.scm
-msgid "%s: %d files done"
-msgstr "%s: %d 個のファイルを終えました"
 
 #: lisp/dired.scm
 msgid "Copy"
@@ -13536,10 +14308,6 @@ msgid "Find regexp: "
 msgstr "探す正規表現: "
 
 #: lisp/project.scm
-msgid "No matches for: %s"
-msgstr "一致がありません: %s"
-
-#: lisp/project.scm
 msgid "Forget project: "
 msgstr "忘れるプロジェクト: "
 
@@ -14071,6 +14839,54 @@ msgstr "言語: "
 msgid "Bad value for uniquify-buffer-name-style: %s"
 msgstr "uniquify-buffer-name-style の値が正しくありません: %s"
 
+#: lisp/wdired.scm
+msgid "Press C-c C-c when finished or C-c ESC to abort changes"
+msgstr "終えるには C-c C-c, 取り消すには C-c ESC を押す"
+
+#: lisp/wdired.scm
+msgid "Not a Wdired buffer"
+msgstr "Wdired のバッファではない"
+
+#: lisp/wdired.scm
+msgid "Changes aborted"
+msgstr "変更を取り消した"
+
+#: lisp/wdired.scm
+msgid "Trying to rename 2 files to the same name"
+msgstr "2 つのファイルを同じ名前に変えようとしている"
+
+#: lisp/wdired.scm
+msgid "Circular renaming: using temporary file name"
+msgstr "名前の変更が循環している: 一時的な名前を使う"
+
+#: lisp/wdired.scm
+msgid "Creating directory for file %s"
+msgstr "ファイル %s のディレクトリを作る"
+
+#: lisp/wdired.scm
+msgid "File already exists"
+msgstr "ファイルはすでにあります"
+
+#: lisp/wdired.scm
+msgid "Rename `%s' to `%s' failed: %s"
+msgstr "`%s' を `%s' に変えるのに失敗: %s"
+
+#: lisp/wdired.scm
+msgid "Lines were added or removed"
+msgstr "行が足されたか, 消された"
+
+#: lisp/wdired.scm
+msgid "Link `%s' failed: %s"
+msgstr "リンク `%s' が失敗: %s"
+
+#: lisp/wdired.scm
+msgid "(No changes to be performed)"
+msgstr "(する変更は無い)"
+
+#: lisp/wdired.scm
+msgid "%d actions failed"
+msgstr "%d 個の操作が失敗"
+
 #: lisp/windmove.scm
 msgid "Wrong direction %s"
 msgstr "向き %s が正しくありません"
@@ -14246,10 +15062,6 @@ msgstr "ファイルのエラー"
 #: core/src/error.rs
 msgid "File is missing"
 msgstr "ファイルがありません"
-
-#: core/src/error.rs
-msgid "File already exists"
-msgstr "ファイルはすでにあります"
 
 #: core/src/error.rs
 msgid "Cannot set file date"

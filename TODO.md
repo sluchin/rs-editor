@@ -173,7 +173,13 @@
 - [ ] dired: Emacs 30 は、始めの行に空きの量 (`available`) を出す。今は出さない。
 - [ ] dired の `v` (dired-view-file): Emacs は view-mode で開く (`SPC` で送り、`q` で dired に戻る)。今は読み込み専用で開くだけ。
 - [x] dired の `s` (並べ替え)、`M`、`G`、`O`、`T` (属性を変える)、`S`、`H`、`Y` (リンク)、`!`、`X`、`&` (シェルのコマンド)、`=` (diff)、`y` (ファイルの種類)、`* N`、`* c`、`% g` (`lisp/dired-aux.scm`。`tests/batch/cases/77-dired-aux`、`tui/tests/test_dired_aux.rs`)。違い: `&` は終わるまで待つ。`!` の末尾の `;` と `&` は、特別に扱わない。
-- [ ] dired の残り: `i` (サブディレクトリを足す)、`$`、`M-$`、`C-M-n` など (サブディレクトリ)、`(` (詳細を隠す)、`Z`、`c` (圧縮)、`A`、`Q` (中身の検索と置換)、`B`、`L`、`I`、`N`、`P`、`E`、`W`、`a`、`.`、`% C` など (正規表現で名前を変える)、wdired (`C-x C-q`)。
+- [x] dired の残り: サブディレクトリ (`i`、`$`、`M-$`、`C-M-n` など)、詳細を隠す (`(`)、`Z`、`c` (圧縮)、`A`、`Q` (中身の検索と置換)、`B`、`L`、`I`、`N`、`P`、`E`、`W`、`a`、`.`、`% C` など (正規表現で名前を変える)、`C-/` (dired-undo)、wdired (`C-x C-q`)。`tests/batch/cases/78` から `82` で Emacs と比べた。
+- [ ] dired の `B` (dired-do-byte-compile): バイトコンパイラは無いので、Scheme のファイルを読んで構文のエラーを知らせるだけ。
+- [ ] dired の `I`、`N`: `info`、`man` の出力を、読み込み専用のバッファに出す (Emacs は Info、Man のモード)。
+- [ ] dired の `V` (run-mail)、`: d` / `: e` / `: s` / `: v` (epa)、`C-t` (image-dired)、`M-s a C-s` (マークしたファイルの isearch)、`M-s f C-s`、`C-x 5 d`。
+- [ ] dired の `i` の前置引数 (サブディレクトリごとの `ls` のスイッチ)。
+- [ ] wdired: 権限の編集 (`dired-allow-to-change-permissions`) と、ファイル名の外を読み込み専用にすること (Emacs は `Text is read-only`)。
+- [ ] dired の `$`、`M-$` は、GUI だけで隠れる (TUI とバッチでは見た目が変わらない)。
 - [ ] dired の `l` (dired-do-redisplay): Emacs は印を付けた行だけを読み直す。今は、全ての行を読み直す (行の順と印は残す)。
 - [ ] `default-directory`: Emacs はバッファごとに持ち、相対パス (`(find-file ".")` など) は、そこから読む。今は、変数が無く、エディタを動かしたディレクトリから読む。
 - [ ] `window-list`: Emacs は選んだウィンドウから並べる。今は画面の上から並べる。

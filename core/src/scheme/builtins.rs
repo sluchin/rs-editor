@@ -1605,6 +1605,14 @@ fn bi_local_set_key(machine: &mut Machine, name: &str, args: Vec<Value>) -> Resu
             )?;
             Ok(Value::Symbol(command))
         }
+        // コマンドが偽 (か空) なら, バッファだけの割り当てを外す (Emacs の `(local-set-key KEY nil)`)
+        [Value::String(key), Value::Boolean(false) | Value::Nil] => {
+            let key = keys::to_codemirror(&key)?;
+            machine
+                .host
+                .call(name, vec![Value::String(key), Value::String(String::new())])?;
+            Ok(Value::Nil)
+        }
         _ => Err("local-set-key expects a key and a command name"
             .to_string()
             .into()),
