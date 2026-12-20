@@ -181,10 +181,11 @@
   3. [ ] `I`、`N`: Emacs は、`I` が Info のモードで 1 つの節を出し (`n`、`p`、`u` でたどる)、`N` が `man` を非同期で動かす (コマンドを問う)。
      rs は、`I` が `info` の出力の全てを `*info*` に出し、`N` が `man` を同期で動かして `*Man 名前*` に出す。Info の節のモードが無いので、未実装として残す。
   4. [x] `A`: `*xref*` を、Emacs と同じ形 (ファイルごとの見出しと `行:本文`) にした (`tests/batch/cases/91`)。
-  5. [ ] `$`、`M-$`: TUI とバッチでも、隠した一覧を実際に消して見せる (`dired--hide-listing` を GUI の fold に頼らない形にする)。
+  5. [ ] `$`、`M-$`: Emacs は文字を消さず、`invisible` の属性を付ける (`emacs -Q --batch` で確かめた。文字の数は変わらない)。rs も同じで、GUI は畳む。
+     TUI は、畳むこと (outline-mode の畳みも) を描かない。TUI に隠す範囲の描画と、行の移動で隠れた行を飛ばすことが入るまで、未実装として残す。
   6. [ ] `C-x 5 d`: フレームが入るまで、`C-x 4 d` と同じ (Emacs と違う点として残す)。
-  7. [ ] 開始行の `available`: `file-system-info` を足し、`total used in directory` の行と合わせる。
-     値が毎回変わるので、比較テストでは、その行を除く。
+  7. [ ] 開始行の `available`: Emacs 30 は `dired-free-space` が `first` で、`total used in directory N available M` を出す
+     (バッチでは `total` の行が出ないので、比べられない)。`file-system-info` (statvfs) が無いので、未実装として残す。
   8. [ ] `B`: バイトコンパイラは無いので、構文を調べるだけ (Emacs と違う点として残す)。
   9. [ ] `M-s a C-s`: Emacs のバッチでは比べられないので、Emacs を画面で動かして、ファイルの切り替えの順と、`wrapped` の出し方を確かめる。
   10. [ ] `V` (run-mail)、`C-t` (image-dired): このエディタにメールと画像が入るまで、未実装。
