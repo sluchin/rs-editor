@@ -180,7 +180,7 @@ If the second of ARGS is true, PATTERN is a regexp that matches each name elemen
 
 (define (files--wildcard-p filename wildcards)
   "Return true if FILENAME should be expanded as a wildcard."
-  (and wildcards find-file-wildcards (string-match "[[*?]" filename)))
+  (and wildcards find-file-wildcards (or (string-search "[" filename) (string-search "*" filename) (string-search "?" filename)) #t))
 
 (define-command (find-file . args)
   "Edit file FILENAME.
