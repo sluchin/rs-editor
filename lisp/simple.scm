@@ -2319,13 +2319,24 @@ a negative N moves backward to the start of the sentence."
     (when (or (null? command-history) (not (equal? (car command-history) entry)))
       (set! command-history (cons entry command-history)))))
 
+(define suggest-key-bindings #t
+  "Non-nil means show the equivalent key binding when M-x command has one.")
+
+(define (simple--suggest-key-binding name)
+  "Tell the user the key that runs the command NAME, if it has one (not while a keyboard macro runs)."
+  (when (and suggest-key-bindings (not executing-kbd-macro))
+    (let ((keys (where-is-internal (string->symbol name))))
+      (when (pair? keys)
+        (message "You can run the command ‘%s’ with %s" name (car keys))))))
+
 (define (simple--run-named-command prompt)
   "Read a command name with PROMPT, remember it, and run it."
   (let ((name (completing-read prompt (simple--command-names) #f #t)))
     (when (not (equal? name ""))
       (simple--remember-command name)
       (set! this-command (string->symbol name))
-      (call-interactively (string->symbol name)))))
+      (call-interactively (string->symbol name))
+      (simple--suggest-key-binding name))))
 
 (define-command (execute-extended-command . args)
   "Read a command name in the minibuffer, with completion, and run it."

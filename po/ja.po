@@ -11044,6 +11044,16 @@ msgid "Put the command NAME on the front of command-history, unless it is alread
 msgstr "コマンド NAME を command-history の先頭に入れる (すでに先頭にあれば入れない)."
 
 #: lisp/simple.scm
+msgctxt "variable:suggest-key-bindings"
+msgid "Non-nil means show the equivalent key binding when M-x command has one."
+msgstr "nil でなければ, M-x で動かしたコマンドにキーがあるとき, そのキーを知らせる."
+
+#: lisp/simple.scm
+msgctxt "function:simple--suggest-key-binding"
+msgid "Tell the user the key that runs the command NAME, if it has one (not while a keyboard macro runs)."
+msgstr ""
+
+#: lisp/simple.scm
 msgctxt "function:simple--run-named-command"
 msgid "Read a command name with PROMPT, remember it, and run it."
 msgstr "PROMPT でコマンドの名前を読み, 覚えて, 動かす."
@@ -15333,6 +15343,10 @@ msgstr "最下位です"
 #: lisp/simple.scm
 msgid "Cannot mark zero paragraphs"
 msgstr "0 個の段落には、マークを付けられません"
+
+#: lisp/simple.scm
+msgid "You can run the command ‘%s’ with %s"
+msgstr ""
 
 #: lisp/simple.scm
 msgid "There is nothing to repeat"

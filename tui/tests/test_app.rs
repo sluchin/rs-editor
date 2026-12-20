@@ -1957,3 +1957,29 @@ fn test_auto_revert_lists_a_dired_buffer_again_only_when_asked() {
     // 変わらなければ, 読み直さない
     assert_eq!(fx.app.eval("(auto-revert-buffers)").unwrap(), "0");
 }
+
+#[test]
+fn test_m_x_suggests_the_key_binding() {
+    let mut fx = Fixture::new();
+    fx.app
+        .eval("(begin (insert \"abc\") (goto-char 1))")
+        .unwrap();
+    // キーのあるコマンドを M-x で動かすと, そのキーを知らせる (Emacs の `suggest-key-bindings`)
+    fx.feed("f o r w a r d - c h a r RET");
+    fx.press("M-x");
+    assert_eq!(
+        fx.app.message(),
+        "You can run the command ‘forward-char’ with C-f"
+    );
+    // キーの無いコマンドは, 知らせない
+    fx.feed("a l i g n - r e g e x p RET RET");
+    fx.press("M-x");
+    assert!(!fx.app.message().starts_with("You can run"));
+    fx.press("C-g");
+    fx.app.eval("(goto-char 1)").unwrap();
+    // `suggest-key-bindings` が nil なら, 知らせない
+    fx.app.eval("(set! suggest-key-bindings #f)").unwrap();
+    fx.feed("f o r w a r d - c h a r RET");
+    fx.press("M-x");
+    assert!(!fx.app.message().starts_with("You can run"));
+}

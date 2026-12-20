@@ -375,8 +375,9 @@
 - [x] `M-ESC ESC`、`ESC ESC ESC` (keyboard-escape-quit。`tests/batch/cases/93`)。
 - [x] 再帰編集 (`recursive-edit`、`C-M-c`、`C-]`)。違い: コマンドループを入れ子に動かさず、キーを読んで、キーの並びの割り当てのコマンドを呼ぶ。
       前置引数、キーボードマクロの記録、`pre-command-hook` などは、再帰編集の中では使えない。
-- [ ] `M-X` (execute-extended-command-for-buffer), `M-x` で、コマンドのキーを知らせる (「You can run the command ... with C-x ...」)。
-- [ ] `C-u M-x` などの、前置引数を付けたコマンドの実行。
+- [x] `M-x` で、コマンドのキーを知らせる (「You can run the command ... with C-x ...」。`suggest-key-bindings`)。Emacs は、知らせたあと 2 秒待つ (`sit-for`)。待たない。
+- [ ] `M-X` (execute-extended-command-for-buffer) は、モードに合うコマンドだけを出す。
+- [x] `C-u M-x` などの、前置引数を付けたコマンドの実行 (`tests/batch/cases/108`)。
 - [ ] ミニバッファの中での、エディタのキー (`C-a`、`C-k`、`M-d`、`C-y` など)。今は入力欄 (`input`) のキーだけ。
 
 ### Lisp

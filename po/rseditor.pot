@@ -9748,6 +9748,16 @@ msgid "Put the command NAME on the front of command-history, unless it is alread
 msgstr ""
 
 #: lisp/simple.scm
+msgctxt "variable:suggest-key-bindings"
+msgid "Non-nil means show the equivalent key binding when M-x command has one."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:simple--suggest-key-binding"
+msgid "Tell the user the key that runs the command NAME, if it has one (not while a keyboard macro runs)."
+msgstr ""
+
+#: lisp/simple.scm
 msgctxt "function:simple--run-named-command"
 msgid "Read a command name with PROMPT, remember it, and run it."
 msgstr ""
@@ -13674,6 +13684,10 @@ msgstr ""
 
 #: lisp/simple.scm
 msgid "Cannot mark zero paragraphs"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "You can run the command ‘%s’ with %s"
 msgstr ""
 
 #: lisp/simple.scm
