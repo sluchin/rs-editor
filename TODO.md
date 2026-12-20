@@ -272,7 +272,8 @@
 - [x] `M-'` (abbrev-prefix-mark), `C-x a ...` (add-global-abbrev など), `C-x '` (expand-abbrev): 略語 (abbrev)。
 - [x] `C-M-i` (complete-symbol), `C-M-/` (dabbrev-completion): 補完の候補の一覧。
 - [x] キーの無いコマンド: `untabify`、`tabify` (`tests/batch/cases/62-tabify`。タブの幅は 8)。
-- [ ] キーの無いコマンド: `align`、`align-regexp`、`whitespace-mode` (`center-line`、`center-region`、`center-paragraph` は完了。`tests/batch/cases/95`) (ほかの `sort-lines` などは完了)。
+- [x] `align-regexp` (規則を引数で渡す形と、対話の形。`tests/batch/cases/107`。タブ位置に揃え、`align-to-tab-stop` と同じ。`align-regexp` の対話の入力は、Emacs のバッチで比べていない)。
+- [ ] キーの無いコマンド: `align` (規則の表 `align-rules-list` が要る)、`whitespace-mode` (`center-line`、`center-region`、`center-paragraph` は完了。`tests/batch/cases/95`) (ほかの `sort-lines` などは完了)。
 
 ### リージョン・矩形・レジスタ・ブックマーク
 

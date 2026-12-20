@@ -11575,6 +11575,32 @@ msgstr ""
 "字下げした後の桁を返す."
 
 #: lisp/simple.scm
+msgctxt "variable:align-default-spacing"
+msgid "An integer that represents the default amount of padding to use."
+msgstr "余白の既定の量を表す整数."
+
+#: lisp/simple.scm
+msgctxt "variable:align-to-tab-stop"
+msgid "If non-nil, alignment is made to the next tab stop."
+msgstr "nil でなければ, 次のタブ位置に揃える."
+
+#: lisp/simple.scm
+msgctxt "function:align-regexp"
+msgid ""
+"Align the current region using an ad-hoc rule read from the minibuffer.\n"
+"BEG and END mark the limits of the region.  REGEXP is the regular expression to align on,\n"
+"with a parenthesized subexpression GROUP (default 1) that holds the white space to change.\n"
+"SPACING is the amount of padding (default `align-default-spacing'); REPEAT non-nil means\n"
+"align every match in a line, not only the first.\n"
+"Interactively, the regexp is the one read after `\\(\\s-*\\)', and a prefix argument asks for the\n"
+"whole regexp, GROUP, SPACING and REPEAT."
+msgstr ""
+"リージョンを, ミニバッファで読んだその場限りの規則で揃える.\n"
+"BEG と END は, リージョンの端. REGEXP は揃える正規表現で, 空白を変える括弧の部分式 GROUP (既定は 1) を持つ.\n"
+"SPACING は余白の量 (既定は `align-default-spacing'). REPEAT が nil でなければ, 行の最初だけでなく全ての一致を揃える.\n"
+"対話では, `\\(\\s-*\\)' の後ろに付ける正規表現を読む. 前置引数があれば, 正規表現の全体, GROUP, SPACING, REPEAT を聞く."
+
+#: lisp/simple.scm
 msgctxt "variable:tabify-regexp"
 msgid ""
 "Regexp matching whitespace that tabify should consider.\n"
@@ -15411,6 +15437,30 @@ msgstr "選択を削除するモードを無効にしました"
 #: lisp/simple.scm
 msgid "Invalid character"
 msgstr "正しくない文字です"
+
+#: lisp/simple.scm
+msgid "No match for subexpression %s"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Complex align using regexp: "
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Align regexp: "
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Parenthesis group to modify (justify if negative): "
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Amount of spacing (or column if negative): "
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Repeat throughout line? "
+msgstr ""
 
 #: lisp/skk.scm
 msgid "%s (%s/%s)"

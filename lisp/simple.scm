@@ -2995,6 +2995,94 @@ Return the column where point ends up."
     (simple--indent-to target)
     target))
 
+;;; Align (Emacs's align.el: `align-regexp')
+
+(define align-default-spacing 1
+  "An integer that represents the default amount of padding to use.")
+
+(define align-to-tab-stop #t
+  "If non-nil, alignment is made to the next tab stop.")
+
+(define (simple--align-find k regexp group)
+  ;; Return (START . END) for the Kth match of REGEXP on the current line, or #f.
+  ;; END is the end of the GROUP, START is END without the white space before it.
+  (let ((bol (line-beginning-position)) (eol (line-end-position)))
+    (goto-char bol)
+    (let loop ((n 1))
+      (if (re-search-forward regexp eol #t)
+          (if (< n k)
+              (begin (if (= (match-beginning 0) (match-end 0)) (forward-char 1)) (loop (+ n 1)))
+              (let ((end (match-end group)))
+                (unless end (error "No match for subexpression %s" group))
+                (goto-char end)
+                (skip-chars-backward " \t" bol)
+                (list (point) end)))
+          #f))))
+
+(define (simple--align-next-tab-stop column)
+  (* (+ (quotient column 8) 1) 8))
+
+(define-command (align-regexp . args)
+  "Align the current region using an ad-hoc rule read from the minibuffer.
+BEG and END mark the limits of the region.  REGEXP is the regular expression to align on,
+with a parenthesized subexpression GROUP (default 1) that holds the white space to change.
+SPACING is the amount of padding (default `align-default-spacing'); REPEAT non-nil means
+align every match in a line, not only the first.
+Interactively, the regexp is the one read after `\\(\\s-*\\)', and a prefix argument asks for the
+whole regexp, GROUP, SPACING and REPEAT."
+  (let* ((beg (if (pair? args) (car args) (region-beginning)))
+         (end (if (and (pair? args) (pair? (cdr args))) (cadr args) (region-end)))
+         (rest (if (and (pair? args) (pair? (cdr args))) (cddr args) '()))
+         (opt (lambda (i) (and (> (length rest) i) (list-ref rest i))))
+         (prefix (and (null? args) (current-prefix-arg)))
+         (regexp (or (opt 0)
+                     (if prefix
+                         (read-string "Complex align using regexp: " "\\(\\s-*\\)")
+                         (string-append "\\(\\s-*\\)" (read-string "Align regexp: ")))))
+         (group (cond ((opt 1) (opt 1))
+                      (prefix (string->number (read-string "Parenthesis group to modify (justify if negative): " "1")))
+                      (else 1)))
+         (spacing (cond ((opt 2) (opt 2))
+                        (prefix (string->number (read-string "Amount of spacing (or column if negative): " (number->string align-default-spacing))))
+                        (else align-default-spacing)))
+         (repeat (cond ((> (length rest) 3) (opt 3))
+                       (prefix (y-or-n-p "Repeat throughout line? "))
+                       (else #f))))
+    (save-excursion
+      (save-restriction
+        (narrow-to-region (min beg end) (max beg end))
+        (let pass ((k 1))
+          (goto-char (point-min))
+          (let* ((infos (let collect ((acc '()))
+                          (if (eobp)
+                              (reverse acc)
+                              (let ((found (simple--align-find k regexp group)))
+                                (forward-line 1)
+                                (collect (cons found acc))))))
+                 (found (filter (lambda (info) info) infos)))
+            (goto-char (point-min))
+            (when (pair? found)
+              (let* ((columns (map (lambda (info) (goto-char (car info)) (current-column)) found))
+                     (base (apply max columns))
+                     (tcol (if (and align-to-tab-stop (> spacing 0))
+                               (let stops ((c base) (i spacing))
+                                 (if (> i 0) (stops (simple--align-next-tab-stop c) (- i 1)) c))
+                               (+ base spacing))))
+                (let apply-line ((rest (reverse (let number ((infos infos) (i 0) (acc '()))
+                                                  (cond ((null? infos) (reverse acc))
+                                                        ((car infos) (number (cdr infos) (+ i 1) (cons (car infos) acc)))
+                                                        (else (number (cdr infos) (+ i 1) acc)))))))
+                  (when (pair? rest)
+                    (let ((info (car rest)))
+                      (goto-char (cadr info))
+                      (unless (= (current-column) tcol)
+                        (delete-region (car info) (cadr info))
+                        (goto-char (car info))
+                        (indent-to tcol))
+                      (apply-line (cdr rest)))))
+                (when repeat (pass (+ k 1)))))))))
+    #f))
+
 ;;; Tabs (Emacs's tabify.el)
 
 (define tabify-regexp " [ \t]+"

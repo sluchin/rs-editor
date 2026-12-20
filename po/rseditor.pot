@@ -10176,6 +10176,28 @@ msgid ""
 msgstr ""
 
 #: lisp/simple.scm
+msgctxt "variable:align-default-spacing"
+msgid "An integer that represents the default amount of padding to use."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "variable:align-to-tab-stop"
+msgid "If non-nil, alignment is made to the next tab stop."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:align-regexp"
+msgid ""
+"Align the current region using an ad-hoc rule read from the minibuffer.\n"
+"BEG and END mark the limits of the region.  REGEXP is the regular expression to align on,\n"
+"with a parenthesized subexpression GROUP (default 1) that holds the white space to change.\n"
+"SPACING is the amount of padding (default `align-default-spacing'); REPEAT non-nil means\n"
+"align every match in a line, not only the first.\n"
+"Interactively, the regexp is the one read after `\\(\\s-*\\)', and a prefix argument asks for the\n"
+"whole regexp, GROUP, SPACING and REPEAT."
+msgstr ""
+
+#: lisp/simple.scm
 msgctxt "variable:tabify-regexp"
 msgid ""
 "Regexp matching whitespace that tabify should consider.\n"
@@ -13756,6 +13778,30 @@ msgstr ""
 
 #: lisp/simple.scm
 msgid "Invalid character"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "No match for subexpression %s"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Complex align using regexp: "
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Align regexp: "
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Parenthesis group to modify (justify if negative): "
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Amount of spacing (or column if negative): "
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Repeat throughout line? "
 msgstr ""
 
 #: lisp/skk.scm
