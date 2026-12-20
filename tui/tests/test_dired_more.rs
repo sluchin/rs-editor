@@ -131,7 +131,7 @@ fn test_search_and_replace_in_the_files() {
         .app
         .eval("(with-current-buffer \"*xref*\" (buffer-string))")
         .unwrap();
-    assert!(found.contains("a.txt\n1:foo\n2:bar foo\n"), "{found}");
+    assert!(found.contains("a.txt\\n1:foo\\n2:bar foo\\n"), "{found}");
     fx.app
         .eval("(dired-do-find-regexp \"nothing-here\")")
         .unwrap();
