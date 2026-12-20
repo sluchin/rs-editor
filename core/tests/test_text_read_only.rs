@@ -208,7 +208,9 @@ fn test_the_text_property_procedures() {
         eval(program).unwrap(),
         "(\"Text is read-only: #<buffer *scratch*>\" \"bcdefg\" \"abcdefghij\")"
     );
-    // ほかのエラーは, そのまま
+    // ほかのエラー (バッファ全体が読み込み専用) は, そのまま
+    let err = eval("(insert \"abc\") (set-buffer-read-only #t) (kill-region 1 2)").unwrap_err();
+    assert!(err.contains("read-only"), "{err}");
     let err = eval("(insert \"abc\") (kill-region 1 100)").unwrap_err();
     assert!(err.contains("Args out of range"), "{err}");
     // 値が偽なら, 外す

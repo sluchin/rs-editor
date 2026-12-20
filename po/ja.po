@@ -1775,6 +1775,11 @@ msgid "Return the lines of FILES (absolute names) that match REGEXP, as a list o
 msgstr "FILES (絶対パス) のうち, REGEXP に合う行を, (FILE LINE TEXT) のリストで返す."
 
 #: lisp/dired-aux.scm
+msgctxt "function:dired-aux--xref-text"
+msgid "Return the text of the *xref* buffer for MATCHES, a list of (FILE LINE TEXT): a heading for each file, then LINE:TEXT."
+msgstr "MATCHES (FILE LINE TEXT の並び) から, *xref* のバッファの文字を作る. ファイルごとの見出しと, 「行:本文」の行."
+
+#: lisp/dired-aux.scm
 msgctxt "function:dired-do-find-regexp"
 msgid "Find all matches for REGEXP in all marked files."
 msgstr "印を付けた全てのファイルから, REGEXP に合うものを全て探す."
@@ -15148,7 +15153,7 @@ msgstr "見るファイル: "
 
 #: lisp/view.scm
 msgid "Line %d"
-msgstr ""
+msgstr "%d 行目"
 
 #: lisp/view.scm
 msgid "Can’t find occurrence %d of %s"
@@ -16017,6 +16022,17 @@ msgstr ""
 "(forward-word-position POSITION N)"
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:get-text-property"
+msgid ""
+"Return true if the character at POSITION has the `read-only' property (any other PROP gives #f).\n"
+"\n"
+"(get-text-property POSITION PROP)"
+msgstr ""
+"POSITION の文字が `read-only' プロパティを持てば真を返す (ほかの PROP は偽).\n"
+"\n"
+"(get-text-property POSITION PROP)"
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:global-mark-pop"
 msgid ""
 "Pop the global mark ring and return the entry.\n"
@@ -16371,6 +16387,32 @@ msgstr ""
 "(procedure? OBJECT)"
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:put-read-only-text"
+msgid ""
+"Make the text from START to END read-only, like (put-text-property START END 'read-only t), with the stickiness of the text properties.\n"
+"FRONT-STICKY true: inserting before the text is refused too (`front-sticky'). REAR-NONSTICKY true: inserting after it is allowed (`rear-nonsticky').\n"
+"LAZY true: the text is read-only after the first change of its line (the change goes through), as Emacs's wdired does with `before-change-functions'.\n"
+"\n"
+"(put-read-only-text START END [FRONT-STICKY [REAR-NONSTICKY [LAZY]]])"
+msgstr ""
+"START から END までの文字を, 書き換えられなくする. (put-text-property START END 'read-only t) と同じで, テキストプロパティの粘りを指定できる.\n"
+"FRONT-STICKY が真なら, 文字の前への挿入も断る (`front-sticky'). REAR-NONSTICKY が真なら, 後ろへの挿入は許す (`rear-nonsticky').\n"
+"LAZY が真なら, その行の最初の変更の後から書き換えられなくなる (最初の変更は通る). Emacs の wdired が `before-change-functions' でするのと同じ.\n"
+"\n"
+"(put-read-only-text START END [FRONT-STICKY [REAR-NONSTICKY [LAZY]]])"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:put-text-property"
+msgid ""
+"Set the `read-only' property of the text from START to END to VALUE (the other properties are not supported).\n"
+"\n"
+"(put-text-property START END PROP VALUE)"
+msgstr ""
+"START から END までの文字の `read-only' プロパティを VALUE にする (ほかのプロパティは使えない).\n"
+"\n"
+"(put-text-property START END PROP VALUE)"
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:quit-requested-p"
 msgid ""
 "Return #t if the user asked to quit (`C-g') while Lisp code was running.\n"
@@ -16446,6 +16488,17 @@ msgstr ""
 "N1 を N2 で割った余りを返す. 符号は N1 に合わせる.\n"
 "\n"
 "(remainder N1 N2)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:remove-text-properties"
+msgid ""
+"Remove the `read-only' property of the text from START to END, when PROPS (a list like (read-only nil)) names it.\n"
+"\n"
+"(remove-text-properties START END PROPS)"
+msgstr ""
+"PROPS (例えば (read-only nil)) が挙げていれば, START から END までの文字の `read-only' プロパティを外す.\n"
+"\n"
+"(remove-text-properties START END PROPS)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:restriction-restore"
@@ -16527,65 +16580,6 @@ msgstr ""
 "(set-buffer-minor-mode NAME VALUE)"
 
 #: core/src/scheme/builtin_docs.rs
-msgctxt "function:put-text-property"
-msgid ""
-"Set the `read-only' property of the text from START to END to VALUE (the other properties are not supported).\n"
-"\n"
-"(put-text-property START END PROP VALUE)"
-msgstr ""
-"START から END までの文字の `read-only' プロパティを VALUE にする (ほかのプロパティは使えない).\n"
-"\n"
-"(put-text-property START END PROP VALUE)"
-
-#: core/src/scheme/builtin_docs.rs
-msgctxt "function:remove-text-properties"
-msgid ""
-"Remove the `read-only' property of the text from START to END, when PROPS (a list like (read-only nil)) names it.\n"
-"\n"
-"(remove-text-properties START END PROPS)"
-msgstr ""
-"PROPS (例えば (read-only nil)) が挙げていれば, START から END までの文字の `read-only' プロパティを外す.\n"
-"\n"
-"(remove-text-properties START END PROPS)"
-
-#: core/src/scheme/builtin_docs.rs
-msgctxt "function:put-read-only-text"
-msgid ""
-"Make the text from START to END read-only, like (put-text-property START END 'read-only t), with the stickiness of the text properties.\n"
-"FRONT-STICKY true: inserting before the text is refused too (`front-sticky'). REAR-NONSTICKY true: inserting after it is allowed (`rear-nonsticky').\n"
-"LAZY true: the text is read-only after the first change of its line (the change goes through), as Emacs's wdired does with `before-change-functions'.\n"
-"\n"
-"(put-read-only-text START END [FRONT-STICKY [REAR-NONSTICKY [LAZY]]])"
-msgstr ""
-"START から END までの文字を, 書き換えられなくする. (put-text-property START END 'read-only t) と同じで, テキストプロパティの粘りを指定できる.\n"
-"FRONT-STICKY が真なら, 文字の前への挿入も断る (`front-sticky'). REAR-NONSTICKY が真なら, 後ろへの挿入は許す (`rear-nonsticky').\n"
-"LAZY が真なら, その行の最初の変更の後から書き換えられなくなる (最初の変更は通る). Emacs の wdired が `before-change-functions' でするのと同じ.\n"
-"\n"
-"(put-read-only-text START END [FRONT-STICKY [REAR-NONSTICKY [LAZY]]])"
-
-#: core/src/scheme/builtin_docs.rs
-msgctxt "function:set-inhibit-read-only"
-msgid ""
-"Let the read-only text of the current buffer be changed (VALUE true), like binding `inhibit-read-only'.\n"
-"\n"
-"(set-inhibit-read-only VALUE)"
-msgstr ""
-"VALUE が真なら, 現在のバッファの書き換えられない文字を書き換えられるようにする (`inhibit-read-only' を束縛するのと同じ).\n"
-"\n"
-"(set-inhibit-read-only VALUE)"
-
-#: core/src/scheme/builtin_docs.rs
-msgctxt "function:get-text-property"
-msgid ""
-"Return true if the character at POSITION has the `read-only' property (any other PROP gives #f).\n"
-"\n"
-"(get-text-property POSITION PROP)"
-msgstr ""
-"POSITION の文字が `read-only' プロパティを持てば真を返す (ほかの PROP は偽).\n"
-"\n"
-"(get-text-property POSITION PROP)"
-
-#: core/src/scheme/builtin_docs.rs
 msgctxt "function:set-buffer-read-only"
 msgid ""
 "Make the current buffer read-only (VALUE true) or writable (VALUE false).\n"
@@ -16639,6 +16633,17 @@ msgstr ""
 "全てのバッファで、副モード NAME を入れる (VALUE が真) か、切ります (VALUE が偽)。\n"
 "\n"
 "(set-global-minor-mode NAME VALUE)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:set-inhibit-read-only"
+msgid ""
+"Let the read-only text of the current buffer be changed (VALUE true), like binding `inhibit-read-only'.\n"
+"\n"
+"(set-inhibit-read-only VALUE)"
+msgstr ""
+"VALUE が真なら, 現在のバッファの書き換えられない文字を書き換えられるようにする (`inhibit-read-only' を束縛するのと同じ).\n"
+"\n"
+"(set-inhibit-read-only VALUE)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:set-major-mode-name"

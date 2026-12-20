@@ -1497,6 +1497,11 @@ msgid "Return the lines of FILES (absolute names) that match REGEXP, as a list o
 msgstr ""
 
 #: lisp/dired-aux.scm
+msgctxt "function:dired-aux--xref-text"
+msgid "Return the text of the *xref* buffer for MATCHES, a list of (FILE LINE TEXT): a heading for each file, then LINE:TEXT."
+msgstr ""
+
+#: lisp/dired-aux.scm
 msgctxt "function:dired-do-find-regexp"
 msgid "Find all matches for REGEXP in all marked files."
 msgstr ""
@@ -14271,6 +14276,14 @@ msgid ""
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:get-text-property"
+msgid ""
+"Return true if the character at POSITION has the `read-only' property (any other PROP gives #f).\n"
+"\n"
+"(get-text-property POSITION PROP)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:global-mark-pop"
 msgid ""
 "Pop the global mark ring and return the entry.\n"
@@ -14528,6 +14541,24 @@ msgid ""
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:put-read-only-text"
+msgid ""
+"Make the text from START to END read-only, like (put-text-property START END 'read-only t), with the stickiness of the text properties.\n"
+"FRONT-STICKY true: inserting before the text is refused too (`front-sticky'). REAR-NONSTICKY true: inserting after it is allowed (`rear-nonsticky').\n"
+"LAZY true: the text is read-only after the first change of its line (the change goes through), as Emacs's wdired does with `before-change-functions'.\n"
+"\n"
+"(put-read-only-text START END [FRONT-STICKY [REAR-NONSTICKY [LAZY]]])"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:put-text-property"
+msgid ""
+"Set the `read-only' property of the text from START to END to VALUE (the other properties are not supported).\n"
+"\n"
+"(put-text-property START END PROP VALUE)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:quit-requested-p"
 msgid ""
 "Return #t if the user asked to quit (`C-g') while Lisp code was running.\n"
@@ -14581,6 +14612,14 @@ msgid ""
 "Return the remainder of N1 divided by N2, with the sign of N1.\n"
 "\n"
 "(remainder N1 N2)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:remove-text-properties"
+msgid ""
+"Remove the `read-only' property of the text from START to END, when PROPS (a list like (read-only nil)) names it.\n"
+"\n"
+"(remove-text-properties START END PROPS)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
@@ -14641,48 +14680,6 @@ msgid ""
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
-msgctxt "function:put-text-property"
-msgid ""
-"Set the `read-only' property of the text from START to END to VALUE (the other properties are not supported).\n"
-"\n"
-"(put-text-property START END PROP VALUE)"
-msgstr ""
-
-#: core/src/scheme/builtin_docs.rs
-msgctxt "function:remove-text-properties"
-msgid ""
-"Remove the `read-only' property of the text from START to END, when PROPS (a list like (read-only nil)) names it.\n"
-"\n"
-"(remove-text-properties START END PROPS)"
-msgstr ""
-
-#: core/src/scheme/builtin_docs.rs
-msgctxt "function:put-read-only-text"
-msgid ""
-"Make the text from START to END read-only, like (put-text-property START END 'read-only t), with the stickiness of the text properties.\n"
-"FRONT-STICKY true: inserting before the text is refused too (`front-sticky'). REAR-NONSTICKY true: inserting after it is allowed (`rear-nonsticky').\n"
-"LAZY true: the text is read-only after the first change of its line (the change goes through), as Emacs's wdired does with `before-change-functions'.\n"
-"\n"
-"(put-read-only-text START END [FRONT-STICKY [REAR-NONSTICKY [LAZY]]])"
-msgstr ""
-
-#: core/src/scheme/builtin_docs.rs
-msgctxt "function:set-inhibit-read-only"
-msgid ""
-"Let the read-only text of the current buffer be changed (VALUE true), like binding `inhibit-read-only'.\n"
-"\n"
-"(set-inhibit-read-only VALUE)"
-msgstr ""
-
-#: core/src/scheme/builtin_docs.rs
-msgctxt "function:get-text-property"
-msgid ""
-"Return true if the character at POSITION has the `read-only' property (any other PROP gives #f).\n"
-"\n"
-"(get-text-property POSITION PROP)"
-msgstr ""
-
-#: core/src/scheme/builtin_docs.rs
 msgctxt "function:set-buffer-read-only"
 msgid ""
 "Make the current buffer read-only (VALUE true) or writable (VALUE false).\n"
@@ -14720,6 +14717,14 @@ msgid ""
 "Turn the minor mode NAME on (VALUE true) or off (VALUE false) in all buffers.\n"
 "\n"
 "(set-global-minor-mode NAME VALUE)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:set-inhibit-read-only"
+msgid ""
+"Let the read-only text of the current buffer be changed (VALUE true), like binding `inhibit-read-only'.\n"
+"\n"
+"(set-inhibit-read-only VALUE)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

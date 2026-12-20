@@ -847,6 +847,18 @@ Ask for each file, with OPERATION in the question."
                             (else (loop (cdr lines) (+ n 1) acc))))))
               files)))
 
+(define (dired-aux--xref-text matches)
+  "Return the text of the *xref* buffer for MATCHES, a list of (FILE LINE TEXT): a heading for each file, then LINE:TEXT."
+  (let loop ((rest matches) (file #f) (out ""))
+    (if (null? rest)
+        out
+        (let ((m (car rest)))
+          (loop (cdr rest)
+                (car m)
+                (string-append out
+                               (if (equal? file (car m)) "" (string-append (car m) "\n"))
+                               (format "%d:%s\n" (cadr m) (caddr m))))))))
+
 (define-command (dired-do-find-regexp . args)
   "Find all matches for REGEXP in all marked files."
   (let* ((names (dired--marked-or-current))
@@ -854,11 +866,7 @@ Ask for each file, with OPERATION in the question."
          (matches (dired-aux--grep regexp (map dired-aux--path names))))
     (if (null? matches)
         (message "No matches for: %s" regexp)
-        (dired-aux--show-output "*xref*"
-                                (apply string-append
-                                       (map (lambda (m)
-                                              (format "%s:%d:%s\n" (car m) (cadr m) (caddr m)))
-                                            matches))))
+        (dired-aux--show-output "*xref*" (dired-aux--xref-text matches)))
     #f))
 
 (define-command (dired-do-find-regexp-and-replace . args)

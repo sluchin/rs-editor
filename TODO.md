@@ -178,9 +178,9 @@
      - `kill-region` は、Emacs と同じく、文字を kill-ring に写してから `Text is read-only: #<buffer 名前>` を知らせる。
   2. [x] view-mode: `s`、`r`、`m`、`'`、`h`、`=`、`.`、`@`、`x`、`%`、数字、`d`、`u`、`o`、`c`、`C`、`E` を足し、`g` と `%` を Emacs と同じにした (`tests/batch/cases/90`)。
      - 未実装: `RET`、`y`、`d`、`u` は、窓ではなく点を動かす (窓だけを動かす `scroll-up-line` が無い)。`z`、`w`、`F`、`Q` も無い。
-  3. [ ] `I`、`N`: Info のモード、Man のモードで開く。`lisp/info.scm` に、`info` の出力を読む入り口を足す。
-     `man` は、`*Man foo*` のバッファで開く (読み込み専用、`q` で戻る)。
-  4. [ ] `A`: `*xref*` を、Emacs と同じ形 (ファイルごとにまとめ、`行:桁:` を付ける) にする。`Q` の後の `C-x s`、`ibuffer` 的な扱いも合わせる。
+  3. [ ] `I`、`N`: Emacs は、`I` が Info のモードで 1 つの節を出し (`n`、`p`、`u` でたどる)、`N` が `man` を非同期で動かす (コマンドを問う)。
+     rs は、`I` が `info` の出力の全てを `*info*` に出し、`N` が `man` を同期で動かして `*Man 名前*` に出す。Info の節のモードが無いので、未実装として残す。
+  4. [x] `A`: `*xref*` を、Emacs と同じ形 (ファイルごとの見出しと `行:本文`) にした (`tests/batch/cases/91`)。
   5. [ ] `$`、`M-$`: TUI とバッチでも、隠した一覧を実際に消して見せる (`dired--hide-listing` を GUI の fold に頼らない形にする)。
   6. [ ] `C-x 5 d`: フレームが入るまで、`C-x 4 d` と同じ (Emacs と違う点として残す)。
   7. [ ] 開始行の `available`: `file-system-info` を足し、`total used in directory` の行と合わせる。
