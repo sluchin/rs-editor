@@ -170,6 +170,26 @@
 - [ ] バックアップ: Emacs は、前の版の名前を変えて `名前~` にする (`backup-by-copying` が `nil`)。今は写す。
 - [ ] `recover-this-file`: Emacs の問いは、`diff` (違いを見る) も受け、自動保存のファイルの一覧を見せる。
 - [x] `C-x d` (dired): dired の中のキー (`RET`、`^`、`g`、`m`、`d` など) と、読み込み専用 (`tests/batch/cases/74-dired-marks`、`75-dired-visit`)。
+- [ ] dired の残りの実装計画 (Emacs と違うところは、Emacs と同じにするか、未実装として残す。上から順に着手する):
+  Emacs と違うところは、Emacs と同じにするか、未実装としてここに残す。上から順に着手する。
+  1. [ ] wdired: ファイル名の外を読み込み専用にする (Emacs は `Text is read-only`)。
+     - core: バッファに、読み込み専用の範囲 (テキストプロパティ `read-only` の部分) を持たせる。
+       挿入と削除で範囲をずらし、範囲の中の変更は `text-read-only` のエラーにする。
+     - Lisp: `put-text-property`、`remove-text-properties` を、`read-only` だけ受ける形で足す。
+     - wdired: 行の、名前より前 (印、権限、日付) と、名前の後ろの改行を、読み込み専用にする。
+       抜けるときは外す。`tests/batch/cases/81` で、Emacs の `Text is read-only` と比べる。
+  2. [ ] view-mode: `RET` と `y` は、Emacs と同じに窓を 1 行送る。`s`、`r`、`m`、`'`、`h` を足す。
+     - `scroll-up-line`、`scroll-down-line` に当たるものを使う。
+  3. [ ] `I`、`N`: Info のモード、Man のモードで開く。`lisp/info.scm` に、`info` の出力を読む入り口を足す。
+     `man` は、`*Man foo*` のバッファで開く (読み込み専用、`q` で戻る)。
+  4. [ ] `A`: `*xref*` を、Emacs と同じ形 (ファイルごとにまとめ、`行:桁:` を付ける) にする。`Q` の後の `C-x s`、`ibuffer` 的な扱いも合わせる。
+  5. [ ] `$`、`M-$`: TUI とバッチでも、隠した一覧を実際に消して見せる (`dired--hide-listing` を GUI の fold に頼らない形にする)。
+  6. [ ] `C-x 5 d`: フレームが入るまで、`C-x 4 d` と同じ (Emacs と違う点として残す)。
+  7. [ ] 開始行の `available`: `file-system-info` を足し、`total used in directory` の行と合わせる。
+     値が毎回変わるので、比較テストでは、その行を除く。
+  8. [ ] `B`: バイトコンパイラは無いので、構文を調べるだけ (Emacs と違う点として残す)。
+  9. [ ] `M-s a C-s`: Emacs のバッチでは比べられないので、Emacs を画面で動かして、ファイルの切り替えの順と、`wrapped` の出し方を確かめる。
+  10. [ ] `V` (run-mail)、`C-t` (image-dired): このエディタにメールと画像が入るまで、未実装。
 - [ ] dired: Emacs 30 は、始めの行に空きの量 (`available`) を出す。今は出さない。
 - [x] dired の `v` (dired-view-file): `lisp/view.scm` の view-mode で開く (`SPC`、`DEL`、`q`、`e`)。Emacs の view-mode にある `s`、`r` (検索の別名)、`m`、`'` (しおり)、`h` は無い。`RET` と `y` は、Emacs は窓を 1 行送るが、ここは点を 1 行動かす。
 - [x] dired の `s` (並べ替え)、`M`、`G`、`O`、`T` (属性を変える)、`S`、`H`、`Y` (リンク)、`!`、`X`、`&` (シェルのコマンド)、`=` (diff)、`y` (ファイルの種類)、`* N`、`* c`、`% g` (`lisp/dired-aux.scm`。`tests/batch/cases/77-dired-aux`、`tui/tests/test_dired_aux.rs`)。違い: `&` は終わるまで待つ。`!` の末尾の `;` と `&` は、特別に扱わない。

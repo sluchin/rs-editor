@@ -580,7 +580,7 @@ fn test_view_mode_reads_a_file_and_goes_back() {
 
 #[test]
 fn test_dired_other_frame_is_dired_other_window() {
-    let (mut fx, dir) = setup("frame");
+    let (fx, dir) = setup("frame");
     fx.app
         .eval(&format!(
             "(dired-other-frame {:?})",

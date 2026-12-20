@@ -307,7 +307,6 @@ A prefix argument means to unmark them instead.  `.' and `..' are never marked."
                                     (string-match-p regexp (read-file-string path))))))
                     "matching file")))
 
-
 ;;; 外のアプリ, Lisp の読み込み, man, info, 印刷
 
 (define (dired-aux--path name)
@@ -703,7 +702,7 @@ CREATOR takes the old and the new absolute names; MARKER is the mark of the new 
 Only the non-directory part of the name is matched, unless WHOLE-NAME."
   (let ((dir (dired--directory))
         (marks (dired--marks))
-                (done '())
+        (done '())
         (places '())
         (skipped 0)
         (failed 0))
@@ -717,9 +716,9 @@ Only the non-directory part of the name is matched, unless WHOLE-NAME."
          (cond ((or (not new) (equal? new from))
                 (set! skipped (+ skipped 1)))
                ((not (dired-aux--query (format "%s `%s' to `%s'?" operation name
-                                                     (if (string-prefix? (string-append dir "/") new)
-                                                         (substring new (+ (string-length dir) 1))
-                                                         new))))
+                                               (if (string-prefix? (string-append dir "/") new)
+                                                   (substring new (+ (string-length dir) 1))
+                                                   new))))
                 (set! skipped (+ skipped 1)))
                ((and (file-exists? new) (not (y-or-n-p (format "Overwrite `%s'?" new))))
                 (set! skipped (+ skipped 1)))
@@ -897,7 +896,6 @@ With a prefix argument, unmark or unflag the files instead."
   "Summarize basic Dired commands."
   (message "d-elete, u-ndelete, x-punge, f-ind, o-ther window, R-ename, C-opy, h-elp")
   #f)
-
 
 ;;; サブディレクトリ
 
@@ -1101,7 +1099,6 @@ that point is in."
       (forward-line 1))
     #f))
 
-
 ;;; 詳細を隠す
 
 (define-command (dired-hide-details-mode . args)
@@ -1126,7 +1123,6 @@ When this minor mode is enabled, details such as file ownership and permissions 
     (message "Dired-Hide-Details mode %s in current buffer" (if on "enabled" "disabled"))
     #f))
 
-
 ;;; 元に戻す
 
 (define-command (dired-undo . args)
@@ -1147,7 +1143,6 @@ You can use it to recover marks, killed lines or subdirs."
     (when (pair? dirs) (dired--set-subdir-list dirs)))
   (dired--move-to-filename)
   #f)
-
 
 ;;; ファイル名だけの isearch
 
@@ -1191,7 +1186,6 @@ You can use it to recover marks, killed lines or subdirs."
   "Search for a regexp through all marked files using Isearch."
   (dired-aux--isearch-marked #t)
   #f)
-
 
 ;;; GnuPG (epa-dired-do-*)
 
