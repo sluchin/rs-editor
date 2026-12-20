@@ -4820,6 +4820,11 @@ msgid "Exit the search and run `occur' on the search string (M-s o)."
 msgstr ""
 
 #: lisp/isearch.scm
+msgctxt "function:isearch--toggle-function"
+msgid "Toggle searching for whole words (M-s w) or symbols (M-s _): FUNCTION is `word' or `symbol'."
+msgstr ""
+
+#: lisp/isearch.scm
 msgctxt "function:isearch--ring-adjust1"
 msgid "Set the search string to the next (ADVANCE) or the previous element of the search ring."
 msgstr ""
@@ -4860,6 +4865,7 @@ msgid ""
 "M-% and C-M-% exit and run query-replace (or query-replace-regexp) on the search string,\n"
 "C-y adds the last kill, C-M-w adds the symbol (or the character) at point, C-M-y adds the character at point,\n"
 "C-M-d deletes the last character and searches again, M-s o runs occur on the search string, M-s c toggles case folding,\n"
+"M-s w and M-s _ toggle searching for whole words and symbols, M-s i is accepted and changes nothing,\n"
 "RET exits, C-g backs up to the last match or, if it was found, cancels the search.\n"
 "Another key exits the search, and is ignored."
 msgstr ""

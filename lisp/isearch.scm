@@ -294,6 +294,12 @@ It is called with the beginning and the end of a match, and returns #f to skip t
     (isearch--done #f)
     (occur (if regexp string (regexp-quote string)))))
 
+(define (isearch--toggle-function function)
+  "Toggle searching for whole words (M-s w) or symbols (M-s _): FUNCTION is `word' or `symbol'."
+  (set! isearch--function (if (eq? isearch--function function) #f function))
+  (set! isearch--regexp #f)
+  (set! isearch--success #t))
+
 (define (isearch--update-ring)
   (when (not (equal? isearch--string ""))
     (let ((ring (if isearch--regexp isearch-regexp-ring isearch-ring)))
@@ -420,6 +426,7 @@ M-e edits the search string in the minibuffer, M-p and M-n edit the previous or 
 M-% and C-M-% exit and run query-replace (or query-replace-regexp) on the search string,
 C-y adds the last kill, C-M-w adds the symbol (or the character) at point, C-M-y adds the character at point,
 C-M-d deletes the last character and searches again, M-s o runs occur on the search string, M-s c toggles case folding,
+M-s w and M-s _ toggle searching for whole words and symbols, M-s i is accepted and changes nothing,
 RET exits, C-g backs up to the last match or, if it was found, cancels the search.
 Another key exits the search, and is ignored."
   (set! isearch--forward forward)
@@ -461,6 +468,10 @@ Another key exits the search, and is ignored."
             ((equal? key "M-s")
              (let ((next (read-key "M-s ")))
                (cond ((equal? next "o") (isearch--occur))
+                     ((member next '("w" "_"))
+                      (isearch--toggle-function (if (equal? next "w") 'word 'symbol))
+                      (loop))
+                     ((equal? next "i") (loop))
                      ((equal? next "c")
                       (set! isearch--fold (if isearch--fold #f 'yes))
                       (set! isearch--success #t)
