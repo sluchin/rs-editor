@@ -9,6 +9,15 @@
           ((equal? (car names) (buffer-name)) (loop (cdr names)))
           (else (car names)))))
 
+(define (other-buffer . args)
+  "Return the most recently selected buffer other than BUFFER (the first argument, default the current one).
+Buffers whose names start with a space are not returned.  If there is no other buffer, return `*scratch*'."
+  (let ((except (if (and (pair? args) (car args)) (car args) (buffer-name))))
+    (let loop ((names (buffer-list)))
+      (cond ((null? names) "*scratch*")
+            ((or (equal? (car names) except) (equal? (substring (car names) 0 1) " ")) (loop (cdr names)))
+            (else (car names))))))
+
 (define-command (switch-to-buffer . args)
   "Display buffer BUFFER-OR-NAME in the selected window.
 If there is no buffer named BUFFER-OR-NAME, create one.
@@ -187,9 +196,9 @@ If there is only one window, split it.  Interactively, read the name in the mini
               (else
                (apply window--display-buffer name (if (pair? args) (cdr args) '()))))))))
 (define (window--buffer-names)
-  "Return the names of the buffers that `next-buffer' and `previous-buffer' may show."
+  "Return the names of the buffers that `next-buffer' and `previous-buffer' may show, in the order they were created."
   (filter (lambda (name) (not (and (> (string-length name) 0) (equal? (substring name 0 1) " "))))
-          (buffer-list)))
+          (buffer-list-by-creation)))
 
 (define (window--cycle-buffer step)
   (let* ((names (window--buffer-names))
@@ -237,7 +246,7 @@ If it is the only window, show another buffer in it instead."
       (set-window-buffer window name)))
 
 (define (window--other-buffer-than name)
-  (let loop ((names (window--buffer-names)))
+  (let loop ((names (filter (lambda (n) (not (equal? (substring n 0 1) " "))) (buffer-list))))
     (cond ((null? names) #f)
           ((equal? (car names) name) (loop (cdr names)))
           (else (car names)))))

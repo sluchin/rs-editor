@@ -71,16 +71,16 @@ fn test_kill_buffer() {
     let second = editor.split_window(Direction::Below);
     editor.set_window_buffer(second, "a").unwrap();
     editor.set_buffer("a").unwrap();
-    // 消したバッファを出していたウィンドウと今のバッファには, 次のバッファを出す
+    // 消したバッファを出していたウィンドウと今のバッファには, 使った最も新しいバッファを出す
     editor.kill_buffer("a").unwrap();
     assert_eq!(editor.buffer_list(), vec![SCRATCH, "b"]);
-    assert_eq!(editor.window_buffer(second), Some("b"));
-    assert_eq!(editor.current_buffer_name(), "b");
+    assert_eq!(editor.window_buffer(second), Some(SCRATCH));
+    assert_eq!(editor.current_buffer_name(), SCRATCH);
     assert_eq!(
         editor.window_buffer(editor.selected_window()),
         Some(SCRATCH)
     );
-    // 最後のバッファ (末尾) を消すと, 一つ前を出す
+    // 出していないバッファを消しても, 出しているバッファは変わらない
     editor.kill_buffer("b").unwrap();
     assert_eq!(editor.window_buffer(second), Some(SCRATCH));
     // 無いバッファは失敗にする. 最後の 1 つを消すと, *scratch* を作り直す
@@ -346,4 +346,26 @@ fn test_window_prev_buffers_and_display_created() {
     editor.delete_other_windows();
     assert!(editor.window_prev_buffers(other).is_empty());
     assert!(!editor.window_display_created(other));
+}
+
+#[test]
+fn test_buffer_list_is_in_the_order_of_use() {
+    let mut editor = Editor::new();
+    editor.get_buffer_create("a");
+    editor.generate_new_buffer("b");
+    assert_eq!(editor.buffer_list(), vec![SCRATCH, "a", "b"]);
+    // ウィンドウを選ぶと, そのバッファが先頭に移る. 作った順は変わらない
+    let second = editor.split_window(Direction::Below);
+    editor.set_window_buffer(second, "b").unwrap();
+    editor.select_window(second).unwrap();
+    assert_eq!(editor.buffer_list(), vec!["b", SCRATCH, "a"]);
+    assert_eq!(editor.buffer_list_by_creation(), vec![SCRATCH, "a", "b"]);
+    // 無いバッファを移しても, 何も起きない
+    editor.record_buffer("none");
+    assert_eq!(editor.buffer_list(), vec!["b", SCRATCH, "a"]);
+    // 名前を変えても, 消しても, 作った順に追う
+    editor.rename_buffer("c", false).unwrap();
+    assert_eq!(editor.buffer_list_by_creation(), vec![SCRATCH, "a", "c"]);
+    editor.kill_buffer("a").unwrap();
+    assert_eq!(editor.buffer_list_by_creation(), vec![SCRATCH, "c"]);
 }

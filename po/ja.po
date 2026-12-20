@@ -12889,6 +12889,15 @@ msgid "Return the name of a buffer other than the current one, or #f if there is
 msgstr "今のバッファでないバッファの名前を返す. 無ければ #f."
 
 #: lisp/window.scm
+msgctxt "function:other-buffer"
+msgid ""
+"Return the most recently selected buffer other than BUFFER (the first argument, default the current one).\n"
+"Buffers whose names start with a space are not returned.  If there is no other buffer, return `*scratch*'."
+msgstr ""
+"BUFFER (最初の引数. 既定は今のバッファ) 以外で, 最も新しく選んだバッファを返す.\n"
+"名前が空白で始まるバッファは返さない. 他のバッファが無ければ `*scratch*' を返す."
+
+#: lisp/window.scm
 msgctxt "function:switch-to-buffer"
 msgid ""
 "Display buffer BUFFER-OR-NAME in the selected window.\n"
@@ -13024,8 +13033,8 @@ msgstr ""
 
 #: lisp/window.scm
 msgctxt "function:window--buffer-names"
-msgid "Return the names of the buffers that `next-buffer' and `previous-buffer' may show."
-msgstr "`next-buffer' と `previous-buffer' が出してよいバッファの名前を返す."
+msgid "Return the names of the buffers that `next-buffer' and `previous-buffer' may show, in the order they were created."
+msgstr "`next-buffer' と `previous-buffer' が出してよいバッファの名前を, 作った順に返す."
 
 #: lisp/window.scm
 msgctxt "function:next-buffer"
@@ -15940,6 +15949,19 @@ msgstr ""
 "dired のバッファのディレクトリか, バッファが訪れているファイルのディレクトリ. Emacs の `default-directory' に当たる.\n"
 "\n"
 "(buffer-default-directory)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:buffer-list-by-creation"
+msgid ""
+"Return the names of all buffers, in the order they were created.\n"
+"The `buffer-list' is in the order the buffers were used, most recent first.\n"
+"\n"
+"(buffer-list-by-creation)"
+msgstr ""
+"全てのバッファの名前を, 作った順に返す.\n"
+"`buffer-list' は, 使った新しい順.\n"
+"\n"
+"(buffer-list-by-creation)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:buffer-minor-mode-p"

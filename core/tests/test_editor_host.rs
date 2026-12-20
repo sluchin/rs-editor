@@ -660,7 +660,7 @@ fn test_showing_buffers_in_windows() {
     // 選んだウィンドウを出し直す
     assert_eq!(
         run_last("(pop-to-buffer-same-window \"d\") (list (current-buffer) (window-buffer) (buffer-list))"),
-        "(\"d\" \"d\" (\"*scratch*\" \"d\"))"
+        "(\"d\" \"d\" (\"d\" \"*scratch*\"))"
     );
 }
 
@@ -1106,5 +1106,13 @@ fn test_window_prev_buffers_ops() {
     assert_eq!(
         run_last("(split-window) (display-buffer \"x\") (list (window-display-created-p 1) (window-display-created-p 2))"),
         "(#f #f)"
+    );
+}
+
+#[test]
+fn test_buffer_list_order_ops() {
+    assert_eq!(
+        run_last("(get-buffer-create \"a\") (get-buffer-create \"b\") (switch-to-buffer \"b\") (list (buffer-list) (buffer-list-by-creation))"),
+        "((\"b\" \"*scratch*\" \"a\") (\"*scratch*\" \"a\" \"b\"))"
     );
 }

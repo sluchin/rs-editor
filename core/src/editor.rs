@@ -36,6 +36,8 @@ pub fn prefix_numeric_value(arg: Option<PrefixArg>) -> i64 {
 pub struct Editor {
     /// バッファ (開いた順).
     buffers: Vec<Buffer>,
+    /// バッファの名前 (作った順. `buffers` は, 使った新しい順に並べ替える).
+    created: Vec<String>,
     /// 今のバッファの名前 (Emacs の `current-buffer`. 選んだウィンドウのバッファと違うことがある).
     current: String,
     /// ウィンドウの分け方.
@@ -104,6 +106,7 @@ impl Editor {
     pub fn new() -> Self {
         Editor {
             buffers: vec![Buffer::new(SCRATCH)],
+            created: vec![SCRATCH.to_string()],
             current: SCRATCH.to_string(),
             layout: Layout::Window(1),
             window_buffers: BTreeMap::from([(1, SCRATCH.to_string())]),
@@ -168,9 +171,22 @@ impl Editor {
         }
     }
 
-    /// バッファの名前 (開いた順. Emacs の `buffer-list`).
+    /// バッファの名前 (使った新しい順. Emacs の `buffer-list`).
     pub fn buffer_list(&self) -> Vec<String> {
         self.buffers.iter().map(|b| b.name().to_string()).collect()
+    }
+
+    /// バッファの名前 (作った順).
+    pub fn buffer_list_by_creation(&self) -> Vec<String> {
+        self.created.clone()
+    }
+
+    /// バッファを, 使った新しい順の先頭に移します (Emacs の `record-buffer`). バッファが無ければ, 何もしない.
+    pub fn record_buffer(&mut self, name: &str) {
+        if let Some(index) = self.buffers.iter().position(|b| b.name() == name) {
+            let buffer = self.buffers.remove(index);
+            self.buffers.insert(0, buffer);
+        }
     }
 
     /// 名前のバッファ (Emacs の `get-buffer`).
@@ -187,6 +203,7 @@ impl Editor {
     pub fn get_buffer_create(&mut self, name: &str) -> &mut Buffer {
         if self.get_buffer(name).is_none() {
             self.buffers.push(Buffer::new(name));
+            self.created.push(name.to_string());
         }
         self.get_buffer_mut(name).unwrap()
     }
@@ -204,6 +221,7 @@ impl Editor {
             n += 1;
         }
         self.buffers.push(Buffer::new(&candidate));
+        self.created.push(candidate.clone());
         candidate
     }
 
@@ -259,6 +277,7 @@ impl Editor {
         };
         self.current_buffer_mut().set_name(&new);
         self.current = new.clone();
+        self.created.iter_mut().for_each(rename);
         self.window_buffers.values_mut().for_each(rename);
         self.window_prev
             .values_mut()
@@ -335,13 +354,13 @@ impl Editor {
             .position(|b| b.name() == name)
             .ok_or_else(|| format!("No such buffer: {name}"))?;
         self.buffers.remove(index);
+        self.created.retain(|n| n != name);
         if self.buffers.is_empty() {
             self.buffers.push(Buffer::new(SCRATCH));
+            self.created.push(SCRATCH.to_string());
         }
-        // 前のバッファの次に開いたものを, 代わりに出す
-        let other = self.buffers[index.min(self.buffers.len() - 1)]
-            .name()
-            .to_string();
+        // 使った最も新しいバッファを, 代わりに出す (Emacs の `other-buffer`)
+        let other = self.buffers[0].name().to_string();
         for names in self.window_prev.values_mut() {
             names.retain(|n| n != name);
         }
@@ -460,6 +479,7 @@ impl Editor {
             .ok_or_else(|| format!("No such window: {window}"))?
             .clone();
         self.selected = window;
+        self.record_buffer(&name);
         self.current = name;
         Ok(())
     }

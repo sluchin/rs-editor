@@ -328,7 +328,7 @@ fn test_opening_files_from_the_arguments() {
     assert_eq!(fx.text(), "from b");
     assert_eq!(
         fx.app.host().editor().buffer_list(),
-        vec!["*scratch*", "a.txt", "b.txt"]
+        vec!["b.txt", "a.txt", "*scratch*"]
     );
     // 開けないものは, 始められない
     let bad = dir.path().join("bad.bin");

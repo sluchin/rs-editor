@@ -538,6 +538,12 @@ impl<U: Host> EditorHost<U> {
     ) -> Result<Option<Outcome>, Error> {
         let value = match op {
             "buffer-list" => Value::List(ed.buffer_list().into_iter().map(Value::String).collect()),
+            "buffer-list-by-creation" => Value::List(
+                ed.buffer_list_by_creation()
+                    .into_iter()
+                    .map(Value::String)
+                    .collect(),
+            ),
             "get-buffer" => ed
                 .get_buffer(text(op, args, 0)?)
                 .map_or_else(nil, |b| Value::String(b.name().to_string())),

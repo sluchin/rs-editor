@@ -11325,6 +11325,13 @@ msgid "Return the name of a buffer other than the current one, or #f if there is
 msgstr ""
 
 #: lisp/window.scm
+msgctxt "function:other-buffer"
+msgid ""
+"Return the most recently selected buffer other than BUFFER (the first argument, default the current one).\n"
+"Buffers whose names start with a space are not returned.  If there is no other buffer, return `*scratch*'."
+msgstr ""
+
+#: lisp/window.scm
 msgctxt "function:switch-to-buffer"
 msgid ""
 "Display buffer BUFFER-OR-NAME in the selected window.\n"
@@ -11433,7 +11440,7 @@ msgstr ""
 
 #: lisp/window.scm
 msgctxt "function:window--buffer-names"
-msgid "Return the names of the buffers that `next-buffer' and `previous-buffer' may show."
+msgid "Return the names of the buffers that `next-buffer' and `previous-buffer' may show, in the order they were created."
 msgstr ""
 
 #: lisp/window.scm
@@ -14274,6 +14281,15 @@ msgid ""
 "The directory of a Dired buffer, or of the file the buffer visits; Emacs's `default-directory'.\n"
 "\n"
 "(buffer-default-directory)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:buffer-list-by-creation"
+msgid ""
+"Return the names of all buffers, in the order they were created.\n"
+"The `buffer-list' is in the order the buffers were used, most recent first.\n"
+"\n"
+"(buffer-list-by-creation)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
