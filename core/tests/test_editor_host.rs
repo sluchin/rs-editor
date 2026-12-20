@@ -1088,6 +1088,17 @@ fn test_set_tab_bar_takes_a_list_of_names() {
 }
 
 #[test]
+fn test_window_hscroll_ops() {
+    // 横にずらした桁 (負の数は 0). 窓は, 番号か, 選んでいる窓 (#f)
+    assert_eq!(run_last("(window-hscroll #f)"), "0");
+    assert_eq!(
+        run_last("(set-window-hscroll #f 7) (window-hscroll 1)"),
+        "7"
+    );
+    assert_eq!(run_last("(set-window-hscroll 1 -3)"), "0");
+}
+
+#[test]
 fn test_window_prev_buffers_ops() {
     // 前に出していたバッファ (新しい順). 隠したバッファは履歴から外せる
     assert_eq!(

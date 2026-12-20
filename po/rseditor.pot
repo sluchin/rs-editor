@@ -8484,6 +8484,35 @@ msgid ""
 msgstr ""
 
 #: lisp/simple.scm
+msgctxt "function:make-string"
+msgid "Return a newly created string of length LENGTH, with CHAR in each element."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:window-width"
+msgid "Return the width of WINDOW (the selected window if omitted) in columns."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:window-body-width"
+msgid "Return the width of the text area of WINDOW (the selected window if omitted) in columns."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:scroll-left"
+msgid ""
+"Scroll the selected window to the left by N columns (nearly a window width without an argument).\n"
+"Return the new number of columns the window is scrolled.  This is a disabled command."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:scroll-right"
+msgid ""
+"Scroll the selected window to the right by N columns (nearly a window width without an argument).\n"
+"Return the new number of columns the window is scrolled."
+msgstr ""
+
+#: lisp/simple.scm
 msgctxt "variable:left-margin"
 msgid "Column for the default `indent-line-function' and the margin of the centering commands."
 msgstr ""
@@ -15160,6 +15189,14 @@ msgid ""
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:set-window-hscroll"
+msgid ""
+"Scroll WINDOW to the left by COLUMNS columns (0 shows the whole line again).\n"
+"\n"
+"(set-window-hscroll WINDOW COLUMNS)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:split-root-window"
 msgid ""
 "Split the root window of the frame in two.\n"
@@ -15361,6 +15398,14 @@ msgid ""
 "Remove the buffer NAME from the buffers WINDOW showed before.\n"
 "\n"
 "(window-forget-prev-buffer WINDOW NAME)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:window-hscroll"
+msgid ""
+"Return how many columns WINDOW is scrolled to the left (0 if it is not scrolled).\n"
+"\n"
+"(window-hscroll WINDOW)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

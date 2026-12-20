@@ -369,3 +369,40 @@ fn test_buffer_list_is_in_the_order_of_use() {
     editor.kill_buffer("a").unwrap();
     assert_eq!(editor.buffer_list_by_creation(), vec![SCRATCH, "c"]);
 }
+
+#[test]
+fn test_window_hscroll_and_auto_hscroll() {
+    let mut editor = Editor::new();
+    editor.set_screen_size(24, 40);
+    assert_eq!(editor.window_hscroll(1), 0);
+    editor.set_window_hscroll(1, 7);
+    assert_eq!(editor.window_hscroll(1), 7);
+    editor.set_window_hscroll(1, 0);
+    assert_eq!(editor.window_hscroll(1), 0);
+    // 見えるあいだは動かさない. 右の端から 5 桁より内に入ったら, カーソルを真ん中に置く
+    editor.current_buffer_mut().insert(&"a".repeat(30));
+    editor.auto_hscroll();
+    assert_eq!(editor.window_hscroll(1), 0);
+    editor.current_buffer_mut().insert(&"a".repeat(70));
+    editor.auto_hscroll();
+    assert_eq!(editor.window_hscroll(1), 80);
+    // 左の端から 5 桁より内に入っても, 真ん中に置く
+    editor.current_buffer_mut().set_point(82);
+    editor.auto_hscroll();
+    assert_eq!(editor.window_hscroll(1), 62);
+    editor.current_buffer_mut().set_point(70);
+    editor.auto_hscroll();
+    assert_eq!(editor.window_hscroll(1), 62);
+    // 分けた窓は 0 から. 窓を消すか, ほかの窓を消すと, ずらした桁は消える
+    let new = editor.split_window(Direction::Right);
+    assert_eq!(editor.window_hscroll(new), 0);
+    editor.set_window_hscroll(new, 3);
+    editor.delete_window(new).unwrap();
+    assert_eq!(editor.window_hscroll(new), 0);
+    let new = editor.split_window(Direction::Right);
+    editor.set_window_hscroll(new, 3);
+    editor.select_window(1).unwrap();
+    editor.delete_other_windows();
+    assert_eq!(editor.window_hscroll(new), 0);
+    assert_eq!(editor.window_hscroll(1), 62);
+}

@@ -9555,6 +9555,39 @@ msgstr ""
 "バッファの始めではエラーにする."
 
 #: lisp/simple.scm
+msgctxt "function:make-string"
+msgid "Return a newly created string of length LENGTH, with CHAR in each element."
+msgstr "長さ LENGTH の, どの要素も CHAR の, 新しい文字列を返す."
+
+#: lisp/simple.scm
+msgctxt "function:window-width"
+msgid "Return the width of WINDOW (the selected window if omitted) in columns."
+msgstr "WINDOW (省けば, 選んでいるウィンドウ) の幅を, 桁で返す."
+
+#: lisp/simple.scm
+msgctxt "function:window-body-width"
+msgid "Return the width of the text area of WINDOW (the selected window if omitted) in columns."
+msgstr "WINDOW (省けば, 選んでいるウィンドウ) の, 文字を出す部分の幅を, 桁で返す."
+
+#: lisp/simple.scm
+msgctxt "function:scroll-left"
+msgid ""
+"Scroll the selected window to the left by N columns (nearly a window width without an argument).\n"
+"Return the new number of columns the window is scrolled.  This is a disabled command."
+msgstr ""
+"選んでいるウィンドウを, N 桁だけ左へずらす (引数が無ければ, ウィンドウの幅に近い桁数).\n"
+"新しくずらした桁の数を返す.  使えないコマンドである."
+
+#: lisp/simple.scm
+msgctxt "function:scroll-right"
+msgid ""
+"Scroll the selected window to the right by N columns (nearly a window width without an argument).\n"
+"Return the new number of columns the window is scrolled."
+msgstr ""
+"選んでいるウィンドウを, N 桁だけ右へずらす (引数が無ければ, ウィンドウの幅に近い桁数).\n"
+"新しくずらした桁の数を返す."
+
+#: lisp/simple.scm
 msgctxt "variable:left-margin"
 msgid "Column for the default `indent-line-function' and the margin of the centering commands."
 msgstr "標準の `indent-line-function' の桁と, 中央に寄せる命令の左の余白."
@@ -17139,6 +17172,17 @@ msgstr ""
 "(set-tab-bar NAMES CURRENT)"
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:set-window-hscroll"
+msgid ""
+"Scroll WINDOW to the left by COLUMNS columns (0 shows the whole line again).\n"
+"\n"
+"(set-window-hscroll WINDOW COLUMNS)"
+msgstr ""
+"WINDOW を左へ COLUMNS 桁ずらす (0 なら, 行の全体をまた見せる).\n"
+"\n"
+"(set-window-hscroll WINDOW COLUMNS)"
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:split-root-window"
 msgid ""
 "Split the root window of the frame in two.\n"
@@ -17420,6 +17464,17 @@ msgstr ""
 "WINDOW が前に出していたバッファから, バッファ NAME を外す.\n"
 "\n"
 "(window-forget-prev-buffer WINDOW NAME)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:window-hscroll"
+msgid ""
+"Return how many columns WINDOW is scrolled to the left (0 if it is not scrolled).\n"
+"\n"
+"(window-hscroll WINDOW)"
+msgstr ""
+"WINDOW を左へ何桁ずらしているかを返す (ずらしていなければ 0).\n"
+"\n"
+"(window-hscroll WINDOW)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:window-prev-buffers"

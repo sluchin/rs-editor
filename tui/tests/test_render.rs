@@ -514,3 +514,27 @@ fn test_token_styles_in_256_colors() {
         );
     }
 }
+
+#[test]
+fn test_truncated_lines_are_shown_from_the_hscroll_column() {
+    let truncate = Display {
+        truncate_lines: true,
+        ..Display::default()
+    };
+    let mut editor = Editor::new();
+    editor.current_buffer_mut().insert("abcdefghij\nあいうえお");
+    editor.set_window_hscroll(1, 3);
+    let frame = render_with(&editor, &mut BTreeMap::new(), 6, 4, "", None, truncate);
+    assert_eq!(&frame.lines()[..2], ["defg", " うえ"]);
+    // 切らない設定では, ずらさない
+    let frame = render_with(
+        &editor,
+        &mut BTreeMap::new(),
+        6,
+        4,
+        "",
+        None,
+        Display::default(),
+    );
+    assert_eq!(&frame.lines()[..2], ["あい", "うえ"]);
+}

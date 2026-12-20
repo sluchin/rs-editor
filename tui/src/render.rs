@@ -236,6 +236,12 @@ pub fn render_with(
         let buffer = editor
             .get_buffer(editor.window_buffer(rect.id).unwrap())
             .unwrap();
+        // 切る設定なら, 行は折り返さず, 横にずらした桁 (`window-hscroll`) から出す
+        let (wrap_width, left) = if display.truncate_lines {
+            (usize::MAX / 2, editor.window_hscroll(rect.id))
+        } else {
+            (width, 0)
+        };
         let top = tops.entry(rect.id).or_insert(0);
         // 絞り込んでいれば, 見える範囲の最初の行から
         *top = (*top).max(buffer.first_line());
@@ -251,7 +257,7 @@ pub fn render_with(
             };
             let fits = |top: usize| -> bool {
                 let above: usize = (top..point_line)
-                    .map(|l| rows_for(&buffer.line_text(l), width, display).len())
+                    .map(|l| rows_for(&buffer.line_text(l), wrap_width, display).len())
                     .sum();
                 above + in_line < text_rows
             };
@@ -260,7 +266,7 @@ pub fn render_with(
             }
         }
         let (in_cursor_row, cursor_col) = if display.truncate_lines {
-            (0, buffer.current_column())
+            (0, buffer.current_column().saturating_sub(left))
         } else {
             cursor_cell(buffer, width)
         };
@@ -268,19 +274,25 @@ pub fn render_with(
         let mut line = *top;
         while row < text_rows && line < buffer.line_count() {
             let text = buffer.line_text(line);
-            let marks = wrap_marks(&text, width, &buffer.highlighted_spans(line));
-            let tokens = wrap_tokens(&text, width, &buffer.line_token_spans(line));
-            for (i, cells) in rows_for(&text, width, display).into_iter().enumerate() {
+            let marks = wrap_marks(&text, wrap_width, &buffer.highlighted_spans(line));
+            let tokens = wrap_tokens(&text, wrap_width, &buffer.line_token_spans(line));
+            for (i, cells) in rows_for(&text, wrap_width, display).into_iter().enumerate() {
                 if row >= text_rows {
                     break;
                 }
-                for (x, ch) in cells.into_iter().enumerate().take(width) {
+                for (x, ch) in cells.into_iter().skip(left).enumerate().take(width) {
+                    // 幅の広い文字の, 後ろ半分から出すときは, 空白にする
+                    let ch = if x == 0 && ch == '\0' { ' ' } else { ch };
                     let underline = marks
                         .get(i)
-                        .and_then(|m| m.get(x))
+                        .and_then(|m| m.get(x + left))
                         .copied()
                         .unwrap_or(false);
-                    let token = tokens.get(i).and_then(|t| t.get(x)).copied().flatten();
+                    let token = tokens
+                        .get(i)
+                        .and_then(|t| t.get(x + left))
+                        .copied()
+                        .flatten();
                     frame.cells[y0 + row][x0 + x] = Cell {
                         ch,
                         reverse: false,

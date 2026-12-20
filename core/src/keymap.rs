@@ -31,6 +31,8 @@ const DEFAULT: &[(&str, &str)] = &[
     ("M-b", "backward-word"),
     ("M-m", "back-to-indentation"),
     ("C-x C-n", "set-goal-column"),
+    ("C-x <", "scroll-left"),
+    ("C-x >", "scroll-right"),
     ("C-x SPC", "rectangle-mark-mode"),
     ("C-x r k", "kill-rectangle"),
     ("C-x r y", "yank-rectangle"),

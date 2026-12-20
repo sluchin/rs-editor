@@ -120,6 +120,9 @@ impl App {
         editor.set_screen_size(rows, cols);
         let message = state.message.clone();
         let display = state.display;
+        if display.truncate_lines {
+            editor.auto_hscroll();
+        }
         let frame = render_with(
             &editor,
             &mut state.tops,

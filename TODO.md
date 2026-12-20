@@ -244,7 +244,11 @@
 - [x] `next-error` で、`occur` と `multi-occur` の結果も使う (Emacs の `occur-next-error` と同じく、一致の始めと終わりを越えて動く)。
 - [ ] `*grep*` の中の、今の行の印 (`=>`) と強調。
 - [x] `M-g i` (imenu): 定義の一覧から選んで移る (Scheme、Emacs Lisp、C、C++、Rust、TypeScript、Org の行を正規表現で読む。構文木は使わない。メニューバー、`imenu-add-to-menubar`、`C-u` は無い)。
-- [ ] `C-M-l` (reposition-window), `C-x <` / `C-x >` (scroll-left / scroll-right): 画面の位置。
+- [x] `C-x <` / `C-x >` (scroll-left / scroll-right): ウィンドウを横にずらす (`window-hscroll`、`set-window-hscroll`。`tests/batch/cases/112`)。
+      `scroll-left` は、Emacs と同じく、使えない (disabled) コマンド。長い行を切る設定 (`truncate-lines`) のときだけ、画面が変わる。
+      カーソルが端から 5 桁より内に入ると、真ん中に置く (`auto-hscroll-mode`、`hscroll-step` が 0 のとき。バッチでは確かめられない)。GUI (Tauri) は、行を切る設定が無いので、ずらさない。
+- [ ] `C-M-l` (reposition-window): 画面の位置。
+- [ ] 使えない (disabled) コマンドのうち、`erase-buffer`、`narrow-to-region`、`narrow-to-page` は、まだ確かめない。
 - [x] `C-x C-@` (pop-global-mark)。
 - [x] `C-u C-SPC` (前のマークへ戻る。 mark-ring): マークの履歴 (`tests/batch/cases/61-repeat`)。
 

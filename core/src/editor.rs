@@ -72,6 +72,8 @@ pub struct Editor {
     pub dedicated: BTreeMap<usize, String>,
     /// ウィンドウごとの, 前に出していたバッファの名前 (Emacs の `window-prev-buffers`. 新しいものが先).
     window_prev: BTreeMap<usize, Vec<String>>,
+    /// ウィンドウごとの, 横にずらした桁の数 (Emacs の `window-hscroll`).
+    window_hscroll: BTreeMap<usize, usize>,
     /// `display-buffer` が分けて作ったウィンドウと, そこに出したバッファの名前 (Emacs の `quit-restore` ウィンドウパラメーター).
     display_created: BTreeMap<usize, String>,
     /// 全てのバッファで入れている副モード (`line-number`, `column-number`, `global-hl-line` の `hl-line` など).
@@ -124,6 +126,7 @@ impl Editor {
             string_match: None,
             dedicated: BTreeMap::new(),
             window_prev: BTreeMap::new(),
+            window_hscroll: BTreeMap::new(),
             display_created: BTreeMap::new(),
             global_modes: BTreeSet::from(
                 [
@@ -448,6 +451,35 @@ impl Editor {
         }
     }
 
+    /// ウィンドウを横にずらした桁の数 (Emacs の `window-hscroll`).
+    pub fn window_hscroll(&self, window: usize) -> usize {
+        self.window_hscroll.get(&window).copied().unwrap_or(0)
+    }
+
+    /// ウィンドウを横にずらす桁の数を決めます.
+    pub fn set_window_hscroll(&mut self, window: usize, columns: usize) {
+        if columns == 0 {
+            self.window_hscroll.remove(&window);
+        } else {
+            self.window_hscroll.insert(window, columns);
+        }
+    }
+
+    /// 選んでいるウィンドウを, カーソルが見えるように横にずらします (長い行を切る設定のとき. Emacs の `auto-hscroll-mode`).
+    /// カーソルが端から `hscroll-margin` (5) 桁より内に入ったら, カーソルを真ん中に置く (`hscroll-step` が 0 のとき).
+    pub fn auto_hscroll(&mut self) {
+        const MARGIN: usize = 5;
+        let window = self.selected;
+        let width = self.window_total_width(window).unwrap_or(usize::MAX / 2);
+        let column = self.current_buffer().current_column();
+        let left = self.window_hscroll(window);
+        let off_right = column + MARGIN >= left + width;
+        let off_left = left > 0 && column < left + MARGIN;
+        if off_right || off_left {
+            self.set_window_hscroll(window, column.saturating_sub(width / 2));
+        }
+    }
+
     /// ウィンドウが前に出していたバッファの名前 (Emacs の `window-prev-buffers`. 新しいものが先).
     pub fn window_prev_buffers(&self, window: usize) -> Vec<String> {
         self.window_prev.get(&window).cloned().unwrap_or_default()
@@ -523,6 +555,7 @@ impl Editor {
                 self.layout = layout;
                 self.window_buffers.remove(&window);
                 self.window_prev.remove(&window);
+                self.window_hscroll.remove(&window);
                 self.display_created.remove(&window);
                 if self.selected == window {
                     // 消したウィンドウの前 (無ければ次) のウィンドウを選ぶ
@@ -542,6 +575,7 @@ impl Editor {
         self.window_buffers = BTreeMap::from([(self.selected, shown)]);
         let selected = self.selected;
         self.window_prev.retain(|window, _| *window == selected);
+        self.window_hscroll.retain(|window, _| *window == selected);
         self.display_created.retain(|window, _| *window == selected);
     }
 

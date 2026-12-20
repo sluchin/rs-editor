@@ -793,6 +793,16 @@ impl<U: Host> EditorHost<U> {
                         .collect(),
                 )
             }
+            "window-hscroll" => {
+                let w = window(ed, op, args, 0)?;
+                Value::Number(ed.window_hscroll(w) as f64)
+            }
+            "set-window-hscroll" => {
+                let w = window(ed, op, args, 0)?;
+                let columns = int(op, args, 1)?.max(0) as usize;
+                ed.set_window_hscroll(w, columns);
+                Value::Number(columns as f64)
+            }
             "window-display-created-p" => {
                 let w = window(ed, op, args, 0)?;
                 Value::Boolean(ed.window_display_created(w))

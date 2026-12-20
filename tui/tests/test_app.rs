@@ -526,6 +526,25 @@ fn test_display_options_follow_the_lisp_variables() {
 }
 
 #[test]
+fn test_truncated_lines_scroll_to_the_cursor_and_with_scroll_left() {
+    let mut fx = Fixture::new();
+    fx.app.eval("(set! truncate-lines #t)").unwrap();
+    // カーソルが右の端に近づくと, 窓を横にずらして, カーソルを真ん中に置く (窓の幅は 30)
+    fx.press(&["a"; 40].join(" "));
+    fx.app.draw();
+    assert_eq!(fx.app.eval("(window-hscroll #f)").unwrap(), "25");
+    let frame = fx.frames.lock().unwrap().last().unwrap().clone();
+    assert_eq!(frame.lines()[0], "a".repeat(15));
+    assert_eq!(frame.cursor, (0, 15));
+    // C-x > で戻し, C-x < (使えないコマンドなので SPC で 1 回だけ) で進める. 入力を読んでいるあいだも, 同じに描く
+    fx.press("C-x > C-x < SPC");
+    assert_eq!(fx.app.eval("(window-hscroll #f)").unwrap(), "25");
+    fx.press("C-u 3 C-x >");
+    assert_eq!(fx.app.eval("(window-hscroll #f)").unwrap(), "22");
+    fx.press("M-x C-g");
+}
+
+#[test]
 fn test_sexp_and_sentence_keys() {
     let mut fx = Fixture::new();
     fx.press("( a SPC b ) SPC c . SPC SPC d . C-a");

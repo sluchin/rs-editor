@@ -144,7 +144,7 @@ If goal-column is a number, move to that column instead.  Signal an error at the
 (define disabled-command-function #t
   "Non-nil means that a disabled command asks before it runs.  Answering ! turns this off for the session.")
 
-(define disabled-commands '(upcase-region downcase-region set-goal-column)
+(define disabled-commands '(upcase-region downcase-region set-goal-column scroll-left)
   "The commands that ask before they run when they are invoked from a key or M-x (Emacs marks them disabled).")
 
 (define (simple--disabled-ok command)
@@ -285,6 +285,35 @@ Signal an error at the end of the buffer."
 Signal an error at the beginning of the buffer."
   (if (bobp) (signal 'beginning-of-buffer '()))
   (forward-line (- 2 (window-body-height))))
+
+(define (make-string length char . multibyte)
+  "Return a newly created string of length LENGTH, with CHAR in each element."
+  (let ((one (char-to-string char)))
+    (let loop ((i 0) (parts '()))
+      (if (>= i length) (apply string-append parts) (loop (+ i 1) (cons one parts))))))
+
+(define (window-width . window)
+  "Return the width of WINDOW (the selected window if omitted) in columns."
+  (apply window-total-width window))
+
+(define (window-body-width . window)
+  "Return the width of the text area of WINDOW (the selected window if omitted) in columns."
+  (apply window-total-width window))
+
+(define-command (scroll-left . args)
+  "Scroll the selected window to the left by N columns (nearly a window width without an argument).
+Return the new number of columns the window is scrolled.  This is a disabled command."
+  (when (simple--disabled-ok 'scroll-left)
+    (let ((arg (if (null? args) (current-prefix-arg) (car args))))
+      (set-window-hscroll #f (+ (window-hscroll #f)
+                                (if arg (prefix-numeric-value arg) (- (window-width) 2)))))))
+
+(define-command (scroll-right . args)
+  "Scroll the selected window to the right by N columns (nearly a window width without an argument).
+Return the new number of columns the window is scrolled."
+  (let ((arg (if (null? args) (current-prefix-arg) (car args))))
+    (set-window-hscroll #f (- (window-hscroll #f)
+                              (if arg (prefix-numeric-value arg) (- (window-width) 2))))))
 
 (define left-margin 0
   "Column for the default `indent-line-function' and the margin of the centering commands.")
