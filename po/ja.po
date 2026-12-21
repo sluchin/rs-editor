@@ -5653,6 +5653,18 @@ msgid "Add the last kill to the search string (C-y)."
 msgstr "最後に kill した文字列を, 検索の文字列に加える (C-y)."
 
 #: lisp/isearch.scm
+msgctxt "function:isearch--yank-pop"
+msgid ""
+"Replace the text that C-y or M-y added by the next older kill (M-y).\n"
+"If YANKED is false, the last key did not yank, and M-y adds the last kill like C-y."
+msgstr ""
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--yank-until-char"
+msgid "Add the text from point (or the end of the match) up to a character that is read (C-M-z)."
+msgstr ""
+
+#: lisp/isearch.scm
 msgctxt "function:isearch--del-char"
 msgid "Delete the last character of the search string and search again (C-M-d)."
 msgstr "検索の文字列の最後の 1 文字を消して, もう一度探す (C-M-d)."
@@ -5711,7 +5723,8 @@ msgid ""
 "C-w adds the word at point, C-q quotes the next key, M-r toggles the regexp mode, M-c toggles case folding,\n"
 "M-e edits the search string in the minibuffer, M-p and M-n edit the previous or next search string,\n"
 "M-% and C-M-% exit and run query-replace (or query-replace-regexp) on the search string,\n"
-"C-y adds the last kill, C-M-w adds the symbol (or the character) at point, C-M-y adds the character at point,\n"
+"C-y adds the last kill, M-y replaces it by an older kill, C-M-z adds the text up to a character,\n"
+"C-M-w adds the symbol (or the character) at point, C-M-y adds the character at point,\n"
 "C-M-d deletes the last character and searches again, M-s o runs occur on the search string, M-s c toggles case folding,\n"
 "M-s w and M-s _ toggle searching for whole words and symbols, M-s i is accepted and changes nothing,\n"
 "M-s SPC toggles matching any white space for a space,\n"
@@ -5724,7 +5737,8 @@ msgstr ""
 "C-w は点の単語を加える. C-q は次のキーをそのまま入れる. M-r は正規表現のモードを切り替える. M-c は大文字と小文字の区別を切り替える,\n"
 "M-e は検索の文字列をミニバッファで直す. M-p と M-n は前か次の検索の文字列を直させる,\n"
 "M-% と C-M-% は検索をやめて, 検索の文字列を query-replace (か query-replace-regexp) で置き換える,\n"
-"C-y は最後に kill した文字列を加える. C-M-w は点のシンボル (か 1 文字) を加える. C-M-y は点の 1 文字を加える,\n"
+"C-y は最後に kill した文字列を加える. M-y はそれを古い kill に替える. C-M-z は文字までの文字列を加える,\n"
+"C-M-w は点のシンボル (か 1 文字) を加える. C-M-y は点の 1 文字を加える,\n"
 "C-M-d は最後の文字を消して, もう一度探す. M-s o は検索の文字列で occur を動かす. M-s c は大文字と小文字の区別を切り替える,\n"
 "M-s w と M-s _ は, 単語と記号全体の検索を切り替える. M-s i は受け付けるが, 何も変えない,\n"
 "M-s SPC は, 空白に, どんな空白でも合うかを切り替える,\n"
@@ -14683,6 +14697,10 @@ msgstr "Info のファイル %s が見つかりません"
 #: lisp/info.scm
 msgid "Couldn't find documentation for %s"
 msgstr "%s の説明が見つかりません"
+
+#: lisp/isearch.scm
+msgid "Yank until character: "
+msgstr ""
 
 #: lisp/isearch.scm
 msgid "Mark saved where search started"

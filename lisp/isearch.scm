@@ -303,6 +303,26 @@ It is called with the beginning and the end of a match, and returns #f to skip t
   "Add the last kill to the search string (C-y)."
   (isearch--add (current-kill 0)))
 
+(define (isearch--yank-pop yanked)
+  "Replace the text that C-y or M-y added by the next older kill (M-y).
+If YANKED is false, the last key did not yank, and M-y adds the last kill like C-y."
+  (if yanked
+      (begin
+        (isearch--delete-char)
+        (isearch--add (current-kill 1)))
+      (isearch--yank-kill)))
+
+(define (isearch--yank-until-char)
+  "Add the text from point (or the end of the match) up to a character that is read (C-M-z)."
+  (let* ((key (read-key "Yank until character: "))
+         (char (cond ((member key '("SPC" "Space")) " ")
+                     ((equal? key "Enter") "\n")
+                     (else key))))
+    (isearch--yank-internal
+     (lambda ()
+       (search-forward char)
+       (backward-char 1)))))
+
 (define (isearch--del-char)
   "Delete the last character of the search string and search again (C-M-d)."
   (when (> (string-length isearch--string) 0)
@@ -446,7 +466,8 @@ The keys: C-s and C-r repeat the search forward or backward, DEL deletes the las
 C-w adds the word at point, C-q quotes the next key, M-r toggles the regexp mode, M-c toggles case folding,
 M-e edits the search string in the minibuffer, M-p and M-n edit the previous or next search string,
 M-% and C-M-% exit and run query-replace (or query-replace-regexp) on the search string,
-C-y adds the last kill, C-M-w adds the symbol (or the character) at point, C-M-y adds the character at point,
+C-y adds the last kill, M-y replaces it by an older kill, C-M-z adds the text up to a character,
+C-M-w adds the symbol (or the character) at point, C-M-y adds the character at point,
 C-M-d deletes the last character and searches again, M-s o runs occur on the search string, M-s c toggles case folding,
 M-s w and M-s _ toggle searching for whole words and symbols, M-s i is accepted and changes nothing,
 M-s SPC toggles matching any white space for a space,
@@ -475,54 +496,56 @@ Another key exits the search, and is ignored."
         (set! isearch--error (caddr initial))
         (isearch--push-state)))
   (if (and (pair? initial) (car initial)) (isearch--add (car initial)))
-  (let loop ()
+  (let loop ((yanked #f))
     (let ((key (read-key (isearch--prompt) #t)))
-      (cond ((equal? key "C-s") (isearch--repeat #t) (loop))
-            ((equal? key "C-r") (isearch--repeat #f) (loop))
-            ((member key '("Backspace" "Delete")) (isearch--delete-char) (loop))
+      (cond ((equal? key "C-y") (isearch--yank-kill) (loop #t))
+            ((equal? key "M-y") (isearch--yank-pop yanked) (loop #t))
+            ((equal? key "C-M-z") (isearch--yank-until-char) (loop #f))
+            ((equal? key "C-s") (isearch--repeat #t) (loop #f))
+            ((equal? key "C-r") (isearch--repeat #f) (loop #f))
+            ((member key '("Backspace" "Delete")) (isearch--delete-char) (loop #f))
             ((equal? key "Enter") (isearch--exit))
-            ((equal? key "C-g") (if (eq? (isearch--abort) 'continue) (loop)))
-            ((equal? key "C-w") (isearch--yank-word) (loop))
-            ((equal? key "C-q") (isearch--add (read-key "Quote: ")) (loop))
-            ((equal? key "C-y") (isearch--yank-kill) (loop))
-            ((equal? key "C-M-y") (isearch--yank-char) (loop))
-            ((equal? key "C-M-w") (isearch--yank-symbol-or-char) (loop))
-            ((equal? key "C-M-d") (isearch--del-char) (loop))
+            ((equal? key "C-g") (if (eq? (isearch--abort) 'continue) (loop #f)))
+            ((equal? key "C-w") (isearch--yank-word) (loop #f))
+            ((equal? key "C-q") (isearch--add (read-key "Quote: ")) (loop #f))
+            ((equal? key "C-M-y") (isearch--yank-char) (loop #f))
+            ((equal? key "C-M-w") (isearch--yank-symbol-or-char) (loop #f))
+            ((equal? key "C-M-d") (isearch--del-char) (loop #f))
             ((equal? key "M-s")
              (let ((next (read-key "M-s ")))
                (cond ((equal? next "o") (isearch--occur))
                      ((equal? next " ")
                       (set! isearch--lax (not isearch--lax))
                       (set! isearch--success #t)
-                      (loop))
+                      (loop #f))
                      ((member next '("w" "_"))
                       (isearch--toggle-function (if (equal? next "w") 'word 'symbol))
-                      (loop))
-                     ((equal? next "i") (loop))
+                      (loop #f))
+                     ((equal? next "i") (loop #f))
                      ((equal? next "c")
                       (set! isearch--fold (if isearch--fold #f 'yes))
                       (set! isearch--success #t)
-                      (loop))
+                      (loop #f))
                      (else (isearch--done #f)))))
             ((equal? key "M-r")
              (set! isearch--regexp (not isearch--regexp))
              (if isearch--regexp (set! isearch--function #f))
              (set! isearch--success #t)
-             (loop))
+             (loop #f))
             ((equal? key "M-%") (isearch--query-replace isearch--regexp))
             ((equal? key "C-M-%") (isearch--query-replace #t))
-            ((equal? key "M-e") (if (eq? (isearch--edit-string) 'continue) (loop)))
-            ((equal? key "M-n") (if (eq? (isearch--ring-adjust #t) 'continue) (loop)))
-            ((equal? key "M-p") (if (eq? (isearch--ring-adjust #f) 'continue) (loop)))
+            ((equal? key "M-e") (if (eq? (isearch--edit-string) 'continue) (loop #f)))
+            ((equal? key "M-n") (if (eq? (isearch--ring-adjust #t) 'continue) (loop #f)))
+            ((equal? key "M-p") (if (eq? (isearch--ring-adjust #f) 'continue) (loop #f)))
             ((equal? key "M-c")
              (set! isearch--fold (if isearch--fold #f 'yes))
              (set! isearch--success #t)
-             (loop))
+             (loop #f))
             ((isearch--printing-key key)
              ;; バッチモードでは, 文字を打つたびに, 探す前の状態で, 文字列を知らせる (Emacs と同じ)
              (if noninteractive (message "%s" (string-append (isearch--prompt) (isearch--printing-key key))))
              (isearch--add (isearch--printing-key key))
-             (loop))
+             (loop #f))
             (else (isearch--done #f))))))
 
 (define-command (isearch-forward . args)

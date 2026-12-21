@@ -1,0 +1,6 @@
+(defun try (keys) (condition-case e (execute-kbd-macro (kbd keys)) (error (princ (format "error %s\n" (error-message-string e))))))
+(switch-to-buffer "t")
+(insert "foo bar baz qux foo bar\n")
+(kill-new "baz") (kill-new "qux")
+(dolist (k '("C-s M-y RET" "C-s M-y M-y RET" "C-s C-y RET" "C-s C-y M-y RET" "C-s C-M-z a RET" "C-s C-M-z SPC RET" "C-s C-M-z z RET" "C-s b C-M-z z RET" "C-s C-M-z a C-s RET" "C-s C-M-z a DEL b RET" "C-s M-y DEL z RET" "C-s b M-y DEL RET" "C-s M-y M-y M-y RET" "C-s C-M-z q RET"))
+  (goto-char 1) (try k) (princ (format "%s -> pt=%d\n" k (point))))

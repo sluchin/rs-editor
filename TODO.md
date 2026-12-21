@@ -302,7 +302,8 @@
 - [x] isearch の中の `M-s o` (occur へ)、`C-y`、`C-M-w`、`C-M-y`、`C-M-d`、`M-s c`、`DEL` で 1 つ前の状態に戻る、本文の端で折り返す (`tests/batch/cases/100`)。
 - [x] isearch の中の `M-s w`、`M-s _` (単語と記号の切り替え。`tests/batch/cases/103`)。`M-s i` は受け付けるだけで、何も変えない。
 - [x] isearch の、空白が `search-whitespace-regexp` (`[ \t]+`) に合うことと、`M-s SPC` の切り替え (`tests/batch/cases/109`)。`C-q SPC` も、Emacs のバッチでは、空白だけを打つのと同じ動き (`tests/batch/cases/117`)。
-- [ ] isearch の中の, `C-M-z`、`M-y`、合わないときの `C-g` (バッチでは Emacs と比べられない)。
+- [x] isearch の中の `C-M-z` (文字までを足す)、`M-y` (キルリングの古いものに替える) (`tests/batch/cases/120`)。
+- [ ] isearch の、合わないときの `C-g` (バッチでは Emacs と比べられない)。
 - [ ] isearch の、合った所の全てを強調する (`isearch-lazy-highlight`) と、合った数を出す (`isearch-lazy-count`)。
 - [x] `M-s w` (isearch-forward-word), `M-s _` (isearch-forward-symbol), `M-s .` (isearch-forward-symbol-at-point), `M-s M-.` (isearch-forward-thing-at-point)。
 - [x] `multi-occur`、`multi-occur-in-matching-buffers` (`lisp/replace.scm`)。Emacs と同じく、後のバッファを先に出し、一致が無ければ `*Occur*` を消す。
