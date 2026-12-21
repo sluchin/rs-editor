@@ -251,7 +251,11 @@ impl<U: Host + LoopUi> CommandLoop<U> {
                 // 文字は, Shift を外した後のキーで決める (S-SPC は空白)
                 match (keys.as_slice(), keys.first().and_then(|k| printable(k))) {
                     ([_], Some(c)) => self.self_insert(&c.to_string()),
-                    _ => self.say(&format!("{} is undefined", keys.join(" "))),
+                    _ => {
+                        self.say(&format!("{} is undefined", keys.join(" ")));
+                        // Emacs の `undefined` は, ベルも鳴らす
+                        let _ = self.eval("(ding)");
+                    }
                 }
             }
         }

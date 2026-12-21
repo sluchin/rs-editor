@@ -1,0 +1,7 @@
+(defun try (keys) (condition-case e (execute-kbd-macro (kbd keys)) (error (princ (format "error %s\n" (error-message-string e))))))
+(switch-to-buffer "t")
+(try "a C-x 8 q b")
+(princ (format "%S\n" (buffer-string)))
+(try "c C-x C-q C-x C-q d")
+(try "e M-g q f")
+(princ (format "%S\n" (buffer-string)))
