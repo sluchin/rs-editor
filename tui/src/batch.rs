@@ -314,12 +314,10 @@ impl Host for BatchUi {
             // 色, 下線, 隠すこと: バッチモードでは何もしない
             "highlight-regexp"
             | "unhighlight-regexp"
-            | "outline-flag-region"
             | "set-buffer-directory"
             | "set-background-color"
             | "set-foreground-color"
             | "set-font" => Ok(Value::Nil),
-            "outline-invisible-p" => Ok(Value::Boolean(false)),
             other => Err(format!("The batch mode does not support {other}").into()),
         }
     }
@@ -412,7 +410,9 @@ pub fn run(args: &[String], io: Io) -> i32 {
         commands: Mutex::new(Weak::new()),
         failure: failure.clone(),
     };
-    let host = EditorHost::new(Editor::new(), ui);
+    let mut editor = Editor::new();
+    editor.core_folding = true;
+    let host = EditorHost::new(editor, ui);
     let writer = out.clone();
     let wrote = need_newline.clone();
     host.set_output(Box::new(move |text| {

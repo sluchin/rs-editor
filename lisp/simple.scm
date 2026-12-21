@@ -110,6 +110,18 @@ The text is written from left to right, so this is backward-char."
 The text is written from left to right, so this is forward-char."
   (forward-char (simple--arg args)))
 
+;; After moving by a line: if the newline before point is invisible, go on to the line beyond (the lines
+;; joined by an invisible newline are one line for `next-line', as for Emacs's `line-move').
+(define (simple--skip-invisible-lines forward)
+  (let skip ()
+    (when (and (> (point) (point-min)) (invisible-p (- (point) 1))
+               (or (not forward) (< (line-end-position) (point-max))))
+      (forward-line (if forward 1 -1))
+      (skip)))
+  ;; 隠れた改行の後ろが, バッファの終わりなら, その手前 (最後の行の終わり) に留まる
+  (when (and forward (eobp) (> (point) (point-min)) (invisible-p (- (point) 1)))
+    (backward-char 1)))
+
 (define (simple--move-line n)
   "Move point N lines, one line at a time, and to the goal column.
 Signal an error if there are not N lines: point is then at the end of the buffer
@@ -123,12 +135,14 @@ Signal an error if there are not N lines: point is then at the end of the buffer
              (goto-char (point-max))
              (signal 'end-of-buffer '()))
            (forward-line 1)
+           (simple--skip-invisible-lines #t)
            (loop (- left 1)))
           (else
            (when (= (line-beginning-position) (point-min))
              (goto-char (point-min))
              (signal 'beginning-of-buffer '()))
            (forward-line -1)
+           (simple--skip-invisible-lines #f)
            (loop (- left 1))))))
 
 (define-command (next-line . args)

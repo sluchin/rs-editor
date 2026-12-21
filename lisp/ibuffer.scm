@@ -22,6 +22,9 @@
 ;; go to the last group, "Default".
 (define ibuffer--groups '())
 
+;; The names of the groups whose buffers are hidden (RET on the header of a group toggles that).
+(define ibuffer--hidden-groups '())
+
 ;; What each line from the third one holds: (group NAME) for a group header, or a buffer name.
 (define ibuffer--layout '())
 
@@ -158,10 +161,13 @@
                           (list (car group) (ibuffer--sorted members))))
                       ibuffer--groups)
                  (list (list "Default" (ibuffer--sorted (filter (lambda (name) (not (member name claimed))) base))))))
-         (names (apply append (map cadr parts))))
+         (shown (map (lambda (part)
+                       (list (car part) (if (member (car part) ibuffer--hidden-groups) '() (cadr part))))
+                     parts))
+         (names (apply append (map cadr shown))))
     (set! ibuffer--names names)
-    (set! ibuffer--layout (apply append (map (lambda (part) (cons (list 'group (car part)) (cadr part))) parts)))
-    (set! ibuffer--marks (filter (lambda (entry) (member (car entry) names)) ibuffer--marks))
+    (set! ibuffer--layout (apply append (map (lambda (part) (cons (list 'group (car part)) (cadr part))) shown)))
+    (set! ibuffer--marks (filter (lambda (entry) (member (car entry) (apply append (map cadr parts)))) ibuffer--marks))
     (set-buffer-read-only #f)
     (delete-region (point-min) (point-max))
     (insert (string-append " MRL " (ibuffer--column "Name" 18 #f) (ibuffer--column "Size" 9 #t)
@@ -170,9 +176,11 @@
                            (ibuffer--column "----" 16 #f) "----------------\n"
                            (apply string-append
                                   (map (lambda (part)
-                                         (string-append (format "[ %s ]\n" (car part))
+                                         (string-append (if (member (car part) ibuffer--hidden-groups)
+                                                            (format "[ %s ... ]\n" (car part))
+                                                            (format "[ %s ]\n" (car part)))
                                                         (apply string-append (map ibuffer--row (cadr part)))))
-                                       parts))
+                                       shown))
                            "\n"
                            (ibuffer--summary names)))
     (set-buffer-modified-p #f)
@@ -375,9 +383,23 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
           (ibuffer--finished "killed" marked))))
   #f)
 
+(define-command (ibuffer-toggle-filter-group)
+  "Toggle whether the buffers of the group on this line are shown."
+  (let ((entry (ibuffer--line-entry)))
+    (unless (pair? entry) (error "No filter group at point"))
+    (let ((group (cadr entry)))
+      (set! ibuffer--hidden-groups
+            (if (member group ibuffer--hidden-groups)
+                (filter (lambda (name) (not (equal? name group))) ibuffer--hidden-groups)
+                (cons group ibuffer--hidden-groups)))
+      (ibuffer--redraw 'keep)))
+  #f)
+
 (define-command (ibuffer-visit-buffer)
-  "Visit the buffer on this line."
-  (switch-to-buffer (ibuffer-current-buffer))
+  "Visit the buffer on this line (on the header of a group, show or hide the group)."
+  (if (pair? (ibuffer--line-entry))
+      (ibuffer-toggle-filter-group)
+      (switch-to-buffer (ibuffer-current-buffer)))
   #f)
 
 (define-command (ibuffer-visit-buffer-other-window)
@@ -731,7 +753,7 @@ Interactively, read REGEXP in the minibuffer."
               ("/ >" ibuffer-filter-by-size-gt) ("/ <" ibuffer-filter-by-size-lt)
               ("/ !" ibuffer-negate-filter) ("/ p" ibuffer-pop-filter) ("/ /" ibuffer-filter-disable)
               ("/ o" ibuffer-or-filter) ("/ &" ibuffer-and-filter) ("/ d" ibuffer-decompose-filter) ("/ g" ibuffer-filters-to-filter-group)
-              ("/ \\" ibuffer-clear-filter-groups) ("M-n" ibuffer-forward-filter-group) ("M-p" ibuffer-backward-filter-group))))
+              ("/ \\" ibuffer-clear-filter-groups) ("M-n" ibuffer-forward-filter-group) ("TAB" ibuffer-forward-filter-group) ("M-p" ibuffer-backward-filter-group))))
 
 (define-command (ibuffer . args)
   "Begin using Ibuffer to edit a list of buffers.
@@ -746,6 +768,7 @@ Ibuffer buffer), QUALIFIERS (ignored) and NOSELECT (do not select the Ibuffer bu
     (set! ibuffer--marks '())
     (set! ibuffer--filters '())
     (set! ibuffer--groups '())
+    (set! ibuffer--hidden-groups '())
     (with-current-buffer name
       (ibuffer--install-keys)
       (ibuffer--redraw #f))

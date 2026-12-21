@@ -215,7 +215,11 @@ fn test_subdirectories_are_inserted_hidden_and_killed() {
     fx.app.eval("(dired-hide-all)").unwrap();
     assert_eq!(fx.app.eval("(dired--hidden-list)").unwrap(), "()");
     // 動く
+    fx.app
+        .eval("(dired-goto-subdir (string-append (dired--directory) \"/sub\"))")
+        .unwrap();
     fx.app.eval("(dired-prev-subdir)").unwrap();
+    fx.app.eval("(dired-next-subdir 1)").unwrap();
     fx.app.eval("(dired-tree-up)").unwrap();
     assert!(fx.app.eval("(dired-tree-up)").is_err());
     fx.app.eval("(dired-tree-down)").unwrap();

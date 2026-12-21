@@ -133,6 +133,9 @@ pub struct Buffer {
     read_only: bool,
     /// 書き換えられない文字の範囲 (Emacs のテキストプロパティ `read-only`. 0 から数え, 終わりは含まない).
     read_only_text: Vec<ReadOnlyRange>,
+    /// 見えない文字の範囲 (Emacs のテキストプロパティ `invisible`. 0 から数え, 終わりは含まない. 小さい順で重ならない).
+    /// 3 つ目は, 隠した所に `...` を出すか (`outline-flag-region` は出し, テキストプロパティは出さない).
+    invisible: Vec<(usize, usize, bool)>,
     /// 行を変えるまで効かない, 書き換えられない範囲 (Emacs の wdired は, 変更の前に呼ぶ `before-change-functions` で,
     /// その行の保護を付けるので, 行の最初の変更だけは通る).
     read_only_lazy: Vec<ReadOnlyRange>,
@@ -213,6 +216,7 @@ impl Buffer {
             },
             markers: Vec::new(),
             read_only_text: Vec::new(),
+            invisible: Vec::new(),
             read_only_lazy: Vec::new(),
             inhibit_text_read_only: false,
             point_at_boundary: None,
@@ -385,6 +389,7 @@ impl Buffer {
         self.note_reload();
         self.read_only_text.clear();
         self.read_only_lazy.clear();
+        self.invisible.clear();
         self.text = Rope::from_str(text);
         self.point = 0;
         self.mark = None;
@@ -605,6 +610,70 @@ impl Buffer {
                 })
                 .collect();
         }
+    }
+
+    /// 範囲の文字を, 見えなくします (`invisible` が偽なら, 見えるように戻します).
+    /// Emacs のテキストプロパティ `invisible` に当たります. `ellipsis` が真なら, 隠した所に `...` を出します.
+    /// 範囲は, 逆でもよく, 位置は 0 から数えます.
+    pub fn set_invisible(&mut self, from: usize, to: usize, invisible: bool, ellipsis: bool) {
+        let (from, to) = if from <= to { (from, to) } else { (to, from) };
+        let to = to.min(self.len());
+        // 重なる所は, 先に外す
+        let mut kept = Vec::new();
+        for (a, z, e) in std::mem::take(&mut self.invisible) {
+            if z <= from || a >= to {
+                kept.push((a, z, e));
+            } else {
+                if a < from {
+                    kept.push((a, from, e));
+                }
+                if z > to {
+                    kept.push((to, z, e));
+                }
+            }
+        }
+        if invisible && from < to {
+            kept.push((from, to, ellipsis));
+        }
+        kept.sort_unstable();
+        // つながる同じ種類の範囲は, 1 つにする
+        let mut merged: Vec<(usize, usize, bool)> = Vec::new();
+        for range in kept {
+            match merged.last_mut() {
+                Some(last) if last.1 >= range.0 && last.2 == range.2 => {
+                    last.1 = last.1.max(range.1)
+                }
+                _ => merged.push(range),
+            }
+        }
+        self.invisible = merged;
+    }
+
+    /// 位置の文字が, 見えないか (Emacs の `invisible-p`).
+    pub fn invisible_at(&self, pos: usize) -> bool {
+        self.invisible.iter().any(|&(a, z, _)| a <= pos && pos < z)
+    }
+
+    /// 位置の文字が, `...` を出して隠されているか.
+    pub fn ellipsis_at(&self, pos: usize) -> bool {
+        self.invisible
+            .iter()
+            .any(|&(a, z, e)| e && a <= pos && pos < z)
+    }
+
+    /// 見えない範囲 (小さい順. 0 から数え, 終わりは含まない. 3 つ目は, `...` を出すか).
+    pub fn invisible_ranges(&self) -> &[(usize, usize, bool)] {
+        &self.invisible
+    }
+
+    /// 見えない範囲があるか.
+    pub fn has_invisible(&self) -> bool {
+        !self.invisible.is_empty()
+    }
+
+    /// 行の始めの位置 (絞り込みの外には出ない).
+    pub fn line_start_position(&self, line: usize) -> usize {
+        self.line_start(line).max(self.begv())
     }
 
     /// 位置の文字が, 書き換えられないか (Emacs の `get-text-property` の `read-only`).
@@ -1085,6 +1154,19 @@ impl Buffer {
                 range.to += len;
             }
         }
+        // 入れた文字は見える (Emacs の `insert` は, 性質を引き継がない). 範囲の中に入れたら, 範囲を 2 つに分ける
+        self.invisible = std::mem::take(&mut self.invisible)
+            .into_iter()
+            .flat_map(|(from, to, e)| {
+                if from < pos && pos < to {
+                    vec![(from, pos, e), (pos + len, to + len, e)]
+                } else if from >= pos {
+                    vec![(from + len, to + len, e)]
+                } else {
+                    vec![(from, to, e)]
+                }
+            })
+            .collect();
         // 絞り込みの始めは動かず, 終わりは, 終わりに入れた文字も含める
         let grow = |to: &mut usize| {
             if *to >= pos {
@@ -1129,6 +1211,11 @@ impl Buffer {
         }
         self.read_only_text.retain(|r| r.from < r.to);
         self.read_only_lazy.retain(|r| r.from < r.to);
+        for (range_from, range_to, _) in &mut self.invisible {
+            shift(range_from);
+            shift(range_to);
+        }
+        self.invisible.retain(|(a, z, _)| a < z);
         for (restricted_from, restricted_to) in self
             .restriction
             .iter_mut()

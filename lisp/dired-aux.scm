@@ -1076,6 +1076,11 @@ Use \\[dired-hide-all] to (un)hide all directories."
         (dired--set-hidden (if hidden
                                (filter (lambda (d) (not (equal? d dir))) (dired--hidden-list))
                                (cons dir (dired--hidden-list))))
+        ;; 見出しの行の終わりに動いてから, 次のディレクトリへ (Emacs と同じ)
+        (let ((start (dired--subdir-start dir)))
+          (when start
+            (goto-char start)
+            (end-of-line)))
         (dired--next-subdir 1 #t #f)
         (loop (- n 1)))))
   #f)

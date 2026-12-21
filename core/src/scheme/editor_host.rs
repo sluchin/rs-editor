@@ -983,6 +983,17 @@ impl<U: Host> EditorHost<U> {
     fn buffer_op(&self, ed: &mut Editor, op: &str, args: &[Value]) -> Result<Option<Value>, Error> {
         // 名前でバッファを引く操作は, ここで先に済ませる
         match op {
+            // 隠すこと: 画面が受け持たない (端末) ときは, エディタが受け持つ
+            "outline-flag-region" if ed.core_folding => {
+                let buffer = ed.current_buffer_mut();
+                let (from, to) = (pos(op, args, 0)?, pos(op, args, 1)?);
+                buffer.set_invisible(from, to, args.get(2).is_some_and(Value::is_non_nil), true);
+                return Ok(Some(Value::Nil));
+            }
+            "outline-invisible-p" if ed.core_folding => {
+                let at = pos(op, args, 0)?;
+                return Ok(Some(Value::Boolean(ed.current_buffer().invisible_at(at))));
+            }
             "buffer-file-name" | "buffer-modified-p" => {
                 let name = buffer_name(ed, op, args, 0)?;
                 let buffer = ed
@@ -1133,28 +1144,35 @@ impl<U: Host> EditorHost<U> {
             "put-text-property" => {
                 let (from, to) = region(Some(b.name()), (b.begv(), b.zv()), op, args, 0)?;
                 let property = name(op, args, 2)?;
-                if property != "read-only" {
-                    return Err(Error::new(
-                        "error",
-                        vec![Value::String(format!(
-                            "Unsupported text property: {property}"
-                        ))],
-                    ));
+                let value = args.get(3).is_some_and(Value::is_non_nil);
+                match property {
+                    "read-only" => b.set_text_read_only(from, to, value),
+                    "invisible" => b.set_invisible(from, to, value, false),
+                    _ => {
+                        return Err(Error::new(
+                            "error",
+                            vec![Value::String(format!(
+                                "Unsupported text property: {property}"
+                            ))],
+                        ))
+                    }
                 }
-                b.set_text_read_only(from, to, args.get(3).is_some_and(Value::is_non_nil));
                 Value::Nil
             }
             "remove-text-properties" => {
                 let (from, to) = region(Some(b.name()), (b.begv(), b.zv()), op, args, 0)?;
-                // 外すのは, 性質の並び (`(read-only nil)`) に `read-only` があるときだけ
-                let listed = match args.get(2) {
+                // 外すのは, 性質の並び (`(read-only nil)`) に書いてあるものだけ
+                let listed = |property: &str| match args.get(2) {
                     Some(Value::List(items)) => items
                         .iter()
-                        .any(|item| matches!(item, Value::Symbol(s) if s == "read-only")),
+                        .any(|item| matches!(item, Value::Symbol(s) if s == property)),
                     _ => false,
                 };
-                if listed {
+                if listed("read-only") {
                     b.set_text_read_only(from, to, false);
+                }
+                if listed("invisible") {
+                    b.set_invisible(from, to, false, false);
                 }
                 Value::Nil
             }
@@ -1171,8 +1189,13 @@ impl<U: Host> EditorHost<U> {
             }
             "get-text-property" => {
                 let at = pos(op, args, 0)?;
-                Value::Boolean(name(op, args, 1)? == "read-only" && b.text_read_only_at(at))
+                Value::Boolean(match name(op, args, 1)? {
+                    "read-only" => b.text_read_only_at(at),
+                    "invisible" => b.invisible_at(at),
+                    _ => false,
+                })
             }
+            "invisible-p" => Value::Boolean(b.invisible_at(pos(op, args, 0)?)),
             "erase-buffer" => {
                 // 絞り込んでいても, 全てを消す (Emacs の `erase-buffer` は, 先に `widen` する)
                 b.widen();

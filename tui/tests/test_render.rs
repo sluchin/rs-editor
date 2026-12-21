@@ -218,20 +218,9 @@ fn test_host_operations_of_the_terminal() {
         "()"
     );
     // 端末では何もしないもの
-    for op in [
-        "outline-flag-region",
-        "set-background-color",
-        "set-foreground-color",
-        "set-font",
-    ] {
+    for op in ["set-background-color", "set-foreground-color", "set-font"] {
         assert!(host.call(op, vec![]).is_ok(), "{op}");
     }
-    assert_eq!(
-        host.call("outline-invisible-p", vec![])
-            .unwrap()
-            .to_string(),
-        "#f"
-    );
     // 受けないもの, 動かせないコマンド
     assert_eq!(
         host.call("no-such-op", vec![]).unwrap_err(),
@@ -537,4 +526,72 @@ fn test_truncated_lines_are_shown_from_the_hscroll_column() {
         Display::default(),
     );
     assert_eq!(&frame.lines()[..2], ["あい", "うえ"]);
+}
+
+/// 範囲を隠した (`outline-flag-region` の `...` を出す隠し方か, `invisible` のテキストプロパティの隠し方か) 本文を描く.
+fn draw_hidden(
+    text: &str,
+    hidden: &[(usize, usize, bool)],
+    point: usize,
+    rows: usize,
+    cols: usize,
+) -> (Vec<String>, (usize, usize)) {
+    let mut editor = Editor::new();
+    editor.current_buffer_mut().insert(text);
+    for &(from, to, ellipsis) in hidden {
+        editor
+            .current_buffer_mut()
+            .set_invisible(from, to, true, ellipsis);
+    }
+    editor.current_buffer_mut().set_point(point);
+    let frame = render(&editor, &mut BTreeMap::new(), rows, cols, "", None);
+    (frame.lines(), frame.cursor)
+}
+
+#[test]
+fn test_hidden_text_is_not_drawn_and_an_ellipsis_marks_it() {
+    // 行の途中を隠す: 文字は出さず, `...` を出す設定なら 1 つだけ出す
+    let (lines, cursor) = draw_hidden("abcdefg\nxyz", &[(2, 4, true)], 6, 6, 12);
+    assert_eq!(&lines[..2], ["ab...efg", "xyz"]);
+    assert_eq!(cursor, (0, 7));
+    // 隠した所のカーソルは, `...` の後ろ
+    let (_, cursor) = draw_hidden("abcdefg\nxyz", &[(2, 4, true)], 3, 6, 12);
+    assert_eq!(cursor, (0, 5));
+    // `...` を出さない隠し方
+    let (lines, _) = draw_hidden("abcdefg\nxyz", &[(2, 4, false)], 0, 6, 12);
+    assert_eq!(&lines[..2], ["abefg", "xyz"]);
+    // 改行を隠すと, 次の行がつながり, 続く行は 1 行になる
+    let (lines, cursor) = draw_hidden("ab\ncd\nef\ngh", &[(2, 3, true)], 7, 6, 12);
+    assert_eq!(&lines[..3], ["ab...cd", "ef", "gh"]);
+    assert_eq!(cursor, (1, 1));
+    // つながった行の中にカーソルがあるとき
+    let (_, cursor) = draw_hidden("ab\ncd\nef", &[(2, 3, true)], 4, 6, 12);
+    assert_eq!(cursor, (0, 6));
+    // 複数の行をまとめて隠す (見出しの下の畳み): 隠した行は出ず, `...` は 1 つ
+    let (lines, _) = draw_hidden("h\nb1\nb2\nnext", &[(1, 7, true)], 0, 6, 12);
+    assert_eq!(&lines[..2], ["h...", "next"]);
+}
+
+#[test]
+fn test_scrolling_counts_a_joined_line_once() {
+    // 画面の高さが足りないとき, つながった行は 1 行として数え, カーソルの行が見える
+    let mut text = String::new();
+    for i in 0..10 {
+        text.push_str(&format!("l{i}\n"));
+    }
+    let (lines, _) = draw_hidden(&text, &[(2, 3, true), (5, 6, true)], 28, 5, 20);
+    assert!(lines.iter().any(|l| l.starts_with("l9")), "{lines:?}");
+}
+
+#[test]
+fn test_next_line_treats_lines_joined_by_a_hidden_newline_as_one() {
+    let mut fx = Fixture::new();
+    let run = |fx: &mut Fixture, code: &str| fx.app.eval(code).unwrap();
+    run(
+        &mut fx,
+        "(insert \"a\\nb\\nc\\nd\\ne\\n\") (put-text-property 3 6 'invisible #t) (goto-char 1)",
+    );
+    assert_eq!(run(&mut fx, "(begin (next-line 1) (point))"), "3");
+    assert_eq!(run(&mut fx, "(begin (next-line 1) (point))"), "7");
+    assert_eq!(run(&mut fx, "(begin (previous-line 1) (point))"), "3");
 }

@@ -35,6 +35,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
         3,
     ),
     ("get-text-property", &[Kind::Number, Kind::Name], 2),
+    ("invisible-p", &[Kind::Number], 1),
     (
         "put-read-only-text",
         &[Kind::Number, Kind::Number, Kind::Any, Kind::Any, Kind::Any],

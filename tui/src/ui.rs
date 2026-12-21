@@ -627,12 +627,10 @@ impl Host for UiHost {
             // 色, 下線, 隠すこと: 端末では何もしない
             "highlight-regexp"
             | "unhighlight-regexp"
-            | "outline-flag-region"
             | "set-buffer-directory"
             | "set-background-color"
             | "set-foreground-color"
             | "set-font" => Ok(Value::Nil),
-            "outline-invisible-p" => Ok(Value::Boolean(false)),
             other => Err(format!("The terminal does not support {other}").into()),
         }
     }

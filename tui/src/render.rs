@@ -137,14 +137,92 @@ fn rows_for(line: &str, width: usize, display: Display) -> Vec<Vec<char>> {
     rows
 }
 
+/// 画面の 1 行 (隠した文字を除き, 改行が隠れていれば, 続きの行をつなげたもの).
+struct VisualLine {
+    /// 出す文字 (隠した所は, `...` を出す設定なら `...` に替える).
+    text: String,
+    /// この行が含む最後の行の, 次の行の番号.
+    next: usize,
+    /// カーソルの, `text` の中の位置 (文字の数. この行の中に無ければ `None`).
+    cursor: Option<usize>,
+    /// 隠した文字を除いたか (除いたら, 強調や字句の位置を使えない).
+    changed: bool,
+}
+
+/// 行 `line` を始めとする, 画面の 1 行を作ります.
+fn visual_line(buffer: &Buffer, line: usize) -> VisualLine {
+    let point = buffer.point();
+    if !buffer.has_invisible() {
+        let start = buffer.line_start_position(line);
+        let text = buffer.line_text(line);
+        let end = start + text.chars().count();
+        return VisualLine {
+            cursor: (start <= point && point <= end).then(|| point - start),
+            text,
+            next: line + 1,
+            changed: false,
+        };
+    }
+    let mut text = String::new();
+    let mut cursor = None;
+    let mut changed = false;
+    let mut hidden_run = false;
+    let mut current = line;
+    loop {
+        let start = buffer.line_start_position(current);
+        let content = buffer.line_text(current);
+        let end = start + content.chars().count();
+        for (i, c) in content.chars().enumerate() {
+            let pos = start + i;
+            if pos == point && cursor.is_none() {
+                cursor = Some(text.chars().count());
+            }
+            if buffer.invisible_at(pos) {
+                changed = true;
+                if !hidden_run && buffer.ellipsis_at(pos) {
+                    text.push_str("...");
+                }
+                hidden_run = true;
+            } else {
+                hidden_run = false;
+                text.push(c);
+            }
+        }
+        if end == point && cursor.is_none() {
+            cursor = Some(text.chars().count());
+        }
+        // 改行が隠れていれば, 次の行も同じ行
+        if current + 1 < buffer.line_count() && buffer.invisible_at(end) {
+            changed = true;
+            if !hidden_run && buffer.ellipsis_at(end) {
+                text.push_str("...");
+            }
+            hidden_run = true;
+            current += 1;
+            continue;
+        }
+        break;
+    }
+    VisualLine {
+        text,
+        next: current + 1,
+        cursor,
+        changed,
+    }
+}
+
+/// 行 `line` が, 隠れた改行でつながった画面の行の, 2 行目以降なら, その始めの行 (でなければ `line`).
+fn visual_start(buffer: &Buffer, mut line: usize) -> usize {
+    while line > buffer.first_line() && buffer.invisible_at(buffer.line_start_position(line) - 1) {
+        line -= 1;
+    }
+    line
+}
+
 /// カーソルの, 行の中の画面の位置 (折り返した行の番号と, 桁). 幅の広い文字を割らずに折り返すので, 桁の数からは決まらない.
-fn cursor_cell(buffer: &Buffer, width: usize) -> (usize, usize) {
-    let line_start = buffer.line_beginning_position(1);
-    let before: String = buffer
-        .line_text(buffer.line_of_position(buffer.point()))
-        .chars()
-        .take(buffer.point() - line_start)
-        .collect();
+/// `line` は, 画面の 1 行で, カーソルの前までの文字だけを使う.
+fn cursor_cell(line: &VisualLine, width: usize) -> (usize, usize) {
+    let before: String = line.text.chars().take(line.cursor.unwrap_or(0)).collect();
     let rows = wrap(&before, width);
     let last = rows.last().map_or(0, Vec::len);
     // ちょうど行の幅まで来たら, 次の行の始め
@@ -246,37 +324,49 @@ pub fn render_with(
         // 絞り込んでいれば, 見える範囲の最初の行から
         *top = (*top).max(buffer.first_line());
         let point_line = buffer.line_of_position(buffer.point());
+        // カーソルのある画面の行 (隠れた改行でつながった行は, 1 行)
+        let point_start = visual_start(buffer, point_line);
+        let point_visual = visual_line(buffer, point_start);
         let is_selected = rect.id == selected;
         if is_selected {
             // カーソルの行が見えるように, 一番上の行を直す
-            *top = (*top).min(point_line);
-            let in_line = if display.truncate_lines {
-                0
-            } else {
-                cursor_cell(buffer, width).0
-            };
+            *top = visual_start(buffer, (*top).min(point_start));
+            let (in_line, _) = cursor_cell(&point_visual, wrap_width);
             let fits = |top: usize| -> bool {
-                let above: usize = (top..point_line)
-                    .map(|l| rows_for(&buffer.line_text(l), wrap_width, display).len())
-                    .sum();
+                let mut above = 0;
+                let mut line = top;
+                while line < point_start {
+                    let visual = visual_line(buffer, line);
+                    above += rows_for(&visual.text, wrap_width, display).len();
+                    line = visual.next;
+                }
                 above + in_line < text_rows
             };
-            while *top < point_line && !fits(*top) {
-                *top += 1;
+            while *top < point_start && !fits(*top) {
+                *top = visual_line(buffer, *top).next;
             }
-        }
-        let (in_cursor_row, cursor_col) = if display.truncate_lines {
-            (0, buffer.current_column().saturating_sub(left))
         } else {
-            cursor_cell(buffer, width)
+            *top = visual_start(buffer, *top);
+        }
+        let (in_cursor_row, cursor_col) = {
+            let (row, col) = cursor_cell(&point_visual, wrap_width);
+            (row, col.saturating_sub(left))
         };
         let mut row = 0;
         let mut line = *top;
         while row < text_rows && line < buffer.line_count() {
-            let text = buffer.line_text(line);
-            let marks = wrap_marks(&text, wrap_width, &buffer.highlighted_spans(line));
-            let tokens = wrap_tokens(&text, wrap_width, &buffer.line_token_spans(line));
-            for (i, cells) in rows_for(&text, wrap_width, display).into_iter().enumerate() {
+            let visual = visual_line(buffer, line);
+            let text = &visual.text;
+            // 隠した文字を除いた行は, 強調や字句の位置が合わないので, 使わない
+            let (marks, tokens) = if visual.changed {
+                (Vec::new(), Vec::new())
+            } else {
+                (
+                    wrap_marks(text, wrap_width, &buffer.highlighted_spans(line)),
+                    wrap_tokens(text, wrap_width, &buffer.line_token_spans(line)),
+                )
+            };
+            for (i, cells) in rows_for(text, wrap_width, display).into_iter().enumerate() {
                 if row >= text_rows {
                     break;
                 }
@@ -300,13 +390,13 @@ pub fn render_with(
                         token,
                     };
                 }
-                if is_selected && line == point_line && i == in_cursor_row {
+                if is_selected && line == point_start && i == in_cursor_row {
                     // 切った行では, 窓の端より先のカーソルは, 端に置く
                     cursor = (y0 + row, x0 + cursor_col.min(width - 1));
                 }
                 row += 1;
             }
-            line += 1;
+            line = visual.next;
         }
         for (x, ch) in mode_line(buffer, editor.global_mode("line-number"), width)
             .chars()

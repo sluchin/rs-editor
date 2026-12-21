@@ -181,8 +181,9 @@
   3. [ ] `I`、`N`: Emacs は、`I` が Info のモードで 1 つの節を出し (`n`、`p`、`u` でたどる)、`N` が `man` を非同期で動かす (コマンドを問う)。
      rs は、`I` が `info` の出力の全てを `*info*` に出し、`N` が `man` を同期で動かして `*Man 名前*` に出す。Info の節のモードが無いので、未実装として残す。
   4. [x] `A`: `*xref*` を、Emacs と同じ形 (ファイルごとの見出しと `行:本文`) にした (`tests/batch/cases/91`)。
-  5. [ ] `$`、`M-$`: Emacs は文字を消さず、`invisible` の属性を付ける (`emacs -Q --batch` で確かめた。文字の数は変わらない)。rs も同じで、GUI は畳む。
-     TUI は、畳むこと (outline-mode の畳みも) を描かない。TUI に隠す範囲の描画と、行の移動で隠れた行を飛ばすことが入るまで、未実装として残す。
+  5. [x] `$`、`M-$`: Emacs は文字を消さず、`invisible` の属性を付ける。rs も同じ (`tests/batch/cases/128`)。
+     端末は、見えない範囲 (core の `Buffer` が持つ) を描かず、隠した所に `...` を出す。`next-line` は、隠れた改行でつながった行を 1 行として動く (`tests/batch/cases/127`)。
+     未実装: 隠した所のカーソルの置き場所の細かい点 (Emacs は画面で確かめる)。長い見出しの行 (80 桁より長い) からの `n` の終わりの位置は、Emacs と違うことがある。
   6. [ ] `C-x 5 d`: フレームが入るまで、`C-x 4 d` と同じ (Emacs と違う点として残す)。
   7. [ ] 開始行の `available`: Emacs 30 は `dired-free-space` が `first` で、`total used in directory N available M` を出す
      (バッチでは `total` の行が出ないので、比べられない)。`file-system-info` (statvfs) が無いので、未実装として残す。
@@ -341,12 +342,13 @@
 - [x] `ibuffer` (`M-x ibuffer`。一覧、`m` `u` `DEL` `d` `t` `U` の印、`x` `k` `g` `q` `RET` `e` `f` `o`、`S` `T` `D`、`s a` `s s` `s m` `s f` `s v` `s i` `,` の並べ替え、`* u` `* r` `% n`。`tests/batch/cases/104`、`105`)。
 - [x] `buffer-list` を使った新しい順にし、`other-buffer` を足した (`tests/batch/cases/106`)。`bury-buffer` と `unbury-buffer` も入れた (`tests/batch/cases/116`)。`next-buffer` と `previous-buffer` は、Emacs と同じく、ウィンドウの履歴 (`window-prev-buffers`、`window-next-buffers`) をたどり、使った順は変えない (`tests/batch/cases/118`。履歴が尽きたあとは、Emacs は `*Messages*` に回るが、ここでは作った順に回す)。
 - [x] `ibuffer` のフィルター (`/ n` `/ f` `/ b` `/ .` `/ F` `/ m` `/ i` `/ v` `/ *` `/ >` `/ <` `/ !` `/ p` `/ /` `/ o` `/ &` `/ d`。`tests/batch/cases/119`)。`/ M`、`/ c`、`/ e`、保存したフィルター (`/ s`) は、未実装。
-- [x] `ibuffer` のグループ (`/ g`、`/ \`、`M-n`、`M-p`、見出しの行での `m`、行の移動が見出しも回る) (`tests/batch/cases/126`)。
+- [x] `ibuffer` のグループ (`/ g`、`/ \`、`M-n`、`M-p`、`TAB`、見出しの行での `m` と `RET` (隠す)、行の移動が見出しも回る) (`tests/batch/cases/126`)。
+- [x] 見えない文字 (`invisible` のテキストプロパティ、`outline-flag-region`、`invisible-p`) を、端末とバッチモードでも持つ。org の折りたたみと outline の畳みも、端末で隠れる。
 - [x] `ibuffer` の `V` (revert)。`D` `S` `T` の確認と終わりのメッセージを、Emacs と同じにした (`tests/batch/cases/125`)。
 - [x] `ibuffer` の `O` (印を付けたバッファの occur)、`n` `p` `SPC` の移動 (一覧の先頭と終わりで回る) (`tests/batch/cases/123` `124`)。
 - [x] `ibuffer` の `r` `Q` `I` (印を付けたバッファでの置換)、`C-o` (`tests/batch/cases/122`)。
 - [x] `ibuffer` の `A` (印を付けたバッファを、それぞれ別のウィンドウで見る) (`tests/batch/cases/121`)。
-- [ ] `ibuffer` の残り: グループの折りたたみ (`TAB`。Emacs は見えない文字にするだけで、本文には残す)、保存したグループ (`/ s` `/ S` `/ R`)、`/ ^` `/ D`、`H` `=` `h` `C-o` `TAB` `` ` `` などの操作、ロックした行、`ibuffer-formats` の切り替えと変更。Mode の列は、Emacs のバッチでは空になるため、比べていない。
+- [ ] `ibuffer` の残り: 保存したグループ (`/ s` `/ S` `/ R`)、`/ ^` `/ D`、`H` `=` `h` `C-o` `TAB` `` ` `` などの操作、ロックした行、`ibuffer-formats` の切り替えと変更。Mode の列は、Emacs のバッチでは空になるため、比べていない。
 - [x] `C-x 4 4` (other-window-prefix) と `C-x 4 1` (same-window-prefix)。次のコマンドが出すバッファ (`switch-to-buffer`、`find-file`、`display-buffer` など) を、新しいウィンドウか選んだウィンドウに出す。
 - [x] `C-x ^` / `C-x {` / `C-x }` / `C-x -` / `C-x +` (enlarge-window, shrink-window-horizontally, enlarge-window-horizontally,
       shrink-window-if-larger-than-buffer, balance-windows): ウィンドウの大きさ。

@@ -4637,8 +4637,13 @@ msgid "Kill buffers marked for deletion as with `d'."
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-toggle-filter-group"
+msgid "Toggle whether the buffers of the group on this line are shown."
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-visit-buffer"
-msgid "Visit the buffer on this line."
+msgid "Visit the buffer on this line (on the header of a group, show or hide the group)."
 msgstr ""
 
 #: lisp/ibuffer.scm
@@ -13008,6 +13013,10 @@ msgid "No buffers marked; use `d' to mark a buffer"
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgid "No filter group at point"
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgid "Operation finished; replaced in %d buffer%s"
 msgstr ""
 
@@ -14994,7 +15003,7 @@ msgstr ""
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:get-text-property"
 msgid ""
-"Return true if the character at POSITION has the `read-only' property (any other PROP gives #f).\n"
+"Return true if the character at POSITION has the `read-only' or `invisible' property (any other PROP gives #f).\n"
 "\n"
 "(get-text-property POSITION PROP)"
 msgstr ""
@@ -15069,6 +15078,14 @@ msgid ""
 "Return #t if OBJECT is an integer.\n"
 "\n"
 "(integer? OBJECT)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:invisible-p"
+msgid ""
+"Return true if the character at POSITION is invisible (it has the `invisible' text property, or was hidden by `outline-flag-region').\n"
+"\n"
+"(invisible-p POSITION)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

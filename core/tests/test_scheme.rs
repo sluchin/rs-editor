@@ -682,6 +682,7 @@ fn test_define_command_and_global_set_key() {
             "ibuffer-update",
             "ibuffer-do-kill-lines",
             "ibuffer-do-kill-on-deletion-marks",
+            "ibuffer-toggle-filter-group",
             "ibuffer-visit-buffer",
             "ibuffer-visit-buffer-other-window",
             "ibuffer-do-view",

@@ -54,6 +54,8 @@ pub struct Editor {
     pub kill_ring: KillRing,
     /// キーボードマクロ.
     pub kbd_macro: KbdMacro,
+    /// 隠すこと (`outline-flag-region`) を, 画面ではなく, エディタが覚えるか (端末とバッチモード. 画面が覚える GUI では偽).
+    pub core_folding: bool,
     /// キーボードマクロを動かしているか (`executing-kbd-macro`. 動かしている間は, "Mark set" などを知らせない).
     pub executing_kbd_macro: bool,
     /// 前に自動保存してから読んだキーの数 (`files::note_key` が数える).
@@ -119,6 +121,7 @@ impl Editor {
             screen: (24, 80),
             kill_ring: KillRing::new(),
             kbd_macro: KbdMacro::default(),
+            core_folding: false,
             executing_kbd_macro: false,
             keys_since_auto_save: 0,
             prefix_arg: None,

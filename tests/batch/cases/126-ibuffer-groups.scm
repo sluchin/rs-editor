@@ -26,4 +26,7 @@
 (try "g") (dump "g")
 (try "s a") (dump "sorted")
 (try "/ n zzz RET") (dump "filter-in-groups")
+(goto-char (point-min)) (forward-line 2) (try "RET") (dump "hide") (at "hide")
+(try "n") (at "n") (try "n") (at "n") (try "TAB") (at "TAB") (try "TAB") (at "TAB") (try "RET") (dump "hide2") (at "hide2")
+(goto-char (point-min)) (forward-line 2) (try "RET") (dump "unhide") (try "m") (dump "m-hidden")
 (try "/ \\") (dump "cleared")

@@ -5230,9 +5230,14 @@ msgid "Kill buffers marked for deletion as with `d'."
 msgstr "`d' で消す印を付けたバッファを消す."
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-toggle-filter-group"
+msgid "Toggle whether the buffers of the group on this line are shown."
+msgstr "この行のグループのバッファを, 出すか隠すかを切り替える."
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-visit-buffer"
-msgid "Visit the buffer on this line."
-msgstr "この行のバッファを出す."
+msgid "Visit the buffer on this line (on the header of a group, show or hide the group)."
+msgstr "この行のバッファを出す (グループの見出しの行では, グループを出すか隠すかを切り替える)."
 
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-visit-buffer-other-window"
@@ -14676,6 +14681,10 @@ msgid "No buffers marked; use `d' to mark a buffer"
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgid "No filter group at point"
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgid "Operation finished; replaced in %d buffer%s"
 msgstr ""
 
@@ -16798,11 +16807,11 @@ msgstr ""
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:get-text-property"
 msgid ""
-"Return true if the character at POSITION has the `read-only' property (any other PROP gives #f).\n"
+"Return true if the character at POSITION has the `read-only' or `invisible' property (any other PROP gives #f).\n"
 "\n"
 "(get-text-property POSITION PROP)"
 msgstr ""
-"POSITION の文字が `read-only' プロパティを持てば真を返す (ほかの PROP は偽).\n"
+"POSITION の文字が `read-only' か `invisible' のプロパティを持てば真を返す (ほかの PROP は偽).\n"
 "\n"
 "(get-text-property POSITION PROP)"
 
@@ -16904,6 +16913,14 @@ msgstr ""
 "OBJECT が整数なら #t を返す.\n"
 "\n"
 "(integer? OBJECT)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:invisible-p"
+msgid ""
+"Return true if the character at POSITION is invisible (it has the `invisible' text property, or was hidden by `outline-flag-region').\n"
+"\n"
+"(invisible-p POSITION)"
+msgstr "POSITION の文字が見えないなら真を返す (`invisible' のテキストプロパティを持つか, `outline-flag-region' で隠した)."
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:kbd-macro--ask"

@@ -385,7 +385,11 @@ for a listing outside of it.  Return #f if the line has no file."
 ;;; 移る
 
 (define (dired--next n)
-  (forward-line n)
+  (let loop ((left (abs n)))
+    (when (> left 0)
+      (forward-line (if (> n 0) 1 -1))
+      (simple--skip-invisible-lines (> n 0))
+      (loop (- left 1))))
   (dired--move-to-filename))
 
 (define-command (dired-next-line . args)
