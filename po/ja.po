@@ -5409,6 +5409,26 @@ msgid "Remove the top filter."
 msgstr "一番上のフィルターを外す."
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filters-to-filter-group"
+msgid "Make the top filter into a filtering group, named by a string read."
+msgstr "一番上のフィルターを, 名前を付けたフィルターのグループにする."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-clear-filter-groups"
+msgid "Remove all filtering groups."
+msgstr "フィルターのグループを全て外す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-forward-filter-group"
+msgid "Move point to the beginning of the next filtering group."
+msgstr "次のフィルターのグループの見出しへ動く."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-backward-filter-group"
+msgid "Move point to the beginning of the previous filtering group."
+msgstr "前のフィルターのグループの見出しへ動く."
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-filter-disable"
 msgid "Remove all the filters."
 msgstr "全てのフィルターを外す."
@@ -14640,6 +14660,10 @@ msgid "Operation finished; %s %d buffer%s"
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgid "Marked %d buffers"
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgid "Updating buffer list..."
 msgstr ""
 
@@ -14658,10 +14682,6 @@ msgstr ""
 #: lisp/ibuffer.scm
 msgid "List lines matching regexp: "
 msgstr "一致する行を並べる正規表現: "
-
-#: lisp/ibuffer.scm
-msgid "Marked %d buffers"
-msgstr ""
 
 #: lisp/ibuffer.scm
 msgid "Mark by name (regexp): "
@@ -14713,6 +14733,10 @@ msgstr ""
 
 #: lisp/ibuffer.scm
 msgid "No filters in effect"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Name for filtering group: "
 msgstr ""
 
 #: lisp/ibuffer.scm

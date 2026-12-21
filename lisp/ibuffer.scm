@@ -2,7 +2,7 @@
 
 ;; Emacs の ibuffer.el に当たるもの (`ibuffer`).
 ;; 見出しの行 (header-line) が無いので, 見出しを本文に書く (Emacs のバッチモードと同じ).
-;; 一覧は, 1 つのグループ ("Default") だけ. フィルター (`/ n` など) はあるが, グループは無い.
+;; フィルター (`/ n` など) と, フィルターのグループ (`/ g`) がある. どれにも入らないものは, 最後の "Default" に入る.
 
 (define ibuffer--marks '())
 
@@ -17,6 +17,13 @@
 (define ibuffer-sorting-modes '(recency alphabetic filename/process major-mode size))
 
 (define ibuffer--first-line 4)
+
+;; The filter groups, the newest first: each is (NAME FILTER).  The buffers that are in no group
+;; go to the last group, "Default".
+(define ibuffer--groups '())
+
+;; What each line from the third one holds: (group NAME) for a group header, or a buffer name.
+(define ibuffer--layout '())
 
 ;; The filters in effect, the newest first.  A filter is (TYPE VALUE) such as ("name" "o"),
 ;; or ("not" FILTER), ("and" FILTER...), ("or" FILTER...).
@@ -140,8 +147,20 @@
          (base (if (and (pair? reuse) (car reuse))
                    (filter (lambda (name) (member name listed)) ibuffer--names)
                    listed))
-         (names (ibuffer--sorted base)))
+         (claimed '())
+         (parts (append
+                 (map (lambda (group)
+                        (let ((members (filter (lambda (name)
+                                                 (and (not (member name claimed))
+                                                      (ibuffer--filter-match-p (cadr group) name)))
+                                               base)))
+                          (set! claimed (append members claimed))
+                          (list (car group) (ibuffer--sorted members))))
+                      ibuffer--groups)
+                 (list (list "Default" (ibuffer--sorted (filter (lambda (name) (not (member name claimed))) base))))))
+         (names (apply append (map cadr parts))))
     (set! ibuffer--names names)
+    (set! ibuffer--layout (apply append (map (lambda (part) (cons (list 'group (car part)) (cadr part))) parts)))
     (set! ibuffer--marks (filter (lambda (entry) (member (car entry) names)) ibuffer--marks))
     (set-buffer-read-only #f)
     (delete-region (point-min) (point-max))
@@ -149,32 +168,41 @@
                            (ibuffer--column "Mode" 16 #f) "Filename/Process\n"
                            " --- " (ibuffer--column "----" 18 #f) (ibuffer--column "----" 9 #t)
                            (ibuffer--column "----" 16 #f) "----------------\n"
-                           "[ Default ]\n"
-                           (apply string-append (map ibuffer--row names))
+                           (apply string-append
+                                  (map (lambda (part)
+                                         (string-append (format "[ %s ]\n" (car part))
+                                                        (apply string-append (map ibuffer--row (cadr part)))))
+                                       parts))
                            "\n"
                            (ibuffer--summary names)))
     (set-buffer-modified-p #f)
     (set-buffer-read-only #t)
     (goto-char (point-min))
-    (forward-line (- ibuffer--first-line 1))
+    (forward-line (+ (- ibuffer--first-line 2)
+                     (let loop ((rest ibuffer--layout) (i 0))
+                       (cond ((null? rest) 0)
+                             ((string? (car rest)) i)
+                             (else (loop (cdr rest) (+ i 1)))))))
     (if (eq? current 'keep)
         (begin (goto-char (min old-point (point-max))) (beginning-of-line))
-        (let ((index (let loop ((rest names) (i 0))
+        (let ((index (let loop ((rest ibuffer--layout) (i 0))
                        (cond ((null? rest) #f)
                              ((equal? (car rest) current) i)
                              (else (loop (cdr rest) (+ i 1)))))))
-          (if index (forward-line index))))))
+          (when index
+            (goto-char (point-min))
+            (forward-line (+ (- ibuffer--first-line 2) index)))))))
 
-;; Return the index in `ibuffer--names' of the current line, or #f off the list of buffers.
-(define (ibuffer--line-index)
-  (let ((n (- (simple--count-lines (point-min) (line-beginning-position)) (- ibuffer--first-line 1))))
-    (and (>= n 0) (< n (length ibuffer--names)) n)))
+;; Return the entry of `ibuffer--layout' on the current line, or #f.
+(define (ibuffer--line-entry)
+  (let ((n (- (simple--count-lines (point-min) (line-beginning-position)) (- ibuffer--first-line 2))))
+    (and (>= n 0) (< n (length ibuffer--layout)) (list-ref ibuffer--layout n))))
 
 (define (ibuffer-current-buffer . args)
   "Return the name of the buffer on the current line.
 If there is none, signal an error unless OPTIONAL (the first argument) is non-nil."
-  (let* ((n (ibuffer--line-index))
-         (name (and n (list-ref ibuffer--names n))))
+  (let* ((entry (ibuffer--line-entry))
+         (name (and (string? entry) entry)))
     (cond ((and name (member name (buffer-list))) name)
           ((and (pair? args) (car args)) #f)
           (name (error "This buffer has been killed"))
@@ -206,17 +234,22 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
   (let ((name (ibuffer--current-or-false)))
     (ibuffer--redraw (if (and name (ibuffer--listed-p name)) name 'keep))))
 
-;; Move N lines among the group header and the buffer lines, wrapping around (the header is skipped if SKIP-HEADER).
+;; Move N lines over the lines of the list, wrapping around (group headers are skipped if SKIP-HEADER).
 (define (ibuffer--forward-line n skip-header)
-  (let* ((header (- ibuffer--first-line 1))
-         (last (+ header (length ibuffer--names)))
-         (lowest (if skip-header ibuffer--first-line header)))
-    (when (> last header)
-      (let* ((line (+ 1 (simple--count-lines (point-min) (line-beginning-position))))
-             (span (+ 1 (- last lowest)))
-             (index (modulo (+ (- (max line lowest) lowest) n) span)))
+  (let* ((lines (let loop ((rest ibuffer--layout) (i (- ibuffer--first-line 1)) (acc '()))
+                  (cond ((null? rest) (reverse acc))
+                        ((and skip-header (pair? (car rest))) (loop (cdr rest) (+ i 1) acc))
+                        (else (loop (cdr rest) (+ i 1) (cons i acc))))))
+         (here (+ 1 (simple--count-lines (point-min) (line-beginning-position)))))
+    (when (pair? lines)
+      (let* ((span (length lines))
+             (position (let loop ((rest lines) (k 0))
+                         (cond ((null? rest) 0)
+                               ((>= (car rest) here) k)
+                               (else (loop (cdr rest) (+ k 1))))))
+             (target (list-ref lines (modulo (+ position n) span))))
         (goto-char (point-min))
-        (forward-line (+ lowest index -1))))))
+        (forward-line (- target 1))))))
 
 (define-command (ibuffer-forward-line . args)
   "Move down by ARG lines over the buffers, wrapping around at the end."
@@ -240,10 +273,25 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
 
 ;; Put MARK on the current line, then move MOVE lines.
 (define (ibuffer--mark-line mark move)
-  (let ((name (ibuffer-current-buffer)))
-    (ibuffer--set-mark name mark)
-    (ibuffer--redraw 'keep)
-    (ibuffer--forward-line move #t)))
+  (let ((entry (ibuffer--line-entry)))
+    (if (pair? entry)
+        ;; On a group header, mark every buffer of the group (the point stays).
+        (let ((members (ibuffer--group-members (cadr entry))))
+          (for-each (lambda (name) (ibuffer--set-mark name mark)) members)
+          (ibuffer--redraw 'keep)
+          (message "Marked %d buffers" (length members)))
+        (let ((name (ibuffer-current-buffer)))
+          (ibuffer--set-mark name mark)
+          (ibuffer--redraw 'keep)
+          (ibuffer--forward-line move #t)))))
+
+;; The names of the buffers listed under the group GROUP.
+(define (ibuffer--group-members group)
+  (let loop ((rest ibuffer--layout) (in-group #f) (acc '()))
+    (cond ((null? rest) (reverse acc))
+          ((pair? (car rest)) (loop (cdr rest) (equal? (cadr (car rest)) group) acc))
+          (in-group (loop (cdr rest) #t (cons (car rest) acc)))
+          (else (loop (cdr rest) #f acc)))))
 
 (define-command (ibuffer-mark-forward . args)
   "Mark the buffers on the next ARG lines with `>' (the one on this line first)."
@@ -589,6 +637,49 @@ Interactively, read REGEXP in the minibuffer."
   (set! ibuffer--filters (cdr ibuffer--filters))
   (ibuffer--redisplay-filtered))
 
+(define-command (ibuffer-filters-to-filter-group . args)
+  "Make the top filter into a filtering group, named by a string read."
+  (let* ((name (if (pair? args) (car args) (read-string "Name for filtering group: ")))
+         (filter (cond ((null? ibuffer--filters) (error "No filters in effect"))
+                       ((null? (cdr ibuffer--filters)) (car ibuffer--filters))
+                       (else (cons "and" ibuffer--filters)))))
+    (set! ibuffer--groups (cons (list name filter) ibuffer--groups))
+    (set! ibuffer--filters '())
+    (ibuffer--redisplay-filtered))
+  #f)
+
+(define-command (ibuffer-clear-filter-groups)
+  "Remove all filtering groups."
+  (set! ibuffer--groups '())
+  (ibuffer--redisplay-filtered)
+  #f)
+
+;; Move to the next group header (N > 0) or the previous one (N < 0), wrapping around.
+(define (ibuffer--move-group n)
+  (let* ((headers (let loop ((rest ibuffer--layout) (i (- ibuffer--first-line 1)) (acc '()))
+                    (cond ((null? rest) (reverse acc))
+                          ((pair? (car rest)) (loop (cdr rest) (+ i 1) (cons i acc)))
+                          (else (loop (cdr rest) (+ i 1) acc)))))
+         (here (+ 1 (simple--count-lines (point-min) (line-beginning-position)))))
+    (when (pair? headers)
+      (let* ((after (filter (lambda (line) (> line here)) headers))
+             (before (filter (lambda (line) (< line here)) headers))
+             (target (if (> n 0)
+                         (if (pair? after) (car after) (car headers))
+                         (if (pair? before) (car (reverse before)) (car (reverse headers))))))
+        (goto-char (point-min))
+        (forward-line (- target 1))))))
+
+(define-command (ibuffer-forward-filter-group)
+  "Move point to the beginning of the next filtering group."
+  (ibuffer--move-group 1)
+  #f)
+
+(define-command (ibuffer-backward-filter-group)
+  "Move point to the beginning of the previous filtering group."
+  (ibuffer--move-group -1)
+  #f)
+
 (define-command (ibuffer-filter-disable)
   "Remove all the filters."
   (set! ibuffer--filters '())
@@ -639,7 +730,8 @@ Interactively, read REGEXP in the minibuffer."
               ("/ v" ibuffer-filter-by-visiting-file) ("/ *" ibuffer-filter-by-starred-name)
               ("/ >" ibuffer-filter-by-size-gt) ("/ <" ibuffer-filter-by-size-lt)
               ("/ !" ibuffer-negate-filter) ("/ p" ibuffer-pop-filter) ("/ /" ibuffer-filter-disable)
-              ("/ o" ibuffer-or-filter) ("/ &" ibuffer-and-filter) ("/ d" ibuffer-decompose-filter))))
+              ("/ o" ibuffer-or-filter) ("/ &" ibuffer-and-filter) ("/ d" ibuffer-decompose-filter) ("/ g" ibuffer-filters-to-filter-group)
+              ("/ \\" ibuffer-clear-filter-groups) ("M-n" ibuffer-forward-filter-group) ("M-p" ibuffer-backward-filter-group))))
 
 (define-command (ibuffer . args)
   "Begin using Ibuffer to edit a list of buffers.
@@ -653,6 +745,7 @@ Ibuffer buffer), QUALIFIERS (ignored) and NOSELECT (do not select the Ibuffer bu
     (set! ibuffer--killed '())
     (set! ibuffer--marks '())
     (set! ibuffer--filters '())
+    (set! ibuffer--groups '())
     (with-current-buffer name
       (ibuffer--install-keys)
       (ibuffer--redraw #f))

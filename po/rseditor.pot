@@ -4814,6 +4814,26 @@ msgid "Remove the top filter."
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filters-to-filter-group"
+msgid "Make the top filter into a filtering group, named by a string read."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-clear-filter-groups"
+msgid "Remove all filtering groups."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-forward-filter-group"
+msgid "Move point to the beginning of the next filtering group."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-backward-filter-group"
+msgid "Move point to the beginning of the previous filtering group."
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-filter-disable"
 msgid "Remove all the filters."
 msgstr ""
@@ -12972,6 +12992,10 @@ msgid "Operation finished; %s %d buffer%s"
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgid "Marked %d buffers"
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgid "Updating buffer list..."
 msgstr ""
 
@@ -12989,10 +13013,6 @@ msgstr ""
 
 #: lisp/ibuffer.scm
 msgid "List lines matching regexp: "
-msgstr ""
-
-#: lisp/ibuffer.scm
-msgid "Marked %d buffers"
 msgstr ""
 
 #: lisp/ibuffer.scm
@@ -13045,6 +13065,10 @@ msgstr ""
 
 #: lisp/ibuffer.scm
 msgid "No filters in effect"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Name for filtering group: "
 msgstr ""
 
 #: lisp/ibuffer.scm
