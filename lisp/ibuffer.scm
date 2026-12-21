@@ -206,12 +206,34 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
   (let ((name (ibuffer--current-or-false)))
     (ibuffer--redraw (if (and name (ibuffer--listed-p name)) name 'keep))))
 
+;; Move N lines among the group header and the buffer lines, wrapping around (the header is skipped if SKIP-HEADER).
+(define (ibuffer--forward-line n skip-header)
+  (let* ((header (- ibuffer--first-line 1))
+         (last (+ header (length ibuffer--names)))
+         (lowest (if skip-header ibuffer--first-line header)))
+    (when (> last header)
+      (let* ((line (+ 1 (simple--count-lines (point-min) (line-beginning-position))))
+             (span (+ 1 (- last lowest)))
+             (index (modulo (+ (- (max line lowest) lowest) n) span)))
+        (goto-char (point-min))
+        (forward-line (+ lowest index -1))))))
+
+(define-command (ibuffer-forward-line . args)
+  "Move down by ARG lines over the buffers, wrapping around at the end."
+  (ibuffer--forward-line (simple--arg args) #f)
+  #f)
+
+(define-command (ibuffer-backward-line . args)
+  "Move up by ARG lines over the buffers, wrapping around at the start."
+  (ibuffer--forward-line (- (simple--arg args)) #f)
+  #f)
+
 ;; Put MARK on the current line, then move MOVE lines.
 (define (ibuffer--mark-line mark move)
   (let ((name (ibuffer-current-buffer)))
     (ibuffer--set-mark name mark)
     (ibuffer--redraw 'keep)
-    (forward-line move)))
+    (ibuffer--forward-line move #t)))
 
 (define-command (ibuffer-mark-forward . args)
   "Mark the buffers on the next ARG lines with `>' (the one on this line first)."
@@ -236,8 +258,8 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
   (let ((n (simple--arg args)))
     (let loop ((i (abs n)))
       (when (> i 0)
-        (forward-line (if (< n 0) 1 -1))
-        (ibuffer--mark-line " " 0)
+        (ibuffer--forward-line (if (< n 0) 1 -1) #f)
+        (if (ibuffer--current-or-false) (ibuffer--mark-line " " 0))
         (loop (- i 1)))))
   #f)
 
@@ -344,6 +366,13 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
 (define-command (ibuffer-do-query-replace-regexp)
   "Query-replace-regexp in marked buffers."
   (ibuffer--replace #t #t)
+  #f)
+
+(define-command (ibuffer-do-occur)
+  "View lines which match REGEXP in all marked buffers."
+  (let* ((regexp (read-string "List lines matching regexp: "))
+         (targets (ibuffer--targets)))
+    (occur--run regexp #f targets))
   #f)
 
 (define-command (ibuffer-visit-buffer-other-window-noselect)
@@ -573,8 +602,8 @@ Interactively, read REGEXP in the minibuffer."
               ("U" ibuffer-unmark-all-marks) ("g" ibuffer-update) ("k" ibuffer-do-kill-lines)
               ("x" ibuffer-do-kill-on-deletion-marks) ("q" quit-window)
               ("RET" ibuffer-visit-buffer) ("e" ibuffer-visit-buffer) ("f" ibuffer-visit-buffer)
-              ("o" ibuffer-visit-buffer-other-window) ("A" ibuffer-do-view) ("r" ibuffer-do-replace-regexp) ("Q" ibuffer-do-query-replace) ("I" ibuffer-do-query-replace-regexp) ("C-o" ibuffer-visit-buffer-other-window-noselect) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
-              ("D" ibuffer-do-delete) ("n" next-line) ("p" previous-line) ("SPC" next-line)
+              ("o" ibuffer-visit-buffer-other-window) ("A" ibuffer-do-view) ("O" ibuffer-do-occur) ("r" ibuffer-do-replace-regexp) ("Q" ibuffer-do-query-replace) ("I" ibuffer-do-query-replace-regexp) ("C-o" ibuffer-visit-buffer-other-window-noselect) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
+              ("D" ibuffer-do-delete) ("n" ibuffer-forward-line) ("p" ibuffer-backward-line) ("SPC" ibuffer-forward-line)
               ("s a" ibuffer-do-sort-by-alphabetic) ("s v" ibuffer-do-sort-by-recency)
               ("s m" ibuffer-do-sort-by-major-mode) ("s f" ibuffer-do-sort-by-filename/process)
               ("s s" ibuffer-do-sort-by-size) ("s i" ibuffer-invert-sorting) ("," ibuffer-toggle-sorting-mode)

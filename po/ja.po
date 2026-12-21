@@ -5175,6 +5175,16 @@ msgstr ""
 "無ければ, OPTIONAL (最初の引数) が nil でない場合を除き, エラーにする."
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-forward-line"
+msgid "Move down by ARG lines over the buffers, wrapping around at the end."
+msgstr "バッファの行を ARG 行下へ動く. 終わりまで来たら, 始めに回る."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-backward-line"
+msgid "Move up by ARG lines over the buffers, wrapping around at the start."
+msgstr "バッファの行を ARG 行上へ動く. 始めまで来たら, 終わりに回る."
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-mark-forward"
 msgid "Mark the buffers on the next ARG lines with `>' (the one on this line first)."
 msgstr "次の ARG 行のバッファに `>' の印を付ける (この行が最初)."
@@ -5248,6 +5258,11 @@ msgstr "印を付けたバッファで, 1 つずつ確かめながら置換す�
 msgctxt "function:ibuffer-do-query-replace-regexp"
 msgid "Query-replace-regexp in marked buffers."
 msgstr "印を付けたバッファで, 正規表現で, 1 つずつ確かめながら置換する."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-occur"
+msgid "View lines which match REGEXP in all marked buffers."
+msgstr "印を付けたバッファで, 正規表現に合う行を見る."
 
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-visit-buffer-other-window-noselect"
@@ -14628,6 +14643,10 @@ msgid "Operation finished; replaced in %d buffer%s"
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgid "List lines matching regexp: "
+msgstr "一致する行を並べる正規表現: "
+
+#: lisp/ibuffer.scm
 msgid "Marked %d buffers"
 msgstr ""
 
@@ -15366,10 +15385,6 @@ msgstr "%d 個のバッファを探しました。%d 件が \"%s\" に一致し�
 #: lisp/replace.scm
 msgid "Searched %d buffers; %d matches for \"%s\""
 msgstr "%d 個のバッファを探しました。%d 件が \"%s\" に一致しました"
-
-#: lisp/replace.scm
-msgid "List lines matching regexp: "
-msgstr "一致する行を並べる正規表現: "
 
 #: lisp/replace.scm
 msgid "First buffer to search: "

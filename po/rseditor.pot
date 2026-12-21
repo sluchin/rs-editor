@@ -4582,6 +4582,16 @@ msgid ""
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-forward-line"
+msgid "Move down by ARG lines over the buffers, wrapping around at the end."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-backward-line"
+msgid "Move up by ARG lines over the buffers, wrapping around at the start."
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-mark-forward"
 msgid "Mark the buffers on the next ARG lines with `>' (the one on this line first)."
 msgstr ""
@@ -4654,6 +4664,11 @@ msgstr ""
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-do-query-replace-regexp"
 msgid "Query-replace-regexp in marked buffers."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-occur"
+msgid "View lines which match REGEXP in all marked buffers."
 msgstr ""
 
 #: lisp/ibuffer.scm
@@ -12960,6 +12975,10 @@ msgid "Operation finished; replaced in %d buffer%s"
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgid "List lines matching regexp: "
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgid "Marked %d buffers"
 msgstr ""
 
@@ -13697,10 +13716,6 @@ msgstr ""
 
 #: lisp/replace.scm
 msgid "Searched %d buffers; %d matches for \"%s\""
-msgstr ""
-
-#: lisp/replace.scm
-msgid "List lines matching regexp: "
 msgstr ""
 
 #: lisp/replace.scm
