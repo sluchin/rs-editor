@@ -267,7 +267,7 @@
 - [x] `read-number`: 既定の値が無いとき、空の入力は聞き直す (Emacs と同じ。`tests/batch/cases/96`)。
 - [x] `C-x =` (what-cursor-position): カーソルの文字と位置を出す。
 - [x] `C-x z` (repeat), `C-x ESC ESC` (repeat-complex-command): 前のコマンドの繰り返し。続けて `z` を押すと、また繰り返す。
-- [ ] `C-x z`: Emacs は、ミニバッファで引数を読んだコマンドを、`command-history` に残した同じ引数で繰り返す。今は、引数を聞き直す (`command-history` は、`M-x` のコマンドの名前だけを残す)。
+- [x] `C-x z`: ミニバッファで引数を読んだコマンドを、同じ答えで繰り返す (`read-string`、`completing-read`、`read-file-name` の答えを覚える)。Emacs のバッチは `last-repeatable-command` を決めないので、比べられない。`command-history` は、Emacs の式 (`(replace-string "a" "X" nil ...)`) でなく、`M-x` のコマンドの名前だけを残す。
 - [x] `C--` / `M--` (negative-argument): 負の前置引数。
 - [x] `C-?` (undo-redo)。
 - [ ] リージョンの中だけの undo (`C-u C-/` ではなく、リージョンがあるときの `C-/`)。

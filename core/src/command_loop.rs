@@ -348,6 +348,10 @@ impl<U: Host + LoopUi> CommandLoop<U> {
             .set_deactivate_requested(false);
         let globals = self.evaluator.global();
         globals.define("this-command", symbol(command));
+        // ミニバッファで読んだ答えは, コマンドごとに覚え直す (`repeat` は, 前のコマンドの答えを使う)
+        if command != "repeat" {
+            globals.define("repeat--answers", Value::List(Vec::new().into()));
+        }
         // キーから動かすコマンドは, 対話的 (called-interactively-p)
         globals.define("simple--interactive", Value::Boolean(true));
         self.run_command_hook("pre-command-hook");

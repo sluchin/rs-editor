@@ -2400,11 +2400,34 @@ Unlike Emacs, every command is offered, not only those that fit the major mode."
   "Use KEYS, a list of (KEY COMMAND), for the next key only, before the other key bindings."
   (set! transient-map--keys keys))
 
+;; The answers that a command read in the minibuffer are kept, so that `repeat' gives the same
+;; answers to the command again (Emacs repeats the command with the arguments it was called with).
+(define repeat--answers '()
+  "The answers read in the minibuffer by the last command, oldest first (the command loop clears it for each command).")
+
+(define repeat--replay '()
+  "The answers that the readers give back before they ask, while repeat repeats a command.")
+
+(define (repeat--reader reader)
+  "Return READER wrapped so that it gives back the next answer to replay, or asks, and keeps the answer."
+  (lambda args
+    (let ((answer (if (pair? repeat--replay)
+                      (let ((first (car repeat--replay)))
+                        (set! repeat--replay (cdr repeat--replay))
+                        first)
+                      (apply reader args))))
+      (set! repeat--answers (append repeat--answers (list answer)))
+      answer)))
+
+(define read-string (repeat--reader read-string))
+(define completing-read (repeat--reader completing-read))
+(define read-file-name (repeat--reader read-file-name))
+
 (define-command (repeat . args)
   "Repeat the most recently executed command.
 With a prefix argument, give it to that command; otherwise, give it the prefix argument it had before.
 Then the last key of this command (z of C-x z) repeats it again.
-Unlike Emacs, a command that read its arguments in the minibuffer reads them again."
+A command that read its arguments in the minibuffer gets the same answers again."
   (let ((arg (simple--raw-arg args))
         (key last-command-event))
     (when (eq? last-repeatable-command 'repeat)
@@ -2414,6 +2437,8 @@ Unlike Emacs, a command that read its arguments in the minibuffer reads them aga
            (error "Command %s too dangerous to repeat automatically" last-repeatable-command)))
     (set! this-command last-repeatable-command)
     (set! repeat-previous-repeated-command last-repeatable-command)
+    (set! repeat--replay repeat--answers)
+    (set! repeat--answers '())
     (if (not arg) (set! arg last-prefix-arg))
     (if arg
         (message "Repeating command %s %s" (if (pair? arg) (format "%S" arg) arg) last-repeatable-command)
@@ -2425,7 +2450,9 @@ Unlike Emacs, a command that read its arguments in the minibuffer reads them aga
             (when (> n 0)
               (insert char)
               (loop (- n 1)))))
-        (call-interactively last-repeatable-command))
+        (unwind-protect
+            (call-interactively last-repeatable-command)
+          (set! repeat--replay '())))
     (if repeat-on-final-keystroke (set-transient-map (list (list key 'repeat))))))
 
 (define-command (repeat-complex-command . args)

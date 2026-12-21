@@ -9860,12 +9860,27 @@ msgid "Use KEYS, a list of (KEY COMMAND), for the next key only, before the othe
 msgstr ""
 
 #: lisp/simple.scm
+msgctxt "variable:repeat--answers"
+msgid "The answers read in the minibuffer by the last command, oldest first (the command loop clears it for each command)."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "variable:repeat--replay"
+msgid "The answers that the readers give back before they ask, while repeat repeats a command."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:repeat--reader"
+msgid "Return READER wrapped so that it gives back the next answer to replay, or asks, and keeps the answer."
+msgstr ""
+
+#: lisp/simple.scm
 msgctxt "function:repeat"
 msgid ""
 "Repeat the most recently executed command.\n"
 "With a prefix argument, give it to that command; otherwise, give it the prefix argument it had before.\n"
 "Then the last key of this command (z of C-x z) repeats it again.\n"
-"Unlike Emacs, a command that read its arguments in the minibuffer reads them again."
+"A command that read its arguments in the minibuffer gets the same answers again."
 msgstr ""
 
 #: lisp/simple.scm

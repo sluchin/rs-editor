@@ -556,6 +556,31 @@ fn test_c_x_8_inserts_accented_characters() {
 }
 
 #[test]
+fn test_repeat_gives_the_same_answers_to_the_command_again() {
+    let mut fx = Fixture::new();
+    fx.press("a RET b RET c RET d");
+    // M-x の名前と, 引数の答えを覚えていて, C-x z は, 聞き直さずに繰り返す (続けて z も)
+    fx.feed("g o t o - l i n e RET 2 RET");
+    fx.press("M-x");
+    assert_eq!(fx.point(), 2);
+    // 聞き直すと, 入力が尽きて Quit になる
+    fx.press("C-x z");
+    assert_eq!(
+        fx.app.message(),
+        "You can run the command ‘goto-line’ with M-g g"
+    );
+    assert_eq!(fx.point(), 2);
+    fx.press("z");
+    assert_eq!(
+        fx.app.message(),
+        "You can run the command ‘goto-line’ with M-g g"
+    );
+    // 前のコマンドが答えを読まないときは, 古い答えを渡さない
+    fx.press("C-e C-x z");
+    assert_eq!(fx.app.message(), "Repeating command move-end-of-line");
+}
+
+#[test]
 fn test_sexp_and_sentence_keys() {
     let mut fx = Fixture::new();
     fx.press("( a SPC b ) SPC c . SPC SPC d . C-a");

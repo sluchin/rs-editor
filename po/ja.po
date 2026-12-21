@@ -11165,17 +11165,32 @@ msgid "Use KEYS, a list of (KEY COMMAND), for the next key only, before the othe
 msgstr "KEYS ((KEY COMMAND) のリスト) を, 次のキーにだけ, ほかの割り当てより先に使う."
 
 #: lisp/simple.scm
+msgctxt "variable:repeat--answers"
+msgid "The answers read in the minibuffer by the last command, oldest first (the command loop clears it for each command)."
+msgstr "最後のコマンドがミニバッファで読んだ答え (古いものが先. コマンドループが, コマンドごとに空にする)."
+
+#: lisp/simple.scm
+msgctxt "variable:repeat--replay"
+msgid "The answers that the readers give back before they ask, while repeat repeats a command."
+msgstr "repeat がコマンドを繰り返すあいだ, 読む手続きが, 聞く前に返す答え."
+
+#: lisp/simple.scm
+msgctxt "function:repeat--reader"
+msgid "Return READER wrapped so that it gives back the next answer to replay, or asks, and keeps the answer."
+msgstr "READER を包んで, 繰り返す答えがあれば返し, 無ければ聞いて, 答えを覚える手続きを返す."
+
+#: lisp/simple.scm
 msgctxt "function:repeat"
 msgid ""
 "Repeat the most recently executed command.\n"
 "With a prefix argument, give it to that command; otherwise, give it the prefix argument it had before.\n"
 "Then the last key of this command (z of C-x z) repeats it again.\n"
-"Unlike Emacs, a command that read its arguments in the minibuffer reads them again."
+"A command that read its arguments in the minibuffer gets the same answers again."
 msgstr ""
 "最後に動かしたコマンドを繰り返す.\n"
 "前置引数があれば, それをそのコマンドに渡す. 無ければ, 前と同じ前置引数を渡す.\n"
 "その後は, このコマンドの最後のキー (C-x z の z) で, また繰り返す.\n"
-"Emacs と違い, ミニバッファで引数を読んだコマンドは, 引数を聞き直す."
+"ミニバッファで引数を読んだコマンドには, 同じ答えをまた渡す."
 
 #: lisp/simple.scm
 msgctxt "function:repeat-complex-command"
