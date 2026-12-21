@@ -365,6 +365,16 @@ fn pos(op: &str, args: &[Value], i: usize) -> Result<usize, Error> {
     number(op, args, i).map(|n| (n as i64 - 1).max(0) as usize)
 }
 
+/// 使えないテキストプロパティのエラー.
+fn unsupported_property(property: &str) -> Error {
+    Error::new(
+        "error",
+        vec![Value::String(format!(
+            "Unsupported text property: {property}"
+        ))],
+    )
+}
+
 /// 範囲の 2 つの位置の引数 (1 から数える) を, 小さい順に, 0 から数える位置にします.
 /// `limit` (0 から数える, 始めと終わり) の外なら, Emacs と同じく `args-out-of-range`
 /// (引数の順のまま. `buffer` があれば, バッファの名前を添える).
@@ -1148,14 +1158,7 @@ impl<U: Host> EditorHost<U> {
                 match property {
                     "read-only" => b.set_text_read_only(from, to, value),
                     "invisible" => b.set_invisible(from, to, value, false),
-                    _ => {
-                        return Err(Error::new(
-                            "error",
-                            vec![Value::String(format!(
-                                "Unsupported text property: {property}"
-                            ))],
-                        ))
-                    }
+                    _ => return Err(unsupported_property(property)),
                 }
                 Value::Nil
             }
