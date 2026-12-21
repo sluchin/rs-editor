@@ -238,7 +238,12 @@ impl<U: Host + LoopUi> CommandLoop<U> {
                 self.say(&format!("{shown}-"));
             }
             Lookup::Command(command) => {
-                self.pending.lock_recover().clear();
+                // コマンドを呼んだキーの並びを, `this-command-keys-list` で見られるようにする
+                let keys = std::mem::take(&mut *self.pending.lock_recover());
+                self.evaluator.global().define(
+                    "this-command-keys-list",
+                    Value::List(keys.into_iter().map(Value::String).collect()),
+                );
                 self.execute(&command);
             }
             Lookup::Unbound => {

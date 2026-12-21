@@ -263,7 +263,7 @@
 - [x] `C-x TAB` (indent-rigidly): リージョンを、桁の数だけ字下げする。
 - [x] `C-x C-;` (comment-line), `C-x ;` (comment-set-column)。
 - [x] `C-x 8 RET` (insert-char): 文字を番号 (16 進、`#x`、`#o`、`#10r` など) で入れる。
-- [ ] `C-x 8 RET` は、Unicode の名前 (大文字と小文字は問わない) でも入れられる (`char-from-name`。`tests/batch/cases/97`)。Emacs の、名前の補完は無い。`C-x 8` で始まる、そのほかの文字。
+- [ ] `C-x 8 RET` は、Unicode の名前 (大文字と小文字は問わない) でも入れられる (`char-from-name`。`tests/batch/cases/97`)。Emacs の、名前の補完は無い。`C-x 8` の表 (`é`、`ö`、`«` など 240 個) は、`tests/batch/cases/114` で全部を比べた。`C-x 8 e` の絵文字と、表に無いキーの警告音は、未実装。
 - [x] `read-number`: 既定の値が無いとき、空の入力は聞き直す (Emacs と同じ。`tests/batch/cases/96`)。
 - [x] `C-x =` (what-cursor-position): カーソルの文字と位置を出す。
 - [x] `C-x z` (repeat), `C-x ESC ESC` (repeat-complex-command): 前のコマンドの繰り返し。続けて `z` を押すと、また繰り返す。

@@ -694,6 +694,7 @@ fn test_define_command_and_global_set_key() {
             "ibuffer-invert-sorting",
             "ibuffer-toggle-sorting-mode",
             "ibuffer",
+            "iso-transl-insert",
             "say-hi",
             "shout",
         ]
@@ -725,7 +726,11 @@ fn test_define_command_and_global_set_key() {
     ev.eval("(global-set-key \"<f5>\" \"shout\")").unwrap();
     ev.eval("(global-set-key \"C-c h\" 'shout)").unwrap();
     assert_eq!(
-        ev.key_bindings(),
+        ev.key_bindings()
+            .into_iter()
+            // `C-x 8` の表 (lisp/iso-transl.scm) は, 数が多いので外す
+            .filter(|binding| binding.command != "iso-transl-insert")
+            .collect::<Vec<_>>(),
         vec![
             // 起動のときに読む Lisp (lisp/help-fns.scm) のキー
             KeyBinding {

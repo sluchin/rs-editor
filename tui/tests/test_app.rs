@@ -545,6 +545,17 @@ fn test_truncated_lines_scroll_to_the_cursor_and_with_scroll_left() {
 }
 
 #[test]
+fn test_c_x_8_inserts_accented_characters() {
+    // `C-x 8` の表 (`tests/batch/cases/114` は, 全部を Emacs と比べる)
+    let mut fx = Fixture::new();
+    fx.press("C-x 8 ' e C-x 8 SPC C-x 8 a e C-u 2 C-x 8 \" o");
+    assert_eq!(fx.text(), "é\u{a0}æöö");
+    // 表に無いキーは, 使えない
+    fx.press("C-x 8 q");
+    assert_eq!(fx.app.message(), "C-x 8 q is undefined");
+}
+
+#[test]
 fn test_sexp_and_sentence_keys() {
     let mut fx = Fixture::new();
     fx.press("( a SPC b ) SPC c . SPC SPC d . C-a");

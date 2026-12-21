@@ -5743,6 +5743,20 @@ msgstr ""
 "点の近くにあるシンボルを前向きにインクリメンタルサーチする.\n"
 "普通のインクリメンタルサーチと同じだが, 点にあるシンボルを検索の文字列の初めに加え, シンボルの検索にする."
 
+#: lisp/iso-transl.scm
+msgctxt "variable:this-command-keys-list"
+msgid "The keys that called the current command, as a list of key names (set by the command loop)."
+msgstr "今のコマンドを呼んだキーの名前の並び (コマンドループが決める)."
+
+#: lisp/iso-transl.scm
+msgctxt "function:iso-transl-insert"
+msgid ""
+"Insert the character that the keys typed after C-x 8 stand for (like C-x 8 ' e for é).\n"
+"The table is `iso-transl--table'."
+msgstr ""
+"C-x 8 の後に打ったキーが表す文字を入れる (C-x 8 ' e なら é).\n"
+"表は `iso-transl--table'."
+
 #: lisp/kmacro.scm
 msgctxt "variable:kmacro-ring"
 msgid "The keyboard macros before the last one, the newest first.  Each is (KEYS COUNTER FORMAT)."

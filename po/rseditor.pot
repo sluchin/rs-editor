@@ -5104,6 +5104,18 @@ msgid ""
 "is added to the search string initially, as a symbol search."
 msgstr ""
 
+#: lisp/iso-transl.scm
+msgctxt "variable:this-command-keys-list"
+msgid "The keys that called the current command, as a list of key names (set by the command loop)."
+msgstr ""
+
+#: lisp/iso-transl.scm
+msgctxt "function:iso-transl-insert"
+msgid ""
+"Insert the character that the keys typed after C-x 8 stand for (like C-x 8 ' e for é).\n"
+"The table is `iso-transl--table'."
+msgstr ""
+
 #: lisp/kmacro.scm
 msgctxt "variable:kmacro-ring"
 msgid "The keyboard macros before the last one, the newest first.  Each is (KEYS COUNTER FORMAT)."
