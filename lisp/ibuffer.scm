@@ -316,6 +316,41 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
     (if (pair? (cdr targets)) (other-window 1)))
   #f)
 
+(define (ibuffer--replace query regexp)
+  (let* ((strings (replace--read-args regexp))
+         (targets (ibuffer--targets)))
+    (for-each (lambda (name)
+                (let ((config (current-window-configuration)))
+                  (switch-to-buffer name)
+                  (save-excursion
+                    (goto-char (point-min))
+                    (perform-replace (car strings) (cadr strings) query regexp #f #f #f #f))
+                  (set-window-configuration config)))
+              targets)
+    (ibuffer--refresh)
+    (message "Operation finished; replaced in %d buffer%s" (length targets)
+             (if (= (length targets) 1) "" "s"))))
+
+(define-command (ibuffer-do-replace-regexp)
+  "Replace by a regexp in marked buffers."
+  (ibuffer--replace #f #t)
+  #f)
+
+(define-command (ibuffer-do-query-replace)
+  "Query-replace in marked buffers."
+  (ibuffer--replace #t #f)
+  #f)
+
+(define-command (ibuffer-do-query-replace-regexp)
+  "Query-replace-regexp in marked buffers."
+  (ibuffer--replace #t #t)
+  #f)
+
+(define-command (ibuffer-visit-buffer-other-window-noselect)
+  "Visit the buffer on this line in another window, but don't select it."
+  (display-buffer (ibuffer-current-buffer))
+  #f)
+
 (define-command (ibuffer-do-save)
   "Save marked buffers as with `save-buffer'."
   (for-each (lambda (name)
@@ -538,7 +573,7 @@ Interactively, read REGEXP in the minibuffer."
               ("U" ibuffer-unmark-all-marks) ("g" ibuffer-update) ("k" ibuffer-do-kill-lines)
               ("x" ibuffer-do-kill-on-deletion-marks) ("q" quit-window)
               ("RET" ibuffer-visit-buffer) ("e" ibuffer-visit-buffer) ("f" ibuffer-visit-buffer)
-              ("o" ibuffer-visit-buffer-other-window) ("A" ibuffer-do-view) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
+              ("o" ibuffer-visit-buffer-other-window) ("A" ibuffer-do-view) ("r" ibuffer-do-replace-regexp) ("Q" ibuffer-do-query-replace) ("I" ibuffer-do-query-replace-regexp) ("C-o" ibuffer-visit-buffer-other-window-noselect) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
               ("D" ibuffer-do-delete) ("n" next-line) ("p" previous-line) ("SPC" next-line)
               ("s a" ibuffer-do-sort-by-alphabetic) ("s v" ibuffer-do-sort-by-recency)
               ("s m" ibuffer-do-sort-by-major-mode) ("s f" ibuffer-do-sort-by-filename/process)

@@ -5235,6 +5235,26 @@ msgid "View marked buffers, or the buffer on the current line, each in its own w
 msgstr "印を付けたバッファ (なければ今の行のバッファ) を, それぞれ別のウィンドウで見る."
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-replace-regexp"
+msgid "Replace by a regexp in marked buffers."
+msgstr "印を付けたバッファで, 正規表現で置換する."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-query-replace"
+msgid "Query-replace in marked buffers."
+msgstr "印を付けたバッファで, 1 つずつ確かめながら置換する."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-query-replace-regexp"
+msgid "Query-replace-regexp in marked buffers."
+msgstr "印を付けたバッファで, 正規表現で, 1 つずつ確かめながら置換する."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-visit-buffer-other-window-noselect"
+msgid "Visit the buffer on this line in another window, but don't select it."
+msgstr "この行のバッファを, 選ばずに, 別のウィンドウに出す."
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-do-save"
 msgid "Save marked buffers as with `save-buffer'."
 msgstr "印を付けたバッファを, `save-buffer' のように保存する."
@@ -14601,6 +14621,10 @@ msgstr ""
 
 #: lisp/ibuffer.scm
 msgid "Operation finished; killed %d buffers"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Operation finished; replaced in %d buffer%s"
 msgstr ""
 
 #: lisp/ibuffer.scm
