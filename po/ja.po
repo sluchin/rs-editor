@@ -5299,6 +5299,91 @@ msgid "Toggle the current sorting mode."
 msgstr "並べ方を切り替える."
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-name"
+msgid "Add a filter that keeps the buffers whose name matches the regexp (case is ignored)."
+msgstr "名前が正規表現に合うバッファだけを残すフィルターを足す (大文字と小文字は区別しない)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-filename"
+msgid "Add a filter that keeps the buffers whose full file name matches the regexp."
+msgstr "ファイルの全体の名前が正規表現に合うバッファだけを残すフィルターを足す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-basename"
+msgid "Add a filter that keeps the buffers whose file name, without its directory, matches the regexp."
+msgstr "ディレクトリを除いたファイルの名前が正規表現に合うバッファだけを残すフィルターを足す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-file-extension"
+msgid "Add a filter that keeps the buffers whose file extension matches the regexp."
+msgstr "ファイルの拡張子が正規表現に合うバッファだけを残すフィルターを足す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-directory"
+msgid "Add a filter that keeps the buffers whose directory matches the regexp."
+msgstr "ディレクトリが正規表現に合うバッファだけを残すフィルターを足す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-used-mode"
+msgid "Add a filter that keeps the buffers in the major mode of the buffer on this line."
+msgstr "この行のバッファと同じメジャーモードのバッファだけを残すフィルターを足す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-modified"
+msgid "Add a filter that keeps the modified buffers."
+msgstr "変更したバッファだけを残すフィルターを足す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-visiting-file"
+msgid "Add a filter that keeps the buffers that visit a file."
+msgstr "ファイルを開いているバッファだけを残すフィルターを足す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-starred-name"
+msgid "Add a filter that keeps the buffers whose name starts with a star."
+msgstr "名前が星で始まるバッファだけを残すフィルターを足す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-size-gt"
+msgid "Add a filter that keeps the buffers larger than a size."
+msgstr "ある大きさより大きいバッファだけを残すフィルターを足す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-size-lt"
+msgid "Add a filter that keeps the buffers smaller than a size."
+msgstr "ある大きさより小さいバッファだけを残すフィルターを足す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-negate-filter"
+msgid "Negate the sense of the top filter."
+msgstr "一番上のフィルターの向きを逆にする."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-pop-filter"
+msgid "Remove the top filter."
+msgstr "一番上のフィルターを外す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-disable"
+msgid "Remove all the filters."
+msgstr "全てのフィルターを外す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-or-filter"
+msgid "Replace the top two filters by one that keeps the buffers that pass either of them."
+msgstr "上の 2 つのフィルターを, どちらかに合うバッファを残す 1 つにする."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-and-filter"
+msgid "Replace the top two filters by one that keeps the buffers that pass both of them."
+msgstr "上の 2 つのフィルターを, 両方に合うバッファを残す 1 つにする."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-decompose-filter"
+msgid "Split the top filter, which is an `and' or an `or', into its parts."
+msgstr "一番上のフィルター (`and' か `or') を, 部分に分ける."
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer"
 msgid ""
 "Begin using Ibuffer to edit a list of buffers.\n"
@@ -14505,6 +14590,62 @@ msgstr ""
 
 #: lisp/ibuffer.scm
 msgid "Mark by name (regexp): "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Filter by %s already applied:  %s"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Filter by %s added:  %s"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "No buffers! (note: filtering in effect)"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Filter by name (regexp): "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Filter by full file name (regexp): "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Filter by file basename (regexp): "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Filter by file extension (regexp): "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Filter by directory name (regexp): "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Filter by major mode: "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Filter by size greater than: "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Filter by size less than: "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "No filters in effect"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Need two filters to combine"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Filter type %s is not compound"
 msgstr ""
 
 #: lisp/ibuffer.scm

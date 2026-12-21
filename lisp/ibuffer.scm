@@ -2,7 +2,7 @@
 
 ;; Emacs の ibuffer.el に当たるもの (`ibuffer`).
 ;; 見出しの行 (header-line) が無いので, 見出しを本文に書く (Emacs のバッチモードと同じ).
-;; 一覧は, 1 つのグループ ("Default") だけ. フィルターとグループは無い.
+;; 一覧は, 1 つのグループ ("Default") だけ. フィルター (`/ n` など) はあるが, グループは無い.
 
 (define ibuffer--marks '())
 
@@ -18,6 +18,10 @@
 
 (define ibuffer--first-line 4)
 
+;; The filters in effect, the newest first.  A filter is (TYPE VALUE) such as ("name" "o"),
+;; or ("not" FILTER), ("and" FILTER...), ("or" FILTER...).
+(define ibuffer--filters '())
+
 ;; Pad or elide TEXT to WIDTH columns, then add the one space between columns.
 (define (ibuffer--column text width right)
   (let* ((text (if (> (string-width text) width)
@@ -31,6 +35,37 @@
 (define (ibuffer--listed-p name)
   (not (or (equal? (substring name 0 1) " ")
            (equal? name "*Ibuffer*"))))
+
+;; Return #t if the buffer NAME passes the FILTER.
+(define (ibuffer--every pred items)
+  (or (null? items) (and (pred (car items)) (ibuffer--every pred (cdr items)))))
+
+(define (ibuffer--any pred items)
+  (and (pair? items) (or (pred (car items)) (ibuffer--any pred (cdr items)))))
+
+(define (ibuffer--filter-match-p filter name)
+  (let ((type (car filter))
+        (value (and (pair? (cdr filter)) (cadr filter)))
+        (file (buffer-file-name name)))
+    (cond ((equal? type "name") (string-match value name))
+          ((equal? type "filename") (and file (string-match value file)))
+          ((equal? type "basename") (and file (string-match value (file-name-nondirectory file))))
+          ((equal? type "file-extension")
+           (and file (string-match "\\.\\([^./]*\\)$" file) (string-match value (match-string 1 file))))
+          ((equal? type "directory") (and file (string-match value (file-name-directory file))))
+          ((equal? type "used-mode") (equal? (ibuffer--mode-name name) value))
+          ((equal? type "modified") (buffer-modified-p name))
+          ((equal? type "visiting-file") (and file #t))
+          ((equal? type "starred-name") (equal? (substring name 0 1) "*"))
+          ((equal? type "size-gt") (> (ibuffer--buffer-size name) value))
+          ((equal? type "size-lt") (< (ibuffer--buffer-size name) value))
+          ((equal? type "not") (not (ibuffer--filter-match-p value name)))
+          ((equal? type "and") (ibuffer--every (lambda (f) (ibuffer--filter-match-p f name)) (cdr filter)))
+          ((equal? type "or") (ibuffer--any (lambda (f) (ibuffer--filter-match-p f name)) (cdr filter)))
+          (else #f))))
+
+(define (ibuffer--filtered-p name)
+  (ibuffer--every (lambda (filter) (ibuffer--filter-match-p filter name)) ibuffer--filters))
 
 (define (ibuffer--buffer-size name)
   (with-current-buffer name (buffer-size)))
@@ -83,7 +118,9 @@
   (let* ((files (length (filter buffer-file-name names)))
          (total (apply + (map ibuffer--buffer-size names))))
     (string-append "     "
-                   (ibuffer--column (format "%d buffer%s" (length names) (if (= (length names) 1) "" "s")) 18 #f)
+                   (ibuffer--column (cond ((null? names) "No buffers")
+                                          (else (format "%d buffer%s" (length names) (if (= (length names) 1) "" "s"))))
+                                    18 #f)
                    (ibuffer--column (number->string total) 9 #t)
                    (ibuffer--column "" 16 #f)
                    (cond ((= files 0) "No files")
@@ -97,7 +134,8 @@
 ;; the list of buffers (as `ibuffer-redisplay' does after a change of the sorting).
 (define (ibuffer--redraw current . reuse)
   (let* ((old-point (point))
-         (listed (filter (lambda (name) (and (ibuffer--listed-p name) (not (member name ibuffer--killed))))
+         (listed (filter (lambda (name) (and (ibuffer--listed-p name) (not (member name ibuffer--killed))
+                                             (ibuffer--filtered-p name)))
                          (buffer-list)))
          (base (if (and (pair? reuse) (car reuse))
                    (filter (lambda (name) (member name listed)) ibuffer--names)
@@ -365,6 +403,121 @@ Interactively, read REGEXP in the minibuffer."
   ;; Return #t if LIST has more than N elements.
   (> (length list) n))
 
+;;; Filters
+
+(define (ibuffer--push-filter filter description)
+  ;; Add FILTER to the filters in effect, unless it is there already, and show the list again.
+  (if (member filter ibuffer--filters)
+      (message "Filter by %s already applied:  %s" (car description) (cadr description))
+      (begin
+        (set! ibuffer--filters (cons filter ibuffer--filters))
+        (message "Filter by %s added:  %s" (car description) (cadr description))))
+  (ibuffer--redisplay-filtered))
+
+(define (ibuffer--redisplay-filtered)
+  (ibuffer--redraw 'keep)
+  (when (null? ibuffer--names)
+    (message "No buffers! (note: filtering in effect)")))
+
+(define-command (ibuffer-filter-by-name . args)
+  "Add a filter that keeps the buffers whose name matches the regexp (case is ignored)."
+  (let ((regexp (if (pair? args) (car args) (read-string "Filter by name (regexp): "))))
+    (ibuffer--push-filter (list "name" regexp) (list "buffer name" regexp))))
+
+(define-command (ibuffer-filter-by-filename . args)
+  "Add a filter that keeps the buffers whose full file name matches the regexp."
+  (let ((regexp (if (pair? args) (car args) (read-string "Filter by full file name (regexp): "))))
+    (ibuffer--push-filter (list "filename" regexp) (list "full file name" regexp))))
+
+(define-command (ibuffer-filter-by-basename . args)
+  "Add a filter that keeps the buffers whose file name, without its directory, matches the regexp."
+  (let ((regexp (if (pair? args) (car args) (read-string "Filter by file basename (regexp): "))))
+    (ibuffer--push-filter (list "basename" regexp) (list "file basename" regexp))))
+
+(define-command (ibuffer-filter-by-file-extension . args)
+  "Add a filter that keeps the buffers whose file extension matches the regexp."
+  (let ((regexp (if (pair? args) (car args) (read-string "Filter by file extension (regexp): "))))
+    (ibuffer--push-filter (list "file-extension" regexp) (list "filename extension" regexp))))
+
+(define-command (ibuffer-filter-by-directory . args)
+  "Add a filter that keeps the buffers whose directory matches the regexp."
+  (let ((regexp (if (pair? args) (car args) (read-string "Filter by directory name (regexp): "))))
+    (ibuffer--push-filter (list "directory" regexp) (list "directory name" regexp))))
+
+(define-command (ibuffer-filter-by-used-mode . args)
+  "Add a filter that keeps the buffers in the major mode of the buffer on this line."
+  (let* ((current (ibuffer--current-or-false))
+         (mode (cond ((pair? args) (car args))
+                     (current (ibuffer--mode-name current))
+                     (else (read-string "Filter by major mode: ")))))
+    (ibuffer--push-filter (list "used-mode" mode) (list "major mode in use" mode))))
+
+(define-command (ibuffer-filter-by-modified)
+  "Add a filter that keeps the modified buffers."
+  (ibuffer--push-filter (list "modified") (list "modified" "")))
+
+(define-command (ibuffer-filter-by-visiting-file)
+  "Add a filter that keeps the buffers that visit a file."
+  (ibuffer--push-filter (list "visiting-file") (list "visiting a file" "")))
+
+(define-command (ibuffer-filter-by-starred-name)
+  "Add a filter that keeps the buffers whose name starts with a star."
+  (ibuffer--push-filter (list "starred-name") (list "starred buffer name" "")))
+
+(define-command (ibuffer-filter-by-size-gt . args)
+  "Add a filter that keeps the buffers larger than a size."
+  (let ((size (if (pair? args) (car args) (read-number "Filter by size greater than: "))))
+    (ibuffer--push-filter (list "size-gt" size) (list "size greater than" (number->string size)))))
+
+(define-command (ibuffer-filter-by-size-lt . args)
+  "Add a filter that keeps the buffers smaller than a size."
+  (let ((size (if (pair? args) (car args) (read-number "Filter by size less than: "))))
+    (ibuffer--push-filter (list "size-lt" size) (list "size less than" (number->string size)))))
+
+(define-command (ibuffer-negate-filter)
+  "Negate the sense of the top filter."
+  (when (null? ibuffer--filters) (error "No filters in effect"))
+  (let ((top (car ibuffer--filters)))
+    (set! ibuffer--filters
+          (cons (if (equal? (car top) "not") (cadr top) (list "not" top)) (cdr ibuffer--filters))))
+  (ibuffer--redisplay-filtered))
+
+(define-command (ibuffer-pop-filter)
+  "Remove the top filter."
+  (when (null? ibuffer--filters) (error "No filters in effect"))
+  (set! ibuffer--filters (cdr ibuffer--filters))
+  (ibuffer--redisplay-filtered))
+
+(define-command (ibuffer-filter-disable)
+  "Remove all the filters."
+  (set! ibuffer--filters '())
+  (ibuffer--redisplay-filtered))
+
+(define (ibuffer--combine type)
+  ;; Replace the two top filters by one filter of TYPE ("and" or "or") that holds them.
+  (when (or (null? ibuffer--filters) (null? (cdr ibuffer--filters)))
+    (error "Need two filters to combine"))
+  (set! ibuffer--filters
+        (cons (list type (cadr ibuffer--filters) (car ibuffer--filters)) (cddr ibuffer--filters)))
+  (ibuffer--redisplay-filtered))
+
+(define-command (ibuffer-or-filter)
+  "Replace the top two filters by one that keeps the buffers that pass either of them."
+  (ibuffer--combine "or"))
+
+(define-command (ibuffer-and-filter)
+  "Replace the top two filters by one that keeps the buffers that pass both of them."
+  (ibuffer--combine "and"))
+
+(define-command (ibuffer-decompose-filter)
+  "Split the top filter, which is an `and' or an `or', into its parts."
+  (when (null? ibuffer--filters) (error "No filters in effect"))
+  (let ((top (car ibuffer--filters)))
+    (unless (member (car top) '("and" "or"))
+      (error "Filter type %s is not compound" (car top)))
+    (set! ibuffer--filters (append (cdr top) (cdr ibuffer--filters))))
+  (ibuffer--redisplay-filtered))
+
 (define (ibuffer--install-keys)
   (for-each (lambda (binding) (local-set-key (car binding) (cadr binding)))
             '(("m" ibuffer-mark-forward) ("u" ibuffer-unmark-forward) ("DEL" ibuffer-unmark-backward)
@@ -378,7 +531,14 @@ Interactively, read REGEXP in the minibuffer."
               ("s m" ibuffer-do-sort-by-major-mode) ("s f" ibuffer-do-sort-by-filename/process)
               ("s s" ibuffer-do-sort-by-size) ("s i" ibuffer-invert-sorting) ("," ibuffer-toggle-sorting-mode)
               ("* u" ibuffer-mark-unsaved-buffers) ("* r" ibuffer-mark-read-only-buffers)
-              ("% n" ibuffer-mark-by-name-regexp))))
+              ("% n" ibuffer-mark-by-name-regexp)
+              ("/ n" ibuffer-filter-by-name) ("/ f" ibuffer-filter-by-filename) ("/ b" ibuffer-filter-by-basename)
+              ("/ ." ibuffer-filter-by-file-extension) ("/ F" ibuffer-filter-by-directory)
+              ("/ m" ibuffer-filter-by-used-mode) ("/ i" ibuffer-filter-by-modified)
+              ("/ v" ibuffer-filter-by-visiting-file) ("/ *" ibuffer-filter-by-starred-name)
+              ("/ >" ibuffer-filter-by-size-gt) ("/ <" ibuffer-filter-by-size-lt)
+              ("/ !" ibuffer-negate-filter) ("/ p" ibuffer-pop-filter) ("/ /" ibuffer-filter-disable)
+              ("/ o" ibuffer-or-filter) ("/ &" ibuffer-and-filter) ("/ d" ibuffer-decompose-filter))))
 
 (define-command (ibuffer . args)
   "Begin using Ibuffer to edit a list of buffers.
@@ -391,6 +551,7 @@ Ibuffer buffer), QUALIFIERS (ignored) and NOSELECT (do not select the Ibuffer bu
     (get-buffer-create name)
     (set! ibuffer--killed '())
     (set! ibuffer--marks '())
+    (set! ibuffer--filters '())
     (with-current-buffer name
       (ibuffer--install-keys)
       (ibuffer--redraw #f))
