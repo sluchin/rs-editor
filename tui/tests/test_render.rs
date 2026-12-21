@@ -557,6 +557,9 @@ fn test_hidden_text_is_not_drawn_and_an_ellipsis_marks_it() {
     // 隠した所のカーソルは, `...` の後ろ
     let (_, cursor) = draw_hidden("abcdefg\nxyz", &[(2, 4, true)], 3, 6, 12);
     assert_eq!(cursor, (0, 5));
+    // 行の終わりにカーソルがあるとき
+    let (_, cursor) = draw_hidden("abcdefg\nxyz", &[(2, 4, true)], 7, 6, 12);
+    assert_eq!(cursor, (0, 8));
     // `...` を出さない隠し方
     let (lines, _) = draw_hidden("abcdefg\nxyz", &[(2, 4, false)], 0, 6, 12);
     assert_eq!(&lines[..2], ["abefg", "xyz"]);
