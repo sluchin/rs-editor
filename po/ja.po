@@ -13195,6 +13195,21 @@ msgstr ""
 "前置引数があれば, 後ろに回さずバッファを消す."
 
 #: lisp/window.scm
+msgctxt "function:bury-buffer"
+msgid ""
+"Put BUFFER at the end of the list of all buffers.\n"
+"BUFFER is a buffer or a name; the current buffer if omitted.  When the buffer is shown in the\n"
+"selected window and BUFFER was omitted, show another buffer there."
+msgstr ""
+"BUFFER をバッファの一覧の最後に回す.\n"
+"BUFFER はバッファか名前で, 省けば今のバッファ. BUFFER を省き, そのバッファが選んでいるウィンドウに出ていれば, そこに別のバッファを出す."
+
+#: lisp/window.scm
+msgctxt "function:unbury-buffer"
+msgid "Switch to the last buffer in the buffer list."
+msgstr "バッファの一覧の最後のバッファへ移る."
+
+#: lisp/window.scm
 msgctxt "function:scroll-other-window"
 msgid ""
 "Scroll next window upward ARG lines; or near full screen if no ARG.\n"
@@ -16124,6 +16139,17 @@ msgstr ""
 "今のバッファの undo のリストを返す.\n"
 "\n"
 "(buffer-undo-list)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:bury-buffer-internal"
+msgid ""
+"Put the buffer NAME at the end of the list of buffers (`buffer-list') so that it is the last to be chosen.\n"
+"\n"
+"(bury-buffer-internal NAME)"
+msgstr ""
+"バッファ NAME を, バッファの一覧 (`buffer-list') の最後に回す. 最後に選ばれるようになる.\n"
+"\n"
+"(bury-buffer-internal NAME)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:call-shell-command"

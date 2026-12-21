@@ -1088,6 +1088,14 @@ fn test_set_tab_bar_takes_a_list_of_names() {
 }
 
 #[test]
+fn test_bury_buffer_internal_op() {
+    assert_eq!(
+        run_last("(get-buffer-create \"a\") (bury-buffer-internal \"*scratch*\") (buffer-list)"),
+        "(\"a\" \"*scratch*\")"
+    );
+}
+
+#[test]
 fn test_window_hscroll_ops() {
     // 横にずらした桁 (負の数は 0). 窓は, 番号か, 選んでいる窓 (#f)
     assert_eq!(run_last("(window-hscroll #f)"), "0");

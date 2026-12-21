@@ -35,6 +35,7 @@ pub static DOCS: &[(&str, &str)] = &[
     ("buffer-minor-mode-p", "Return #t if the minor mode NAME (a symbol such as `overwrite') is on in the current buffer.\n\n(buffer-minor-mode-p NAME)"),
     ("buffer-read-only", "Return #t if the current buffer is read-only.\n\n(buffer-read-only)"),
     ("buffer-undo-list", "Return the undo list of the current buffer.\n\n(buffer-undo-list)"),
+    ("bury-buffer-internal", "Put the buffer NAME at the end of the list of buffers (`buffer-list') so that it is the last to be chosen.\n\n(bury-buffer-internal NAME)"),
     ("call-shell-command", "Run COMMAND in a shell and return its output.\n\n(call-shell-command COMMAND)"),
     ("casify-region", "Convert the text between START and END according to MODE (upcase, downcase or capitalize).\n\n(casify-region MODE START END)"),
     ("char-from-name", "Return the character whose Unicode name is NAME, or #f.\nThe name is in capital letters, like \"GREEK SMALL LETTER ALPHA\"; with IGNORE-CASE true, any case is accepted.\n\n(char-from-name NAME [IGNORE-CASE])"),

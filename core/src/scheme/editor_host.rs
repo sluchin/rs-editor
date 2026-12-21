@@ -807,6 +807,10 @@ impl<U: Host> EditorHost<U> {
                 let w = window(ed, op, args, 0)?;
                 Value::Boolean(ed.window_display_created(w))
             }
+            "bury-buffer-internal" => {
+                ed.bury_buffer(text(op, args, 0)?);
+                Value::Nil
+            }
             "window-forget-prev-buffer" => {
                 let w = window(ed, op, args, 0)?;
                 ed.forget_prev_buffer(w, text(op, args, 1)?);

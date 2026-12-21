@@ -406,3 +406,16 @@ fn test_window_hscroll_and_auto_hscroll() {
     assert_eq!(editor.window_hscroll(new), 0);
     assert_eq!(editor.window_hscroll(1), 62);
 }
+
+#[test]
+fn test_bury_buffer_moves_the_buffer_to_the_end() {
+    let mut editor = Editor::new();
+    editor.get_buffer_create("a");
+    editor.get_buffer_create("b");
+    editor.set_buffer("b").unwrap();
+    editor.record_buffer("b");
+    editor.bury_buffer("b");
+    assert_eq!(editor.buffer_list().last().map(String::as_str), Some("b"));
+    editor.bury_buffer("missing");
+    assert_eq!(editor.buffer_list().len(), 3);
+}

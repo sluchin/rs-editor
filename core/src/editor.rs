@@ -192,6 +192,14 @@ impl Editor {
         }
     }
 
+    /// バッファを, 使った順の一覧の最後に回します (Emacs の `bury-buffer-internal`).
+    pub fn bury_buffer(&mut self, name: &str) {
+        if let Some(index) = self.buffers.iter().position(|b| b.name() == name) {
+            let buffer = self.buffers.remove(index);
+            self.buffers.push(buffer);
+        }
+    }
+
     /// 名前のバッファ (Emacs の `get-buffer`).
     pub fn get_buffer(&self, name: &str) -> Option<&Buffer> {
         self.buffers.iter().find(|b| b.name() == name)

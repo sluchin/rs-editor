@@ -300,6 +300,30 @@ With a prefix argument, kill the buffer instead of burying it."
             (window-forget-prev-buffer window name))))
     (if (and kill (get-buffer name)) (kill-buffer name))))
 
+(define-command (bury-buffer . args)
+  "Put BUFFER at the end of the list of all buffers.
+BUFFER is a buffer or a name; the current buffer if omitted.  When the buffer is shown in the
+selected window and BUFFER was omitted, show another buffer there."
+  (let* ((arg (if (pair? args) (car args) #f))
+         (name (cond ((string? arg) arg) (arg (buffer-name arg)) (else (buffer-name)))))
+    (when (get-buffer name)
+      (bury-buffer-internal name)
+      (when (and (not arg) (equal? name (window-buffer (selected-window))))
+        (let ((other (or (window--prev-buffer-than name) (window--other-buffer-than name))))
+          (when other
+            (set-window-buffer (selected-window) other)
+            (set-buffer other)))))
+    #f))
+
+(define-command (unbury-buffer)
+  "Switch to the last buffer in the buffer list."
+  (let ((last (let loop ((names (reverse (filter (lambda (n) (not (equal? (substring n 0 1) " "))) (buffer-list)))))
+                (cond ((null? names) #f)
+                      ((equal? (car names) (buffer-name)) (loop (cdr names)))
+                      (else (car names))))))
+    (when last (switch-to-buffer last))
+    #f))
+
 (define (window--prev-buffer-than name)
   ;; The buffer the selected window showed before, other than NAME and still live; #f if none.
   (let loop ((names (window-prev-buffers (selected-window))))

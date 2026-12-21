@@ -11579,6 +11579,19 @@ msgid ""
 msgstr ""
 
 #: lisp/window.scm
+msgctxt "function:bury-buffer"
+msgid ""
+"Put BUFFER at the end of the list of all buffers.\n"
+"BUFFER is a buffer or a name; the current buffer if omitted.  When the buffer is shown in the\n"
+"selected window and BUFFER was omitted, show another buffer there."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "function:unbury-buffer"
+msgid "Switch to the last buffer in the buffer list."
+msgstr ""
+
+#: lisp/window.scm
 msgctxt "function:scroll-other-window"
 msgid ""
 "Scroll next window upward ARG lines; or near full screen if no ARG.\n"
@@ -14432,6 +14445,14 @@ msgid ""
 "Return the undo list of the current buffer.\n"
 "\n"
 "(buffer-undo-list)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:bury-buffer-internal"
+msgid ""
+"Put the buffer NAME at the end of the list of buffers (`buffer-list') so that it is the last to be chosen.\n"
+"\n"
+"(bury-buffer-internal NAME)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

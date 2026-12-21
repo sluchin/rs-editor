@@ -456,6 +456,8 @@ fn test_define_command_and_global_set_key() {
             "kill-buffer",
             "kill-buffer-and-window",
             "quit-window",
+            "bury-buffer",
+            "unbury-buffer",
             "scroll-other-window",
             "scroll-other-window-down",
             "beginning-of-buffer-other-window",
