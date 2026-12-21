@@ -17540,6 +17540,17 @@ msgstr ""
 "(window-hscroll WINDOW)"
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:window-next-buffers"
+msgid ""
+"Return the names of the buffers WINDOW can go forward to with `next-buffer', nearest first.\n"
+"\n"
+"(window-next-buffers WINDOW)"
+msgstr ""
+"WINDOW が `next-buffer' で進める先のバッファの名前を, 近いものから返す.\n"
+"\n"
+"(window-next-buffers WINDOW)"
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:window-prev-buffers"
 msgid ""
 "Return the names of the buffers WINDOW showed before, newest first.\n"
@@ -17560,6 +17571,19 @@ msgid ""
 msgstr ""
 "ウィンドウの一覧を, 画面の順 (上と左から) で返す.\n"
 "`window-list' の内部の助け."
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:window-show-history-buffer"
+msgid ""
+"Show the buffer NAME in WINDOW from its history, without changing the order of `buffer-list'.\n"
+"FORWARD true takes it from the next buffers, otherwise from the previous ones; the buffer shown before goes to the other list.\n"
+"\n"
+"(window-show-history-buffer WINDOW NAME FORWARD)"
+msgstr ""
+"バッファ NAME を, 履歴から WINDOW に出す. `buffer-list' の順は変えない.\n"
+"FORWARD が真なら次の履歴から取り, そうでなければ前の履歴から取る. それまで出していたバッファは, もう一方の履歴に入る.\n"
+"\n"
+"(window-show-history-buffer WINDOW NAME FORWARD)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:write-file-string"

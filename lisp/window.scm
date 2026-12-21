@@ -211,17 +211,39 @@ If there is only one window, split it.  Interactively, read the name in the mini
                  (window--pop-to-buffer-same-window (list-ref names (modulo (+ i step) count)))))
             (else (loop (+ i 1) (cdr rest)))))))
 
+(define (window--history-buffer forward)
+  ;; The live buffer to go to from the history of the selected window, or #f.
+  (let ((current (buffer-name)))
+    (let loop ((names (if forward (window-next-buffers (selected-window)) (window-prev-buffers (selected-window)))))
+      (cond ((null? names) #f)
+            ((and (not (equal? (car names) current)) (get-buffer (car names))) (car names))
+            (else (loop (cdr names)))))))
+
+(define (window--step-buffer forward)
+  ;; Go one buffer forward or back: from the history of the window, else around the buffers.
+  (let ((name (window--history-buffer forward)))
+    (if name
+        (begin
+          (window-show-history-buffer (selected-window) name forward)
+          (set-buffer name))
+        (window--cycle-buffer (if forward 1 -1)))))
+
+(define (window--step-buffers forward count)
+  (when (> count 0)
+    (window--step-buffer forward)
+    (window--step-buffers forward (- count 1))))
+
 (define-command (next-buffer . args)
   "In the selected window, switch to the next buffer in the buffer list.
 With a numeric prefix argument N, switch N buffers forward."
   (let ((n (simple--arg args)))
-    (window--cycle-buffer n)))
+    (window--step-buffers (> n 0) (abs n))))
 
 (define-command (previous-buffer . args)
   "In the selected window, switch to the previous buffer in the buffer list.
 With a numeric prefix argument N, switch N buffers back."
   (let ((n (simple--arg args)))
-    (window--cycle-buffer (- n))))
+    (window--step-buffers (< n 0) (abs n))))
 
 (define-command (delete-windows-on . args)
   "Delete all windows showing the buffer BUFFER-OR-NAME (default: the current buffer).

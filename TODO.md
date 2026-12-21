@@ -338,7 +338,7 @@
 - [x] 同じ名前のファイルのバッファの名前を分ける (`a.scm<src>` など。 `uniquify`。`lisp/uniquify.scm`)。dired のバッファは分けない (Emacs は分ける)。
 - [x] `C-x C-b` の一覧 (Buffer Menu) の中のキー (`d`、`k`、`C-k`、`C-d`、`s`、`x`、`u`、`U`、`DEL`、`~`、`%`。`lisp/buff-menu.scm`)。`m`、`v`、`1`、`2`、`T` などは無い。
 - [x] `ibuffer` (`M-x ibuffer`。一覧、`m` `u` `DEL` `d` `t` `U` の印、`x` `k` `g` `q` `RET` `e` `f` `o`、`S` `T` `D`、`s a` `s s` `s m` `s f` `s v` `s i` `,` の並べ替え、`* u` `* r` `% n`。`tests/batch/cases/104`、`105`)。
-- [x] `buffer-list` を使った新しい順にし、`other-buffer` を足した (`tests/batch/cases/106`)。`bury-buffer` と `unbury-buffer` も入れた (`tests/batch/cases/116`)。`next-buffer` が Emacs の `window-next-buffers` を使うことは、未実装。
+- [x] `buffer-list` を使った新しい順にし、`other-buffer` を足した (`tests/batch/cases/106`)。`bury-buffer` と `unbury-buffer` も入れた (`tests/batch/cases/116`)。`next-buffer` と `previous-buffer` は、Emacs と同じく、ウィンドウの履歴 (`window-prev-buffers`、`window-next-buffers`) をたどり、使った順は変えない (`tests/batch/cases/118`。履歴が尽きたあとは、Emacs は `*Messages*` に回るが、ここでは作った順に回す)。
 - [ ] `ibuffer` の残り: フィルターとグループ (`/`、`\`)、`Q` `I` `r` `O` `A` `V` `H` `=` `h` `C-o` `TAB` `` ` `` などの操作、ロックした行、`ibuffer-formats` の切り替えと変更。Mode の列は、Emacs のバッチでは空になるため、比べていない。
 - [x] `C-x 4 4` (other-window-prefix) と `C-x 4 1` (same-window-prefix)。次のコマンドが出すバッファ (`switch-to-buffer`、`find-file`、`display-buffer` など) を、新しいウィンドウか選んだウィンドウに出す。
 - [x] `C-x ^` / `C-x {` / `C-x }` / `C-x -` / `C-x +` (enlarge-window, shrink-window-horizontally, enlarge-window-horizontally,

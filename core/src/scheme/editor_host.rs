@@ -803,6 +803,21 @@ impl<U: Host> EditorHost<U> {
                 ed.set_window_hscroll(w, columns);
                 Value::Number(columns as f64)
             }
+            "window-next-buffers" => {
+                let w = window(ed, op, args, 0)?;
+                Value::List(
+                    ed.window_next_buffers(w)
+                        .into_iter()
+                        .map(Value::String)
+                        .collect(),
+                )
+            }
+            "window-show-history-buffer" => {
+                let w = window(ed, op, args, 0)?;
+                let forward = args.get(2).is_some_and(Value::is_non_nil);
+                ed.show_history_buffer(w, text(op, args, 1)?, forward)?;
+                Value::Nil
+            }
             "window-display-created-p" => {
                 let w = window(ed, op, args, 0)?;
                 Value::Boolean(ed.window_display_created(w))

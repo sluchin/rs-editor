@@ -165,8 +165,10 @@ LAZY true: the text is read-only after the first change of its line (the change 
     ("window-display-created-p", "Return #t if `display-buffer' split WINDOW off and it still shows that buffer.\n`quit-window' deletes such a window.\n\n(window-display-created-p WINDOW)"),
     ("window-forget-prev-buffer", "Remove the buffer NAME from the buffers WINDOW showed before.\n\n(window-forget-prev-buffer WINDOW NAME)"),
     ("window-hscroll", "Return how many columns WINDOW is scrolled to the left (0 if it is not scrolled).\n\n(window-hscroll WINDOW)"),
+    ("window-next-buffers", "Return the names of the buffers WINDOW can go forward to with `next-buffer', nearest first.\n\n(window-next-buffers WINDOW)"),
     ("window-prev-buffers", "Return the names of the buffers WINDOW showed before, newest first.\n\n(window-prev-buffers WINDOW)"),
     ("window-screen-list", "Return the list of the windows in the order of the screen, from the top and left.\nInternal helper of `window-list'.\n\n(window-screen-list)"),
+    ("window-show-history-buffer", "Show the buffer NAME in WINDOW from its history, without changing the order of `buffer-list'.\nFORWARD true takes it from the next buffers, otherwise from the previous ones; the buffer shown before goes to the other list.\n\n(window-show-history-buffer WINDOW NAME FORWARD)"),
     ("write-file-string", "Write STRING to the file FILENAME.\n\n(write-file-string FILENAME STRING)"),
     ("zero?", "Return #t if the number N is zero.\n\n(zero? N)"),
 ];

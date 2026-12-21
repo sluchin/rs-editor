@@ -1088,6 +1088,14 @@ fn test_set_tab_bar_takes_a_list_of_names() {
 }
 
 #[test]
+fn test_window_history_ops() {
+    assert_eq!(
+        run_last("(switch-to-buffer \"a\") (switch-to-buffer \"b\") (window-show-history-buffer #f \"a\" #f) (list (window-buffer 1) (window-next-buffers 1) (window-prev-buffers 1))"),
+        "(\"a\" (\"b\") (\"*scratch*\"))"
+    );
+}
+
+#[test]
 fn test_bury_buffer_internal_op() {
     assert_eq!(
         run_last("(get-buffer-create \"a\") (bury-buffer-internal \"*scratch*\") (buffer-list)"),

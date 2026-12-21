@@ -219,6 +219,12 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("set-window-buffer", &[Kind::Number, Kind::Text], 2),
     ("window-buffer", &[Kind::Number], 0),
     ("window-prev-buffers", &[Kind::Number], 0),
+    ("window-next-buffers", &[Kind::Number], 0),
+    (
+        "window-show-history-buffer",
+        &[Kind::Number, Kind::Text, Kind::Any],
+        3,
+    ),
     ("window-hscroll", &[Kind::Number], 0),
     ("set-window-hscroll", &[Kind::Number, Kind::Number], 1),
     ("window-display-created-p", &[Kind::Number], 0),

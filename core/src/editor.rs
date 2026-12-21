@@ -72,6 +72,8 @@ pub struct Editor {
     pub dedicated: BTreeMap<usize, String>,
     /// ウィンドウごとの, 前に出していたバッファの名前 (Emacs の `window-prev-buffers`. 新しいものが先).
     window_prev: BTreeMap<usize, Vec<String>>,
+    /// ウィンドウごとの, `previous-buffer` で戻った先から進める, 次のバッファの履歴 (Emacs の `window-next-buffers`).
+    window_next: BTreeMap<usize, Vec<String>>,
     /// ウィンドウごとの, 横にずらした桁の数 (Emacs の `window-hscroll`).
     window_hscroll: BTreeMap<usize, usize>,
     /// `display-buffer` が分けて作ったウィンドウと, そこに出したバッファの名前 (Emacs の `quit-restore` ウィンドウパラメーター).
@@ -126,6 +128,7 @@ impl Editor {
             string_match: None,
             dedicated: BTreeMap::new(),
             window_prev: BTreeMap::new(),
+            window_next: BTreeMap::new(),
             window_hscroll: BTreeMap::new(),
             display_created: BTreeMap::new(),
             global_modes: BTreeSet::from(
@@ -292,6 +295,7 @@ impl Editor {
         self.window_buffers.values_mut().for_each(rename);
         self.window_prev
             .values_mut()
+            .chain(self.window_next.values_mut())
             .for_each(|names| names.iter_mut().for_each(rename));
         for configuration in &mut self.window_configurations {
             configuration.window_buffers.values_mut().for_each(rename);
@@ -372,7 +376,11 @@ impl Editor {
         }
         // 使った最も新しいバッファを, 代わりに出す (Emacs の `other-buffer`)
         let other = self.buffers[0].name().to_string();
-        for names in self.window_prev.values_mut() {
+        for names in self
+            .window_prev
+            .values_mut()
+            .chain(self.window_next.values_mut())
+        {
             names.retain(|n| n != name);
         }
         for shown in self.window_buffers.values_mut() {
@@ -436,8 +444,43 @@ impl Editor {
             let names = self.window_prev.entry(window).or_default();
             names.retain(|n| *n != previous && n != name);
             names.insert(0, previous);
+            self.window_next.remove(&window);
         }
         Ok(())
+    }
+
+    /// 履歴のバッファを出します (`previous-buffer` と `next-buffer`). 使った順 (`buffer-list`) は変えない.
+    /// `forward` なら, 次の履歴から取って, 今のバッファを前の履歴に入れる. そうでなければ, 前の履歴から取って, 今のバッファを次の履歴に入れる.
+    pub fn show_history_buffer(
+        &mut self,
+        window: usize,
+        name: &str,
+        forward: bool,
+    ) -> Result<(), String> {
+        if self.get_buffer(name).is_none() {
+            return Err(format!("No such buffer: {name}"));
+        }
+        let shown = self
+            .window_buffers
+            .get_mut(&window)
+            .ok_or_else(|| format!("No such window: {window}"))?;
+        let previous = std::mem::replace(shown, name.to_string());
+        self.display_created.remove(&window);
+        let (from, to) = if forward {
+            (&mut self.window_next, &mut self.window_prev)
+        } else {
+            (&mut self.window_prev, &mut self.window_next)
+        };
+        from.entry(window).or_default().retain(|n| n != name);
+        let names = to.entry(window).or_default();
+        names.retain(|n| *n != previous);
+        names.insert(0, previous);
+        Ok(())
+    }
+
+    /// ウィンドウの次のバッファの履歴 (Emacs の `window-next-buffers`. 近いものが先).
+    pub fn window_next_buffers(&self, window: usize) -> Vec<String> {
+        self.window_next.get(&window).cloned().unwrap_or_default()
     }
 
     /// `display-buffer` が分けて作ったウィンドウに, 出したバッファを覚えます.
@@ -563,6 +606,7 @@ impl Editor {
                 self.layout = layout;
                 self.window_buffers.remove(&window);
                 self.window_prev.remove(&window);
+                self.window_next.remove(&window);
                 self.window_hscroll.remove(&window);
                 self.display_created.remove(&window);
                 if self.selected == window {
@@ -583,6 +627,7 @@ impl Editor {
         self.window_buffers = BTreeMap::from([(self.selected, shown)]);
         let selected = self.selected;
         self.window_prev.retain(|window, _| *window == selected);
+        self.window_next.retain(|window, _| *window == selected);
         self.window_hscroll.retain(|window, _| *window == selected);
         self.display_created.retain(|window, _| *window == selected);
     }

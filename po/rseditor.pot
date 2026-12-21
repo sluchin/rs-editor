@@ -15465,6 +15465,14 @@ msgid ""
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:window-next-buffers"
+msgid ""
+"Return the names of the buffers WINDOW can go forward to with `next-buffer', nearest first.\n"
+"\n"
+"(window-next-buffers WINDOW)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:window-prev-buffers"
 msgid ""
 "Return the names of the buffers WINDOW showed before, newest first.\n"
@@ -15479,6 +15487,15 @@ msgid ""
 "Internal helper of `window-list'.\n"
 "\n"
 "(window-screen-list)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:window-show-history-buffer"
+msgid ""
+"Show the buffer NAME in WINDOW from its history, without changing the order of `buffer-list'.\n"
+"FORWARD true takes it from the next buffers, otherwise from the previous ones; the buffer shown before goes to the other list.\n"
+"\n"
+"(window-show-history-buffer WINDOW NAME FORWARD)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

@@ -419,3 +419,41 @@ fn test_bury_buffer_moves_the_buffer_to_the_end() {
     editor.bury_buffer("missing");
     assert_eq!(editor.buffer_list().len(), 3);
 }
+
+#[test]
+fn test_show_history_buffer_moves_between_the_previous_and_next_buffers() {
+    let mut editor = Editor::new();
+    for name in ["a", "b", "c"] {
+        editor.get_buffer_create(name);
+        editor.set_window_buffer(1, name).unwrap();
+    }
+    assert!(editor.show_history_buffer(1, "missing", false).is_err());
+    assert!(editor.show_history_buffer(9, "a", false).is_err());
+    // 戻ると, 今のバッファが次の履歴に入る. 進むと, 前の履歴に戻る. 使った順は変わらない
+    let order = editor.buffer_list();
+    editor.show_history_buffer(1, "b", false).unwrap();
+    assert_eq!(editor.window_next_buffers(1), vec!["c"]);
+    assert_eq!(editor.window_prev_buffers(1), vec!["a", SCRATCH]);
+    editor.show_history_buffer(1, "c", true).unwrap();
+    assert!(editor.window_next_buffers(1).is_empty());
+    assert_eq!(editor.window_prev_buffers(1), vec!["b", "a", SCRATCH]);
+    assert_eq!(editor.buffer_list(), order);
+    // 別のバッファを出すと, 次の履歴は消える. 窓と名前の変更, 削除に従う
+    editor.show_history_buffer(1, "b", false).unwrap();
+    editor.rename_buffer("renamed", false).unwrap();
+    editor.set_window_buffer(1, "a").unwrap();
+    assert!(editor.window_next_buffers(1).is_empty());
+    editor.show_history_buffer(1, "b", false).unwrap();
+    editor.kill_buffer("a").unwrap();
+    assert!(!editor.window_next_buffers(1).contains(&"a".to_string()));
+    let new = editor.split_window(Direction::Right);
+    editor.show_history_buffer(new, "c", false).unwrap();
+    editor.delete_window(new).unwrap();
+    assert!(editor.window_next_buffers(new).is_empty());
+    editor.show_history_buffer(1, "c", false).unwrap();
+    let new = editor.split_window(Direction::Right);
+    editor.show_history_buffer(new, "b", false).unwrap();
+    editor.select_window(1).unwrap();
+    editor.delete_other_windows();
+    assert!(editor.window_next_buffers(new).is_empty());
+}
