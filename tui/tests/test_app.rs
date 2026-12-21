@@ -1053,6 +1053,28 @@ fn test_bookmark_set_and_jump_with_the_keys() {
     fx.feed("RET");
     fx.press("C-x r b");
     assert_eq!(fx.point(), 3);
+    // ファイルが無くなったら, 新しい場所を聞く. n なら, 知らせて失敗する
+    let b = dir.path().join("b.txt");
+    std::fs::write(&b, "hello world\n").unwrap();
+    std::fs::remove_file(&a).unwrap();
+    fx.feed("RET n");
+    fx.press("C-x r b");
+    assert_eq!(
+        fx.app.message(),
+        "Bookmark has no associated file (or directory)"
+    );
+    // y なら, 新しい場所を覚えて, そこへ行く
+    let typed: Vec<String> = b.display().to_string().chars().map(String::from).collect();
+    fx.feed(&format!("RET y {} RET", typed.join(" ")));
+    fx.press("C-x r b");
+    assert!(fx
+        .app
+        .host()
+        .editor()
+        .current_buffer()
+        .file()
+        .is_some_and(|p| p.ends_with("b.txt")));
+    assert!(std::fs::read_to_string(&saved).unwrap().contains("b.txt"));
 }
 
 #[test]

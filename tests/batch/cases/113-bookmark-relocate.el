@@ -1,0 +1,8 @@
+(setq bookmark-default-file "bm-file")
+(setq bookmark-save-flag nil)
+(defun try (keys) (condition-case e (execute-kbd-macro (kbd keys)) (error (princ "error\n"))))
+(defun st (tag) (princ (format "%s cur=%s pt=%d file=%S bm=%S\n" tag (buffer-name) (point) (and buffer-file-name (file-name-nondirectory buffer-file-name)) (file-name-nondirectory (cdr (assq 'filename (assoc "m" bookmark-alist)))))))
+(find-file "f.txt") (goto-char 6)
+(bookmark-set "m")
+(kill-buffer) (delete-file "f.txt")
+(try "C-x r b m RET n") (st "n")

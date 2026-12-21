@@ -1,0 +1,8 @@
+(define (try keys) (condition-case e (execute-kbd-macro (kbd keys)) (error (princ "error\n"))))
+(define (st tag) (princ (format "%s cur=%s pt=%d file=%S bm=%S\n" tag (buffer-name) (point) (and (buffer-file-name) (file-name-nondirectory (buffer-file-name))) (file-name-nondirectory (cadr (assoc 'filename (cdr (assoc "m" bookmark-alist))))))))
+(set! bookmark-default-file "bm-file")
+(set! bookmark-save-flag #f)
+(find-file "f.txt") (goto-char 6)
+(bookmark-set "m")
+(kill-buffer (current-buffer)) (delete-file "f.txt")
+(try "C-x r b m RET n") (st "n")

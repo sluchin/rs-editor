@@ -152,6 +152,18 @@ If the text of the file has changed, find the position again from the text aroun
     (let ((file (bookmark--get record 'filename)))
       (unless file
         (error "Bookmark %s does not contain a file" name))
+      (when (and (null? args) (not (file-exists? file)))
+        ;; Like Emacs, ask where the file is now and remember the new place.
+        (if (y-or-n-p (format "%s nonexistent.  Relocate \"%s\"? " file name))
+            (let ((new (expand-file-name (read-file-name (format "Relocate %s to: " name)))))
+              (set! record (cons name (map (lambda (entry) (if (equal? (car entry) 'filename) (list 'filename new) entry))
+                                           (cdr record))))
+              (bookmark--store record 'overwrite)
+              (set! file new))
+            (begin
+              (message "Bookmark not relocated; consider removing it (%s)." name)
+              (ding)
+              (error "Bookmark has no associated file (or directory)"))))
       (unless (file-exists? file)
         (error "Bookmark %s: file not found: %s" name file))
       (switch-to-buffer (find-file-noselect file))

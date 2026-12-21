@@ -153,7 +153,7 @@
 - [ ] `C-x r t` (string-rectangle): Emacs は、入力しているあいだ、置き換えた結果を見せる (`rectangle-preview`)。
 - [ ] ブックマーク: Emacs は、`~/.emacs.d/bookmarks` に、Lisp の形で終わるときに保存する。
       今は、`~/.config/rseditor/bookmarks` に、JSON で付けるたびに保存する。位置は、Emacs と違い、0 から数える (UTF-16 の位置)。
-- [ ] `C-x r b` (bookmark-jump): ファイルが無いとき、Emacs は新しい場所を聞く。今は読めないと知らせるだけ。
+- [x] `C-x r b` (bookmark-jump): ファイルが無いとき、Emacs と同じく、新しい場所を聞く (`n` は `tests/batch/cases/113`。`y` は、Emacs のバッチが入力を待って止まるので、比べていない)。
 - [x] `C-M-a` (beginning-of-defun) と `C-M-e` (end-of-defun): Emacs は、動く前の位置にマークを置く (リージョンは選ばない)。
 - [x] `C-x C-n` (set-goal-column): Emacs と同じく、既定で使えない (disabled) コマンド。
 - [x] `C-n`、`C-p` (`C-x C-n` で桁を決めていないとき): Emacs と同じく、表示の桁 (タブと全角の文字の幅) を保つ (`tests/batch/cases/55-line-column`)。

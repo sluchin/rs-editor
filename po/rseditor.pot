@@ -11941,6 +11941,14 @@ msgid "Bookmark %s does not contain a file"
 msgstr ""
 
 #: lisp/bookmark.scm
+msgid "Bookmark not relocated; consider removing it (%s)."
+msgstr ""
+
+#: lisp/bookmark.scm
+msgid "Bookmark has no associated file (or directory)"
+msgstr ""
+
+#: lisp/bookmark.scm
 msgid "Bookmark %s: file not found: %s"
 msgstr ""
 

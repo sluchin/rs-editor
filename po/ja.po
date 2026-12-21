@@ -13604,6 +13604,14 @@ msgid "Bookmark %s does not contain a file"
 msgstr "ブックマーク %s にファイルがありません"
 
 #: lisp/bookmark.scm
+msgid "Bookmark not relocated; consider removing it (%s)."
+msgstr "ブックマークの場所を直さなかった. 消すとよい (%s)."
+
+#: lisp/bookmark.scm
+msgid "Bookmark has no associated file (or directory)"
+msgstr "ブックマークに, 結び付いたファイル (かディレクトリ) が無い"
+
+#: lisp/bookmark.scm
 msgid "Bookmark %s: file not found: %s"
 msgstr "ブックマーク %s: ファイルが見つかりません: %s"
 
