@@ -692,6 +692,7 @@ fn test_define_command_and_global_set_key() {
             "ibuffer-visit-buffer-other-window-noselect",
             "ibuffer-do-save",
             "ibuffer-do-toggle-read-only",
+            "ibuffer-do-revert",
             "ibuffer-do-delete",
             "ibuffer-mark-unsaved-buffers",
             "ibuffer-mark-read-only-buffers",

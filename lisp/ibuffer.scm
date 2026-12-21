@@ -228,6 +228,16 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
   (ibuffer--forward-line (- (simple--arg args)) #f)
   #f)
 
+;; The message that ends an operation on TARGETS: "Operation finished; killed 2 buffers".
+(define (ibuffer--finished what targets)
+  (message "Operation finished; %s %d buffer%s" what (length targets) (if (= (length targets) 1) "" "s")))
+
+;; Ask before a dangerous operation (VERB is "kill" or "revert") on TARGETS.
+(define (ibuffer--confirm verb targets)
+  (y-or-n-p (if (= (length targets) 1)
+                (format "Really %s buffer %s? " verb (car targets))
+                (format "Really %s %d buffers? " verb (length targets)))))
+
 ;; Put MARK on the current line, then move MOVE lines.
 (define (ibuffer--mark-line mark move)
   (let ((name (ibuffer-current-buffer)))
@@ -293,7 +303,9 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
 (define-command (ibuffer-update . args)
   "Regenerate the list of all buffers, and show the killed lines again."
   (set! ibuffer--killed '())
+  (message "Updating buffer list...")
   (ibuffer--refresh)
+  (message "Updating buffer list...done")
   #f)
 
 (define-command (ibuffer-do-kill-lines)
@@ -309,10 +321,10 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
   (let ((marked (ibuffer--marked "D")))
     (if (null? marked)
         (message "No buffers marked; use `d' to mark a buffer")
-        (when (y-or-n-p (format "Really kill %d buffers? " (length marked)))
+        (when (ibuffer--confirm "kill" marked)
           (for-each (lambda (name) (if (get-buffer name) (kill-buffer name))) marked)
           (ibuffer--refresh)
-          (message "Operation finished; killed %d buffers" (length marked)))))
+          (ibuffer--finished "killed" marked))))
   #f)
 
 (define-command (ibuffer-visit-buffer)
@@ -382,26 +394,38 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
 
 (define-command (ibuffer-do-save)
   "Save marked buffers as with `save-buffer'."
-  (for-each (lambda (name)
-              (when (and (buffer-file-name name) (buffer-modified-p name))
-                (with-current-buffer name (save-buffer))))
-            (ibuffer--targets))
-  (ibuffer--refresh)
+  (let ((targets (ibuffer--targets)))
+    (let ((saved (filter (lambda (name) (and (buffer-file-name name) (buffer-modified-p name))) targets)))
+      (for-each (lambda (name) (with-current-buffer name (save-buffer))) saved)
+      (ibuffer--refresh)
+      (ibuffer--finished "saved" saved)))
   #f)
 
 (define-command (ibuffer-do-toggle-read-only)
   "Toggle read only status in marked buffers."
-  (for-each (lambda (name) (with-current-buffer name (set-buffer-read-only (not (buffer-read-only)))))
-            (ibuffer--targets))
-  (ibuffer--refresh)
+  (let ((targets (ibuffer--targets)))
+    (for-each (lambda (name) (with-current-buffer name (set-buffer-read-only (not (buffer-read-only)))))
+              targets)
+    (ibuffer--refresh)
+    (ibuffer--finished "toggled read only status in" targets))
+  #f)
+
+(define-command (ibuffer-do-revert)
+  "Revert marked buffers as with `revert-buffer'."
+  (let ((targets (ibuffer--targets)))
+    (when (ibuffer--confirm "revert" targets)
+      (for-each (lambda (name) (with-current-buffer name (revert-buffer #t #t))) targets)
+      (ibuffer--refresh)
+      (ibuffer--finished "reverted" targets)))
   #f)
 
 (define-command (ibuffer-do-delete)
   "Kill marked buffers as with `kill-this-buffer'."
   (let ((targets (ibuffer--targets)))
-    (when (y-or-n-p (format "Really kill %d buffers? " (length targets)))
+    (when (ibuffer--confirm "kill" targets)
       (for-each (lambda (name) (if (get-buffer name) (kill-buffer name))) targets)
-      (ibuffer--refresh)))
+      (ibuffer--refresh)
+      (ibuffer--finished "killed" targets)))
   #f)
 
 (define (ibuffer--mark-matching test)
@@ -602,7 +626,7 @@ Interactively, read REGEXP in the minibuffer."
               ("U" ibuffer-unmark-all-marks) ("g" ibuffer-update) ("k" ibuffer-do-kill-lines)
               ("x" ibuffer-do-kill-on-deletion-marks) ("q" quit-window)
               ("RET" ibuffer-visit-buffer) ("e" ibuffer-visit-buffer) ("f" ibuffer-visit-buffer)
-              ("o" ibuffer-visit-buffer-other-window) ("A" ibuffer-do-view) ("O" ibuffer-do-occur) ("r" ibuffer-do-replace-regexp) ("Q" ibuffer-do-query-replace) ("I" ibuffer-do-query-replace-regexp) ("C-o" ibuffer-visit-buffer-other-window-noselect) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
+              ("o" ibuffer-visit-buffer-other-window) ("A" ibuffer-do-view) ("V" ibuffer-do-revert) ("O" ibuffer-do-occur) ("r" ibuffer-do-replace-regexp) ("Q" ibuffer-do-query-replace) ("I" ibuffer-do-query-replace-regexp) ("C-o" ibuffer-visit-buffer-other-window-noselect) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
               ("D" ibuffer-do-delete) ("n" ibuffer-forward-line) ("p" ibuffer-backward-line) ("SPC" ibuffer-forward-line)
               ("s a" ibuffer-do-sort-by-alphabetic) ("s v" ibuffer-do-sort-by-recency)
               ("s m" ibuffer-do-sort-by-major-mode) ("s f" ibuffer-do-sort-by-filename/process)

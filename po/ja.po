@@ -5280,6 +5280,11 @@ msgid "Toggle read only status in marked buffers."
 msgstr "印を付けたバッファの, 読み込み専用を切り替える."
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-revert"
+msgid "Revert marked buffers as with `revert-buffer'."
+msgstr "印を付けたバッファを, revert-buffer のように読み直す."
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-do-delete"
 msgid "Kill marked buffers as with `kill-this-buffer'."
 msgstr "印を付けたバッファを消す."
@@ -14631,11 +14636,19 @@ msgid "No menu: %s"
 msgstr "メニューがありません: %s"
 
 #: lisp/ibuffer.scm
-msgid "No buffers marked; use `d' to mark a buffer"
+msgid "Operation finished; %s %d buffer%s"
 msgstr ""
 
 #: lisp/ibuffer.scm
-msgid "Operation finished; killed %d buffers"
+msgid "Updating buffer list..."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Updating buffer list...done"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "No buffers marked; use `d' to mark a buffer"
 msgstr ""
 
 #: lisp/ibuffer.scm
