@@ -5230,6 +5230,11 @@ msgid "Visit the buffer on this line in another window."
 msgstr "この行のバッファを, 別のウィンドウに出す."
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-view"
+msgid "View marked buffers, or the buffer on the current line, each in its own window."
+msgstr "印を付けたバッファ (なければ今の行のバッファ) を, それぞれ別のウィンドウで見る."
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-do-save"
 msgid "Save marked buffers as with `save-buffer'."
 msgstr "印を付けたバッファを, `save-buffer' のように保存する."

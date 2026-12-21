@@ -4637,6 +4637,11 @@ msgid "Visit the buffer on this line in another window."
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-view"
+msgid "View marked buffers, or the buffer on the current line, each in its own window."
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-do-save"
 msgid "Save marked buffers as with `save-buffer'."
 msgstr ""

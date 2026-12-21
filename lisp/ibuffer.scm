@@ -303,6 +303,19 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
   (switch-to-buffer-other-window (ibuffer-current-buffer))
   #f)
 
+(define-command (ibuffer-do-view)
+  "View marked buffers, or the buffer on the current line, each in its own window."
+  (let ((targets (reverse (ibuffer--targets))))
+    (delete-other-windows)
+    (switch-to-buffer (car targets))
+    (for-each (lambda (name)
+                (split-window-below)
+                (other-window 1)
+                (switch-to-buffer name))
+              (cdr targets))
+    (if (pair? (cdr targets)) (other-window 1)))
+  #f)
+
 (define-command (ibuffer-do-save)
   "Save marked buffers as with `save-buffer'."
   (for-each (lambda (name)
@@ -525,7 +538,7 @@ Interactively, read REGEXP in the minibuffer."
               ("U" ibuffer-unmark-all-marks) ("g" ibuffer-update) ("k" ibuffer-do-kill-lines)
               ("x" ibuffer-do-kill-on-deletion-marks) ("q" quit-window)
               ("RET" ibuffer-visit-buffer) ("e" ibuffer-visit-buffer) ("f" ibuffer-visit-buffer)
-              ("o" ibuffer-visit-buffer-other-window) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
+              ("o" ibuffer-visit-buffer-other-window) ("A" ibuffer-do-view) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
               ("D" ibuffer-do-delete) ("n" next-line) ("p" previous-line) ("SPC" next-line)
               ("s a" ibuffer-do-sort-by-alphabetic) ("s v" ibuffer-do-sort-by-recency)
               ("s m" ibuffer-do-sort-by-major-mode) ("s f" ibuffer-do-sort-by-filename/process)

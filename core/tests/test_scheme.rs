@@ -682,6 +682,7 @@ fn test_define_command_and_global_set_key() {
             "ibuffer-do-kill-on-deletion-marks",
             "ibuffer-visit-buffer",
             "ibuffer-visit-buffer-other-window",
+            "ibuffer-do-view",
             "ibuffer-do-save",
             "ibuffer-do-toggle-read-only",
             "ibuffer-do-delete",
