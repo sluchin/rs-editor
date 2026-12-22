@@ -348,7 +348,7 @@
 - [x] `ibuffer` の `O` (印を付けたバッファの occur)、`n` `p` `SPC` の移動 (一覧の先頭と終わりで回る) (`tests/batch/cases/123` `124`)。
 - [x] `ibuffer` の `r` `Q` `I` (印を付けたバッファでの置換)、`C-o` (`tests/batch/cases/122`)。
 - [x] `ibuffer` の `A` (印を付けたバッファを、それぞれ別のウィンドウで見る) (`tests/batch/cases/121`)。
-- [ ] `ibuffer` の残り: 保存したグループ (`/ s` `/ S` `/ R`)、`/ ^` `/ D`、`H` `=` `h` `C-o` `TAB` `` ` `` などの操作、ロックした行、`ibuffer-formats` の切り替えと変更。Mode の列は、Emacs のバッチでは空になるため、比べていない。
+- [ ] `ibuffer` の残り: 保存したグループ (`/ s` `/ S` `/ R`)、`/ ^` `/ D`、`H` `=` `h` などの操作、ロックした行、`ibuffer-formats` の変更 (`` ` `` での切り替えは済み。`tests/batch/cases/129`)。Mode の列は、Emacs のバッチでは空になるため、比べていない。
 - [x] `C-x 4 4` (other-window-prefix) と `C-x 4 1` (same-window-prefix)。次のコマンドが出すバッファ (`switch-to-buffer`、`find-file`、`display-buffer` など) を、新しいウィンドウか選んだウィンドウに出す。
 - [x] `C-x ^` / `C-x {` / `C-x }` / `C-x -` / `C-x +` (enlarge-window, shrink-window-horizontally, enlarge-window-horizontally,
       shrink-window-if-larger-than-buffer, balance-windows): ウィンドウの大きさ。

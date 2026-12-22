@@ -703,6 +703,7 @@ fn test_define_command_and_global_set_key() {
             "ibuffer-do-sort-by-major-mode",
             "ibuffer-do-sort-by-filename/process",
             "ibuffer-do-sort-by-size",
+            "ibuffer-switch-format",
             "ibuffer-invert-sorting",
             "ibuffer-toggle-sorting-mode",
             "ibuffer-filter-by-name",

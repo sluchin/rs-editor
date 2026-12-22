@@ -4744,6 +4744,11 @@ msgid "Sort the buffers by their sizes."
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-switch-format"
+msgid "Select the next default format in Ibuffer."
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-invert-sorting"
 msgid "Toggle whether or not sorting is in reverse order."
 msgstr ""

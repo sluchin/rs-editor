@@ -5339,6 +5339,11 @@ msgid "Sort the buffers by their sizes."
 msgstr "バッファを大きさで並べる."
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-switch-format"
+msgid "Select the next default format in Ibuffer."
+msgstr "一覧の形式 (列) を, 次の形式に切り替える."
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-invert-sorting"
 msgid "Toggle whether or not sorting is in reverse order."
 msgstr "並べ方の向きを逆にする."

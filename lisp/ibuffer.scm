@@ -112,31 +112,45 @@
   (let ((entry (assoc name ibuffer--marks)))
     (if entry (cadr entry) " ")))
 
+(define ibuffer--format 0)
+
+;; A column that is at least WIDTH wide but never elided (the format `(name 16 -1)').
+(define (ibuffer--wide-column text width)
+  (string-append text (buff-menu--spaces (- width (string-width text))) " "))
+
 (define (ibuffer--row name)
   (let ((file (buffer-file-name name)))
-    (string-append (ibuffer--mark name)
-                   (if (buffer-modified-p name) "*" " ")
-                   (if (with-current-buffer name (buffer-read-only)) "%" " ")
-                   "  "
-                   (ibuffer--column name 18 #f)
-                   (ibuffer--column (number->string (ibuffer--buffer-size name)) 9 #t)
-                   (ibuffer--column (ibuffer--mode-name name) 16 #f)
-                   (if file (buff-menu--file-name file) "")
-                   "\n")))
+    (if (= ibuffer--format 1)
+        (string-append (ibuffer--mark name) " " (ibuffer--wide-column name 16)
+                       (if file (buff-menu--file-name file) "") "\n")
+        (string-append (ibuffer--mark name)
+                       (if (buffer-modified-p name) "*" " ")
+                       (if (with-current-buffer name (buffer-read-only)) "%" " ")
+                       "  "
+                       (ibuffer--column name 18 #f)
+                       (ibuffer--column (number->string (ibuffer--buffer-size name)) 9 #t)
+                       (ibuffer--column (ibuffer--mode-name name) 16 #f)
+                       (if file (buff-menu--file-name file) "")
+                       "\n"))))
 
 (define (ibuffer--summary names)
   (let* ((files (length (filter buffer-file-name names)))
-         (total (apply + (map ibuffer--buffer-size names))))
-    (string-append "     "
-                   (ibuffer--column (cond ((null? names) "No buffers")
-                                          (else (format "%d buffer%s" (length names) (if (= (length names) 1) "" "s"))))
-                                    18 #f)
-                   (ibuffer--column (number->string total) 9 #t)
-                   (ibuffer--column "" 16 #f)
-                   (cond ((= files 0) "No files")
-                         ((= files 1) "1 file")
-                         (else (format "%d files" files)))
-                   ", no processes")))
+         (total (apply + (map ibuffer--buffer-size names)))
+         (file-text (cond ((= files 0) "No files")
+                          ((= files 1) "1 file")
+                          (else (format "%d files" files))))
+         (count-text (if (null? names) "No buffers"
+                         (format "%d buffer%s" (length names) (if (= (length names) 1) "" "s")))))
+    (if (= ibuffer--format 1)
+        (string-append "  " (ibuffer--wide-column count-text 16) file-text)
+        (string-append "     "
+                       (ibuffer--column (cond ((null? names) "No buffers")
+                                              (else (format "%d buffer%s" (length names) (if (= (length names) 1) "" "s"))))
+                                        18 #f)
+                       (ibuffer--column (number->string total) 9 #t)
+                       (ibuffer--column "" 16 #f)
+                       file-text
+                       ", no processes"))))
 
 ;; Rewrite the list in *Ibuffer*.
 ;; The point goes to the line of the buffer CURRENT, or, if CURRENT is `keep', stays where it was.
@@ -170,10 +184,13 @@
     (set! ibuffer--marks (filter (lambda (entry) (member (car entry) (apply append (map cadr parts)))) ibuffer--marks))
     (set-buffer-read-only #f)
     (delete-region (point-min) (point-max))
-    (insert (string-append " MRL " (ibuffer--column "Name" 18 #f) (ibuffer--column "Size" 9 #t)
-                           (ibuffer--column "Mode" 16 #f) "Filename/Process\n"
-                           " --- " (ibuffer--column "----" 18 #f) (ibuffer--column "----" 9 #t)
-                           (ibuffer--column "----" 16 #f) "----------------\n"
+    (insert (string-append (if (= ibuffer--format 1)
+                               (string-append "  " (ibuffer--wide-column "Name" 16) "Filename\n"
+                                              "  " (ibuffer--wide-column "----" 16) "--------\n")
+                               (string-append " MRL " (ibuffer--column "Name" 18 #f) (ibuffer--column "Size" 9 #t)
+                                              (ibuffer--column "Mode" 16 #f) "Filename/Process\n"
+                                              " --- " (ibuffer--column "----" 18 #f) (ibuffer--column "----" 9 #t)
+                                              (ibuffer--column "----" 16 #f) "----------------\n"))
                            (apply string-append
                                   (map (lambda (part)
                                          (string-append (if (member (car part) ibuffer--hidden-groups)
@@ -556,6 +573,13 @@ Interactively, read REGEXP in the minibuffer."
   (ibuffer--sort-by 'size)
   #f)
 
+;; Switch between the two formats of the list (the columns).
+(define-command (ibuffer-switch-format)
+  "Select the next default format in Ibuffer."
+  (let ((entry (ibuffer--line-entry)))
+    (set! ibuffer--format (if (= ibuffer--format 0) 1 0))
+    (ibuffer--redraw (or entry 'keep))))
+
 (define-command (ibuffer-invert-sorting)
   "Toggle whether or not sorting is in reverse order."
   (set! ibuffer--sorting-reversep (not ibuffer--sorting-reversep))
@@ -743,7 +767,7 @@ Interactively, read REGEXP in the minibuffer."
               ("D" ibuffer-do-delete) ("n" ibuffer-forward-line) ("p" ibuffer-backward-line) ("SPC" ibuffer-forward-line)
               ("s a" ibuffer-do-sort-by-alphabetic) ("s v" ibuffer-do-sort-by-recency)
               ("s m" ibuffer-do-sort-by-major-mode) ("s f" ibuffer-do-sort-by-filename/process)
-              ("s s" ibuffer-do-sort-by-size) ("s i" ibuffer-invert-sorting) ("," ibuffer-toggle-sorting-mode)
+              ("s s" ibuffer-do-sort-by-size) ("s i" ibuffer-invert-sorting) ("," ibuffer-toggle-sorting-mode) ("`" ibuffer-switch-format)
               ("* u" ibuffer-mark-unsaved-buffers) ("* r" ibuffer-mark-read-only-buffers)
               ("% n" ibuffer-mark-by-name-regexp)
               ("/ n" ibuffer-filter-by-name) ("/ f" ibuffer-filter-by-filename) ("/ b" ibuffer-filter-by-basename)
@@ -769,6 +793,7 @@ Ibuffer buffer), QUALIFIERS (ignored) and NOSELECT (do not select the Ibuffer bu
     (set! ibuffer--filters '())
     (set! ibuffer--groups '())
     (set! ibuffer--hidden-groups '())
+    (set! ibuffer--format 0)
     (with-current-buffer name
       (ibuffer--install-keys)
       (ibuffer--redraw #f))
