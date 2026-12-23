@@ -87,10 +87,12 @@ jobs:
           prefix-key: "v2-rust-coverage"
 
       # ビルド済みの cargo-tarpaulin を入れる (ソースからのビルドは時間がかかるため).
+      # 0.39.0 は, 実行した式の先頭の行 (`Some(` や `Ok(` だけの行) を 0 回と数え, 100% にならない.
+      # テストが足りないのではないので, 0.38.1 に固定する (直った版が出たら, 固定を外す).
       - name: Install cargo-tarpaulin
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-tarpaulin
+          tool: cargo-tarpaulin@0.38.1
 
       - name: Install Linux Dependencies
         run: |
