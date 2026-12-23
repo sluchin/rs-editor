@@ -4989,6 +4989,86 @@ msgid "Replace the filter groups by saved ones.  With only one saved set, do not
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-jump-to-buffer"
+msgid "Move point to the line of a buffer, showing its filter group if it is hidden."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-jump-to-filter-group"
+msgid "Move point to the header of a filter group."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-redisplay"
+msgid "Show the listed buffers again, without looking for new ones."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-forward-next-marked"
+msgid "Move point to the next marked buffer."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-backwards-next-marked"
+msgid "Move point to the previous marked buffer."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-for-delete-backwards"
+msgid "Mark the previous ARG buffers for deletion with `x'."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-copy-buffername-as-kill"
+msgid "Copy the names of the marked buffers (or of this one) to the kill ring."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-copy-filename-as-kill"
+msgid "Copy the file names, without directory, of the marked buffers (or of this one) to the kill ring."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-toggle-modified"
+msgid "Toggle the modification flag of the marked buffers."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-rename-uniquely"
+msgid "Rename the marked buffers to names not already taken."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-bury-buffer"
+msgid "Put the buffer of this line at the end of the list of all buffers."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-visit-buffer-1-window"
+msgid "Visit the buffer of this line, and delete the other windows."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-add-to-tmp-hide"
+msgid "Do not list the buffers whose name matches a regexp, in this session."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-add-to-tmp-show"
+msgid "Always list the buffers whose name matches a regexp, in this session."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-kill-line"
+msgid "Remove the filter group whose header is on this line; elsewhere, do as `kill-line'."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-yank"
+msgid "Put the last removed filter group back, before the group of this line."
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer"
 msgid ""
 "Begin using Ibuffer to edit a list of buffers.\n"
@@ -13272,6 +13352,42 @@ msgstr ""
 
 #: lisp/ibuffer.scm
 msgid "No saved filter groups"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Jump to buffer: "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "No buffer with name %s"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Jump to filter group: "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "No filter group with name %s"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "No buffers with mark >"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Never show buffers matching: "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Always show buffers matching: "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Can't kill default filter group"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "The Ibuffer filter group kill-ring is empty"
 msgstr ""
 
 #: lisp/ibuffer.scm

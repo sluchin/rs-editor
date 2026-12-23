@@ -42,6 +42,15 @@
   "Alist from a name to the set of filter groups saved under it.")
 
 ;; Pad or elide TEXT to WIDTH columns, then add the one space between columns.
+;; Regexps of the names of the buffers that are never listed (`-'), and of those that are listed
+;; whatever the filters say (`+'), for this Ibuffer session.
+(define ibuffer--tmp-hide '())
+
+(define ibuffer--tmp-show '())
+
+;; The filter groups removed by C-k, the last one first.
+(define ibuffer--killed-groups '())
+
 (define (ibuffer--column text width right)
   (let* ((text (if (> (string-width text) width)
                    (string-append (substring text 0 (- width 3)) "...")
@@ -97,6 +106,15 @@
 
 (define (ibuffer--filtered-p name)
   (ibuffer--every (lambda (filter) (ibuffer--filter-match-p filter name)) ibuffer--filters))
+
+(define (ibuffer--matches-any-p regexps name)
+  (ibuffer--any (lambda (regexp) (string-match regexp name)) regexps))
+
+;; Return #t if NAME is to be listed, by the temporary regexps and the filters.
+(define (ibuffer--shown-p name)
+  (or (ibuffer--matches-any-p ibuffer--tmp-show name)
+      (and (not (ibuffer--matches-any-p ibuffer--tmp-hide name))
+           (ibuffer--filtered-p name))))
 
 (define (ibuffer--buffer-size name)
   (with-current-buffer name (buffer-size)))
@@ -180,7 +198,7 @@
 (define (ibuffer--redraw current . reuse)
   (let* ((old-point (point))
          (listed (filter (lambda (name) (and (ibuffer--listed-p name) (not (member name ibuffer--killed))
-                                             (ibuffer--filtered-p name)))
+                                             (ibuffer--shown-p name)))
                          (buffer-list)))
          (base (if (and (pair? reuse) (car reuse))
                    (filter (lambda (name) (member name listed)) ibuffer--names)
@@ -972,10 +990,205 @@ Interactively, read REGEXP in the minibuffer."
     (set! ibuffer--hidden-groups '()))
   (ibuffer--redisplay-filtered))
 
+;;; Moving, copying, and the other operations
+
+;; The line number of the entry at INDEX of `ibuffer--layout'.
+(define (ibuffer--line-of index)
+  (+ index (- ibuffer--first-line 1)))
+
+;; Move to the line of the first entry of `ibuffer--layout' equal to ENTRY.  Return #f if none.
+(define (ibuffer--goto-entry entry)
+  (let loop ((rest ibuffer--layout) (i 0))
+    (cond ((null? rest) #f)
+          ((equal? (car rest) entry)
+           (goto-char (point-min))
+           (forward-line (- (ibuffer--line-of i) 1))
+           #t)
+          (else (loop (cdr rest) (+ i 1))))))
+
+(define-command (ibuffer-jump-to-buffer . args)
+  "Move point to the line of a buffer, showing its filter group if it is hidden."
+  (let ((name (if (pair? args) (car args)
+                  (completing-read "Jump to buffer: " (filter ibuffer--listed-p (buffer-list)) #f #t))))
+    (unless (ibuffer--goto-entry name)
+      (set! ibuffer--hidden-groups '())
+      (ibuffer--redraw 'keep)
+      (unless (ibuffer--goto-entry name)
+        (error "No buffer with name %s" name))))
+  #f)
+
+(define-command (ibuffer-jump-to-filter-group . args)
+  "Move point to the header of a filter group."
+  (let ((name (if (pair? args) (car args)
+                  (completing-read "Jump to filter group: "
+                                   (append (map car ibuffer--groups) (list "Default")) #f #t))))
+    (unless (ibuffer--goto-entry (list 'group name))
+      (error "No filter group with name %s" name)))
+  #f)
+
+(define-command (ibuffer-redisplay)
+  "Show the listed buffers again, without looking for new ones."
+  (ibuffer--redraw (or (ibuffer--current-or-false) 'keep) #t)
+  #f)
+
+;; Move to the next (STEP 1) or previous (STEP -1) line of a buffer marked with `>', wrapping around.
+(define (ibuffer--next-marked step)
+  (let* ((marked (ibuffer--marked ">"))
+         (size (length ibuffer--layout))
+         (here (- (simple--count-lines (point-min) (line-beginning-position))
+                  (- ibuffer--first-line 2))))
+    (when (null? marked) (error "No buffers with mark >"))
+    (let loop ((i (modulo (+ here step) size)) (left size))
+      (when (> left 0)
+        (if (member (list-ref ibuffer--layout i) marked)
+            (ibuffer--goto-entry (list-ref ibuffer--layout i))
+            (loop (modulo (+ i step) size) (- left 1)))))))
+
+(define-command (ibuffer-forward-next-marked)
+  "Move point to the next marked buffer."
+  (ibuffer--next-marked 1)
+  #f)
+
+(define-command (ibuffer-backwards-next-marked)
+  "Move point to the previous marked buffer."
+  (ibuffer--next-marked -1)
+  #f)
+
+(define-command (ibuffer-mark-for-delete-backwards . args)
+  "Mark the previous ARG buffers for deletion with `x'."
+  (let ((entry (ibuffer--line-entry)))
+    (if (pair? entry)
+        (ibuffer--mark-line "D" 0)
+        (let loop ((i (abs (simple--arg args))))
+          (when (> i 0)
+            (ibuffer--forward-line -1 #t)
+            (ibuffer--set-mark (ibuffer-current-buffer) "D")
+            (ibuffer--redraw 'keep)
+            (loop (- i 1))))))
+  #f)
+
+;; Copy TEXTS, separated by spaces, to the kill ring.
+(define (ibuffer--copy texts)
+  (let ((string (let loop ((rest texts) (acc ""))
+                  (cond ((null? rest) acc)
+                        ((equal? acc "") (loop (cdr rest) (car rest)))
+                        (else (loop (cdr rest) (string-append acc " " (car rest))))))))
+    (unless (equal? string "")
+      (kill-new string)
+      (message "%s" string))))
+
+;; The marked buffers, or else the one of the current line (without marking it).
+(define (ibuffer--marked-or-current)
+  (let ((marked (ibuffer--marked ">")))
+    (if (null? marked) (list (ibuffer-current-buffer)) marked)))
+
+(define-command (ibuffer-copy-buffername-as-kill)
+  "Copy the names of the marked buffers (or of this one) to the kill ring."
+  (ibuffer--copy (ibuffer--marked-or-current))
+  #f)
+
+(define-command (ibuffer-copy-filename-as-kill)
+  "Copy the file names, without directory, of the marked buffers (or of this one) to the kill ring."
+  (ibuffer--copy (map file-name-nondirectory
+                      (filter (lambda (file) file) (map buffer-file-name (ibuffer--marked-or-current)))))
+  #f)
+
+(define-command (ibuffer-do-toggle-modified)
+  "Toggle the modification flag of the marked buffers."
+  (let ((targets (ibuffer--targets)))
+    (for-each (lambda (name)
+                (with-current-buffer name (set-buffer-modified-p (not (buffer-modified-p name)))))
+              targets)
+    (ibuffer--refresh)
+    (ibuffer--finished "(un)marked as modified" targets))
+  #f)
+
+(define-command (ibuffer-do-rename-uniquely)
+  "Rename the marked buffers to names not already taken."
+  (let ((targets (ibuffer--targets)))
+    ;; The marks are kept by name, so they are moved to the new names.
+    (for-each (lambda (name)
+                (let ((mark (ibuffer--mark name))
+                      (renamed (with-current-buffer name (rename-uniquely) (buffer-name))))
+                  (ibuffer--set-mark name " ")
+                  (ibuffer--set-mark renamed mark)))
+              targets)
+    (ibuffer--redraw 'keep)
+    (ibuffer--finished "renamed" targets))
+  #f)
+
+(define-command (ibuffer-bury-buffer)
+  "Put the buffer of this line at the end of the list of all buffers."
+  (let ((name (ibuffer-current-buffer))
+        (line (+ 1 (simple--count-lines (point-min) (line-beginning-position)))))
+    (bury-buffer name)
+    (ibuffer--redraw 'keep)
+    (goto-char (point-min))
+    (forward-line (- line 1)))
+  #f)
+
+(define-command (ibuffer-visit-buffer-1-window)
+  "Visit the buffer of this line, and delete the other windows."
+  (switch-to-buffer (ibuffer-current-buffer))
+  (delete-other-windows)
+  #f)
+
+(define-command (ibuffer-add-to-tmp-hide . args)
+  "Do not list the buffers whose name matches a regexp, in this session."
+  (let ((regexp (if (pair? args) (car args)
+                    (read-string "Never show buffers matching: " (regexp-quote (ibuffer-current-buffer))))))
+    (set! ibuffer--tmp-hide (cons regexp ibuffer--tmp-hide)))
+  #f)
+
+(define-command (ibuffer-add-to-tmp-show . args)
+  "Always list the buffers whose name matches a regexp, in this session."
+  (let ((regexp (if (pair? args) (car args)
+                    (read-string "Always show buffers matching: " (regexp-quote (ibuffer-current-buffer))))))
+    (set! ibuffer--tmp-show (cons regexp ibuffer--tmp-show)))
+  #f)
+
+;; The name of the filter group of the current line (its header, or the group that lists it).
+(define (ibuffer--group-at-point)
+  (let ((here (- (simple--count-lines (point-min) (line-beginning-position)) (- ibuffer--first-line 2))))
+    (let loop ((rest ibuffer--layout) (i 0) (group #f))
+      (cond ((null? rest) #f)
+            (else (let ((group (if (pair? (car rest)) (cadr (car rest)) group)))
+                    (if (= i here) group (loop (cdr rest) (+ i 1) group))))))))
+
+(define-command (ibuffer-kill-line . args)
+  "Remove the filter group whose header is on this line; elsewhere, do as `kill-line'."
+  (let ((entry (ibuffer--line-entry)))
+    (if (not (pair? entry))
+        (apply kill-line args)
+        (let* ((name (cadr entry))
+               (group (assoc name ibuffer--groups)))
+          (when (equal? name "Default") (error "Can't kill default filter group"))
+          (set! ibuffer--killed-groups (cons group ibuffer--killed-groups))
+          (set! ibuffer--groups (ibuffer--alist-remove name ibuffer--groups))
+          (set! ibuffer--hidden-groups
+                (filter (lambda (hidden) (not (equal? hidden name))) ibuffer--hidden-groups))
+          (ibuffer--redisplay-filtered))))
+  #f)
+
+(define-command (ibuffer-yank)
+  "Put the last removed filter group back, before the group of this line."
+  (let ((before (ibuffer--group-at-point)))
+    (unless before (error "No filter group at point"))
+    (when (null? ibuffer--killed-groups) (error "The Ibuffer filter group kill-ring is empty"))
+    (let ((group (car ibuffer--killed-groups)))
+      (set! ibuffer--killed-groups (cdr ibuffer--killed-groups))
+      (set! ibuffer--groups
+            (let loop ((rest ibuffer--groups))
+              (cond ((null? rest) (list group))
+                    ((equal? (car (car rest)) before) (cons group rest))
+                    (else (cons (car rest) (loop (cdr rest)))))))
+      (ibuffer--redisplay-filtered)))
+  #f)
+
 (define (ibuffer--install-keys)
   (for-each (lambda (binding) (local-set-key (car binding) (cadr binding)))
             '(("m" ibuffer-mark-forward) ("u" ibuffer-unmark-forward) ("DEL" ibuffer-unmark-backward)
-              ("d" ibuffer-mark-for-delete) ("C-d" ibuffer-mark-for-delete) ("t" ibuffer-toggle-marks)
+              ("d" ibuffer-mark-for-delete) ("C-d" ibuffer-mark-for-delete-backwards) ("t" ibuffer-toggle-marks)
               ("U" ibuffer-unmark-all-marks) ("g" ibuffer-update) ("k" ibuffer-do-kill-lines)
               ("x" ibuffer-do-kill-on-deletion-marks) ("q" quit-window)
               ("RET" ibuffer-visit-buffer) ("e" ibuffer-visit-buffer) ("f" ibuffer-visit-buffer)
@@ -990,6 +1203,13 @@ Interactively, read REGEXP in the minibuffer."
               ("* m" ibuffer-mark-modified-buffers) ("* s" ibuffer-mark-special-buffers)
               ("* /" ibuffer-mark-dired-buffers) ("* e" ibuffer-mark-dissociated-buffers)
               ("* h" ibuffer-mark-help-buffers) ("* z" ibuffer-mark-compressed-file-buffers)
+              ("j" ibuffer-jump-to-buffer) ("M-g" ibuffer-jump-to-buffer) ("M-j" ibuffer-jump-to-filter-group)
+              ("l" ibuffer-redisplay) ("M-}" ibuffer-forward-next-marked) ("M-{" ibuffer-backwards-next-marked)
+              ("B" ibuffer-copy-buffername-as-kill) ("w" ibuffer-copy-filename-as-kill)
+              ("~" ibuffer-do-toggle-modified) ("M" ibuffer-do-toggle-modified) ("R" ibuffer-do-rename-uniquely)
+              ("b" ibuffer-bury-buffer) ("M-o" ibuffer-visit-buffer-1-window)
+              ("-" ibuffer-add-to-tmp-hide) ("+" ibuffer-add-to-tmp-show)
+              ("C-k" ibuffer-kill-line) ("C-y" ibuffer-yank) ("S-TAB" ibuffer-backward-filter-group)
               ("* c" ibuffer-change-marks) ("* *" ibuffer-unmark-all) ("M-DEL" ibuffer-unmark-all)
               ("/ n" ibuffer-filter-by-name) ("/ f" ibuffer-filter-by-filename) ("/ b" ibuffer-filter-by-basename)
               ("/ ." ibuffer-filter-by-file-extension) ("/ F" ibuffer-filter-by-directory)
@@ -1021,6 +1241,8 @@ Ibuffer buffer), QUALIFIERS (ignored) and NOSELECT (do not select the Ibuffer bu
     (set! ibuffer--filters '())
     (set! ibuffer--groups '())
     (set! ibuffer--hidden-groups '())
+    (set! ibuffer--tmp-hide '())
+    (set! ibuffer--tmp-show '())
     (set! ibuffer--format 0)
     (with-current-buffer name
       (ibuffer--install-keys)

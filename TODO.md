@@ -351,6 +351,7 @@
 - [x] `ibuffer` の保存したフィルター (`/ s` `/ r` `/ a` `/ x`) と、保存したフィルターのグループ (`/ S` `/ R` `/ X`) (`tests/batch/cases/130`)。保存はエディタの実行中だけ。初期設定ファイルで `ibuffer-saved-filters` `ibuffer-saved-filter-groups` を設定できる (形式は `(("名前" ("name" "正規表現")))` で、Emacs とは違う)。
 - [x] `ibuffer` の `/ t` `/ TAB` (フィルターの入れ替え)、`/ P` (グループを外す)、`/ D` (グループをフィルターに戻す) (`tests/batch/cases/131`)。
 - [x] `ibuffer` の印を付けるコマンド (`* m` `* s` `* /` `* e` `* h` `* z` `% f` `% g`)、印の変更と取り消し (`* c` `* *` `M-DEL`) (`tests/batch/cases/132`)。`* M` と `% m` はメジャーモードが必要なため、未対応。
+- [x] `ibuffer` の移動 (`j` `M-g` `M-j` `M-}` `M-{`)、コピー (`B` `w`)、`l` `~` `R` `b` `M-o` `C-d`、一時的な表示と非表示 (`+` `-`)、グループの削除と戻し (`C-k` `C-y`) (`tests/batch/cases/133`)
 - [ ] `ibuffer` の残り: 保存の永続化、`ibuffer-saved-filters` の Emacs の既定値 (`derived-mode` のフィルターが必要)、`H` `=` `h` などの操作、ロックした行、`ibuffer-formats` の変更 (`` ` `` での切り替えは済み。`tests/batch/cases/129`)。Mode の列は、Emacs のバッチでは空になるため、比べていない。
 - [x] `C-x 4 4` (other-window-prefix) と `C-x 4 1` (same-window-prefix)。次のコマンドが出すバッファ (`switch-to-buffer`、`find-file`、`display-buffer` など) を、新しいウィンドウか選んだウィンドウに出す。
 - [x] `C-x ^` / `C-x {` / `C-x }` / `C-x -` / `C-x +` (enlarge-window, shrink-window-horizontally, enlarge-window-horizontally,
