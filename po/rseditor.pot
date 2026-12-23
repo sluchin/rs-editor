@@ -4835,7 +4835,7 @@ msgstr ""
 
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-filters-to-filter-group"
-msgid "Make the top filter into a filtering group, named by a string read."
+msgid "Make the filters in effect into a filtering group, named by a string read."
 msgstr ""
 
 #: lisp/ibuffer.scm
@@ -4871,6 +4871,21 @@ msgstr ""
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-decompose-filter"
 msgid "Split the top filter (`and', `or', `not' or saved filters) into its parts."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-exchange-filters"
+msgid "Exchange the top two filters."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-pop-filter-group"
+msgid "Remove the first filter group."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-decompose-filter-group"
+msgid "Remove a filter group and make its filters the filters in effect."
 msgstr ""
 
 #: lisp/ibuffer.scm
@@ -13143,6 +13158,18 @@ msgid "Filter type %s is not compound"
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgid "Need two filters to exchange"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "No filter groups active"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Decompose filter group: "
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgid "No filters currently in effect"
 msgstr ""
 
@@ -13152,10 +13179,6 @@ msgstr ""
 
 #: lisp/ibuffer.scm
 msgid "No saved filters"
-msgstr ""
-
-#: lisp/ibuffer.scm
-msgid "No filter groups active"
 msgstr ""
 
 #: lisp/ibuffer.scm

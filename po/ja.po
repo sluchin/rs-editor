@@ -5430,8 +5430,8 @@ msgstr "一番上のフィルターを外す."
 
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-filters-to-filter-group"
-msgid "Make the top filter into a filtering group, named by a string read."
-msgstr "一番上のフィルターを, 名前を付けたフィルターのグループにする."
+msgid "Make the filters in effect into a filtering group, named by a string read."
+msgstr "今のフィルターから, 名前を付けてフィルターのグループを作る (/ g)."
 
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-clear-filter-groups"
@@ -5467,6 +5467,21 @@ msgstr "上の 2 つのフィルターを, 両方に合うバッファを残す 
 msgctxt "function:ibuffer-decompose-filter"
 msgid "Split the top filter (`and', `or', `not' or saved filters) into its parts."
 msgstr "一番上のフィルター (`and' `or' `not' か, 保存したフィルター) を, 部分に分ける."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-exchange-filters"
+msgid "Exchange the top two filters."
+msgstr "上の 2 つのフィルターを入れ替える (/ t)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-pop-filter-group"
+msgid "Remove the first filter group."
+msgstr "最初のフィルターのグループを外す (/ P)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-decompose-filter-group"
+msgid "Remove a filter group and make its filters the filters in effect."
+msgstr "フィルターのグループを外し, そのフィルターを今のフィルターにする (/ D)."
 
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-save-filters"
@@ -14811,6 +14826,18 @@ msgid "Filter type %s is not compound"
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgid "Need two filters to exchange"
+msgstr "入れ替えるには, フィルターが 2 つ必要です"
+
+#: lisp/ibuffer.scm
+msgid "No filter groups active"
+msgstr "使っているフィルターのグループがありません"
+
+#: lisp/ibuffer.scm
+msgid "Decompose filter group: "
+msgstr "フィルターに戻すグループ: "
+
+#: lisp/ibuffer.scm
 msgid "No filters currently in effect"
 msgstr "使っているフィルターがありません"
 
@@ -14821,10 +14848,6 @@ msgstr "今のフィルターを保存する名前: "
 #: lisp/ibuffer.scm
 msgid "No saved filters"
 msgstr "保存したフィルターがありません"
-
-#: lisp/ibuffer.scm
-msgid "No filter groups active"
-msgstr "使っているフィルターのグループがありません"
 
 #: lisp/ibuffer.scm
 msgid "Save current filter groups as: "

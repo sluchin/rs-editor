@@ -18,8 +18,8 @@
 
 (define ibuffer--first-line 4)
 
-;; The filter groups, the newest first: each is (NAME FILTER).  The buffers that are in no group
-;; go to the last group, "Default".
+;; The filter groups, the newest first: each is (NAME FILTER...), and a buffer is in the group if it
+;; passes all the filters.  The buffers that are in no group go to the last group, "Default".
 (define ibuffer--groups '())
 
 ;; The names of the groups whose buffers are hidden (RET on the header of a group toggles that).
@@ -190,7 +190,7 @@
                  (map (lambda (group)
                         (let ((members (filter (lambda (name)
                                                  (and (not (member name claimed))
-                                                      (ibuffer--filter-match-p (cadr group) name)))
+                                                      (ibuffer--every (lambda (f) (ibuffer--filter-match-p f name)) (cdr group))))
                                                base)))
                           (set! claimed (append members claimed))
                           (list (car group) (ibuffer--sorted members))))
@@ -705,12 +705,10 @@ Interactively, read REGEXP in the minibuffer."
   (ibuffer--redisplay-filtered))
 
 (define-command (ibuffer-filters-to-filter-group . args)
-  "Make the top filter into a filtering group, named by a string read."
-  (let* ((name (if (pair? args) (car args) (read-string "Name for filtering group: ")))
-         (filter (cond ((null? ibuffer--filters) (error "No filters in effect"))
-                       ((null? (cdr ibuffer--filters)) (car ibuffer--filters))
-                       (else (cons "and" ibuffer--filters)))))
-    (set! ibuffer--groups (cons (list name filter) ibuffer--groups))
+  "Make the filters in effect into a filtering group, named by a string read."
+  (let ((name (if (pair? args) (car args) (read-string "Name for filtering group: "))))
+    (when (null? ibuffer--filters) (error "No filters in effect"))
+    (set! ibuffer--groups (cons (cons name ibuffer--filters) ibuffer--groups))
     (set! ibuffer--filters '())
     (ibuffer--redisplay-filtered))
   #f)
@@ -776,6 +774,31 @@ Interactively, read REGEXP in the minibuffer."
                       ((equal? (car top) "saved") (ibuffer--saved-filter (cadr top)))
                       (else (error "Filter type %s is not compound" (car top))))))
     (set! ibuffer--filters (append parts (cdr ibuffer--filters))))
+  (ibuffer--redisplay-filtered))
+
+(define-command (ibuffer-exchange-filters)
+  "Exchange the top two filters."
+  (when (or (null? ibuffer--filters) (null? (cdr ibuffer--filters)))
+    (error "Need two filters to exchange"))
+  (set! ibuffer--filters
+        (cons (cadr ibuffer--filters) (cons (car ibuffer--filters) (cddr ibuffer--filters))))
+  (ibuffer--redisplay-filtered))
+
+;; As in Emacs, a hidden group stays marked as hidden: a new group of the same name is hidden too.
+(define-command (ibuffer-pop-filter-group)
+  "Remove the first filter group."
+  (when (null? ibuffer--groups) (error "No filter groups active"))
+  (set! ibuffer--groups (cdr ibuffer--groups))
+  (ibuffer--redisplay-filtered))
+
+(define-command (ibuffer-decompose-filter-group . args)
+  "Remove a filter group and make its filters the filters in effect."
+  (when (null? ibuffer--groups) (error "No filter groups active"))
+  (let* ((name (if (pair? args) (car args)
+                   (completing-read "Decompose filter group: " (map car ibuffer--groups) #f #t)))
+         (group (assoc name ibuffer--groups)))
+    (set! ibuffer--filters (if group (cdr group) '()))
+    (set! ibuffer--groups (ibuffer--alist-remove name ibuffer--groups)))
   (ibuffer--redisplay-filtered))
 
 ;;; Saved filters and saved filter groups
@@ -872,6 +895,9 @@ Interactively, read REGEXP in the minibuffer."
               ("/ a" ibuffer-add-saved-filters) ("/ x" ibuffer-delete-saved-filters)
               ("/ S" ibuffer-save-filter-groups) ("/ R" ibuffer-switch-to-saved-filter-groups)
               ("/ X" ibuffer-delete-saved-filter-groups)
+              ("/ t" ibuffer-exchange-filters) ("/ TAB" ibuffer-exchange-filters)
+              ("/ P" ibuffer-pop-filter-group) ("/ S-<up>" ibuffer-pop-filter-group)
+              ("/ D" ibuffer-decompose-filter-group) ("/ <up>" ibuffer-pop-filter) ("/ |" ibuffer-or-filter)
               ("/ \\" ibuffer-clear-filter-groups) ("M-n" ibuffer-forward-filter-group) ("TAB" ibuffer-forward-filter-group) ("M-p" ibuffer-backward-filter-group))))
 
 (define-command (ibuffer . args)
