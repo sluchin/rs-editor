@@ -128,6 +128,6 @@ npm run check       # po:check (作り直し忘れ) を含む
 
 ## どの言語を出すか
 
-- 変数 `help-language` の言語の訳を出します。既定は、環境変数から決めます。POSIX と同じく、`LC_ALL`、`LC_MESSAGES`、`LANG` のうち、空でない最初の値を使います (`ja_JP.UTF-8` なら `ja`。値が無いか、`C` か `POSIX` なら `en`)。画面の文字列 (`src/lib/i18n.ts`) も、バックエンドのコマンド `ui_language` が、同じ決め方で返す言語を使います。
+- 変数 `help-language` の言語の訳を出します。既定は、環境変数から決めます。POSIX と同じく、`LC_ALL`、`LC_MESSAGES`、`LANG` のうち、空でない最初の値を使います (`ja_JP.UTF-8` なら `ja`。値が無いか、`C` か `POSIX` なら `en`)。画面の文字列 (`src/lib/i18n.ts`) は、バックエンドのコマンド `ui_language` が返す言語を使います。環境変数は同じ順で調べ、どれも無ければ OS の表示言語を使います (Windows では、環境変数が無いのが普通です)。
 - 初期設定ファイル (`~/.rseditor`) に `(set! help-language "en")` と書けば、いつも英語です。
 - 訳の無い言語や、訳の無い項目は、英語の docstring を出します。

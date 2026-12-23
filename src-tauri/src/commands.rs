@@ -233,14 +233,17 @@ pub fn read_image(path: String) -> Result<String, String> {
     ))
 }
 
-/// 画面の表示の言語を返します (環境変数 `LC_ALL`, `LC_MESSAGES`, `LANG` から).
+/// 画面の表示の言語を返します (環境変数 `LC_ALL`, `LC_MESSAGES`, `LANG`, 無ければ OS の表示言語から).
 ///
 /// # Returns
 ///
-/// 言語の符号 (`ja`, `en` など). どの変数も無ければ [`None`] (画面は, ブラウザーの言語を使う).
+/// 言語の符号 (`ja`, `en` など). 分からなければ [`None`] (画面は, ブラウザーの言語を使う).
 #[tauri::command]
 pub fn ui_language() -> Option<String> {
-    rseditor_core::startup::locale_language(|name| std::env::var(name).ok())
+    rseditor_core::startup::language_with_os(
+        |name| std::env::var(name).ok(),
+        sys_locale::get_locale(),
+    )
 }
 
 /// ホームディレクトリを返します (Unix は環境変数 `HOME`, 無ければ passwd. Windows はユーザーのプロファイル).

@@ -116,11 +116,39 @@ pub fn locale_language(get: impl Fn(&str) -> Option<String>) -> Option<String> {
         .filter_map(|name| get(name))
         .find(|value| !value.is_empty())?;
     Some(
-        match locale.split(['.', '_', '@']).next().unwrap_or_default() {
+        match locale
+            .split(['.', '_', '@', '-'])
+            .next()
+            .unwrap_or_default()
+        {
             "" | "C" | "POSIX" => "en".to_string(),
             other => other.to_string(),
         },
     )
+}
+
+/// 環境変数と, OS の表示言語から, 画面の言語を決めます.
+///
+/// [`locale_language`] の変数がどれも無い (Windows と, Finder から起動した macOS では, 普通です) ときは,
+/// OS の表示言語を使います.
+///
+/// # Arguments
+///
+/// * `get` - 環境変数を引く関数 (無ければ [`None`]).
+/// * `os` - OS の表示言語 (`ja-JP` など. 分からなければ [`None`]).
+///
+/// # Returns
+///
+/// 言語の符号 (`ja`, `en` など). どちらからも決められなければ [`None`].
+pub fn language_with_os(
+    get: impl Fn(&str) -> Option<String>,
+    os: Option<String>,
+) -> Option<String> {
+    locale_language(|name| {
+        get(name)
+            .filter(|value| !value.is_empty())
+            .or_else(|| os.clone().filter(|_| name == "LANG"))
+    })
 }
 
 /// 初期設定ファイルの候補を, 探す順に返します.

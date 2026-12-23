@@ -18,6 +18,7 @@ env_logger = "0.11"
 dirs = "7.0"
 base64 = "0.23"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+sys-locale = "0.3.2"
 
 [features]
 default = ["custom-protocol"]

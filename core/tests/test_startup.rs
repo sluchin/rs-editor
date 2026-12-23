@@ -311,3 +311,18 @@ fn test_locale_language_follows_the_order_of_posix() {
         Some("en".to_string())
     );
 }
+
+#[test]
+fn test_language_with_os_falls_back_to_the_os_language() {
+    use rseditor_core::startup::language_with_os;
+    let os = || Some("ja-JP".to_string());
+    let none = |_: &str| None;
+    let lang = |value: &'static str| move |name: &str| (name == "LANG").then(|| value.to_string());
+    assert_eq!(language_with_os(none, os()), Some("ja".to_string()));
+    assert_eq!(language_with_os(lang(""), os()), Some("ja".to_string()));
+    assert_eq!(
+        language_with_os(lang("en_US.UTF-8"), os()),
+        Some("en".to_string())
+    );
+    assert_eq!(language_with_os(none, None), None);
+}
