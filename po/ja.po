@@ -5260,6 +5260,11 @@ msgid "View marked buffers, or the buffer on the current line, each in its own w
 msgstr "印を付けたバッファ (なければ今の行のバッファ) を, それぞれ別のウィンドウで見る."
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-view-horizontally"
+msgid "As `ibuffer-do-view', but split windows horizontally."
+msgstr "`ibuffer-do-view' と同じだが, ウィンドウを左右に分ける."
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-do-replace-regexp"
 msgid "Replace by a regexp in marked buffers."
 msgstr "印を付けたバッファで, 正規表現で置換する."
@@ -5278,6 +5283,45 @@ msgstr "印を付けたバッファで, 正規表現で, 1 つずつ確かめな
 msgctxt "function:ibuffer-do-occur"
 msgid "View lines which match REGEXP in all marked buffers."
 msgstr "印を付けたバッファで, 正規表現に合う行を見る."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-shell-command-pipe"
+msgid "Pipe the contents of each marked buffer to shell command COMMAND."
+msgstr "印を付けたそれぞれのバッファの中身を, シェルのコマンド COMMAND に渡す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-shell-command-pipe-replace"
+msgid "Replace the contents of marked buffers with output of pipe to COMMAND."
+msgstr "印を付けたバッファの中身を, COMMAND に渡して出力されたもので置き換える."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-shell-command-file"
+msgid "Run shell command COMMAND separately on files of marked buffers."
+msgstr "印を付けたバッファのファイルを引数にして, シェルのコマンド COMMAND を 1 つずつ実行する."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-eval"
+msgid "Evaluate FORM in each of the marked buffers, without displaying them."
+msgstr "印を付けたそれぞれのバッファで, 表示せずに FORM を評価する."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-view-and-eval"
+msgid "Evaluate FORM while displaying each of the marked buffers."
+msgstr "印を付けたそれぞれのバッファを表示しながら, FORM を評価する."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-diff-with-file"
+msgid ""
+"View the differences between marked buffers and their associated files.\n"
+"If no buffers are marked, use the buffer at point."
+msgstr ""
+"印を付けたバッファと, そのファイルとの違いを見る.\n"
+"印が無ければ, 今の行のバッファを対象にする."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-find-file"
+msgid "Like `find-file', but default to the directory of the buffer at point."
+msgstr "`find-file' と同じだが, 今の行のバッファのディレクトリから始める."
 
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-visit-buffer-other-window-noselect"
@@ -14905,6 +14949,26 @@ msgstr ""
 #: lisp/ibuffer.scm
 msgid "List lines matching regexp: "
 msgstr "一致する行を並べる正規表現: "
+
+#: lisp/ibuffer.scm
+msgid "Pipe to shell command: "
+msgstr "渡す先のシェルのコマンド: "
+
+#: lisp/ibuffer.scm
+msgid "Pipe to shell command (replace): "
+msgstr "渡す先のシェルのコマンド (置き換え): "
+
+#: lisp/ibuffer.scm
+msgid "Shell command on buffer's file: "
+msgstr "バッファのファイルに実行するシェルのコマンド: "
+
+#: lisp/ibuffer.scm
+msgid "Eval in buffers (form): "
+msgstr "バッファで評価する式: "
+
+#: lisp/ibuffer.scm
+msgid "Eval viewing in buffers (form): "
+msgstr "バッファを表示しながら評価する式: "
 
 #: lisp/ibuffer.scm
 msgid "Mark by file name (regexp): "

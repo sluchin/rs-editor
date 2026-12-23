@@ -4667,6 +4667,11 @@ msgid "View marked buffers, or the buffer on the current line, each in its own w
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-view-horizontally"
+msgid "As `ibuffer-do-view', but split windows horizontally."
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-do-replace-regexp"
 msgid "Replace by a regexp in marked buffers."
 msgstr ""
@@ -4684,6 +4689,43 @@ msgstr ""
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-do-occur"
 msgid "View lines which match REGEXP in all marked buffers."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-shell-command-pipe"
+msgid "Pipe the contents of each marked buffer to shell command COMMAND."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-shell-command-pipe-replace"
+msgid "Replace the contents of marked buffers with output of pipe to COMMAND."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-shell-command-file"
+msgid "Run shell command COMMAND separately on files of marked buffers."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-eval"
+msgid "Evaluate FORM in each of the marked buffers, without displaying them."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-view-and-eval"
+msgid "Evaluate FORM while displaying each of the marked buffers."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-diff-with-file"
+msgid ""
+"View the differences between marked buffers and their associated files.\n"
+"If no buffers are marked, use the buffer at point."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-find-file"
+msgid "Like `find-file', but default to the directory of the buffer at point."
 msgstr ""
 
 #: lisp/ibuffer.scm
@@ -13236,6 +13278,26 @@ msgstr ""
 
 #: lisp/ibuffer.scm
 msgid "List lines matching regexp: "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Pipe to shell command: "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Pipe to shell command (replace): "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Shell command on buffer's file: "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Eval in buffers (form): "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Eval viewing in buffers (form): "
 msgstr ""
 
 #: lisp/ibuffer.scm

@@ -229,8 +229,8 @@ const SPECIAL: &[&str] = &[
     "skip-unless",
 ];
 
-/// 実行のときに, 核が定義する変数 (`command_loop.rs` の `self-insert-text` と, 評価器の `major-mode`).
-const RUNTIME: &[&str] = &["self-insert-text", "major-mode"];
+/// 実行のときに, 核が定義する変数 (`command_loop.rs` の `self-insert-text` と, 評価器の `major-mode` `default-directory`).
+const RUNTIME: &[&str] = &["self-insert-text", "major-mode", "default-directory"];
 
 /// 指摘.
 pub type Finding = (String, usize, String);

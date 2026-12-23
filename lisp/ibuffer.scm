@@ -407,9 +407,7 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
 
 (define-command (ibuffer-unmark-all-marks)
   "Unmark all buffers."
-  (begin
-    (set! ibuffer--marks '())
-    (ibuffer--redraw 'keep))
+  (ibuffer-unmark-all "Enter")
   #f)
 
 (define-command (ibuffer-update . args)
@@ -463,17 +461,26 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
   (switch-to-buffer-other-window (ibuffer-current-buffer))
   #f)
 
-(define-command (ibuffer-do-view)
-  "View marked buffers, or the buffer on the current line, each in its own window."
-  (let ((targets (reverse (ibuffer--targets))))
+;; Show the target buffers in the selected frame, splitting with SPLIT for each one after the first.
+(define (ibuffer--view split)
+  (let ((targets (reverse (ibuffer--marked-or-current))))
     (delete-other-windows)
     (switch-to-buffer (car targets))
     (for-each (lambda (name)
-                (split-window-below)
+                (split)
                 (other-window 1)
                 (switch-to-buffer name))
               (cdr targets))
-    (if (pair? (cdr targets)) (other-window 1)))
+    (if (pair? (cdr targets)) (other-window 1))))
+
+(define-command (ibuffer-do-view)
+  "View marked buffers, or the buffer on the current line, each in its own window."
+  (ibuffer--view split-window-below)
+  #f)
+
+(define-command (ibuffer-do-view-horizontally)
+  "As `ibuffer-do-view', but split windows horizontally."
+  (ibuffer--view split-window-right)
   #f)
 
 (define (ibuffer--replace query regexp)
@@ -511,6 +518,146 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
   (let* ((regexp (read-string "List lines matching regexp: "))
          (targets (ibuffer--targets)))
     (occur--run regexp #f targets))
+  #f)
+
+;; Run PROC with the name of each target buffer, then report that WHAT was done.
+(define (ibuffer--for-each-target what targets proc)
+  (for-each proc targets)
+  (ibuffer--refresh)
+  (ibuffer--finished what targets))
+
+;; The buffer the output of the shell commands goes to, emptied.
+(define (ibuffer--empty-shell-output)
+  (get-buffer-create shell-command-buffer-name)
+  (with-current-buffer shell-command-buffer-name
+    (set-buffer-read-only #f)
+    (erase-buffer)))
+
+(define (ibuffer--append-shell-output text)
+  (with-current-buffer shell-command-buffer-name
+    (goto-char (point-max))
+    (insert text)))
+
+(define-command (ibuffer-do-shell-command-pipe . args)
+  "Pipe the contents of each marked buffer to shell command COMMAND."
+  (let ((command (if (null? args) (read-string "Pipe to shell command: ") (car args)))
+        (targets (ibuffer--targets)))
+    (ibuffer--empty-shell-output)
+    (ibuffer--for-each-target
+     "Shell command executed on" targets
+     (lambda (name)
+       (let ((result (with-current-buffer name
+                       (call-shell-command command (buffer-string) default-directory))))
+         (ibuffer--append-shell-output (cadr result))))))
+  #f)
+
+(define-command (ibuffer-do-shell-command-pipe-replace . args)
+  "Replace the contents of marked buffers with output of pipe to COMMAND."
+  (let ((command (if (null? args) (read-string "Pipe to shell command (replace): ") (car args)))
+        (targets (ibuffer--targets)))
+    (when (ibuffer--confirm "replace buffer contents in" targets)
+      (ibuffer--for-each-target
+       "Buffer contents replaced in" targets
+       (lambda (name)
+         (with-current-buffer name
+           (let ((result (call-shell-command command (buffer-string) default-directory)))
+             (erase-buffer)
+             (insert (cadr result))
+             (goto-char (point-min))))))))
+  #f)
+
+;; Run COMMAND on the file of the current buffer, or on a temporary copy of its contents when the
+;; buffer is modified or has no file.
+(define (ibuffer--shell-command-on-file command)
+  (let* ((file (buffer-file-name))
+         (usable (and file (not (buffer-modified-p)) (file-exists? file)))
+         (path (if usable
+                   file
+                   (let* ((name (buffer-name))
+                          (temp (make-temp-file (substring name 0 (min 10 (string-length name))))))
+                     (write-file-string temp (buffer-string))
+                     temp)))
+         (result (call-shell-command (string-append command " " (shell-quote-argument path))
+                                     #f default-directory)))
+    (if (not usable) (delete-file path))
+    (cadr result)))
+
+(define-command (ibuffer-do-shell-command-file . args)
+  "Run shell command COMMAND separately on files of marked buffers."
+  (let ((command (if (null? args) (read-string "Shell command on buffer's file: ") (car args)))
+        (targets (ibuffer--targets)))
+    (ibuffer--empty-shell-output)
+    (ibuffer--for-each-target
+     "Shell command executed on" targets
+     (lambda (name)
+       (ibuffer--append-shell-output
+        (with-current-buffer name (ibuffer--shell-command-on-file command))))))
+  #f)
+
+(define-command (ibuffer-do-eval . args)
+  "Evaluate FORM in each of the marked buffers, without displaying them."
+  (let ((form (read (if (null? args) (read-string "Eval in buffers (form): ") (car args))))
+        (targets (ibuffer--targets)))
+    (ibuffer--for-each-target
+     "evaluated in" targets
+     (lambda (name) (with-current-buffer name (eval form)))))
+  #f)
+
+(define-command (ibuffer-do-view-and-eval . args)
+  "Evaluate FORM while displaying each of the marked buffers."
+  (let ((form (read (if (null? args) (read-string "Eval viewing in buffers (form): ") (car args))))
+        (targets (ibuffer--targets))
+        (list-buffer (buffer-name)))
+    (ibuffer--for-each-target
+     "evaluated in" targets
+     (lambda (name)
+       (switch-to-buffer name)
+       (unwind-protect (eval form) (switch-to-buffer list-buffer)))))
+  #f)
+
+;; Append the differences between the file of BUFFER and its contents to the current buffer.
+(define (ibuffer--diff-buffer-with-file name)
+  (let ((file (buffer-file-name name)))
+    (when file
+      (let* ((quoted (shell-quote-argument file))
+             (command (string-append "diff -u --label " quoted " --label "
+                                     (shell-quote-argument (format "#<buffer %s>" name))
+                                     " " quoted " -"))
+             (input (with-current-buffer name (buffer-string)))
+             (result (call-shell-command command input #f))
+             (code (car result)))
+        (insert "\n" command "\n" (cadr result))
+        (insert (format "\nDiff finished%s.  %s\n"
+                        (cond ((equal? code 0) " (no differences)")
+                              ((equal? code 1) "")
+                              (else " (diff error)"))
+                        (format-time-string "%a %b %e %H:%M:%S %Y")))))))
+
+(define-command (ibuffer-diff-with-file)
+  "View the differences between marked buffers and their associated files.
+If no buffers are marked, use the buffer at point."
+  (let ((targets (ibuffer--marked-or-current)))
+    (get-buffer-create "*Ibuffer Diff*")
+    (with-current-buffer "*Ibuffer Diff*"
+      (set-buffer-read-only #f)
+      (erase-buffer)
+      (for-each ibuffer--diff-buffer-with-file targets)
+      (goto-char (point-min))
+      (if (looking-at "\n") (delete-char 1))
+      (set-buffer-read-only #t))
+    (switch-to-buffer "*Ibuffer Diff*"))
+  #f)
+
+(define-command (ibuffer-find-file . args)
+  "Like `find-file', but default to the directory of the buffer at point."
+  (let ((filename (if (null? args)
+                      (let ((name (ibuffer--current-or-false)))
+                        (read-file-name "Find file: "
+                                        (if name
+                                            (with-current-buffer name default-directory)
+                                            default-directory)))
+                      (car args))))
+    (find-file filename #t))
   #f)
 
 (define-command (ibuffer-visit-buffer-other-window-noselect)
@@ -1192,7 +1339,13 @@ Interactively, read REGEXP in the minibuffer."
               ("U" ibuffer-unmark-all-marks) ("g" ibuffer-update) ("k" ibuffer-do-kill-lines)
               ("x" ibuffer-do-kill-on-deletion-marks) ("q" quit-window)
               ("RET" ibuffer-visit-buffer) ("e" ibuffer-visit-buffer) ("f" ibuffer-visit-buffer)
-              ("o" ibuffer-visit-buffer-other-window) ("A" ibuffer-do-view) ("V" ibuffer-do-revert) ("O" ibuffer-do-occur) ("r" ibuffer-do-replace-regexp) ("Q" ibuffer-do-query-replace) ("I" ibuffer-do-query-replace-regexp) ("C-o" ibuffer-visit-buffer-other-window-noselect) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
+              ("o" ibuffer-visit-buffer-other-window) ("A" ibuffer-do-view) ("v" ibuffer-do-view)
+              ("C-x v" ibuffer-do-view-horizontally) ("C-x 4 RET" ibuffer-visit-buffer-other-window)
+              ("C-x C-f" ibuffer-find-file) ("=" ibuffer-diff-with-file) ("h" describe-mode)
+              ("|" ibuffer-do-shell-command-pipe) ("X" ibuffer-do-shell-command-pipe)
+              ("N" ibuffer-do-shell-command-pipe-replace)
+              ("!" ibuffer-do-shell-command-file) ("F" ibuffer-do-shell-command-file)
+              ("E" ibuffer-do-eval) ("W" ibuffer-do-view-and-eval) ("M-s a C-o" ibuffer-do-occur) ("V" ibuffer-do-revert) ("O" ibuffer-do-occur) ("r" ibuffer-do-replace-regexp) ("Q" ibuffer-do-query-replace) ("I" ibuffer-do-query-replace-regexp) ("C-o" ibuffer-visit-buffer-other-window-noselect) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
               ("D" ibuffer-do-delete) ("n" ibuffer-forward-line) ("p" ibuffer-backward-line) ("SPC" ibuffer-forward-line)
               ("s a" ibuffer-do-sort-by-alphabetic) ("s v" ibuffer-do-sort-by-recency)
               ("s m" ibuffer-do-sort-by-major-mode) ("s f" ibuffer-do-sort-by-filename/process)
