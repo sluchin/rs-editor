@@ -24,6 +24,10 @@ interface AppMenuProps {
   terminalShown: boolean
   /** 「ターミナル」を選んだときに呼びます. */
   onToggleTerminal: () => void
+  /** 新しいリリースを知らせるか. */
+  updateNoticeOn: boolean
+  /** 「更新の通知」を選んだときに呼びます. */
+  onToggleUpdateNotice: () => void
 }
 
 /** 「〜について」の項目に出す名前. */
@@ -44,6 +48,8 @@ export default function AppMenu({
   onToggleTabBar,
   terminalShown,
   onToggleTerminal,
+  updateNoticeOn,
+  onToggleUpdateNotice,
 }: AppMenuProps): ReactElement {
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLUListElement>(null)
@@ -133,6 +139,15 @@ export default function AppMenu({
           >
             <span className="app-menu-check">{terminalShown ? '✓' : ''}</span>
             {t('Show terminal')}
+          </li>
+          <li
+            role="menuitemcheckbox"
+            aria-checked={updateNoticeOn}
+            className="app-menu-item"
+            onClick={choose(onToggleUpdateNotice)}
+          >
+            <span className="app-menu-check">{updateNoticeOn ? '✓' : ''}</span>
+            {t('Notify about updates')}
           </li>
           <li role="menuitem" className="app-menu-item" onClick={choose(onAbout)}>
             {t('About {name}', { name: APP_NAME })}

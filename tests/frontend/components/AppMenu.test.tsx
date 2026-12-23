@@ -8,6 +8,7 @@ function setup(treeShown = false, tabBarShown = true, terminalShown = false) {
   const onToggleTree = vi.fn()
   const onToggleTabBar = vi.fn()
   const onToggleTerminal = vi.fn()
+  const onToggleUpdateNotice = vi.fn()
   const view = render(
     <AppMenu
       onNewTab={onNewTab}
@@ -18,9 +19,19 @@ function setup(treeShown = false, tabBarShown = true, terminalShown = false) {
       onToggleTabBar={onToggleTabBar}
       terminalShown={terminalShown}
       onToggleTerminal={onToggleTerminal}
+      updateNoticeOn
+      onToggleUpdateNotice={onToggleUpdateNotice}
     />,
   )
-  return { view, onNewTab, onAbout, onToggleTree, onToggleTabBar, onToggleTerminal }
+  return {
+    view,
+    onNewTab,
+    onAbout,
+    onToggleTree,
+    onToggleTabBar,
+    onToggleTerminal,
+    onToggleUpdateNotice,
+  }
 }
 
 describe('AppMenu', () => {
@@ -103,5 +114,12 @@ describe('AppMenu', () => {
     expect(terminal.getAttribute('aria-checked')).toBe('true')
     fireEvent.click(terminal)
     expect(onToggleTerminal).toHaveBeenCalledOnce()
+  })
+
+  it('更新の通知も、チェックで切り替えること', () => {
+    const { view, onToggleUpdateNotice } = setup()
+    fireEvent.click(view.getByLabelText('メニュー'))
+    fireEvent.click(view.getByText('更新の通知'))
+    expect(onToggleUpdateNotice).toHaveBeenCalledOnce()
   })
 })

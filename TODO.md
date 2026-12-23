@@ -408,6 +408,7 @@
 
 ### モードとそのほか
 
+- [ ] 自動更新: 新しいリリースをアプリがダウンロードして入れ替える (Tauri の updater プラグイン)。署名の鍵 (`tauri signer generate`) の管理と、リリースのワークフローの変更が必要。Linux の `deb` の入れ替えには管理者の権限が要る。今は通知だけを行う。
 - [ ] HTML と Markdown の表示 (`src/components/MarkdownViewer.tsx` の `iframe`) の中の右クリックでは、WebView の標準のメニューが出る。`iframe` は `sandbox=""` で隔離しているので、`src/main.tsx` の抑止が届かない。
 - [x] `<insert>` (overwrite-mode), `auto-fill-mode`, `display-line-numbers-mode`, `visual-line-mode`, `column-number-mode`, `line-number-mode`, `hl-line-mode` と、`global-*-mode`。バッファごとのモードはバッファが覚え (`set-buffer-minor-mode`)、全体のモードはエディタが覚える (`set-global-minor-mode`)。画面 (Tauri) は、行番号、現在行、折り返し、括弧の強調、モードラインの行と桁を描く。ターミナルは、モードラインの行だけ従う。`visual-line-mode` の、見た目の行での移動 (`C-n` `C-a` など) は無い。
 - [ ] `C-x C-+` / `C-x C--` / `C-x C-0` (text-scale-adjust), `C-x C-M-+` (global-text-scale-adjust): 文字の大きさ。

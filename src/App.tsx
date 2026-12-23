@@ -26,6 +26,8 @@ import MarkdownViewer from './components/MarkdownViewer'
 import type { Text } from '@codemirror/state'
 import AppMenu from './components/AppMenu'
 import AboutDialog from './components/AboutDialog'
+import UpdateNotice from './components/UpdateNotice'
+import { loadUpdateNotice, saveUpdateNotice } from './lib/updateCheck'
 import { getAppInfo } from './lib/appInfo'
 import type { AppInfo } from './lib/appInfo'
 import { COMPLETIONS_BUFFER, candidateAt, completeFileName } from './lib/complete'
@@ -534,6 +536,9 @@ function App() {
     void sendInput(next)
   }
 
+  // 新しいリリースを知らせるか (「≡」のメニューで切り替え, 覚える)
+  const [updateNoticeOn, setUpdateNoticeOn] = useState(loadUpdateNotice)
+
   // 「≡」のメニュー (ツリーとタブの行の表示は、チェックで出し入れする)
   const menu = (
     <AppMenu
@@ -551,6 +556,11 @@ function App() {
       }}
       tabBarShown={tabBarVisible}
       onToggleTabBar={() => setTabBarVisible((visible) => !visible)}
+      updateNoticeOn={updateNoticeOn}
+      onToggleUpdateNotice={() => {
+        saveUpdateNotice(!updateNoticeOn)
+        setUpdateNoticeOn(!updateNoticeOn)
+      }}
       terminalShown={terminalShown}
       onToggleTerminal={() => {
         if (terminalShown) {
@@ -611,6 +621,7 @@ function App() {
 
   return (
     <div className="app">
+      <UpdateNotice enabled={updateNoticeOn} />
       <div className="main">
         {treeRoot !== null && (
           <ProjectTree

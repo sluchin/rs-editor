@@ -317,6 +317,20 @@ describe('App (描く内容)', () => {
     expect(view.queryByRole('dialog')).toBeNull()
   })
 
+  it('「≡」のメニューの「更新の通知」は、切り替えて覚えること', async () => {
+    const view = await setup()
+    const item = () => {
+      fireEvent.click(view.getByLabelText('メニュー'))
+      return view.getByText('更新の通知').closest('li') as HTMLElement
+    }
+    fireEvent.click(item())
+    expect(localStorage.getItem('update.disabled')).toBe('true')
+    const off = item()
+    expect(off.getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(off)
+    expect(localStorage.getItem('update.disabled')).toBe('false')
+  })
+
   it('見えている行の数を知らせ, 変わらなければ知らせないこと', async () => {
     await setup()
     await vi.waitFor(() =>

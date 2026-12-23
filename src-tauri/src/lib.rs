@@ -37,6 +37,7 @@ pub fn run() {
     logging::init_logging();
     log::info!("Started rseditor {}", env!("CARGO_PKG_VERSION"));
     tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .manage(Arc::new(Bridge::new(EDITOR_TIMEOUT)))
         .manage(front::Inputs::default())
         .manage(rs_pty::pty::PtyState::default())

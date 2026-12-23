@@ -47,3 +47,23 @@
   border-right: 1px solid #999999;
   box-sizing: border-box;
 }
+
+.update-notice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  background: #2a3f5a;
+  color: #d6e4f2;
+}
+
+.update-notice span {
+  margin-right: auto;
+}
+
+.update-notice button {
+  background: none;
+  border: 1px solid currentColor;
+  color: inherit;
+  cursor: pointer;
+}
