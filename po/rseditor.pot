@@ -4575,6 +4575,16 @@ msgid "Return the current date and time for the menu, for %here%."
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-saved-filters"
+msgid "Alist from a name to the list of filters saved under it."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-saved-filter-groups"
+msgid "Alist from a name to the set of filter groups saved under it."
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-current-buffer"
 msgid ""
 "Return the name of the buffer on the current line.\n"
@@ -4860,7 +4870,42 @@ msgstr ""
 
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-decompose-filter"
-msgid "Split the top filter, which is an `and' or an `or', into its parts."
+msgid "Split the top filter (`and', `or', `not' or saved filters) into its parts."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-save-filters"
+msgid "Save the filters in effect under a name."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-delete-saved-filters"
+msgid "Delete the saved filters of a name."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-add-saved-filters"
+msgid "Add saved filters to the filters in effect."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-switch-to-saved-filters"
+msgid "Replace the filters in effect by saved filters."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-save-filter-groups"
+msgid "Save the filter groups under a name."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-delete-saved-filter-groups"
+msgid "Delete the saved filter groups of a name.  The groups in effect stay."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-switch-to-saved-filter-groups"
+msgid "Replace the filter groups by saved ones.  With only one saved set, do not ask for its name."
 msgstr ""
 
 #: lisp/ibuffer.scm
@@ -12998,6 +13043,10 @@ msgid "No menu: %s"
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgid "Unknown saved filter %s"
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgid "Operation finished; %s %d buffer%s"
 msgstr ""
 
@@ -13091,6 +13140,30 @@ msgstr ""
 
 #: lisp/ibuffer.scm
 msgid "Filter type %s is not compound"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "No filters currently in effect"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Save current filters as: "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "No saved filters"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "No filter groups active"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Save current filter groups as: "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "No saved filter groups"
 msgstr ""
 
 #: lisp/ibuffer.scm

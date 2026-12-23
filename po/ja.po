@@ -5166,6 +5166,16 @@ msgid "Return the current date and time for the menu, for %here%."
 msgstr "メニューの, 今の日時を返す (%here% 用)"
 
 #: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-saved-filters"
+msgid "Alist from a name to the list of filters saved under it."
+msgstr "保存した名前から, フィルターの一覧への対応 (alist)."
+
+#: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-saved-filter-groups"
+msgid "Alist from a name to the set of filter groups saved under it."
+msgstr "保存した名前から, フィルターのグループの組への対応 (alist)."
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-current-buffer"
 msgid ""
 "Return the name of the buffer on the current line.\n"
@@ -5455,8 +5465,43 @@ msgstr "上の 2 つのフィルターを, 両方に合うバッファを残す 
 
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-decompose-filter"
-msgid "Split the top filter, which is an `and' or an `or', into its parts."
-msgstr "一番上のフィルター (`and' か `or') を, 部分に分ける."
+msgid "Split the top filter (`and', `or', `not' or saved filters) into its parts."
+msgstr "一番上のフィルター (`and' `or' `not' か, 保存したフィルター) を, 部分に分ける."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-save-filters"
+msgid "Save the filters in effect under a name."
+msgstr "今のフィルターを, 名前を付けて保存する (/ s)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-delete-saved-filters"
+msgid "Delete the saved filters of a name."
+msgstr "保存したフィルターを, 名前を指定して消す (/ x)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-add-saved-filters"
+msgid "Add saved filters to the filters in effect."
+msgstr "保存したフィルターを, 今のフィルターに足す (/ a)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-switch-to-saved-filters"
+msgid "Replace the filters in effect by saved filters."
+msgstr "今のフィルターを, 保存したフィルターに置き換える (/ r)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-save-filter-groups"
+msgid "Save the filter groups under a name."
+msgstr "フィルターのグループを, 名前を付けて保存する (/ S)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-delete-saved-filter-groups"
+msgid "Delete the saved filter groups of a name.  The groups in effect stay."
+msgstr "保存したフィルターのグループを, 名前を指定して消す (/ X). 使っているグループは残る."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-switch-to-saved-filter-groups"
+msgid "Replace the filter groups by saved ones.  With only one saved set, do not ask for its name."
+msgstr "フィルターのグループを, 保存したものに置き換える (/ R). 保存が 1 つだけなら, 名前を聞かない."
 
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer"
@@ -14666,6 +14711,10 @@ msgid "No menu: %s"
 msgstr "メニューがありません: %s"
 
 #: lisp/ibuffer.scm
+msgid "Unknown saved filter %s"
+msgstr "保存したフィルターがありません: %s"
+
+#: lisp/ibuffer.scm
 msgid "Operation finished; %s %d buffer%s"
 msgstr ""
 
@@ -14760,6 +14809,30 @@ msgstr ""
 #: lisp/ibuffer.scm
 msgid "Filter type %s is not compound"
 msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "No filters currently in effect"
+msgstr "使っているフィルターがありません"
+
+#: lisp/ibuffer.scm
+msgid "Save current filters as: "
+msgstr "今のフィルターを保存する名前: "
+
+#: lisp/ibuffer.scm
+msgid "No saved filters"
+msgstr "保存したフィルターがありません"
+
+#: lisp/ibuffer.scm
+msgid "No filter groups active"
+msgstr "使っているフィルターのグループがありません"
+
+#: lisp/ibuffer.scm
+msgid "Save current filter groups as: "
+msgstr "今のフィルターのグループを保存する名前: "
+
+#: lisp/ibuffer.scm
+msgid "No saved filter groups"
+msgstr "保存したフィルターのグループがありません"
 
 #: lisp/ibuffer.scm
 msgid "Commands: m, u, t, RET, g, k, S, D, Q; q to quit; h for help"

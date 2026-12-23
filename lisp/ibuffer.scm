@@ -29,8 +29,17 @@
 (define ibuffer--layout '())
 
 ;; The filters in effect, the newest first.  A filter is (TYPE VALUE) such as ("name" "o"),
-;; or ("not" FILTER), ("and" FILTER...), ("or" FILTER...).
+;; or ("not" FILTER), ("and" FILTER...), ("or" FILTER...), or ("saved" NAME).
 (define ibuffer--filters '())
+
+;; The saved filters and the saved sets of filter groups: an alist from a name to a list of filters
+;; (all of them have to match), or to a list of groups as `ibuffer--groups'.  They last as long as
+;; the editor runs, and the init file may set them.
+(define ibuffer-saved-filters '()
+  "Alist from a name to the list of filters saved under it.")
+
+(define ibuffer-saved-filter-groups '()
+  "Alist from a name to the set of filter groups saved under it.")
 
 ;; Pad or elide TEXT to WIDTH columns, then add the one space between columns.
 (define (ibuffer--column text width right)
@@ -72,7 +81,19 @@
           ((equal? type "not") (not (ibuffer--filter-match-p value name)))
           ((equal? type "and") (ibuffer--every (lambda (f) (ibuffer--filter-match-p f name)) (cdr filter)))
           ((equal? type "or") (ibuffer--any (lambda (f) (ibuffer--filter-match-p f name)) (cdr filter)))
+          ((equal? type "saved")
+           (ibuffer--every (lambda (f) (ibuffer--filter-match-p f name)) (ibuffer--saved-filter value)))
           (else #f))))
+
+;; Return the filters saved as NAME.  If there are none, drop the filters and the groups in effect.
+(define (ibuffer--saved-filter name)
+  (let ((entry (assoc name ibuffer-saved-filters)))
+    (unless entry
+      (set! ibuffer--filters '())
+      (set! ibuffer--groups '())
+      (ibuffer--redraw 'keep)
+      (error "Unknown saved filter %s" name))
+    (cdr entry)))
 
 (define (ibuffer--filtered-p name)
   (ibuffer--every (lambda (filter) (ibuffer--filter-match-p filter name)) ibuffer--filters))
@@ -748,12 +769,82 @@ Interactively, read REGEXP in the minibuffer."
   (ibuffer--combine "and"))
 
 (define-command (ibuffer-decompose-filter)
-  "Split the top filter, which is an `and' or an `or', into its parts."
+  "Split the top filter (`and', `or', `not' or saved filters) into its parts."
   (when (null? ibuffer--filters) (error "No filters in effect"))
-  (let ((top (car ibuffer--filters)))
-    (unless (member (car top) '("and" "or"))
-      (error "Filter type %s is not compound" (car top)))
-    (set! ibuffer--filters (append (cdr top) (cdr ibuffer--filters))))
+  (let* ((top (car ibuffer--filters))
+         (parts (cond ((member (car top) '("and" "or" "not")) (cdr top))
+                      ((equal? (car top) "saved") (ibuffer--saved-filter (cadr top)))
+                      (else (error "Filter type %s is not compound" (car top))))))
+    (set! ibuffer--filters (append parts (cdr ibuffer--filters))))
+  (ibuffer--redisplay-filtered))
+
+;;; Saved filters and saved filter groups
+
+(define (ibuffer--alist-remove name alist)
+  (filter (lambda (entry) (not (equal? (car entry) name))) alist))
+
+;; Return ALIST with NAME bound to VALUE, in the place of the old entry, or first.
+(define (ibuffer--alist-store name value alist)
+  (if (assoc name alist)
+      (map (lambda (entry) (if (equal? (car entry) name) (cons name value) entry)) alist)
+      (cons (cons name value) alist)))
+
+;; Return the name given in ARGS, or read one of the names of ALIST with PROMPT.
+;; If ALIST is empty, call NONE, which signals an error (the text is literal there, to be translated).
+(define (ibuffer--read-saved args prompt alist none)
+  (when (null? alist) (none))
+  (if (pair? args) (car args) (completing-read prompt (map car alist) #f #t)))
+
+(define-command (ibuffer-save-filters . args)
+  "Save the filters in effect under a name."
+  (when (null? ibuffer--filters) (error "No filters currently in effect"))
+  (let ((name (if (pair? args) (car args) (read-string "Save current filters as: "))))
+    (set! ibuffer-saved-filters (ibuffer--alist-store name ibuffer--filters ibuffer-saved-filters)))
+  #f)
+
+(define-command (ibuffer-delete-saved-filters . args)
+  "Delete the saved filters of a name."
+  (let ((name (ibuffer--read-saved args "Delete saved filters: " ibuffer-saved-filters (lambda () (error "No saved filters")))))
+    (set! ibuffer-saved-filters (ibuffer--alist-remove name ibuffer-saved-filters)))
+  (ibuffer--redisplay-filtered))
+
+(define-command (ibuffer-add-saved-filters . args)
+  "Add saved filters to the filters in effect."
+  (let ((name (ibuffer--read-saved args "Add saved filters: " ibuffer-saved-filters (lambda () (error "No saved filters")))))
+    (set! ibuffer--filters (cons (list "saved" name) ibuffer--filters)))
+  (ibuffer--redisplay-filtered))
+
+(define-command (ibuffer-switch-to-saved-filters . args)
+  "Replace the filters in effect by saved filters."
+  (let ((name (ibuffer--read-saved args "Switch to saved filters: " ibuffer-saved-filters (lambda () (error "No saved filters")))))
+    (set! ibuffer--filters (list (list "saved" name))))
+  (ibuffer--redisplay-filtered))
+
+(define-command (ibuffer-save-filter-groups . args)
+  "Save the filter groups under a name."
+  (when (null? ibuffer--groups) (error "No filter groups active"))
+  (let ((name (if (pair? args) (car args) (read-string "Save current filter groups as: "))))
+    (set! ibuffer-saved-filter-groups
+          (ibuffer--alist-store name ibuffer--groups ibuffer-saved-filter-groups)))
+  #f)
+
+(define-command (ibuffer-delete-saved-filter-groups . args)
+  "Delete the saved filter groups of a name.  The groups in effect stay."
+  (let ((name (ibuffer--read-saved args "Delete saved filter group: " ibuffer-saved-filter-groups
+                                   (lambda () (error "No saved filter groups")))))
+    (set! ibuffer-saved-filter-groups (ibuffer--alist-remove name ibuffer-saved-filter-groups)))
+  (ibuffer--redisplay-filtered))
+
+(define-command (ibuffer-switch-to-saved-filter-groups . args)
+  "Replace the filter groups by saved ones.  With only one saved set, do not ask for its name."
+  (let* ((only (and (null? args) (pair? ibuffer-saved-filter-groups)
+                    (null? (cdr ibuffer-saved-filter-groups))))
+         (name (ibuffer--read-saved (if only (list (car (car ibuffer-saved-filter-groups))) args)
+                                    "Switch to saved filter group: " ibuffer-saved-filter-groups
+                                    (lambda () (error "No saved filters"))))
+         (entry (assoc name ibuffer-saved-filter-groups)))
+    (set! ibuffer--groups (if entry (cdr entry) '()))
+    (set! ibuffer--hidden-groups '()))
   (ibuffer--redisplay-filtered))
 
 (define (ibuffer--install-keys)
@@ -777,6 +868,10 @@ Interactively, read REGEXP in the minibuffer."
               ("/ >" ibuffer-filter-by-size-gt) ("/ <" ibuffer-filter-by-size-lt)
               ("/ !" ibuffer-negate-filter) ("/ p" ibuffer-pop-filter) ("/ /" ibuffer-filter-disable)
               ("/ o" ibuffer-or-filter) ("/ &" ibuffer-and-filter) ("/ d" ibuffer-decompose-filter) ("/ g" ibuffer-filters-to-filter-group)
+              ("/ s" ibuffer-save-filters) ("/ r" ibuffer-switch-to-saved-filters)
+              ("/ a" ibuffer-add-saved-filters) ("/ x" ibuffer-delete-saved-filters)
+              ("/ S" ibuffer-save-filter-groups) ("/ R" ibuffer-switch-to-saved-filter-groups)
+              ("/ X" ibuffer-delete-saved-filter-groups)
               ("/ \\" ibuffer-clear-filter-groups) ("M-n" ibuffer-forward-filter-group) ("TAB" ibuffer-forward-filter-group) ("M-p" ibuffer-backward-filter-group))))
 
 (define-command (ibuffer . args)
