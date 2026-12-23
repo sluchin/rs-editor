@@ -82,6 +82,12 @@
            (and file (string-match "\\.\\([^./]*\\)$" file) (string-match value (match-string 1 file))))
           ((equal? type "directory") (and file (string-match value (file-name-directory file))))
           ((equal? type "used-mode") (equal? (ibuffer--mode-name name) value))
+          ((equal? type "content")
+           (with-current-buffer name
+             (save-excursion
+               (goto-char (point-min))
+               (and (re-search-forward value #f #t) #t))))
+          ((equal? type "predicate") (and (with-current-buffer name (eval (read value))) #t))
           ((equal? type "modified") (buffer-modified-p name))
           ((equal? type "visiting-file") (and file #t))
           ((equal? type "starred-name") (equal? (substring name 0 1) "*"))
@@ -119,8 +125,25 @@
 (define (ibuffer--buffer-size name)
   (with-current-buffer name (buffer-size)))
 
+;; The name of the major mode of the buffer NAME, as Emacs's `mode-name' says it.
 (define (ibuffer--mode-name name)
-  (buff-menu--mode-name (with-current-buffer name (syntax-dialect))))
+  (let* ((mode (symbol->string (with-current-buffer name major-mode)))
+         (special (assoc mode ibuffer--mode-names)))
+    (cond (special (cadr special))
+          (else (let* ((base (if (string-match "-mode$" mode)
+                                 (substring mode 0 (- (string-length mode) 5))
+                                 mode))
+                       (words (split-string base "-")))
+                  (string-join (map (lambda (word)
+                                      (if (equal? word "")
+                                          word
+                                          (string-append (string-upcase (substring word 0 1))
+                                                         (substring word 1 (string-length word)))))
+                                    words)
+                               " "))))))
+
+(define ibuffer--mode-names
+  '(("emacs-lisp-mode" "ELisp") ("messages-buffer-mode" "Messages") ("dired-mode" "Dired by name")))
 
 ;; Return the predicate that orders two buffer names for the sorting MODE.
 (define (ibuffer--sort-key-less mode)
@@ -165,7 +188,7 @@
         (string-append (ibuffer--mark name)
                        (if (buffer-modified-p name) "*" " ")
                        (if (with-current-buffer name (buffer-read-only)) "%" " ")
-                       "  "
+                       (if (emacs-lock--locked-p name) "L " "  ")
                        (ibuffer--column name 18 #f)
                        (ibuffer--column (number->string (ibuffer--buffer-size name)) 9 #t)
                        (ibuffer--column (ibuffer--mode-name name) 16 #f)
@@ -426,15 +449,19 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
     (ibuffer--redraw 'keep))
   #f)
 
+;; Kill the buffers TARGETS, and report those that are gone (a locked one stays).
+(define (ibuffer--kill targets)
+  (for-each (lambda (name) (if (get-buffer name) (kill-buffer name))) targets)
+  (ibuffer--refresh)
+  (ibuffer--finished "killed" (filter (lambda (name) (not (get-buffer name))) targets)))
+
 (define-command (ibuffer-do-kill-on-deletion-marks)
   "Kill buffers marked for deletion as with `d'."
   (let ((marked (ibuffer--marked "D")))
     (if (null? marked)
         (message "No buffers marked; use `d' to mark a buffer")
         (when (ibuffer--confirm "kill" marked)
-          (for-each (lambda (name) (if (get-buffer name) (kill-buffer name))) marked)
-          (ibuffer--refresh)
-          (ibuffer--finished "killed" marked))))
+          (ibuffer--kill marked))))
   #f)
 
 (define-command (ibuffer-toggle-filter-group)
@@ -696,9 +723,7 @@ If no buffers are marked, use the buffer at point."
   "Kill marked buffers as with `kill-this-buffer'."
   (let ((targets (ibuffer--targets)))
     (when (ibuffer--confirm "kill" targets)
-      (for-each (lambda (name) (if (get-buffer name) (kill-buffer name))) targets)
-      (ibuffer--refresh)
-      (ibuffer--finished "killed" targets)))
+      (ibuffer--kill targets)))
   #f)
 
 (define (ibuffer--mark-matching test)
@@ -830,6 +855,40 @@ Interactively, read REGEXP in the minibuffer."
     (ibuffer--mark-matching (lambda (name) (string-match regexp name))))
   #f)
 
+(define-command (ibuffer-mark-by-mode . args)
+  "Mark all buffers whose major mode is MODE (by default that of the buffer on this line)."
+  (let* ((current (ibuffer--current-or-false))
+         (default (if current (symbol->string (with-current-buffer current major-mode)) ""))
+         (input (if (pair? args)
+                    (car args)
+                    (read-string (format "Mark by major mode (default %s): " default))))
+         (mode (if (equal? input "") default input)))
+    (ibuffer--mark-matching
+     (lambda (name) (equal? (symbol->string (with-current-buffer name major-mode)) mode))))
+  #f)
+
+(define-command (ibuffer-mark-by-mode-regexp . args)
+  "Mark all buffers whose major mode name matches REGEXP."
+  (let ((regexp (if (pair? args) (car args) (read-string "Mark by major mode (regexp): "))))
+    (ibuffer--mark-matching (lambda (name) (string-match regexp (ibuffer--mode-name name)))))
+  #f)
+
+(define-command (ibuffer-mark-by-locked)
+  "Mark all locked buffers."
+  (ibuffer--mark-matching emacs-lock--locked-p)
+  #f)
+
+(define-command (ibuffer-do-toggle-lock . args)
+  "Toggle locked status in marked buffers."
+  (let ((targets (ibuffer--targets))
+        (arg (simple--raw-arg args)))
+    (ibuffer--for-each-target
+     "toggled lock status in" targets
+     (lambda (name)
+       (with-current-buffer name
+         (if arg (emacs-lock-mode (prefix-numeric-value arg)) (emacs-lock-mode))))))
+  #f)
+
 (define (ibuffer--sort-by mode)
   (if (eq? ibuffer--sorting-mode mode)
       (set! ibuffer--sorting-reversep (not ibuffer--sorting-reversep))
@@ -934,6 +993,16 @@ Interactively, read REGEXP in the minibuffer."
                      (current (ibuffer--mode-name current))
                      (else (read-string "Filter by major mode: ")))))
     (ibuffer--push-filter (list "used-mode" mode) (list "major mode in use" mode))))
+
+(define-command (ibuffer-filter-by-content . args)
+  "Add a filter that keeps the buffers whose contents match the regexp."
+  (let ((regexp (if (pair? args) (car args) (read-string "Filter by content (regexp): "))))
+    (ibuffer--push-filter (list "content" regexp) (list "content" regexp))))
+
+(define-command (ibuffer-filter-by-predicate . args)
+  "Add a filter that keeps the buffers for which the form returns non-nil."
+  (let ((form (if (pair? args) (car args) (read-string "Filter by predicate (form): "))))
+    (ibuffer--push-filter (list "predicate" form) (list "predicate" form))))
 
 (define-command (ibuffer-filter-by-modified)
   "Add a filter that keeps the modified buffers."
@@ -1345,7 +1414,9 @@ Interactively, read REGEXP in the minibuffer."
               ("|" ibuffer-do-shell-command-pipe) ("X" ibuffer-do-shell-command-pipe)
               ("N" ibuffer-do-shell-command-pipe-replace)
               ("!" ibuffer-do-shell-command-file) ("F" ibuffer-do-shell-command-file)
-              ("E" ibuffer-do-eval) ("W" ibuffer-do-view-and-eval) ("M-s a C-o" ibuffer-do-occur) ("V" ibuffer-do-revert) ("O" ibuffer-do-occur) ("r" ibuffer-do-replace-regexp) ("Q" ibuffer-do-query-replace) ("I" ibuffer-do-query-replace-regexp) ("C-o" ibuffer-visit-buffer-other-window-noselect) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
+              ("E" ibuffer-do-eval) ("L" ibuffer-do-toggle-lock) ("% L" ibuffer-mark-by-locked)
+              ("* M" ibuffer-mark-by-mode) ("% m" ibuffer-mark-by-mode-regexp)
+              ("/ c" ibuffer-filter-by-content) ("/ e" ibuffer-filter-by-predicate) ("W" ibuffer-do-view-and-eval) ("M-s a C-o" ibuffer-do-occur) ("V" ibuffer-do-revert) ("O" ibuffer-do-occur) ("r" ibuffer-do-replace-regexp) ("Q" ibuffer-do-query-replace) ("I" ibuffer-do-query-replace-regexp) ("C-o" ibuffer-visit-buffer-other-window-noselect) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
               ("D" ibuffer-do-delete) ("n" ibuffer-forward-line) ("p" ibuffer-backward-line) ("SPC" ibuffer-forward-line)
               ("s a" ibuffer-do-sort-by-alphabetic) ("s v" ibuffer-do-sort-by-recency)
               ("s m" ibuffer-do-sort-by-major-mode) ("s f" ibuffer-do-sort-by-filename/process)

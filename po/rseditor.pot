@@ -4836,6 +4836,26 @@ msgid ""
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-by-mode"
+msgid "Mark all buffers whose major mode is MODE (by default that of the buffer on this line)."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-by-mode-regexp"
+msgid "Mark all buffers whose major mode name matches REGEXP."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-by-locked"
+msgid "Mark all locked buffers."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-toggle-lock"
+msgid "Toggle locked status in marked buffers."
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-do-sort-by-alphabetic"
 msgid "Sort the buffers by their names."
 msgstr ""
@@ -4903,6 +4923,16 @@ msgstr ""
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-filter-by-used-mode"
 msgid "Add a filter that keeps the buffers in the major mode of the buffer on this line."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-content"
+msgid "Add a filter that keeps the buffers whose contents match the regexp."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-predicate"
+msgid "Add a filter that keeps the buffers for which the form returns non-nil."
 msgstr ""
 
 #: lisp/ibuffer.scm
@@ -11987,8 +12017,22 @@ msgid "Show buffer NAME in WINDOW; if WINDOW is the selected one, make the buffe
 msgstr ""
 
 #: lisp/window.scm
+msgctxt "function:emacs-lock--locked-p"
+msgid "Return #t if the buffer NAME is locked against being killed."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "function:emacs-lock-mode"
+msgid ""
+"Toggle the lock of the current buffer: a locked buffer cannot be killed, and the editor\n"
+"cannot exit while it exists.  With a positive argument lock it, else unlock it."
+msgstr ""
+
+#: lisp/window.scm
 msgctxt "function:window--kill-buffer-with-hook"
-msgid "Kill the buffer NAME, running `kill-buffer-hook' in it first (unless it visits a modified file)."
+msgid ""
+"Kill the buffer NAME, running `kill-buffer-hook' in it first (unless it visits a modified file).\n"
+"A locked buffer is not killed."
 msgstr ""
 
 #: lisp/window.scm
@@ -13325,6 +13369,10 @@ msgid "Mark by name (regexp): "
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgid "Mark by major mode (regexp): "
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgid "Filter by %s already applied:  %s"
 msgstr ""
 
@@ -13358,6 +13406,14 @@ msgstr ""
 
 #: lisp/ibuffer.scm
 msgid "Filter by major mode: "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Filter by content (regexp): "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Filter by predicate (form): "
 msgstr ""
 
 #: lisp/ibuffer.scm
@@ -14349,6 +14405,10 @@ msgid "No undone changes to redo"
 msgstr ""
 
 #: lisp/simple.scm
+msgid "Emacs cannot exit because buffer \"%s\" is locked"
+msgstr ""
+
+#: lisp/simple.scm
 msgid "Modified buffers exist; exit anyway? "
 msgstr ""
 
@@ -14690,6 +14750,10 @@ msgstr ""
 
 #: lisp/window.scm
 msgid "No other buffer to show"
+msgstr ""
+
+#: lisp/window.scm
+msgid "Buffer \"%s\" is locked and cannot be killed"
 msgstr ""
 
 #: lisp/window.scm

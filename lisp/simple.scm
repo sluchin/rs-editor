@@ -1906,6 +1906,9 @@ undo starts again from the newest change, so undoing an undo redoes the change."
 (define-command (save-buffers-kill-terminal . args)
   "Offer to save the modified buffers, and exit the editor.
 Ask once more if modified buffers remain."
+  (let ((locked (filter (lambda (name) (emacs-lock--locked-p name)) (buffer-list))))
+    (if (pair? locked)
+        (error "Emacs cannot exit because buffer \"%s\" is locked" (car locked))))
   (save-some-buffers)
   (when (or (null? (simple--modified-file-buffers))
             (yes-or-no-p "Modified buffers exist; exit anyway? "))
@@ -2893,6 +2896,9 @@ Return the name actually given to the buffer."
          (unique (if (null? args) (and (current-prefix-arg) #t) (and (pair? (cdr args)) (cadr args))))
          (old (buffer-name)))
     (simple--rename-buffer newname unique)
+    (when (emacs-lock--locked-p old)
+      (emacs-lock--set old #f)
+      (emacs-lock--set (buffer-name) #t))
     (if (fboundp 'uniquify--rename-buffer-advice)
         (uniquify--rename-buffer-advice old newname unique))
     (buffer-name)))

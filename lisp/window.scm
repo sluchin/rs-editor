@@ -275,8 +275,39 @@ If it is the only window, show another buffer in it instead."
 
 (define window--kill-buffer kill-buffer)
 
+;;; Locked buffers (Emacs's `emacs-lock-mode')
+
+(define emacs-lock--buffers '())
+
+(define (emacs-lock--locked-p name)
+  "Return #t if the buffer NAME is locked against being killed."
+  (and (member name emacs-lock--buffers) #t))
+
+(define (emacs-lock--set name locked)
+  (let ((rest (filter (lambda (other) (not (equal? other name))) emacs-lock--buffers)))
+    (set! emacs-lock--buffers (if locked (cons name rest) rest))))
+
+(define-command (emacs-lock-mode . args)
+  "Toggle the lock of the current buffer: a locked buffer cannot be killed, and the editor
+cannot exit while it exists.  With a positive argument lock it, else unlock it."
+  (let ((arg (and (pair? args) (car args)))
+        (name (buffer-name)))
+    (emacs-lock--set name (if (number? arg) (> arg 0) (not (emacs-lock--locked-p name))))
+    (emacs-lock--locked-p name)))
+
+;; Say that the locked buffer NAME stays, and return #f.
+(define (emacs-lock--refuse name)
+  (message "Buffer \"%s\" is locked and cannot be killed" name)
+  #f)
+
 (define (window--kill-buffer-with-hook name)
-  "Kill the buffer NAME, running `kill-buffer-hook' in it first (unless it visits a modified file)."
+  "Kill the buffer NAME, running `kill-buffer-hook' in it first (unless it visits a modified file).
+A locked buffer is not killed."
+  (if (and (emacs-lock--locked-p name) (member name (buffer-list)))
+      (emacs-lock--refuse name)
+      (window--kill-unlocked-buffer name)))
+
+(define (window--kill-unlocked-buffer name)
   (when (and (string? name) (member name (buffer-list)) (not (and (buffer-file-name name) (buffer-modified-p name))))
     (with-current-buffer name (run-hooks 'kill-buffer-hook)))
   (window--kill-buffer name))
@@ -290,11 +321,13 @@ Called from Lisp with a name, kill the buffer without asking (an error if it vis
       (let* ((asked (completing-read (format "Kill buffer (default %s): " (buffer-name))
                                      (buffer-list)))
              (name (if (equal? asked "") (buffer-name) asked)))
-        (when (and (buffer-file-name name)
+        (when (and (not (emacs-lock--locked-p name))
+                   (buffer-file-name name)
                    (buffer-modified-p name)
                    (not (yes-or-no-p (format "Buffer %s modified; kill anyway? " name))))
           (signal 'quit '()))
-        (with-current-buffer name (set-buffer-modified-p #f))
+        (unless (emacs-lock--locked-p name)
+          (with-current-buffer name (set-buffer-modified-p #f)))
         (window--kill-buffer-with-hook name))))
 
 (define-command (kill-buffer-and-window . args)

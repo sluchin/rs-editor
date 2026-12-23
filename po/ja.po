@@ -5433,6 +5433,26 @@ msgstr ""
 "対話では, REGEXP をミニバッファで読む."
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-by-mode"
+msgid "Mark all buffers whose major mode is MODE (by default that of the buffer on this line)."
+msgstr "メジャーモードが MODE のバッファ (既定は今の行のバッファのモード) すべてに印を付ける."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-by-mode-regexp"
+msgid "Mark all buffers whose major mode name matches REGEXP."
+msgstr "メジャーモードの名前が REGEXP に合うバッファすべてに印を付ける."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-by-locked"
+msgid "Mark all locked buffers."
+msgstr "ロックしたバッファすべてに印を付ける."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-toggle-lock"
+msgid "Toggle locked status in marked buffers."
+msgstr "印を付けたバッファのロックを切り替える."
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-do-sort-by-alphabetic"
 msgid "Sort the buffers by their names."
 msgstr "バッファを名前で並べる."
@@ -5501,6 +5521,16 @@ msgstr "ディレクトリが正規表現に合うバッファだけを残すフ
 msgctxt "function:ibuffer-filter-by-used-mode"
 msgid "Add a filter that keeps the buffers in the major mode of the buffer on this line."
 msgstr "この行のバッファと同じメジャーモードのバッファだけを残すフィルターを足す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-content"
+msgid "Add a filter that keeps the buffers whose contents match the regexp."
+msgstr "中身が正規表現に合うバッファを残すフィルターを足す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-predicate"
+msgid "Add a filter that keeps the buffers for which the form returns non-nil."
+msgstr "式が非 nil を返すバッファを残すフィルターを足す."
 
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-filter-by-modified"
@@ -13600,9 +13630,27 @@ msgid "Show buffer NAME in WINDOW; if WINDOW is the selected one, make the buffe
 msgstr "バッファ NAME を WINDOW に出す. WINDOW が選んでいる窓なら, そのバッファを今のバッファにもする."
 
 #: lisp/window.scm
+msgctxt "function:emacs-lock--locked-p"
+msgid "Return #t if the buffer NAME is locked against being killed."
+msgstr "バッファ NAME がロックされていて消せないなら #t を返す."
+
+#: lisp/window.scm
+msgctxt "function:emacs-lock-mode"
+msgid ""
+"Toggle the lock of the current buffer: a locked buffer cannot be killed, and the editor\n"
+"cannot exit while it exists.  With a positive argument lock it, else unlock it."
+msgstr ""
+"今のバッファのロックを切り替える. ロックしたバッファは消せず, それがある間は\n"
+"エディタを終了できない. 正の引数ならロックし, それ以外なら外す."
+
+#: lisp/window.scm
 msgctxt "function:window--kill-buffer-with-hook"
-msgid "Kill the buffer NAME, running `kill-buffer-hook' in it first (unless it visits a modified file)."
-msgstr "バッファ NAME を消す. 先に, そのバッファで `kill-buffer-hook' を走らせる (書き換えたファイルのバッファでなければ)."
+msgid ""
+"Kill the buffer NAME, running `kill-buffer-hook' in it first (unless it visits a modified file).\n"
+"A locked buffer is not killed."
+msgstr ""
+"バッファ NAME を消す. 先にその中で `kill-buffer-hook' を実行する (変更のあるファイルのバッファを除く).\n"
+"ロックしたバッファは消さない."
 
 #: lisp/window.scm
 msgctxt "function:kill-buffer"
@@ -14995,6 +15043,10 @@ msgid "Mark by name (regexp): "
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgid "Mark by major mode (regexp): "
+msgstr "印を付けるメジャーモード (正規表現): "
+
+#: lisp/ibuffer.scm
 msgid "Filter by %s already applied:  %s"
 msgstr ""
 
@@ -15029,6 +15081,14 @@ msgstr ""
 #: lisp/ibuffer.scm
 msgid "Filter by major mode: "
 msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Filter by content (regexp): "
+msgstr "絞り込む中身 (正規表現): "
+
+#: lisp/ibuffer.scm
+msgid "Filter by predicate (form): "
+msgstr "絞り込む条件の式: "
 
 #: lisp/ibuffer.scm
 msgid "Filter by size greater than: "
@@ -16019,6 +16079,10 @@ msgid "No undone changes to redo"
 msgstr "やり直す変更がありません"
 
 #: lisp/simple.scm
+msgid "Emacs cannot exit because buffer \"%s\" is locked"
+msgstr "バッファ \"%s\" がロックされているため, 終了できません"
+
+#: lisp/simple.scm
 msgid "Modified buffers exist; exit anyway? "
 msgstr "変更したバッファがあります。それでも終了しますか? "
 
@@ -16361,6 +16425,10 @@ msgstr "他のウィンドウがありません"
 #: lisp/window.scm
 msgid "No other buffer to show"
 msgstr "出せる他のバッファがありません"
+
+#: lisp/window.scm
+msgid "Buffer \"%s\" is locked and cannot be killed"
+msgstr "バッファ \"%s\" はロックされているため, 消せません"
 
 #: lisp/window.scm
 msgid "Tree root: "
