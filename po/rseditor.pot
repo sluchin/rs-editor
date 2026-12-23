@@ -4712,6 +4712,71 @@ msgid "Kill marked buffers as with `kill-this-buffer'."
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-help-buffer-names"
+msgid "Names of the buffers that `ibuffer-mark-help-buffers' marks."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-compressed-file-name-regexp"
+msgid "Regexp to match compressed file names."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-never-search-content-name"
+msgid "Regexps of the names of the buffers that `ibuffer-mark-by-content-regexp' does not search."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-modified-buffers"
+msgid "Mark all modified buffers."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-special-buffers"
+msgid "Mark all buffers whose name begins and ends with `*'."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-dired-buffers"
+msgid "Mark all Dired buffers."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-dissociated-buffers"
+msgid "Mark all buffers whose file, or Dired directory, does not exist."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-help-buffers"
+msgid "Mark the help buffers."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-compressed-file-buffers"
+msgid "Mark the buffers that visit a compressed file."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-by-file-name-regexp"
+msgid "Mark all buffers whose file name, as listed, matches the regexp."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-by-content-regexp"
+msgid "Mark all buffers whose text matches the regexp."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-change-marks"
+msgid "Change all the marks of one character to another one."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-unmark-all"
+msgid "Remove the marks of one character, or with RET all the marks."
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-mark-unsaved-buffers"
 msgid "Mark all modified buffers that have an associated file."
 msgstr ""
@@ -13091,6 +13156,26 @@ msgstr ""
 
 #: lisp/ibuffer.scm
 msgid "List lines matching regexp: "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Mark by file name (regexp): "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Mark by content (regexp): "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "%d marks changed"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "Remove marks (RET means all):"
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "No buffers marked; use m to mark a buffer"
 msgstr ""
 
 #: lisp/ibuffer.scm

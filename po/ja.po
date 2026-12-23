@@ -5305,6 +5305,71 @@ msgid "Kill marked buffers as with `kill-this-buffer'."
 msgstr "印を付けたバッファを消す."
 
 #: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-help-buffer-names"
+msgid "Names of the buffers that `ibuffer-mark-help-buffers' marks."
+msgstr "`ibuffer-mark-help-buffers' が印を付けるバッファの名前."
+
+#: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-compressed-file-name-regexp"
+msgid "Regexp to match compressed file names."
+msgstr "圧縮されたファイルの名前に一致する正規表現."
+
+#: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-never-search-content-name"
+msgid "Regexps of the names of the buffers that `ibuffer-mark-by-content-regexp' does not search."
+msgstr "`ibuffer-mark-by-content-regexp' が検索しないバッファの名前の正規表現."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-modified-buffers"
+msgid "Mark all modified buffers."
+msgstr "変更されたバッファに印を付ける (* m)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-special-buffers"
+msgid "Mark all buffers whose name begins and ends with `*'."
+msgstr "名前が `*' で始まって終わるバッファに印を付ける (* s)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-dired-buffers"
+msgid "Mark all Dired buffers."
+msgstr "Dired のバッファに印を付ける (* /)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-dissociated-buffers"
+msgid "Mark all buffers whose file, or Dired directory, does not exist."
+msgstr "ファイルや Dired のディレクトリが無いバッファに印を付ける (* e)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-help-buffers"
+msgid "Mark the help buffers."
+msgstr "ヘルプのバッファに印を付ける (* h)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-compressed-file-buffers"
+msgid "Mark the buffers that visit a compressed file."
+msgstr "圧縮されたファイルを開いているバッファに印を付ける (* z)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-by-file-name-regexp"
+msgid "Mark all buffers whose file name, as listed, matches the regexp."
+msgstr "一覧に出るファイル名が正規表現に一致するバッファに印を付ける (% f)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-by-content-regexp"
+msgid "Mark all buffers whose text matches the regexp."
+msgstr "本文が正規表現に一致するバッファに印を付ける (% g)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-change-marks"
+msgid "Change all the marks of one character to another one."
+msgstr "ある文字の印を, すべて別の文字の印に変える (* c)."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-unmark-all"
+msgid "Remove the marks of one character, or with RET all the marks."
+msgstr "指定した文字の印を消す. RET ならすべての印を消す (* *)."
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-mark-unsaved-buffers"
 msgid "Mark all modified buffers that have an associated file."
 msgstr "ファイルがあり, 変えたバッファ全てに印を付ける."
@@ -14091,7 +14156,7 @@ msgstr "印を付けたファイル %d 個%s (合計の大きさ %s)"
 
 #: lisp/dired-aux.scm
 msgid "Change (old mark): "
-msgstr "変える印 (今の印): "
+msgstr "変える印: "
 
 #: lisp/dired-aux.scm
 msgid "Invalid mark character: `%s'"
@@ -14760,6 +14825,26 @@ msgstr ""
 #: lisp/ibuffer.scm
 msgid "List lines matching regexp: "
 msgstr "一致する行を並べる正規表現: "
+
+#: lisp/ibuffer.scm
+msgid "Mark by file name (regexp): "
+msgstr "印を付けるファイル名 (正規表現): "
+
+#: lisp/ibuffer.scm
+msgid "Mark by content (regexp): "
+msgstr "印を付ける本文 (正規表現): "
+
+#: lisp/ibuffer.scm
+msgid "%d marks changed"
+msgstr "%d 個の印を変えました"
+
+#: lisp/ibuffer.scm
+msgid "Remove marks (RET means all):"
+msgstr "消す印 (RET ですべて):"
+
+#: lisp/ibuffer.scm
+msgid "No buffers marked; use m to mark a buffer"
+msgstr "印の付いたバッファがありません. m で印を付けます"
 
 #: lisp/ibuffer.scm
 msgid "Mark by name (regexp): "

@@ -546,6 +546,108 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
     (ibuffer--redraw 'keep)
     (message "Marked %d buffers" count)))
 
+;;; Marking by a property of the buffers
+
+;; rs-editor has no major mode for the help buffers, so they are known by their names.
+(define ibuffer-help-buffer-names '("*Help*" "*Apropos*" "*info*")
+  "Names of the buffers that `ibuffer-mark-help-buffers' marks.")
+
+(define ibuffer-compressed-file-name-regexp "\\.\\(arj\\|bgz\\|bz2\\|gz\\|lzh\\|taz\\|tgz\\|xz\\|zip\\|z\\)$"
+  "Regexp to match compressed file names.")
+
+;; The buffers that `% g' does not search, as in Emacs.
+(define ibuffer-never-search-content-name
+  '("^\\*\\(Completions\\|Help\\|Messages\\|Pp Eval Output\\|CompileLog\\|Info\\|Buffer List\\|Ibuffer\\|Apropos\\)\\*$"
+    "^\\*\\(Customize Option: \\|Async Shell Command\\*\\|Shell Command Output\\*\\|ediff \\)")
+  "Regexps of the names of the buffers that `ibuffer-mark-by-content-regexp' does not search.")
+
+(define (ibuffer--dissociated-p name)
+  (let ((file (buffer-file-name name))
+        (entry (assoc name dired--directories)))
+    (cond (file (not (file-exists? file)))
+          (entry (not (file-exists? (cadr entry))))
+          (else #f))))
+
+(define (ibuffer--content-match-p regexp name)
+  (and (not (assoc name dired--directories))
+       (not (ibuffer--any (lambda (skip) (string-match skip name)) ibuffer-never-search-content-name))
+       (with-current-buffer name
+         (save-excursion
+           (goto-char (point-min))
+           (and (re-search-forward regexp #f #t) #t)))))
+
+(define-command (ibuffer-mark-modified-buffers)
+  "Mark all modified buffers."
+  (ibuffer--mark-matching buffer-modified-p)
+  #f)
+
+(define-command (ibuffer-mark-special-buffers)
+  "Mark all buffers whose name begins and ends with `*'."
+  (ibuffer--mark-matching (lambda (name) (string-match "^\\*.+\\*$" name)))
+  #f)
+
+(define-command (ibuffer-mark-dired-buffers)
+  "Mark all Dired buffers."
+  (ibuffer--mark-matching (lambda (name) (and (assoc name dired--directories) #t)))
+  #f)
+
+(define-command (ibuffer-mark-dissociated-buffers)
+  "Mark all buffers whose file, or Dired directory, does not exist."
+  (ibuffer--mark-matching ibuffer--dissociated-p)
+  #f)
+
+(define-command (ibuffer-mark-help-buffers)
+  "Mark the help buffers."
+  (ibuffer--mark-matching (lambda (name) (member name ibuffer-help-buffer-names)))
+  #f)
+
+(define-command (ibuffer-mark-compressed-file-buffers)
+  "Mark the buffers that visit a compressed file."
+  (ibuffer--mark-matching (lambda (name)
+                            (let ((file (buffer-file-name name)))
+                              (and file (string-match ibuffer-compressed-file-name-regexp file)))))
+  #f)
+
+(define-command (ibuffer-mark-by-file-name-regexp . args)
+  "Mark all buffers whose file name, as listed, matches the regexp."
+  (let ((regexp (if (pair? args) (car args) (read-string "Mark by file name (regexp): "))))
+    (ibuffer--mark-matching (lambda (name)
+                              (let ((file (buffer-file-name name)))
+                                (and file (string-match regexp (buff-menu--file-name file)))))))
+  #f)
+
+(define-command (ibuffer-mark-by-content-regexp . args)
+  "Mark all buffers whose text matches the regexp."
+  (let ((regexp (if (pair? args) (car args) (read-string "Mark by content (regexp): "))))
+    (ibuffer--mark-matching (lambda (name) (ibuffer--content-match-p regexp name))))
+  #f)
+
+(define-command (ibuffer-change-marks . args)
+  "Change all the marks of one character to another one."
+  (let* ((old (if (pair? args) (car args) (read-key "Change (old mark): ")))
+         (new (if (pair? args) (cadr args)
+                  (read-key (format "Change %s marks to (new mark): " old)))))
+    (if (or (equal? old "Enter") (equal? new "Enter"))
+        (ding)
+        (let ((names (ibuffer--marked old)))
+          (for-each (lambda (name) (ibuffer--set-mark name new)) names)
+          (ibuffer--redraw 'keep)
+          (message "%d marks changed" (length names)))))
+  #f)
+
+(define-command (ibuffer-unmark-all . args)
+  "Remove the marks of one character, or with RET all the marks."
+  (let ((mark (if (pair? args) (car args) (read-key "Remove marks (RET means all):"))))
+    (if (null? (filter (lambda (name) (not (equal? (ibuffer--mark name) " "))) ibuffer--names))
+        (message "No buffers marked; use m to mark a buffer")
+        (begin
+          (for-each (lambda (name)
+                      (when (or (equal? mark "Enter") (equal? (ibuffer--mark name) mark))
+                        (ibuffer--set-mark name " ")))
+                    ibuffer--names)
+          (ibuffer--redraw 'keep))))
+  #f)
+
 (define-command (ibuffer-mark-unsaved-buffers)
   "Mark all modified buffers that have an associated file."
   (ibuffer--mark-matching (lambda (name) (and (buffer-file-name name) (buffer-modified-p name))))
@@ -884,6 +986,11 @@ Interactively, read REGEXP in the minibuffer."
               ("s s" ibuffer-do-sort-by-size) ("s i" ibuffer-invert-sorting) ("," ibuffer-toggle-sorting-mode) ("`" ibuffer-switch-format)
               ("* u" ibuffer-mark-unsaved-buffers) ("* r" ibuffer-mark-read-only-buffers)
               ("% n" ibuffer-mark-by-name-regexp)
+              ("% f" ibuffer-mark-by-file-name-regexp) ("% g" ibuffer-mark-by-content-regexp)
+              ("* m" ibuffer-mark-modified-buffers) ("* s" ibuffer-mark-special-buffers)
+              ("* /" ibuffer-mark-dired-buffers) ("* e" ibuffer-mark-dissociated-buffers)
+              ("* h" ibuffer-mark-help-buffers) ("* z" ibuffer-mark-compressed-file-buffers)
+              ("* c" ibuffer-change-marks) ("* *" ibuffer-unmark-all) ("M-DEL" ibuffer-unmark-all)
               ("/ n" ibuffer-filter-by-name) ("/ f" ibuffer-filter-by-filename) ("/ b" ibuffer-filter-by-basename)
               ("/ ." ibuffer-filter-by-file-extension) ("/ F" ibuffer-filter-by-directory)
               ("/ m" ibuffer-filter-by-used-mode) ("/ i" ibuffer-filter-by-modified)
