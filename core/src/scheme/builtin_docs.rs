@@ -31,6 +31,7 @@ pub static DOCS: &[(&str, &str)] = &[
     ("beginning-of-defun-position", "Return the position that `beginning-of-defun' moves to from POSITION.\n\n(beginning-of-defun-position POSITION &optional ARG)"),
     ("boolean?", "Return #t if OBJECT is a boolean (#t or #f).\n\n(boolean? OBJECT)"),
     ("buffer-default-directory", "Return the directory of the current buffer, with a trailing slash, or #f.\nThe directory of a Dired buffer, or of the file the buffer visits; Emacs's `default-directory'.\n\n(buffer-default-directory)"),
+    ("buffer-display-time-internal", "Return when the current buffer was last shown in a window, in seconds since the epoch, or #f.\n\n(buffer-display-time-internal)"),
     ("buffer-list-by-creation", "Return the names of all buffers, in the order they were created.\nThe `buffer-list' is in the order the buffers were used, most recent first.\n\n(buffer-list-by-creation)"),
     ("buffer-minor-mode-p", "Return #t if the minor mode NAME (a symbol such as `overwrite') is on in the current buffer.\n\n(buffer-minor-mode-p NAME)"),
     ("buffer-read-only", "Return #t if the current buffer is read-only.\n\n(buffer-read-only)"),

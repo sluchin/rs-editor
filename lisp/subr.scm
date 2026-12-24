@@ -81,6 +81,27 @@ Return #f if FILENAME has no /."
 
 ;;; subr.scm ends here
 
+;;; The modes a major mode derives from, as in Emacs
+
+(define derived-mode-parents
+  '((emacs-lisp-mode lisp-data-mode) (lisp-interaction-mode emacs-lisp-mode)
+    (lisp-data-mode prog-mode) (scheme-mode prog-mode) (c-mode prog-mode)
+    (c++-mode prog-mode) (rust-mode prog-mode) (css-mode css-base-mode)
+    (css-base-mode prog-mode) (js-mode js-base-mode) (js-json-mode prog-mode)
+    (js-base-mode prog-mode) (typescript-mode prog-mode) (conf-unix-mode conf-mode)
+    (conf-toml-mode conf-mode) (markdown-mode text-mode) (mhtml-mode html-mode)
+    (html-mode sgml-mode) (sgml-mode text-mode) (org-mode outline-mode)
+    (outline-mode text-mode) (messages-buffer-mode special-mode) (help-mode special-mode)
+    (occur-mode special-mode) (grep-mode compilation-mode)))
+
+(define (derived-mode-p . modes)
+  "Return the first of MODES that the major mode of the current buffer is or derives from, or #f."
+  (let loop ((mode major-mode))
+    (cond ((not mode) #f)
+          ((member mode modes) mode)
+          (else (let ((parent (assoc mode derived-mode-parents)))
+                  (loop (and parent (cadr parent))))))))
+
 (define (shell-quote-argument argument)
   "Quote ARGUMENT for passing as argument to an inferior shell."
   (if (equal? argument "")

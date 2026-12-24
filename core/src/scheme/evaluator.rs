@@ -597,6 +597,9 @@ impl<'a> Machine<'a> {
             (Err(_), Value::Symbol(name)) if name == "major-mode" => {
                 self.host.call("major-mode-name", vec![])
             }
+            (Err(_), Value::Symbol(name)) if name == "buffer-display-time" => {
+                self.host.call("buffer-display-time-internal", vec![])
+            }
             // Emacs の `default-directory`: 今のバッファのディレクトリ (無ければ, 起動したディレクトリ)
             (Err(_), Value::Symbol(name)) if name == "default-directory" => {
                 let dir = self

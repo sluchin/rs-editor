@@ -5171,6 +5171,11 @@ msgid "Alist from a name to the list of filters saved under it."
 msgstr "保存した名前から, フィルターの一覧への対応 (alist)."
 
 #: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-old-time"
+msgid "Hours after which a buffer that was not shown counts as old."
+msgstr "表示していないバッファを古いとみなすまでの時間 (時間単位)."
+
+#: lisp/ibuffer.scm
 msgctxt "variable:ibuffer-saved-filter-groups"
 msgid "Alist from a name to the set of filter groups saved under it."
 msgstr "保存した名前から, フィルターのグループの組への対応 (alist)."
@@ -5453,6 +5458,11 @@ msgid "Toggle locked status in marked buffers."
 msgstr "印を付けたバッファのロックを切り替える."
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-old-buffers"
+msgid "Mark buffers which have not been viewed in `ibuffer-old-time' hours."
+msgstr "`ibuffer-old-time' 時間のあいだ表示していないバッファに印を付ける."
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-do-sort-by-alphabetic"
 msgid "Sort the buffers by their names."
 msgstr "バッファを名前で並べる."
@@ -5531,6 +5541,11 @@ msgstr "中身が正規表現に合うバッファを残すフィルターを足
 msgctxt "function:ibuffer-filter-by-predicate"
 msgid "Add a filter that keeps the buffers for which the form returns non-nil."
 msgstr "式が非 nil を返すバッファを残すフィルターを足す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-derived-mode"
+msgid "Add a filter that keeps the buffers whose major mode is, or derives from, MODE."
+msgstr "メジャーモードが MODE か, MODE から派生したバッファを残すフィルターを足す."
 
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-filter-by-modified"
@@ -12750,6 +12765,11 @@ msgid "Return the file name of FILENAME without its directory part."
 msgstr "FILENAME から, ディレクトリの部分を除いたファイルの名前を返す."
 
 #: lisp/subr.scm
+msgctxt "function:derived-mode-p"
+msgid "Return the first of MODES that the major mode of the current buffer is or derives from, or #f."
+msgstr "今のバッファのメジャーモードが一致するか派生元である MODES の最初のものを返す. 無ければ #f."
+
+#: lisp/subr.scm
 msgctxt "function:shell-quote-argument"
 msgid "Quote ARGUMENT for passing as argument to an inferior shell."
 msgstr "ARGUMENT を, 下位のシェルに引数として渡せるように引用する."
@@ -15091,6 +15111,10 @@ msgid "Filter by predicate (form): "
 msgstr "絞り込む条件の式: "
 
 #: lisp/ibuffer.scm
+msgid "Filter by derived mode: "
+msgstr "絞り込む派生元のモード: "
+
+#: lisp/ibuffer.scm
 msgid "Filter by size greater than: "
 msgstr ""
 
@@ -16791,6 +16815,17 @@ msgstr ""
 "dired のバッファのディレクトリか, バッファが訪れているファイルのディレクトリ. Emacs の `default-directory' に当たる.\n"
 "\n"
 "(buffer-default-directory)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:buffer-display-time-internal"
+msgid ""
+"Return when the current buffer was last shown in a window, in seconds since the epoch, or #f.\n"
+"\n"
+"(buffer-display-time-internal)"
+msgstr ""
+"今のバッファを最後にウィンドウに出した時刻をエポックからの秒で返す. 無ければ #f.\n"
+"\n"
+"(buffer-display-time-internal)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:buffer-list-by-creation"

@@ -195,6 +195,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("set-syntax-dialect", &[Kind::Name], 1),
     ("major-mode-name", &[], 0),
     ("buffer-default-directory", &[], 0),
+    ("buffer-display-time-internal", &[], 0),
     ("buffer-list-by-creation", &[], 0),
     ("bury-buffer-internal", &[Kind::Text], 1),
     ("file-local-mode", &[], 0),

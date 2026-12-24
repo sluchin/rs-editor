@@ -1,4 +1,5 @@
 (define message-log-max #f)
+(set! ibuffer-saved-filters (quote ()))
 (find-file "f.txt")
 (kill-buffer "*scratch*") (if (get-buffer "*Messages*") (kill-buffer "*Messages*"))
 (define (try keys) (condition-case e (execute-kbd-macro (kbd keys)) (error (princ (format "error %s\n" (error-message-string e))))))

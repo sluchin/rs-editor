@@ -1738,6 +1738,13 @@ impl<U: Host> EditorHost<U> {
             ),
             "major-mode-name" => Value::Symbol(b.major_mode()),
             // Emacs の `default-directory`: dired なら, そのディレクトリ. ファイルを訪れていれば, そのディレクトリ. 無ければ #f
+            // Emacs の `buffer-display-time`: 最後にウィンドウに出した時刻 (エポックからの秒. 無ければ #f)
+            "buffer-display-time-internal" => b
+                .display_time()
+                .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+                .map_or(Value::Boolean(false), |since| {
+                    Value::Number(since.as_secs_f64())
+                }),
             "buffer-default-directory" => {
                 let dir = b.directory().map(str::to_string).or_else(|| {
                     b.file()

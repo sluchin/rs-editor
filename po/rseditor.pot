@@ -4580,6 +4580,11 @@ msgid "Alist from a name to the list of filters saved under it."
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-old-time"
+msgid "Hours after which a buffer that was not shown counts as old."
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgctxt "variable:ibuffer-saved-filter-groups"
 msgid "Alist from a name to the set of filter groups saved under it."
 msgstr ""
@@ -4856,6 +4861,11 @@ msgid "Toggle locked status in marked buffers."
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-mark-old-buffers"
+msgid "Mark buffers which have not been viewed in `ibuffer-old-time' hours."
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-do-sort-by-alphabetic"
 msgid "Sort the buffers by their names."
 msgstr ""
@@ -4933,6 +4943,11 @@ msgstr ""
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-filter-by-predicate"
 msgid "Add a filter that keeps the buffers for which the form returns non-nil."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-filter-by-derived-mode"
+msgid "Add a filter that keeps the buffers whose major mode is, or derives from, MODE."
 msgstr ""
 
 #: lisp/ibuffer.scm
@@ -11247,6 +11262,11 @@ msgid "Return the file name of FILENAME without its directory part."
 msgstr ""
 
 #: lisp/subr.scm
+msgctxt "function:derived-mode-p"
+msgid "Return the first of MODES that the major mode of the current buffer is or derives from, or #f."
+msgstr ""
+
+#: lisp/subr.scm
 msgctxt "function:shell-quote-argument"
 msgid "Quote ARGUMENT for passing as argument to an inferior shell."
 msgstr ""
@@ -13417,6 +13437,10 @@ msgid "Filter by predicate (form): "
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgid "Filter by derived mode: "
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgid "Filter by size greater than: "
 msgstr ""
 
@@ -15103,6 +15127,14 @@ msgid ""
 "The directory of a Dired buffer, or of the file the buffer visits; Emacs's `default-directory'.\n"
 "\n"
 "(buffer-default-directory)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:buffer-display-time-internal"
+msgid ""
+"Return when the current buffer was last shown in a window, in seconds since the epoch, or #f.\n"
+"\n"
+"(buffer-display-time-internal)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

@@ -35,8 +35,20 @@
 ;; The saved filters and the saved sets of filter groups: an alist from a name to a list of filters
 ;; (all of them have to match), or to a list of groups as `ibuffer--groups'.  They last as long as
 ;; the editor runs, and the init file may set them.
-(define ibuffer-saved-filters '()
+(define ibuffer-saved-filters
+  '(("programming" ("or" ("derived-mode" "prog-mode") ("mode" "ess-mode") ("mode" "compilation-mode")))
+    ("text document" ("derived-mode" "text-mode") ("not" ("starred-name")))
+    ("TeX" ("or" ("derived-mode" "tex-mode") ("mode" "latex-mode") ("mode" "context-mode")
+            ("mode" "ams-tex-mode") ("mode" "bibtex-mode")))
+    ("web" ("or" ("derived-mode" "sgml-mode") ("derived-mode" "css-base-mode")
+            ("derived-mode" "js-base-mode") ("derived-mode" "typescript-ts-base-mode")
+            ("mode" "js2-mode") ("derived-mode" "haml-mode") ("mode" "sass-mode")))
+    ("gnus" ("or" ("mode" "message-mode") ("mode" "mail-mode") ("mode" "gnus-group-mode")
+             ("mode" "gnus-summary-mode") ("mode" "gnus-article-mode"))))
   "Alist from a name to the list of filters saved under it.")
+
+(define ibuffer-old-time 72
+  "Hours after which a buffer that was not shown counts as old.")
 
 (define ibuffer-saved-filter-groups '()
   "Alist from a name to the set of filter groups saved under it.")
@@ -88,6 +100,9 @@
                (goto-char (point-min))
                (and (re-search-forward value #f #t) #t))))
           ((equal? type "predicate") (and (with-current-buffer name (eval (read value))) #t))
+          ((equal? type "mode") (equal? (with-current-buffer name major-mode) (string->symbol value)))
+          ((equal? type "derived-mode")
+           (and (with-current-buffer name (derived-mode-p (string->symbol value))) #t))
           ((equal? type "modified") (buffer-modified-p name))
           ((equal? type "visiting-file") (and file #t))
           ((equal? type "starred-name") (equal? (substring name 0 1) "*"))
@@ -889,6 +904,14 @@ Interactively, read REGEXP in the minibuffer."
          (if arg (emacs-lock-mode (prefix-numeric-value arg)) (emacs-lock-mode))))))
   #f)
 
+(define-command (ibuffer-mark-old-buffers)
+  "Mark buffers which have not been viewed in `ibuffer-old-time' hours."
+  (ibuffer--mark-matching
+   (lambda (name)
+     (let ((shown (with-current-buffer name buffer-display-time)))
+       (and shown (< (* 60 60 ibuffer-old-time) (- (current-time) shown))))))
+  #f)
+
 (define (ibuffer--sort-by mode)
   (if (eq? ibuffer--sorting-mode mode)
       (set! ibuffer--sorting-reversep (not ibuffer--sorting-reversep))
@@ -1003,6 +1026,11 @@ Interactively, read REGEXP in the minibuffer."
   "Add a filter that keeps the buffers for which the form returns non-nil."
   (let ((form (if (pair? args) (car args) (read-string "Filter by predicate (form): "))))
     (ibuffer--push-filter (list "predicate" form) (list "predicate" form))))
+
+(define-command (ibuffer-filter-by-derived-mode . args)
+  "Add a filter that keeps the buffers whose major mode is, or derives from, MODE."
+  (let ((mode (if (pair? args) (car args) (read-string "Filter by derived mode: "))))
+    (ibuffer--push-filter (list "derived-mode" mode) (list "derived mode" mode))))
 
 (define-command (ibuffer-filter-by-modified)
   "Add a filter that keeps the modified buffers."
@@ -1416,7 +1444,7 @@ Interactively, read REGEXP in the minibuffer."
               ("!" ibuffer-do-shell-command-file) ("F" ibuffer-do-shell-command-file)
               ("E" ibuffer-do-eval) ("L" ibuffer-do-toggle-lock) ("% L" ibuffer-mark-by-locked)
               ("* M" ibuffer-mark-by-mode) ("% m" ibuffer-mark-by-mode-regexp)
-              ("/ c" ibuffer-filter-by-content) ("/ e" ibuffer-filter-by-predicate) ("W" ibuffer-do-view-and-eval) ("M-s a C-o" ibuffer-do-occur) ("V" ibuffer-do-revert) ("O" ibuffer-do-occur) ("r" ibuffer-do-replace-regexp) ("Q" ibuffer-do-query-replace) ("I" ibuffer-do-query-replace-regexp) ("C-o" ibuffer-visit-buffer-other-window-noselect) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
+              ("." ibuffer-mark-old-buffers) ("/ M" ibuffer-filter-by-derived-mode) ("/ c" ibuffer-filter-by-content) ("/ e" ibuffer-filter-by-predicate) ("W" ibuffer-do-view-and-eval) ("M-s a C-o" ibuffer-do-occur) ("V" ibuffer-do-revert) ("O" ibuffer-do-occur) ("r" ibuffer-do-replace-regexp) ("Q" ibuffer-do-query-replace) ("I" ibuffer-do-query-replace-regexp) ("C-o" ibuffer-visit-buffer-other-window-noselect) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
               ("D" ibuffer-do-delete) ("n" ibuffer-forward-line) ("p" ibuffer-backward-line) ("SPC" ibuffer-forward-line)
               ("s a" ibuffer-do-sort-by-alphabetic) ("s v" ibuffer-do-sort-by-recency)
               ("s m" ibuffer-do-sort-by-major-mode) ("s f" ibuffer-do-sort-by-filename/process)

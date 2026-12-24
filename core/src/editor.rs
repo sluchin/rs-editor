@@ -449,6 +449,9 @@ impl Editor {
             names.insert(0, previous);
             self.window_next.remove(&window);
         }
+        if let Some(buffer) = self.get_buffer_mut(name) {
+            buffer.note_displayed();
+        }
         Ok(())
     }
 
@@ -478,6 +481,9 @@ impl Editor {
         let names = to.entry(window).or_default();
         names.retain(|n| *n != previous);
         names.insert(0, previous);
+        if let Some(buffer) = self.get_buffer_mut(name) {
+            buffer.note_displayed();
+        }
         Ok(())
     }
 

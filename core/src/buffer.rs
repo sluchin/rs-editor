@@ -89,6 +89,8 @@ struct ReadOnlyRange {
 pub struct Buffer {
     /// バッファの名前.
     name: String,
+    /// 最後にウィンドウに出した時刻 (Emacs の `buffer-display-time`. 出したことが無ければ `None`).
+    display_time: Option<std::time::SystemTime>,
     /// 本文.
     pub(crate) text: Rope,
     /// カーソルの位置.
@@ -196,6 +198,7 @@ impl Buffer {
     pub fn new(name: &str) -> Self {
         Buffer {
             name: name.to_string(),
+            display_time: None,
             text: Rope::new(),
             point: 0,
             mark: None,
@@ -237,6 +240,16 @@ impl Buffer {
             supersession_ok: false,
             token_cache: std::cell::RefCell::new(None),
         }
+    }
+
+    /// 最後にウィンドウに出した時刻 (出したことが無ければ `None`).
+    pub fn display_time(&self) -> Option<std::time::SystemTime> {
+        self.display_time
+    }
+
+    /// 今ウィンドウに出したことを覚えます.
+    pub fn note_displayed(&mut self) {
+        self.display_time = Some(std::time::SystemTime::now());
     }
 
     /// dired のディレクトリ (dired でなければ `None`).
