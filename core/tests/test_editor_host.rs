@@ -864,6 +864,19 @@ fn test_major_mode_variable_follows_the_dialect() {
 }
 
 #[test]
+fn test_buffer_display_time_variable() {
+    // 出したことの無いバッファは #f, 出したバッファは, エポックからの秒
+    assert_eq!(
+        run_last(r#"(with-current-buffer (get-buffer-create "hidden") buffer-display-time)"#),
+        "#f"
+    );
+    assert_eq!(
+        run_last(r#"(switch-to-buffer "shown") (> buffer-display-time 0)"#),
+        "#t"
+    );
+}
+
+#[test]
 fn test_major_mode_name_override() {
     // 始めの *scratch* は lisp-interaction-mode. 方言を決めると, 方言の名前に戻る
     assert_eq!(run_last("(major-mode-name)"), "lisp-interaction-mode");
