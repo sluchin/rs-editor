@@ -1,0 +1,40 @@
+;;; end-of-defun の負の回数
+(with-current-buffer (generate-new-buffer "d")
+  (set-syntax-dialect 'elisp)
+  (insert "x\nx\n;; c\n(defun a ()\n  1)\n\n;; d\n(defun b ()\n  2)\ny\n  (z)\n(defun c ()\n  3) ; e\nw\n")
+  (for-each
+   (lambda (arg)
+     (let loop ((pos 1) (result '()))
+       (if (<= pos (point-max))
+           (begin
+             (goto-char pos)
+             (end-of-defun arg)
+             (loop (+ pos 1) (cons (point) result)))
+           (princ (format "%d %S\n" arg (reverse result))))))
+   '(-1 -2 -3 0)))
+(with-current-buffer (generate-new-buffer "n")
+  (set-syntax-dialect 'elisp)
+  (insert "(x)\n(outer\n(inner)\n)\ny\n")
+  (for-each
+   (lambda (arg)
+     (let loop ((pos 1) (result '()))
+       (if (<= pos (point-max))
+           (begin
+             (goto-char pos)
+             (end-of-defun arg)
+             (loop (+ pos 1) (cons (point) result)))
+           (princ (format "%d %S\n" arg (reverse result))))))
+   '(-1 -2)))
+(with-current-buffer (generate-new-buffer "m")
+  (set-syntax-dialect 'elisp)
+  (insert "(outer\n(inner)\n)\ny\n")
+  (for-each
+   (lambda (arg)
+     (let loop ((pos 1) (result '()))
+       (if (<= pos (point-max))
+           (begin
+             (goto-char pos)
+             (end-of-defun arg)
+             (loop (+ pos 1) (cons (point) result)))
+           (princ (format "%d %S\n" arg (reverse result))))))
+   '(-1 -2)))

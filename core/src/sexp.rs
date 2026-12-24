@@ -174,13 +174,65 @@ pub fn beginning_of_defun(source: &Source, pos: usize) -> usize {
     beginning_of_defun_raw(source, pos, false).0
 }
 
+/// `end_of_defun` の負の数 (前の defun の終わりへ戻る).
+/// `beg` は今の位置の defun の始め, `end` はその終わり (空白とコメントを飛ばした後).
+fn end_of_defun_backward(
+    source: &Source,
+    pos: usize,
+    arg: i64,
+    mut beg: usize,
+    end: usize,
+    scan: &dyn Fn(usize) -> Result<usize, MotionError>,
+    skip: &dyn Fn(usize) -> usize,
+) -> Result<usize, MotionError> {
+    // `count` 個前の defun の始め. 足りなければ本文の始め
+    let back = |mut p: usize, count: i64| {
+        for _ in 0..count {
+            let (at, found) = beginning_of_defun_raw(source, p, false);
+            p = at;
+            if !found {
+                return (p, false);
+            }
+        }
+        (p, true)
+    };
+    let mut arg = arg;
+    let mut p = if end < pos {
+        // defun の間から始めたので, すでに 1 つ戻った
+        arg += 1;
+        end
+    } else {
+        beg
+    };
+    let mut success = false;
+    if arg != 0 {
+        (p, success) = back(p, -arg);
+        if success {
+            beg = p;
+            p = scan(p)?;
+        }
+    }
+    p = skip(p);
+    // 戻るつもりが戻れていなければ, もう一度
+    while arg < 0 && p >= pos && success {
+        (p, success) = back(beg, -arg);
+        if p >= beg || !success {
+            arg = 0;
+        } else {
+            beg = p;
+            p = skip(scan(p)?);
+        }
+    }
+    Ok(p)
+}
+
 /// defun の終わりへ動きます (Emacs の `end-of-defun`). 終わりの後ろが, 空白かコメントだけなら, 次の行の始めへ.
 ///
 /// # Arguments
 ///
 /// * `source` - 本文.
 /// * `pos` - 位置.
-/// * `arg` - 越える数 (1 以上).
+/// * `arg` - 越える数 (0 は 1 と同じ. 負の数は前の defun の終わりへ戻る).
 ///
 /// # Errors
 ///
@@ -225,12 +277,15 @@ pub fn end_of_defun_scanning(
             },
         })
     };
-    let mut arg = arg.max(1);
     let beg = beginning_of_defun_raw(source, line_end(source, pos), false).0;
     let mut p = scan(beg)?;
     if arg <= 1 {
         p = skip(p);
     }
+    if arg < 0 {
+        return end_of_defun_backward(source, pos, arg, beg, p, &scan, &skip);
+    }
+    let mut arg = arg.max(1);
     if p > pos {
         // defun の中から始めたので, 1 つ越えた
         arg -= 1;
