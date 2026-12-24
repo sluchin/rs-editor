@@ -1816,10 +1816,70 @@ The value is what is left to undo (a list, #t or empty).  It is keyed by the len
   "Return what undo recorded if the last change in UNDO-LIST was made by undo, else #f."
   (simple--equiv-ref (simple--skip-boundaries undo-list)))
 
+;; Undoing in the region (Emacs `undo-make-selective-list').  A record is a position,
+;; (BEGIN END) for inserted text, (TEXT POSITION) for deleted text, or a boundary.
+;; A delta is (POSITION LENGTH), LENGTH being negative for inserted text.
+
+(define simple--undo-in-region #f
+  "Non-nil while the consecutive undo commands undo only the changes in the region.")
+
+(define (simple--undo-delta record)
+  "Return how undoing RECORD is offset from the positions of the older records."
+  (cond ((not (pair? record)) '(0 0))
+        ((string? (car record)) (list (abs (cadr record)) (string-length (car record))))
+        (else (list (car record) (- (car record) (cadr record))))))
+
+(define (simple--undo-adjust-pos pos deltas strict)
+  "Return POS moved by DELTAS.  With STRICT, a delta at POS itself does not move it."
+  (if (null? deltas)
+      pos
+      (let ((at (car (car deltas)))
+            (len (cadr (car deltas))))
+        (simple--undo-adjust-pos (if (if strict (< at pos) (<= at pos))
+                                     (max at (- pos len))
+                                     pos)
+                                 (cdr deltas) strict))))
+
+(define (simple--undo-adjust record deltas)
+  "Return the undo RECORD with its positions moved by DELTAS."
+  (cond ((number? record) (simple--undo-adjust-pos record deltas #f))
+        ((string? (car record))
+         (let ((pos (cadr record)))
+           (list (car record)
+                 (* (if (< pos 0) -1 1) (simple--undo-adjust-pos (abs pos) deltas #f)))))
+        (else (let ((beg (simple--undo-adjust-pos (car record) deltas #f)))
+                (list beg (max beg (simple--undo-adjust-pos (cadr record) deltas #t)))))))
+
+(define (simple--undo-in-region-p record start end)
+  "Return non-nil if the undo RECORD is entirely between START and END."
+  (cond ((number? record) (<= start record end))
+        ((string? (car record)) (<= start (abs (cadr record)) end))
+        (else (and (>= (car record) start) (<= (cadr record) end)))))
+
+(define (simple--undo-selective-list start end)
+  "Return the records of the undo list for the changes between START and END."
+  (let loop ((rest (buffer-undo-list)) (end end) (selected '(#f)) (deltas '()))
+    (if (null? rest)
+        (reverse selected)
+        (let ((record (car rest)))
+          (if (not record)
+              (loop (cdr rest) end (if (car selected) (cons #f selected) selected) deltas)
+              (let ((adjusted (simple--undo-adjust record deltas)))
+                (if (simple--undo-in-region-p adjusted start end)
+                    (loop (cdr rest)
+                          (+ end (cadr (simple--undo-delta adjusted)))
+                          (cons adjusted selected)
+                          deltas)
+                    (let ((delta (simple--undo-delta record)))
+                      (loop (cdr rest) end selected
+                            (if (= (cadr delta) 0) deltas (cons delta deltas)))))))))))
+
 (define (simple--undo-more n)
   "Undo N more groups of changes from the pending undo list."
   (if (not (list? pending-undo-list))
-      (error "No further undo information"))
+      (error (if simple--undo-in-region
+                 "No further undo information for region"
+                 "No further undo information")))
   (set! pending-undo-list (primitive-undo n pending-undo-list))
   (if (null? pending-undo-list) (set! pending-undo-list #t)))
 
@@ -1838,26 +1898,36 @@ The value is what is left to undo (a list, #t or empty).  It is keyed by the len
 (define-command (undo . args)
   "Undo some previous changes.  Repeat the command to undo more.
 With a number N, undo N groups of changes.  After the other commands, the
-undo starts again from the newest change, so undoing an undo redoes the change."
+undo starts again from the newest change, so undoing an undo redoes the change.
+When the mark is active, or with \\[universal-argument] alone, undo only the changes
+in the region."
   (let ((arg (simple--raw-arg args)))
     (set! this-command 'undo-start)
     (when (not (and (equal? last-command 'undo)
                     (or (eq? pending-undo-list #t)
                         (simple--last-change-was-undo-p (buffer-undo-list)))))
-      (set! pending-undo-list (buffer-undo-list))
+      (set! simple--undo-in-region (or (region-active-p) (and arg (not (number? arg)))))
+      (set! pending-undo-list
+            (if (and simple--undo-in-region (not (= (region-beginning) (region-end))))
+                (simple--undo-selective-list (region-beginning) (region-end))
+                (buffer-undo-list)))
       (simple--undo-more 1))
     (set! this-command 'undo)
-    (let ((redo (and (list? pending-undo-list) (simple--equiv-ref pending-undo-list))))
+    (let ((redo (and (not simple--undo-in-region)
+                     (list? pending-undo-list)
+                     (simple--equiv-ref pending-undo-list))))
       (simple--undo-more (if (number? arg) (prefix-numeric-value arg) 1))
       (let* ((ul (simple--skip-boundaries (buffer-undo-list)))
-             (value (cond ((and (list? pending-undo-list)
+             (value (cond (simple--undo-in-region 'undo-in-region)
+                          ((and (list? pending-undo-list)
                                 (= (length ul) (length pending-undo-list)))
                            (or (simple--equiv-ref ul) 'empty))
                           (else pending-undo-list))))
         ;; the position records made by the undo are dropped, so the key is the list without them
         (set-buffer-undo-list (simple--drop-point-records (buffer-undo-list)))
         (simple--equiv-set (simple--skip-boundaries (buffer-undo-list)) value))
-      (message (if redo "Redo" "Undo")))))
+      (message (string-append (if redo "Redo" "Undo")
+                              (if simple--undo-in-region " in region" ""))))))
 
 (define-command (undo-redo . args)
   "Undo the last N undos, that is redo the last N changes that were undone."
@@ -1867,7 +1937,7 @@ undo starts again from the newest change, so undoing an undo redoes the change."
         (let* ((undo-list (simple--skip-boundaries (buffer-undo-list)))
                (new-list (primitive-undo n undo-list))
                (new-pending (simple--last-change-was-undo-p new-list)))
-          (message "Redo")
+          (message (if simple--undo-in-region "Redo in region" "Redo"))
           (set! this-command 'undo)
           (set! pending-undo-list (or new-pending '()))
           (set-buffer-undo-list new-list)))))

@@ -11140,6 +11140,36 @@ msgid "Return what undo recorded if the last change in UNDO-LIST was made by und
 msgstr "UNDO-LIST の最後の変更が undo で作られたなら, undo が覚えたことを返す. そうでなければ #f."
 
 #: lisp/simple.scm
+msgctxt "variable:simple--undo-in-region"
+msgid "Non-nil while the consecutive undo commands undo only the changes in the region."
+msgstr "続けて呼ぶ undo が, リージョンの中の変更だけを元に戻している間は, nil でない."
+
+#: lisp/simple.scm
+msgctxt "function:simple--undo-delta"
+msgid "Return how undoing RECORD is offset from the positions of the older records."
+msgstr "RECORD を元に戻すと, それより古い記録の位置がどれだけずれるかを返す."
+
+#: lisp/simple.scm
+msgctxt "function:simple--undo-adjust-pos"
+msgid "Return POS moved by DELTAS.  With STRICT, a delta at POS itself does not move it."
+msgstr "POS を DELTAS の分だけ動かした位置を返す. STRICT なら, POS と同じ所の差分では動かさない."
+
+#: lisp/simple.scm
+msgctxt "function:simple--undo-adjust"
+msgid "Return the undo RECORD with its positions moved by DELTAS."
+msgstr "元に戻す記録 RECORD の位置を, DELTAS の分だけ動かして返す."
+
+#: lisp/simple.scm
+msgctxt "function:simple--undo-in-region-p"
+msgid "Return non-nil if the undo RECORD is entirely between START and END."
+msgstr "元に戻す記録 RECORD の全体が START と END の間なら, nil でない値を返す."
+
+#: lisp/simple.scm
+msgctxt "function:simple--undo-selective-list"
+msgid "Return the records of the undo list for the changes between START and END."
+msgstr "元に戻す履歴から, START と END の間の変更の記録を返す."
+
+#: lisp/simple.scm
 msgctxt "function:simple--undo-more"
 msgid "Undo N more groups of changes from the pending undo list."
 msgstr "まだ戻していない履歴から, N 個のまとまりを元に戻す."
@@ -11154,10 +11184,13 @@ msgctxt "function:undo"
 msgid ""
 "Undo some previous changes.  Repeat the command to undo more.\n"
 "With a number N, undo N groups of changes.  After the other commands, the\n"
-"undo starts again from the newest change, so undoing an undo redoes the change."
+"undo starts again from the newest change, so undoing an undo redoes the change.\n"
+"When the mark is active, or with \\[universal-argument] alone, undo only the changes\n"
+"in the region."
 msgstr ""
 "前の変更を元に戻す. 続けて呼ぶと, さらに戻す.\n"
-"数 N があれば, N 個のまとまりを元に戻す. 別のコマンドの後では, 最新の変更からやり直すので, undo を元に戻すと, やり直しになる."
+"数 N があれば, N 個のまとまりを元に戻す. 別のコマンドの後では, 最新の変更からやり直すので, undo を元に戻すと, やり直しになる.\n"
+"マークがアクティブか, \\[universal-argument] だけを付けると, リージョンの中の変更だけを元に戻す."
 
 #: lisp/simple.scm
 msgctxt "function:undo-redo"
@@ -16087,20 +16120,24 @@ msgid "selective-display set to %s."
 msgstr "selective-display を %s にしました。"
 
 #: lisp/simple.scm
+msgid "No further undo information for region"
+msgstr ""
+
+#: lisp/simple.scm
 msgid "No further undo information"
 msgstr "これ以上、元に戻す情報がありません"
 
 #: lisp/simple.scm
-msgid "Redo"
-msgstr "やり直し"
-
-#: lisp/simple.scm
-msgid "Undo"
-msgstr "元に戻す"
-
-#: lisp/simple.scm
 msgid "No undone changes to redo"
 msgstr "やり直す変更がありません"
+
+#: lisp/simple.scm
+msgid "Redo in region"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Redo"
+msgstr "やり直し"
 
 #: lisp/simple.scm
 msgid "Emacs cannot exit because buffer \"%s\" is locked"

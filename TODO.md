@@ -271,7 +271,7 @@
 - [x] `C-x z`: ミニバッファで引数を読んだコマンドを、同じ答えで繰り返す (`read-string`、`completing-read`、`read-file-name` の答えを覚える)。Emacs のバッチは `last-repeatable-command` を決めないので、比べられない。`command-history` は、Emacs の式 (`(replace-string "a" "X" nil ...)`) でなく、`M-x` のコマンドの名前だけを残す。
 - [x] `C--` / `M--` (negative-argument): 負の前置引数。
 - [x] `C-?` (undo-redo)。
-- [ ] リージョンの中だけの undo (`C-u C-/` ではなく、リージョンがあるときの `C-/`)。
+- [x] リージョンの中だけの undo (リージョンがあるときの `C-/` と、`C-u C-/`。`tests/batch/cases/137`)。
 - [x] `M-~` (not-modified): バッファを、変更なしにする。
 - [x] `C-x f` (set-fill-column) にキーを割り当てる (前置引数が無ければ、Emacs 30 と同じく、桁を聞く)。
 - [x] `M-SPC` (cycle-spacing): Emacs 30 の既定は、続けて押すと、空白を 1 つ、無し、元に戻す。今は `just-one-space`。

@@ -9898,6 +9898,36 @@ msgid "Return what undo recorded if the last change in UNDO-LIST was made by und
 msgstr ""
 
 #: lisp/simple.scm
+msgctxt "variable:simple--undo-in-region"
+msgid "Non-nil while the consecutive undo commands undo only the changes in the region."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:simple--undo-delta"
+msgid "Return how undoing RECORD is offset from the positions of the older records."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:simple--undo-adjust-pos"
+msgid "Return POS moved by DELTAS.  With STRICT, a delta at POS itself does not move it."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:simple--undo-adjust"
+msgid "Return the undo RECORD with its positions moved by DELTAS."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:simple--undo-in-region-p"
+msgid "Return non-nil if the undo RECORD is entirely between START and END."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:simple--undo-selective-list"
+msgid "Return the records of the undo list for the changes between START and END."
+msgstr ""
+
+#: lisp/simple.scm
 msgctxt "function:simple--undo-more"
 msgid "Undo N more groups of changes from the pending undo list."
 msgstr ""
@@ -9912,7 +9942,9 @@ msgctxt "function:undo"
 msgid ""
 "Undo some previous changes.  Repeat the command to undo more.\n"
 "With a number N, undo N groups of changes.  After the other commands, the\n"
-"undo starts again from the newest change, so undoing an undo redoes the change."
+"undo starts again from the newest change, so undoing an undo redoes the change.\n"
+"When the mark is active, or with \\[universal-argument] alone, undo only the changes\n"
+"in the region."
 msgstr ""
 
 #: lisp/simple.scm
@@ -14413,19 +14445,23 @@ msgid "selective-display set to %s."
 msgstr ""
 
 #: lisp/simple.scm
+msgid "No further undo information for region"
+msgstr ""
+
+#: lisp/simple.scm
 msgid "No further undo information"
 msgstr ""
 
 #: lisp/simple.scm
-msgid "Redo"
-msgstr ""
-
-#: lisp/simple.scm
-msgid "Undo"
-msgstr ""
-
-#: lisp/simple.scm
 msgid "No undone changes to redo"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Redo in region"
+msgstr ""
+
+#: lisp/simple.scm
+msgid "Redo"
 msgstr ""
 
 #: lisp/simple.scm
