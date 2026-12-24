@@ -523,6 +523,68 @@ With a numeric argument N, put point at the beginning of line N of the window
                  (else (move-to-window-line -1)))))
     #f))
 
+(define (reposition--lines start end)
+  "Return the number of lines from START to END, or 0 if END precedes START (as Emacs counts them)."
+  (max 0 (- (line-number-at-pos end) (line-number-at-pos start))))
+
+(define-command (reposition-window . args)
+  "Scroll the window to show the current definition and the comment before it.
+Repeating it moves the definition to the top of the window, or shows the comment again.
+With a prefix argument, point may move so that the definition is visible.
+Lines are counted in the buffer, not on the screen."
+  (let* ((arg (simple--raw-arg args))
+         (here (point))
+         (start (save-excursion (move-to-window-line 0) (point)))
+         (height (- (window-body-height) 1))
+         (line (reposition--lines start here))
+         (comment-height
+          (reposition--lines
+           (save-excursion
+             (if (not (eobp)) (forward-char 1))
+             (goto-char (end-of-defun-position (point) -1 #f))
+             (skip-chars-forward " \t\n")
+             (point))
+           here))
+         (defun-height
+           (reposition--lines
+            (save-excursion
+              (goto-char (end-of-defun-position (point) 1 #f))
+              (goto-char (beginning-of-defun-position (point)))
+              (point))
+            here))
+         (defun-depth
+           (reposition--lines
+            here
+            (save-excursion (goto-char (end-of-defun-position (point) 1 #f)) (point))))
+         (defun-line-onscreen (and (<= defun-height line) (<= (- line defun-height) height)))
+         (to-defun (lambda ()
+                     (goto-char (end-of-defun-position (point) 1 #f))
+                     (goto-char (beginning-of-defun-position (point))))))
+    (cond ((or (= comment-height line)
+               (and (= line height) (> comment-height line) defun-line-onscreen))
+           ;; the comment is shown: put the line of the defun at the top
+           (if (and arg (> defun-depth (+ height 1)))
+               (begin (to-defun) (recenter 0))
+               (recenter (min height defun-height))))
+          ((or (= defun-height line)
+               (= line 0))
+           ;; at the defun line or the top of the window: show the comment
+           (cond ((= line height)
+                  (if arg (to-defun))
+                  (recenter 0))
+                 ((and arg (< height comment-height))
+                  (forward-line (- comment-height))
+                  (recenter 0))
+                 (else (recenter (min height comment-height)))))
+          ((and (> (+ line defun-depth -1) height) defun-line-onscreen)
+           ;; the defun runs off the bottom of the window: move it up
+           (recenter (max 0 (+ 1 (- height defun-depth)) defun-height)))
+          ((and arg (< height comment-height))
+           (forward-line (- defun-height))
+           (reposition-window arg))
+          (else (recenter (min height comment-height))))
+    #f))
+
 (define project-tree-default-root #f
   "The directory used as the root of the project tree when it is shown.
 If it is a non-empty string (\"~\" is the home directory), the tree starts there; if #f or \"\", the root is

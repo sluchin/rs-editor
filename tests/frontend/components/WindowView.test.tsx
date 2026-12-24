@@ -239,7 +239,9 @@ describe('WindowView', () => {
 
   it('画面からの操作 (真ん中に出す, 一番上の行, 見えている行の数, 本文) に答えること', () => {
     const { editor, handle } = setup()
-    act(() => handle.current?.recenter())
+    act(() => handle.current?.recenter(null))
+    act(() => handle.current?.recenter(2))
+    act(() => handle.current?.recenter(-1))
     expect(handle.current?.topLine()).toBe(0)
     expect(handle.current?.bodyHeight()).toBeGreaterThanOrEqual(1)
     expect(handle.current?.bodyWidth()).toBeGreaterThanOrEqual(1)

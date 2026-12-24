@@ -347,7 +347,7 @@ function App() {
       case 'window-top-line':
         return views.current.get(Number(args[0]))?.topLine() ?? 0
       case 'recenter':
-        selectedView().recenter()
+        selectedView().recenter(typeof args[0] === 'number' ? args[0] : null)
         return null
       case 'outline-flag-region': {
         const [a, b] = [viewOffset(args[0]), viewOffset(args[1])]

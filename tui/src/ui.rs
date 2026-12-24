@@ -569,13 +569,20 @@ impl Host for UiHost {
                 let editor = self.editor.lock_recover();
                 let mut state = self.state();
                 let rows = state.screen.size().0;
+                // 引数があれば, その行 (負の数は一番下から) にカーソルの行を置く
+                let row = match args.first() {
+                    Some(Value::Number(n)) if *n >= 0.0 => *n as usize,
+                    Some(Value::Number(n)) => {
+                        body_height(&editor, &state).saturating_sub((-n) as usize)
+                    }
+                    _ => rows.saturating_sub(2) / 2,
+                };
                 let line = editor
                     .current_buffer()
                     .line_of_position(editor.current_buffer().point());
-                let half = rows.saturating_sub(2) / 2;
                 state
                     .tops
-                    .insert(editor.selected_window(), line.saturating_sub(half));
+                    .insert(editor.selected_window(), line.saturating_sub(row));
                 Ok(Value::Nil)
             }
             "kill-emacs" => {

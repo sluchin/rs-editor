@@ -727,6 +727,7 @@ describe('App (画面だけの操作)', () => {
     expect((await request('window-top-line', [1])).value).toBe(0)
     expect((await request('window-top-line', [9])).value).toBe(0)
     expect((await request('recenter')).error).toBeNull()
+    expect((await request('recenter', [2])).error).toBeNull()
     // 位置は 1 から, 文字で数える
     expect((await request('outline-flag-region', [3, 6, true])).error).toBeNull()
     expect((await request('outline-invisible-p', [4])).value).toBe(true)

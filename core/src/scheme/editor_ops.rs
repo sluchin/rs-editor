@@ -276,7 +276,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("kbd-macro--ask", &[Kind::Text], 1),
     ("window-body-height", &[], 0),
     ("move-to-window-line", &[Kind::Number], 0),
-    ("recenter", &[], 0),
+    ("recenter", &[Kind::Number], 0),
     ("redisplay", &[], 0),
     ("quit-requested-p", &[], 0),
     ("kill-emacs", &[Kind::Any], 0),

@@ -11325,6 +11325,15 @@ msgstr ""
 "Lisp から START と END を付けて呼ぶと, その範囲に絞り込む."
 
 #: lisp/simple.scm
+msgctxt "function:erase-buffer"
+msgid ""
+"Delete the entire contents of the current buffer.\n"
+"Any narrowing restriction is removed.  It asks first when invoked from a key or M-x."
+msgstr ""
+"今のバッファの内容を全て消す.\n"
+"ナローイングは外す. キーか M-x から呼んだときは, 先に確かめる."
+
+#: lisp/simple.scm
 msgctxt "function:widen"
 msgid ""
 "Remove restrictions (narrowing) from the current buffer.\n"
@@ -13872,6 +13881,24 @@ msgstr ""
 "点を窓の中の位置に動かす: 真ん中, 上, 下の順.\n"
 "数の引数 N があれば, 窓の N 行目の行頭へ動かす\n"
 "(負なら, 下から数える)."
+
+#: lisp/window.scm
+msgctxt "function:reposition--lines"
+msgid "Return the number of lines from START to END, or 0 if END precedes START (as Emacs counts them)."
+msgstr "START から END までの行の数を返す. END が START より前なら 0 (Emacs の数え方)."
+
+#: lisp/window.scm
+msgctxt "function:reposition-window"
+msgid ""
+"Scroll the window to show the current definition and the comment before it.\n"
+"Repeating it moves the definition to the top of the window, or shows the comment again.\n"
+"With a prefix argument, point may move so that the definition is visible.\n"
+"Lines are counted in the buffer, not on the screen."
+msgstr ""
+"今の定義と, その前のコメントが見えるように, 窓をスクロールする.\n"
+"続けて呼ぶと, 定義を窓の一番上に動かすか, コメントをもう一度出す.\n"
+"前置引数があれば, 定義が見えるように, 点を動かすことがある.\n"
+"行は, 画面の折り返しではなく, バッファの行で数える."
 
 #: lisp/window.scm
 msgctxt "variable:project-tree-default-root"
@@ -19281,16 +19308,6 @@ msgstr ""
 "数は `eql' で比べるので, 整数と浮動小数点数は等しくならない.\n"
 "(等しくしたければ `=' を使う.)\n"
 "記号は, 完全に一致しなければならない."
-
-#: core/src/scheme/emacs_docs.rs
-msgctxt "function:erase-buffer"
-msgid ""
-"Delete the entire contents of the current buffer.\n"
-"Any narrowing restriction in effect (see `narrow-to-region') is removed,\n"
-"so the buffer is truly empty after this."
-msgstr ""
-"今のバッファの内容を全て消す.\n"
-"効いているナローイング (`narrow-to-region' を参照) は外すので, バッファは本当に空になる."
 
 #: core/src/scheme/emacs_docs.rs
 msgctxt "function:error"

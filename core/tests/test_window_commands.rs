@@ -430,3 +430,101 @@ fn test_display_warning_writes_the_warnings_buffer() {
         "(1 \"Debug (x): quiet\\n\")"
     );
 }
+
+/// `reposition-window` を試すための本文と, 窓 (高さ 12 行) の偽物.
+/// 本文は, 8 行目からの短い定義と, 25 行目からの長い定義を持つ.
+const REPOSITION: &str = r#"
+(define top 1)
+(define (window-body-height) 12)
+(define (move-to-window-line n) (goto-char (point-min)) (forward-line (- top 1)))
+(define (recenter n) (set! top (max 1 (- (line-number-at-pos) n))))
+(define (lines prefix n)
+  (when (> n 0) (lines prefix (- n 1)) (insert (string-append prefix "x\n"))))
+(switch-to-buffer "r")
+(set-syntax-dialect 'elisp)
+(lines "" 5)
+(insert ";; c1\n;; c2\n(defun a ()\n  1\n  2\n  3\n  4\n  5)\n")
+(lines "" 7)
+(insert ";; d1\n;; d2\n;; d3\n;; d4\n(defun b ()\n")
+(lines "  " 18)
+(insert "  end)\n")
+(lines "" 16)
+(define (try start line arg)
+  (set! top start)
+  (goto-char (point-min))
+  (forward-line (- line 1))
+  (let loop ((n 3) (result ""))
+    (if (= n 0)
+        result
+        (begin
+          (reposition-window arg)
+          (loop (- n 1) (format "%s %d/%d" result top (line-number-at-pos)))))))
+"#;
+
+#[test]
+fn test_reposition_window() {
+    // 期待する値は, 端末の Emacs 30.2 (窓の高さ 12 行) の結果. `上端の行/カーソルの行` を 3 回分
+    let cases = [
+        ("4 10 #f", " 1/10 8/10 1/10"),
+        ("1 10 #f", " 8/10 1/10 8/10"),
+        ("9 11 #f", " 1/11 8/11 1/11"),
+        ("20 30 #f", " 25/30 19/30 25/30"),
+        ("22 27 #f", " 25/27 16/27 25/27"),
+        ("27 37 #f", " 26/37 26/37 26/37"),
+        ("27 37 4", " 14/25 25/25 14/25"),
+        ("6 7 #f", " 2/7 7/7 2/7"),
+        ("23 23 #f", " 14/23 23/23 14/23"),
+        ("24 24 4", " 14/24 25/25 14/25"),
+        ("22 23 #f", " 23/23 14/23 23/23"),
+        ("30 41 #f", " 30/41 30/41 30/41"),
+        ("30 41 4", " 14/25 25/25 14/25"),
+        ("16 27 4", " 25/25 14/25 25/25"),
+        ("40 47 #f", " 45/47 36/47 45/47"),
+    ];
+    let code = cases
+        .iter()
+        .map(|(args, _)| format!("(try {args})"))
+        .collect::<Vec<_>>()
+        .join(" ");
+    let result = eval(&format!("{REPOSITION} (string-join (list {code}) \",\")"));
+    let expected = cases
+        .iter()
+        .map(|(_, expected)| *expected)
+        .collect::<Vec<_>>()
+        .join(",");
+    assert_eq!(result.trim_matches('"'), expected);
+}
+
+#[test]
+fn test_erase_buffer_asks_only_when_invoked() {
+    let run = |answers: &[&str], command: &str| {
+        eval_with(
+            answers,
+            &format!(
+                "(insert \"abc\") (set! simple--interactive #t) (set! this-command '{command}) \
+                 (erase-buffer) (buffer-string)"
+            ),
+        )
+    };
+    // 利用者が呼ぶと確かめる. ほかのコマンドの中から呼ぶと, そのまま消す
+    assert_eq!(run(&["n"], "erase-buffer"), "\"abc\"");
+    assert_eq!(run(&["y"], "erase-buffer"), "\"\"");
+    assert_eq!(run(&[], "other-command"), "\"\"");
+}
+
+#[test]
+fn test_end_of_defun_backward() {
+    // 位置ごとの結果. 期待する値は Emacs と同じ (tests/batch/cases/138-end-of-defun-backward)
+    let at = |text: &str, pos: usize, arg: i64| {
+        eval(&format!(
+            "(set-syntax-dialect 'elisp) (insert \"{text}\") (goto-char {pos}) (end-of-defun {arg}) (point)"
+        ))
+    };
+    assert_eq!(at("(a)\\n(b)\\n", 6, -1), "5");
+    // 行頭の括弧が入れ子のときは, さらに前へ戻る
+    let nested = "(x)\\n(outer\\n(inner)\\n)\\ny\\n";
+    assert_eq!(at(nested, 14, -1), "5");
+    assert_eq!(at(nested, 14, -2), "5");
+    // 戻り直しても前に定義が無ければ, そこで止まる
+    assert_eq!(at("(outer\\n(inner)\\n)\\ny\\n", 10, -1), "1");
+}

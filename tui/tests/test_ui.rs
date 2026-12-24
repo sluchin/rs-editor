@@ -266,6 +266,15 @@ fn test_scrolling() {
     fx.app.draw();
     let screen = fx.screen();
     assert_eq!(screen[0], "l01");
+    // `recenter` の引数は, カーソルを置く行 (負の数は一番下から)
+    for (arg, top) in [("0", "l06"), ("1", "l05"), ("-1", "l01")] {
+        fx.press("M-<");
+        fx.app
+            .eval(&format!("(begin (forward-line 6) (recenter {arg}))"))
+            .unwrap();
+        fx.app.draw();
+        assert_eq!(fx.screen()[0], top, "{arg}");
+    }
     // 最後まで進むと, エラー
     fx.press("M->");
     fx.press("C-v");

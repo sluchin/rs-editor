@@ -474,6 +474,7 @@ fn test_define_command_and_global_set_key() {
             "shrink-window-if-larger-than-buffer",
             "fit-window-to-buffer",
             "move-to-window-line-top-bottom",
+            "reposition-window",
             "project-tree",
             "project-tree-focus",
             "project-tree-set-root",

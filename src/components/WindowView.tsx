@@ -39,8 +39,8 @@ const folding = codeFolding({ placeholderText: '...' })
 
 /** 画面 (App) から, ウィンドウを動かす窓口. */
 export interface WindowHandle {
-  /** カーソルを真ん中の行にします (`recenter`). */
-  recenter: () => void
+  /** カーソルを `line` 行目にします (`recenter`. 負の数は一番下から, `null` は真ん中). */
+  recenter: (line: number | null) => void
   /** 一番上に見えている行 (0 から数える). */
   topLine: () => number
   /** 見えている行の数. */
@@ -257,10 +257,15 @@ export default function WindowView({
   useImperativeHandle(handle, () => {
     const current = () => view.current as EditorView
     return {
-      recenter: () => {
+      recenter: (line) => {
         const v = current()
+        const height = Math.floor(v.scrollDOM.clientHeight / v.defaultLineHeight)
+        const row = line !== null && line < 0 ? Math.max(0, height + line) : line
         v.dispatch({
-          effects: EditorView.scrollIntoView(v.state.selection.main.head, { y: 'center' }),
+          effects: EditorView.scrollIntoView(
+            v.state.selection.main.head,
+            row === null ? { y: 'center' } : { y: 'start', yMargin: row * v.defaultLineHeight },
+          ),
         })
       },
       topLine: () => {

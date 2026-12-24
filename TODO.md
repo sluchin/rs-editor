@@ -248,9 +248,9 @@
 - [x] `C-x <` / `C-x >` (scroll-left / scroll-right): ウィンドウを横にずらす (`window-hscroll`、`set-window-hscroll`。`tests/batch/cases/112`)。
       `scroll-left` は、Emacs と同じく、使えない (disabled) コマンド。長い行を切る設定 (`truncate-lines`) のときだけ、画面が変わる。
       カーソルが端から 5 桁より内に入ると、真ん中に置く (`auto-hscroll-mode`、`hscroll-step` が 0 のとき。バッチでは確かめられない)。GUI (Tauri) は、行を切る設定が無いので、ずらさない。
-- [ ] `C-M-l` (reposition-window): 画面の位置。
+- [x] `C-M-l` (reposition-window): 定義と、その前のコメントが見える位置にする。画面の折り返しは数えず、本文の行で数える。コメントの前の改ページ文字 (`^L`) は飛ばさない。
 - [x] 使えない (disabled) コマンド `narrow-to-region` (`C-x n n`) と `narrow-to-page` (`C-x n p`) も、初めて押すと確かめる。
-- [ ] `erase-buffer` も、Emacs では使えないコマンド (`M-x` で呼ぶとき)。まだ確かめない。
+- [x] `M-x erase-buffer` も、Emacs と同じく、使えない (disabled) コマンドとして確かめる。
 - [x] `C-x C-@` (pop-global-mark)。
 - [x] `C-u C-SPC` (前のマークへ戻る。 mark-ring): マークの履歴 (`tests/batch/cases/61-repeat`)。
 

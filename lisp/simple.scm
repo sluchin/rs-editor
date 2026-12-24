@@ -158,7 +158,8 @@ If goal-column is a number, move to that column instead.  Signal an error at the
 (define disabled-command-function #t
   "Non-nil means that a disabled command asks before it runs.  Answering ! turns this off for the session.")
 
-(define disabled-commands '(upcase-region downcase-region set-goal-column scroll-left narrow-to-region narrow-to-page)
+(define disabled-commands '(upcase-region downcase-region set-goal-column scroll-left narrow-to-region narrow-to-page
+                                          erase-buffer)
   "The commands that ask before they run when they are invoked from a key or M-x (Emacs marks them disabled).")
 
 (define (simple--disabled-ok command)
@@ -2102,6 +2103,15 @@ Called from Lisp with START and END, restrict to that range instead."
         (let ((from (region-beginning))
               (to (region-end)))
           (simple--narrow-to-region from to)))))
+
+(define simple--erase-buffer erase-buffer)
+
+(define-command (erase-buffer . args)
+  "Delete the entire contents of the current buffer.
+Any narrowing restriction is removed.  It asks first when invoked from a key or M-x."
+  ;; other commands call it too: ask only when it is the command that was invoked
+  (when (or (not (eq? this-command 'erase-buffer)) (simple--disabled-ok 'erase-buffer))
+    (simple--erase-buffer)))
 
 (define-command (widen . args)
   "Remove restrictions (narrowing) from the current buffer.

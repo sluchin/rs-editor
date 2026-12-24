@@ -189,6 +189,7 @@ const DEFAULT: &[(&str, &str)] = &[
     ("C-M-S-v", "scroll-other-window-down"),
     ("M-<prior>", "scroll-other-window-down"),
     ("C-M-S-l", "recenter-other-window"),
+    ("C-M-l", "reposition-window"),
     ("C-x C-@", "pop-global-mark"),
     ("C-x C-SPC", "pop-global-mark"),
     ("C-x z", "repeat"),

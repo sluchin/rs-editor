@@ -163,7 +163,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 - キーは Emacs の書き方 (`key-description`)。`C-c C-m` は `C-c RET`, `C-i` は `TAB` と書く。
 - 「エディタの基本のコマンド」は, Lisp で書いたコマンド (`find-file` など) のうち, 既定の global-map にキーがあり, エディタの基本のライブラリ (`simple`, `files`, `window`, `bindings`, `lisp`, `indent`, `paragraphs`, `page`, `fill`, `newcomment`, `replace`, `isearch`, `rect`, `register`, `kmacro`, `abbrev`, `dabbrev`, `buff-menu`, `dired`, `bookmark`, `xref`, `loaddefs`, `help`, `help-fns`, `info`) にあるもの。マイナーモードのコマンド (`-mode`) と, 版管理 (`vc-`) は, 入れていない。
 
-### 組み込みのコマンド (101 個. 実装済み 27 個: Lisp 27 個, Rust 0 個. Edwin にもある: 41 個)
+### 組み込みのコマンド (101 個. 実装済み 34 個: Lisp 34 個, Rust 0 個. Edwin にもある: 41 個)
 
 | コマンド | Edwin | 既定のキー | rs-editor | rs-editor のキー | 実装 |
 | --- | --- | --- | --- | --- | --- |
@@ -195,10 +195,10 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | `encode-coding-region` | | | | | |
 | `end-kbd-macro` | ◯ | | 実装済み | | Lisp (`lisp/simple.scm`) |
 | `end-of-line` | ◯ | | 実装済み | | Lisp (`lisp/simple.scm`) |
-| `erase-buffer` | | | | | |
-| `eval-buffer` | | | | | |
-| `eval-region` | ◯ | | | | |
-| `exit-recursive-edit` | ◯ | `C-M-c` | | | |
+| `erase-buffer` | | | 実装済み | | Lisp (`lisp/simple.scm`) |
+| `eval-buffer` | | | 実装済み | | Lisp (`lisp/simple.scm`) |
+| `eval-region` | ◯ | | 実装済み | | Lisp (`lisp/simple.scm`) |
+| `exit-recursive-edit` | ◯ | `C-M-c` | 実装済み | `C-M-c` | Lisp (`lisp/simple.scm`) |
 | `forward-char` | ◯ | `C-f` | 実装済み | `C-f`, `<right>` | Lisp (`lisp/simple.scm`) |
 | `forward-line` | | | | | |
 | `forward-word` | ◯ | `M-f`, `ESC <right>` | 実装済み | `M-f` | Lisp (`lisp/simple.scm`) |
@@ -236,15 +236,15 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | `re-search-backward` | ◯ | | | | |
 | `re-search-forward` | ◯ | | | | |
 | `recenter` | ◯ | kmacro-step-edit-map: `C-l`<br>multi-query-replace-map: `C-l`<br>query-replace-map: `C-l` | | | |
-| `recursive-edit` | | | | | |
+| `recursive-edit` | | | 実装済み | | Lisp (`lisp/simple.scm`) |
 | `redirect-debugging-output` | | | | | |
 | `redraw-display` | ◯ | | | | |
 | `rename-buffer` | ◯ | `C-x x r` | 実装済み | `C-x x r` | Lisp (`lisp/simple.scm`) |
 | `rename-file` | ◯ | | | | |
 | `replace-buffer-contents` | | | | | |
 | `scroll-down` | ◯ | kmacro-step-edit-map: `M-v`, `<prior>`<br>multi-query-replace-map: `M-v`, `<prior>`<br>query-replace-map: `M-v`, `<prior>` | | | |
-| `scroll-left` | | `C-x <`, `C-<next>` | | | |
-| `scroll-right` | | `C-x >`, `C-<prior>` | | | |
+| `scroll-left` | | `C-x <`, `C-<next>` | 実装済み | `C-x <` | Lisp (`lisp/simple.scm`) |
+| `scroll-right` | | `C-x >`, `C-<prior>` | 実装済み | `C-x >` | Lisp (`lisp/simple.scm`) |
 | `scroll-up` | ◯ | kmacro-step-edit-map: `C-v`, `<next>`<br>multi-query-replace-map: `C-v`, `<next>`<br>query-replace-map: `C-v`, `<next>` | | | |
 | `search-backward` | ◯ | | | | |
 | `search-backward-regexp` | | | | | |
@@ -284,9 +284,9 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | 7 | 検索, 置換, 強調 | - | - | - |
 | 8 | 矩形, レジスタ, キーボードマクロ, 略語 | 1 | 1 | - |
 | 9 | ファイル, バッファ, dired, ブックマーク, シェル | - | - | - |
-| 10 | ウィンドウ | 4 | 4 | - |
+| 10 | ウィンドウ | 1 | 1 | - |
 | 11 | ヘルプ, xref, info | - | - | - |
-| 12 | 入れない | 23 | 23 | - |
+| 12 | 入れない | 22 | 22 | - |
 
 #### 1. 土台: Rust のエディタの核 (ターミナルの ncurses でも動かすため)
 
@@ -350,7 +350,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 
 - rs-editor に当たる機能が無いので, 入れない。メール, フレーム (複数の窓枠), 日本語入力以外のテキスト変換, Emacs の案内の文書。
 
-### エディタの基本のコマンド (Lisp で書いたもの. 262 個. 実装済み 234 個: Lisp 234 個, Rust 0 個. Edwin にもある: 135 個)
+### エディタの基本のコマンド (Lisp で書いたもの. 262 個. 実装済み 238 個: Lisp 238 個, Rust 0 個. Edwin にもある: 135 個)
 
 | コマンド | Edwin | ライブラリ | 既定のキー | rs-editor | rs-editor のキー | 実装 | 計画 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -383,7 +383,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | `goto-line` | ◯ | simple | `M-g g`, `M-g M-g` | 実装済み | `M-g g`, `M-g M-g` | Lisp (`lisp/simple.scm`) | 済 |
 | `goto-line-relative` | | simple | `C-x n g` | 実装済み | `C-x n g` | Lisp (`lisp/simple.scm`) | 済 |
 | `insert-buffer` | ◯ | simple | `C-x x i` | 実装済み | `C-x x i` | Lisp (`lisp/simple.scm`) | 済 |
-| `keyboard-escape-quit` | | simple | `ESC ESC ESC` | 実装済み | | Lisp (`lisp/simple.scm`) | 済 |
+| `keyboard-escape-quit` | | simple | `ESC ESC ESC` | 実装済み | `ESC ESC ESC`, `M-ESC ESC` | Lisp (`lisp/simple.scm`) | 済 |
 | `keyboard-quit` | ◯ | simple | `C-g` | 実装済み | `C-g` | Lisp (`lisp/simple.scm`) | 済 |
 | `kill-line` | ◯ | simple | `C-k`, `<deleteline>` | 実装済み | `C-k` | Lisp (`lisp/simple.scm`) | 済 |
 | `kill-region` | ◯ | simple | `C-w`, `<cut>`, `S-<delete>` | 実装済み | `C-w`, `S-<delete>` | Lisp (`lisp/simple.scm`) | 済 |
@@ -455,12 +455,12 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | `move-to-window-line-top-bottom` | | window | `M-r` | 実装済み | `M-r` | Lisp (`lisp/window.scm`) | 済 |
 | `next-buffer` | | window | `C-x <right>`, `<XF86Forward>`, `C-x C-<right>` | 実装済み | `C-x <right>`, `C-x C-<right>` | Lisp (`lisp/window.scm`) | 済 |
 | `other-window` | ◯ | window | `C-x o` | 実装済み | `C-x o` | Lisp (`lisp/simple.scm`) | 済 |
-| `other-window-prefix` | | window | `C-x 4 4` | | | | 10 |
+| `other-window-prefix` | | window | `C-x 4 4` | 実装済み | `C-x 4 4` | Lisp (`lisp/window.scm`) | 済 |
 | `previous-buffer` | | window | `<XF86Back>`, `C-x <left>`, `C-x C-<left>` | 実装済み | `C-x <left>`, `C-x C-<left>` | Lisp (`lisp/window.scm`) | 済 |
 | `quit-window` | | window | `C-x w q` | 実装済み | `C-x w q` | Lisp (`lisp/window.scm`) | 済 |
 | `recenter-other-window` | | window | `C-M-S-l` | 実装済み | `C-M-S-l` | Lisp (`lisp/window.scm`) | 済 |
 | `recenter-top-bottom` | | window | `C-l` | 実装済み | `C-l` | Lisp (`lisp/simple.scm`) | 済 |
-| `same-window-prefix` | | window | `C-x 4 1` | | | | 10 |
+| `same-window-prefix` | | window | `C-x 4 1` | 実装済み | `C-x 4 1` | Lisp (`lisp/window.scm`) | 済 |
 | `scroll-down-command` | | window | `M-v`, `<prior>` | 実装済み | `M-v`, `<prior>` | Lisp (`lisp/simple.scm`) | 済 |
 | `scroll-other-window` | ◯ | window | `C-M-v`, `M-<next>`, `ESC <next>` | 実装済み | `C-M-v` | Lisp (`lisp/window.scm`) | 済 |
 | `scroll-other-window-down` | ◯ | window | `C-M-S-v`, `M-<prior>`, `ESC <prior>` | 実装済み | `C-M-S-v`, `M-<prior>` | Lisp (`lisp/window.scm`) | 済 |
@@ -474,7 +474,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | `switch-to-buffer` | ◯ | window | `C-x b` | 実装済み | `C-x b` | Lisp (`lisp/window.scm`) | 済 |
 | `switch-to-buffer-other-frame` | ◯ | window | `C-x 5 b` | | | | 12 |
 | `switch-to-buffer-other-window` | ◯ | window | `C-x 4 b` | 実装済み | `C-x 4 b` | Lisp (`lisp/window.scm`) | 済 |
-| `toggle-window-dedicated` | | window | `C-x w d` | | | | 10 |
+| `toggle-window-dedicated` | | window | `C-x w d` | 実装済み | `C-x w d` | Lisp (`lisp/window.scm`) | 済 |
 | `window-toggle-side-windows` | | window | `C-x w s` | | | | 10 |
 | `complete-symbol` | | bindings | `C-M-i` | 実装済み | `C-M-i` | Lisp (`lisp/minibuffer.scm`) | 済 |
 | `ignore-preserving-kill-region` | | bindings | `<mouse-movement>` | 実装済み | | Lisp (`lisp/simple.scm`) | 済 |
@@ -545,7 +545,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | `number-to-register` | ◯ | register | `C-x r n` | 実装済み | `C-x r n` | Lisp (`lisp/register.scm`) | 済 |
 | `point-to-register` | ◯ | register | `C-x r C-@`, `C-x r SPC`, `C-x r C-SPC` | 実装済み | `C-x r SPC`, `C-x r C-SPC`, `C-x r C-@` | Lisp (`lisp/register.scm`) | 済 |
 | `window-configuration-to-register` | | register | `C-x r w` | 実装済み | `C-x r w` | Lisp (`lisp/register.scm`) | 済 |
-| `kmacro-end-and-call-macro` | | kmacro | `C-x e` | 実装済み | `C-x C-k e`, `C-x e` | Lisp (`lisp/simple.scm`) | 済 |
+| `kmacro-end-and-call-macro` | | kmacro | `C-x e` | 実装済み | `C-x e` | Lisp (`lisp/simple.scm`) | 済 |
 | `kmacro-end-call-mouse` | | kmacro | `S-<mouse-3>` | | | | 8 |
 | `kmacro-end-macro` | | kmacro | `C-x )` | 実装済み | `C-x )` | Lisp (`lisp/simple.scm`) | 済 |
 | `kmacro-end-or-call-macro` | | kmacro | `<f4>` | 実装済み | `<f4>` | Lisp (`lisp/simple.scm`) | 済 |

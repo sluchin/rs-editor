@@ -10064,6 +10064,13 @@ msgid ""
 msgstr ""
 
 #: lisp/simple.scm
+msgctxt "function:erase-buffer"
+msgid ""
+"Delete the entire contents of the current buffer.\n"
+"Any narrowing restriction is removed.  It asks first when invoked from a key or M-x."
+msgstr ""
+
+#: lisp/simple.scm
 msgctxt "function:widen"
 msgid ""
 "Remove restrictions (narrowing) from the current buffer.\n"
@@ -12230,6 +12237,20 @@ msgid ""
 "Position point relative to the window: the middle, then the top, then the bottom.\n"
 "With a numeric argument N, put point at the beginning of line N of the window\n"
 "(negative: counted from the bottom)."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "function:reposition--lines"
+msgid "Return the number of lines from START to END, or 0 if END precedes START (as Emacs counts them)."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "function:reposition-window"
+msgid ""
+"Scroll the window to show the current definition and the comment before it.\n"
+"Repeating it moves the definition to the top of the window, or shows the comment again.\n"
+"With a prefix argument, point may move so that the definition is visible.\n"
+"Lines are counted in the buffer, not on the screen."
 msgstr ""
 
 #: lisp/window.scm
@@ -16956,14 +16977,6 @@ msgid ""
 "Numbers are compared via `eql', so integers do not equal floats.\n"
 "(Use `=' if you want integers and floats to be able to be equal.)\n"
 "Symbols must match exactly."
-msgstr ""
-
-#: core/src/scheme/emacs_docs.rs
-msgctxt "function:erase-buffer"
-msgid ""
-"Delete the entire contents of the current buffer.\n"
-"Any narrowing restriction in effect (see `narrow-to-region') is removed,\n"
-"so the buffer is truly empty after this."
 msgstr ""
 
 #: core/src/scheme/emacs_docs.rs
