@@ -111,6 +111,32 @@ If there is none, leave point where it was and return #f."
       (let ((file (buffer-file-name)))
         (or (and file (file-name-directory file)) "~/"))))
 
+(define (grep--tag-default)
+  "Return the text to search for by default: the active region, else the symbol at or next to point, else #f."
+  (if (use-region-p)
+      (buffer-substring (region-beginning) (region-end))
+      (save-excursion
+        (skip-syntax-backward "w_")
+        (let ((start (point)))
+          (skip-syntax-forward "w_")
+          (if (= start (point)) #f (buffer-substring start (point)))))))
+
+(define (grep--quote text)
+  "Return a regexp, in the syntax of `grep' here (Rust's regex), that matches TEXT literally."
+  (let loop ((i 0) (result ""))
+    (if (= i (string-length text))
+        result
+        (let ((c (substring text i (+ i 1))))
+          (loop (+ i 1)
+                (string-append result (if (string-search c "\\.+*?()|[]{}^$") "\\" "") c))))))
+
+(define (grep--read-regexp prompt)
+  "Read a regexp with PROMPT; empty input means the text at point (see `grep--tag-default'), taken literally."
+  (let ((word (grep--tag-default)))
+    (if word
+        (read-string (format (translate-message "%s (default %s): ") prompt word) "" #f (grep--quote word))
+        (read-string (string-append prompt ": ")))))
+
 (define (compile--visit hit other-window)
   "Visit the file, line and column (if any) of HIT, in another window if OTHER-WINDOW."
   (let* ((file (car hit))
@@ -558,7 +584,7 @@ A search of `grep' and the others runs inside the command, so C-g stops it; this
   "Search the files below a directory for lines that match a regexp.
 Interactively, read the regexp and the directory in the minibuffer.
 The matches are listed in the *grep* buffer; \\[next-error] visits them."
-  (let* ((pattern (if (pair? args) (car args) (read-string "Run grep (regexp): ")))
+  (let* ((pattern (if (pair? args) (car args) (grep--read-regexp (translate-message "Run grep (regexp)"))))
          (dir (if (and (pair? args) (pair? (cdr args)))
                   (cadr args)
                   (read-file-name "In directory: " (compile--default-directory)))))
@@ -567,7 +593,7 @@ The matches are listed in the *grep* buffer; \\[next-error] visits them."
 (define-command (rgrep . args)
   "Search the files matching GLOB below a directory for lines that match a regexp.
 Interactively, read the regexp, the file name wildcards (separated by spaces) and the directory."
-  (let* ((pattern (if (pair? args) (car args) (read-string "Search for (regexp): ")))
+  (let* ((pattern (if (pair? args) (car args) (grep--read-regexp (translate-message "Search for (regexp)"))))
          (glob (if (and (pair? args) (pair? (cdr args)))
                    (cadr args)
                    (read-string "Files (wildcards): " "*")))
@@ -579,7 +605,7 @@ Interactively, read the regexp, the file name wildcards (separated by spaces) an
 (define-command (zrgrep . args)
   "Search the files matching GLOB below a directory, and inside the .gz files among them, for lines that match a regexp.
 Interactively, read the regexp, the file name wildcards (separated by spaces) and the directory."
-  (let* ((pattern (if (pair? args) (car args) (read-string "Search for (regexp): ")))
+  (let* ((pattern (if (pair? args) (car args) (grep--read-regexp (translate-message "Search for (regexp)"))))
          (glob (if (and (pair? args) (pair? (cdr args)))
                    (cadr args)
                    (read-string "Files (wildcards): " "*")))
@@ -591,7 +617,7 @@ Interactively, read the regexp, the file name wildcards (separated by spaces) an
 (define-command (find-grep . args)
   "Search all the files below a directory for lines that match a regexp, like `find . -type f -exec grep -nH -e REGEXP {} +'.
 Interactively, read the regexp and the directory."
-  (let* ((pattern (if (pair? args) (car args) (read-string "Run find-grep (regexp): ")))
+  (let* ((pattern (if (pair? args) (car args) (grep--read-regexp (translate-message "Run find-grep (regexp)"))))
          (dir (if (and (pair? args) (pair? (cdr args)))
                   (cadr args)
                   (read-file-name "In directory: " (compile--default-directory)))))
@@ -600,7 +626,7 @@ Interactively, read the regexp and the directory."
 (define-command (lgrep . args)
   "Search the files matching GLOB in a directory (not below it) for lines that match a regexp.
 Interactively, read the regexp, the file name wildcards (separated by spaces) and the directory."
-  (let* ((pattern (if (pair? args) (car args) (read-string "Search for (regexp): ")))
+  (let* ((pattern (if (pair? args) (car args) (grep--read-regexp (translate-message "Search for (regexp)"))))
          (glob (if (and (pair? args) (pair? (cdr args)))
                    (cadr args)
                    (read-string "Files (wildcards): " "*")))

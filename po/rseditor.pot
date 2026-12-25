@@ -691,6 +691,21 @@ msgid "Return the directory `grep' starts from (that of the Dired buffer if dire
 msgstr ""
 
 #: lisp/compile.scm
+msgctxt "function:grep--tag-default"
+msgid "Return the text to search for by default: the active region, else the symbol at or next to point, else #f."
+msgstr ""
+
+#: lisp/compile.scm
+msgctxt "function:grep--quote"
+msgid "Return a regexp, in the syntax of `grep' here (Rust's regex), that matches TEXT literally."
+msgstr ""
+
+#: lisp/compile.scm
+msgctxt "function:grep--read-regexp"
+msgid "Read a regexp with PROMPT; empty input means the text at point (see `grep--tag-default'), taken literally."
+msgstr ""
+
+#: lisp/compile.scm
 msgctxt "function:compile--visit"
 msgid "Visit the file, line and column (if any) of HIT, in another window if OTHER-WINDOW."
 msgstr ""
@@ -12566,6 +12581,10 @@ msgid "Error saving %s"
 msgstr ""
 
 #: lisp/compile.scm
+msgid "%s (default %s): "
+msgstr ""
+
+#: lisp/compile.scm
 msgid "%s locus from %s"
 msgstr ""
 
@@ -12598,7 +12617,7 @@ msgid "The *grep* process is not running"
 msgstr ""
 
 #: lisp/compile.scm
-msgid "Run grep (regexp): "
+msgid "Run grep (regexp)"
 msgstr ""
 
 #: lisp/compile.scm
@@ -12606,7 +12625,7 @@ msgid "In directory: "
 msgstr ""
 
 #: lisp/compile.scm
-msgid "Search for (regexp): "
+msgid "Search for (regexp)"
 msgstr ""
 
 #: lisp/compile.scm
@@ -12618,7 +12637,7 @@ msgid "Base directory: "
 msgstr ""
 
 #: lisp/compile.scm
-msgid "Run find-grep (regexp): "
+msgid "Run find-grep (regexp)"
 msgstr ""
 
 #: lisp/compile.scm

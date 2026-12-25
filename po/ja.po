@@ -833,6 +833,21 @@ msgid "Return the directory `grep' starts from (that of the Dired buffer if dire
 msgstr "`grep' が始めるディレクトリを返す (Dired のバッファならそのディレクトリ, そうでなければ開いているファイルのもの)."
 
 #: lisp/compile.scm
+msgctxt "function:grep--tag-default"
+msgid "Return the text to search for by default: the active region, else the symbol at or next to point, else #f."
+msgstr "既定の探す文字を返す. 有効なリージョン, 無ければ点の所かすぐ隣のシンボル, それも無ければ #f."
+
+#: lisp/compile.scm
+msgctxt "function:grep--quote"
+msgid "Return a regexp, in the syntax of `grep' here (Rust's regex), that matches TEXT literally."
+msgstr "TEXT を文字どおりに探す正規表現を, ここの `grep' の書き方 (Rust の regex) で返す."
+
+#: lisp/compile.scm
+msgctxt "function:grep--read-regexp"
+msgid "Read a regexp with PROMPT; empty input means the text at point (see `grep--tag-default'), taken literally."
+msgstr "PROMPT で正規表現を読む. 何も打たなければ, 点の所の文字 (`grep--tag-default' を参照) を文字どおりに探す."
+
+#: lisp/compile.scm
 msgctxt "function:compile--visit"
 msgid "Visit the file, line and column (if any) of HIT, in another window if OTHER-WINDOW."
 msgstr "HIT のファイルと行と桁 (あれば) を訪ねる. OTHER-WINDOW なら別の窓で."
@@ -14247,6 +14262,10 @@ msgid "Error saving %s"
 msgstr "%s の保存に失敗しました"
 
 #: lisp/compile.scm
+msgid "%s (default %s): "
+msgstr "%s (既定 %s): "
+
+#: lisp/compile.scm
 msgid "%s locus from %s"
 msgstr "%s の位置 (%s から)"
 
@@ -14279,16 +14298,16 @@ msgid "The *grep* process is not running"
 msgstr "*grep* のプロセスは動いていません"
 
 #: lisp/compile.scm
-msgid "Run grep (regexp): "
-msgstr "grep を動かす (正規表現): "
+msgid "Run grep (regexp)"
+msgstr "grep を動かす (正規表現)"
 
 #: lisp/compile.scm
 msgid "In directory: "
 msgstr "ディレクトリ: "
 
 #: lisp/compile.scm
-msgid "Search for (regexp): "
-msgstr "探す (正規表現): "
+msgid "Search for (regexp)"
+msgstr "探す (正規表現)"
 
 #: lisp/compile.scm
 msgid "Files (wildcards): "
@@ -14299,8 +14318,8 @@ msgid "Base directory: "
 msgstr "基準のディレクトリ: "
 
 #: lisp/compile.scm
-msgid "Run find-grep (regexp): "
-msgstr "find-grep を動かす (正規表現): "
+msgid "Run find-grep (regexp)"
+msgstr "find-grep を動かす (正規表現)"
 
 #: lisp/compile.scm
 msgid "Directory: "

@@ -14,6 +14,8 @@ use tempfile::tempdir;
 #[derive(Default)]
 struct Ui {
     messages: Mutex<Vec<String>>,
+    /// 出された問い.
+    prompts: Mutex<Vec<String>>,
     /// 描き直した回数 (`redisplay`).
     redisplays: Mutex<usize>,
     /// `C-g` を押したことにする描き直しの回数 (0 なら押さない).
@@ -26,6 +28,11 @@ impl Host for Ui {
             ("message", Some(Value::String(text))) => {
                 self.messages.lock().unwrap().push(text.clone());
                 Ok(Value::Nil)
+            }
+            // 問いには, 何も打たずに `RET` で答える
+            ("read-string", Some(Value::String(prompt))) => {
+                self.prompts.lock().unwrap().push(prompt.clone());
+                Ok(Value::String(String::new()))
             }
             ("local-set-key", _) => Ok(Value::Nil),
             ("redisplay", _) => {
@@ -397,5 +404,44 @@ fn test_the_current_hit_is_marked_in_the_results() {
         ])
         .0,
         "#f"
+    );
+}
+
+#[test]
+fn test_grep_offers_the_text_at_point_as_the_default_regexp() {
+    let ev = Evaluator::new();
+    let mut editor = Editor::new();
+    // `?` は, Scheme では言葉の一部
+    editor
+        .current_buffer_mut()
+        .set_dialect(rseditor_core::syntax::Dialect::Scheme);
+    let host = EditorHost::new(editor, Ui::default());
+    for source in [
+        include_str!("../../lisp/simple.scm"),
+        include_str!("../../lisp/compile.scm"),
+    ] {
+        ev.eval_with(source, &host).unwrap();
+    }
+    let eval = |code: &str| ev.eval_with(code, &host).unwrap();
+    // 点の所の言葉を, 文字どおりに探す
+    eval("(insert \"see (null?) here\")");
+    eval("(goto-char 7)");
+    assert_eq!(eval("(grep--read-regexp \"Search for\")"), "\"null\\\\?\"");
+    // 言葉が無ければ, 既定の値は無い
+    eval("(goto-char 5)");
+    eval("(erase-buffer)");
+    assert_eq!(eval("(grep--read-regexp \"Search for\")"), "\"\"");
+    // リージョンがあれば, その文字
+    eval("(insert \"a.b(c)\")");
+    eval("(set-mark 1)");
+    assert_eq!(
+        eval("(grep--quote (grep--tag-default))")
+            .matches('\\')
+            .count(),
+        6
+    );
+    assert_eq!(
+        host.ui().prompts.lock().unwrap().clone(),
+        ["Search for (default null?): ", "Search for: "]
     );
 }
