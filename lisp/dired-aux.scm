@@ -686,14 +686,14 @@ LITERAL is true to use NEWTEXT as it is."
   "Ask PROMPT as `dired-query' does.  Return #t to do it, #f to skip."
   (let ((char dired-aux--answer))
     (cond ((equal? char "!") #t)
-          ((member char '("q" "ESC")) #f)
+          ((member char '("q" "Escape")) #f)
           (else
            (let loop ()
              (let ((key (read-key (string-append prompt " [Type yn!q or C-h] "))))
-               (cond ((member key '("y" "SPC")) #t)
-                     ((member key '("n" "DEL")) #f)
+               (cond ((member key '("y" " ")) #t)
+                     ((member key '("n" "Backspace" "Delete")) #f)
                      ((equal? key "!") (set! dired-aux--answer "!") #t)
-                     ((member key '("q" "ESC")) (set! dired-aux--answer key) #f)
+                     ((member key '("q" "Escape")) (set! dired-aux--answer key) #f)
                      (else (loop)))))))))
 
 (define (dired-aux--relist-places marks places)

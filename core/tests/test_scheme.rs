@@ -491,6 +491,7 @@ fn test_define_command_and_global_set_key() {
             "basic-save-buffer",
             "write-file",
             "save-buffer",
+            "diff-buffer-with-file",
             "save-some-buffers",
             "revert-buffer",
             "revert-buffer-quick",

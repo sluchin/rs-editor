@@ -3534,15 +3534,44 @@ msgstr ""
 "ファイルを開いてから初めて保存するときは, 古いファイルをバックアップ (FILE~) に残す."
 
 #: lisp/files.scm
+msgctxt "function:diff-buffer-with-file"
+msgid ""
+"Show the differences between the buffer BUFFER and its file, using `diff'.\n"
+"The result is in the *Diff* buffer.  Interactively, BUFFER is the current buffer.\n"
+"ARGS is optionally the buffer name."
+msgstr ""
+"バッファ BUFFER とそのファイルの違いを, `diff' で表示する.\n"
+"結果は *Diff* バッファに出す. 対話的には, BUFFER は今のバッファ.\n"
+"ARGS は省略でき, バッファの名前を渡す."
+
+#: lisp/files.scm
+msgctxt "function:files--save-prompt"
+msgid ""
+"Return the question of `save-some-buffers' about the buffer NAME, which visits FILE.\n"
+"The buffer name is added when it is not like the file name."
+msgstr ""
+"ファイル FILE を開いているバッファ NAME についての, `save-some-buffers' の問いを返す.\n"
+"バッファの名前がファイルの名前と似ていなければ, バッファの名前を足す."
+
+#: lisp/files.scm
+msgctxt "function:files--save-help"
+msgid "Show the answers that `save-some-buffers' accepts."
+msgstr "`save-some-buffers' が受ける答えを表示する."
+
+#: lisp/files.scm
 msgctxt "function:save-some-buffers"
 msgid ""
 "Save some modified file-visiting buffers, asking about each one.\n"
 "Answer y or SPC to save it, n or DEL to skip it, ! to save it and all the rest,\n"
-". to save it and stop, and q or RET to stop."
+". to save it and stop, and q or RET to stop.\n"
+"C-r shows the buffer and d shows its changes before asking again, C-f shows the buffer\n"
+"and stops, C-M-v scrolls the other window, and C-h describes the answers."
 msgstr ""
 "書き換えた, ファイルを開いているバッファを, 1 つずつ聞いて保存する.\n"
 "y か SPC で保存, n か DEL で飛ばし, ! で保存して残りも全て保存,\n"
-". で保存して終え, q か RET で終える."
+". で保存して終え, q か RET で終える.\n"
+"C-r はバッファを, d は違いを見せて聞き直し, C-f はバッファを見せて終える.\n"
+"C-M-v はほかのウィンドウをスクロールし, C-h は答えの説明を出す."
 
 #: lisp/files.scm
 msgctxt "function:make-auto-save-file-name"
@@ -17380,6 +17409,10 @@ msgstr "取り消しました"
 #: lisp/files.scm
 msgid "Write file: "
 msgstr "書き込むファイル: "
+
+#: lisp/files.scm
+msgid "Buffer %s has no associated file"
+msgstr "バッファ %s には, 対応するファイルが無い"
 
 #: lisp/files.scm
 msgid "(No files need saving)"

@@ -2849,11 +2849,33 @@ msgid ""
 msgstr ""
 
 #: lisp/files.scm
+msgctxt "function:diff-buffer-with-file"
+msgid ""
+"Show the differences between the buffer BUFFER and its file, using `diff'.\n"
+"The result is in the *Diff* buffer.  Interactively, BUFFER is the current buffer.\n"
+"ARGS is optionally the buffer name."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:files--save-prompt"
+msgid ""
+"Return the question of `save-some-buffers' about the buffer NAME, which visits FILE.\n"
+"The buffer name is added when it is not like the file name."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:files--save-help"
+msgid "Show the answers that `save-some-buffers' accepts."
+msgstr ""
+
+#: lisp/files.scm
 msgctxt "function:save-some-buffers"
 msgid ""
 "Save some modified file-visiting buffers, asking about each one.\n"
 "Answer y or SPC to save it, n or DEL to skip it, ! to save it and all the rest,\n"
-". to save it and stop, and q or RET to stop."
+". to save it and stop, and q or RET to stop.\n"
+"C-r shows the buffer and d shows its changes before asking again, C-f shows the buffer\n"
+"and stops, C-M-v scrolls the other window, and C-h describes the answers."
 msgstr ""
 
 #: lisp/files.scm
@@ -14610,6 +14632,10 @@ msgstr ""
 
 #: lisp/files.scm
 msgid "Write file: "
+msgstr ""
+
+#: lisp/files.scm
+msgid "Buffer %s has no associated file"
 msgstr ""
 
 #: lisp/files.scm

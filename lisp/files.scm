@@ -434,30 +434,101 @@ If the buffer visits no file, read a file name in the minibuffer and write it th
 The first save after visiting a file keeps the old file as a backup (FILE~)."
   (basic-save-buffer))
 
+(define-command (diff-buffer-with-file . args)
+  "Show the differences between the buffer BUFFER and its file, using `diff'.
+The result is in the *Diff* buffer.  Interactively, BUFFER is the current buffer.
+ARGS is optionally the buffer name."
+  (let* ((name (if (pair? args) (car args) (buffer-name)))
+         (file (or (buffer-file-name name)
+                   (error "Buffer %s has no associated file" name)))
+         (temp (make-temp-file "buffer-content-"))
+         (output (unwind-protect
+                     (begin
+                       (with-current-buffer name (write-region #f #f temp))
+                       (cadr (call-shell-command (string-append "diff -u -- " (shell-quote-argument file)
+                                                                " " (shell-quote-argument temp))
+                                                 #f #f)))
+                   (delete-file temp))))
+    (get-buffer-create "*Diff*")
+    (with-current-buffer "*Diff*"
+      (set-buffer-read-only #f)
+      (erase-buffer)
+      (insert (if (equal? output "") "No differences found\n" output))
+      (goto-char (point-min))
+      (set-buffer-read-only #t))
+    (display-buffer "*Diff*")
+    #f))
+
+(define (files--save-prompt name file)
+  "Return the question of `save-some-buffers' about the buffer NAME, which visits FILE.
+The buffer name is added when it is not like the file name."
+  (let ((base (file-name-nondirectory file)))
+    (string-append
+     (if (or (equal? name base) (string-prefix? (string-append base "<") name))
+         (format "Save file %s? " file)
+         (format "Save file %s (buffer %s)? " file name))
+     "(y, n, !, ., q, C-r, C-f, d or C-h) ")))
+
+(define (files--save-help)
+  "Show the answers that `save-some-buffers' accepts."
+  (get-buffer-create "*Help*")
+  (with-current-buffer "*Help*"
+    (set-buffer-read-only #f)
+    (erase-buffer)
+    (insert "Type SPC or y to save the current buffer;
+DEL or n to skip the current buffer;
+RET or q to skip the current and all remaining buffers;
+C-g to quit (cancel the whole command);
+! to save all remaining buffers;
+C-r to view this buffer;
+C-f to view this buffer and quit;
+d to view changes in this buffer;
+C-M-v to scroll the other window;
+or . (period) to save the current buffer and exit.\n")
+    (goto-char (point-min))
+    (set-buffer-read-only #t))
+  (display-buffer "*Help*"))
+
 (define-command (save-some-buffers)
   "Save some modified file-visiting buffers, asking about each one.
 Answer y or SPC to save it, n or DEL to skip it, ! to save it and all the rest,
-. to save it and stop, and q or RET to stop."
+. to save it and stop, and q or RET to stop.
+C-r shows the buffer and d shows its changes before asking again, C-f shows the buffer
+and stops, C-M-v scrolls the other window, and C-h describes the answers."
   (let ((names (filter (lambda (name) (and (buffer-file-name name) (buffer-modified-p name)))
                        (buffer-list))))
     (if (null? names)
         (message "(No files need saving)")
-        (let loop ((names names) (saved 0))
-          (if (null? names)
-              (when (= saved 0) (message ""))
-              (let* ((name (car names))
-                     (file (buffer-file-name name))
-                     (key (read-key (format "Save file %s? (y, n, !, ., q) " file))))
-                (cond ((member key '("y" " "))
-                       (with-current-buffer name (basic-save-buffer))
-                       (loop (cdr names) (+ saved 1)))
-                      ((member key '("n" "Backspace" "Delete")) (loop (cdr names) saved))
-                      ((equal? key "!")
-                       (for-each (lambda (name) (with-current-buffer name (basic-save-buffer)))
-                                 names))
-                      ((equal? key ".") (with-current-buffer name (basic-save-buffer)))
-                      ((member key '("q" "Enter")) (loop '() saved))
-                      (else (loop names saved)))))))))
+        ;; バッファや差分を見せたら, 終わりにウィンドウを戻す (Emacs の save-window-excursion)
+        (let ((windows #f)
+              (switch-to #f))
+          (define (show thunk)
+            (unless windows (set! windows (current-window-configuration)))
+            (thunk))
+          (unwind-protect
+              (let loop ((names names) (saved 0))
+                (if (null? names)
+                    (when (= saved 0) (message ""))
+                    (let* ((name (car names))
+                           (key (read-key (files--save-prompt name (buffer-file-name name)))))
+                      (cond ((member key '("y" " "))
+                             (with-current-buffer name (basic-save-buffer))
+                             (loop (cdr names) (+ saved 1)))
+                            ((member key '("n" "Backspace" "Delete")) (loop (cdr names) saved))
+                            ((equal? key "!")
+                             (for-each (lambda (name) (with-current-buffer name (basic-save-buffer)))
+                                       names))
+                            ((equal? key ".") (with-current-buffer name (basic-save-buffer)))
+                            ((member key '("q" "Enter")) (loop '() saved))
+                            ((equal? key "C-f") (set! switch-to name) (message ""))
+                            (else
+                             (cond ((equal? key "C-r") (show (lambda () (display-buffer name))))
+                                   ((equal? key "d") (show (lambda () (diff-buffer-with-file name))))
+                                   ((equal? key "C-h") (show files--save-help))
+                                   ((equal? key "C-M-v") (scroll-other-window)))
+                             (loop names saved))))))
+            (when windows (set-window-configuration windows))
+            (when switch-to (switch-to-buffer switch-to)))))))
 
 (define (make-auto-save-file-name)
   "Return the auto save file name of the file the current buffer visits (#NAME# in the same directory).

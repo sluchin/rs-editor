@@ -373,8 +373,15 @@ fn test_save_some_buffers() {
     assert_eq!(
         prompts(&editor)[..2],
         [
-            format!("Save file {}? (y, n, !, ., q) ", paths[0]),
-            format!("Save file {}? (y, n, !, ., q) ", paths[1])
+            // 偽のエディタのバッファの名前はパスなので, ファイル名と違うとして, 名前も出る
+            format!(
+                "Save file {0} (buffer {0})? (y, n, !, ., q, C-r, C-f, d or C-h) ",
+                paths[0]
+            ),
+            format!(
+                "Save file {0} (buffer {0})? (y, n, !, ., q, C-r, C-f, d or C-h) ",
+                paths[1]
+            )
         ]
     );
     // ! で, 残りを全て書く

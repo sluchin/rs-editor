@@ -162,8 +162,8 @@
 - [ ] `M-SPC`: Linux のデスクトップ (GNOME など) は、Alt+Space をウィンドウのメニューに使うので、エディタにキーが届かないことがある。
       Emacs と同じく、`ESC SPC` でも動くようにするか、届かないことを README に書く。
 - [x] `C-x i` (insert-file): Emacs は、入れた文字の終わりにマークを置く (リージョンは選ばない)。
-- [ ] `C-x s` (save-some-buffers): Emacs の問いは、`C-r` (バッファを見る), `C-f`、`d` (違いを見る), `C-h` も受ける。
-      バッファの名前とファイルの名前が違えば、両方を出す。
+- [x] `C-x s` (save-some-buffers): `C-r` (バッファを見る)、`C-f` (見て終える)、`d` (違いを見る)、`C-h`、`C-M-v` を受け、バッファの名前とファイルの名前が違えば両方を出す。
+      Emacs と違い、`C-r` と `d` で見せたバッファでは、`view-mode` に入らない (Emacs の `enable-recursive-minibuffers` が `nil` のときと同じ)。`d` の出力は、`diff -u` のままで、`diff-mode` は無い。
 - [x] 自動保存: Emacs は、300 回キーを押すごとにも保存する (`auto-save-interval`)。今は、書き換えが 30 秒止まったときだけ。
 - [x] ターミナルのアプリも、入力が 30 秒止まったときに自動保存する (`Screen::wait_key`)。
       バッファを消すときと、Emacs を終えるときの扱い (`delete-auto-save-files`) も、まだ。
