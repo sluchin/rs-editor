@@ -67,6 +67,8 @@ pub fn register(registry: &mut Registry) {
         "rename-file" => sys_rename_file,
         "directory-files" => sys_directory_files,
         "copy-file" => sys_copy_file,
+        "add-name-to-file" => sys_add_name_to_file,
+        "file-chase-links" => sys_file_chase_links,
         "delete-directory" => sys_delete_directory,
         "directory-files-recursively" => sys_directory_files_recursively,
         "grep-files" => sys_grep_files,
@@ -367,6 +369,74 @@ fn sys_rename_file(machine: &mut Machine, name: &str, args: Vec<Value>) -> Resul
             .map(|()| Value::Nil)
             .map_err(|e| Error::from(format!("{}: {}", from.display(), e)))
     })()
+}
+
+/// `(add-name-to-file FILE NEWNAME [OK-IF-ALREADY-EXISTS])`: ファイルに名前を足します (ハードリンク).
+///
+/// # Arguments
+///
+/// * `machine` - 評価.
+/// * `name` - 手続きの名前.
+/// * `args` - 引数.
+///
+/// # Returns
+///
+/// 結果, または失敗の内容.
+fn sys_add_name_to_file(
+    machine: &mut Machine,
+    name: &str,
+    args: Vec<Value>,
+) -> Result<Value, Error> {
+    let (from, to, ok) = match args.as_slice() {
+        [from, to] => (from, to, false),
+        [from, to, ok] => (from, to, ok.is_true()),
+        _ => {
+            return Err("add-name-to-file expects 2 or 3 arguments"
+                .to_string()
+                .into())
+        }
+    };
+    (|| {
+        let from = expand_args(machine, name, std::slice::from_ref(from))?;
+        let to = expand_args(machine, name, std::slice::from_ref(to))?;
+        if ok {
+            // 無ければ, 消せなくてよい. 消せないほかの理由は, 次の行の失敗で分かる
+            let _ = std::fs::remove_file(&to);
+        }
+        match std::fs::hard_link(&from, &to) {
+            Ok(()) => Ok(Value::Nil),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Err(Error::strings(
+                "file-already-exists",
+                &["File already exists", &to.display().to_string()],
+            )),
+            Err(e) => Err(Error::from(format!("{}: {}", from.display(), e))),
+        }
+    })()
+}
+
+/// `(file-chase-links FILE)`: シンボリックリンクを, リンクでない名前までたどります.
+///
+/// # Arguments
+///
+/// * `machine` - 評価.
+/// * `name` - 手続きの名前.
+/// * `args` - 引数.
+///
+/// # Returns
+///
+/// たどった先の名前, または失敗の内容.
+fn sys_file_chase_links(
+    machine: &mut Machine,
+    name: &str,
+    args: Vec<Value>,
+) -> Result<Value, Error> {
+    let [file] = args.as_slice() else {
+        return Err("file-chase-links expects 1 argument".to_string().into());
+    };
+    let path = expand_args(machine, name, std::slice::from_ref(file))?;
+    Ok(Value::String(path_string(
+        &crate::atomic::resolve_symlinks(&path),
+    )))
 }
 
 /// `(directory-files DIR [FULL MATCH])`: ディレクトリの中の名前の並びを返します.

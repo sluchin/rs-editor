@@ -27,6 +27,7 @@ fn find(table: &'static [(&'static str, &'static str)], name: &str) -> Option<&'
 
 /// 名前と docstring (名前の順). `emacs_docs::DOCS` より先に引きます.
 pub static DOCS: &[(&str, &str)] = &[
+    ("add-name-to-file", "Give FILE the additional name NEWNAME, as a hard link.\nSignal a `file-already-exists' error if NEWNAME exists, unless OK-IF-ALREADY-EXISTS is non-#f.\n\n(add-name-to-file FILE NEWNAME &optional OK-IF-ALREADY-EXISTS)"),
     ("all-key-bindings", "Return all the key bindings of the editor.\n\n(all-key-bindings)"),
     ("beginning-of-defun-position", "Return the position that `beginning-of-defun' moves to from POSITION.\n\n(beginning-of-defun-position POSITION &optional ARG)"),
     ("boolean?", "Return #t if OBJECT is a boolean (#t or #f).\n\n(boolean? OBJECT)"),
@@ -57,6 +58,7 @@ pub static DOCS: &[(&str, &str)] = &[
     ("ert-test-boundp", "Return #t if a test named NAME is defined.\n\n(ert-test-boundp NAME)"),
     ("even?", "Return #t if the integer N is even.\n\n(even? N)"),
     ("executing-kbd-macro-p", "Return #t while a keyboard macro is being executed.\n\n(executing-kbd-macro-p)"),
+    ("file-chase-links", "Follow the symbolic links from FILENAME and return the first name that is not a link.\n\n(file-chase-links FILENAME)"),
     ("file-directory?", "Return #t if FILENAME names a directory.\n\n(file-directory? FILENAME)"),
     ("file-exists?", "Return #t if the file FILENAME exists.\n\n(file-exists? FILENAME)"),
     ("file-local-mode", "Return the major mode that the file name of the current buffer selects.\n\n(file-local-mode)"),

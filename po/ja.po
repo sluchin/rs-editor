@@ -3475,12 +3475,16 @@ msgstr "ファイル FILE のバックアップのファイルの名前 (FILE~) 
 msgctxt "function:backup-buffer"
 msgid ""
 "Make a backup of the file visited by the current buffer, if appropriate.\n"
-"This is done before the first save after visiting the file: the old file is copied to its\n"
-"backup file name (`make-backup-file-name').  Nothing is done if the file does not exist yet."
+"This is done before the first save after visiting the file: the old file gets its backup\n"
+"file name (`make-backup-file-name') too, as a hard link, and the save then replaces the\n"
+"file under its own name.  The file is copied if it cannot be linked.  For a symbolic link,\n"
+"the backup is made of the file it points to.  Nothing is done if the file does not exist yet."
 msgstr ""
 "今のバッファが訪れるファイルのバックアップを, 要るときに作る.\n"
-"ファイルを訪れてから初めて保存する前に, 前のファイルをバックアップのファイルの名前\n"
-"(`make-backup-file-name') に写す. ファイルがまだ無ければ, 何もしない."
+"ファイルを訪れてから初めて保存する前に, 前のファイルに, ハードリンクでバックアップの\n"
+"ファイルの名前 (`make-backup-file-name') も付ける. 保存は, ファイルを元の名前のまま置き換える.\n"
+"リンクを作れなければ, ファイルを写す. シンボリックリンクは, 指す先のファイルのバックアップを\n"
+"作る. ファイルがまだ無ければ, 何もしない."
 
 #: lisp/files.scm
 msgctxt "function:delete-auto-save-file-if-necessary"
@@ -19443,6 +19447,17 @@ msgid "At top level"
 msgstr "最上位です"
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:add-name-to-file"
+msgid ""
+"Give FILE the additional name NEWNAME, as a hard link.\n"
+"Signal a `file-already-exists' error if NEWNAME exists, unless OK-IF-ALREADY-EXISTS is non-#f.\n"
+"\n"
+"(add-name-to-file FILE NEWNAME &optional OK-IF-ALREADY-EXISTS)"
+msgstr ""
+"FILE に, 別の名前 NEWNAME を付ける (ハードリンク).\n"
+"NEWNAME が既にあれば, OK-IF-ALREADY-EXISTS が #f でない限り, `file-already-exists' のエラーにする."
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:all-key-bindings"
 msgid ""
 "Return all the key bindings of the editor.\n"
@@ -19779,6 +19794,14 @@ msgstr ""
 "キーボードマクロを実行している間は #t を返す.\n"
 "\n"
 "(executing-kbd-macro-p)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:file-chase-links"
+msgid ""
+"Follow the symbolic links from FILENAME and return the first name that is not a link.\n"
+"\n"
+"(file-chase-links FILENAME)"
+msgstr "FILENAME からシンボリックリンクをたどり, リンクでない最初の名前を返す."
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:file-directory?"

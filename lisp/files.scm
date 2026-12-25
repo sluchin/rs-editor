@@ -374,14 +374,20 @@ ARGS is optionally the new name and the flag not to overwrite."
 
 (define (backup-buffer)
   "Make a backup of the file visited by the current buffer, if appropriate.
-This is done before the first save after visiting the file: the old file is copied to its
-backup file name (`make-backup-file-name').  Nothing is done if the file does not exist yet."
+This is done before the first save after visiting the file: the old file gets its backup
+file name (`make-backup-file-name') too, as a hard link, and the save then replaces the
+file under its own name.  The file is copied if it cannot be linked.  For a symbolic link,
+the backup is made of the file it points to.  Nothing is done if the file does not exist yet."
   (let ((file (buffer-file-name)))
     (when (and file
                (not (files--buffer-backed-up-p))
                (file-exists? file)
                (not (file-directory? file)))
-      (copy-file file (make-backup-file-name file) #t)
+      (let* ((real (file-chase-links file))
+             (backup (make-backup-file-name real)))
+        (condition-case nil
+            (add-name-to-file real backup #t)
+          (error (copy-file real backup #t))))
       (files--set-buffer-backed-up #t))))
 
 (define (delete-auto-save-file-if-necessary)

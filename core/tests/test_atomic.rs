@@ -110,3 +110,16 @@ fn test_write_atomic_writes_in_place_when_the_directory_is_read_only() {
     assert_eq!(fs::read_to_string(&path).unwrap(), "new");
     assert_eq!(names(&locked), vec!["a.txt"]);
 }
+
+#[test]
+fn test_write_atomic_replaces_a_file_with_a_long_name() {
+    // 一時ファイルの名前が長さの上限を超えないので, 置き換えられる (そのまま書くと, ハードリンクも変わる)
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("あ".repeat(83));
+    fs::write(&path, "old").unwrap();
+    let other = dir.path().join("other");
+    fs::hard_link(&path, &other).unwrap();
+    write_atomic(&path, b"new").unwrap();
+    assert_eq!(fs::read_to_string(&path).unwrap(), "new");
+    assert_eq!(fs::read_to_string(&other).unwrap(), "old");
+}
