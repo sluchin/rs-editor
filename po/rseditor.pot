@@ -8160,6 +8160,100 @@ msgctxt "function:project-forget-project"
 msgid "Remove the root of a project (read in the minibuffer) from the list of known projects."
 msgstr ""
 
+#: lisp/recentf.scm
+msgctxt "variable:recentf-max-saved-items"
+msgid "Maximum number of items of the recent list that are saved."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "variable:recentf-save-file"
+msgid "File in which to save the recent list."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "variable:recentf-list"
+msgid "List of recently opened files, the most recent first."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "variable:recentf--enabled"
+msgid "Non-nil while `recentf-mode' is on."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "function:recentf--take"
+msgid "Return the first N elements of ITEMS."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-load-list"
+msgid "Read the recent list from `recentf-save-file', leaving out the files that no longer exist."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-save-list"
+msgid "Save the recent list in `recentf-save-file'."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-add-file"
+msgid "Add FILENAME, or move it, to the beginning of the recent list, and save the list."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-track-opened-file"
+msgid "Add the file of the current buffer to the recent list."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-mode"
+msgid ""
+"Toggle keeping a list of the recently opened files (Recentf mode).\n"
+"With a positive argument, turn it on; with zero or a negative one, turn it off.\n"
+"The list is kept in `recentf-save-file' across sessions."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-open"
+msgid ""
+"Visit FILE from the recent list, reading it in the minibuffer with completion.\n"
+"Turn on `recentf-mode' if it is off."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "variable:recentf--files"
+msgid "The files listed in the *Open Recent* buffer, from the top."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "function:recentf--visit"
+msgid "Close the *Open Recent* buffer and visit FILE."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-open-files-action"
+msgid "Visit the file on the current line of the *Open Recent* buffer, or close it on [Cancel]."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-cancel-dialog"
+msgid "Close the *Open Recent* buffer without opening a file."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-open-most-recent-file"
+msgid ""
+"Visit the Nth most recent file of the list; 0 means the tenth.\n"
+"Interactively, N is the digit that was typed."
+msgstr ""
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-open-files"
+msgid ""
+"Show the recent list in the *Open Recent* buffer, to open one of the files.\n"
+"Type the digit of a file, or move to its line and type RET; q cancels."
+msgstr ""
+
 #: lisp/rect.scm
 msgctxt "variable:killed-rectangle"
 msgid "Rectangle for `yank-rectangle' to insert: a list of strings, one for each line."
@@ -14198,6 +14292,30 @@ msgstr ""
 
 #: lisp/project.scm
 msgid "Project `%s' removed from known projects"
+msgstr ""
+
+#: lisp/recentf.scm
+msgid "Recentf mode enabled"
+msgstr ""
+
+#: lisp/recentf.scm
+msgid "Recentf mode disabled"
+msgstr ""
+
+#: lisp/recentf.scm
+msgid "Open recent file: "
+msgstr ""
+
+#: lisp/recentf.scm
+msgid "Dialog canceled"
+msgstr ""
+
+#: lisp/recentf.scm
+msgid "Not that many recent files"
+msgstr ""
+
+#: lisp/recentf.scm
+msgid "There is no recent file to open"
 msgstr ""
 
 #: lisp/rect.scm

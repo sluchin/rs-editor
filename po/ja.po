@@ -9064,6 +9064,109 @@ msgctxt "function:project-forget-project"
 msgid "Remove the root of a project (read in the minibuffer) from the list of known projects."
 msgstr "(ミニバッファで読んだ) プロジェクトの根を, 知っているプロジェクトの一覧から除く."
 
+#: lisp/recentf.scm
+msgctxt "variable:recentf-max-saved-items"
+msgid "Maximum number of items of the recent list that are saved."
+msgstr "保存する一覧の項目の数の上限."
+
+#: lisp/recentf.scm
+msgctxt "variable:recentf-save-file"
+msgid "File in which to save the recent list."
+msgstr "最近のファイルの一覧を保存するファイル."
+
+#: lisp/recentf.scm
+msgctxt "variable:recentf-list"
+msgid "List of recently opened files, the most recent first."
+msgstr "最近開いたファイルの一覧. 新しいものが先."
+
+#: lisp/recentf.scm
+msgctxt "variable:recentf--enabled"
+msgid "Non-nil while `recentf-mode' is on."
+msgstr "`recentf-mode' を入れているあいだは, nil でない."
+
+#: lisp/recentf.scm
+msgctxt "function:recentf--take"
+msgid "Return the first N elements of ITEMS."
+msgstr "ITEMS の始めの N 個を返す."
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-load-list"
+msgid "Read the recent list from `recentf-save-file', leaving out the files that no longer exist."
+msgstr "`recentf-save-file' から一覧を読む. もう無いファイルは除く."
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-save-list"
+msgid "Save the recent list in `recentf-save-file'."
+msgstr "一覧を `recentf-save-file' に保存する."
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-add-file"
+msgid "Add FILENAME, or move it, to the beginning of the recent list, and save the list."
+msgstr "FILENAME を一覧の先頭に足すか移し, 一覧を保存する."
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-track-opened-file"
+msgid "Add the file of the current buffer to the recent list."
+msgstr "今のバッファのファイルを一覧に足す."
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-mode"
+msgid ""
+"Toggle keeping a list of the recently opened files (Recentf mode).\n"
+"With a positive argument, turn it on; with zero or a negative one, turn it off.\n"
+"The list is kept in `recentf-save-file' across sessions."
+msgstr ""
+"最近開いたファイルの一覧を覚えるか (Recentf モード) を切り替える.\n"
+"正の引数なら入れ, 0 か負の引数なら切る.\n"
+"一覧は `recentf-save-file' に保存し, 次に起動したときも使う."
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-open"
+msgid ""
+"Visit FILE from the recent list, reading it in the minibuffer with completion.\n"
+"Turn on `recentf-mode' if it is off."
+msgstr ""
+"一覧の FILE を開く. ミニバッファで補完して読む.\n"
+"`recentf-mode' を切っていれば入れる."
+
+#: lisp/recentf.scm
+msgctxt "variable:recentf--files"
+msgid "The files listed in the *Open Recent* buffer, from the top."
+msgstr "*Open Recent* バッファに出しているファイル. 上から順."
+
+#: lisp/recentf.scm
+msgctxt "function:recentf--visit"
+msgid "Close the *Open Recent* buffer and visit FILE."
+msgstr "*Open Recent* バッファを閉じて, FILE を開く."
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-open-files-action"
+msgid "Visit the file on the current line of the *Open Recent* buffer, or close it on [Cancel]."
+msgstr "*Open Recent* バッファの今の行のファイルを開く. [Cancel] の行なら閉じる."
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-cancel-dialog"
+msgid "Close the *Open Recent* buffer without opening a file."
+msgstr "ファイルを開かずに, *Open Recent* バッファを閉じる."
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-open-most-recent-file"
+msgid ""
+"Visit the Nth most recent file of the list; 0 means the tenth.\n"
+"Interactively, N is the digit that was typed."
+msgstr ""
+"一覧の N 番目に新しいファイルを開く. 0 は 10 番目.\n"
+"対話で呼ぶと, N は打った数字."
+
+#: lisp/recentf.scm
+msgctxt "function:recentf-open-files"
+msgid ""
+"Show the recent list in the *Open Recent* buffer, to open one of the files.\n"
+"Type the digit of a file, or move to its line and type RET; q cancels."
+msgstr ""
+"最近のファイルの一覧を *Open Recent* バッファに出して, 開くファイルを選ぶ.\n"
+"ファイルの数字を打つか, 行へ動いて RET を押す. q でやめる."
+
 #: lisp/rect.scm
 msgctxt "variable:killed-rectangle"
 msgid "Rectangle for `yank-rectangle' to insert: a list of strings, one for each line."
@@ -15880,6 +15983,30 @@ msgstr "忘れるプロジェクト: "
 #: lisp/project.scm
 msgid "Project `%s' removed from known projects"
 msgstr "プロジェクト `%s' を、知っているプロジェクトから外しました"
+
+#: lisp/recentf.scm
+msgid "Recentf mode enabled"
+msgstr "Recentf モードを入れた"
+
+#: lisp/recentf.scm
+msgid "Recentf mode disabled"
+msgstr "Recentf モードを切った"
+
+#: lisp/recentf.scm
+msgid "Open recent file: "
+msgstr "最近のファイルを開く: "
+
+#: lisp/recentf.scm
+msgid "Dialog canceled"
+msgstr "ダイアログをやめた"
+
+#: lisp/recentf.scm
+msgid "Not that many recent files"
+msgstr "最近のファイルはそんなに多くない"
+
+#: lisp/recentf.scm
+msgid "There is no recent file to open"
+msgstr "開ける最近のファイルが無い"
 
 #: lisp/rect.scm
 msgid "String rectangle: "

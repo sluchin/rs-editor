@@ -329,7 +329,8 @@
 - [x] 保存するときに、ファイルが外で書き換わっていないか確かめる (`verify-visited-file-modtime`、`set-visited-file-modtime`。Emacs の「X has changed since visited or saved.  Save anyway?」)。
 - [x] 外で書き換わったファイルのバッファを、初めて書き換えるときに確かめる (`ask-user-about-supersession-threat`。「X changed on disk; really edit the buffer? (y, n, r or C-h)」。書き換えの入口 `ensure_writable` が `file-supersession-threat` のエラーを返し、`EditorHost` が聞いてやり直す)。
 - [ ] ファイルの錠 (`.#名前`。`create-lockfiles`)。
-- [ ] `recover-session` (前のセッションの自動保存から、まとめて読み直す), `recentf-open` (最近のファイル)。
+- [ ] `recover-session` (前のセッションの自動保存から、まとめて読み直す)。
+- [x] `recentf-mode`、`recentf-open`、`recentf-open-files` (最近のファイル。`lisp/recentf.scm`。一覧は `~/.rseditor.d/recentf`)。Emacs と違い、`kill-emacs-hook` が無いので一覧は変わるたびに書き、`recentf-exclude` などの設定と、メニューの「Open Recent」は無い。
 - [x] `append-to-file`, `rename-visited-file`。
 - [x] `find-file` でディレクトリを開いたら dired にする。
 - [x] `find-file` のワイルドカード (`*.scm` で全てを開く。対話のときだけ。`file-expand-wildcards`、`wildcard-to-regexp`。`tests/batch/cases/98`)。
@@ -505,7 +506,7 @@
 | [ ] | `C-x C-j` | dired-jump | 1564 | |
 | [ ] | `C-x j` | dired-jump-other-window | 1565 | 後で cua-set-rectangle-mark に付け直している |
 | [~] | `C-c x` / `<f6>` | speedbar-get-focus / sr-speedbar-toggle | 1842, 1843, 1957, 1958 | `F8` (project-tree) が近い |
-| [ ] | `C-c C-x` / `<f12>` | recentf-open-files | 2651, 2652 | |
+| [x] | `C-c C-x` / `<f12>` | recentf-open-files | 2651, 2652 | `lisp/recentf.scm`。キーは初期設定ファイルで割り当てる |
 | [ ] | `C-c C-f` | file-cache-choice | 2720 | |
 | [~] | `C-c C-j` | direx:jump-to-directory-other-window | 2992 | `F8` (project-tree) が近い |
 | [ ] | `C-c a` | anything-choice (eshell では anything-eshell) | 3408 | |
