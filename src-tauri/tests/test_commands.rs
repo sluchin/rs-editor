@@ -196,3 +196,31 @@ fn test_read_image_refuses_other_files_and_big_or_missing_ones() {
         .unwrap_err()
         .contains("too large"));
 }
+
+#[test]
+fn test_edit_line_uses_the_kill_ring_and_the_clipboard() {
+    use rseditor::commands::{edit_line, LineRequest};
+    use rseditor_core::kill_ring::KillRing;
+    use rseditor_core::line_edit::LastEdit;
+
+    let request = |key: &str, clipboard: Option<&str>| LineRequest {
+        key: key.to_string(),
+        text: "abc".to_string(),
+        cursor: 1,
+        last: LastEdit::Other,
+        clipboard: clipboard.map(str::to_string),
+    };
+    let mut ring = KillRing::new();
+    let reply = edit_line(&request("C-k", None), &mut ring).unwrap();
+    assert_eq!((reply.text.as_str(), reply.cursor), ("a", 1));
+    assert_eq!(reply.killed.as_deref(), Some("bc"));
+    // クリップボードが kill-ring の先頭と同じか空なら, 足さない
+    for clipboard in [None, Some(""), Some("bc")] {
+        edit_line(&request("C-y", clipboard), &mut ring).unwrap();
+        assert_eq!(ring.len(), 1);
+    }
+    let reply = edit_line(&request("C-y", Some("out")), &mut ring).unwrap();
+    assert_eq!(reply.text, "aoutbc");
+    assert_eq!(ring.len(), 2);
+    assert_eq!(edit_line(&request("RET", None), &mut ring), None);
+}

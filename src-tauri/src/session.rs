@@ -61,6 +61,9 @@ pub trait Front: Send + Sync {
     /// 画面で `C-g` を押したか (押していれば, 押したことを忘れて `true`).
     /// 入力の列で `C-g` が順番を待っている間も, キーボードマクロの繰り返しを止めるため.
     fn interrupted(&self) -> bool;
+
+    /// エディタを受け取ります. ミニバッファの行の編集が, エディタの kill-ring を使う.
+    fn share_editor(&self, _editor: Arc<Mutex<Editor>>) {}
 }
 
 /// 画面からの入力.
@@ -546,6 +549,7 @@ impl<F: Front> Session<F> {
         let messages = editor.get_buffer_create(MESSAGES_BUFFER);
         messages.set_read_only(true);
         let editor = Arc::new(Mutex::new(editor));
+        front.share_editor(editor.clone());
         let keymap = Arc::new(Mutex::new(Keymap::default()));
         let ui = SessionUi {
             front,

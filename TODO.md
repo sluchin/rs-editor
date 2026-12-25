@@ -408,7 +408,7 @@
 - [x] `M-x` で、コマンドのキーを知らせる (「You can run the command ... with C-x ...」。`suggest-key-bindings`)。Emacs は、知らせたあと 2 秒待つ (`sit-for`)。待たない。
 - [ ] `M-X` (execute-extended-command-for-buffer) は、モードに合うコマンドだけを出す。
 - [x] `C-u M-x` などの、前置引数を付けたコマンドの実行 (`tests/batch/cases/108`)。
-- [ ] ミニバッファの中での、エディタのキー (`C-a`、`C-k`、`M-d`、`C-y` など)。今は入力欄 (`input`) のキーだけ。
+- [x] ミニバッファの中での、エディタのキー (`C-a`、`C-e`、`C-b`、`C-f`、`M-b`、`M-f`、`C-d`、`C-k`、`M-d`、`M-DEL`、`C-y`、`M-y`)。kill-ring はエディタと同じ。Emacs と違い、`C-w`、`M-w`、`C-t`、`C-/`、前置引数は無く、`C-y` していないときの `M-y` は何もしない。画面のアプリは、`select-enable-clipboard` が `nil` でもクリップボードを使う。
 
 ### Lisp
 
@@ -569,8 +569,8 @@
 - [x] ツリー: 幅を変える (右の端を引く、`{` と `}`)、ファイルとディレクトリを作る (`a`、`A`)、名前を変える (`r`)、消す (`d` のあと `y`)。ヘッダーの `+` でも作れる。
 - [x] ツリー: 窓にフォーカスが戻ったら読み直す (ファイルの監視はしない)、根を選ぶコマンド (`M-x project-tree-set-root`)、前に出していたツリーを起動のときに同じ根で出す (出しているか、根、幅を localStorage に覚える)。
 - [x] `*grep*` の中のキー: `n` / `p`, `g` (探し直す), `TAB` / `S-TAB`, `M-{` / `M-}`, `q`。
-- [ ] `*grep*` の `C-c C-k` (止める)。
-- [ ] grep: 探しているあいだに、見つけた行を順に出す (今は終わってから出す)。止める (`C-c C-k`)。
+- [x] `*grep*` の `C-c C-k` (kill-compilation)。探すのはコマンドの中で動くので、止めるのは `C-g`。
+- [x] grep: 探しているあいだに、見つけた行を順に出す。`C-g` で止める。
 
 ## Phase 16: 起動の引数 (Emacs の Initial options)
 
@@ -803,7 +803,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 - [x] エラーの違い: `wrong-number-of-arguments`、`args-out-of-range` (Phase 21)。小。
 - [x] grep: `rgrep` / `lgrep` / `zrgrep` / `find-grep`、`*grep*` の中のキー、探しながら出すこと、`C-g` で止めることは完了 (Phase 12, 14, 15)。
 - [x] ツリー (サイドバー): 今のファイルまで開くこと、キーで動かすこと、幅を変えること、ファイルの作成・名前の変更・削除、読み直し、根を選ぶコマンド、起動のときの復元、幅を覚えること (Phase 15)。
-- [ ] `C-x SPC` (rectangle-mark-mode)、`bookmark-delete` / `bookmark-rename`、`C-x C-k x` (kmacro-to-register) は完了。rectangle-mark-mode の矩形の強調、`C-y` / `C-o` / `C-t` / `C-x C-x` も完了 (Phase 14)。
+- [x] `C-x SPC` (rectangle-mark-mode)、`bookmark-delete` / `bookmark-rename`、`C-x C-k x` (kmacro-to-register) は完了。rectangle-mark-mode の矩形の強調、`C-y` / `C-o` / `C-t` / `C-x C-x` も完了 (Phase 14)。
 - [x] 候補の一覧で選ぶ、補完のスタイル (Phase 14)。
 - [x] キーボードマクロ: `C-x C-k ...` (環、数え上げ、キーへの割り当て)、`C-x C-k r`、`C-x q` は完了。直すこと (edit-kbd-macro) と、1 つずつ動かすことも完了。`C-u C-x q` は、残り (Phase 14)。
 - [x] `imenu` (`M-g i`)、`eldoc-mode`、`ielm`、`eval-defun` などの評価 (Phase 14)。

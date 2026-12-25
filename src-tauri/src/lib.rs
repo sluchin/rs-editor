@@ -46,6 +46,7 @@ pub fn run() {
             logging::log_frontend_message,
             commands::editor_reply,
             front::session_input,
+            front::minibuffer_edit,
             commands::list_directory,
             commands::create_path,
             commands::rename_path,

@@ -17,6 +17,7 @@ use crate::screen::Screen;
 use rseditor_core::command_loop::LoopUi;
 pub use rseditor_core::command_loop::{printable, read_key_name};
 use rseditor_core::keymap::{buffer_keymap, lookup_in, Keymap, Lookup};
+use rseditor_core::line_edit::{line_edit, Edited, LastEdit, Line};
 use rseditor_core::sync::LockExt;
 
 /// 画面とその状態.
@@ -196,6 +197,8 @@ impl UiHost {
                 .unwrap_or_default(),
         };
         let mut navigator = Navigator::starting_at(history.start, initial, &items);
+        // 直前の行の編集 (続けて切った文字はまとめ, `M-y` は `C-y` の後だけ効く)
+        let mut last = LastEdit::Other;
         loop {
             let text: String = input.iter().collect();
             self.draw(Some(&Minibuffer {
@@ -204,6 +207,7 @@ impl UiHost {
                 cursor,
             }));
             let key = self.read_key()?;
+            let mut next = LastEdit::Other;
             match key.as_str() {
                 "RET" => {
                     if !history.name.is_empty() && history.items.is_none() {
@@ -239,16 +243,6 @@ impl UiHost {
                         input.remove(cursor);
                     }
                 }
-                "C-d" | "<delete>" => {
-                    if cursor < input.len() {
-                        input.remove(cursor);
-                    }
-                }
-                "C-a" | "<home>" => cursor = 0,
-                "C-e" | "<end>" => cursor = input.len(),
-                "C-b" | "<left>" => cursor = cursor.saturating_sub(1),
-                "C-f" | "<right>" => cursor = (cursor + 1).min(input.len()),
-                "C-k" => input.truncate(cursor),
                 "TAB" => {
                     let (completed, shown) = complete(&text, &completion);
                     input = completed.chars().collect();
@@ -256,12 +250,19 @@ impl UiHost {
                     self.state().message = shown;
                 }
                 other => {
-                    if let Some(c) = printable(other) {
+                    let line = Line { text, cursor, last };
+                    let edited = line_edit(other, &line, &mut self.editor.lock_recover().kill_ring);
+                    if let Some(Edited { line, .. }) = edited {
+                        input = line.text.chars().collect();
+                        cursor = line.cursor;
+                        next = line.last;
+                    } else if let Some(c) = printable(other) {
                         input.insert(cursor, c);
                         cursor += 1;
                     }
                 }
             }
+            last = next;
         }
     }
 }

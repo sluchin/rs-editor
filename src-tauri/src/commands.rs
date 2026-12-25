@@ -4,7 +4,10 @@
 
 use std::path::Path;
 
+use rseditor_core::kill_ring::KillRing;
+use rseditor_core::line_edit::{line_edit, Edited, LastEdit, Line};
 use rseditor_core::startup::Options;
+use serde::{Deserialize, Serialize};
 #[cfg(not(tarpaulin_include))]
 use std::sync::Arc;
 
@@ -270,4 +273,63 @@ pub fn home_dir() -> Result<String, String> {
 #[tauri::command]
 pub fn project_root(directory: String) -> String {
     rseditor_core::scheme::system::path_string(&crate::search::project_root(Path::new(&directory)))
+}
+
+/// ミニバッファの行の編集の頼み.
+#[derive(Debug, Clone, Deserialize)]
+pub struct LineRequest {
+    /// キー (Emacs の書き方).
+    pub key: String,
+    /// 入力した文字.
+    pub text: String,
+    /// カーソルの位置 (文字で数える).
+    pub cursor: usize,
+    /// 直前の編集.
+    pub last: LastEdit,
+    /// クリップボードの文字 (`C-y` のときだけ. ほかのアプリが書いた文字を貼るため).
+    pub clipboard: Option<String>,
+}
+
+/// ミニバッファの行の編集の結果.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct LineReply {
+    /// 編集の後の文字.
+    pub text: String,
+    /// カーソルの位置 (文字で数える).
+    pub cursor: usize,
+    /// 次の頼みに渡す, 直前の編集.
+    pub last: LastEdit,
+    /// クリップボードに書く文字 (切ったとき).
+    pub killed: Option<String>,
+}
+
+/// ミニバッファの行の編集をします ([`line_edit`]).
+///
+/// # Arguments
+///
+/// * `request` - 頼み.
+/// * `kill_ring` - エディタの kill-ring.
+///
+/// # Returns
+///
+/// 行の編集のキーでなければ `None`.
+pub fn edit_line(request: &LineRequest, kill_ring: &mut KillRing) -> Option<LineReply> {
+    // kill-ring の先頭と違う文字がクリップボードにあれば, ほかのアプリが書いたものとして入れる
+    if let Some(text) = request.clipboard.as_deref() {
+        if !text.is_empty() && kill_ring.head() != Some(text) {
+            kill_ring.kill_new(text, false);
+        }
+    }
+    let line = Line {
+        text: request.text.clone(),
+        cursor: request.cursor,
+        last: request.last,
+    };
+    let Edited { line, killed } = line_edit(&request.key, &line, kill_ring)?;
+    Some(LineReply {
+        text: line.text,
+        cursor: line.cursor,
+        last: line.last,
+        killed,
+    })
 }

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, KeyboardEvent } from 'react'
 import { emacsKey } from '../lib/keys'
 import { complete, type Completion } from '../lib/complete'
 import { historyText, searchHistory, stepHistory } from '../lib/history'
+import { editLine, isLineKey, NO_EDIT, type LastEdit } from '../lib/lineEdit'
 import '../styles/Minibuffer.css'
 
 /** メッセージを出している状態. */
@@ -146,6 +147,13 @@ export default function Minibuffer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [picked])
 
+  // 行の編集: 直前の編集と, 順に処理するための列 (続けて押したキーが, 前の結果に重なるように)
+  const lastEdit = useRef<LastEdit>(NO_EDIT)
+  const edits = useRef(Promise.resolve())
+  useEffect(() => {
+    lastEdit.current = NO_EDIT
+  }, [inputKey])
+
   // 入力を待つときは, 入力欄にフォーカスを移す
   useEffect(() => {
     if (state.mode !== 'message') {
@@ -213,6 +221,28 @@ export default function Minibuffer({
       // 日本語などの変換中のキー (変換を確定する Enter も) は, IME に任せる
       // (WebKit は, 確定の Enter で isComposing が false でも, keyCode を 229 にする)
       if (e.nativeEvent.isComposing || e.keyCode === 229) return
+
+      // 行の編集 (C-a, C-k, M-d, C-y など)
+      const key = emacsKey(e.nativeEvent)
+      if (isLineKey(key)) {
+        e.preventDefault()
+        const input = e.currentTarget
+        edits.current = edits.current
+          .then(async () => {
+            const edited = await editLine(input, key, lastEdit.current)
+            if (edited === null) return
+            lastEdit.current = edited.last
+            if (edited.changed) {
+              setShown([])
+              setNote({ key: '', text: '' })
+              onInputChange(edited.text, state)
+            }
+          })
+          .catch(() => undefined)
+        return
+      }
+      // 修飾キーだけのほかは, 続けて切ることと, `M-y` を打ち切る
+      if (key !== null) lastEdit.current = NO_EDIT
 
       // 入力の履歴 (M-p と ↑ で古い方へ, M-n と ↓ で新しい方へ. 履歴の先では既定の値)
       const older = (e.altKey && e.key === 'p') || (!e.altKey && e.key === 'ArrowUp')

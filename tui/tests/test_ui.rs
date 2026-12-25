@@ -301,3 +301,16 @@ fn test_kbd_macro_ask_reads_the_keyboard_and_stops_the_macro() {
         "Quit"
     );
 }
+
+#[test]
+fn test_read_string_kills_and_yanks_with_the_kill_ring() {
+    let fx = Fixture::new();
+    // 単語の移動と, 切って貼る (エディタと同じ kill-ring)
+    fx.feed("o n e SPC t w o C-a M-f M-d C-y C-y RET");
+    assert_eq!(
+        fx.app.eval("(read-string \"Q: \")").unwrap(),
+        "\"one two two\""
+    );
+    fx.feed("C-y RET");
+    assert_eq!(fx.app.eval("(read-string \"Q: \")").unwrap(), "\" two\"");
+}
