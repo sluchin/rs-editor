@@ -45,7 +45,8 @@ RETURN-BUFFER is the name of the buffer to go back to when the view ends, or #f.
 (define-command (view-mode . args)
   "Toggle View mode, a minor mode for viewing text but not editing it.
 SPC and DEL scroll, RET and y move by lines, < and > go to the ends, g goes to a line,
-/ and \\ search, n and p repeat the search, q quits and e exits (keeping the buffer)."
+/ and \\ search, n and p repeat the search, q quits and e exits (keeping the buffer).
+ARGS is optionally the argument that turns the mode on or off."
   (let* ((on (if (null? args) (not (view--entry)) (and (car args) #t))))
     (if on
         (unless (view--entry) (view--on #f #f))
@@ -53,7 +54,8 @@ SPC and DEL scroll, RET and y move by lines, < and > go to the ends, g goes to a
     on))
 
 (define-command (view-buffer . args)
-  "Switch to BUFFER, enter View mode, and go back to this buffer when the view ends."
+  "Switch to BUFFER, enter View mode, and go back to this buffer when the view ends.
+ARGS is optionally the buffer name."
   (let ((return (buffer-name))
         (name (window--default-buffer-name args "View buffer")))
     (switch-to-buffer name)
@@ -62,7 +64,8 @@ SPC and DEL scroll, RET and y move by lines, < and > go to the ends, g goes to a
 
 (define-command (view-file . args)
   "View FILE in View mode, and go back to the current buffer when the view ends.
-The buffer is killed at the end if the file was not being visited before."
+The buffer is killed at the end if the file was not being visited before.
+ARGS is optionally the file name."
   (let* ((file (if (null? args) (read-file-name "View file: ") (car args)))
          (return (buffer-name))
          (existing (and (find-buffer-visiting file) #t)))
@@ -76,12 +79,14 @@ The buffer is killed at the end if the file was not being visited before."
   #f)
 
 (define-command (view-goto-line . args)
-  "Go to the line of the numeric argument (the first line without one)."
+  "Go to the line of the numeric argument (the first line without one).
+ARGS is optionally the line number."
   (goto-line (if (pair? args) (car args) (prefix-numeric-value (current-prefix-arg))))
   #f)
 
 (define-command (view-goto-percent . args)
-  "Go to the percent of the buffer given by the numeric argument (the end without one)."
+  "Go to the percent of the buffer given by the numeric argument (the end without one).
+ARGS is optionally the number."
   (let* ((percent (cond ((pair? args) (car args)) ((current-prefix-arg) (prefix-numeric-value (current-prefix-arg))) (else 100)))
          (size (- (point-max) (point-min))))
     (goto-char (+ (point-min) (if (> size 80000) (* (quotient size 100) percent) (quotient (* size percent) 100))))
@@ -148,7 +153,8 @@ The buffer is killed at the end if the file was not being visited before."
   #f)
 
 (define (view--search regexp forward)
-  "Search for REGEXP from point; when there is no match, leave point where it is and say so."
+  "Search for REGEXP from point; when there is no match, leave point where it is and say so.
+FORWARD is true to search forward."
   (set! view--regexp regexp)
   (let ((saved (point)))
     (when (and forward (not (eobp))) (forward-char 1))
@@ -159,12 +165,14 @@ The buffer is killed at the end if the file was not being visited before."
           (message "Can’t find occurrence %d of %s" 1 regexp)))))
 
 (define-command (view-search-regexp-forward . args)
-  "Search forward for the REGEXP that is read."
+  "Search forward for the REGEXP that is read.
+ARGS is optionally the regexp."
   (view--search (if (pair? args) (car args) (read-string "Search forward (regexp): ")) #t)
   #f)
 
 (define-command (view-search-regexp-backward . args)
-  "Search backward for the REGEXP that is read."
+  "Search backward for the REGEXP that is read.
+ARGS is optionally the regexp."
   (view--search (if (pair? args) (car args) (read-string "Search backward (regexp): ")) #f)
   #f)
 

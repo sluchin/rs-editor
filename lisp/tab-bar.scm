@@ -5,8 +5,8 @@
 ;; 画面がタブの行を出す (Emacs の tab-bar-show の 1 と同じ). タブの名前は, 付けなければ, 選んでいるウィンドウのバッファの名前.
 
 (define tab-bar--tabs '()
-  "The tabs, in order.  Each is (NAME CONFIGURATION CAPTION): NAME is the name given
-by `tab-rename' or #f, CONFIGURATION the window configuration saved when the tab
+  "The tabs, in order.
+Each is (NAME CONFIGURATION CAPTION): NAME is the name given by `tab-rename' or #f, CONFIGURATION the window configuration saved when the tab
 was left, and CAPTION the buffer name at that time.")
 
 (define tab-bar--current 0
@@ -80,7 +80,8 @@ was left, and CAPTION the buffer name at that time.")
   (modulo index (length tab-bar--tabs)))
 
 (define-command (tab-new . args)
-  "Create a new tab, right after the current one, that shows the *scratch* buffer in one window."
+  "Create a new tab, right after the current one, that shows the *scratch* buffer in one window.
+ARGS is ignored."
   (tab-bar--ensure)
   (tab-bar--save-current)
   (delete-other-windows)
@@ -94,7 +95,8 @@ was left, and CAPTION the buffer name at that time.")
 
 (define-command (tab-close . args)
   "Close the tab N (the current one if none; N counts from 1) and show the next one.
-It is an error to close the only tab."
+It is an error to close the only tab.
+ARGS is optionally the tab number."
   (tab-bar--ensure)
   (let ((index (if (pair? args) (- (car args) 1) tab-bar--current)))
     (when (or (< index 0) (>= index (length tab-bar--tabs)))
@@ -112,7 +114,8 @@ It is an error to close the only tab."
     #f))
 
 (define-command (tab-close-other . args)
-  "Close all the tabs but the current one."
+  "Close all the tabs but the current one.
+ARGS is ignored."
   (tab-bar--ensure)
   (tab-bar--save-current)
   (set! tab-bar--tabs (list (tab-bar--list-ref tab-bar--tabs tab-bar--current)))
@@ -121,13 +124,15 @@ It is an error to close the only tab."
   #f)
 
 (define-command (tab-next . args)
-  "Switch to the next tab, or N tabs ahead (back if N is negative), wrapping around."
+  "Switch to the next tab, or N tabs ahead (back if N is negative), wrapping around.
+ARGS is optionally the prefix argument."
   (tab-bar--ensure)
   (tab-bar--select (tab-bar--wrap (+ tab-bar--current (tab-bar--count-arg args))))
   #f)
 
 (define-command (tab-previous . args)
-  "Switch to the previous tab, or N tabs back (ahead if N is negative), wrapping around."
+  "Switch to the previous tab, or N tabs back (ahead if N is negative), wrapping around.
+ARGS is optionally the prefix argument."
   (tab-bar--ensure)
   (tab-bar--select (tab-bar--wrap (- tab-bar--current (tab-bar--count-arg args))))
   #f)
@@ -141,7 +146,8 @@ It is an error to close the only tab."
   #f)
 
 (define-command (tab-switch . args)
-  "Switch to the tab named NAME.  Interactively, read the name in the minibuffer with completion."
+  "Switch to the tab named NAME.  Interactively, read the name in the minibuffer with completion.
+ARGS is optionally the name."
   (tab-bar--ensure)
   (let* ((names (tab-bar--names))
          (name (if (pair? args) (car args) (completing-read "Switch to tab by name: " names #f #t)))
@@ -155,7 +161,8 @@ It is an error to close the only tab."
     #f))
 
 (define-command (tab-rename . args)
-  "Give the current tab the name NAME.  An empty name gives it the buffer name again."
+  "Give the current tab the name NAME.  An empty name gives it the buffer name again.
+ARGS is optionally the name."
   (tab-bar--ensure)
   (let* ((name (if (pair? args) (car args) (read-string "Rename tab: ")))
          (tab (tab-bar--list-ref tab-bar--tabs tab-bar--current)))
@@ -166,7 +173,8 @@ It is an error to close the only tab."
     #f))
 
 (define-command (tab-move . args)
-  "Move the current tab N places ahead (back if N is negative), wrapping around."
+  "Move the current tab N places ahead (back if N is negative), wrapping around.
+ARGS is optionally the prefix argument."
   (tab-bar--ensure)
   (let* ((count (length tab-bar--tabs))
          (tab (tab-bar--list-ref tab-bar--tabs tab-bar--current))

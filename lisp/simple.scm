@@ -55,8 +55,8 @@ If it is a number, those commands move to that column of the line they move to."
 (define simple--goto-char goto-char)
 
 (define (simple--match-around regexp)
-  "Return #t if a match for REGEXP in the line contains point, and set the match data to it
-(like thing-at-point-looking-at)."
+  "Return #t if a match for REGEXP in the line contains point, and set the match data.
+(This is like thing-at-point-looking-at)."
   (let ((pt (point))
         (found #f))
     (save-excursion
@@ -87,27 +87,32 @@ The number at point, if it is a natural number, is the default."
 (define-command (goto-char . args)
   "Set point to POSITION, a number.
 Interactively, POSITION is the numeric prefix argument, or read in the minibuffer;
-the default is the natural number at point, and M-n also offers point."
+the default is the natural number at point, and M-n also offers point.
+ARGS is optionally the position."
   (simple--goto-char (if (pair? args) (car args) (simple--read-natnum "Go to char: "))))
 
 (define-command (forward-char . args)
   "Move point N characters forward (backward if N is negative).
-N is the prefix argument, or 1.  Signal an error at the end of the buffer."
+N is the prefix argument, or 1.  Signal an error at the end of the buffer.
+ARGS is optionally the prefix argument."
   (simple--forward-char (simple--arg args)))
 
 (define-command (backward-char . args)
   "Move point N characters backward (forward if N is negative).
-N is the prefix argument, or 1.  Signal an error at the beginning of the buffer."
+N is the prefix argument, or 1.  Signal an error at the beginning of the buffer.
+ARGS is optionally the prefix argument."
   (simple--backward-char (simple--arg args)))
 
 (define-command (left-char . args)
   "Move point N characters to the left (to the right if N is negative).
-The text is written from left to right, so this is backward-char."
+The text is written from left to right, so this is backward-char.
+ARGS is optionally the prefix argument."
   (backward-char (simple--arg args)))
 
 (define-command (right-char . args)
   "Move point N characters to the right (to the left if N is negative).
-The text is written from left to right, so this is forward-char."
+The text is written from left to right, so this is forward-char.
+ARGS is optionally the prefix argument."
   (forward-char (simple--arg args)))
 
 ;; After moving by a line: if the newline before point is invisible, go on to the line beyond (the lines
@@ -147,12 +152,14 @@ Signal an error if there are not N lines: point is then at the end of the buffer
 
 (define-command (next-line . args)
   "Move point to the next line, staying in the same column if possible.
-If goal-column is a number, move to that column instead.  Signal an error at the last line."
+If goal-column is a number, move to that column instead.  Signal an error at the last line.
+ARGS is optionally the prefix argument."
   (simple--move-line (simple--arg args)))
 
 (define-command (previous-line . args)
   "Move point to the previous line, staying in the same column if possible.
-If goal-column is a number, move to that column instead.  Signal an error at the first line."
+If goal-column is a number, move to that column instead.  Signal an error at the first line.
+ARGS is optionally the prefix argument."
   (simple--move-line (- (simple--arg args))))
 
 (define disabled-command-function #t
@@ -163,8 +170,8 @@ If goal-column is a number, move to that column instead.  Signal an error at the
   "The commands that ask before they run when they are invoked from a key or M-x (Emacs marks them disabled).")
 
 (define (simple--disabled-ok command)
-  "Return #t if COMMAND may run now.  A disabled command invoked from a key or M-x asks first:
-n or C-g cancels it, y enables it for the session, SPC runs it once, ! enables all disabled commands."
+  "Return #t if COMMAND may run now.
+A disabled command invoked from a key or M-x asks first: n or C-g cancels it, y enables it for the session, SPC runs it once, ! enables all disabled commands."
   (if (and simple--interactive disabled-command-function (member command disabled-commands))
       (let loop ()
         (let ((key (read-key (format "You have invoked the disabled command %s.  Use this command? (n, y, SPC or !) " command) #t)))
@@ -179,7 +186,8 @@ n or C-g cancels it, y enables it for the session, SPC runs it once, ! enables a
 
 (define-command (set-goal-column . args)
   "Set the current column as the goal column of next-line and previous-line.
-With an argument, clear the goal column."
+With an argument, clear the goal column.
+ARGS is optionally the prefix argument."
   (when (simple--disabled-ok 'set-goal-column)
     (if (simple--raw-arg args)
         (begin
@@ -191,7 +199,8 @@ With an argument, clear the goal column."
 
 (define-command (move-beginning-of-line . args)
   "Move point to the beginning of the line.
-With argument N other than 1, move forward N - 1 lines first."
+With argument N other than 1, move forward N - 1 lines first.
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (if (not (= n 1)) (forward-line (- n 1)))
     (goto-char (line-beginning-position))))
@@ -199,14 +208,16 @@ With argument N other than 1, move forward N - 1 lines first."
 (define-command (move-end-of-line . args)
   "Move point to the end of the line.
 With argument N other than 1, move forward N - 1 lines first.
-If there are not that many lines above, go to the beginning of the buffer."
+If there are not that many lines above, go to the beginning of the buffer.
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (if (and (not (= n 1)) (< (forward-line (- n 1)) 0))
         (goto-char (point-min))
         (goto-char (line-end-position)))))
 
 (define-command (back-to-indentation . args)
-  "Move point to the first non-whitespace character on this line."
+  "Move point to the first non-whitespace character on this line.
+ARGS is ignored."
   (goto-char (line-beginning-position))
   (looking-at "\\s-*")
   (goto-char (min (match-end 0) (line-end-position)))
@@ -216,7 +227,8 @@ If there are not that many lines above, go to the beginning of the buffer."
   "Move point to the beginning of the buffer.
 With numeric argument N, put point N/10 of the way from the beginning.
 Push the mark at the previous position, unless the argument is a list like (4)
-or the mark is active."
+or the mark is active.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (or (pair? arg) (region-active-p) (push-mark (point)))
     (let ((size (- (point-max) (point-min))))
@@ -229,7 +241,8 @@ or the mark is active."
   "Move point to the end of the buffer.
 With numeric argument N, put point N/10 of the way from the end.
 Push the mark at the previous position, unless the argument is a list like (4)
-or the mark is active."
+or the mark is active.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (or (pair? arg) (region-active-p) (push-mark (point)))
     (let ((size (- (point-max) (point-min))))
@@ -241,22 +254,26 @@ or the mark is active."
 (define-command (forward-word . args)
   "Move point forward over N words (backward if N is negative).
 Where a word ends is decided as in Emacs: Japanese kanji followed by kana make one word,
-and so do other runs of characters of the same script."
+and so do other runs of characters of the same script.
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (goto-char (forward-word-position (point) n))))
 
 (define-command (backward-word . args)
-  "Move point backward over N words (forward if N is negative)."
+  "Move point backward over N words (forward if N is negative).
+ARGS is optionally the prefix argument."
   (forward-word (- (simple--arg args))))
 
 (define-command (left-word . args)
   "Move point N words to the left (to the right if N is negative).
-The text is written from left to right, so this is backward-word."
+The text is written from left to right, so this is backward-word.
+ARGS is optionally the prefix argument."
   (backward-word (simple--arg args)))
 
 (define-command (right-word . args)
   "Move point N words to the right (to the left if N is negative).
-The text is written from left to right, so this is forward-word."
+The text is written from left to right, so this is forward-word.
+ARGS is optionally the prefix argument."
   (forward-word (simple--arg args)))
 
 (define (simple--goto-line args prompt relative)
@@ -281,28 +298,33 @@ widen the buffer for good if the line is outside the accessible part."
   "Go to line N, counting from line 1 at the beginning of the buffer.
 N is the argument or the numeric prefix argument; otherwise read it in the minibuffer.
 Push the mark at the previous position, unless the mark is active.
-If the line is outside the narrowed part, widen the buffer."
+If the line is outside the narrowed part, widen the buffer.
+ARGS is optionally the line number."
   (simple--goto-line args "Goto line: " #f))
 
 (define-command (goto-line-relative . args)
   "Go to line N, counting from the line at the beginning of the accessible part.
-N is the argument or the numeric prefix argument; otherwise read it in the minibuffer."
+N is the argument or the numeric prefix argument; otherwise read it in the minibuffer.
+ARGS is optionally the line number."
   (simple--goto-line args "Goto line relative: " #t))
 
 (define-command (scroll-up-command . args)
   "Scroll the text of the window up by almost one window height.
-Signal an error at the end of the buffer."
+Signal an error at the end of the buffer.
+ARGS is ignored."
   (if (eobp) (signal 'end-of-buffer '()))
   (forward-line (- (window-body-height) 2)))
 
 (define-command (scroll-down-command . args)
   "Scroll the text of the window down by almost one window height.
-Signal an error at the beginning of the buffer."
+Signal an error at the beginning of the buffer.
+ARGS is ignored."
   (if (bobp) (signal 'beginning-of-buffer '()))
   (forward-line (- 2 (window-body-height))))
 
 (define (make-string length char . multibyte)
-  "Return a newly created string of length LENGTH, with CHAR in each element."
+  "Return a newly created string of length LENGTH, with CHAR in each element.
+MULTIBYTE is ignored."
   (let ((one (char-to-string char)))
     (let loop ((i 0) (parts '()))
       (if (>= i length) (apply string-append parts) (loop (+ i 1) (cons one parts))))))
@@ -317,7 +339,8 @@ Signal an error at the beginning of the buffer."
 
 (define-command (scroll-left . args)
   "Scroll the selected window to the left by N columns (nearly a window width without an argument).
-Return the new number of columns the window is scrolled.  This is a disabled command."
+Return the new number of columns the window is scrolled.  This is a disabled command.
+ARGS is optionally the argument used instead of the prefix argument."
   (when (simple--disabled-ok 'scroll-left)
     (let ((arg (if (null? args) (current-prefix-arg) (car args))))
       (set-window-hscroll #f (+ (window-hscroll #f)
@@ -325,7 +348,8 @@ Return the new number of columns the window is scrolled.  This is a disabled com
 
 (define-command (scroll-right . args)
   "Scroll the selected window to the right by N columns (nearly a window width without an argument).
-Return the new number of columns the window is scrolled."
+Return the new number of columns the window is scrolled.
+ARGS is optionally the argument used instead of the prefix argument."
   (let ((arg (if (null? args) (current-prefix-arg) (car args))))
     (set-window-hscroll #f (- (window-hscroll #f)
                               (if arg (prefix-numeric-value arg) (- (window-width) 2))))))
@@ -348,7 +372,8 @@ Return the new number of columns the window is scrolled."
   "Center the line point is on, within the width specified by `fill-column'.
 This means adding spaces to the beginning of the line so that all the text
 is centered between the left margin and `fill-column'.
-With a prefix argument N, center N lines (backward when negative)."
+With a prefix argument N, center N lines (backward when negative).
+ARGS is optionally the prefix argument."
   (let ((nlines (let ((arg (simple--raw-arg args))) (and arg (prefix-numeric-value arg)))))
     (let loop ()
       (unless (eqv? nlines 0)
@@ -360,7 +385,8 @@ With a prefix argument N, center N lines (backward when negative)."
   #f)
 
 (define-command (center-region . args)
-  "Center each nonblank line starting in the region (FROM and TO)."
+  "Center each nonblank line starting in the region (FROM and TO).
+ARGS is optionally the start and the end."
   (let* ((from (if (pair? args) (car args) (region-beginning)))
          (to (if (pair? args) (cadr args) (region-end)))
          (low (min from to))
@@ -386,7 +412,8 @@ With a prefix argument N, center N lines (backward when negative)."
   #f)
 
 (define-command (recenter-top-bottom . args)
-  "Put the line of point in the middle of the window."
+  "Put the line of point in the middle of the window.
+ARGS is ignored."
   (recenter))
 
 ;;; Inserting and deleting
@@ -421,7 +448,8 @@ The column of a tab or a wide character can be beyond COLUMN.
 If the optional second argument FORCE is #t and the line is too short, add spaces (and tabs if
 indent-tabs-mode) at the end of the line to reach COLUMN.  If FORCE is another true value and COLUMN
 is in the middle of a tab, change the tab into spaces.
-Interactively, COLUMN is the numeric prefix argument, or read in the minibuffer."
+Interactively, COLUMN is the numeric prefix argument, or read in the minibuffer.
+ARGS is optionally the column and the flag to insert spaces up to the column."
   (let* ((column (cond ((pair? args) (car args))
                        ((current-prefix-arg) (prefix-numeric-value (current-prefix-arg)))
                        (else (read-number "Move to column: "))))
@@ -465,7 +493,8 @@ Interactively, COLUMN is the numeric prefix argument, or read in the minibuffer.
 
 (define-command (newline . args)
   "Insert N newlines.  N is the prefix argument, or 1.
-Signal an error if N is negative."
+Signal an error if N is negative.
+ARGS is optionally the repeat count."
   (let ((n (simple--arg args)))
     (if (< n 0) (error "Repetition argument has to be non-negative"))
     (if (and simple--interactive (null? args)) (delete-selection--delete))
@@ -479,7 +508,8 @@ Signal an error if N is negative."
 
 (define-command (open-line . args)
   "Insert N newlines and leave point before them.  N is the prefix argument, or 1.
-In `rectangle-mark-mode', blank out the rectangle instead, like `open-rectangle'."
+In `rectangle-mark-mode', blank out the rectangle instead, like `open-rectangle'.
+ARGS is optionally the prefix argument."
   (if (simple--rectangle-region-p)
       (begin (open-rectangle) (simple--rectangle-done))
       (let ((n (simple--arg args))
@@ -489,7 +519,8 @@ In `rectangle-mark-mode', blank out the rectangle instead, like `open-rectangle'
 
 (define-command (split-line . args)
   "Split the current line, moving the part beyond point to a new line below.
-The new line gets the same indentation as the column of point."
+The new line gets the same indentation as the column of point.
+ARGS is optionally the prefix argument."
   (skip-chars-forward " \t")
   (let ((column (current-column))
         (here (point))
@@ -508,14 +539,16 @@ The new line gets the same indentation as the column of point."
 (define-command (indent-for-tab-command . args)
   "Indent the current line or the region, or insert whitespace at point.
 In a Lisp buffer, fix the indentation of the line; with an active region, indent the region.
-Elsewhere, move to the next indent point of the previous line (indent-relative)."
+Elsewhere, move to the next indent point of the previous line (indent-relative).
+ARGS is ignored."
   (if (use-region-p)
       (indent-region (region-beginning) (region-end))
       (indent-for-tab-op indent-tabs-mode)))
 
 (define-command (indent-region . args)
   "Indent each nonblank line in the region (the lines from START to END).
-Without arguments, the region is used.  With a third argument COLUMN, indent every nonblank line to COLUMN."
+Without arguments, the region is used.  With a third argument COLUMN, indent every nonblank line to COLUMN.
+ARGS is optionally the start, the end and the column."
   (cond ((null? args) (indent-region (region-beginning) (region-end)))
         ((and (pair? (cddr args)) (caddr args))
          ;; COLUMN: 空でない行を, 全て COLUMN に字下げする
@@ -537,12 +570,14 @@ Without arguments, the region is used.  With a third argument COLUMN, indent eve
          (message "Indenting region...done"))))
 
 (define-command (indent-sexp . args)
-  "Indent each line of the list starting just after point (Lisp buffers only)."
+  "Indent each line of the list starting just after point (Lisp buffers only).
+ARGS is ignored."
   (indent-sexp-op indent-tabs-mode))
 
 (define-command (indent-rigidly . args)
   "Indent all lines starting in the region by ARG columns (the prefix argument, default 1).
-Without START and END, the region is used."
+Without START and END, the region is used.
+ARGS is optionally the start, the end and the argument used instead of the prefix argument."
   (let* ((raw (simple--raw-arg (if (> (length args) 2) (cddr args) '())))
          (n (prefix-numeric-value raw))
          (start (if (null? args) (region-beginning) (car args)))
@@ -571,14 +606,16 @@ Without START and END, the region is used."
       (goto-char target))))
 
 (define-command (tab-to-tab-stop . args)
-  "Insert whitespace at point, then move to the next tab stop (a multiple of 8 columns)."
+  "Insert whitespace at point, then move to the next tab stop (a multiple of 8 columns).
+ARGS is ignored."
   (let ((next (* (+ (quotient (current-column) 8) 1) 8)))
     (simple--delete-space " \t" #t)
     (simple--indent-to next)))
 
 (define-command (set-fill-prefix . args)
   "Set the fill prefix to the current line up to point.
-At the beginning of a line, cancel the fill prefix."
+At the beginning of a line, cancel the fill prefix.
+ARGS is ignored."
   (let ((prefix (buffer-substring (line-beginning-position) (point))))
     (set! fill-prefix (if (equal? prefix "") #f prefix))
     (if fill-prefix
@@ -627,7 +664,8 @@ At the beginning of a line, cancel the fill prefix."
 (define-command (fill-paragraph . args)
   "Fill the paragraph at or after point.
 With an active region (from the keyboard), fill each paragraph of the region.
-In a Lisp buffer, fill the comment or the docstring around point, or break a long line of code."
+In a Lisp buffer, fill the comment or the docstring around point, or break a long line of code.
+ARGS is ignored."
   (cond ((and simple--interactive (use-region-p) (not (= (region-beginning) (region-end))))
          (fill-region))
         ((eq? (syntax-dialect) 'fundamental)
@@ -637,7 +675,8 @@ In a Lisp buffer, fill the comment or the docstring around point, or break a lon
 
 (define-command (fill-region . args)
   "Fill each of the paragraphs in the region.
-Called from Lisp with FROM and TO, fill the paragraphs between them."
+Called from Lisp with FROM and TO, fill the paragraphs between them.
+ARGS is optionally the start, the end and the justification."
   (let* ((from (min (if (null? args) (region-beginning) (car args))
                     (if (null? args) (region-end) (cadr args))))
          (to (max (if (null? args) (region-beginning) (car args))
@@ -660,14 +699,16 @@ Called from Lisp with FROM and TO, fill the paragraphs between them."
   "Column to indent a comment to.")
 
 (define-command (comment-dwim . args)
-  "Comment or uncomment the region, or insert a comment or move to the one on this line."
+  "Comment or uncomment the region, or insert a comment or move to the one on this line.
+ARGS is ignored."
   (let ((region (use-region-p)))
     (comment-dwim-op (and region (mark)) comment-column indent-tabs-mode)
     (if region (set-deactivate-mark #t))))
 
 (define-command (comment-line . args)
   "Comment or uncomment the current line, then move to the next line.
-With an active region, comment or uncomment the lines it covers instead."
+With an active region, comment or uncomment the lines it covers instead.
+ARGS is ignored."
   (if (use-region-p)
       (let ((from (save-excursion (goto-char (region-beginning)) (line-beginning-position)))
             (to (region-end)))
@@ -680,14 +721,16 @@ With an active region, comment or uncomment the lines it covers instead."
         (back-to-indentation))))
 
 (define-command (comment-set-column . args)
-  "Set the comment column to the argument, or to the current column."
+  "Set the comment column to the argument, or to the current column.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (set! comment-column (if (number? arg) arg (current-column)))
     (message "Comment column set to %d" comment-column)))
 
 (define-command (default-indent-new-line . args)
   "Break the line at point and delete the spaces around the break.
-The new line is not indented yet: indentation comes with the indentation commands."
+The new line is not indented yet: indentation comes with the indentation commands.
+ARGS is ignored."
   (newline 1)
   (save-excursion
     (backward-char 1)
@@ -699,7 +742,8 @@ The new line is not indented yet: indentation comes with the indentation command
 (define-command (delete-char . args)
   "Delete the following N characters (previous if N is negative).
 Optional second arg KILLFLAG non-nil means to kill (save in kill ring) instead of delete.
-Interactively, N is the prefix argument, and KILLFLAG is true if there is a prefix argument."
+Interactively, N is the prefix argument, and KILLFLAG is true if there is a prefix argument.
+ARGS is optionally the repeat count and the flag to save the text in the kill ring."
   (let ((n (simple--arg args))
         (kill (if (and (pair? args) (pair? (cdr args))) (cadr args) (and (null? args) (current-prefix-arg)))))
     (if (and simple--interactive (not kill) (delete-selection--delete))
@@ -713,11 +757,13 @@ Interactively, N is the prefix argument, and KILLFLAG is true if there is a pref
     #f))
 
 (define-command (delete-forward-char . args)
-  "Delete the N characters after point (the N characters before point if N is negative)."
+  "Delete the N characters after point (the N characters before point if N is negative).
+ARGS is optionally the prefix argument."
   (delete-char (simple--arg args)))
 
 (define-command (delete-backward-char . args)
-  "Delete the N characters before point (the N characters after point if N is negative)."
+  "Delete the N characters before point (the N characters after point if N is negative).
+ARGS is optionally the prefix argument."
   (delete-char (- (simple--arg args))))
 
 (define (simple--delete-space chars backward-only)
@@ -731,7 +777,8 @@ Interactively, N is the prefix argument, and KILLFLAG is true if there is a pref
 
 (define-command (delete-horizontal-space . args)
   "Delete all spaces and tabs around point.
-With an argument, delete them only before point."
+With an argument, delete them only before point.
+ARGS is optionally the prefix argument."
   (simple--delete-space " \t" (simple--raw-arg args)))
 
 (define (simple--fixup-whitespace)
@@ -747,7 +794,8 @@ With an argument, delete them only before point."
 
 (define-command (just-one-space . args)
   "Delete all spaces and tabs around point, leaving one space (or N spaces).
-If N is negative, delete newlines as well, leaving -N spaces."
+If N is negative, delete newlines as well, leaving -N spaces.
+ARGS is optionally the prefix argument."
   (let* ((n (simple--arg args))
          (chars (if (< n 0) " \t\n\r" " \t")))
     (skip-chars-backward chars)
@@ -769,7 +817,8 @@ If N is negative, delete newlines as well, leaving -N spaces."
 (define-command (cycle-spacing . args)
   "Manipulate the white space around point in a cycle.
 The first call leaves one space (just-one-space), the second deletes all the
-white space, and the third restores it.  Repeat the command to cycle."
+white space, and the third restores it.  Repeat the command to cycle.
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (when (or (not (equal? last-command 'cycle-spacing)) (not simple--cycle-context))
       (let ((original (point)))
@@ -798,7 +847,8 @@ white space, and the third restores it.  Repeat the command to cycle."
 With an argument, join the current line to the following line.
 When BEG and END are given, join all lines in the region they define.
 Interactively, BEG and END are the start and the end of the region if it is
-active (the region is ignored if there is a prefix argument)."
+active (the region is ignored if there is a prefix argument).
+ARGS is optionally the argument used instead of the prefix argument, the start and the end."
   (set-deactivate-mark #t)
   (let* ((interactive (null? args))
          (arg (simple--raw-arg args))
@@ -826,7 +876,8 @@ active (the region is ignored if there is a prefix argument)."
 (define-command (delete-blank-lines . args)
   "On a blank line, delete all the surrounding blank lines, leaving just one.
 On an isolated blank line, delete that one.
-On a nonblank line, delete any blank lines that follow it."
+On a nonblank line, delete any blank lines that follow it.
+ARGS is ignored."
   (let ((this-blank #f) (single-blank #f))
     (save-excursion
       (goto-char (line-beginning-position))
@@ -873,8 +924,8 @@ The terminal app and the batch mode have no clipboard (like Emacs in a terminal)
     (condition-case e (gui-set-selection text) (error #f))))
 
 (define (simple--gui-selection-value)
-  "Return the clipboard text if select-enable-clipboard and another program changed it, or #f
-(Emacs's interprogram-paste-function)."
+  "Return the clipboard text if select-enable-clipboard and another program changed it.
+Otherwise return #f.  (Emacs's interprogram-paste-function)."
   (let ((text (and select-enable-clipboard (condition-case e (gui-selection-value) (error #f)))))
     (and (string? text)
          (not (equal? text ""))
@@ -887,7 +938,8 @@ The terminal app and the batch mode have no clipboard (like Emacs in a terminal)
 
 (define (kill-new string . rest)
   "Make STRING the latest kill in the kill ring, and put it on the clipboard (see select-enable-clipboard).
-If REPLACE (the optional second argument) is true, replace the latest kill instead."
+If REPLACE (the optional second argument) is true, replace the latest kill instead.
+REST is optionally the flag to replace the last kill."
   (apply simple--kill-new string rest)
   (simple--gui-set-selection string)
   #f)
@@ -901,7 +953,8 @@ If REPLACE (the optional second argument) is true, replace the latest kill inste
 (define (current-kill n . rest)
   "Rotate the yanking point by N places, and return that kill.
 If N is zero and another program put text on the clipboard, push that text as the latest kill, and return it.
-If DO-NOT-MOVE (the optional second argument) is true, do not rotate the yanking point."
+If DO-NOT-MOVE (the optional second argument) is true, do not rotate the yanking point.
+REST is optionally the flag not to move the yank pointer."
   (let ((pasted (and (= n 0) (simple--gui-selection-value))))
     (if pasted
         (begin
@@ -918,15 +971,18 @@ If DO-NOT-MOVE (the optional second argument) is true, do not rotate the yanking
       (set! select-enable-clipboard saved))))
 
 (define-command (clipboard-kill-ring-save . args)
-  "Copy the region to the kill ring and to the clipboard (kill-ring-save with select-enable-clipboard)."
+  "Copy the region to the kill ring and to the clipboard (kill-ring-save with select-enable-clipboard).
+ARGS is optionally the start and the end."
   (simple--with-clipboard 'kill-ring-save args))
 
 (define-command (clipboard-kill-region . args)
-  "Kill the region, and put it on the clipboard (kill-region with select-enable-clipboard)."
+  "Kill the region, and put it on the clipboard (kill-region with select-enable-clipboard).
+ARGS is optionally the start and the end."
   (simple--with-clipboard 'kill-region args))
 
 (define-command (clipboard-yank . args)
-  "Insert the clipboard text, or the latest kill (yank with select-enable-clipboard)."
+  "Insert the clipboard text, or the latest kill (yank with select-enable-clipboard).
+ARGS is optionally the argument used instead of the prefix argument."
   (simple--with-clipboard 'yank args))
 
 (define (simple--kill from to)
@@ -967,7 +1023,8 @@ If the previous command was a kill, append the text to its kill."
 (define-command (kill-region . args)
   "Kill the text between point and the mark, or between the two positions FROM and TO.
 The killed text is saved in the kill ring.
-In `rectangle-mark-mode', kill the rectangle instead, like `kill-rectangle'."
+In `rectangle-mark-mode', kill the rectangle instead, like `kill-rectangle'.
+ARGS is optionally the start and the end."
   (cond ((and (null? args) (simple--rectangle-region-p))
          (kill-rectangle)
          (simple--rectangle-done))
@@ -977,7 +1034,8 @@ In `rectangle-mark-mode', kill the rectangle instead, like `kill-rectangle'."
 (define-command (kill-ring-save . args)
   "Save the region in the kill ring, without killing it.
 Called from Lisp with START and END, save the text between them.
-In `rectangle-mark-mode', save the rectangle instead, like `copy-rectangle-as-kill'."
+In `rectangle-mark-mode', save the rectangle instead, like `copy-rectangle-as-kill'.
+ARGS is optionally the start and the end."
   (if (and (null? args) (simple--rectangle-region-p))
       (begin (copy-rectangle-as-kill) (simple--rectangle-done))
       (let ((start (if (null? args) (region-beginning) (car args)))
@@ -988,7 +1046,8 @@ In `rectangle-mark-mode', save the rectangle instead, like `copy-rectangle-as-ki
 (define-command (kill-line . args)
   "Kill the rest of the line; if there are no nonblanks there, kill through the newline.
 With an argument N, kill that many lines from point; a negative N kills backward,
-and 0 kills the text before point on the line.  Signal an error at the end of the buffer."
+and 0 kills the text before point on the line.  Signal an error at the end of the buffer.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args))
         (start (point)))
     (if arg
@@ -1011,7 +1070,8 @@ and 0 kills the text before point on the line.  Signal an error at the end of th
 (define-command (kill-whole-line . args)
   "Kill the current line, with its newline.
 With an argument N, kill that many lines from the current line; a negative N kills
-backward, also killing the preceding newline.  With 0, kill the line without its newline."
+backward, also killing the preceding newline.  With 0, kill the line without its newline.
+ARGS is optionally the argument used instead of the prefix argument."
   (let ((arg (if (null? args) (prefix-numeric-value (current-prefix-arg)) (or (car args) 1))))
     (if (and (> arg 0) (eobp) (save-excursion (forward-line 0) (eobp)))
         (signal 'end-of-buffer '()))
@@ -1058,7 +1118,8 @@ backward, also killing the preceding newline.  With 0, kill the line without its
 (define-command (start-kbd-macro . args)
   "Record subsequent keyboard input, defining a keyboard macro.
 The commands are recorded even as they are executed.
-With a prefix argument (or APPEND), append to the last macro instead of starting a new one."
+With a prefix argument (or APPEND), append to the last macro instead of starting a new one.
+ARGS is optionally the argument used instead of the prefix argument."
   (simple--start-kbd-macro (if (null? args) (current-prefix-arg) (car args)))
   #f)
 
@@ -1066,7 +1127,8 @@ With a prefix argument (or APPEND), append to the last macro instead of starting
   "Finish defining a keyboard macro.
 The definition was started by start-kbd-macro.  The macro is now available for use with
 call-last-kbd-macro.  With numeric arg, repeat the macro now that many times, counting the
-definition just completed as the first repetition.  An argument of zero means repeat until error."
+definition just completed as the first repetition.  An argument of zero means repeat until error.
+ARGS is optionally the argument used instead of the prefix argument."
   (simple--end-kbd-macro)
   (let ((n (cond ((null? args) (prefix-numeric-value (current-prefix-arg)))
                  ((car args) (prefix-numeric-value (car args)))
@@ -1077,7 +1139,8 @@ definition just completed as the first repetition.  An argument of zero means re
 
 (define-command (call-last-kbd-macro . args)
   "Call the last keyboard macro that you defined.
-A prefix argument serves as a repeat count.  Zero means repeat until error."
+A prefix argument serves as a repeat count.  Zero means repeat until error.
+ARGS is optionally the repeat count."
   (if (kbd-macro-defining-p)
       (begin (simple--end-kbd-macro) (execute-kbd-macro last-kbd-macro 1))
       (if (not last-kbd-macro)
@@ -1095,7 +1158,8 @@ A prefix argument serves as a repeat count.  Zero means repeat until error."
 (define-command (kmacro-start-macro . args)
   "Record subsequent keyboard input, defining a keyboard macro.
 Without a prefix argument, the counter is reset to 0.  With a numeric prefix argument, the
-counter is set to it.  With C-u, append to the last macro and keep the counter."
+counter is set to it.  With C-u, append to the last macro and keep the counter.
+ARGS is optionally the argument used instead of the prefix argument."
   (let ((arg (if (null? args) (current-prefix-arg) (car args))))
     (if (kbd-macro-defining-p)
         (message "Already defining keyboard macro.")
@@ -1110,7 +1174,8 @@ counter is set to it.  With C-u, append to the last macro and keep the counter."
 (define-command (kmacro-insert-counter . args)
   "Insert the next value of the keyboard macro counter and increment it.
 With a numeric prefix argument, increment by that amount.  With C-u, insert the previous
-value without incrementing."
+value without incrementing.
+ARGS is optionally the argument used instead of the prefix argument."
   (let ((arg (if (null? args) (current-prefix-arg) (car args))))
     (if (pair? arg)
         (insert (format kmacro-counter-format kmacro-last-counter))
@@ -1124,7 +1189,8 @@ value without incrementing."
   #f)
 
 (define-command (kmacro-start-macro-or-insert-counter . args)
-  "Start defining a keyboard macro, or insert the counter if one is being defined."
+  "Start defining a keyboard macro, or insert the counter if one is being defined.
+ARGS is ignored."
   (if (or (kbd-macro-defining-p) (executing-kbd-macro-p))
       (kmacro-insert-counter)
       (kmacro-start-macro))
@@ -1133,7 +1199,8 @@ value without incrementing."
 (define-command (kmacro-end-macro . args)
   "Finish defining a keyboard macro.
 With numeric arg, repeat the macro now that many times, counting the definition just
-completed as the first repetition.  An argument of zero means repeat until error."
+completed as the first repetition.  An argument of zero means repeat until error.
+ARGS is optionally the repeat count."
   ;; マクロを動かしている間は, マクロを終えるキーを無視する (Emacs と同じ)
   (when (not executing-kbd-macro)
     (if (not (kbd-macro-defining-p))
@@ -1145,7 +1212,8 @@ completed as the first repetition.  An argument of zero means repeat until error
 
 (define-command (kmacro-end-and-call-macro . args)
   "Call the last keyboard macro, ending the definition first if one is in progress.
-A prefix argument serves as a repeat count; zero means repeat until error."
+A prefix argument serves as a repeat count; zero means repeat until error.
+ARGS is optionally the repeat count."
   (if (kbd-macro-defining-p) (kmacro-end-macro 1))
   (if (not last-kbd-macro)
       (error "No kbd macro has been defined")
@@ -1154,14 +1222,16 @@ A prefix argument serves as a repeat count; zero means repeat until error."
   #f)
 
 (define-command (kmacro-end-or-call-macro . args)
-  "End the keyboard macro being defined, or call the last one."
+  "End the keyboard macro being defined, or call the last one.
+ARGS is ignored."
   (if (kbd-macro-defining-p)
       (kmacro-end-macro)
       (call-last-kbd-macro))
   #f)
 
 (define-command (kmacro-name-last-macro . args)
-  "Assign a name to the last keyboard macro defined."
+  "Assign a name to the last keyboard macro defined.
+ARGS is optionally the name."
   (if (not last-kbd-macro)
       (error "No keyboard macro defined")
       (let ((name (if (null? args) (read-string "Name for last kbd macro: ") (car args))))
@@ -1184,7 +1254,8 @@ A prefix argument serves as a repeat count; zero means repeat until error."
 
 (define (simple--casify-word mode args)
   "Convert the N words after point (before point if N is negative) with MODE.
-Point moves to the end of the converted text, except for a negative N."
+Point moves to the end of the converted text, except for a negative N.
+ARGS is optionally the prefix argument."
   (let* ((start (point))
          (far (save-excursion (forward-word (simple--arg args)) (point))))
     (goto-char (casify-region mode start far))
@@ -1192,61 +1263,71 @@ Point moves to the end of the converted text, except for a negative N."
 
 (define-command (upcase-region . args)
   "Convert the region to upper case.
-Called from Lisp with the two positions BEG and END, convert the text between them."
+Called from Lisp with the two positions BEG and END, convert the text between them.
+ARGS is optionally the start and the end."
   (and (simple--disabled-ok 'upcase-region) (simple--casify-region "upcase" args)))
 
 (define-command (downcase-region . args)
   "Convert the region to lower case.
-Called from Lisp with the two positions BEG and END, convert the text between them."
+Called from Lisp with the two positions BEG and END, convert the text between them.
+ARGS is optionally the start and the end."
   (and (simple--disabled-ok 'downcase-region) (simple--casify-region "downcase" args)))
 
 (define-command (upcase-initials-region . args)
   "Upcase the initial of each word in the region.
 Subsequent letters of each word are not changed.
-Called from Lisp with the two positions BEG and END, convert the text between them."
+Called from Lisp with the two positions BEG and END, convert the text between them.
+ARGS is optionally the start and the end."
   (simple--casify-region "upcase-initials" args))
 
 (define-command (capitalize-region . args)
   "Convert the region to capitalized form.
 Capitalized form means each word's first character is upper case and the rest lower case.
-Called from Lisp with the two positions BEG and END, convert the text between them."
+Called from Lisp with the two positions BEG and END, convert the text between them.
+ARGS is optionally the start and the end."
   (simple--casify-region "capitalize" args))
 
 (define-command (upcase-word . args)
   "Convert to upper case from point to end of word, moving over.
 With argument N, do this to that many words; a negative N converts the words before point
-and leaves point where it is."
+and leaves point where it is.
+ARGS is optionally the repeat count."
   (simple--casify-word "upcase" args))
 
 (define-command (downcase-word . args)
   "Convert to lower case from point to end of word, moving over.
 With argument N, do this to that many words; a negative N converts the words before point
-and leaves point where it is."
+and leaves point where it is.
+ARGS is optionally the repeat count."
   (simple--casify-word "downcase" args))
 
 (define-command (capitalize-word . args)
   "Capitalize from point to the end of word, moving over.
 With argument N, capitalize that many words; a negative N converts the words before point
-and leaves point where it is."
+and leaves point where it is.
+ARGS is optionally the repeat count."
   (simple--casify-word "capitalize" args))
 
 (define-command (kill-word . args)
   "Kill the characters forward until the end of a word.
-With argument N, kill that many words."
+With argument N, kill that many words.
+ARGS is optionally the prefix argument."
   (let ((start (point)))
     (forward-word (simple--arg args))
     (simple--kill start (point))))
 
 (define-command (backward-kill-word . args)
   "Kill the characters backward until the beginning of a word.
-With argument N, kill that many words."
+With argument N, kill that many words.
+ARGS is optionally the prefix argument."
   (let ((start (point)))
     (backward-word (simple--arg args))
     (simple--kill start (point))))
 
 (define-command (zap-to-char . args)
   "Kill up to and including the Nth occurrence of CHAR.
-Interactively, N is the prefix argument and CHAR is read as a key."
+Interactively, N is the prefix argument and CHAR is read as a key.
+ARGS is optionally the repeat count and the character."
   (let ((n (if (null? args) (prefix-numeric-value (current-prefix-arg)) (car args)))
         (char (if (or (null? args) (null? (cdr args)))
                   (let ((key (read-key "Zap to char: ")))
@@ -1257,7 +1338,8 @@ Interactively, N is the prefix argument and CHAR is read as a key."
 
 (define-command (append-next-kill . args)
   "Cause the following command, if it is a kill, to append to the previous kill.
-Interactively, it takes effect after this command."
+Interactively, it takes effect after this command.
+ARGS is optionally the argument used instead of the prefix argument."
   (if (or (null? args) (car args))
       (begin
         (set! this-command 'kill-region)
@@ -1265,7 +1347,8 @@ Interactively, it takes effect after this command."
       (set! last-command 'kill-region)))
 
 (define-command (ignore-preserving-kill-region . args)
-  "Do nothing, but keep the kill that the previous command made for the next kill."
+  "Do nothing, but keep the kill that the previous command made for the next kill.
+ARGS is ignored."
   (if (equal? last-command 'kill-region) (set! this-command 'kill-region)))
 
 (define-command (yank . args)
@@ -1273,7 +1356,8 @@ Interactively, it takes effect after this command."
 With a plain prefix argument (C-u), leave point at the start and the mark at the end.
 With a number N, insert the Nth most recent kill; with -, the second most recent.
 In `rectangle-mark-mode', insert the last killed rectangle at the upper left corner of the
-rectangle instead, like `yank-rectangle'."
+rectangle instead, like `yank-rectangle'.
+ARGS is optionally the argument used instead of the prefix argument."
   (if (simple--rectangle-region-p)
       (simple--yank-rectangle)
       (begin
@@ -1297,7 +1381,8 @@ rectangle instead, like `yank-rectangle'."
 (define-command (yank-pop . args)
   "Replace the text just yanked with the previous kill in the kill ring.
 With an argument N, use the Nth previous kill.  If the previous
-command was not a yank, read a kill from the kill ring in the minibuffer."
+command was not a yank, read a kill from the kill ring in the minibuffer.
+ARGS is optionally the prefix argument."
   (if (not (equal? last-command 'yank))
       ;; 直前が yank でなければ, kill-ring から選んで入れる (Emacs 28 以降と同じ)
       (let ((count (kill-ring-length)))
@@ -1325,7 +1410,8 @@ command was not a yank, read a kill from the kill ring in the minibuffer."
 
 (define-command (insert-buffer . args)
   "Insert after point the contents of BUFFER, and leave point before it and the mark after it.
-Interactively, read the name of BUFFER in the minibuffer."
+Interactively, read the name of BUFFER in the minibuffer.
+ARGS is optionally the buffer name."
   (let* ((name (if (null? args)
                    (completing-read "Insert buffer: " (buffer-list) #f #t)
                    (car args)))
@@ -1333,7 +1419,8 @@ Interactively, read the name of BUFFER in the minibuffer."
     (push-mark (save-excursion (insert text) (point)))))
 
 (define (simple--transpose mover arg)
-  "Transpose the objects that MOVER moves over, as transpose-chars, transpose-words and transpose-lines do."
+  "Transpose the objects that MOVER moves over, as transpose-chars, transpose-words and transpose-lines do.
+ARG is the number of times to move the object."
   (simple--transpose-pairs
    (lambda (x)
      (let* ((first (begin (mover x) (point)))
@@ -1342,7 +1429,8 @@ Interactively, read the name of BUFFER in the minibuffer."
    arg))
 
 (define (simple--transpose-pairs aux arg)
-  "Transpose the objects whose start and end AUX returns (a list of two positions) for a direction."
+  "Transpose the objects whose start and end AUX returns (a list of two positions) for a direction.
+ARG is the number of times to move the object."
   (let ()
     (cond ((= arg 0)
            (let ((pos1 #f) (pos2 #f))
@@ -1388,7 +1476,8 @@ Interactively, read the name of BUFFER in the minibuffer."
   "Interchange the characters around point, and move point forward over them.
 At the end of a line, the previous two characters are interchanged.
 With argument N, drag the character before point forward over N other characters.
-In `rectangle-mark-mode', replace the rectangle contents with a string, like `string-rectangle'."
+In `rectangle-mark-mode', replace the rectangle contents with a string, like `string-rectangle'.
+ARGS is optionally the prefix argument."
   (if (simple--rectangle-region-p)
       (begin (string-rectangle) (simple--rectangle-done))
       (begin
@@ -1398,12 +1487,14 @@ In `rectangle-mark-mode', replace the rectangle contents with a string, like `st
 
 (define-command (transpose-words . args)
   "Interchange the words around point, and move point over the second.
-With argument N, drag the word before or around point forward over N other words."
+With argument N, drag the word before or around point forward over N other words.
+ARGS is optionally the prefix argument."
   (simple--transpose forward-word (simple--arg args)))
 
 (define-command (transpose-lines . args)
   "Exchange the current line and the previous line, and leave point after both.
-With argument N, move the previous line past N lines."
+With argument N, move the previous line past N lines.
+ARGS is optionally the prefix argument."
   (simple--transpose
    (lambda (n)
      (if (> n 0)
@@ -1438,7 +1529,8 @@ With argument N, move the previous line past N lines."
 (define-command (quoted-insert . args)
   "Read a character and insert it as it is, N times.
 A control key inserts its control character (C-x inserts ^X), a Meta key the character with the
-eighth bit set (M-a inserts the character 225), RET inserts a carriage return."
+eighth bit set (M-a inserts the character 225), RET inserts a carriage return.
+ARGS is optionally the prefix argument."
   (let ((char (char-to-string (simple--quoted-code (read-key "C-q-")))))
     (let loop ((n (simple--arg args)))
       (when (> n 0)
@@ -1453,7 +1545,8 @@ eighth bit set (M-a inserts the character 225), RET inserts a carriage return."
 (define-command (push-mark-command . args)
   "Set the mark at point; with an argument, set it even if it is already there.
 If the mark is already at point, activate it instead.  The second argument
-NOMSG, if true, suppresses the message."
+NOMSG, if true, suppresses the message.
+ARGS is optionally the argument used instead of the prefix argument and the flag to suppress the message."
   (let ((arg (simple--raw-arg args))
         (nomsg (and (pair? args) (pair? (cdr args)) (cadr args)))
         (old (mark)))
@@ -1464,7 +1557,8 @@ NOMSG, if true, suppresses the message."
           (if (not nomsg) (message "Mark activated"))))))
 
 (define-command (pop-to-mark-command . args)
-  "Jump to the mark, and pop a new position for the mark off the mark ring."
+  "Jump to the mark, and pop a new position for the mark off the mark ring.
+ARGS is ignored."
   (if (not (mark))
       (error "No mark set in this buffer")
       (begin
@@ -1473,7 +1567,8 @@ NOMSG, if true, suppresses the message."
         (pop-mark))))
 
 (define-command (pop-global-mark . args)
-  "Pop off the global mark ring and jump to the top location."
+  "Pop off the global mark ring and jump to the top location.
+ARGS is ignored."
   (let* ((entry (global-mark-pop))
          (name (car entry))
          (position (cadr entry)))
@@ -1484,7 +1579,8 @@ NOMSG, if true, suppresses the message."
   "Set the mark where point is, and activate it; or jump to the mark.
 With a plain prefix argument (C-u), jump to the mark and pop the mark ring.
 With C-u C-u, set the mark and activate it without the special cases.
-Repeated, it activates or deactivates the mark."
+Repeated, it activates or deactivates the mark.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (cond
      ((and (pair? arg) (> (prefix-numeric-value arg) 4))
@@ -1509,7 +1605,8 @@ Repeated, it activates or deactivates the mark."
   "Put the mark where point is now, and point where the mark is now.
 The mark is activated, unless there is an argument (which deactivates it).
 In `rectangle-mark-mode', move point and the mark to the other pair of corners, on their own lines,
-so that the rectangle stays the same; with an argument, exchange them as usual."
+so that the rectangle stays the same; with an argument, exchange them as usual.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args))
         (old (mark)))
     (if (not old) (error "No mark set in this buffer"))
@@ -1541,14 +1638,16 @@ so that the rectangle stays the same; with an argument, exchange them as usual."
       (activate-mark)))
 
 (define-command (mark-whole-buffer . args)
-  "Put point at the beginning and the mark at the end of the buffer."
+  "Put point at the beginning and the mark at the end of the buffer.
+ARGS is ignored."
   (push-mark (point))
   (push-mark (point-max) #f #t)
   (goto-char (point-min)))
 
 (define-command (mark-word . args)
   "Set the mark at the end of the next word, or extend the region by a word.
-With argument N, do it for N words (backward if N is negative)."
+With argument N, do it for N words (backward if N is negative).
+ARGS is optionally the argument used instead of the prefix argument and the flag to extend the region."
   (let ((arg (simple--raw-arg args))
         (allow-extend (simple--allow-extend args)))
     (cond ((and allow-extend
@@ -1568,13 +1667,15 @@ With argument N, do it for N words (backward if N is negative)."
                       #f #t)))))
 
 (define-command (keyboard-quit . args)
-  "Deactivate the mark and cancel the running command by signaling a quit."
+  "Deactivate the mark and cancel the running command by signaling a quit.
+ARGS is ignored."
   (deactivate-mark)
   (signal 'quit '()))
 
 (define-command (keyboard-escape-quit . args)
-  "Exit the current mode in a general sense: deactivate the region, clear a prefix
-argument, or go back to just one window."
+  "Exit the current mode in a general sense.
+That is, deactivate the region, clear a prefix argument, or go back to just one window.
+ARGS is ignored."
   (cond ((equal? last-command 'mode-exited) #f)
         ((region-active-p) (deactivate-mark))
         ((current-prefix-arg) #f)
@@ -1604,13 +1705,15 @@ argument, or go back to just one window."
 (define-command (universal-argument . args)
   "Begin a numeric argument for the following command.
 Digits or minus sign following it make up the numeric argument.
-C-u without digits or minus sign provides 4 as argument."
+C-u without digits or minus sign provides 4 as argument.
+ARGS is ignored."
   (simple--prefix-state)
   (set! prefix-arg (list 4))
   (set! universal-argument-mode #t))
 
 (define-command (universal-argument-more . args)
-  "Multiply the prefix argument by 4 (C-u after C-u), or end the argument after digits."
+  "Multiply the prefix argument by 4 (C-u after C-u), or end the argument after digits.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (simple--prefix-state)
     (set! prefix-arg (cond ((pair? arg) (list (* 4 (car arg))))
@@ -1619,7 +1722,8 @@ C-u without digits or minus sign provides 4 as argument."
     (if (pair? prefix-arg) (set! universal-argument-mode #t))))
 
 (define-command (digit-argument . args)
-  "Part of the numeric argument for the next command: add the digit of the key."
+  "Part of the numeric argument for the next command: add the digit of the key.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args))
         (digit (simple--event-digit)))
     (simple--prefix-state)
@@ -1635,7 +1739,8 @@ C-u without digits or minus sign provides 4 as argument."
   (message "%s is undefined" last-command-event))
 
 (define-command (negative-argument . args)
-  "Begin a negative numeric argument for the next command, or negate it."
+  "Begin a negative numeric argument for the next command, or negate it.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (simple--prefix-state)
     (set! prefix-arg (cond ((number? arg) (- arg))
@@ -1657,9 +1762,10 @@ C-u without digits or minus sign provides 4 as argument."
           (else char))))
 
 (define-command (what-cursor-position . args)
-  "Print information about the cursor position in the echo area:
-the character after point with its codes, the position, and the column.
-In a narrowed buffer, also show the accessible range as <BEG-END>."
+  "Print information about the cursor position in the echo area.
+It is the character after point with its codes, the position, and the column.
+In a narrowed buffer, also show the accessible range as <BEG-END>.
+ARGS is ignored."
   (let* ((total (buffer-size))
          (pos (point))
          (percent (simple--round-percent (- pos 1) (max 1 total)))
@@ -1726,7 +1832,8 @@ In a narrowed buffer, also show the accessible range as <BEG-END>."
         sentences))))
 
 (define (simple--count-words-format label start end)
-  "Return the message about the lines, sentences, words and characters between START and END."
+  "Return the message about the lines, sentences, words and characters between START and END.
+LABEL is the word that starts the message."
   (let ((lines (simple--count-lines start end))
         (sentences (simple--count-sentences start end))
         (words (simple--count-words start end))
@@ -1740,7 +1847,8 @@ In a narrowed buffer, also show the accessible range as <BEG-END>."
 
 (define-command (count-words-region . args)
   "Print the number of lines, sentences, words and characters in the region.
-With a prefix argument, report on the whole buffer."
+With a prefix argument, report on the whole buffer.
+ARGS is optionally the start and the end."
   (if (and (pair? args) (pair? (cdr args)))
       (simple--count-words (car args) (cadr args))
       (if (current-prefix-arg)
@@ -1758,7 +1866,8 @@ With a prefix argument, report on the whole buffer."
 
 (define-command (set-fill-column . args)
   "Set fill-column to the argument.  With C-u, use the current column.
-Interactively without a prefix argument, read the column in the minibuffer (the current column is the default)."
+Interactively without a prefix argument, read the column in the minibuffer (the current column is the default).
+ARGS is optionally the argument used instead of the prefix argument."
   (let ((arg (cond ((pair? args) (car args))
                    ((current-prefix-arg) (current-prefix-arg))
                    (else (read-number (format "Change fill-column from %s to: " fill-column) (current-column))))))
@@ -1771,20 +1880,23 @@ Interactively without a prefix argument, read the column in the minibuffer (the 
 
 (define-command (toggle-truncate-lines . args)
   "Toggle truncating of long lines for the current buffer.
-With a positive argument, truncate; with zero or a negative one, wrap."
+With a positive argument, truncate; with zero or a negative one, wrap.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (set! truncate-lines (if (not arg) (not truncate-lines) (> (prefix-numeric-value arg) 0)))
     (message "Truncate long lines %s" (if truncate-lines "enabled" "disabled"))))
 
 (define-command (toggle-debug-on-error . args)
   "Toggle `debug-on-error'.
-When it is non-nil, a command that fails shows the error and the forms being evaluated in the `*Backtrace*' buffer."
+When it is non-nil, a command that fails shows the error and the forms being evaluated in the `*Backtrace*' buffer.
+ARGS is ignored."
   (set! debug-on-error (not debug-on-error))
   (message "Debug on Error %s globally" (if debug-on-error "enabled" "disabled")))
 
 (define-command (set-selective-display . args)
   "Set selective-display to the argument; clear it if there is none.
-When it is a number, lines indented by that many columns or more are not displayed."
+When it is a number, lines indented by that many columns or more are not displayed.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (set! selective-display (and arg (prefix-numeric-value arg)))
     (message "selective-display set to %s." (if selective-display selective-display "nil"))))
@@ -1901,7 +2013,8 @@ The value is what is left to undo (a list, #t or empty).  It is keyed by the len
 With a number N, undo N groups of changes.  After the other commands, the
 undo starts again from the newest change, so undoing an undo redoes the change.
 When the mark is active, or with \\[universal-argument] alone, undo only the changes
-in the region."
+in the region.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (set! this-command 'undo-start)
     (when (not (and (equal? last-command 'undo)
@@ -1931,7 +2044,8 @@ in the region."
                               (if simple--undo-in-region " in region" ""))))))
 
 (define-command (undo-redo . args)
-  "Undo the last N undos, that is redo the last N changes that were undone."
+  "Undo the last N undos, that is redo the last N changes that were undone.
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (if (not (simple--last-change-was-undo-p (buffer-undo-list)))
         (error "No undone changes to redo")
@@ -1950,23 +2064,28 @@ in the region."
 (define simple--other-window other-window)
 
 (define-command (split-window-below . args)
-  "Split the selected window into two windows, one above the other."
+  "Split the selected window into two windows, one above the other.
+ARGS is ignored."
   (split-window 'below))
 
 (define-command (split-window-right . args)
-  "Split the selected window into two windows side by side."
+  "Split the selected window into two windows side by side.
+ARGS is ignored."
   (split-window 'right))
 
 (define-command (delete-window . args)
-  "Delete the selected window, or the window given as the argument."
+  "Delete the selected window, or the window given as the argument.
+ARGS is optionally the window."
   (apply simple--delete-window args))
 
 (define-command (delete-other-windows . args)
-  "Make the selected window fill the screen."
+  "Make the selected window fill the screen.
+ARGS is ignored."
   (simple--delete-other-windows))
 
 (define-command (other-window . args)
-  "Select another window.  With argument N, select the Nth window after this one."
+  "Select another window.  With argument N, select the Nth window after this one.
+ARGS is optionally the prefix argument."
   (simple--other-window (simple--arg args)))
 
 (define (simple--modified-file-buffers)
@@ -1976,7 +2095,8 @@ in the region."
 
 (define-command (save-buffers-kill-terminal . args)
   "Offer to save the modified buffers, and exit the editor.
-Ask once more if modified buffers remain."
+Ask once more if modified buffers remain.
+ARGS is ignored."
   (let ((locked (filter (lambda (name) (emacs-lock--locked-p name)) (buffer-list))))
     (if (pair? locked)
         (error "Emacs cannot exit because buffer \"%s\" is locked" (car locked))))
@@ -2012,7 +2132,8 @@ Ask once more if modified buffers remain."
 (define-command (transpose-sexps . args)
   "Like transpose-chars, but applies to sexps.  Point must be between the two sexps.
 With argument N, drag the sexp before point forward past N other sexps (backward if negative).
-With zero, interchange the sexps ending at or after point and at or after mark."
+With zero, interchange the sexps ending at or after point and at or after mark.
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (if simple--interactive
         (condition-case e
@@ -2022,12 +2143,14 @@ With zero, interchange the sexps ending at or after point and at or after mark."
 
 (define-command (transpose-sentences . args)
   "Interchange the current sentence with the next one.
-With argument N, move the current sentence past N sentences."
+With argument N, move the current sentence past N sentences.
+ARGS is optionally the prefix argument."
   (simple--transpose forward-sentence (simple--arg args)))
 
 (define-command (transpose-paragraphs . args)
   "Interchange the current paragraph with the next one.
-With argument N, move the current paragraph past N paragraphs."
+With argument N, move the current paragraph past N paragraphs.
+ARGS is optionally the prefix argument."
   (simple--transpose forward-paragraph (simple--arg args)))
 
 ;;; Pages
@@ -2051,7 +2174,8 @@ With argument N, move the current paragraph past N paragraphs."
 
 (define-command (forward-page . args)
   "Move forward to page boundary.  With argument N, repeat, or go back if negative.
-A page boundary is a line that starts with a form feed."
+A page boundary is a line that starts with a form feed.
+ARGS is optionally the prefix argument."
   (let loop ((count (simple--arg args)))
     (cond ((and (> count 0) (not (eobp)))
            (if (and (bolp) (equal? (char-after) simple--page-mark))
@@ -2075,12 +2199,14 @@ A page boundary is a line that starts with a form feed."
            (loop (+ count 1))))))
 
 (define-command (backward-page . args)
-  "Move backward to page boundary.  With argument N, repeat, or go forward if negative."
+  "Move backward to page boundary.  With argument N, repeat, or go forward if negative.
+ARGS is optionally the prefix argument."
   (forward-page (- (simple--arg args))))
 
 (define-command (mark-page . args)
   "Put the mark at the end of the page and point at the beginning.
-With argument N, mark the page N pages forward (backward if negative)."
+With argument N, mark the page N pages forward (backward if negative).
+ARGS is optionally the prefix argument."
   (let ((arg (let ((raw (simple--raw-arg args))) (if raw (prefix-numeric-value raw) 0))))
     (cond ((> arg 0) (forward-page arg))
           ((< arg 0) (forward-page (- arg 1))))
@@ -2096,7 +2222,8 @@ With argument N, mark the page N pages forward (backward if negative)."
 (define-command (narrow-to-region . args)
   "Restrict editing in this buffer to the current region.
 The rest of the text becomes temporarily invisible and unchangeable.
-Called from Lisp with START and END, restrict to that range instead."
+Called from Lisp with START and END, restrict to that range instead.
+ARGS is optionally the start and the end."
   (when (or (pair? args) (simple--disabled-ok 'narrow-to-region))
     (if (and (pair? args) (pair? (cdr args)))
         (simple--narrow-to-region (car args) (cadr args))
@@ -2108,14 +2235,16 @@ Called from Lisp with START and END, restrict to that range instead."
 
 (define-command (erase-buffer . args)
   "Delete the entire contents of the current buffer.
-Any narrowing restriction is removed.  It asks first when invoked from a key or M-x."
+Any narrowing restriction is removed.  It asks first when invoked from a key or M-x.
+ARGS is ignored."
   ;; other commands call it too: ask only when it is the command that was invoked
   (when (or (not (eq? this-command 'erase-buffer)) (simple--disabled-ok 'erase-buffer))
     (simple--erase-buffer)))
 
 (define-command (widen . args)
   "Remove restrictions (narrowing) from the current buffer.
-This allows the buffer's full text to be seen and edited."
+This allows the buffer's full text to be seen and edited.
+ARGS is ignored."
   (simple--widen))
 
 (define (simple--page-delimiter-p)
@@ -2125,7 +2254,8 @@ This allows the buffer's full text to be seen and edited."
 (define-command (narrow-to-page . args)
   "Make text outside current page invisible.
 A numeric argument specifies to move forward or backward by that many pages,
-thus showing a page other than the one point was originally in."
+thus showing a page other than the one point was originally in.
+ARGS is optionally the prefix argument."
   (when (simple--disabled-ok 'narrow-to-page)
     (let ((arg (let ((raw (simple--raw-arg args))) (if raw (prefix-numeric-value raw) 0))))
       (save-excursion
@@ -2157,7 +2287,8 @@ thus showing a page other than the one point was originally in."
   "Make text outside current defun invisible.
 The current defun is the one that contains point or follows point.
 Preceding comments are included if INCLUDE-COMMENTS is true.
-Called from the keyboard, use the value of narrow-to-defun-include-comments."
+Called from the keyboard, use the value of narrow-to-defun-include-comments.
+ARGS is optionally the flag to include comments."
   (let ((include-comments (if (null? args) narrow-to-defun-include-comments (car args))))
     (save-excursion
       (widen)
@@ -2219,7 +2350,8 @@ Called from the keyboard, use the value of narrow-to-defun-include-comments."
               (simple--count-lines opoint end))))))
 
 (define-command (count-lines-page . args)
-  "Report number of lines on current page, and how many are before or after point."
+  "Report number of lines on current page, and how many are before or after point.
+ARGS is ignored."
   (let* ((counts (simple--page-line-counts))
          (total (car counts)))
     (message (format (if (= total 1) "Page has %d line (%d + %d)" "Page has %d lines (%d + %d)")
@@ -2235,7 +2367,8 @@ Called from the keyboard, use the value of narrow-to-defun-include-comments."
 (define-command (forward-sexp . args)
   "Move forward across one balanced expression (sexp).
 With argument N, do it N times; a negative N moves backward.
-From the keyboard, report a failure as \"No next sexp\" or \"No previous sexp\"."
+From the keyboard, report a failure as \"No next sexp\" or \"No previous sexp\".
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (if simple--interactive
         (condition-case e
@@ -2245,13 +2378,15 @@ From the keyboard, report a failure as \"No next sexp\" or \"No previous sexp\".
 
 (define-command (backward-sexp . args)
   "Move backward across one balanced expression (sexp).
-With argument N, do it N times; a negative N moves forward."
+With argument N, do it N times; a negative N moves forward.
+ARGS is optionally the prefix argument."
   (forward-sexp (- (simple--arg args))))
 
 (define-command (forward-list . args)
   "Move forward across one balanced group of parentheses.
 With argument N, do it N times; a negative N moves backward.
-From the keyboard, report a failure as \"No next group\" or \"No previous group\"."
+From the keyboard, report a failure as \"No next group\" or \"No previous group\".
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (define (move)
       (goto-char (or (scan-lists (point) n 0) (if (> n 0) (point-max) (point-min)))))
@@ -2263,13 +2398,15 @@ From the keyboard, report a failure as \"No next group\" or \"No previous group\
 
 (define-command (backward-list . args)
   "Move backward across one balanced group of parentheses.
-With argument N, do it N times; a negative N moves forward."
+With argument N, do it N times; a negative N moves forward.
+ARGS is optionally the prefix argument."
   (forward-list (- (simple--arg args))))
 
 (define-command (down-list . args)
   "Move forward down one level of parentheses.
 With argument N, do this N times; a negative N moves backward but still goes down a level.
-From the keyboard, report a failure as \"At bottom level\"."
+From the keyboard, report a failure as \"At bottom level\".
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (when (list-ref (syntax-ppss) 8)
       (user-error "This command doesn’t work in strings or comments"))
@@ -2288,26 +2425,30 @@ From the keyboard, report a failure as \"At bottom level\"."
 (define-command (up-list . args)
   "Move forward out of one level of parentheses.
 With argument N, do this N times; a negative N moves backward.
-Inside a string, move out of the string first."
+Inside a string, move out of the string first.
+ARGS is optionally the prefix argument."
   (let loop ((n (simple--arg args)))
     (cond ((> n 0) (goto-char (up-list-position (point) 1)) (loop (- n 1)))
           ((< n 0) (goto-char (up-list-position (point) -1)) (loop (+ n 1))))))
 
 (define-command (backward-up-list . args)
   "Move backward out of one level of parentheses.
-With argument N, do this N times; a negative N moves forward."
+With argument N, do this N times; a negative N moves forward.
+ARGS is optionally the prefix argument."
   (up-list (- (simple--arg args))))
 
 (define-command (kill-sexp . args)
   "Kill the sexp (balanced expression) following point.
-With argument N, kill N sexps; a negative N kills backward."
+With argument N, kill N sexps; a negative N kills backward.
+ARGS is optionally the prefix argument."
   (let ((start (point)))
     (forward-sexp (simple--arg args))
     (simple--kill start (point))))
 
 (define-command (backward-kill-sexp . args)
   "Kill the sexp (balanced expression) preceding point.
-With argument N, kill N sexps; a negative N kills forward."
+With argument N, kill N sexps; a negative N kills forward.
+ARGS is optionally the prefix argument."
   (kill-sexp (- (simple--arg args))))
 
 (define (simple--forward-sexp-to-select n none)
@@ -2320,7 +2461,8 @@ With argument N, kill N sexps; a negative N kills forward."
 
 (define-command (mark-sexp . args)
   "Set the mark at the end of the next sexp, or extend the region by one sexp.
-With argument N, do it for N sexps (backward if N is negative)."
+With argument N, do it for N sexps (backward if N is negative).
+ARGS is optionally the argument used instead of the prefix argument and the flag to extend the region."
   (let ((arg (simple--raw-arg args))
         (allow-extend (simple--allow-extend args)))
     (cond ((and allow-extend
@@ -2343,7 +2485,8 @@ With argument N, do it for N sexps (backward if N is negative)."
 
 (define-command (beginning-of-defun . args)
   "Move backward to the beginning of a defun (an open paren in column 0).
-With argument N, do it N times.  Push the mark first, unless repeated."
+With argument N, do it N times.  Push the mark first, unless repeated.
+ARGS is optionally the prefix argument."
   (simple--push-mark-for-defun 'beginning-of-defun)
   (let loop ((n (simple--arg args)))
     (when (> n 0)
@@ -2356,14 +2499,16 @@ With argument N, do it N times.  Push the mark first, unless repeated."
 
 (define-command (end-of-defun . args)
   "Move forward to the end of a defun.  With argument N, do it N times.
-Push the mark first, unless repeated."
+Push the mark first, unless repeated.
+ARGS is optionally the prefix argument."
   (simple--push-mark-for-defun 'end-of-defun)
   (simple--end-of-defun (simple--arg args) #f))
 
 (define-command (mark-defun . args)
   "Put the region around the current defun, including the comments before it.
 With argument N, mark N defuns; a negative N marks backward.
-If the region is active, extend it to the end of the next defun."
+If the region is active, extend it to the end of the next defun.
+ARGS is optionally the prefix argument."
   (let ((extend (and (use-region-p) (mark)))
         (opoint (point))
         (arg (simple--arg args)))
@@ -2373,17 +2518,20 @@ If the region is active, extend it to the end of the next defun."
       (goto-char (car range)))))
 
 (define-command (forward-paragraph . args)
-  "Move forward to the end of the paragraph.  With argument N, do it N times;
-a negative N moves backward to the start of the paragraph."
+  "Move forward to the end of the paragraph.
+With argument N, do it N times; a negative N moves backward to the start of the paragraph.
+ARGS is optionally the prefix argument."
   (goto-char (forward-paragraph-position (point) (simple--arg args))))
 
 (define-command (backward-paragraph . args)
-  "Move backward to the start of the paragraph.  With argument N, do it N times."
+  "Move backward to the start of the paragraph.  With argument N, do it N times.
+ARGS is optionally the prefix argument."
   (forward-paragraph (- (simple--arg args))))
 
 (define-command (mark-paragraph . args)
   "Put the mark at the end of this paragraph, point at the beginning.
-If the region is active, extend it by one more paragraph."
+If the region is active, extend it by one more paragraph.
+ARGS is optionally the argument used instead of the prefix argument and the flag to extend the region."
   (let ((arg (if (null? args) (prefix-numeric-value (current-prefix-arg)) (or (car args) 1)))
         (allow-extend (simple--allow-extend args)))
     (when (= arg 0) (error "Cannot mark zero paragraphs"))
@@ -2400,36 +2548,43 @@ If the region is active, extend it by one more paragraph."
            (backward-paragraph arg)))))
 
 (define-command (kill-paragraph . args)
-  "Kill forward to the end of the paragraph.  With argument N, kill N paragraphs."
+  "Kill forward to the end of the paragraph.  With argument N, kill N paragraphs.
+ARGS is optionally the prefix argument."
   (let ((start (point)))
     (forward-paragraph (simple--arg args))
     (simple--kill start (point))))
 
 (define-command (backward-kill-paragraph . args)
-  "Kill back to the start of the paragraph.  With argument N, kill N paragraphs."
+  "Kill back to the start of the paragraph.  With argument N, kill N paragraphs.
+ARGS is optionally the prefix argument."
   (kill-paragraph (- (simple--arg args))))
 
 (define-command (forward-sentence . args)
-  "Move forward to next end of sentence.  With argument N, do it N times;
-a negative N moves backward to the start of the sentence."
+  "Move forward to next end of sentence.
+With argument N, do it N times; a negative N moves backward to the start of the sentence.
+ARGS is optionally the prefix argument."
   (goto-char (forward-sentence-position (point) (simple--arg args))))
 
 (define-command (backward-sentence . args)
-  "Move backward to the start of the sentence.  With argument N, do it N times."
+  "Move backward to the start of the sentence.  With argument N, do it N times.
+ARGS is optionally the prefix argument."
   (forward-sentence (- (simple--arg args))))
 
 (define-command (kill-sentence . args)
-  "Kill from point to the end of the current sentence.  With argument N, kill N sentences."
+  "Kill from point to the end of the current sentence.  With argument N, kill N sentences.
+ARGS is optionally the prefix argument."
   (let ((start (point)))
     (forward-sentence (simple--arg args))
     (simple--kill start (point))))
 
 (define-command (backward-kill-sentence . args)
-  "Kill back from point to the start of the sentence.  With argument N, kill N sentences."
+  "Kill back from point to the start of the sentence.  With argument N, kill N sentences.
+ARGS is optionally the prefix argument."
   (kill-sentence (- (simple--arg args))))
 
 (define-command (mark-end-of-sentence . args)
-  "Put the mark at the end of this sentence.  With argument N, N sentences forward."
+  "Put the mark at the end of this sentence.  With argument N, N sentences forward.
+ARGS is optionally the prefix argument."
   (push-mark (save-excursion (forward-sentence (simple--arg args)) (point)) #f #t))
 
 ;;; Running commands
@@ -2467,12 +2622,14 @@ a negative N moves backward to the start of the sentence."
       (simple--suggest-key-binding name))))
 
 (define-command (execute-extended-command . args)
-  "Read a command name in the minibuffer, with completion, and run it."
+  "Read a command name in the minibuffer, with completion, and run it.
+ARGS is ignored."
   (simple--run-named-command "M-x "))
 
 (define-command (execute-extended-command-for-buffer . args)
   "Read a command name in the minibuffer, with completion, and run it.
-Unlike Emacs, every command is offered, not only those that fit the major mode."
+Unlike Emacs, every command is offered, not only those that fit the major mode.
+ARGS is ignored."
   (simple--run-named-command "M-X "))
 
 (define last-repeatable-command #f
@@ -2524,7 +2681,8 @@ Unlike Emacs, every command is offered, not only those that fit the major mode."
   "Repeat the most recently executed command.
 With a prefix argument, give it to that command; otherwise, give it the prefix argument it had before.
 Then the last key of this command (z of C-x z) repeats it again.
-A command that read its arguments in the minibuffer gets the same answers again."
+A command that read its arguments in the minibuffer gets the same answers again.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args))
         (key last-command-event))
     (when (eq? last-repeatable-command 'repeat)
@@ -2554,7 +2712,8 @@ A command that read its arguments in the minibuffer gets the same answers again.
 
 (define-command (repeat-complex-command . args)
   "Edit and re-evaluate the last command run with M-x.
-With the argument N, use the Nth previous command (1 is the last)."
+With the argument N, use the Nth previous command (1 is the last).
+ARGS is optionally the prefix argument."
   (when (null? command-history)
     (error "There are no previous complex commands to repeat"))
   (let* ((n (simple--arg args))
@@ -2570,14 +2729,16 @@ With the argument N, use the Nth previous command (1 is the last)."
     (set! command-history (cons expression command-history))))
 
 (define-command (eval-expression . args)
-  "Read an expression in the minibuffer, evaluate it, and show the value."
+  "Read an expression in the minibuffer, evaluate it, and show the value.
+ARGS is optionally the expression."
   (let ((expression (if (null? args) (read-string "Eval: ") (car args))))
     (message "%s" (eval (read expression)))))
 
 (define-command (eval-last-sexp . args)
   "Evaluate sexp before point; print value in the echo area.
 If EVAL-LAST-SEXP-ARG-INTERNAL (interactively, the prefix argument) is non-nil,
-print the value into the current buffer instead.  Return the value."
+print the value into the current buffer instead.  Return the value.
+ARGS is optionally the prefix argument."
   (let* ((end (point))
          (start (save-excursion (simple--forward-sexp -1) (point))))
     (if (>= start end) (user-error "No sexp before point"))
@@ -2588,7 +2749,8 @@ print the value into the current buffer instead.  Return the value."
       value)))
 
 (define-command (eval-print-last-sexp . args)
-  "Evaluate sexp before point; print value into current buffer."
+  "Evaluate sexp before point; print value into current buffer.
+ARGS is optionally the prefix argument."
   (insert "\n")
   (eval-last-sexp (or (simple--raw-arg args) #t))
   (insert "\n"))
@@ -2619,7 +2781,8 @@ When called from programs, expects two arguments,
 giving starting and ending indices in the current buffer
 of the text to be executed.
 Programs can pass third argument PRINTFLAG which controls output:
- nil means discard it; anything else, show each value in the echo area."
+ nil means discard it; anything else, show each value in the echo area.
+ARGS is optionally the start, the end and the output stream of the results."
   (if (null? args)
       (simple--eval-forms (region-beginning) (region-end) #f)
       (simple--eval-forms (car args) (cadr args) (and (pair? (cddr args)) (caddr args))))
@@ -2630,7 +2793,8 @@ Programs can pass third argument PRINTFLAG which controls output:
 When called from a Lisp program (i.e., not interactively), this
 function accepts up to two optional arguments: BUFFER, the buffer
 to evaluate (nil means use current buffer), and PRINTFLAG,
-which controls output (see `eval-region')."
+which controls output (see `eval-region').
+ARGS is optionally the buffer name and the output stream of the results."
   (let ((buffer (or (and (pair? args) (car args)) (buffer-name)))
         (printflag (and (pair? args) (pair? (cdr args)) (cadr args))))
     (with-current-buffer buffer
@@ -2638,7 +2802,8 @@ which controls output (see `eval-region')."
   #f)
 
 (define-command (load-file . args)
-  "Load the Lisp file named FILE."
+  "Load the Lisp file named FILE.
+ARGS is optionally the file name."
   (load (expand-file-name (if (null? args) (read-file-name "Load file: ") (car args)))))
 
 (define-command (eval-defun . args)
@@ -2646,7 +2811,8 @@ which controls output (see `eval-region')."
 If point isn't in a top-level form, evaluate the first top-level
 form after point.  If there is no top-level form after point,
 evaluate the first preceding top-level form.
-The result of evaluation is displayed in the echo area, and returned."
+The result of evaluation is displayed in the echo area, and returned.
+ARGS is ignored."
   (let* ((beg (save-excursion
                 (simple--end-of-defun 1 #f)
                 (goto-char (beginning-of-defun-position (point)))
@@ -2671,7 +2837,8 @@ is left at the first unbalanced character."
 
 (define-command (electric-newline-and-maybe-indent . args)
   "Insert a newline without indenting it, as `electric-indent-mode' makes C-j do.
-With argument N, insert N newlines."
+With argument N, insert N newlines.
+ARGS is optionally the prefix argument."
   (let loop ((n (simple--arg args)))
     (when (> n 0)
       (insert "\n")
@@ -2694,7 +2861,8 @@ With argument N, insert N newlines."
 (define-command (recursive-edit . args)
   "Invoke the editor command loop recursively.
 To get out of the recursive edit, use C-M-c (`exit-recursive-edit'); C-] (`abort-recursive-edit')
-gets out and quits the command that called it."
+gets out and quits the command that called it.
+ARGS is ignored."
   (set! recursive-edit--depth (+ recursive-edit--depth 1))
   (set! recursive-edit--exit #f)
   (unwind-protect
@@ -2717,13 +2885,15 @@ gets out and quits the command that called it."
     (set! recursive-edit--depth (- recursive-edit--depth 1))))
 
 (define-command (exit-recursive-edit . args)
-  "Exit from the innermost recursive edit or minibuffer."
+  "Exit from the innermost recursive edit or minibuffer.
+ARGS is ignored."
   (if (= recursive-edit--depth 0)
       (user-error "No recursive edit is in progress")
       (set! recursive-edit--exit 'exit)))
 
 (define-command (abort-recursive-edit . args)
-  "Abort the command that requested this recursive edit or minibuffer input."
+  "Abort the command that requested this recursive edit or minibuffer input.
+ARGS is ignored."
   (if (= recursive-edit--depth 0)
       (user-error "No recursive edit is in progress")
       (set! recursive-edit--exit 'abort)))
@@ -2770,7 +2940,8 @@ If `parens-require-spaces' is true, this command also inserts a space
 before and after, depending on the surrounding characters.
 If region is active, insert enclosing characters at region boundaries.
 
-This command assumes point is not in a string or comment."
+This command assumes point is not in a string or comment.
+ARGS is optionally the prefix argument."
   (simple--insert-pair (simple--raw-arg args) "(" ")"))
 
 (define (simple--newline-and-indent)
@@ -2778,7 +2949,8 @@ This command assumes point is not in a string or comment."
   (plain-newline-and-indent-op indent-tabs-mode))
 
 (define-command (move-past-close-and-reindent . args)
-  "Move past next `)', delete indentation before it, then indent after it."
+  "Move past next `)', delete indentation before it, then indent after it.
+ARGS is ignored."
   ;; Called from Lisp, up-list neither leaves a string first nor says "At top level": it reports the scan error
   (goto-char (scan-lists (point) 1 1))
   (forward-char -1)
@@ -2866,7 +3038,8 @@ Prefix arg means replace the region with it.  Return the exit code of COMMAND.
 Called from Lisp with START, END, COMMAND, OUTPUT-BUFFER and REPLACE (and the unused
 ERROR-BUFFER and DISPLAY-ERROR-BUFFER).  If OUTPUT-BUFFER is a buffer name, erase that buffer and
 insert the output there; if it is another non-nil value, replace the region with the output.
-If REPLACE is non-nil, delete the region and insert the output in its place."
+If REPLACE is non-nil, delete the region and insert the output in its place.
+ARGS is optionally the start, the end, the command, the output buffer, the flag to replace the region and the error buffer."
   (let* ((interactive (null? args))
          (_ (if (and interactive (not (mark)))
                 (user-error "The mark is not set now, so there is no region")))
@@ -2917,7 +3090,8 @@ display in the echo area, it is shown there.
 The optional second argument OUTPUT-BUFFER, if non-nil, says to put the output in some other
 buffer.  If OUTPUT-BUFFER is a buffer name, erase that buffer and insert the output there.  If it
 is not a buffer name and not nil (which happens interactively when the prefix argument is
-given), insert the output in the current buffer after point leaving mark after it."
+given), insert the output in the current buffer after point leaving mark after it.
+ARGS is optionally the command, the output buffer and the error buffer."
   (let* ((interactive (null? args))
          (command (if interactive (read-string "Shell command: ") (car args)))
          (output-buffer (if interactive (current-prefix-arg) (simple--nth args 1))))
@@ -2957,7 +3131,8 @@ given), insert the output in the current buffer after point leaving mark after i
   "Execute string COMMAND asynchronously in background.
 Like `shell-command', but adds `&' at the end of COMMAND to execute it asynchronously.
 The output appears in the buffer `*Async Shell Command*'.
-In this editor the command is run to the end before the next command is read."
+In this editor the command is run to the end before the next command is read.
+ARGS is optionally the command and the output buffer."
   (let ((command (if (null? args) (read-string "Async shell command: ") (car args))))
     (shell-command (string-append command " &")
                    (if (and (pair? args) (pair? (cdr args))) (cadr args) shell-command-buffer-name-async))))
@@ -2971,7 +3146,8 @@ In this editor the command is run to the end before the next command is read."
 If second arg UNIQUE is nil or omitted, it is an error if a buffer named NEWNAME already exists.
 If UNIQUE is non-nil, come up with a new name using `generate-new-buffer-name'.
 Interactively, you can set UNIQUE with a prefix argument.
-Return the name actually given to the buffer."
+Return the name actually given to the buffer.
+ARGS is optionally the new name and the flag to make the name unique."
   (let* ((newname (if (null? args) (read-string "Rename buffer (to new name): ") (car args)))
          (unique (if (null? args) (and (current-prefix-arg) #t) (and (pair? (cdr args)) (cadr args))))
          (old (buffer-name)))
@@ -3017,7 +3193,8 @@ end as necessary to create a unique buffer name.  If nil, it defaults to the nam
 buffer, with the proper suffix.  If DISPLAY-FLAG is non-nil, the new buffer is shown in another
 window.  Trying to clone a file-visiting buffer results in an error.
 Interactively, DISPLAY-FLAG is t and NEWNAME is the name of the current buffer with appropriate
-suffix.  However, if a prefix argument is given, then the command prompts for NEWNAME."
+suffix.  However, if a prefix argument is given, then the command prompts for NEWNAME.
+ARGS is optionally the new name and the flag to display the buffer."
   (let* ((interactive (null? args))
          (_ (if (and interactive (buffer-file-name)) (error "Cannot clone a file-visiting buffer")))
          (newname (if interactive
@@ -3030,7 +3207,8 @@ suffix.  However, if a prefix argument is given, then the command prompts for NE
 
 (define-command (clone-indirect-buffer-other-window . args)
   "Like `clone-buffer' but display in another window and select it.
-This editor has no indirect buffers: the new buffer is a twin copy whose text is not shared."
+This editor has no indirect buffers: the new buffer is a twin copy whose text is not shared.
+ARGS is optionally the new name and the flag to display the buffer."
   (let* ((interactive (null? args))
          (newname (if interactive
                       (and (current-prefix-arg) (read-string "Name of indirect buffer: " (buffer-name)))
@@ -3054,7 +3232,8 @@ This editor has no indirect buffers: the new buffer is a twin copy whose text is
 (define-command (read-only-mode . args)
   "Change whether the current buffer is read-only.
 With no argument (or `toggle'), toggle it.  With a positive argument, make the buffer read-only;
-with zero or a negative argument, make it writable."
+with zero or a negative argument, make it writable.
+ARGS is optionally the argument that turns the mode on or off."
   (let* ((interactive (null? args))
          (mode (simple--mode-arg args))
          (on (if (eq? mode 'toggle) (not (buffer-read-only)) (= mode 1))))
@@ -3067,7 +3246,8 @@ with zero or a negative argument, make it writable."
   "Toggle Delete Selection mode.
 With no argument (or `toggle'), toggle it.  With a positive argument, turn it on; with zero or
 a negative argument, turn it off.
-When on, typing text, RET, DEL, C-d or C-y replaces the active region instead of leaving it."
+When on, typing text, RET, DEL, C-d or C-y replaces the active region instead of leaving it.
+ARGS is optionally the argument that turns the mode on or off."
   (let* ((interactive (null? args))
          (mode (simple--mode-arg args))
          (on (if (eq? mode 'toggle) (not delete-selection--on) (= mode 1))))
@@ -3084,7 +3264,8 @@ When on, typing text, RET, DEL, C-d or C-y replaces the active region instead of
 (define-command (beginning-of-line . args)
   "Move point to beginning of current line.
 With argument N not nil or 1, move forward N - 1 lines first.
-If point reaches the beginning or end of buffer, it stops there."
+If point reaches the beginning or end of buffer, it stops there.
+ARGS is optionally the prefix argument."
   (forward-line (- (simple--arg args) 1))
   (goto-char (line-beginning-position))
   #f)
@@ -3092,7 +3273,8 @@ If point reaches the beginning or end of buffer, it stops there."
 (define-command (end-of-line . args)
   "Move point to end of current line.
 With argument N not nil or 1, move forward N - 1 lines first.
-If point reaches the beginning or end of buffer, it stops there."
+If point reaches the beginning or end of buffer, it stops there.
+ARGS is optionally the prefix argument."
   (forward-line (- (simple--arg args) 1))
   (goto-char (line-end-position))
   #f)
@@ -3100,7 +3282,8 @@ If point reaches the beginning or end of buffer, it stops there."
 (define (count-lines start end . rest)
   "Return number of lines between START and END.
 This is usually the number of newlines between them, but can be one more if START is not equal
-to END and the greater of them is not at the start of a line."
+to END and the greater of them is not at the start of a line.
+REST is optionally the flag to ignore hidden lines, which is not used."
   (save-excursion
     (save-restriction
       (narrow-to-region start end)
@@ -3109,7 +3292,8 @@ to END and the greater of them is not at the start of a line."
 
 (define-command (copy-region-as-kill . args)
   "Save the region as if killed, but don't kill it.
-Called from Lisp with START and END, it saves the text between them."
+Called from Lisp with START and END, it saves the text between them.
+ARGS is optionally the start and the end."
   (let ((start (if (null? args) (region-beginning) (car args)))
         (end (if (null? args) (region-end) (cadr args))))
     (let ((text (buffer-substring (min start end) (max start end))))
@@ -3144,7 +3328,8 @@ or a Unicode character name like \"greek small letter alpha\" (any case; Emacs a
 (define-command (insert-char . args)
   "Insert COUNT copies of CHARACTER (a character code or a string of one character).
 COUNT defaults to 1.  Interactively, read the character in the minibuffer (see read-char-by-name);
-COUNT is the prefix argument."
+COUNT is the prefix argument.
+ARGS is optionally the character and the repeat count."
   (let* ((char (if (null? args) (read-char-by-name "Insert character (Unicode name or hex): ") (car args)))
          (count (cond ((and (pair? args) (pair? (cdr args))) (cadr args))
                       ((null? args) (prefix-numeric-value (current-prefix-arg)))
@@ -3159,7 +3344,8 @@ COUNT is the prefix argument."
 (define (indent-to column . rest)
   "Indent from point with tabs and spaces until COLUMN is reached.
 Optional second argument MINIMUM says always do at least MINIMUM spaces even if that goes past COLUMN.
-Return the column where point ends up."
+Return the column where point ends up.
+REST is optionally the minimum number of spaces."
   (let ((target (max column (+ (current-column) (if (pair? rest) (car rest) 0)))))
     (simple--indent-to target)
     target))
@@ -3198,7 +3384,8 @@ with a parenthesized subexpression GROUP (default 1) that holds the white space 
 SPACING is the amount of padding (default `align-default-spacing'); REPEAT non-nil means
 align every match in a line, not only the first.
 Interactively, the regexp is the one read after `\\(\\s-*\\)', and a prefix argument asks for the
-whole regexp, GROUP, SPACING and REPEAT."
+whole regexp, GROUP, SPACING and REPEAT.
+ARGS is optionally the start, the end and the rest of the arguments."
   (let* ((beg (if (pair? args) (car args) (region-beginning)))
          (end (if (and (pair? args) (pair? (cdr args))) (cadr args) (region-end)))
          (rest (if (and (pair? args) (pair? (cdr args))) (cddr args) '()))
@@ -3273,7 +3460,8 @@ Usually this is \" [ \\t]+\" to match a space followed by whitespace.
 
 (define-command (untabify . args)
   "Convert all tabs in the region (START and END) to spaces, preserving columns.
-Interactively with a prefix argument, convert the whole buffer."
+Interactively with a prefix argument, convert the whole buffer.
+ARGS is optionally the start, the end and the argument used instead of the prefix argument."
   (let* ((range (simple--region-or-buffer args))
          (column (current-column)))
     (save-excursion
@@ -3294,7 +3482,8 @@ Interactively with a prefix argument, convert the whole buffer."
 (define-command (tabify . args)
   "Convert multiple spaces in the region (START and END) to tabs when possible.
 A group of spaces is partly replaced by tabs when this keeps the column they end at.
-Interactively with a prefix argument, convert the whole buffer.  Tabs are 8 columns wide."
+Interactively with a prefix argument, convert the whole buffer.  Tabs are 8 columns wide.
+ARGS is optionally the start, the end and the argument used instead of the prefix argument."
   (let ((range (simple--region-or-buffer args)))
     (save-excursion
       (save-restriction
@@ -3318,12 +3507,13 @@ Interactively with a prefix argument, convert the whole buffer.  Tabs are 8 colu
                (loop)))))))))
 
 (define backward-delete-char-untabify-method 'untabify
-  "The method for untabifying when deleting backward: untabify (turn a tab into spaces, then delete one space),
-hungry (delete all spaces and tabs), all (also newlines), or #f (delete one character).")
+  "The method for untabifying when deleting backward: one of these values.
+untabify (turn a tab into spaces, then delete one space), hungry (delete all spaces and tabs), all (also newlines), or #f (delete one character).")
 
 (define-command (backward-delete-char-untabify . args)
   "Delete N characters backward, changing tabs into spaces (see backward-delete-char-untabify-method).
-Kill them (save in the kill ring) if KILLP (the second argument) is true; interactively, if there is a prefix argument."
+Kill them (save in the kill ring) if KILLP (the second argument) is true; interactively, if there is a prefix argument.
+ARGS is optionally the repeat count and the flag to save the text in the kill ring."
   (let ((n (simple--arg args))
         (killp (if (and (pair? args) (pair? (cdr args))) (cadr args) (and (null? args) (current-prefix-arg)))))
     (when (eq? backward-delete-char-untabify-method 'untabify)
@@ -3371,7 +3561,8 @@ This function removes or adds spaces and tabs at beginning of line only if neces
 
 (define (looking-back regexp . rest)
   "Return true if text before point matches regular expression REGEXP.
-Optional second argument LIMIT bounds the search; the match may not start before it."
+Optional second argument LIMIT bounds the search; the match may not start before it.
+REST is optionally the position to search back to."
   (let ((end (point))
         (start (max (if (pair? rest) (car rest) (point-min)) (point-min))))
     (save-excursion
@@ -3381,26 +3572,30 @@ Optional second argument LIMIT bounds the search; the match may not start before
         (and (re-search-forward (string-append "\\(?:" regexp "\\)\\'") end #t) #t)))))
 
 (define (copy-marker position . rest)
-  "Return a new marker pointing at the same place as POSITION (a buffer position)."
+  "Return a new marker pointing at the same place as POSITION (a buffer position).
+REST is optionally the position and the insertion type of the marker."
   (save-excursion
     (goto-char position)
     (point-marker)))
 
 (define (set-marker marker position . rest)
   "Position MARKER before character number POSITION in the current buffer.
-Return MARKER."
+Return MARKER.
+REST is optionally the buffer of the marker."
   (marker-set marker position)
   marker)
 
 (define (buffer-enable-undo . rest)
-  "Start keeping undo information for the buffer.  Every buffer keeps it here, so this does nothing."
+  "Start keeping undo information for the buffer.  Every buffer keeps it here, so this does nothing.
+REST is ignored."
   #f)
 
 (define-command (delete-trailing-whitespace . args)
   "Delete trailing whitespace between START and END.
 If called interactively, START and END are the start/end of the region if the mark is active,
 or of the buffer's accessible portion if the mark is inactive.
-When END is not given, also delete trailing empty lines at the end of the buffer."
+When END is not given, also delete trailing empty lines at the end of the buffer.
+ARGS is optionally the start and the end."
   (let* ((region (and (null? args) (use-region-p)))
          (start (cond ((pair? args) (car args)) (region (region-beginning)) (else #f)))
          (end (cond ((and (pair? args) (pair? (cdr args))) (cadr args)) (region (region-end)) (else #f)))
@@ -3422,7 +3617,8 @@ When END is not given, also delete trailing empty lines at the end of the buffer
 (define (replace-regexp-in-string regexp rep string . rest)
   "Replace all matches for REGEXP with REP in STRING.
 REP is a string (which may use \\& and \\N), or a function called with the matched text.
-Return a new string containing the replacements."
+Return a new string containing the replacements.
+REST is optionally FIXEDCASE, LITERAL, SUBEXP and START."
   (let ((work (generate-new-buffer " *replace*")))
     (unwind-protect
         (with-current-buffer work
@@ -3440,11 +3636,13 @@ Return a new string containing the replacements."
       (kill-buffer work))))
 
 (define (search-forward-regexp . args)
-  "Search forward from point for a regular expression.  Same as `re-search-forward'."
+  "Search forward from point for a regular expression.  Same as `re-search-forward'.
+ARGS is optionally the rest of the arguments."
   (apply re-search-forward args))
 
 (define (search-backward-regexp . args)
-  "Search backward from point for a regular expression.  Same as `re-search-backward'."
+  "Search backward from point for a regular expression.  Same as `re-search-backward'.
+ARGS is optionally the rest of the arguments."
   (apply re-search-backward args))
 
 (define (word-search-regexp string . lax)
@@ -3462,18 +3660,21 @@ Unless LAX is non-nil, the regexp also needs word boundaries at its ends."
 
 (define (word-search-forward string . args)
   "Search forward for STRING as a sequence of words, whatever the punctuation between them.
-The other arguments are those of `search-forward'."
+The other arguments are those of `search-forward'.
+ARGS is optionally the rest of the arguments."
   (apply re-search-forward (word-search-regexp string) args))
 
 (define (word-search-backward string . args)
   "Search backward for STRING as a sequence of words, whatever the punctuation between them.
-The other arguments are those of `search-backward'."
+The other arguments are those of `search-backward'.
+ARGS is optionally the rest of the arguments."
   (apply re-search-backward (word-search-regexp string) args))
 
 (define (line-number-at-pos . args)
-  "Return the line number of POSITION (default: the point), counting from the start of the
-accessible part of the buffer.  If the second argument ABSOLUTE is non-nil, count from the
-start of the whole buffer."
+  "Return the line number of POSITION (default: the point).
+Count from the start of the accessible part of the buffer.  If the second argument ABSOLUTE is non-nil, count from the
+start of the whole buffer.
+ARGS is optionally the position."
   (let ((pos (if (and (pair? args) (car args)) (car args) (point)))
         (absolute (and (pair? args) (pair? (cdr args)) (cadr args))))
     (save-excursion
@@ -3620,12 +3821,16 @@ Comments start with `#' and assignments are with `='.  Sections, names, strings 
 (define (string-match regexp string . rest)
   "Return the index of the start of the first match for REGEXP in STRING, or nil.
 Searching starts at START (the optional third argument).  The match data is
-set, unless INHIBIT-MODIFY (the fourth argument) is non-nil."
+set, unless INHIBIT-MODIFY (the fourth argument) is non-nil.
+REST is optionally the start position and the flag not to set the match data."
   (string-match--op regexp string (if (pair? rest) (or (car rest) 0) 0)
                     case-fold-search
                     (and (pair? rest) (pair? (cdr rest)) (cadr rest))))
 
 (define (string-match-p regexp string . rest)
-  "Like `string-match', but do not change the match data."
+  "Like `string-match', but do not change the match data.
+REGEXP is the pattern to search for.
+REST is optionally the start position.
+STRING is the string to search."
   (string-match--op regexp string (if (pair? rest) (or (car rest) 0) 0)
                     case-fold-search #t))

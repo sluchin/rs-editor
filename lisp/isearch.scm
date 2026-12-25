@@ -180,7 +180,8 @@ It is called with the beginning and the end of a match, and returns #f to skip t
     (goto-char (if isearch--forward (point-min) (point-max)))))
 
 (define (isearch-multi-files-search files regexp)
-  "Do an Isearch through FILES, in this order, starting with the first one."
+  "Do an Isearch through FILES, in this order, starting with the first one.
+REGEXP is true to search for a regexp."
   (let ((saved isearch-multi-files))
     (set! isearch-multi-files files)
     (set! isearch--multi-index 0)
@@ -292,7 +293,10 @@ It is called with the beginning and the end of a match, and returns #f to skip t
         (= (modulo n 2) 1))))
 
 (define (isearch--fallback want-backslash allow-invalid to-barrier)
-  "Return point to the previous successful match so that a regexp can be made liberal (Emacs isearch-fallback)."
+  "Return point to the previous successful match so that a regexp can be made liberal (Emacs isearch-fallback).
+ALLOW-INVALID is true to accept an incomplete regexp.
+TO-BARRIER is true to go back to the barrier.
+WANT-BACKSLASH is true to require an odd number of trailing backslashes."
   (when (and isearch--regexp
              (eq? (not (isearch--odd-backslashes isearch--string)) (not want-backslash))
              (or (not isearch--error) (not (list-ref (cadr isearch--cmds) 7)) allow-invalid))
@@ -618,31 +622,37 @@ Another key exits the search, and is ignored."
     (isearch--lazy-clear)))
 
 (define-command (isearch-forward . args)
-  "Do incremental search forward.  With a prefix argument, do a regexp search."
+  "Do incremental search forward.  With a prefix argument, do a regexp search.
+ARGS is optionally the regexp."
   (isearch-mode #t (if (null? args) (and (current-prefix-arg) #t) (car args)) #f))
 
 (define-command (isearch-backward . args)
-  "Do incremental search backward.  With a prefix argument, do a regexp search."
+  "Do incremental search backward.  With a prefix argument, do a regexp search.
+ARGS is optionally the regexp."
   (isearch-mode #f (if (null? args) (and (current-prefix-arg) #t) (car args)) #f))
 
 (define-command (isearch-forward-regexp . args)
-  "Do incremental search forward for a regexp."
+  "Do incremental search forward for a regexp.
+ARGS is ignored."
   (isearch-mode #t #t #f))
 
 (define-command (isearch-backward-regexp . args)
-  "Do incremental search backward for a regexp."
+  "Do incremental search backward for a regexp.
+ARGS is ignored."
   (isearch-mode #f #t #f))
 
 (define-command (isearch-forward-word . args)
-  "Do incremental search forward for a sequence of words, ignoring punctuation."
+  "Do incremental search forward for a sequence of words, ignoring punctuation.
+ARGS is ignored."
   (isearch-mode #t #f 'word))
 
 (define-command (isearch-forward-symbol . args)
-  "Do incremental search forward for a symbol."
+  "Do incremental search forward for a symbol.
+ARGS is ignored."
   (isearch-mode #t #f 'symbol))
 
 (define isearch-forward-thing-at-point-things '(region url symbol sexp)
-  "A list of things to try to get the \"thing\" at point, for isearch-forward-thing-at-point
+  "A list of things to try to get the \"thing\" at point, for isearch-forward-thing-at-point.
 (Emacs names this variable isearch-forward-thing-at-point too, but here a name is one binding).
 Each element is `region', `url', `symbol' or `sexp'.")
 
@@ -704,7 +714,8 @@ Emacs compares the syntax descriptor of the char after point with a char here, s
   "Do incremental search forward for the \"thing\" found near point.
 Like ordinary incremental search except that the \"thing\" found at point
 is added to the search string initially.  The variable isearch-forward-thing-at-point-things
-lists the things to try; with `region' in the list and the region active, the region is used."
+lists the things to try; with `region' in the list and the region active, the region is used.
+ARGS is ignored."
   (let ((bounds (let loop ((things isearch-forward-thing-at-point-things))
                   (and (pair? things) (or (isearch--thing-bounds (car things)) (loop (cdr things)))))))
     (if bounds
@@ -717,7 +728,8 @@ lists the things to try; with `region' in the list and the region active, the re
 (define-command (isearch-forward-symbol-at-point . args)
   "Do incremental search forward for a symbol found near point.
 Like ordinary incremental search except that the symbol found at point
-is added to the search string initially, as a symbol search."
+is added to the search string initially, as a symbol search.
+ARGS is ignored."
   (let ((bounds (isearch--thing-bounds 'symbol)))
     (if bounds
         (isearch-mode #t #f 'symbol (buffer-substring (car bounds) (cadr bounds))

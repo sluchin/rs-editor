@@ -176,19 +176,22 @@ If the buffer ends with a newline, the last line is empty."
   (list-ref lines (- n 1)))
 
 (define (org-line-start lines n)
-  "Return the position of the start of line N."
+  "Return the position of the start of line N.
+LINES is the list of the lines of the buffer."
   (let loop ((i 1) (rest lines) (pos 1))
     (if (or (>= i n) (null? rest))
         pos
         (loop (+ i 1) (cdr rest) (+ pos (string-length (car rest)) 1)))))
 
 (define (org-line-end lines n)
-  "Return the position of the end of line N, before the newline."
+  "Return the position of the end of line N, before the newline.
+LINES is the list of the lines of the buffer."
   (+ (org-line-start lines n) (string-length (org-line lines n))))
 
 (define (org-pos-line lines pos)
   "Return the line and column of POS as (LINE COLUMN).
-The column is counted from 0."
+The column is counted from 0.
+LINES is the list of the lines of the buffer."
   (let loop ((n 1) (rest lines) (start 1))
     (let ((end (+ start (string-length (car rest)))))
       (if (or (<= pos end) (null? (cdr rest)))
@@ -196,15 +199,18 @@ The column is counted from 0."
           (loop (+ n 1) (cdr rest) (+ end 1))))))
 
 (define (org-current-line lines)
-  "Return the line of point."
+  "Return the line of point.
+LINES is the list of the lines of the buffer."
   (car (org-pos-line lines (point))))
 
 (define (org-current-column lines)
-  "Return the column of point, counted from 0."
+  "Return the column of point, counted from 0.
+LINES is the list of the lines of the buffer."
   (cadr (org-pos-line lines (point))))
 
 (define (org-goto-line-column lines n col)
-  "Move to column COL of line N."
+  "Move to column COL of line N.
+LINES is the list of the lines of the buffer."
   (goto-char (+ (org-line-start lines n) (min col (string-length (org-line lines n))))))
 
 (define (org-replace-region start end new)
@@ -220,16 +226,19 @@ If point is after the replaced text, it moves with the text."
                        (else (min p (+ start (string-length new)))))))))
 
 (define (org-replace-lines lines from to new)
-  "Replace lines FROM to TO with the list of lines NEW."
+  "Replace lines FROM to TO with the list of lines NEW.
+LINES is the list of the lines of the buffer."
   (org-replace-region (org-line-start lines from) (org-line-end lines to) (string-join new "\n")))
 
 (define (org-set-line lines n new)
-  "Replace line N with NEW."
+  "Replace line N with NEW.
+LINES is the list of the lines of the buffer."
   (org-replace-lines lines n n (list new)))
 
 (define (org-set-line-changed lines n new)
   "Replace line N with NEW, changing only the part that differs.
-Point moves with the unchanged text."
+Point moves with the unchanged text.
+LINES is the list of the lines of the buffer."
   (let* ((line (org-line lines n))
          (len (min (string-length line) (string-length new)))
          (same (lambda (i j) (equal? (substring line i (+ i 1)) (substring new j (+ j 1)))))
@@ -244,12 +253,14 @@ Point moves with the unchanged text."
                         (substring new prefix (- (string-length new) suffix)))))
 
 (define (org-insert-lines-after lines n new)
-  "Insert the lines NEW after line N."
+  "Insert the lines NEW after line N.
+LINES is the list of the lines of the buffer."
   (let ((end (org-line-end lines n)))
     (org-replace-region end end (string-append "\n" (string-join new "\n")))))
 
 (define (org-delete-lines lines from to)
-  "Delete lines FROM to TO, including the newlines."
+  "Delete lines FROM to TO, including the newlines.
+LINES is the list of the lines of the buffer."
   (let ((start (org-line-start lines from))
         (count (length lines)))
     (cond ((< to count) (org-replace-region start (org-line-start lines (+ to 1)) ""))
@@ -272,13 +283,15 @@ Point moves with the unchanged text."
           (loop (cdr rest) (+ n 1) (if level (cons (list n level) found) found))))))
 
 (define (org-heading-line lines n)
-  "Return the nearest heading line at or before line N, or #f if there is none."
+  "Return the nearest heading line at or before line N, or #f if there is none.
+LINES is the list of the lines of the buffer."
   (let loop ((headings (org-headings lines)) (found #f))
     (cond ((or (null? headings) (> (car (car headings)) n)) found)
           (else (loop (cdr headings) (car (car headings)))))))
 
 (define (org-subtree-end lines n)
-  "Return the last line of the subtree of the heading at line N."
+  "Return the last line of the subtree of the heading at line N.
+LINES is the list of the lines of the buffer."
   (let ((level (org-level (org-line lines n))))
     (let loop ((headings (org-headings lines)))
       (cond ((null? headings) (org-line-count lines))
@@ -287,7 +300,8 @@ Point moves with the unchanged text."
             (else (loop (cdr headings)))))))
 
 (define (org-entry-end lines n)
-  "Return the last line of the body of the heading at line N, before the next heading."
+  "Return the last line of the body of the heading at line N, before the next heading.
+LINES is the list of the lines of the buffer."
   (let loop ((headings (org-headings lines)))
     (cond ((null? headings) (org-line-count lines))
           ((> (car (car headings)) n) (- (car (car headings)) 1))
@@ -295,7 +309,8 @@ Point moves with the unchanged text."
 
 (define (org-back-to-heading lines)
   "Return the heading line of point.
-Signal an error if there is none."
+Signal an error if there is none.
+LINES is the list of the lines of the buffer."
   (or (org-heading-line lines (org-current-line lines))
       (error "Before first headline at position %d in buffer %s" (point) (buffer-name))))
 
@@ -533,12 +548,14 @@ Whether the key was pressed again is decided by whether point has moved.")
 
 (define (org-fold-end lines to)
   "Return the end of the region to hide: the end of line TO.
-On the last line, it is before the last newline."
+On the last line, it is before the last newline.
+LINES is the list of the lines of the buffer."
   (org-line-end lines to))
 
 (define (org-fold-showing lines shown last)
-  "Show the headings SHOWN (a list of lines), hiding the body of each one
-up to the next shown heading (up to line LAST)."
+  "Show the headings SHOWN (a list of lines), hiding the bodies.
+The body of each one is hidden up to the next shown heading (up to line LAST).
+LINES is the list of the lines of the buffer."
   (let loop ((rest shown))
     (unless (null? rest)
       (let* ((n (car rest))
@@ -550,7 +567,8 @@ up to the next shown heading (up to line LAST)."
 
 (define (org-cycle-local lines n)
   "Cycle the subtree of the heading at line N.
-The order is EMPTY ENTRY, CHILDREN, SUBTREE and FOLDED."
+The order is EMPTY ENTRY, CHILDREN, SUBTREE and FOLDED.
+LINES is the list of the lines of the buffer."
   (let* ((last (org-subtree-end lines n))
          (eoh (org-line-end lines n))
          (eos (org-fold-end lines last))
@@ -579,7 +597,8 @@ The order is EMPTY ENTRY, CHILDREN, SUBTREE and FOLDED."
       (org-cycle-remember 'folded)))))
 
 (define (org-cycle-overview lines)
-  "Show only the top-level headings."
+  "Show only the top-level headings.
+LINES is the list of the lines of the buffer."
   (let* ((headings (org-headings lines))
          (top (if (null? headings) 1 (apply min (map cadr headings)))))
     (outline-flag-region 1 (point-max) #f)
@@ -587,7 +606,8 @@ The order is EMPTY ENTRY, CHILDREN, SUBTREE and FOLDED."
                       (org-line-count lines))))
 
 (define (org-cycle-content lines)
-  "Show all the headings, hiding the bodies."
+  "Show all the headings, hiding the bodies.
+LINES is the list of the lines of the buffer."
   (outline-flag-region 1 (point-max) #f)
   (org-fold-showing lines (map car (org-headings lines)) (org-line-count lines)))
 
@@ -641,7 +661,8 @@ In a table, move to the next field; on a heading, cycle its subtree; otherwise i
 
 (define (org-new-heading-todo lines n todo)
   "Return the TODO state of a new heading after line N.
-If TODO is true, it is the not-done state of the previous heading, or the first state."
+If TODO is true, it is the not-done state of the previous heading, or the first state.
+LINES is the list of the lines of the buffer."
   (and todo
        (let* ((h (org-heading-line lines n))
               (current (and h (cadr (org-parse-heading (org-line lines h))))))
@@ -741,7 +762,8 @@ In a table, do nothing; in a list, insert an item; otherwise insert a heading."
 ;;; 見出しを動かす
 
 (define (org-shift-headings lines from to delta)
-  "Change the level of the headings from line FROM to line TO by DELTA."
+  "Change the level of the headings from line FROM to line TO by DELTA.
+LINES is the list of the lines of the buffer."
   (when (and (< delta 0) (= (org-level (org-line lines from)) 1))
     (error "Cannot promote to level 0.  UNDO to recover if necessary"))
   (for-each (lambda (n) (when (org-level (org-line lines n)) (org-shift-heading n delta)))
@@ -782,7 +804,8 @@ If SUBTREE is true, change the whole subtree."
 
 (define (org-sibling lines n forward)
   "Return the line of the previous or next heading at the same level as line N.
-FORWARD selects the next one. Return #f if it would cross the parent."
+FORWARD selects the next one. Return #f if it would cross the parent.
+LINES is the list of the lines of the buffer."
   (let ((level (org-level (org-line lines n)))
         (headings (if forward
                       (filter (lambda (h) (> (car h) n)) (org-headings lines))
@@ -865,7 +888,8 @@ Point moves with the text."
 ;;; 動く
 
 (define (org-goto-heading lines n)
-  "Move to the heading at line N, showing it."
+  "Move to the heading at line N, showing it.
+LINES is the list of the lines of the buffer."
   (goto-char (org-line-start lines n))
   (org-reveal (point)))
 
@@ -908,7 +932,8 @@ FORWARD selects the next one. Without one, do not move."
   (org-heading-same-level #f))
 
 (define (org-parent lines n)
-  "Return the line of the parent heading of line N, or #f if there is none."
+  "Return the line of the parent heading of line N, or #f if there is none.
+LINES is the list of the lines of the buffer."
   (let ((level (org-level (org-line lines n))))
     (let loop ((rest (reverse (filter (lambda (h) (< (car h) n)) (org-headings lines)))))
       (cond ((null? rest) #f)
@@ -943,7 +968,8 @@ CHECKBOX is #f if there is none. Return #f if LINE is not an item."
 
 (define (org-item-end lines n)
   "Return the last line of the item at line N.
-It includes the child items and continuation lines, but not trailing empty lines."
+It includes the child items and continuation lines, but not trailing empty lines.
+LINES is the list of the lines of the buffer."
   (let ((indent (org-indentation (org-line lines n)))
         (count (org-line-count lines)))
     (let loop ((k (+ n 1)) (last n) (blanks 0))
@@ -956,7 +982,8 @@ It includes the child items and continuation lines, but not trailing empty lines
                   (else (loop (+ k 1) k 0))))))))
 
 (define (org-item-at lines n)
-  "Return the line of the item containing line N, or #f if there is none."
+  "Return the line of the item containing line N, or #f if there is none.
+LINES is the list of the lines of the buffer."
   (let loop ((k n))
     (if (< k 1)
         #f
@@ -975,7 +1002,8 @@ It includes the child items and continuation lines, but not trailing empty lines
 
 (define (org-item-sibling lines n forward)
   "Return the previous or next item at the same level as line N, or #f if there is none.
-FORWARD selects the next one."
+FORWARD selects the next one.
+LINES is the list of the lines of the buffer."
   (let ((indent (org-indentation (org-line lines n))))
     (if forward
         (let loop ((k (+ (org-item-end lines n) 1)))
@@ -998,7 +1026,8 @@ FORWARD selects the next one."
                       (else #f))))))))
 
 (define (org-item-siblings lines n)
-  "Return the lines of the items at the same level as line N in the list, from the first."
+  "Return the lines of the items at the same level as line N in the list, from the first.
+LINES is the list of the lines of the buffer."
   (let ((first (let loop ((k n))
                  (let ((previous (org-item-sibling lines k #f)))
                    (if previous (loop previous) k)))))
@@ -1006,7 +1035,8 @@ FORWARD selects the next one."
       (if k (loop (org-item-sibling lines k #t) (cons k found)) (reverse found)))))
 
 (define (org-item-parent lines n)
-  "Return the parent item of line N, or #f if there is none."
+  "Return the parent item of line N, or #f if there is none.
+LINES is the list of the lines of the buffer."
   (let ((indent (org-indentation (org-line lines n))))
     (let loop ((k (- n 1)))
       (if (< k 1)
@@ -1019,7 +1049,8 @@ FORWARD selects the next one."
                   (else (loop (- k 1)))))))))
 
 (define (org-item-children lines n)
-  "Return the child items of line N, one level deeper."
+  "Return the child items of line N, one level deeper.
+LINES is the list of the lines of the buffer."
   (let* ((end (org-item-end lines n))
          (items (filter (lambda (k) (org-parse-item (org-line lines k)))
                         (map (lambda (i) (+ n 1 i)) (org-range (- end n)))))
@@ -1028,7 +1059,8 @@ FORWARD selects the next one."
 
 (define (org-fix-bullets lines n)
   "Make the bullets of the list at line N the same, and renumber them.
-They follow the bullet of the first item."
+They follow the bullet of the first item.
+LINES is the list of the lines of the buffer."
   (let* ((siblings (org-item-siblings lines n))
          (first (org-parse-item (org-line lines (car siblings))))
          (bullet (cadr first))
@@ -1210,7 +1242,8 @@ FORWARD selects the next one."
 
 (define (org-fix-parent-checkboxes lines i)
   "Update the checkboxes of the parents of item I from their children.
-A parent is [X] if all children are done, and [-] if some are."
+A parent is [X] if all children are done, and [-] if some are.
+LINES is the list of the lines of the buffer."
   (let ((parent (org-item-parent lines i)))
     (when parent
       (let* ((item (org-parse-item (org-line lines parent)))
@@ -1230,7 +1263,8 @@ A parent is [X] if all children are done, and [-] if some are."
           (org-fix-parent-checkboxes (org-lines) parent))))))
 
 (define (org-statistics lines n)
-  "Return the done and total counts for the statistics cookie at line N, as (DONE TOTAL)."
+  "Return the done and total counts for the statistics cookie at line N, as (DONE TOTAL).
+LINES is the list of the lines of the buffer."
   (let ((line (org-line lines n)))
     (if (org-level line)
         (let* ((end (org-entry-end lines n))
@@ -1259,7 +1293,8 @@ A parent is [X] if all children are done, and [-] if some are."
           (list (length (filter (lambda (b) (equal? b "[X]")) boxes)) (length boxes))))))
 
 (define (org-update-cookies-in-line lines n)
-  "Rewrite the statistics cookies in line N."
+  "Rewrite the statistics cookies in line N.
+LINES is the list of the lines of the buffer."
   (let* ((line (org-line lines n))
          (stats (org-statistics lines n))
          (cookies (org-all-matches "\\[([0-9]*)(%|/([0-9]*))\\]" line)))
@@ -1345,7 +1380,8 @@ A month or day out of range carries over."
 
 (define (org-make-timestamp date time active . rest)
   "Return a timestamp of DATE and TIME, like <2026-10-26 Mon 10:00 +1w>.
-If ACTIVE is #f, use [ ] instead of < >."
+If ACTIVE is #f, use [ ] instead of < >.
+REST is optionally the time of day."
   (string-append (if active "<" "[") date " " (org-weekday date)
                  (if time (string-append " " time) "")
                  (if (and (pair? rest) (car rest) (not (equal? (car rest) ""))) (car rest) "")
@@ -1461,7 +1497,8 @@ DEFAULT is the default date."
 
 (define (org-timestamp-at lines n col)
   "Return the timestamp at column COL of line N as (START END PARSED), or #f if there is none.
-START and END are columns."
+START and END are columns.
+LINES is the list of the lines of the buffer."
   (let ((line (org-line lines n)))
     (let loop ((ms (org-all-matches org-ts-regexp line)))
       (cond ((null? ms) #f)
@@ -1563,7 +1600,8 @@ Return #f if there is no timestamp at point."
        (org-all-matches "(SCHEDULED|DEADLINE|CLOSED): *([<\\[][^>\\]\\n]*[>\\]])" line)))
 
 (define (org-get-planning lines n keyword)
-  "Return the timestamp of KEYWORD in the planning of the heading at line N, or #f."
+  "Return the timestamp of KEYWORD in the planning of the heading at line N, or #f.
+LINES is the list of the lines of the buffer."
   (and (< n (org-line-count lines))
        (org-planning-line? (org-line lines (+ n 1)))
        (let ((found (assoc keyword (org-planning-items (org-line lines (+ n 1))))))
@@ -1571,7 +1609,8 @@ Return #f if there is no timestamp at point."
 
 (define (org-set-planning lines n keyword stamp)
   "Set the timestamp of KEYWORD in the planning of the heading at line N to STAMP.
-If STAMP is #f, remove it. A new one is written at the start of the line."
+If STAMP is #f, remove it. A new one is written at the start of the line.
+LINES is the list of the lines of the buffer."
   (let* ((has (and (< n (org-line-count lines)) (org-planning-line? (org-line lines (+ n 1)))))
          (line (and has (org-line lines (+ n 1))))
          (indent (if has (car (regexp-match "^[ \\t]*" line)) ""))
@@ -1650,7 +1689,8 @@ Marking it done writes CLOSED, and moves a repeating date forward."
     (org-update-statistics)))
 
 (define (org-repeating-stamps lines h)
-  "Return the repeating timestamps of the heading at line H as ((KEYWORD TIMESTAMP) ...)."
+  "Return the repeating timestamps of the heading at line H as ((KEYWORD TIMESTAMP) ...).
+LINES is the list of the lines of the buffer."
   (if (and (< h (org-line-count lines)) (org-planning-line? (org-line lines (+ h 1))))
       (filter (lambda (i) (and (member (car i) '("SCHEDULED" "DEADLINE"))
                                (let ((p (org-parse-timestamp (cadr i))))
@@ -1701,7 +1741,8 @@ DONE-WORD is the done state. LAST_REPEAT and a log of the state change are writt
 
 (define (org-log-beginning lines h)
   "Return the line to write a log of the heading at line H.
-It is after the heading, the planning line and PROPERTIES."
+It is after the heading, the planning line and PROPERTIES.
+LINES is the list of the lines of the buffer."
   (let* ((n (if (and (< h (org-line-count lines)) (org-planning-line? (org-line lines (+ h 1)))) (+ h 1) h)))
     (if (and (< n (org-line-count lines))
              (regexp-match "^[ \\t]*:PROPERTIES:[ \\t]*$" (org-line lines (+ n 1))))
@@ -1712,7 +1753,8 @@ It is after the heading, the planning line and PROPERTIES."
         n)))
 
 (define (org-entry-put lines h name value)
-  "Set the property NAME of the heading at line H to VALUE, creating PROPERTIES if needed."
+  "Set the property NAME of the heading at line H to VALUE, creating PROPERTIES if needed.
+LINES is the list of the lines of the buffer."
   (let* ((n (if (and (< h (org-line-count lines)) (org-planning-line? (org-line lines (+ h 1)))) (+ h 1) h))
          (line (format ":%s: %s" name value)))
     (if (and (< n (org-line-count lines))
@@ -1726,7 +1768,8 @@ It is after the heading, the planning line and PROPERTIES."
         (org-insert-lines-after lines n (list ":PROPERTIES:" line ":END:")))))
 
 (define (org-entry-get lines h name)
-  "Return the property NAME of the heading at line H, or #f if there is none."
+  "Return the property NAME of the heading at line H, or #f if there is none.
+LINES is the list of the lines of the buffer."
   (let ((end (org-entry-end lines h)))
     (let loop ((k (+ h 1)))
       (if (> k end)
@@ -1829,7 +1872,8 @@ Going out of range removes it."
   (if (regexp-match "^[ \\t]*\\|-" line) #t #f))
 
 (define (org-table-bounds lines n)
-  "Return the first and last lines of the table containing line N, as (START END)."
+  "Return the first and last lines of the table containing line N, as (START END).
+LINES is the list of the lines of the buffer."
   (let ((first (let loop ((k n))
                  (if (and (> k 1) (org-table-line? (org-line lines (- k 1)))) (loop (- k 1)) k)))
         (last (let loop ((k n))
@@ -2474,8 +2518,8 @@ A directory in `org-agenda-files' means the .org files in it."
         (if (file-exists? file) (read-file-string file) ""))))
 
 (define (org-agenda-entries file)
-  "Return the headings of FILE as a list of
-(FILE LINE TODO PRIORITY TITLE TAGS CATEGORY SCHEDULED DEADLINE (DATES...) BODY)."
+  "Return the headings of FILE as a list.
+Each element is (FILE LINE TODO PRIORITY TITLE TAGS CATEGORY SCHEDULED DEADLINE (DATES...) BODY)."
   (let* ((lines (split-string (org-agenda-file-text file) "\n"))
          (category-m (regexp-match "(?m)^#\\+CATEGORY:[ \\t]*(\\S+)" (string-join lines "\n")))
          (category (if category-m (cadr category-m) (org-file-base file)))
@@ -2614,8 +2658,8 @@ The lowest priority is 0, and each step up adds 1000."
     (* 1000 (- (length chars) 1 i))))
 
 (define (org-agenda-sort items)
-  "Sort ITEMS: lines with a time first, in time order;
-lines with the same time or no time by priority, highest first.
+  "Sort ITEMS: by time, then by priority.
+Lines with a time come first, in time order; lines with the same time or no time by priority, highest first.
 This is the default of `org-agenda-sorting-strategy' in Emacs
 (time-up priority-down category-keep)."
   (let ((by-priority (lambda (a b) (> (list-ref a 3) (list-ref b 3)))))

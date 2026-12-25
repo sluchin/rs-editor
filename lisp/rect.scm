@@ -37,14 +37,16 @@ and point is at the beginning of the line.  Return point after the last call."
       final-point)))
 
 (define (rect--delete-line left right fill)
-  "Delete the columns from LEFT to RIGHT of the current line."
+  "Delete the columns from LEFT to RIGHT of the current line.
+FILL is true to fill short lines with spaces."
   (when (>= (move-to-column left (if fill #t 'coerce)) left)
     (let ((from (point)))
       (move-to-column right 'coerce)
       (delete-region from (point)))))
 
 (define (rect--delete-extract-line left right fill)
-  "Delete the columns from LEFT to RIGHT of the current line, and return the deleted text."
+  "Delete the columns from LEFT to RIGHT of the current line, and return the deleted text.
+FILL is true to fill short lines with spaces."
   (if (< (move-to-column left (if fill #t 'coerce)) left)
       (simple--spaces (- right left))
       (let ((from (point)))
@@ -83,7 +85,8 @@ After this command, the mark is at the upper left corner and point is at the low
 (define-command (kill-rectangle . args)
   "Delete the region-rectangle and save it as the last killed one.
 Called from a program with the corners START and END, delete that rectangle.
-With a prefix argument (or a FILL argument), also fill lines where nothing has to be deleted."
+With a prefix argument (or a FILL argument), also fill lines where nothing has to be deleted.
+ARGS is optionally the start, the end and the fill flag."
   (let ((start (if (null? args) (region-beginning) (car args)))
         (end (if (null? args) (region-end) (cadr args)))
         (fill (if (and (pair? args) (pair? (cdr args)) (pair? (cddr args)))
@@ -94,12 +97,14 @@ With a prefix argument (or a FILL argument), also fill lines where nothing has t
     #f))
 
 (define-command (yank-rectangle . args)
-  "Yank the last killed rectangle with upper left corner at point."
+  "Yank the last killed rectangle with upper left corner at point.
+ARGS is ignored."
   (insert-rectangle killed-rectangle)
   #f)
 
 (define (rect--string-line left right string delete)
-  "Replace the columns from LEFT to RIGHT of the current line with STRING."
+  "Replace the columns from LEFT to RIGHT of the current line with STRING.
+DELETE is true to delete the columns first."
   (move-to-column left #t)
   (if delete (rect--delete-line left right #f))
   (insert string))
@@ -107,7 +112,8 @@ With a prefix argument (or a FILL argument), also fill lines where nothing has t
 (define-command (string-rectangle . args)
   "Replace rectangle contents with STRING on each line.
 The length of STRING need not be the same as the rectangle width.
-Called from a program, takes three arguments: START, END and STRING."
+Called from a program, takes three arguments: START, END and STRING.
+ARGS is optionally the start, the end and the string."
   (let* ((start (if (null? args) (region-beginning) (car args)))
          (end (if (null? args) (region-end) (cadr args)))
          (string (if (and (pair? args) (pair? (cdr args)) (pair? (cddr args)))
@@ -123,7 +129,8 @@ Called from a program, takes three arguments: START, END and STRING."
       (list (car args) (cadr args) (and (pair? (cddr args)) (caddr args)))))
 
 (define (rect--extract-line left right lines)
-  "Return the text of the columns from LEFT to RIGHT of the current line, with tabs and missing columns as spaces."
+  "Return the text of the columns from LEFT to RIGHT of the current line, with tabs and missing columns as spaces.
+LINES is ignored."
   (move-to-column left)
   (let* ((start (point))
          (begin-extra (- (current-column) left)))
@@ -161,7 +168,8 @@ Return it as a list of strings, one for each line of the rectangle."
 With a positive argument, turn it on; with zero or a negative one, turn it off.
 When on, the region is a rectangle between point and the mark: \\[kill-region] kills it
 like `kill-rectangle', and \\[kill-ring-save] saves it like `copy-rectangle-as-kill'.
-Turning it on without an active region sets the mark at point."
+Turning it on without an active region sets the mark at point.
+ARGS is optionally the prefix argument."
   (let* ((arg (simple--raw-arg args))
          (on (if arg (> (prefix-numeric-value arg) 0) (not (simple--rectangle-region-p)))))
     (cond (on
@@ -177,7 +185,8 @@ Turning it on without an active region sets the mark at point."
     #f))
 
 (define-command (copy-rectangle-as-kill . args)
-  "Copy the region-rectangle and save it as the last killed one."
+  "Copy the region-rectangle and save it as the last killed one.
+ARGS is optionally the start, the end and the fill flag."
   (let ((bounds (rect--args args)))
     (set! killed-rectangle (extract-rectangle (car bounds) (cadr bounds)))
     (set-deactivate-mark #t)
@@ -187,7 +196,8 @@ Turning it on without an active region sets the mark at point."
   "Delete (don't save) text in the region-rectangle.
 The same range of columns is deleted in each line starting with the
 line where the region begins and ending with the line where the region ends.
-With a prefix (or a FILL) argument, also fill lines where nothing has to be deleted."
+With a prefix (or a FILL) argument, also fill lines where nothing has to be deleted.
+ARGS is optionally the start, the end and the fill flag."
   (let ((bounds (rect--args args)))
     (rect--without-tabs
      (lambda ()
@@ -196,7 +206,9 @@ With a prefix (or a FILL) argument, also fill lines where nothing has to be dele
     #f))
 
 (define (rect--open-line left right fill)
-  "Open a blank of the width of the rectangle at column LEFT of the current line."
+  "Open a blank of the width of the rectangle at column LEFT of the current line.
+FILL is true to fill short lines with spaces.
+RIGHT is the right column of the rectangle."
   (when (= (move-to-column left (if fill #t 'coerce)) left)
     (unless (and (not fill) (= (point) (line-end-position)))
       (simple--indent-to right))))
@@ -206,14 +218,16 @@ With a prefix (or a FILL) argument, also fill lines where nothing has to be dele
 The text previously in the region is not overwritten by the blanks,
 but instead winds up to the right of the rectangle.
 With a prefix (or a FILL) argument, fill with blanks even if there is
-no text on the right side of the rectangle."
+no text on the right side of the rectangle.
+ARGS is optionally the start, the end and the fill flag."
   (let ((bounds (rect--args args)))
     (apply-on-rectangle rect--open-line (car bounds) (cadr bounds) (caddr bounds))
     (goto-char (car bounds))
     #f))
 
 (define (rect--clear-line left right fill)
-  "Blank out the columns from LEFT to RIGHT of the current line."
+  "Blank out the columns from LEFT to RIGHT of the current line.
+FILL is true to fill short lines with spaces."
   (let ((line-end (line-end-position)))
     (when (= (move-to-column left (if fill #t 'coerce)) left)
       (if (and (not fill)
@@ -229,13 +243,15 @@ no text on the right side of the rectangle."
   "Blank out the region-rectangle.
 The text previously in the region is overwritten with blanks.
 With a prefix (or a FILL) argument, also fill with blanks the parts of the
-rectangle which were empty."
+rectangle which were empty.
+ARGS is optionally the start, the end and the fill flag."
   (let ((bounds (rect--args args)))
     (apply-on-rectangle rect--clear-line (car bounds) (cadr bounds) (caddr bounds))
     #f))
 
 (define (rect--default-line-number-format start end start-at)
-  "Return the default format string for numbering the lines from START-AT."
+  "Return the default format string for numbering the lines from START-AT.
+END is the end of the region."
   (string-append "%"
                  (number->string (string-length (number->string (+ (simple--count-lines start end) start-at))))
                  "d "))
@@ -243,7 +259,8 @@ rectangle which were empty."
 (define-command (rectangle-number-lines . args)
   "Insert numbers in front of the region-rectangle.
 START-AT, if given, is the number from which to begin counting.  FORMAT, if given,
-is a format string for the line count.  With a prefix argument, read START-AT and FORMAT."
+is a format string for the line count.  With a prefix argument, read START-AT and FORMAT.
+ARGS is optionally the start, the end, the first number and the format."
   (let* ((start (if (>= (length args) 2) (car args) (region-beginning)))
          (end (if (>= (length args) 2) (cadr args) (region-end)))
          (start-at (cond ((>= (length args) 3) (caddr args))

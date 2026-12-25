@@ -10,7 +10,8 @@
   "History list for the search strings of `query-replace'.")
 
 (define (replace--no-upper-p string regexp)
-  "Return #t if STRING has no uppercase letter (a letter after a backslash does not count in a regexp)."
+  "Return #t if STRING has no uppercase letter (a letter after a backslash does not count in a regexp).
+REGEXP is true if STRING is a regexp."
   (let loop ((i 0) (quoted #f))
     (cond ((>= i (string-length string)) #t)
           ((and regexp (not quoted) (equal? (substring string i (+ i 1)) "\\")) (loop (+ i 1) #t))
@@ -19,7 +20,9 @@
           (else (loop (+ i 1) #f)))))
 
 (define (replace--search string limit regexp delimited backward)
-  "Search for STRING from point up to LIMIT.  Return #t on success, leaving point after (before if BACKWARD) the match."
+  "Search for STRING from point up to LIMIT.  Return #t on success, leaving point after (before if BACKWARD) the match.
+DELIMITED is true to match whole words only.
+REGEXP is true if STRING is a regexp."
   (cond ((or regexp delimited)
          (let ((pattern (if delimited
                             (string-append "\\b" (if regexp string (regexp-quote string)) "\\b")
@@ -107,8 +110,8 @@ re-executed as a normal key sequence."
   (replace-regexp-in-string "\\\\" "\\\\\\\\" (if (string? value) value (format "%s" value)) #t #t))
 
 (define (query-replace-compile-replacement to regexp)
-  "Return TO for `perform-replace': if REGEXP and TO has \\, or \\#, a procedure of the count that
-returns the replacement; otherwise TO itself."
+  "Return TO for `perform-replace': if REGEXP and TO has \\, or \\#, a procedure.
+The procedure takes the count and returns the replacement; otherwise TO itself."
   (if (not (and regexp (string-match "\\(\\`\\|[^\\]\\)\\(\\\\\\\\\\)*\\\\[,#]" to)))
       to
       (let loop ((to to) (parts '()))
@@ -191,7 +194,9 @@ DELIMITED means match only whole words.  START and END (or #f) bound the replace
                    (begin (goto-char opoint) #f))))
             (else #f)))
     (define (replace-with data replacement nocasify literal)
-      "Replace the match DATA by REPLACEMENT.  Return the match data of the replacement."
+      "Replace the match DATA by REPLACEMENT.  Return the match data of the replacement.
+LITERAL is true to insert the replacement as it is.
+NOCASIFY is true to keep the case of the replacement."
       (let ((old-end (cadr data)))
         (set-match-data data)
         (replace-match replacement nocasify literal)
@@ -367,7 +372,8 @@ DELIMITED means match only whole words.  START and END (or #f) bound the replace
     #f))
 
 (define (replace--read-args regexp)
-  "Read the string to replace and its replacement from the minibuffer.  Return (FROM TO)."
+  "Read the string to replace and its replacement from the minibuffer.  Return (FROM TO).
+REGEXP is true to read a regexp."
   (let* ((from (read-string (if regexp "Replace regexp: " "Replace string: ")))
          (to (read-string (format "Replace %s with: " from))))
     (list from (query-replace-compile-replacement to regexp))))
@@ -379,7 +385,9 @@ DELIMITED means match only whole words.  START and END (or #f) bound the replace
       (list #f #f)))
 
 (define (replace--command query regexp args)
-  "Run a replace command: ARGS are (FROM TO DELIMITED START END BACKWARD), read interactively if empty."
+  "Run a replace command: ARGS are (FROM TO DELIMITED START END BACKWARD), read interactively if empty.
+QUERY is true to ask before each replacement.
+REGEXP is true to replace a regexp."
   (let* ((interactive (null? args))
          (strings (if interactive (replace--read-args regexp) (list (car args) (cadr args))))
          (rest (if interactive '() (cddr args)))
@@ -393,22 +401,26 @@ DELIMITED means match only whole words.  START and END (or #f) bound the replace
 
 (define-command (replace-string . args)
   "Replace occurrences of FROM-STRING with TO-STRING, from point to the end of the buffer (or in the region).
-Arguments: FROM-STRING TO-STRING [DELIMITED START END BACKWARD]."
+Arguments: FROM-STRING TO-STRING [DELIMITED START END BACKWARD].
+ARGS is optionally the string to replace and the replacement."
   (replace--command #f #f args))
 
 (define-command (replace-regexp . args)
   "Replace things after point matching REGEXP with TO-STRING.
-In TO-STRING, \\& stands for the whole match, and \\N for the Nth parenthesized group."
+In TO-STRING, \\& stands for the whole match, and \\N for the Nth parenthesized group.
+ARGS is optionally the string to replace and the replacement."
   (replace--command #f #t args))
 
 (define-command (query-replace . args)
   "Replace some occurrences of FROM-STRING with TO-STRING, asking about each.
-Keys: SPC or y replaces, DEL or n skips, RET or q exits, . replaces and exits, , replaces and asks again, ! replaces all the rest."
+Keys: SPC or y replaces, DEL or n skips, RET or q exits, . replaces and exits, , replaces and asks again, ! replaces all the rest.
+ARGS is optionally the string to replace and the replacement."
   (replace--command #t #f args))
 
 (define-command (query-replace-regexp . args)
   "Replace some things after point matching REGEXP with TO-STRING, asking about each.
-See `query-replace' for the keys."
+See `query-replace' for the keys.
+ARGS is optionally the string to replace and the replacement."
   (replace--command #t #t args))
 
 ;;; occur
@@ -424,7 +436,8 @@ See `query-replace' for the keys."
 
 (define (occur--collect regexp)
   "Return the matching lines of the current buffer as a list of (LINE TEXT POSITION MATCHES LAST-LINE SPANS), and the number of matches.
-SPANS are the matches in TEXT, as lists (START END) of offsets."
+SPANS are the matches in TEXT, as lists (START END) of offsets.
+REGEXP is the pattern to search for."
   (save-excursion
     (goto-char (point-min))
     (let ((line 1) (line-pos (point-min)) (total 0))
@@ -463,10 +476,12 @@ SPANS are the matches in TEXT, as lists (START END) of offsets."
     (string-append (make-string-of-spaces (- 7 (string-length text))) text ":")))
 
 (define (make-string-of-spaces n)
+  "Return a string of N spaces."
   (if (<= n 0) "" (string-append " " (make-string-of-spaces (- n 1)))))
 
 (define (occur--lines-of text-lines total-lines nlines)
-  "Return the line numbers to show: each matching line (in TEXT-LINES, with the lines it spans) and NLINES lines around it."
+  "Return the line numbers to show: each matching line (in TEXT-LINES, with the lines it spans) and NLINES lines around it.
+TOTAL-LINES is the number of lines of the buffer."
   (let loop ((rest text-lines) (shown '()))
     (if (null? rest)
         (reverse shown)
@@ -485,7 +500,9 @@ SPANS are the matches in TEXT, as lists (START END) of offsets."
   (if (= n 1) word (string-append word (if (equal? word "match") "es" "s"))))
 
 (define (occur--counts matches lines)
-  "Return `N matches' with ` in M lines' when the numbers differ."
+  "Return `N matches' with ` in M lines' when the numbers differ.
+LINES is the number of matching lines.
+MATCHES is the number of matches."
   (string-append (format "%d %s" matches (occur--plural matches "match"))
                  (if (= matches lines) "" (format " in %d %s" lines (occur--plural lines "line")))))
 
@@ -495,7 +512,10 @@ SPANS are the matches in TEXT, as lists (START END) of offsets."
 
 (define (occur--chunk source regexp nlines multi)
   "Return the occur output for the buffer SOURCE as (TEXT TARGETS SPANS MATCHES LINES), or #f if nothing matches.
-TARGETS are (LINE SOURCE POSITION) with LINE counted from 1 in TEXT, SPANS are (START END) offsets in TEXT."
+TARGETS are (LINE SOURCE POSITION) with LINE counted from 1 in TEXT, SPANS are (START END) offsets in TEXT.
+MULTI is true when several buffers are searched.
+NLINES is the number of context lines.
+REGEXP is the pattern to search for."
   (with-current-buffer source
     (let* ((fold (and case-fold-search (replace--no-upper-p regexp #t)))
            (saved case-fold-search)
@@ -553,7 +573,8 @@ TARGETS are (LINE SOURCE POSITION) with LINE counted from 1 in TEXT, SPANS are (
   "Alist of the occur buffers and the positions of the matches in them: (BUFFER-NAME (START END) ...).")
 
 (define (occur--run regexp nlines . buffers)
-  "Show the lines of BUFFERS (default: the current buffer) that match REGEXP in *Occur*."
+  "Show the lines of BUFFERS (default: the current buffer) that match REGEXP in *Occur*.
+NLINES is the number of context lines."
   (if (equal? regexp "")
       (error "Occur doesn't work with the empty regexp"))
   (let* ((origin (buffer-name))
@@ -618,7 +639,8 @@ TARGETS are (LINE SOURCE POSITION) with LINE counted from 1 in TEXT, SPANS are (
 (define-command (occur . args)
   "Show all lines in the current buffer containing a match for REGEXP, in the *Occur* buffer.
 With a numeric prefix argument NLINES, also show NLINES lines of context around each match.
-In the *Occur* buffer, RET goes to the match on the current line, and \\[next-error] visits the matches."
+In the *Occur* buffer, RET goes to the match on the current line, and \\[next-error] visits the matches.
+ARGS is optionally the regexp and the number of context lines."
   (let ((regexp (if (null? args) (read-string "List lines matching regexp: ") (car args)))
         (nlines (if (or (null? args) (null? (cdr args)))
                     (let ((p (if (null? args) (current-prefix-arg) #f))) (and p (prefix-numeric-value p)))
@@ -627,7 +649,8 @@ In the *Occur* buffer, RET goes to the match on the current line, and \\[next-er
 
 (define-command (multi-occur . args)
   "Show all lines in the buffers BUFS containing a match for REGEXP, like `occur'.
-Arguments: BUFS REGEXP [NLINES].  Interactively, read the buffer names one by one (an empty name ends)."
+Arguments: BUFS REGEXP [NLINES].  Interactively, read the buffer names one by one (an empty name ends).
+ARGS is optionally the buffers, the regexp and the number of context lines."
   (if (pair? args)
       (occur--run (cadr args) (if (pair? (cddr args)) (caddr args) #f) (map occur--buffer-name (car args)))
       (let* ((first (completing-read "First buffer to search: " (buffer-list) #f #t #f #f (buffer-name)))
@@ -643,7 +666,8 @@ Arguments: BUFS REGEXP [NLINES].  Interactively, read the buffer names one by on
 (define-command (multi-occur-in-matching-buffers . args)
   "Show all lines matching REGEXP in the buffers whose file names match BUFREGEXP.
 Arguments: BUFREGEXP REGEXP [ALLBUFS].  With ALLBUFS (interactively, a prefix argument), match the
-buffer names instead, including the buffers that do not visit files."
+buffer names instead, including the buffers that do not visit files.
+ARGS is optionally the pattern, the regexp and the number of context lines."
   (let* ((allbufs (if (pair? args) (and (pair? (cddr args)) (caddr args)) (current-prefix-arg)))
          (bufregexp (if (pair? args)
                         (car args)
@@ -666,7 +690,8 @@ buffer names instead, including the buffers that do not visit files."
 
 (define (occur--next-change position forward)
   "Return where the matches of the *Occur* buffer begin or end next after (or before) POSITION, or #f.
-This is `next-single-property-change' (or `previous-...') of the property `occur-match'."
+This is `next-single-property-change' (or `previous-...') of the property `occur-match'.
+FORWARD is true to search forward."
   (let ((spans (let ((entry (assoc (buffer-name) occur--spans))) (if entry (cdr entry) '()))))
     (if forward
         (let loop ((rest spans))
@@ -683,7 +708,8 @@ This is `next-single-property-change' (or `previous-...') of the property `occur
     (and entry (pair? (filter (lambda (span) (and (<= (car span) position) (< position (cadr span)))) (cdr entry))))))
 
 (define (occur--find-match n forward)
-  "Move point over N matches of the *Occur* buffer, forward or backward (`occur-find-match')."
+  "Move point over N matches of the *Occur* buffer, forward or backward (`occur-find-match').
+FORWARD is true to search forward."
   (let loop ((n n))
     (when (> n 0)
       (let* ((r (occur--next-change (point) forward))
@@ -705,7 +731,8 @@ This is `next-single-property-change' (or `previous-...') of the property `occur
     (and target (cdr target))))
 
 (define-command (occur-mode-goto-occurrence . args)
-  "Go to the occurrence on the current line of the *Occur* buffer."
+  "Go to the occurrence on the current line of the *Occur* buffer.
+ARGS is ignored."
   (let ((target (occur--current-target)))
     (if (not target)
         (error "No occurrence on this line")
@@ -714,14 +741,16 @@ This is `next-single-property-change' (or `previous-...') of the property `occur
           (goto-char (cadr target))))))
 
 (define-command (occur-next . args)
-  "Move to the next occurrence in the *Occur* buffer."
+  "Move to the next occurrence in the *Occur* buffer.
+ARGS is optionally the repeat count."
   (let loop ((n (if (null? args) (prefix-numeric-value (current-prefix-arg)) (car args))))
     (when (> n 0)
       (forward-line 1)
       (if (not (or (eobp) (occur--current-target))) (loop n) (loop (- n 1))))))
 
 (define-command (occur-prev . args)
-  "Move to the previous occurrence in the *Occur* buffer."
+  "Move to the previous occurrence in the *Occur* buffer.
+ARGS is optionally the repeat count."
   (let loop ((n (if (null? args) (prefix-numeric-value (current-prefix-arg)) (car args))))
     (when (> n 0)
       (forward-line -1)
@@ -747,7 +776,8 @@ This is `next-single-property-change' (or `previous-...') of the property `occur
 
 (define-command (highlight-regexp . args)
   "Highlight each match of REGEXP in the current buffer with FACE (SUBEXP selects a group).
-Interactively, read REGEXP and use the next face of `hi-lock-face-defaults'."
+Interactively, read REGEXP and use the next face of `hi-lock-face-defaults'.
+ARGS is optionally the regexp and the face."
   (if (null? args)
       (let ((regexp (read-string "Regexp to highlight: ")))
         (hi-lock--highlight regexp (hi-lock--next-face))
@@ -756,7 +786,8 @@ Interactively, read REGEXP and use the next face of `hi-lock-face-defaults'."
 
 (define-command (unhighlight-regexp . args)
   "Remove the highlighting of REGEXP set by `highlight-regexp'.
-With #t, or with a prefix argument interactively, remove all of it."
+With #t, or with a prefix argument interactively, remove all of it.
+ARGS is optionally the regexp."
   (cond ((pair? args) (hi-lock--unhighlight (car args)))
         ((current-prefix-arg) (hi-lock--unhighlight #t))
         (else (let ((regexps (highlighted-regexps)))
@@ -765,7 +796,8 @@ With #t, or with a prefix argument interactively, remove all of it."
                     (hi-lock--unhighlight (completing-read "Regexp to unhighlight: " regexps #f)))))))
 
 (define-command (highlight-phrase . args)
-  "Highlight each match of PHRASE, in which any run of white space matches any other."
+  "Highlight each match of PHRASE, in which any run of white space matches any other.
+ARGS is optionally the phrase and the face."
   (let* ((phrase (if (null? args) (read-string "Phrase to highlight: ") (car args)))
          (regexp (string-join (map regexp-quote (split-string phrase "[ \t\n]+")) "[ \t\n]+")))
     (hi-lock--highlight regexp (if (and (pair? args) (pair? (cdr args))) (cadr args) (hi-lock--next-face)))
@@ -780,7 +812,8 @@ With #t, or with a prefix argument interactively, remove all of it."
       (if (= start (point)) #f (buffer-substring start (point))))))
 
 (define-command (highlight-symbol-at-point . args)
-  "Highlight each occurrence of the symbol at point."
+  "Highlight each occurrence of the symbol at point.
+ARGS is ignored."
   (let ((symbol (hi-lock--symbol-at-point)))
     (if (not symbol)
         (error "No symbol at point")
@@ -789,7 +822,8 @@ With #t, or with a prefix argument interactively, remove all of it."
           regexp))))
 
 (define-command (highlight-lines-matching-regexp . args)
-  "Highlight the lines that match REGEXP."
+  "Highlight the lines that match REGEXP.
+ARGS is optionally the regexp and the face."
   (let* ((regexp (if (null? args) (read-string "Regexp to highlight line: ") (car args)))
          (face (if (and (pair? args) (pair? (cdr args))) (cadr args) (hi-lock--next-face))))
     (hi-lock--highlight (string-append "^.*\\(?:" regexp "\\).*$") face)
@@ -805,7 +839,8 @@ With #t, or with a prefix argument interactively, remove all of it."
   "Delete lines containing matches for REGEXP.
 When called from Lisp, delete lines between START and END (default: from point to the end of the
 buffer).  If a match is split across lines, all the lines it lies in are deleted.
-Return the number of deleted matching lines."
+Return the number of deleted matching lines.
+ARGS is optionally the regexp, the start and the end."
   (let* ((interactive (null? args))
          (regexp (if interactive (read-string "Flush lines containing match for regexp: ") (car args)))
          (bounds (replace--line-bounds (and (pair? (cdr args)) (cadr args))
@@ -829,7 +864,8 @@ Return the number of deleted matching lines."
 (define-command (keep-lines . args)
   "Delete all lines except those containing matches for REGEXP.
 When called from Lisp, operate between START and END (default: from point to the end of the
-buffer).  Start at the next line when point is not at the beginning of a line."
+buffer).  Start at the next line when point is not at the beginning of a line.
+ARGS is optionally the regexp, the start and the end."
   (let* ((interactive (null? args))
          (regexp (if interactive (read-string "Keep lines containing match for regexp: ") (car args)))
          (bounds (replace--line-bounds (and (pair? (cdr args)) (cadr args))
@@ -853,7 +889,8 @@ buffer).  Start at the next line when point is not at the beginning of a line."
 
 (define-command (how-many . args)
   "Print and return number of matches for REGEXP following point.
-When called from Lisp, count between START and END (default: from point to the end of the buffer)."
+When called from Lisp, count between START and END (default: from point to the end of the buffer).
+ARGS is optionally the regexp, the start and the end."
   (let* ((interactive (null? args))
          (regexp (if interactive (read-string "How many matches for regexp: ") (car args)))
          (bounds (replace--line-bounds (and (pair? (cdr args)) (cadr args))

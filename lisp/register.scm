@@ -29,7 +29,8 @@ NAME is a one-character string, and CONTENTS is a string, a number or a rectangl
 (define-command (copy-to-register . args)
   "Copy the region into the register REGISTER.
 Called from a program with REGISTER, START and END (and a true DELETE-FLAG to delete the text),
-copy the text between START and END.  Interactively, with a prefix argument, delete the region."
+copy the text between START and END.  Interactively, with a prefix argument, delete the region.
+ARGS is optionally the register, the start and the end."
   (let* ((register (if (null? args) (register--read "Copy to register: ") (car args)))
          (start (if (< (length args) 3) (region-beginning) (cadr args)))
          (end (if (< (length args) 3) (region-end) (caddr args)))
@@ -43,7 +44,8 @@ copy the text between START and END.  Interactively, with a prefix argument, del
   "Insert contents of the register REGISTER.  REGISTER is a one-character string.
 Normally puts point before and mark after the inserted text.
 If the optional second argument ARG is true, puts mark before and point after.
-Interactively, ARG is true unless there is a prefix argument."
+Interactively, ARG is true unless there is a prefix argument.
+ARGS is optionally the register and the argument used instead of the prefix argument."
   (let* ((register (if (null? args) (register--read "Insert register: ") (car args)))
          (arg (if (null? args) (not (current-prefix-arg)) (and (pair? (cdr args)) (cadr args))))
          (value (get-register register)))
@@ -58,7 +60,8 @@ Interactively, ARG is true unless there is a prefix argument."
 (define-command (copy-rectangle-to-register . args)
   "Copy rectangular region of text between START and END into REGISTER.
 If DELETE-FLAG is true (interactively, with a prefix argument), delete the region after copying.
-Called from Lisp, takes four arguments: REGISTER, START, END and DELETE-FLAG."
+Called from Lisp, takes four arguments: REGISTER, START, END and DELETE-FLAG.
+ARGS is optionally the register, the start, the end and the flag to delete the region."
   (let* ((keyboard (null? args))
          (register (if keyboard (register--read "Copy rectangle to register: ") (car args)))
          (start (if keyboard (region-beginning) (cadr args)))
@@ -70,9 +73,10 @@ Called from Lisp, takes four arguments: REGISTER, START, END and DELETE-FLAG."
     #f))
 
 (define-command (number-to-register . args)
-  "Store NUMBER in REGISTER.  If NUMBER is false, read a decimal number from the buffer
-at point, and move point to the end of that number.
-Interactively, NUMBER is the prefix argument (none means false)."
+  "Store NUMBER in REGISTER.
+If NUMBER is false, read a decimal number from the buffer at point, and move point to the end of that number.
+Interactively, NUMBER is the prefix argument (none means false).
+ARGS is optionally the number and the register."
   (let* ((keyboard (null? args))
          (number (if keyboard (current-prefix-arg) (car args)))
          (register (if keyboard (register--read "Number to register: ") (cadr args))))
@@ -86,7 +90,8 @@ Interactively, NUMBER is the prefix argument (none means false)."
 
 (define-command (append-to-register . args)
   "Append the region between START and END to REGISTER.
-If DELETE-FLAG is true (interactively, with a prefix argument), delete the region after appending."
+If DELETE-FLAG is true (interactively, with a prefix argument), delete the region after appending.
+ARGS is optionally the register, the start, the end and the flag to delete the region."
   (let* ((keyboard (null? args))
          (register (if keyboard (register--read "Append to register: ") (car args)))
          (start (if keyboard (region-beginning) (cadr args)))
@@ -106,7 +111,8 @@ If DELETE-FLAG is true (interactively, with a prefix argument), delete the regio
   "Augment contents of REGISTER using PREFIX.
 If REGISTER contains a number, add the numeric value of PREFIX to it.
 If REGISTER is empty or contains text, append the region to it, deleting the region
-if PREFIX is true.  Interactively, PREFIX is the raw prefix argument."
+if PREFIX is true.  Interactively, PREFIX is the raw prefix argument.
+ARGS is optionally the argument used instead of the prefix argument and the register."
   (let* ((keyboard (null? args))
          (prefix (if keyboard (current-prefix-arg) (car args)))
          (register (if keyboard (register--read "Increment register: ") (cadr args)))
@@ -119,21 +125,24 @@ if PREFIX is true.  Interactively, PREFIX is the raw prefix argument."
 
 (define-command (point-to-register . args)
   "Store the current location of point in REGISTER.
-Use jump-to-register to go to that location."
+Use jump-to-register to go to that location.
+ARGS is optionally the register."
   (let ((register (if (null? args) (register--read "Point to register: ") (car args))))
     (set-register register (list 'marker (buffer-name) (point-marker)))
     #f))
 
 (define-command (window-configuration-to-register . args)
   "Store the window configuration of the selected frame in REGISTER.
-Use jump-to-register to restore the configuration."
+Use jump-to-register to restore the configuration.
+ARGS is optionally the register."
   (let ((register (if (null? args) (register--read "Window configuration to register: ") (car args))))
     (set-register register (list 'window-configuration (current-window-configuration) (buffer-name) (point-marker)))
     #f))
 
 (define-command (kmacro-to-register . args)
   "Store the last keyboard macro in the register REGISTER.
-Use `jump-to-register' to run the macro."
+Use `jump-to-register' to run the macro.
+ARGS is optionally the register."
   (let ((register (if (null? args) (register--read "Kmacro to register: ") (car args))))
     (unless last-kbd-macro
       (error "No keyboard macro defined"))
@@ -141,9 +150,10 @@ Use `jump-to-register' to run the macro."
     #f))
 
 (define-command (jump-to-register . args)
-  "Go to the location stored in REGISTER, restore the configuration stored there,
-or run the keyboard macro stored there.
-Push the mark if going to the location moves point, unless called in succession."
+  "Go to the location stored in REGISTER, or use what it holds.
+Restore the configuration stored there, or run the keyboard macro stored there.
+Push the mark if going to the location moves point, unless called in succession.
+ARGS is optionally the register."
   (let* ((register (if (null? args) (register--read "Jump to register: ") (car args)))
          (value (get-register register)))
     (cond ((and (pair? value) (eq? (car value) 'marker))
@@ -165,7 +175,8 @@ Push the mark if going to the location moves point, unless called in succession.
 
 (define-command (prepend-to-register . args)
   "Prepend the region between START and END to REGISTER.
-If DELETE-FLAG is true (interactively, with a prefix argument), delete the region after prepending."
+If DELETE-FLAG is true (interactively, with a prefix argument), delete the region after prepending.
+ARGS is optionally the register, the start, the end and the flag to delete the region."
   (let* ((keyboard (null? args))
          (register (if keyboard (register--read "Prepend to register: ") (car args)))
          (start (if keyboard (region-beginning) (cadr args)))

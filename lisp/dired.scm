@@ -123,7 +123,8 @@
 
 (define (dired-noselect dirname)
   "Like `dired' but return the Dired buffer (its name) without selecting it.
-An existing Dired buffer of the same directory is reused."
+An existing Dired buffer of the same directory is reused.
+DIRNAME is the directory to list."
   (let ((dir (dired--directory-file-name (expand-file-name dirname))))
     (dired--live)
     (let ((open (filter (lambda (entry) (equal? (cadr entry) dir)) dired--directories)))
@@ -145,7 +146,8 @@ An existing Dired buffer of the same directory is reused."
 (define-command (dired . args)
   "\"Edit\" directory DIRNAME--delete, rename, print, etc. some files in it.
 Interactively, read DIRNAME in the minibuffer with file name completion.
-The listing is made by `ls -al'.  An existing Dired buffer of the directory is shown again."
+The listing is made by `ls -al'.  An existing Dired buffer of the directory is shown again.
+ARGS is optionally the directory and the `ls' switches."
   (let ((dirname (if (null? args)
                      (read-file-name "Dired (directory): " (dired--default-directory))
                      (car args))))
@@ -153,7 +155,8 @@ The listing is made by `ls -al'.  An existing Dired buffer of the directory is s
     #f))
 
 (define-command (dired-other-window . args)
-  "\"Edit\" directory DIRNAME.  Like `dired' but selects in another window."
+  "\"Edit\" directory DIRNAME.  Like `dired' but selects in another window.
+ARGS is optionally the directory and the `ls' switches."
   (let ((dirname (if (null? args)
                      (read-file-name "Dired in other window (directory): " (dired--default-directory))
                      (car args))))
@@ -163,7 +166,8 @@ The listing is made by `ls -al'.  An existing Dired buffer of the directory is s
 
 (define-command (dired-other-frame . args)
   "\"Edit\" directory DIRNAME.  Like `dired' but selects in another frame.
-This editor has no frames, so it works like `dired-other-window'."
+This editor has no frames, so it works like `dired-other-window'.
+ARGS is optionally the directory and the `ls' switches."
   (apply dired-other-window args))
 
 (define (dired--join dir name)
@@ -216,7 +220,8 @@ This editor has no frames, so it works like `dired-other-window'."
     (and found (begin (goto-char found) #t))))
 
 (define (dired--jump other file)
-  "Show the Dired buffer of the directory of FILE with point on FILE.  List the directory again if FILE is missing."
+  "Show the Dired buffer of the directory of FILE with point on FILE.  List the directory again if FILE is missing.
+OTHER is true to use another window."
   (let* ((path (dired--directory-file-name (expand-file-name file)))
          (dir (dired--directory-file-name (or (file-name-directory path) "/")))
          (dir (if (equal? dir "") "/" dir))
@@ -245,12 +250,14 @@ move to that file's line in the directory listing.
 If the current buffer isn't visiting a file, Dired the home directory.
 If in Dired already, pop up a level and go to the old directory's line.
 When OTHER-WINDOW is true, jump to Dired buffer in other window.
-When FILE-NAME is given, jump to its line in Dired."
+When FILE-NAME is given, jump to its line in Dired.
+ARGS is optionally the flag to use another window and the file name."
   (dired--jump (and (pair? args) (car args))
                (if (and (pair? args) (pair? (cdr args))) (cadr args) (dired--jump-file))))
 
 (define-command (dired-jump-other-window . args)
-  "Like `dired-jump' but in other window."
+  "Like `dired-jump' but in other window.
+ARGS is optionally the file name."
   (dired--jump #t (if (pair? args) (car args) (dired--jump-file))))
 
 (define (dired--revert)
@@ -350,8 +357,8 @@ The marks stay, and point stays on the same file (Emacs's `dired-revert')."
     (and start (dired--name-at start))))
 
 (define (dired--name-here)
-  "Return the file name on the current line: relative to the top directory of the buffer, or absolute
-for a listing outside of it.  Return #f if the line has no file."
+  "Return the file name on the current line: relative or absolute.
+It is relative to the top directory of the buffer, and absolute for a listing outside of it.  Return #f if the line has no file."
   (let ((base (dired--base-here)))
     (and base
          (let ((dir (dired--current-directory)))
@@ -361,7 +368,8 @@ for a listing outside of it.  Return #f if the line has no file."
   (or (equal? name ".") (equal? name "..")))
 
 (define (dired-get-filename . args)
-  "Return the name of the file on the current line, or #f.\nWith LOCALP non-nil, relative to the top directory of the buffer; with `no-dir', without any directory."
+  "Return the name of the file on the current line, or #f.\nWith LOCALP non-nil, relative to the top directory of the buffer; with `no-dir', without any directory.
+ARGS is optionally the flag to omit the directory part and the flag to suppress errors."
   (let ((base (dired--base-here))
         (entry (assoc (buffer-name) dired--directories)))
     (and base entry
@@ -393,12 +401,14 @@ for a listing outside of it.  Return #f if the line has no file."
   (dired--move-to-filename))
 
 (define-command (dired-next-line . args)
-  "Move down lines then position at the file name."
+  "Move down lines then position at the file name.
+ARGS is optionally the prefix argument."
   (dired--next (simple--arg args))
   #f)
 
 (define-command (dired-previous-line . args)
-  "Move up lines then position at the file name."
+  "Move up lines then position at the file name.
+ARGS is optionally the prefix argument."
   (dired--next (- (simple--arg args)))
   #f)
 
@@ -417,12 +427,14 @@ Signal an error with MESSAGE, without moving, if there are not so many."
             (else (forward-line -1) (if (match?) (loop (+ n 1)) (loop n)))))))
 
 (define-command (dired-next-dirline . args)
-  "Goto ARGth next directory file line."
+  "Goto ARGth next directory file line.
+ARGS is optionally the prefix argument."
   (dired--search-line (simple--arg args) (lambda () (equal? (dired--type) "d")) "No more subdirectories")
   #f)
 
 (define-command (dired-prev-dirline . args)
-  "Goto ARGth previous directory file line."
+  "Goto ARGth previous directory file line.
+ARGS is optionally the prefix argument."
   (dired--search-line (- (simple--arg args)) (lambda () (equal? (dired--type) "d")) "No more subdirectories")
   #f)
 
@@ -445,17 +457,20 @@ Signal an error with MESSAGE, without moving, if there are not so many."
          (error (goto-char start) (error "No next marked file")))))))
 
 (define-command (dired-next-marked-file . args)
-  "Move to the ARGth next marked file, wrapping around to the beginning."
+  "Move to the ARGth next marked file, wrapping around to the beginning.
+ARGS is optionally the prefix argument."
   (dired--next-marked-file (simple--arg args))
   #f)
 
 (define-command (dired-prev-marked-file . args)
-  "Move to the ARGth previous marked file, wrapping around to the end."
+  "Move to the ARGth previous marked file, wrapping around to the end.
+ARGS is optionally the prefix argument."
   (dired--next-marked-file (- (simple--arg args)))
   #f)
 
 (define-command (dired-goto-file . args)
-  "Go to line describing file FILE in this Dired buffer."
+  "Go to line describing file FILE in this Dired buffer.
+ARGS is optionally the file name."
   (let* ((dir (dired--current-directory))
          (file (dired--directory-file-name
                 (expand-file-name (if (null? args)
@@ -511,22 +526,26 @@ Like Emacs's `dired-repeat-over-lines'."
 
 (define-command (dired-mark . args)
   "Mark the file at point in the Dired buffer, then move to the next line.
-With a prefix arg, mark files on the next ARG lines (the previous lines if ARG is negative)."
+With a prefix arg, mark files on the next ARG lines (the previous lines if ARG is negative).
+ARGS is optionally the prefix argument."
   (dired--mark-lines "*" (simple--arg args)))
 
 (define-command (dired-flag-file-deletion . args)
   "In Dired, flag the current line's file for deletion, then move to the next line.
-With a prefix arg, flag files on the next ARG lines."
+With a prefix arg, flag files on the next ARG lines.
+ARGS is optionally the prefix argument."
   (dired--mark-lines "D" (simple--arg args)))
 
 (define-command (dired-unmark . args)
   "Unmark the file at point in the Dired buffer, then move to the next line.
-With a prefix arg, unmark files on the next ARG lines."
+With a prefix arg, unmark files on the next ARG lines.
+ARGS is optionally the prefix argument."
   (dired--mark-lines " " (simple--arg args)))
 
 (define-command (dired-unmark-backward . args)
   "In Dired, move up lines and remove marks or deletion flags there.
-Optional prefix ARG says how many lines to unmark/unflag; default is one line."
+Optional prefix ARG says how many lines to unmark/unflag; default is one line.
+ARGS is optionally the prefix argument."
   (dired--mark-lines " " (- (simple--arg args))))
 
 (define-command (dired-toggle-marks)
@@ -575,14 +594,16 @@ MSG names the kind of the files in the messages.  Return the count, or #f if it 
 
 (define-command (dired-mark-directories . args)
   "Mark all directory file lines except `.' and `..'.
-With prefix argument, unmark or unflag all those files."
+With prefix argument, unmark or unflag all those files.
+ARGS is optionally the prefix argument."
   (dired--mark-if (dired--unflag-char args "*")
                   (lambda (name) (and (equal? (dired--type) "d") (not (dired--dot-p name))))
                   "directory file"))
 
 (define-command (dired-mark-executables . args)
   "Mark all executable files.
-With prefix argument, unmark or unflag all those files."
+With prefix argument, unmark or unflag all those files.
+ARGS is optionally the prefix argument."
   (dired--mark-if (dired--unflag-char args "*")
                   (lambda (name)
                     (let ((modes (dired--modes)))
@@ -593,7 +614,8 @@ With prefix argument, unmark or unflag all those files."
 
 (define-command (dired-mark-symlinks . args)
   "Mark all symbolic links.
-With prefix argument, unmark or unflag all those files."
+With prefix argument, unmark or unflag all those files.
+ARGS is optionally the prefix argument."
   (dired--mark-if (dired--unflag-char args "*")
                   (lambda (name) (equal? (dired--type) "l"))
                   "symbolic link"))
@@ -605,7 +627,8 @@ With prefix argument, unmark or unflag all those files."
 
 (define-command (dired-mark-files-regexp . args)
   "Mark all files matching REGEXP for use in later commands.
-A prefix argument means to unmark them instead.  `.' and `..' are never marked."
+A prefix argument means to unmark them instead.  `.' and `..' are never marked.
+ARGS is optionally the regexp and the mark."
   (let* ((unmark (current-prefix-arg))
          (regexp (if (pair? args)
                      (car args)
@@ -616,7 +639,8 @@ A prefix argument means to unmark them instead.  `.' and `..' are never marked."
 
 (define-command (dired-flag-files-regexp . args)
   "In Dired, flag all files containing the specified REGEXP for deletion.
-`.' and `..' are never flagged."
+`.' and `..' are never flagged.
+ARGS is optionally the regexp."
   (dired--mark-regexp (if (pair? args) (car args) (read-string "Flag for deletion (regexp): ")) "D"))
 
 (define dired-garbage-files-regexp "\\.\\(aux\\|bak\\|dvi\\|log\\|orig\\|rej\\|toc\\)\\'"
@@ -628,14 +652,16 @@ A prefix argument means to unmark them instead.  `.' and `..' are never marked."
 
 (define-command (dired-flag-backup-files . args)
   "Flag all backup files (names ending with `~') for deletion.
-With prefix argument, unmark or unflag these files."
+With prefix argument, unmark or unflag these files.
+ARGS is optionally the prefix argument."
   (dired--mark-if (dired--unflag-char args "D")
                   (lambda (name) (and (not (equal? (dired--type) "d")) (string-suffix? "~" name)))
                   "backup file"))
 
 (define-command (dired-flag-auto-save-files . args)
   "Flag for deletion files whose names suggest they are auto save files.
-A prefix argument says to unmark or unflag those files instead."
+A prefix argument says to unmark or unflag those files instead.
+ARGS is optionally the prefix argument."
   (dired--mark-if (dired--unflag-char args "D")
                   (lambda (name)
                     (and (not (equal? (dired--type) "d"))
@@ -665,7 +691,8 @@ A prefix argument says to unmark or unflag those files instead."
 
 (define-command (dired-unmark-all-files . args)
   "Remove a specific mark (or any mark) from every file.
-After this command, type the mark character to remove, or type RET to remove all marks."
+After this command, type the mark character to remove, or type RET to remove all marks.
+ARGS is optionally the old mark."
   (let ((key (if (pair? args)
                  (car args)
                  ;; Emacs は, 問いをエコー領域に出し, 読んだ後に消す
@@ -793,7 +820,8 @@ if it is gone, point goes to ANCHOR (the next file that remains)."
 (define-command (dired-do-redisplay . args)
   "Redisplay all marked (or next ARG) files.
 If on a subdir line, redisplay that subdirectory.  Otherwise, the lines of the other files stay as they are:
-a file that is gone is removed from the buffer."
+a file that is gone is removed from the buffer.
+ARGS is ignored."
   (let ((names (if (dired--heading-p) '() (dired--marked-or-current))))
     (if (or (dired--details-hidden-p) (dired--heading-p))
         (dired--relist (dired--marks))
@@ -823,7 +851,8 @@ a file that is gone is removed from the buffer."
 (define-command (dired-do-kill-lines . args)
   "Remove all marked lines, or the next ARG lines.
 The files or directories on those lines are _not_ deleted.  Only the Dired listing is affected.
-To restore the removals, use \\[revert-buffer]."
+To restore the removals, use \\[revert-buffer].
+ARGS is optionally the argument used instead of the prefix argument."
   (let ((arg (if (pair? args) (car args) (current-prefix-arg))))
     (if arg
         (if (dired--heading-p)
@@ -868,8 +897,8 @@ To restore the removals, use \\[revert-buffer]."
       (if (> n 0) (reverse names) names))))
 
 (define (dired--marked-or-current)
-  "Return the files to operate on: with a numeric prefix argument, the next ARG files;
-with another prefix argument, the current file; else the files marked with `*', or the current file."
+  "Return the files to operate on: for the prefix argument.
+With a numeric prefix argument, the next ARG files; with another prefix argument, the current file; else the files marked with `*', or the current file."
   (let ((arg (current-prefix-arg))
         (marked (dired--marked "*")))
     (cond ((and arg (not (pair? arg)))
@@ -899,7 +928,8 @@ with another prefix argument, the current file; else the files marked with `*', 
       (dired--relist (dired--others (dired--marks) names) (dired--anchor names) '()))))
 
 (define-command (dired-do-flagged-delete . args)
-  "In Dired, delete the files flagged for deletion."
+  "In Dired, delete the files flagged for deletion.
+ARGS is ignored."
   (let ((names (dired--marked "D")))
     (if (null? names)
         (message "(No deletions requested)")
@@ -907,13 +937,15 @@ with another prefix argument, the current file; else the files marked with `*', 
   #f)
 
 (define-command (dired-do-delete . args)
-  "Delete all marked (or next ARG) files."
+  "Delete all marked (or next ARG) files.
+ARGS is ignored."
   (dired--delete (dired--marked-or-current))
   #f)
 
 (define (dired--target dir name prompt)
   "Read the target with PROMPT.  For one file NAME, return its absolute name (inside the directory if it is one).
-For several files (NAME is #f), return the directory."
+For several files (NAME is #f), return the directory.
+DIR is the directory that a relative name starts from."
   (let* ((typed (read-file-name prompt (dired--join (dired--current-directory) "")))
          (target (dired--directory-file-name (expand-file-name typed dir))))
     (cond ((not name)
@@ -922,7 +954,11 @@ For several files (NAME is #f), return the directory."
           (else target))))
 
 (define (dired--transfer verb prompt operate keep-mark rename-p)
-  "Copy or move the marked (or current) files.  OPERATE takes the source and the target."
+  "Copy or move the marked (or current) files.  OPERATE takes the source and the target.
+KEEP-MARK is the mark of the new lines, or #f.
+PROMPT is the format of the prompt.
+RENAME-P is true to rename, false to copy or link.
+VERB is the word shown in the messages."
   (let* ((dir (dired--directory))
          (names (dired--marked-or-current))
          (marks (dired--marks))
@@ -949,13 +985,15 @@ For several files (NAME is #f), return the directory."
     #f))
 
 (define-command (dired-do-copy . args)
-  "Copy all marked (or next ARG) files, or copy the current file."
+  "Copy all marked (or next ARG) files, or copy the current file.
+ARGS is ignored."
   (dired--transfer "Copy" "Copy %s to: " (lambda (from to) (copy-file from to))
                    (lambda (marks names new) (cons (list new "C") (dired--others marks names)))
                    #f))
 
 (define-command (dired-do-rename . args)
-  "Rename all marked (or next ARG) files, or rename the current file."
+  "Rename all marked (or next ARG) files, or rename the current file.
+ARGS is ignored."
   (dired--transfer "Move" "Rename %s to: " (lambda (from to) (rename-file from to))
                    (lambda (marks names new)
                      (map (lambda (entry)
@@ -964,7 +1002,8 @@ For several files (NAME is #f), return the directory."
                    #t))
 
 (define-command (dired-create-directory . args)
-  "Create a directory called DIRECTORY."
+  "Create a directory called DIRECTORY.
+ARGS is optionally the directory."
   (let* ((current (dired--current-directory))
          (target (expand-file-name (if (null? args)
                                        (read-file-name "Create directory: " (dired--join current ""))
@@ -982,7 +1021,8 @@ For several files (NAME is #f), return the directory."
   "Copy names of marked (or next ARG) files into the kill ring.
 If there are several names, they will be separated by a space, and file names that have
 spaces or quote characters in them will be quoted (with double quotes).
-With a zero prefix arg, use the absolute file name of each marked file."
+With a zero prefix arg, use the absolute file name of each marked file.
+ARGS is optionally the argument used instead of the prefix argument."
   (let* ((arg (if (pair? args) (car args) (current-prefix-arg)))
          (dir (dired--directory))
          (marked (let ((marked (dired--marked "*")))
@@ -1083,8 +1123,8 @@ With a zero prefix arg, use the absolute file name of each marked file."
   "The keys of the Dired buffers (part of Emacs's `dired-mode-map').")
 
 (define (dired--set-keys)
-  "Give the current Dired buffer its keys.  The other printable characters are `undefined', and the digits
-and `-' make a prefix argument (like Emacs's `suppress-keymap')."
+  "Give the current Dired buffer its keys.
+The other printable characters are `undefined', and the digits and `-' make a prefix argument (like Emacs's `suppress-keymap')."
   (let loop ((code 33))
     (when (< code 127)
       (let ((key (char-to-string code)))

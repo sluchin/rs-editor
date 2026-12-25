@@ -70,8 +70,8 @@ For example, \"(find-file &rest ARGS)\"."
            " ")))
 
 (define (help-function-kind function)
-  "Return the first line of the help of FUNCTION, such as
-\"find-file is an interactive Lisp function in `files.scm'.\""
+  "Return the first line of the help of FUNCTION.
+Such a line is \"find-file is an interactive Lisp function in `files.scm'.\""
   (let ((lisp (help-lisp-function-p function))
         (command (or (commandp function)
                      (member (symbol->string function) (editor-command-names))))
@@ -196,7 +196,8 @@ SOURCE, if given, is a function of no arguments that makes TEXT again; `help-tog
   (help-show (source) source))
 
 (define-command (help-toggle-original . args)
-  "Show the documentation in *Help* as it is written (English), or translated again."
+  "Show the documentation in *Help* as it is written (English), or translated again.
+ARGS is ignored."
   (unless help--source
     (error "No original text for this help"))
   (set! help--raw (not help--raw))
@@ -206,7 +207,8 @@ SOURCE, if given, is a function of no arguments that makes TEXT again; `help-tog
   #f)
 
 (define-command (help-go-back . args)
-  "Go back to the previous help text in the *Help* buffer."
+  "Go back to the previous help text in the *Help* buffer.
+ARGS is ignored."
   (set! help--source #f)
   (when (null? help--history)
     (error "No previous help"))
@@ -217,7 +219,8 @@ SOURCE, if given, is a function of no arguments that makes TEXT again; `help-tog
   #f)
 
 (define-command (help-go-forward . args)
-  "Go forward to the help text that `help-go-back' went back from."
+  "Go forward to the help text that `help-go-back' went back from.
+ARGS is ignored."
   (set! help--source #f)
   (when (null? help--forward)
     (error "No next help"))
@@ -254,7 +257,8 @@ SOURCE, if given, is a function of no arguments that makes TEXT again; `help-tog
           (substring line b e)))))
 
 (define-command (help-follow . args)
-  "Show the help of the function or variable named at point in the *Help* buffer."
+  "Show the help of the function or variable named at point in the *Help* buffer.
+ARGS is ignored."
   (let ((name (help--name-at-point)))
     (cond ((not name) (error "No symbol here"))
           ((fboundp (string->symbol name)) (describe-function (string->symbol name)))
@@ -263,7 +267,8 @@ SOURCE, if given, is a function of no arguments that makes TEXT again; `help-tog
     #f))
 
 (define-command (help-next-link . args)
-  "Move point to the next link (a quoted name that has help) in the *Help* buffer."
+  "Move point to the next link (a quoted name that has help) in the *Help* buffer.
+ARGS is ignored."
   (let ((start (point)))
     (let loop ()
       (if (re-search-forward help--link-search-regexp #f #t)
@@ -274,7 +279,8 @@ SOURCE, if given, is a function of no arguments that makes TEXT again; `help-tog
     #f))
 
 (define-command (help-previous-link . args)
-  "Move point to the previous link in the *Help* buffer."
+  "Move point to the previous link in the *Help* buffer.
+ARGS is ignored."
   (let ((start (point)))
     (let loop ()
       (if (re-search-backward help--link-search-regexp #f #t)
@@ -286,7 +292,8 @@ SOURCE, if given, is a function of no arguments that makes TEXT again; `help-tog
 
 (define-command (describe-function . args)
   "Display the full documentation of FUNCTION (a symbol).
-Interactively, read FUNCTION in the minibuffer with completion."
+Interactively, read FUNCTION in the minibuffer with completion.
+ARGS is optionally the function name."
   (let ((function (if (null? args)
                       (help--read-symbol "Describe function" (help-function-names) fboundp)
                       (car args))))

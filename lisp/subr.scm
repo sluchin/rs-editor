@@ -114,7 +114,8 @@ Return #f if FILENAME has no /."
   "Display a warning message in the `*Warnings*' buffer, creating it if needed.
 TYPE is a symbol or a list of symbols that says what the warning is about.
 MESSAGE is the text.  The optional LEVEL (a symbol: debug, warning or error) is warning by default;
-a debug warning is only added to the buffer, the other levels also show it in another window."
+a debug warning is only added to the buffer, the other levels also show it in another window.
+REST is optionally the severity level."
   (let ((level (if (pair? rest) (car rest) 'warning))
         (kind (if (pair? type) (car type) type)))
     (with-current-buffer (get-buffer-create "*Warnings*")
@@ -139,7 +140,8 @@ The command loop calls this when a command fails and `debug-on-error' is non-nil
   #f)
 
 (define (concat . strings)
-  "Concatenate all the argument strings and make the result a new string."
+  "Concatenate all the argument strings and make the result a new string.
+STRINGS are the strings to join."
   (apply string-append strings))
 
 (define (mapconcat function sequence . separator)
@@ -149,9 +151,12 @@ In between each pair of results, stick in SEPARATOR (default: the empty string).
     (string-join (map function sequence) sep)))
 
 (define (string< a b)
-  "Return #t if the first string is less than the second (compared by character code)."
+  "Return #t if the first string is less than the second (compared by character code).
+A is the first string.
+B is the second string."
   (string<? a b))
 
 (define (funcall function . arguments)
-  "Call FUNCTION with the remaining arguments."
+  "Call FUNCTION with the remaining arguments.
+ARGUMENTS are passed to FUNCTION."
   (apply function arguments))

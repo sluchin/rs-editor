@@ -15,8 +15,8 @@
   "List of buffer names whose windows `winner-undo' will not restore.")
 
 (define winner--ring '()
-  "The stored configurations, the newest first.  Each is (CONFIGURATION DATA),
-where DATA lists the edges and the buffer of each window.")
+  "The stored configurations, the newest first.
+Each is (CONFIGURATION DATA), where DATA lists the edges and the buffer of each window.")
 
 (define winner--ring-made #f)
 (define winner--currents #f)
@@ -123,7 +123,8 @@ the window configuration (i.e. how the frames are partitioned
 into windows) so that the changes can be \"undone\" using the
 command `winner-undo'.  By default this one is bound to the key
 sequence C-c <left>.  If you change your mind (while undoing),
-you can press C-c <right> (calling `winner-redo')."
+you can press C-c <right> (calling `winner-redo').
+ARGS is optionally the argument that turns the mode on or off."
   (let* ((interactive (null? args))
          (mode (simple--mode-arg args))
          (on (if (eq? mode 'toggle) (not winner--on) (= mode 1))))
@@ -155,7 +156,8 @@ you can press C-c <right> (calling `winner-redo')."
 
 (define-command (winner-undo . args)
   "Switch back to an earlier window configuration saved by Winner mode.
-In other words, \"undo\" changes in window configuration."
+In other words, \"undo\" changes in window configuration.
+ARGS is ignored."
   (cond ((not winner--on) (error "Winner mode is turned off"))
         (else
          (unless (eq? last-command 'winner-undo)
@@ -168,7 +170,8 @@ In other words, \"undo\" changes in window configuration."
              (message "Winner undo (%d / %d)" winner--undo-counter (- (length winner--ring) 1))))))
 
 (define-command (winner-redo . args)
-  "Restore a more recent window configuration saved by Winner mode."
+  "Restore a more recent window configuration saved by Winner mode.
+ARGS is ignored."
   (cond ((eq? last-command 'winner-undo)
          (winner--set (winner--ring-remove 0))
          (message "Winner undid undo"))

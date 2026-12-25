@@ -1,7 +1,8 @@
 //! Scheme の lint (`scmlint`): 動かす前に, rs-editor の Scheme の誤りを見つけます (Emacs の byte-compile の警告に当たる).
 //!
 //! 見つけるもの: 定義していない名前, 同じ名前の定義の重なり, rs-editor の Scheme に無い書き方 (ドット対, `cond` の `=>`,
-//! `format` の `%s` `%S` `%d` `%o` `%x` `%X` `%%` (旗の `-` `0` と幅は付けられる) 以外, ベクタ, 文字), `'()` を偽として使った所, docstring の無いコマンド.
+//! `format` の `%s` `%S` `%d` `%o` `%x` `%X` `%%` (旗の `-` `0` と幅は付けられる) 以外, ベクタ, 文字), `'()` を偽として使った所,
+//! docstring の決まりに合わない定義 (`check_docstring`).
 //! 行の中に `scmlint:ignore` と書けば (コメントで), その行の指摘は出さない.
 
 use std::collections::{HashMap, HashSet};
@@ -438,14 +439,7 @@ impl Lint {
             "quote" => {}
             "quasiquote" => args.iter().for_each(|a| self.walk_quasi(a, scope)),
             "define" | "define-command" => {
-                if name == "define-command" {
-                    let docstring = args
-                        .get(1..)
-                        .is_some_and(|b| b.len() > 1 && matches!(b[0], Node::Str(..)));
-                    if !docstring {
-                        self.report(line, "define-command without a docstring".to_string());
-                    }
-                }
+                self.check_docstring(name, args, line, scope.len() == 1);
                 match args.first() {
                     Some(Node::List(head, _)) => {
                         let params = head.get(1..).unwrap_or_default();
@@ -565,6 +559,53 @@ impl Lint {
                 }
                 self.use_name(scope, name, head.line());
                 self.walk_all(args, scope);
+            }
+        }
+    }
+
+    /// 定義の docstring を調べる (Emacs の `checkdoc` の決まりの一部): コマンドと, 外から使う関数 (一番外側で定義する, 名前に `--` の無い関数) には docstring を書き,
+    /// 1 行目は文で終え, 引数は大文字で書く (`_` で始まる引数は除く).
+    fn check_docstring(&mut self, form: &str, args: &[Node], line: usize, top: bool) {
+        let (name, params, docstring) = match args.first() {
+            Some(Node::List(head, _)) => {
+                // 本体が文字列 1 つだけなら, それは値で, docstring ではない
+                let docstring = match args.get(1..) {
+                    Some([Node::Str(text, at), _, ..]) => Some((text, *at)),
+                    _ => None,
+                };
+                let name = head.first().and_then(Node::atom).unwrap_or("");
+                (name, head.get(1..).unwrap_or_default(), docstring)
+            }
+            target => {
+                let docstring = match args.get(2) {
+                    Some(Node::Str(text, at)) => Some((text, *at)),
+                    _ => None,
+                };
+                let name = target.and_then(Node::atom).unwrap_or("");
+                (name, &[][..], docstring)
+            }
+        };
+        let Some((text, at)) = docstring else {
+            if form == "define-command" {
+                self.report(line, "define-command without a docstring".to_string());
+            } else if top && matches!(args.first(), Some(Node::List(..))) && !name.contains("--") {
+                self.report(line, format!("function without a docstring: {name}"));
+            }
+            return;
+        };
+        let first = text.lines().next().unwrap_or("").trim_end();
+        if !first.ends_with(['.', '?', '!']) {
+            self.report(
+                at,
+                "the first line of a docstring should be a sentence".to_string(),
+            );
+        }
+        for param in params.iter().filter_map(Node::atom) {
+            if param != "." && !param.starts_with('_') && !text.contains(&param.to_uppercase()) {
+                self.report(
+                    at,
+                    format!("argument {} is not in the docstring", param.to_uppercase()),
+                );
             }
         }
     }

@@ -82,7 +82,8 @@ application of `hippie-expand' inserts successively possible
 expansions.
 With a positive numeric argument, jumps directly to the ARG next
 function in this list.  With a negative argument or just \\[universal-argument],
-undoes the expansion."
+undoes the expansion.
+ARGS is optionally the argument used instead of the prefix argument."
   (let ((arg (if (pair? args) (car args) (current-prefix-arg))))
     (if (or (not arg) (and (number? arg) (> arg 0)))
         (let ((first (or (= he-num -1) (not (eq? this-command last-command))))
@@ -130,7 +131,8 @@ undoes the expansion."
     (marker-release newpos)))
 
 (define (he-substitute-string str . rest)
-  "Replace the string being expanded with STR, transferring its case if TRANS-CASE."
+  "Replace the string being expanded with STR, transferring its case if TRANS-CASE.
+REST is optionally the flag to transfer the case."
   (let ((trans-case (and (pair? rest) (car rest) case-replace case-fold-search))
         (newpos (point-marker)))
     (goto-char (he--beg))
@@ -151,6 +153,7 @@ undoes the expansion."
         str)))
 
 (define (he-ordinary-case-p str)
+  "Return #t if STR is all lower case, all upper case or capitalized."
   (or (equal? str (string-downcase str))
       (equal? str (string-upcase str))
       (equal? str (dabbrev--capitalize str))
@@ -168,7 +171,8 @@ undoes the expansion."
         (else to-str)))
 
 (define (he-string-member str lst . rest)
-  "Return non-nil if STR (in the case of the string to expand, if TRANS-CASE) is in LST."
+  "Return non-nil if STR (in the case of the string to expand, if TRANS-CASE) is in LST.
+REST is optionally the flag to transfer the case."
   (and str
        (member (if (and (pair? rest) (car rest) case-replace case-fold-search)
                    (he-transfer-case he-search-string str)
@@ -184,7 +188,9 @@ undoes the expansion."
               (else (loop (cdr lst)))))))
 
 (define (he--result expansion old . rest)
-  "Substitute EXPANSION (transferring the case if TRANS-CASE) and return #t; or reset the string and return #f."
+  "Substitute EXPANSION (transferring the case if TRANS-CASE) and return #t; or reset the string and return #f.
+OLD is true if an expansion has to be undone first.
+REST is optionally the flag to transfer the case."
   (if expansion
       (begin (he-substitute-string expansion (and (pair? rest) (car rest))) #t)
       (begin (if old (he-reset-string)) #f)))
@@ -195,6 +201,7 @@ undoes the expansion."
   "Characters that may be part of a file name.")
 
 (define (he-file-name-beg)
+  "Return the start of the file name before point."
   (let ((op (point)))
     (save-excursion
       (skip-chars-backward he-file-name-chars)
@@ -274,6 +281,7 @@ otherwise."
 ;;; Lisp symbols
 
 (define (he-lisp-symbol-beg)
+  "Return the start of the Lisp symbol before point."
   (save-excursion
     (skip-syntax-backward "w_")
     (point)))
@@ -354,7 +362,8 @@ BEG is the start of the string on the first call (OLD is false)."
     (he--result expansion old #t)))
 
 (define (he--all-buffers old beg-function search-function)
-  "Search the other buffers with SEARCH-FUNCTION for an expansion of the text from BEG-FUNCTION."
+  "Search the other buffers with SEARCH-FUNCTION for an expansion of the text from BEG-FUNCTION.
+OLD is true to search for the next expansion."
   (let ((expansion #f)
         (buf (buffer-name))
         (orig-case-fold-search case-fold-search))
@@ -396,15 +405,18 @@ BEG is the start of the string on the first call (OLD is false)."
 ;;; Lines
 
 (define (he-line-search-regexp pat)
+  "Return the regexp that matches a line starting with PAT."
   (string-append "^\\(\\s-*\\)\\(" (regexp-quote pat) "[^\n]*[^ \t\n]\\)"))
 
 (define (he-line-beg)
+  "Return the start of the line before point, after the indentation."
   (save-excursion
     (if (re-search-backward (he-line-search-regexp "") (line-beginning-position) #t)
         (match-beginning 2)
         (point))))
 
 (define (he-line-search str reverse)
+  "Return the next line starting with STR, backward if REVERSE is true, or #f."
   (let loop ()
     (if (if reverse
             (re-search-backward (he-line-search-regexp str) #f #t)
@@ -432,6 +444,8 @@ string).  It returns t if a new completion is found, nil otherwise."
 ;;; Lists
 
 (define (he-list-search str . rest)
+  "Return the next list starting with STR, or #f.
+REST is optionally true to search backward."
   (let ((reverse (and (pair? rest) (car rest))))
     (let loop ()
       (if (if reverse (search-backward str #f #t) (search-forward str #f #t))
@@ -448,6 +462,7 @@ string).  It returns t if a new completion is found, nil otherwise."
           #f))))
 
 (define (he-list-beg)
+  "Return the start of the list around point."
   (save-excursion
     (condition-case e
         (goto-char (up-list-position (point) -1))
@@ -507,6 +522,8 @@ string).  It returns t if a new expansion is found, nil otherwise."
   (member (char-syntax c) '("_" "w")))
 
 (define (he-dabbrev-search pattern . rest)
+  "Return the next word matching PATTERN, or #f.
+REST is optionally true to search backward."
   (let ((reverse (and (pair? rest) (car rest)))
         (regpat (he--dabbrev-regexp pattern)))
     (let loop ()
@@ -521,6 +538,7 @@ string).  It returns t if a new expansion is found, nil otherwise."
           #f))))
 
 (define (he-dabbrev-beg)
+  "Return the start of the abbreviation before point."
   (let ((op (point)))
     (save-excursion
       (if hippie-expand-dabbrev-skip-space
@@ -551,6 +569,7 @@ string).  It returns t if a new expansion is found, nil otherwise."
         (loop (- i 1) (cons (simple--current-kill i #t) kills)))))
 
 (define (he-dabbrev-kill-search pattern)
+  "Return the next word matching PATTERN in the kill ring, or #f."
   (let ((regpat (he--dabbrev-regexp pattern)))
     (let loop ()
       (cond ((null? he-expand-list) #f)

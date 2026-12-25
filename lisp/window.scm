@@ -11,7 +11,8 @@
 
 (define (other-buffer . args)
   "Return the most recently selected buffer other than BUFFER (the first argument, default the current one).
-Buffers whose names start with a space are not returned.  If there is no other buffer, return `*scratch*'."
+Buffers whose names start with a space are not returned.  If there is no other buffer, return `*scratch*'.
+ARGS is optionally the buffer name."
   (let ((except (if (and (pair? args) (car args)) (car args) (buffer-name))))
     (let loop ((names (buffer-list)))
       (cond ((null? names) "*scratch*")
@@ -24,7 +25,8 @@ If there is no buffer named BUFFER-OR-NAME, create one.
 Interactively, read the name in the minibuffer with completion;
 the default is another buffer.
 If the selected window is strongly dedicated to its buffer, signal an error;
-if it is dedicated in another way, stop dedicating it."
+if it is dedicated in another way, stop dedicating it.
+ARGS is optionally the buffer name."
   (if (and (null? args) (not window--override-next))
       (cond ((eq? (window-dedicated-p) #t)
              (user-error "Cannot switch buffers in a dedicated window"))
@@ -81,21 +83,24 @@ Return #f if there is no such request."
 
 (define (pop-to-buffer-same-window name . args)
   "Display buffer NAME in the selected window and make it current.
-After `other-window-prefix' or `same-window-prefix', display it as they asked."
+After `other-window-prefix' or `same-window-prefix', display it as they asked.
+ARGS is ignored."
   (or (window--display-overridden name)
       (window--pop-to-buffer-same-window name)))
 
 (define-command (other-window-prefix . args)
   "Display the buffer of the next command in a new window.
 The next buffer is the buffer displayed by the next command invoked
-immediately after this command (ignoring reading from the minibuffer)."
+immediately after this command (ignoring reading from the minibuffer).
+ARGS is ignored."
   (window--override-next-command 'other)
   (message "Display next command buffer in a new window..."))
 
 (define-command (same-window-prefix . args)
   "Display the buffer of the next command in the same window.
 The next buffer is the buffer displayed by the next command invoked
-immediately after this command (ignoring reading from the minibuffer)."
+immediately after this command (ignoring reading from the minibuffer).
+ARGS is ignored."
   (window--override-next-command 'same)
   (message "Display next command buffer in the same window..."))
 
@@ -109,7 +114,8 @@ immediately after this command (ignoring reading from the minibuffer)."
 WINDOW defaults to the selected one.  If FLAG is t (interactively, the
 prefix argument), make the window \"strongly\" dedicated to its buffer.
 If INTERACTIVE is true, print a message describing the dedication
-status of WINDOW, after toggling it."
+status of WINDOW, after toggling it.
+ARGS is optionally the window and the dedication flag."
   (let* ((window (if (and (pair? args) (car args)) (car args) (selected-window)))
          (flag (cond ((and (pair? args) (pair? (cdr args))) (cadr args))
                      ((null? args) (current-prefix-arg))
@@ -172,7 +178,8 @@ After `other-window-prefix' or `same-window-prefix', display it as they asked."
 
 (define-command (switch-to-buffer-other-window . args)
   "Select the buffer BUFFER-OR-NAME in another window.
-If there is only one window, split it.  If there is no buffer named BUFFER-OR-NAME, create one."
+If there is only one window, split it.  If there is no buffer named BUFFER-OR-NAME, create one.
+ARGS is optionally the buffer name."
   (let ((name (window--default-buffer-name args "Switch to buffer in other window")))
     (unless (equal? name "")
       (get-buffer-create name)
@@ -180,7 +187,8 @@ If there is only one window, split it.  If there is no buffer named BUFFER-OR-NA
 
 (define-command (display-buffer . args)
   "Show buffer BUFFER-OR-NAME in some window, without selecting it.
-If there is only one window, split it.  Interactively, read the name in the minibuffer."
+If there is only one window, split it.  Interactively, read the name in the minibuffer.
+ARGS is optionally the buffer name and the rest of the arguments."
   (let ((name (window--default-buffer-name args "Display buffer")))
     (unless (equal? name "")
       (let ((how window--override-next))
@@ -235,19 +243,22 @@ If there is only one window, split it.  Interactively, read the name in the mini
 
 (define-command (next-buffer . args)
   "In the selected window, switch to the next buffer in the buffer list.
-With a numeric prefix argument N, switch N buffers forward."
+With a numeric prefix argument N, switch N buffers forward.
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (window--step-buffers (> n 0) (abs n))))
 
 (define-command (previous-buffer . args)
   "In the selected window, switch to the previous buffer in the buffer list.
-With a numeric prefix argument N, switch N buffers back."
+With a numeric prefix argument N, switch N buffers back.
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (window--step-buffers (< n 0) (abs n))))
 
 (define-command (delete-windows-on . args)
   "Delete all windows showing the buffer BUFFER-OR-NAME (default: the current buffer).
-If it is the only window, show another buffer in it instead."
+If it is the only window, show another buffer in it instead.
+ARGS is optionally the buffer name."
   (let ((name (if (pair? args) (car args)
                   (let ((read (completing-read (format "Delete windows on (default %s): " (buffer-name))
                                                (buffer-list))))
@@ -288,8 +299,9 @@ If it is the only window, show another buffer in it instead."
     (set! emacs-lock--buffers (if locked (cons name rest) rest))))
 
 (define-command (emacs-lock-mode . args)
-  "Toggle the lock of the current buffer: a locked buffer cannot be killed, and the editor
-cannot exit while it exists.  With a positive argument lock it, else unlock it."
+  "Toggle the lock of the current buffer.
+A locked buffer cannot be killed, and the editor cannot exit while it exists.  With a positive argument lock it, else unlock it.
+ARGS is optionally the argument used instead of the prefix argument."
   (let ((arg (and (pair? args) (car args)))
         (name (buffer-name)))
     (emacs-lock--set name (if (number? arg) (> arg 0) (not (emacs-lock--locked-p name))))
@@ -315,7 +327,8 @@ A locked buffer is not killed."
 (define-command (kill-buffer . args)
   "Kill the buffer named by the argument.  Interactively, read the name in the minibuffer.
 The default is the current buffer.  Ask before killing a modified file buffer.
-Called from Lisp with a name, kill the buffer without asking (an error if it visits a modified file)."
+Called from Lisp with a name, kill the buffer without asking (an error if it visits a modified file).
+ARGS is optionally the buffer name."
   (if (pair? args)
       (window--kill-buffer-with-hook (car args))
       (let* ((asked (completing-read (format "Kill buffer (default %s): " (buffer-name))
@@ -331,7 +344,8 @@ Called from Lisp with a name, kill the buffer without asking (an error if it vis
         (window--kill-buffer-with-hook name))))
 
 (define-command (kill-buffer-and-window . args)
-  "Kill the current buffer and delete the selected window."
+  "Kill the current buffer and delete the selected window.
+ARGS is ignored."
   (let ((window (selected-window)))
     (kill-buffer (buffer-name))
     (if (member window (window-screen-list))
@@ -341,7 +355,8 @@ Called from Lisp with a name, kill the buffer without asking (an error if it vis
   "Quit the selected window and bury its buffer.
 If `display-buffer' split the window off, delete it; otherwise show the buffer
 the window showed before.
-With a prefix argument, kill the buffer instead of burying it."
+With a prefix argument, kill the buffer instead of burying it.
+ARGS is optionally the prefix argument."
   (let ((name (buffer-name))
         (kill (simple--raw-arg args)))
     (if (and (pair? (cdr (window-screen-list)))
@@ -358,7 +373,8 @@ With a prefix argument, kill the buffer instead of burying it."
 (define-command (bury-buffer . args)
   "Put BUFFER at the end of the list of all buffers.
 BUFFER is a buffer or a name; the current buffer if omitted.  When the buffer is shown in the
-selected window and BUFFER was omitted, show another buffer there."
+selected window and BUFFER was omitted, show another buffer there.
+ARGS is optionally the buffer name."
   (let* ((arg (if (pair? args) (car args) #f))
          (name (cond ((string? arg) arg) (arg (buffer-name arg)) (else (buffer-name)))))
     (when (get-buffer name)
@@ -388,7 +404,8 @@ selected window and BUFFER was omitted, show another buffer there."
 
 (define-command (scroll-other-window . args)
   "Scroll next window upward ARG lines; or near full screen if no ARG.
-A negative ARG scrolls downward, and `-' means a screenful downward."
+A negative ARG scrolls downward, and `-' means a screenful downward.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (window--call-in-window
      (window--other-window-for-scrolling)
@@ -401,7 +418,8 @@ A negative ARG scrolls downward, and `-' means a screenful downward."
                          (if (bobp) (signal 'beginning-of-buffer '()) (forward-line n))))))))))
 
 (define-command (scroll-other-window-down . args)
-  "Scroll the next window downward ARG lines; or near full screen if no ARG."
+  "Scroll the next window downward ARG lines; or near full screen if no ARG.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (window--call-in-window
      (window--other-window-for-scrolling)
@@ -415,20 +433,23 @@ A negative ARG scrolls downward, and `-' means a screenful downward."
 
 (define-command (beginning-of-buffer-other-window . args)
   "Move point to the beginning of the buffer in the next window.
-With numeric argument N, put point N/10 of the way from the beginning."
+With numeric argument N, put point N/10 of the way from the beginning.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (window--call-in-window (window--other-window-for-scrolling)
                             (lambda () (beginning-of-buffer arg)))))
 
 (define-command (end-of-buffer-other-window . args)
   "Move point to the end of the buffer in the next window.
-With numeric argument N, put point N/10 of the way from the end."
+With numeric argument N, put point N/10 of the way from the end.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (window--call-in-window (window--other-window-for-scrolling)
                             (lambda () (end-of-buffer arg)))))
 
 (define-command (recenter-other-window . args)
-  "Call `recenter-top-bottom' in the next window."
+  "Call `recenter-top-bottom' in the next window.
+ARGS is ignored."
   (window--call-in-window (window--other-window-for-scrolling)
                           (lambda () (recenter))))
 
@@ -440,38 +461,45 @@ With numeric argument N, put point N/10 of the way from the end."
 (define window--balance-windows window-balance)
 
 (define-command (split-root-window-below . args)
-  "Split the whole screen into two windows, one above the other; the new one is at the bottom."
+  "Split the whole screen into two windows, one above the other; the new one is at the bottom.
+ARGS is ignored."
   (split-root-window 'below)
   #f)
 
 (define-command (split-root-window-right . args)
-  "Split the whole screen into two windows side by side; the new one is at the right."
+  "Split the whole screen into two windows side by side; the new one is at the right.
+ARGS is ignored."
   (split-root-window 'right)
   #f)
 
 (define-command (balance-windows . args)
-  "Make all windows the same height and width."
+  "Make all windows the same height and width.
+ARGS is ignored."
   (window--balance-windows)
   #f)
 
 (define-command (enlarge-window . args)
   "Make the selected window ARG lines taller (negative: shorter).
-Take the lines from the neighbouring window."
+Take the lines from the neighbouring window.
+ARGS is optionally the prefix argument."
   (window-resize (selected-window) (simple--arg args))
   #f)
 
 (define-command (shrink-window . args)
-  "Make the selected window ARG lines shorter (negative: taller)."
+  "Make the selected window ARG lines shorter (negative: taller).
+ARGS is optionally the prefix argument."
   (window-resize (selected-window) (- (simple--arg args)))
   #f)
 
 (define-command (enlarge-window-horizontally . args)
-  "Make the selected window ARG columns wider (negative: narrower)."
+  "Make the selected window ARG columns wider (negative: narrower).
+ARGS is optionally the prefix argument."
   (window-resize (selected-window) (simple--arg args) #t)
   #f)
 
 (define-command (shrink-window-horizontally . args)
-  "Make the selected window ARG columns narrower (negative: wider)."
+  "Make the selected window ARG columns narrower (negative: wider).
+ARGS is optionally the prefix argument."
   (window-resize (selected-window) (- (simple--arg args)) #t)
   #f)
 
@@ -490,7 +518,8 @@ Take the lines from the neighbouring window."
 
 (define-command (shrink-window-if-larger-than-buffer . args)
   "Shrink the selected window if it is taller than its buffer's text.
-Do nothing if there is only one window."
+Do nothing if there is only one window.
+ARGS is ignored."
   (let ((height (window-total-height))
         (fit (window--fit-height)))
     (if (and (pair? (cdr (window-screen-list))) (> height fit))
@@ -499,7 +528,8 @@ Do nothing if there is only one window."
 
 (define-command (fit-window-to-buffer . args)
   "Adjust the height of the selected window to show all the text of its buffer.
-Do nothing if there is only one window."
+Do nothing if there is only one window.
+ARGS is ignored."
   (let ((height (window-total-height))
         (fit (window--fit-height)))
     (if (and (pair? (cdr (window-screen-list))) (not (= height fit)))
@@ -512,7 +542,8 @@ Do nothing if there is only one window."
 (define-command (move-to-window-line-top-bottom . args)
   "Position point relative to the window: the middle, then the top, then the bottom.
 With a numeric argument N, put point at the beginning of line N of the window
-(negative: counted from the bottom)."
+(negative: counted from the bottom).
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (cond (arg (move-to-window-line (prefix-numeric-value arg)))
           (else
@@ -531,7 +562,8 @@ With a numeric argument N, put point at the beginning of line N of the window
   "Scroll the window to show the current definition and the comment before it.
 Repeating it moves the definition to the top of the window, or shows the comment again.
 With a prefix argument, point may move so that the definition is visible.
-Lines are counted in the buffer, not on the screen."
+Lines are counted in the buffer, not on the screen.
+ARGS is optionally the prefix argument."
   (let* ((arg (simple--raw-arg args))
          (here (point))
          (start (save-excursion (move-to-window-line 0) (point)))
@@ -599,18 +631,21 @@ Set it in the init file, for example (set! project-tree-default-root \"~/src\").
       (or (and (fboundp 'project--configured-root) (project--configured-root)) "")))
 
 (define-command (project-tree . args)
-  "Show or hide the tree of the files of the project in the side bar."
+  "Show or hide the tree of the files of the project in the side bar.
+ARGS is ignored."
   (toggle-project-tree 'toggle (project-tree--default-root)))
 
 (define-command (project-tree-focus . args)
   "Show the project tree in the side bar if it is hidden, and move the focus to it.
 In the tree, n and p move, RET opens, f and b open and close a directory,
-g reads again, and q or C-g returns to the editor."
+g reads again, and q or C-g returns to the editor.
+ARGS is ignored."
   (toggle-project-tree 'focus (project-tree--default-root)))
 
 (define-command (project-tree-set-root . args)
   "Show the project tree in the side bar with DIRECTORY as its root.
-Interactively, read DIRECTORY in the minibuffer; the default is the directory of the current buffer."
+Interactively, read DIRECTORY in the minibuffer; the default is the directory of the current buffer.
+ARGS is optionally the directory."
   (let ((directory (if (null? args)
                        (read-file-name "Tree root: " (compile--default-directory))
                        (car args))))
@@ -620,7 +655,8 @@ Interactively, read DIRECTORY in the minibuffer; the default is the directory of
 (define (window-list . args)
   "Return a list of the windows, starting with WINDOW (the selected window if it is omitted or nil).
 The arguments are (FRAME MINIBUF WINDOW); the windows follow in the cyclic order of `next-window'.
-FRAME and MINIBUF are ignored: there is one frame and the minibuffer is not a window."
+FRAME and MINIBUF are ignored: there is one frame and the minibuffer is not a window.
+ARGS is optionally the minibuffer flag, the frame and the window."
   (let* ((windows (window-screen-list))
          (start (if (and (pair? args) (pair? (cdr args)) (pair? (cddr args)) (car (cddr args)))
                     (car (cddr args))
@@ -633,7 +669,8 @@ FRAME and MINIBUF are ignored: there is one frame and the minibuffer is not a wi
 
 (define (next-window . args)
   "Return the window that follows WINDOW (the selected window if it is omitted or nil) in the cyclic order.
-The other arguments (MINIBUF and ALL-FRAMES) are ignored: there is one frame and the minibuffer is not a window."
+The other arguments (MINIBUF and ALL-FRAMES) are ignored: there is one frame and the minibuffer is not a window.
+ARGS is optionally the window."
   (let ((windows (window-list #f #f (if (and (pair? args) (car args)) (car args) (selected-window)))))
     (if (null? (cdr windows)) (car windows) (cadr windows))))
 

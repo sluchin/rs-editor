@@ -11,8 +11,8 @@
   "File of the dictionary of the user.  A word that is registered is added to it.")
 
 (define skk-large-jisyo #f
-  "File of the large dictionary (SKK-JISYO.L), or #f to use the first one that exists of
-/usr/share/skk/SKK-JISYO.L, ~/.skk/SKK-JISYO.L and ~/SKK-JISYO.L.")
+  "File of the large dictionary (SKK-JISYO.L), or #f.
+If #f, use the first one that exists of /usr/share/skk/SKK-JISYO.L, ~/.skk/SKK-JISYO.L and ~/SKK-JISYO.L.")
 
 (define skk--mode 'hiragana
   "The state of the input: hiragana, katakana or latin.")
@@ -100,8 +100,8 @@
           (else (loop (cdr entries))))))
 
 (define (skk--output kana)
-  "Return KANA as it is typed in the present state: katakana in the katakana state,
-except in a reading after ▽, which is always hiragana (the dictionaries hold hiragana readings)."
+  "Return KANA as it is typed in the present state: as katakana or hiragana.
+It is katakana in the katakana state, except in a reading after ▽, which is always hiragana (the dictionaries hold hiragana readings)."
   (if (and (eq? skk--mode 'katakana) (eq? skk--phase 'none)) (skk--katakana kana) kana))
 
 (define (skk--replace from to text)
@@ -111,8 +111,8 @@ except in a reading after ▽, which is always hiragana (the dictionaries hold h
   (insert text))
 
 (define (skk--convert ch)
-  "Turn the romaji before point into kana.  CH is the letter just typed; it is before point,
-and the `skk--pending' letters before it are typed romaji."
+  "Turn the romaji before point into kana.
+CH is the letter just typed; it is before point, and the `skk--pending' letters before it are typed romaji."
   (let* ((end (point))
          (typed (- end 1))
          (start (- typed skk--pending))
@@ -290,8 +290,9 @@ and the `skk--pending' letters before it are typed romaji."
 (add-hook 'post-self-insert-hook 'skk--after-insert)
 
 (define-command (skk-kakutei . args)
-  "Accept the conversion that is going on; in the latin state, go to the hiragana state;
-otherwise insert a newline."
+  "Accept the conversion that is going on; or insert a newline.
+In the latin state, go to the hiragana state; otherwise insert a newline.
+ARGS is ignored."
   (cond ((not (skk--on)) (newline))
         ((and (not (eq? skk--phase 'none)) (skk--valid-p)) (skk--commit))
         ((eq? skk--mode 'latin) (skk--set-mode 'hiragana "SKK: hiragana"))
@@ -299,7 +300,8 @@ otherwise insert a newline."
   #f)
 
 (define-command (skk-return . args)
-  "Accept the conversion that is going on, and insert a newline."
+  "Accept the conversion that is going on, and insert a newline.
+ARGS is ignored."
   (when (and (skk--on) (not (eq? skk--phase 'none)) (skk--valid-p))
     (skk--commit))
   (newline)
@@ -310,7 +312,8 @@ otherwise insert a newline."
 Type romaji for hiragana (a capital letter starts a reading, SPC converts it, x goes back to the previous candidate),
 l for the latin state, q to switch between hiragana and katakana, and C-j to accept a conversion
 (in the latin state, to go to the hiragana state).  The dictionaries are `skk-jisyo' and `skk-large-jisyo'.
-With a positive argument, turn it on; with zero or a negative one, turn it off."
+With a positive argument, turn it on; with zero or a negative one, turn it off.
+ARGS is optionally the argument that turns the mode on or off."
   (let ((on (modes--command args 'skk #f "SKK mode")))
     (skk--reset)
     (set! skk--mode 'hiragana)

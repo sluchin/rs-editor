@@ -69,7 +69,8 @@ This editor has no header line, so the titles are the first line of the buffer."
 (define (list-buffers-noselect . args)
   "Create and return a buffer with a list of names of existing buffers.
 The buffer is named *Buffer List*.
-If FILES-ONLY is non-nil, show only the buffers that visit files."
+If FILES-ONLY is non-nil, show only the buffers that visit files.
+ARGS is optionally the flag to list only file buffers."
   (let* ((files-only (and (pair? args) (car args) (>= (prefix-numeric-value (car args)) 0)))
          (old (buffer-name))
          (names (filter (lambda (name) (buff-menu--listed-p name files-only)) (buffer-list)))
@@ -99,7 +100,8 @@ If FILES-ONLY is non-nil, show only the buffers that visit files."
 The list is displayed in a buffer named *Buffer List*.
 The first column shows \".\" for the buffer you came from, then \"%\" for a read-only
 buffer and \"*\" for a modified buffer; then follow the name, size, mode and file.
-With a non-negative prefix argument FILES-ONLY, show only the buffers that visit files."
+With a non-negative prefix argument FILES-ONLY, show only the buffers that visit files.
+ARGS is optionally the flag to list only file buffers."
   (display-buffer (list-buffers-noselect (if (pair? args) (car args) (current-prefix-arg))))
   #f)
 
@@ -111,7 +113,8 @@ With a non-negative prefix argument FILES-ONLY, show only the buffers that visit
 (define (Buffer-menu-buffer . args)
   "Return the name of the buffer described by the current Buffer Menu line.
 If there is no buffer here, return nil if ERROR-IF-NON-EXISTENT-P
-is nil or omitted, and signal an error otherwise."
+is nil or omitted, and signal an error otherwise.
+ARGS is optionally the flag to suppress errors."
   (let* ((error-if-non-existent-p (or (null? args) (car args)))
          (n (Buffer-menu--line-index))
          (name (and n (list-ref Buffer-menu--names n))))
@@ -159,7 +162,8 @@ is nil or omitted, and signal an error otherwise."
 A subsequent \\<Buffer-menu-mode-map>\\[Buffer-menu-execute] command will delete it.
 
 If prefix argument ARG is non-nil, it specifies the number of
-buffers to delete; a negative ARG means to delete backwards."
+buffers to delete; a negative ARG means to delete backwards.
+ARGS is optionally the prefix argument."
   (let loop ((arg (let ((n (simple--arg args))) (if (= n 0) 1 n))))
     (cond ((> arg 0)
            (if (Buffer-menu-buffer #f) (Buffer-menu--set-col 0 "D"))
@@ -174,7 +178,8 @@ buffers to delete; a negative ARG means to delete backwards."
 (define-command (Buffer-menu-delete-backwards . args)
   "Mark the buffer on this Buffer Menu line for deletion, and move up.
 A subsequent \\<Buffer-menu-mode-map>\\[Buffer-menu-execute] command
-will delete the marked buffer.  Prefix ARG means move that many lines."
+will delete the marked buffer.  Prefix ARG means move that many lines.
+ARGS is optionally the prefix argument."
   (Buffer-menu-delete (- (simple--arg args))))
 
 (define-command (Buffer-menu-save)
@@ -186,7 +191,8 @@ A subsequent \\<Buffer-menu-mode-map>\\[Buffer-menu-execute] command will save i
 
 (define-command (Buffer-menu-unmark . args)
   "Cancel all requested operations on buffer on this line and move down.
-Optional prefix arg means move up."
+Optional prefix arg means move up.
+ARGS is optionally the prefix argument."
   (if (Buffer-menu--line-index) (Buffer-menu--unmark))
   (forward-line (if (simple--raw-arg args) -1 1))
   #f)
@@ -215,7 +221,8 @@ Optional prefix arg means move up."
 (define-command (Buffer-menu-not-modified . args)
   "Mark the buffer on this line as unmodified (no changes to save).
 If ARG is non-nil (interactively, with a prefix argument), mark
-it as modified."
+it as modified.
+ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (with-current-buffer (Buffer-menu-buffer #t)
       (set-buffer-modified-p (and arg #t)))

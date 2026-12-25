@@ -90,7 +90,8 @@ this function prepends a \"|\" to the final result if necessary."
 If a buffer exists visiting FILENAME, return that one.  A new buffer is named after the file,
 its syntax dialect is chosen by `set-auto-mode', and `find-file-hook' runs in it.
 If FILENAME does not exist, the new buffer is empty and visits it.
-If FILENAME is a directory, return a Dired buffer (`dired-noselect')."
+If FILENAME is a directory, return a Dired buffer (`dired-noselect').
+ARGS is ignored."
   (let ((file (expand-file-name filename)))
     (or (and (file-directory? file) (dired-noselect file))
         (find-buffer-visiting file)
@@ -179,13 +180,15 @@ If the second of ARGS is true, PATTERN is a regexp that matches each name elemen
                       contents)))))))
 
 (define (files--wildcard-p filename wildcards)
-  "Return true if FILENAME should be expanded as a wildcard."
+  "Return true if FILENAME should be expanded as a wildcard.
+WILDCARDS is true to treat FILENAME as a pattern."
   (and wildcards find-file-wildcards (or (string-search "[" filename) (string-search "*" filename) (string-search "?" filename)) #t))
 
 (define-command (find-file . args)
   "Edit file FILENAME.
 Switch to a buffer visiting file FILENAME, creating one if none already exists.
-Interactively, read FILENAME in the minibuffer with file name completion."
+Interactively, read FILENAME in the minibuffer with file name completion.
+ARGS is optionally the file name and the flag to expand wildcards."
   ;; 対話のとき, か 2 つ目の引数 WILDCARDS が真のとき, ワイルドカードの名前は, 合う全てのファイルを開く
   (let* ((filename (if (null? args) (read-file-name "Find file: ") (car args)))
          (wildcards (if (null? args) #t (and (pair? (cdr args)) (cadr args))))
@@ -199,7 +202,8 @@ Interactively, read FILENAME in the minibuffer with file name completion."
 (define-command (find-file-other-window . args)
   "Edit file FILENAME, in another window.
 Like `find-file' but creates a new window or reuses an existing one.
-Interactively, read FILENAME in the minibuffer with file name completion."
+Interactively, read FILENAME in the minibuffer with file name completion.
+ARGS is optionally the file name."
   (let ((filename (if (null? args) (read-file-name "Find file in other window: ") (car args))))
     (display-buffer (find-file-noselect filename))
     (other-window 1)
@@ -208,7 +212,8 @@ Interactively, read FILENAME in the minibuffer with file name completion."
 (define-command (find-alternate-file . args)
   "Find file FILENAME, select its buffer, and kill the previous buffer.
 If the current buffer visits a file and is modified, ask before killing it.
-Interactively, read FILENAME in the minibuffer; the initial input is the current file."
+Interactively, read FILENAME in the minibuffer; the initial input is the current file.
+ARGS is optionally the file name."
   (let ((filename (if (null? args)
                       (read-file-name "Find alternate file: " (or (buffer-file-name) ""))
                       (car args)))
@@ -225,7 +230,8 @@ Interactively, read FILENAME in the minibuffer; the initial input is the current
 (define-command (insert-file . args)
   "Insert the contents of file FILENAME at point.
 Point stays before the inserted text, and the mark is set after it.
-Interactively, read FILENAME in the minibuffer with file name completion."
+Interactively, read FILENAME in the minibuffer with file name completion.
+ARGS is optionally the file name."
   (let ((result (insert-file-contents (if (null? args) (read-file-name "Insert file: ") (car args)))))
     (push-mark (+ (point) (cadr result))))
   #f)
@@ -253,7 +259,8 @@ Optional fifth argument VISIT, if #t or a string, means set the last-save-file-m
 buffer to this file's modtime and mark buffer not modified; if a string, the buffer visits
 that file name.
 Interactively, write the region to a file read in the minibuffer, asking before overwriting
-an existing file."
+an existing file.
+ARGS is optionally the start, the end, the file name and the flag to append."
   (if (null? args)
       (let ((start (region-beginning))
             (end (region-end))
@@ -267,7 +274,8 @@ an existing file."
 Signal a `file-already-exists' error if file NEWNAME already exists, unless a third argument
 OK-IF-ALREADY-EXISTS is supplied and non-#f.
 Interactively, read FILE and NEWNAME in the minibuffer; if NEWNAME is a directory, copy FILE
-into it, and ask before overwriting an existing file."
+into it, and ask before overwriting an existing file.
+ARGS is optionally the file name, the destination and the flag not to overwrite."
   (if (null? args)
       (let* ((file (read-file-name "Copy file: "))
              (newname (read-file-name (format "Copy %s to file: " file)))
@@ -281,7 +289,8 @@ into it, and ask before overwriting an existing file."
 (define-command (do-auto-save . args)
   "Auto-save all buffers that need it.
 This writes the modified file-visiting buffers to their auto save files (#NAME#),
-and prints \"Auto-saving...done\" if anything was saved."
+and prints \"Auto-saving...done\" if anything was saved.
+ARGS is ignored."
   (when (> (files--do-auto-save) 0)
     (message "Auto-saving...")
     (message "Auto-saving...done"))
@@ -293,13 +302,15 @@ The buffer is renamed after the file, and marked as modified (the new file is no
 If FILENAME is #f, the buffer visits no file.
 The third argument ALONG-WITH-FILE non-#f means the file was renamed along with the buffer:
 the buffer keeps its modified flag.
-Interactively, read FILENAME in the minibuffer; the initial input is the current file."
+Interactively, read FILENAME in the minibuffer; the initial input is the current file.
+ARGS is optionally the file name and the flag to skip the confirmation."
   (files--set-visited-file-name
    (if (null? args) (read-file-name "Set visited file name: " (or (buffer-file-name) "")) (car args))
    (and (pair? args) (pair? (cdr args)) (pair? (cddr args)) (caddr args))))
 
 (define (files--set-visited-file-name filename . along-with-file)
-  "Make the current buffer visit FILENAME (see `set-visited-file-name')."
+  "Make the current buffer visit FILENAME (see `set-visited-file-name').
+ALONG-WITH-FILE is optionally true when the file is renamed too."
   (let ((file (and filename (expand-file-name filename))))
     (files--set-buffer-file-name file)
     (when file
@@ -316,7 +327,8 @@ START, END and FILENAME.  START and END are normally buffer positions
 specifying the part of the buffer to write.
 If START is nil, that means to use the entire buffer contents.
 If START is a string, then output that string to the file
-instead of any buffer contents; END is ignored."
+instead of any buffer contents; END is ignored.
+ARGS is optionally the start, the end and the file name."
   (if (null? args)
       (let* ((start (region-beginning))
              (end (region-end)))
@@ -328,7 +340,8 @@ instead of any buffer contents; END is ignored."
 This command also sets the visited file name.  If the buffer
 isn't visiting any file, that's all it does.
 
-Interactively, this prompts for NEW-LOCATION."
+Interactively, this prompts for NEW-LOCATION.
+ARGS is optionally the new name and the flag not to overwrite."
   (let ((new-location (cond ((pair? args) (car args))
                             ((buffer-file-name) (read-file-name "Rename visited file to: "))
                             (else (read-file-name "Set visited file name: " #f
@@ -380,7 +393,8 @@ backup file name (`make-backup-file-name').  Nothing is done if the file does no
 (define-command (basic-save-buffer . args)
   "Save the current buffer in its visited file, if it has been modified.
 Make a backup first (`backup-buffer'), delete the auto save file after writing,
-and run `after-save-hook'.  If the buffer visits no file, read a file name."
+and run `after-save-hook'.  If the buffer visits no file, read a file name.
+ARGS is ignored."
   (cond ((not (buffer-file-name)) (files--write-file (read-file-name "Save file: ")))
         ((buffer-modified-p)
          ;; 訪れてから (最後に保存してから) ファイルが外で書き換わっていれば, 確かめる (Emacs と同じ)
@@ -410,7 +424,8 @@ Ask before overwriting an existing file other than the visited one."
 (define-command (write-file . args)
   "Write the current buffer into file FILENAME, and make the buffer visit it.
 The buffer is renamed after the file. Ask before overwriting another existing file.
-Interactively, read FILENAME in the minibuffer with file name completion."
+Interactively, read FILENAME in the minibuffer with file name completion.
+ARGS is optionally the file name."
   (files--write-file (if (null? args) (read-file-name "Write file: ") (car args))))
 
 (define-command (save-buffer)
@@ -455,7 +470,8 @@ Return #f if the buffer visits no file."
   "Replace the buffer text with the text of the visited file on disk.
 Ask before reverting, unless the optional second argument NOCONFIRM is true.
 A Dired buffer is listed again without asking.
-Point stays at the same character, and the change can be undone."
+Point stays at the same character, and the change can be undone.
+ARGS is optionally the flag to skip the confirmation."
   (cond ((files--revert-dired) #t)
         ((not (buffer-file-name))
          (message "Buffer does not seem to be associated with any file"))
@@ -474,7 +490,8 @@ Point stays at the same character, and the change can be undone."
 (define-command (revert-buffer-quick . args)
   "Like `revert-buffer', but asks for less confirmation.
 If the current buffer is visiting a file, and the buffer is not modified, no confirmation is
-required."
+required.
+ARGS is ignored."
   (cond ((and (buffer-file-name) (not (buffer-modified-p)))
          (revert-buffer #t #t)
          (message "Reverted buffer"))
@@ -485,7 +502,8 @@ required."
 With prefix ARG, mark buffer as modified, so \\[save-buffer] will save.
 
 It is not a good idea to use this function in Lisp programs, because it prints a message in the
-minibuffer.  Instead, use `set-buffer-modified-p'."
+minibuffer.  Instead, use `set-buffer-modified-p'.
+ARGS is optionally the argument used instead of the prefix argument."
   (let ((arg (if (null? args) (current-prefix-arg) (car args))))
     (message (if arg "Modification-flag set" "Modification-flag cleared"))
     (set-buffer-modified-p (and arg #t))
@@ -515,14 +533,16 @@ etc."
 (define-command (find-file-read-only . args)
   "Edit file FILENAME but don't allow changes.
 Like \\[find-file], but marks buffer as read-only.
-Use \\[read-only-mode] to permit editing."
+Use \\[read-only-mode] to permit editing.
+ARGS is optionally the file name."
   (files--find-file-read-only find-file
                               (if (null? args) (read-file-name "Find file read-only: ") (car args))))
 
 (define-command (find-file-read-only-other-window . args)
   "Edit file FILENAME in another window but don't allow changes.
 Like \\[find-file-other-window], but marks buffer as read-only.
-Use \\[read-only-mode] to permit editing."
+Use \\[read-only-mode] to permit editing.
+ARGS is optionally the file name."
   (files--find-file-read-only find-file-other-window
                               (if (null? args)
                                   (read-file-name "Find file read-only other window: ")
@@ -539,7 +559,8 @@ Use \\[read-only-mode] to permit editing."
 DIRNAME is globbed by the shell if necessary.
 Prefix arg (second arg if noninteractive) means supply -l switch to `ls'.
 Actions controlled by variables `list-directory-brief-switches' and
-`list-directory-verbose-switches'."
+`list-directory-verbose-switches'.
+ARGS is optionally the directory and the prefix argument."
   (let* ((pfx (current-prefix-arg))
          (verbose (if (null? args) pfx (and (pair? (cdr args)) (cadr args))))
          (dirname (expand-file-name

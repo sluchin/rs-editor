@@ -28,7 +28,8 @@
       (read-file-string file)))
 
 (define (info--show manual other-window)
-  "Show MANUAL in the *info* buffer and return the buffer name."
+  "Show MANUAL in the *info* buffer and return the buffer name.
+OTHER-WINDOW is true to use another window."
   (let ((file (info--file manual)))
     (if (not file)
         (user-error "Info file %s not found" manual))
@@ -52,22 +53,26 @@
 (define-command (info . args)
   "Enter Info, the documentation browser.
 Show the Info directory, the list of the manuals.  With a file name argument,
-show that manual."
+show that manual.
+ARGS is optionally the node name."
   (info--show (if (pair? args) (car args) "dir") #f)
   #f)
 
 (define-command (info-other-window . args)
-  "Like `info' but show the manual in another window."
+  "Like `info' but show the manual in another window.
+ARGS is optionally the node name."
   (info--show (if (pair? args) (car args) "dir") #t)
   #f)
 
 (define-command (info-display-manual . args)
-  "Display an Info buffer showing MANUAL, a manual name such as \"elisp\"."
+  "Display an Info buffer showing MANUAL, a manual name such as \"elisp\".
+ARGS is optionally the manual name."
   (info--show (info--manual-argument args "Manual name: ") #f)
   #f)
 
 (define-command (info-emacs-manual . args)
-  "Display the Emacs manual in Info mode."
+  "Display the Emacs manual in Info mode.
+ARGS is ignored."
   (info--show "emacs" #f)
   #f)
 
@@ -84,7 +89,8 @@ show that manual."
   #f)
 
 (define-command (Info-goto-emacs-command-node . args)
-  "Go to the Info node in the Emacs manual for command COMMAND."
+  "Go to the Info node in the Emacs manual for command COMMAND.
+ARGS is optionally the command."
   (info--goto-index-entry
    (symbol->string (if (pair? args)
                        (car args)
@@ -92,7 +98,8 @@ show that manual."
 
 (define-command (Info-goto-emacs-key-command-node . args)
   "Go to the node in the Emacs manual which describes the command bound to KEY.
-KEY is a string such as \"C-x C-f\"."
+KEY is a string such as \"C-x C-f\".
+ARGS is optionally the key sequence."
   (let* ((keys (if (pair? args) (car args) (help--read-key-sequence "Find documentation for key: ")))
          (command (help--key-command keys)))
     (if (not command)

@@ -6,7 +6,9 @@
 (load "minibuffer.scm")
 
 (define (rows-of items width)
-  "Return the items of `completion--layout' grouped by line."
+  "Return the items of `completion--layout' grouped by line.
+ITEMS is the list of candidates.
+WIDTH is the width of the window in columns."
   (let ((cells (cadr (completion--layout items width))))
     (let loop ((rest cells) (row 0) (current '()) (rows '()))
       (cond ((null? rest) (reverse (cons (reverse current) rows)))

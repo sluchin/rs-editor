@@ -37,7 +37,8 @@
   (if (null? kmacro-ring) (error "No other keyboard macros")))
 
 (define-command (kmacro-cycle-ring-next . args)
-  "Move to the next keyboard macro in the ring: the last macro goes to the end of the ring."
+  "Move to the next keyboard macro in the ring: the last macro goes to the end of the ring.
+ARGS is ignored."
   (kmacro--check-ring)
   (let ((head (kmacro--head)) (next (car kmacro-ring)))
     (set! kmacro-ring (append (cdr kmacro-ring) (list head)))
@@ -46,7 +47,8 @@
   #f)
 
 (define-command (kmacro-cycle-ring-previous . args)
-  "Move to the previous keyboard macro in the ring: the last macro goes to the front of the ring."
+  "Move to the previous keyboard macro in the ring: the last macro goes to the front of the ring.
+ARGS is ignored."
   (kmacro--check-ring)
   (let* ((head (kmacro--head))
          (items (reverse kmacro-ring))
@@ -57,7 +59,8 @@
   #f)
 
 (define-command (kmacro-swap-ring . args)
-  "Swap the first two keyboard macros: the last macro and the one after it in the ring."
+  "Swap the first two keyboard macros: the last macro and the one after it in the ring.
+ARGS is ignored."
   (kmacro--check-ring)
   (let ((head (kmacro--head)) (second (car kmacro-ring)))
     (set! kmacro-ring (cons head (cdr kmacro-ring)))
@@ -65,7 +68,8 @@
   #f)
 
 (define-command (kmacro-delete-ring-head . args)
-  "Delete the last keyboard macro; the next one in the ring becomes the last."
+  "Delete the last keyboard macro; the next one in the ring becomes the last.
+ARGS is ignored."
   (if (null? kmacro-ring)
       (set! last-kbd-macro #f)
       (begin (kmacro--install (car kmacro-ring))
@@ -74,7 +78,8 @@
 
 (define-command (kmacro-call-ring-2nd . args)
   "Call the second keyboard macro of the ring (the one after the last), without changing the ring.
-A prefix argument serves as a repeat count; zero means repeat until error."
+A prefix argument serves as a repeat count; zero means repeat until error.
+ARGS is optionally the repeat count."
   (kmacro--check-ring)
   (execute-kbd-macro (car (car kmacro-ring))
                      (if (null? args) (prefix-numeric-value (current-prefix-arg)) (car args)))
@@ -85,14 +90,16 @@ A prefix argument serves as a repeat count; zero means repeat until error."
   (if last-kbd-macro (string-join last-kbd-macro " ") "(empty)"))
 
 (define-command (kmacro-view-macro . args)
-  "Show the keys of the last keyboard macro in the echo area."
+  "Show the keys of the last keyboard macro in the echo area.
+ARGS is ignored."
   (if last-kbd-macro
       (message "Macro: %s" (kmacro--describe))
       (error "No keyboard macro defined"))
   #f)
 
 (define-command (kmacro-set-counter . args)
-  "Set the keyboard macro counter to the number (the prefix argument, or asked for)."
+  "Set the keyboard macro counter to the number (the prefix argument, or asked for).
+ARGS is optionally the number."
   (set! kmacro-counter (if (null? args)
                            (let ((arg (current-prefix-arg)))
                              (if arg (prefix-numeric-value arg) (read-number "Macro counter value: " 0)))
@@ -100,7 +107,8 @@ A prefix argument serves as a repeat count; zero means repeat until error."
   #f)
 
 (define-command (kmacro-add-counter . args)
-  "Add the prefix argument (or the number asked for) to the keyboard macro counter."
+  "Add the prefix argument (or the number asked for) to the keyboard macro counter.
+ARGS is optionally the number."
   (set! kmacro-counter (+ kmacro-counter
                           (if (null? args)
                               (let ((arg (current-prefix-arg)))
@@ -109,13 +117,15 @@ A prefix argument serves as a repeat count; zero means repeat until error."
   #f)
 
 (define-command (kmacro-set-format . args)
-  "Set the format of the keyboard macro counter (a format string with %d; empty means %d)."
+  "Set the format of the keyboard macro counter (a format string with %d; empty means %d).
+ARGS is optionally the format."
   (let ((format-string (if (null? args) (read-string "Macro Counter Format: ") (car args))))
     (set! kmacro-counter-format (if (equal? format-string "") "%d" format-string)))
   #f)
 
 (define-command (kmacro-bind-to-key . args)
-  "Bind the last keyboard macro to a key (the argument, or asked for), for all buffers."
+  "Bind the last keyboard macro to a key (the argument, or asked for), for all buffers.
+ARGS is optionally the key."
   (if (not last-kbd-macro)
       (error "No keyboard macro defined")
       (let ((key (if (null? args) (read-string "Bind last macro to key (for example C-c a): ") (car args)))
@@ -131,7 +141,8 @@ A prefix argument serves as a repeat count; zero means repeat until error."
 
 (define-command (apply-macro-to-region-lines . args)
   "Run the last keyboard macro on each line of the region (from the beginning of the line).
-The macro runs after the command, one line after another, from the first line down."
+The macro runs after the command, one line after another, from the first line down.
+ARGS is optionally the start and the end."
   (if (not last-kbd-macro)
       (error "No keyboard macro defined")
       (let* ((start (if (null? args) (region-beginning) (car args)))
@@ -149,7 +160,8 @@ The macro runs after the command, one line after another, from the first line do
   "Query user during kbd macro execution.
 While a keyboard macro is being defined, this only records the key; when the macro runs, it asks
 whether to go on: `y' or SPC goes on, any other key stops the macro.
-With a prefix argument while defining, Emacs enters a recursive edit; that is not supported here."
+With a prefix argument while defining, Emacs enters a recursive edit; that is not supported here.
+ARGS is ignored."
   (cond ((executing-kbd-macro-p)
          (kbd-macro--ask "Proceed with macro? (y or SPC to go on, anything else stops) "))
         ((kbd-macro-defining-p)
@@ -163,7 +175,8 @@ With a prefix argument while defining, Emacs enters a recursive edit; that is no
 
 (define-command (kmacro-edit-macro . args)
   "Edit the last keyboard macro in the *Edit Macro* buffer: its keys are text, such as `C-x C-f foo RET'.
-Press C-c C-c in the buffer to make the text the last keyboard macro."
+Press C-c C-c in the buffer to make the text the last keyboard macro.
+ARGS is ignored."
   (unless last-kbd-macro (error "No keyboard macro defined"))
   (switch-to-buffer "*Edit Macro*")
   (erase-buffer)
@@ -174,7 +187,8 @@ Press C-c C-c in the buffer to make the text the last keyboard macro."
   #f)
 
 (define-command (edit-kbd-macro . args)
-  "Edit a keyboard macro: the last one (`kmacro-edit-macro'); named macros are not supported."
+  "Edit a keyboard macro: the last one (`kmacro-edit-macro'); named macros are not supported.
+ARGS is ignored."
   (kmacro-edit-macro))
 
 (define (kmacro--edited-keys)
@@ -185,7 +199,8 @@ Press C-c C-c in the buffer to make the text the last keyboard macro."
     (kbd (string-join lines " "))))
 
 (define-command (kmacro-edit-finish . args)
-  "Make the text of the *Edit Macro* buffer the last keyboard macro, and close the buffer."
+  "Make the text of the *Edit Macro* buffer the last keyboard macro, and close the buffer.
+ARGS is ignored."
   (unless (equal? (buffer-name) "*Edit Macro*")
     (error "Not in the *Edit Macro* buffer"))
   (let ((keys (kmacro--edited-keys)))
@@ -209,7 +224,8 @@ A sequence grows while the keymap says that it is only the beginning of a longer
 
 (define-command (kmacro-step-edit-macro . args)
   "Run the last keyboard macro one command at a time, asking before each one.
-SPC or `y' runs the command, `n' skips it, `!' runs all the rest, and `q' or C-g stops."
+SPC or `y' runs the command, `n' skips it, `!' runs all the rest, and `q' or C-g stops.
+ARGS is ignored."
   (unless last-kbd-macro (error "No keyboard macro defined"))
   (let loop ((steps (kmacro--commands last-kbd-macro)) (all #f))
     (unless (null? steps)

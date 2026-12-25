@@ -1155,7 +1155,7 @@ fn test_read_file_name() {
     );
     assert_eq!(
         ev.eval("(documentation 'find-file #t)").unwrap(),
-        format!("{:?}", "Edit file FILENAME.\nSwitch to a buffer visiting file FILENAME, creating one if none already exists.\nInteractively, read FILENAME in the minibuffer with file name completion.")
+        format!("{:?}", "Edit file FILENAME.\nSwitch to a buffer visiting file FILENAME, creating one if none already exists.\nInteractively, read FILENAME in the minibuffer with file name completion.\nARGS is optionally the file name and the flag to expand wildcards.")
     );
 }
 

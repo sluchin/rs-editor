@@ -279,7 +279,8 @@ M-: は、Scheme の式を評価します。C-x C-e は、カーソルの前の�
   "Select the learn-by-doing tutorial.
 The tutorial is in the language of `help-language' if it has one (\"ja\"), otherwise English.
 With a prefix argument, ask which language to use.
-If the tutorial buffer is already there, select it so that you can go on."
+If the tutorial buffer is already there, select it so that you can go on.
+ARGS is optionally the argument used instead of the prefix argument."
   (let* ((ask (if (null? args) (current-prefix-arg) (car args)))
          (language (if ask (tutorial--read-language) help-language))
          (name (tutorial--buffer-name language)))

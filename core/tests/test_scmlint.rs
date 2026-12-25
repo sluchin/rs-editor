@@ -15,16 +15,16 @@ fn test_lint_accepts_valid_code() {
 ;; comment
 #| block
 comment |#
-(define (add a b . rest) "doc" (+ a b (length rest)))
+(define (add a b . rest) "Add A, B and the length of REST." (+ a b (length rest)))
 (define-command (my-command . args)
-  "A command."
+  "A command that ignores ARGS."
   (let loop ((i 0) (acc '()))
     (if (< i 3) (loop (+ i 1) (cons i acc)) acc))
   #f)
-(define x 1 "doc")
+(define x 1 "Doc.")
 (define y '(a . b))
 (begin (define z 2))
-(define (f lst)
+(define (f lst) "Use LST."
   (define (helper n) (* n 2))
   (let* ((a 1) (b (+ a 1))) (helper (+ a b)))
   (letrec ((even? (lambda (n) (if (= n 0) #t (odd? (- n 1)))))
@@ -48,32 +48,32 @@ comment |#
 (when (> x 1) (message "%d" x))
 (define text "a\"b
 c")
-(define (f2) (define v 1) (define) (let ("x") v) (lambda) (do) (do ((i)) (#t)) (let) (let loop) (list 1 #;2))
+(define (f2) "Doc." (define v 1) (define) (let ("x") v) (lambda) (do) (do ((i)) (#t)) (let) (let loop) (list 1 #;2))
 (define "ignored")
-(define (f3) (format "\"%-5s|%05d|%x|%o|%X|%S %%" 1 2 3 4 5 6))
+(define (f3) "Doc." (format "\"%-5s|%05d|%x|%o|%X|%S %%" 1 2 3 4 5 6))
 "#;
     assert_eq!(check(source), Vec::<String>::new());
 }
 
 #[test]
 fn test_lint_reports_mistakes() {
-    let source = r#"(define (f x)
+    let source = r#"(define (a--f x)
   (undefined-function x)
   (+ x undefined-variable)
   (set! unknown-target 1))
-(define (g)
+(define (a--g)
   (list 'a . 'b))
-(define (h) #\a)
-(define (i) #(1 2 (3)))
+(define (a--h) #\a)
+(define (a--i) #(1 2 (3)))
 (define lst '())
-(define (j x) (cond ((assoc x lst) => cdr) (else 1)))
-(define (k) (format "%5.2f and %" 1))
-(define (l) (if '() 1 2))
-(define (m) (when '() 1))
+(define (a--j x) (cond ((assoc x lst) => cdr) (else 1)))
+(define (a--k) (format "%5.2f and %" 1))
+(define (a--l) (if '() 1 2))
+(define (a--m) (when '() 1))
 (define-command (no-doc . args) #f)
 (define-command (one . args) "only a string")
-(define (n) (list 1 (undefined-in-vector) (ok? ")"))) ; scmlint:ignore
-(define (c) #\()
+(define (a--n) (list 1 (undefined-in-vector) (ok? ")"))) ; scmlint:ignore
+(define (a--c) #\()
 "#;
     assert_eq!(
         check(source),
@@ -98,7 +98,10 @@ fn test_lint_reports_mistakes() {
 
 #[test]
 fn test_lint_reports_syntax_errors_and_duplicates() {
-    assert_eq!(check("(define (f)\n  (g)"), vec!["1: unclosed parenthesis"]);
+    assert_eq!(
+        check("(define (a--f)\n  (g)"),
+        vec!["1: unclosed parenthesis"]
+    );
     assert_eq!(
         check("(define x 1)\n)"),
         vec!["2: unexpected closing parenthesis"]
@@ -110,11 +113,11 @@ fn test_lint_reports_syntax_errors_and_duplicates() {
     let found = lint(&[
         (
             "a.scm".to_string(),
-            "(define (f) 1)\n(define f 2)".to_string(),
+            "(define (a--f) 1)\n(define a--f 2)".to_string(),
         ),
         (
             "b.scm".to_string(),
-            "(begin (define-command (f) \"d\" 1))".to_string(),
+            "(begin (define-command (a--f) \"D.\" 1))".to_string(),
         ),
     ]);
     assert_eq!(
@@ -123,12 +126,12 @@ fn test_lint_reports_syntax_errors_and_duplicates() {
             (
                 "a.scm".to_string(),
                 2,
-                "f is already defined at a.scm:1".to_string()
+                "a--f is already defined at a.scm:1".to_string()
             ),
             (
                 "b.scm".to_string(),
                 1,
-                "f is already defined at a.scm:1".to_string()
+                "a--f is already defined at a.scm:1".to_string()
             ),
         ]
     );
@@ -157,7 +160,7 @@ fn test_run_prints_findings_and_codes() {
 
 #[test]
 fn test_lint_reports_unused_let_variables() {
-    let source = "(define (f x)
+    let source = "(define (a--f x)
   (let ((a 1) (b 2) (_c 3))
     (+ a x))
   (let* ((p 1) (q p) (r 2))
@@ -174,6 +177,40 @@ fn test_lint_reports_unused_let_variables() {
             "2: unused variable: b",
             "4: unused variable: r",
             "8: unused variable: z",
+        ]
+    );
+}
+
+#[test]
+fn test_lint_reports_docstring_rules() {
+    let source = r#"
+(define (public x) x)
+(define (value-only) "just a value")
+(define (module--private x) x)
+(define (outer)
+  "Call a local procedure."
+  (define (local) 1)
+  (local))
+(define (broken)
+  "The first line goes on
+to the second."
+  #t)
+(define name 1 "No period")
+(define (question?)
+  "Is it?"
+  #t)
+(define (args line-count _unused . rest)
+  "Use LINE-COUNT."
+  rest)
+"#;
+    assert_eq!(
+        check(source),
+        vec![
+            "2: function without a docstring: public",
+            "3: function without a docstring: value-only",
+            "10: the first line of a docstring should be a sentence",
+            "13: the first line of a docstring should be a sentence",
+            "18: argument REST is not in the docstring",
         ]
     );
 }

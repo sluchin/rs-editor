@@ -75,12 +75,14 @@ Optionally specify an abbrev TABLE as second arg; then ABBREV is looked up in th
 ABBREV must be a string, and should be lower-case.
 To undefine an abbrev, define it with EXPANSION = nil.
 If HOOK is non-nil, it should be a function of no arguments;
-it is called after EXPANSION is inserted."
+it is called after EXPANSION is inserted.
+REST is optionally the hook of the abbrev."
   (table 'put abbrev expansion (and (pair? rest) (car rest)) 0)
   abbrev)
 
 (define (abbrev--add table type arg)
-  "Define an abbrev in TABLE whose expansion is ARG words before point; read the abbrev from the minibuffer."
+  "Define an abbrev in TABLE whose expansion is ARG words before point; read the abbrev from the minibuffer.
+TYPE is the word shown in the prompt, such as \"Global\"."
   (let ((exp (cond ((or (and (not arg) (use-region-p))
                         (= (prefix-numeric-value arg) 0))
                     (buffer-substring (region-beginning) (region-end)))
@@ -106,7 +108,8 @@ zero means the entire region is the expansion.
 
 A negative ARG means to undefine the specified abbrev.
 
-This command reads the abbreviation from the minibuffer."
+This command reads the abbreviation from the minibuffer.
+ARGS is optionally the argument used instead of the prefix argument."
   (abbrev--add (if only-global-abbrevs global-abbrev-table local-abbrev-table) "Mode"
                (if (null? args) (current-prefix-arg) (car args))))
 
@@ -119,11 +122,13 @@ zero means the entire region is the expansion.
 
 A negative ARG means to undefine the specified abbrev.
 
-This command reads the abbreviation from the minibuffer."
+This command reads the abbreviation from the minibuffer.
+ARGS is optionally the argument used instead of the prefix argument."
   (abbrev--add global-abbrev-table "Global" (if (null? args) (current-prefix-arg) (car args))))
 
 (define (abbrev--inverse-add table type n)
-  "Define the Nth word before point as an abbrev in TABLE, reading the expansion, and expand it."
+  "Define the Nth word before point as an abbrev in TABLE, reading the expansion, and expand it.
+TYPE is the word shown in the prompt, such as \"Global\"."
   (let* ((bounds (save-excursion
                    (forward-word (+ 1 (- n)))
                    (skip-syntax-backward "^w")
@@ -152,7 +157,8 @@ If `only-global-abbrevs' is non-nil, this command defines a
 global (mode-independent) abbrev instead of a mode-specific one.
 
 This command reads the expansion from the minibuffer, defines the
-abbrev, and then expands the abbreviation in the current buffer."
+abbrev, and then expands the abbreviation in the current buffer.
+ARGS is optionally the argument used instead of the prefix argument."
   (abbrev--inverse-add (if only-global-abbrevs global-abbrev-table local-abbrev-table) "Mode"
                        (if (null? args) (prefix-numeric-value (current-prefix-arg)) (car args))))
 
@@ -162,7 +168,8 @@ With prefix argument N, define the Nth word before point as the
 abbreviation.  Negative N means use the Nth word after point.
 
 This command reads the expansion from the minibuffer, defines the
-abbrev, and then expands the abbreviation in the current buffer."
+abbrev, and then expands the abbreviation in the current buffer.
+ARGS is optionally the argument used instead of the prefix argument."
   (abbrev--inverse-add global-abbrev-table "Global"
                        (if (null? args) (prefix-numeric-value (current-prefix-arg)) (car args))))
 
@@ -178,7 +185,8 @@ is subsequently expanded, this hyphen will be removed.
 
 If the prefix is itself an abbrev, this command expands it,
 unless ARG is non-nil.  Interactively, ARG is the prefix
-argument."
+argument.
+ARGS is optionally the argument used instead of the prefix argument."
   (let ((arg (if (null? args) (current-prefix-arg) (car args))))
     (if (not arg) (abbrev--expand))
     (set! abbrev-start-location (point))
@@ -258,6 +266,7 @@ Return #t."
 
 (define-command (expand-abbrev . args)
   "Expand the abbrev before point, if there is an abbrev there.
-Effective when explicitly called even when `abbrev-mode' is nil."
+Effective when explicitly called even when `abbrev-mode' is nil.
+ARGS is ignored."
   (abbrev--expand)
   #f)

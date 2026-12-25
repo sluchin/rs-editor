@@ -33,7 +33,8 @@
 
 (define-command (ielm-return . args)
   "Evaluate the expression after the last prompt, print the value, and show a new prompt.
-Ignores an empty input."
+Ignores an empty input.
+ARGS is ignored."
   (let ((input (ielm--input)))
     (cond ((equal? (string-trim input) "")
            (goto-char (point-max))
@@ -58,14 +59,16 @@ Ignores an empty input."
     (insert text)))
 
 (define-command (ielm-previous-input . args)
-  "Replace the input with the previous expression of the history."
+  "Replace the input with the previous expression of the history.
+ARGS is ignored."
   (when (< (+ ielm--history-index 1) (length ielm-history))
     (set! ielm--history-index (+ ielm--history-index 1))
     (ielm--replace-input (list-ref ielm-history ielm--history-index)))
   #f)
 
 (define-command (ielm-next-input . args)
-  "Replace the input with the next expression of the history."
+  "Replace the input with the next expression of the history.
+ARGS is ignored."
   (cond ((> ielm--history-index 0)
          (set! ielm--history-index (- ielm--history-index 1))
          (ielm--replace-input (list-ref ielm-history ielm--history-index)))
@@ -76,7 +79,8 @@ Ignores an empty input."
 
 (define-command (ielm . args)
   "Interactively evaluate Lisp expressions in the *ielm* buffer.
-Type an expression after the prompt and RET to evaluate it.  M-p and M-n go through the previous inputs."
+Type an expression after the prompt and RET to evaluate it.  M-p and M-n go through the previous inputs.
+ARGS is ignored."
   (switch-to-buffer "*ielm*")
   (local-set-key "RET" 'ielm-return)
   (local-set-key "M-p" 'ielm-previous-input)

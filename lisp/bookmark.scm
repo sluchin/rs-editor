@@ -94,14 +94,16 @@ ARGS is the command's arguments, PROMPT the minibuffer prompt, and MODE as in `b
   "Set a bookmark named NAME, at point of the current buffer, and save the bookmarks.
 Interactively, read NAME in the minibuffer; an empty input means the default,
 the last bookmark or the file name.  A bookmark of the same name is replaced.
-The bookmark records the file, the position and the text around it."
+The bookmark records the file, the position and the text around it.
+ARGS is optionally the name and the flag not to overwrite."
   (bookmark--set args "Set bookmark" 'overwrite))
 
 (define-command (bookmark-set-no-overwrite . args)
   "Set a bookmark named NAME at the current location, like `bookmark-set'.
 If a bookmark named NAME already exists, signal an error, unless the second argument
 PUSH-BOOKMARK is true (interactively, a prefix argument).  Then the new bookmark is put in front,
-so it is the one in effect, and the others of the same name stay behind it."
+so it is the one in effect, and the others of the same name stay behind it.
+ARGS is optionally the name and the flag not to overwrite."
   (bookmark--set (if (null? args) '() (list (car args)))
                  "Set bookmark"
                  (if (if (null? args) (current-prefix-arg) (and (pair? (cdr args)) (cadr args)))
@@ -133,7 +135,8 @@ so that the position follows the edits of the file."
 (define-command (bookmark-jump . args)
   "Jump to the bookmark BOOKMARK, visiting its file.
 Interactively, read the name in the minibuffer with completion; the default is the last bookmark.
-If the text of the file has changed, find the position again from the text around it."
+If the text of the file has changed, find the position again from the text around it.
+ARGS is optionally the bookmark name."
   (bookmark-maybe-load-default-file)
   (when (null? bookmark-alist)
     (error "No bookmarks"))
@@ -181,7 +184,8 @@ If the text of the file has changed, find the position again from the text aroun
 (define-command (bookmark-delete . args)
   "Delete the bookmark named BOOKMARK-NAME, and save the bookmarks.
 Interactively, read the name in the minibuffer with completion.
-Every bookmark of that name is deleted."
+Every bookmark of that name is deleted.
+ARGS is optionally the bookmark name."
   (let ((name (if (null? args) (bookmark--read-name "Delete bookmark: ") (car args))))
     (bookmark-maybe-load-default-file)
     (unless (assoc name bookmark-alist)
@@ -194,7 +198,8 @@ Every bookmark of that name is deleted."
 
 (define-command (bookmark-rename . args)
   "Change the name of the bookmark OLD to NEW, and save the bookmarks.
-Interactively, read both names in the minibuffer.  An error is signaled if NEW is empty."
+Interactively, read both names in the minibuffer.  An error is signaled if NEW is empty.
+ARGS is optionally the old name and the new name."
   (let* ((old (if (null? args) (bookmark--read-name "Old bookmark name: ") (car args)))
          (new (if (and (pair? args) (pair? (cdr args)))
                   (cadr args)
@@ -221,8 +226,8 @@ Interactively, read both names in the minibuffer.  An error is signaled if NEW i
   (if (<= n 0) "" (string-append " " (bookmark--spaces (- n 1)))))
 
 (define (bookmark--row record)
-  "Return the line of the bookmark list for RECORD: two columns of marks, the annotation mark,
-the name padded to 30 columns, the width of the empty type column, then the file."
+  "Return the line of the bookmark list for RECORD: two columns of marks.
+Then come the annotation mark, the name padded to 30 columns, the width of the empty type column, then the file."
   (let ((name (car record))
         (file (bookmark--get record 'filename))
         (note (bookmark--get record 'annotation)))
@@ -244,7 +249,8 @@ the name padded to 30 columns, the width of the empty type column, then the file
   "Display a list of existing bookmarks.
 The list is displayed in a buffer named *Bookmark List*.
 Each line has a * in front of the name if the bookmark has an annotation, then the name and the file.
-The bookmarks are sorted by name, ignoring case, unless `bookmark-sort-flag' is false."
+The bookmarks are sorted by name, ignoring case, unless `bookmark-sort-flag' is false.
+ARGS is ignored."
   (bookmark-maybe-load-default-file)
   (switch-to-buffer bookmark-bmenu-buffer)
   (delete-region (point-min) (point-max))

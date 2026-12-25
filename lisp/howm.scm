@@ -1074,7 +1074,8 @@ type or the laziness.  FROM is the column of the date."
 (define (howm-date-action date from to new?)
   "Act on the date from FROM to TO in the current line.
 RET lists it (unless NEW?), +3 or -1 shifts it, yymmdd changes it, . sets
-today, ~yymmdd repeats it, and [ or ] shifts it by one day."
+today, ~yymmdd repeats it, and [ or ] shifts it by one day.
+DATE is the date to act on."
   (let* ((replace (lambda (new) (howm-replace-in-line from to (string-append "[" new "]"))))
          (c (read-string
              (format "%s [%s] %s+num(shift), yymmdd(set), ~yymmdd(repeat), .(today), [(-1), ](+1): "

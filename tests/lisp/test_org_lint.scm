@@ -6,9 +6,11 @@
 (require 'org-lint)
 
 (define (lint-kinds . lines)
+  "Return the kinds of LINES."
   (map org-lint--kind (org-lint--scan lines)))
 
 (define (lint-run name . lines)
+  "Run the checker NAME on LINES."
   (let ((ast (list lines (org-lint--scan lines))))
     ((org-lint--checker-fun (car (filter (lambda (c) (eq? (car c) name)) org-lint--checkers))) ast)))
 

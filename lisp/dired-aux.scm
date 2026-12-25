@@ -35,24 +35,28 @@
   (lambda (marks names new) (cons (list new char) (dired--others marks names))))
 
 (define-command (dired-do-hardlink . args)
-  "Add names (hard links) current file or all marked (or next ARG) files."
+  "Add names (hard links) current file or all marked (or next ARG) files.
+ARGS is ignored."
   (dired--transfer "Hardlink" "Hardlink %s to: " (dired-aux--ln "ln") (dired-aux--keep "H") #f))
 
 (define-command (dired-do-symlink . args)
   "Make symbolic links to current file or all marked (or next ARG) files.
 When operating on just the current file, you specify the new name.
-When operating on multiple or marked files, you specify a directory."
+When operating on multiple or marked files, you specify a directory.
+ARGS is ignored."
   (dired--transfer "Symlink" "Symlink %s to: " (dired-aux--ln "ln -s") (dired-aux--keep "S") #f))
 
 (define-command (dired-do-relsymlink . args)
   "Relative symlink all marked (or next ARG) files into a directory.
-Otherwise make a relative symbolic link to the current file."
+Otherwise make a relative symbolic link to the current file.
+ARGS is ignored."
   (dired--transfer "RelSymLink" "RelSymLink %s to: " (dired-aux--ln "ln -sr") (dired-aux--keep "Y") #f))
 
 ;;; 属性
 
 (define (dired-aux--change what program prompt args)
-  "Run PROGRAM with a value read with PROMPT on the marked (or current) files.  WHAT names the change."
+  "Run PROGRAM with a value read with PROMPT on the marked (or current) files.  WHAT names the change.
+ARGS is optionally the new value."
   (let* ((names (dired--marked-or-current))
          (value (if (pair? args)
                     (car args)
@@ -66,20 +70,24 @@ Otherwise make a relative symbolic link to the current file."
 
 (define-command (dired-do-chmod . args)
   "Change the mode of the marked (or next ARG) files.
-Both octal numeric modes like `644' and symbolic modes like `g+w' are supported."
+Both octal numeric modes like `644' and symbolic modes like `g+w' are supported.
+ARGS is optionally the new value."
   (dired-aux--change "file mode" "chmod" "Change mode of %s to: " args))
 
 (define-command (dired-do-chgrp . args)
-  "Change the group of the marked (or next ARG) files."
+  "Change the group of the marked (or next ARG) files.
+ARGS is optionally the new value."
   (dired-aux--change "group" "chgrp" "Change group of %s to: " args))
 
 (define-command (dired-do-chown . args)
-  "Change the owner of the marked (or next ARG) files."
+  "Change the owner of the marked (or next ARG) files.
+ARGS is optionally the new value."
   (dired-aux--change "owner" "chown" "Change owner of %s to: " args))
 
 (define-command (dired-do-touch . args)
   "Change the timestamp of the marked (or next ARG) files.
-The timestamp is read as `touch -t' does (like 202601011200), or `touch -d' with a word like \"yesterday\"."
+The timestamp is read as `touch -t' does (like 202601011200), or `touch -d' with a word like \"yesterday\".
+ARGS is optionally the new value."
   (let* ((names (dired--marked-or-current))
          (value (if (pair? args)
                     (car args)
@@ -135,7 +143,8 @@ Just \\[universal-argument] means the current file.
 If there is a `*' in COMMAND, surrounded by whitespace, this runs COMMAND just once with the entire
 file list substituted there.  If there is no `*', but there is a `?' in COMMAND, surrounded by
 whitespace, this runs COMMAND on each file individually with the file name substituted for `?'.
-Otherwise, this runs COMMAND on each file individually with the file name added at the end of COMMAND."
+Otherwise, this runs COMMAND on each file individually with the file name added at the end of COMMAND.
+ARGS is optionally the command."
   (let* ((names (dired--marked-or-current))
          (command (if (pair? args)
                       (car args)
@@ -145,7 +154,8 @@ Otherwise, this runs COMMAND on each file individually with the file name added 
 
 (define-command (dired-do-async-shell-command . args)
   "Run a shell command COMMAND on the marked files asynchronously.
-Like `dired-do-shell-command'.  In this editor the command is run to the end first."
+Like `dired-do-shell-command'.  In this editor the command is run to the end first.
+ARGS is optionally the command."
   (let* ((names (dired--marked-or-current))
          (command (if (pair? args)
                       (car args)
@@ -158,7 +168,8 @@ Like `dired-do-shell-command'.  In this editor the command is run to the end fir
 (define-command (dired-diff . args)
   "Compare file at point with FILE using `diff'.
 FILE is the first argument given to `diff'.  The file at point is the second argument.
-With prefix arg, prompt for the switches of `diff' (the default is -u)."
+With prefix arg, prompt for the switches of `diff' (the default is -u).
+ARGS is optionally the file name and the `ls' switches."
   (let* ((current (or (dired--name-here) (error "No file on this line")))
          (file (if (pair? args)
                    (car args)
@@ -184,7 +195,8 @@ With prefix arg, prompt for the switches of `diff' (the default is -u)."
 
 (define-command (dired-show-file-type . args)
   "Print the type of the file on this line, according to the `file' command.
-With a prefix argument, and a symbolic link, print the type of the target of the link instead."
+With a prefix argument, and a symbolic link, print the type of the target of the link instead.
+ARGS is optionally the argument used instead of the prefix argument."
   (let* ((name (or (dired--name-here) (error "No file on this line")))
          (deref (if (pair? args) (car args) (current-prefix-arg)))
          (result (dired-aux--run (string-append "file " (if deref "-L " "") "-- " (shell-quote-argument name)))))
@@ -225,7 +237,8 @@ With a prefix argument, and a symbolic link, print the type of the target of the
 
 (define-command (dired-sort-toggle-or-edit . args)
   "Toggle sorting by date, and list the Dired buffer again.
-With a prefix argument, edit the current listing switches instead."
+With a prefix argument, edit the current listing switches instead.
+ARGS is optionally the argument used instead of the prefix argument."
   (unless (assoc (buffer-name) dired--directories) (error "Not a Dired buffer"))
   (let ((arg (if (pair? args) (car args) (current-prefix-arg)))
         (switches (dired-aux--switches)))
@@ -267,7 +280,8 @@ With a prefix argument, edit the current listing switches instead."
     #f))
 
 (define-command (dired-change-marks . args)
-  "Change all OLD marks to NEW marks.  OLD and NEW are both characters (strings of one character)."
+  "Change all OLD marks to NEW marks.  OLD and NEW are both characters (strings of one character).
+ARGS is optionally the old mark and the new mark."
   (let* ((old (if (pair? args) (car args) (read-key "Change (old mark): ")))
          (new (if (and (pair? args) (pair? (cdr args)))
                   (cadr args)
@@ -289,7 +303,8 @@ With a prefix argument, edit the current listing switches instead."
 
 (define-command (dired-mark-files-containing-regexp . args)
   "Mark all files with contents containing REGEXP for use in later commands.
-A prefix argument means to unmark them instead.  `.' and `..' are never marked."
+A prefix argument means to unmark them instead.  `.' and `..' are never marked.
+ARGS is optionally the regexp and the mark."
   (let* ((unmark (current-prefix-arg))
          (regexp (if (pair? args)
                      (car args)
@@ -333,7 +348,8 @@ With several names, ask first (the word of CONFIRM, or OPERATION, then the names
     #f))
 
 (define-command (dired-do-open . args)
-  "Open all marked (or next ARG) files using an external program (`xdg-open')."
+  "Open all marked (or next ARG) files using an external program (`xdg-open').
+ARGS is ignored."
   (for-each (lambda (name)
               (call-shell-command (string-append "xdg-open " (shell-quote-argument (dired-aux--path name))
                                                  " >/dev/null 2>&1 &")
@@ -351,7 +367,8 @@ With several names, ask first (the word of CONFIRM, or OPERATION, then the names
     #f))
 
 (define-command (dired-do-load . args)
-  "Load the marked (or next ARG) Scheme files."
+  "Load the marked (or next ARG) Scheme files.
+ARGS is ignored."
   (dired-aux--mark-check "Load" (dired--marked-or-current)
                          (lambda (file)
                            (condition-case err
@@ -365,7 +382,8 @@ With several names, ask first (the word of CONFIRM, or OPERATION, then the names
 
 (define-command (dired-do-byte-compile . args)
   "Check the marked (or next ARG) Scheme files: read every form of them.
-There is no byte compiler in this editor, so a file is read, and a syntax error is reported."
+There is no byte compiler in this editor, so a file is read, and a syntax error is reported.
+ARGS is ignored."
   (dired-aux--mark-check "Byte-compile" (dired--marked-or-current)
                          (lambda (file)
                            (condition-case err
@@ -408,7 +426,8 @@ There is no byte compiler in this editor, so a file is read, and a syntax error 
 
 (define-command (dired-do-print . args)
   "Print the marked (or next ARG) files.
-The command to run is read with `dired-aux-print-command' as the default."
+The command to run is read with `dired-aux-print-command' as the default.
+ARGS is optionally the command."
   (let* ((names (dired--marked-or-current))
          (command (if (pair? args)
                       (car args)
@@ -426,7 +445,8 @@ This kills the Dired buffer, then visits the current line's file or directory."
 
 (define-command (dired-do-find-marked-files . args)
   "Find all marked files displaying all of them simultaneously.
-With a prefix argument, the files are displayed one after another in the same window."
+With a prefix argument, the files are displayed one after another in the same window.
+ARGS is optionally the argument used instead of the prefix argument."
   (let* ((names (dired--marked-or-current))
          (files (map dired-aux--path names)))
     (for-each (lambda (file) (unless (file-directory? file) (find-file-noselect file))) files)
@@ -523,7 +543,8 @@ With a prefix argument, the files are displayed one after another in the same wi
   "Compress or uncompress marked (or next ARG) files.
 If invoked on a directory, compress all of the files in the directory and all of its subdirectories,
 recursively, into a .tar.gz archive.
-If invoked on a .tar.gz or a .tgz or a .zip or a .7z archive, uncompress and unpack all the files in the archive."
+If invoked on a .tar.gz or a .tgz or a .zip or a .7z archive, uncompress and unpack all the files in the archive.
+ARGS is ignored."
   (let ((names (dired--marked-or-current))
         (marks (dired--marks))
         (results '()))
@@ -553,7 +574,8 @@ If invoked on a .tar.gz or a .tgz or a .zip or a .7z archive, uncompress and unp
 (define-command (dired-do-compress-to . args)
   "Compress selected files and directories to an archive.
 Prompt for the archive file name.  Choose the archiving command based on the archive file-name extension
-and `dired-compress-files-alist'."
+and `dired-compress-files-alist'.
+ARGS is optionally the destination."
   (let* ((names (dired--marked-or-current))
          (out (expand-file-name (if (pair? args)
                                     (car args)
@@ -591,7 +613,8 @@ and `dired-compress-files-alist'."
   "Flag numerical backups for deletion.
 Spares `dired-kept-versions' latest versions, and `kept-old-versions' oldest.
 Positive prefix arg KEEP overrides `dired-kept-versions';
-Negative prefix arg KEEP overrides `kept-old-versions' with KEEP made positive."
+Negative prefix arg KEEP overrides `kept-old-versions' with KEEP made positive.
+ARGS is optionally the argument used instead of the prefix argument."
   (let* ((arg (if (pair? args) (car args) (current-prefix-arg)))
          (keep (if arg (prefix-numeric-value arg) dired-kept-versions))
          (early (if (< keep 0) (- keep) kept-old-versions))
@@ -626,8 +649,8 @@ Negative prefix arg KEEP overrides `kept-old-versions' with KEEP made positive."
 ;;; 名前から作る
 
 (define (dired-aux--expand newtext string)
-  "Return NEWTEXT with the backslash-ampersand, backslash-digit and double backslash replaced,
-after the match of the last `string-match' on STRING."
+  "Return NEWTEXT with the backslash-ampersand, backslash-digit and double backslash replaced.
+They are replaced after the match of the last `string-match' on STRING."
   (let ((slash (substring "\\" 0 1)))
     (let loop ((i 0) (out ""))
       (cond ((>= i (string-length newtext)) out)
@@ -641,7 +664,8 @@ after the match of the last `string-match' on STRING."
             (else (loop (+ i 1) (string-append out (substring newtext i (+ i 1)))))))))
 
 (define (dired-aux--string-replace-match regexp string newtext literal global)
-  "Replace the first match (all matches if GLOBAL) of REGEXP in STRING with NEWTEXT, or return #f if it does not match."
+  "Replace the first match (all matches if GLOBAL) of REGEXP in STRING with NEWTEXT, or return #f if it does not match.
+LITERAL is true to use NEWTEXT as it is."
   (define (once string start)
     (and (string-match regexp string start)
          (let* ((beginning (match-beginning 0))
@@ -673,8 +697,8 @@ after the match of the last `string-match' on STRING."
                      (else (loop)))))))))
 
 (define (dired-aux--relist-places marks places)
-  "List the directory again, keep the order of the lines, and put the new lines in PLACES, a list of
-(ANCHOR NEW-NAME): the line of NEW-NAME goes before the line of ANCHOR.  Then put MARKS back."
+  "List the directory again, keep the order of the lines, and put the new lines in PLACES.
+PLACES is a list of (ANCHOR NEW-NAME): the line of NEW-NAME goes before the line of ANCHOR.  Then put MARKS back."
   (let ((name (dired--name-here))
         (order (dired--names)))
     (dired--fill (dired--directory) (dired--subdir-list))
@@ -699,7 +723,8 @@ after the match of the last `string-match' on STRING."
 (define (dired-aux--create-regexp creator operation names regexp newname whole-name marker)
   "Make a new file for each of NAMES whose name matches REGEXP, the new name made from NEWNAME.
 CREATOR takes the old and the new absolute names; MARKER is the mark of the new files (#f: keep the mark of the old).
-Only the non-directory part of the name is matched, unless WHOLE-NAME."
+Only the non-directory part of the name is matched, unless WHOLE-NAME.
+OPERATION is the word shown in the messages, such as \"Rename\"."
   (let ((dir (dired--directory))
         (marks (dired--marks))
         (done '())
@@ -767,27 +792,32 @@ Only the non-directory part of the name is matched, unless WHOLE-NAME."
   "Rename selected files whose names match REGEXP to NEWNAME.
 NEWNAME may contain \\N or \\& as in `query-replace-regexp'.
 With a zero prefix arg, renaming by regexp affects the absolute file name.
-Normally, only the non-directory part of the file name is used and changed."
+Normally, only the non-directory part of the file name is used and changed.
+ARGS is optionally the prefix argument."
   (dired-aux--regexp-command "Rename" "Rename" (lambda (from to) (rename-file from to)) #f args))
 
 (define-command (dired-do-copy-regexp . args)
   "Copy selected files whose names match REGEXP to NEWNAME.
-See `dired-do-rename-regexp' for more info."
+See `dired-do-rename-regexp' for more info.
+ARGS is optionally the prefix argument."
   (dired-aux--regexp-command "Copy" "Copy [-p]" (lambda (from to) (copy-file from to)) "C" args))
 
 (define-command (dired-do-hardlink-regexp . args)
   "Hardlink selected files whose names match REGEXP to NEWNAME.
-See `dired-do-rename-regexp' for more info."
+See `dired-do-rename-regexp' for more info.
+ARGS is optionally the prefix argument."
   (dired-aux--regexp-command "HardLink" "HardLink" (dired-aux--ln "ln") "H" args))
 
 (define-command (dired-do-symlink-regexp . args)
   "Symlink selected files whose names match REGEXP to NEWNAME.
-See `dired-do-rename-regexp' for more info."
+See `dired-do-rename-regexp' for more info.
+ARGS is optionally the prefix argument."
   (dired-aux--regexp-command "SymLink" "SymLink" (dired-aux--ln "ln -s") "S" args))
 
 (define-command (dired-do-relsymlink-regexp . args)
   "RelSymlink all marked files containing REGEXP to NEWNAME.
-See `dired-do-rename-regexp' for more info."
+See `dired-do-rename-regexp' for more info.
+ARGS is optionally the prefix argument."
   (dired-aux--regexp-command "RelSymLink" "RelSymLink" (dired-aux--ln "ln -sr") "Y" args))
 
 (define (dired-aux--rename-with function operation arg)
@@ -825,11 +855,13 @@ Ask for each file, with OPERATION in the question."
     #f))
 
 (define-command (dired-upcase . args)
-  "Rename all marked (or next ARG) files to upper case."
+  "Rename all marked (or next ARG) files to upper case.
+ARGS is optionally the argument used instead of the prefix argument."
   (dired-aux--rename-with string-upcase "Rename upcase" (and (pair? args) (car args))))
 
 (define-command (dired-downcase . args)
-  "Rename all marked (or next ARG) files to lower case."
+  "Rename all marked (or next ARG) files to lower case.
+ARGS is optionally the argument used instead of the prefix argument."
   (dired-aux--rename-with string-downcase "Rename downcase" (and (pair? args) (car args))))
 
 ;;; 中身の検索と置換
@@ -860,7 +892,8 @@ Ask for each file, with OPERATION in the question."
                                (format "%d:%s\n" (cadr m) (caddr m))))))))
 
 (define-command (dired-do-find-regexp . args)
-  "Find all matches for REGEXP in all marked files."
+  "Find all matches for REGEXP in all marked files.
+ARGS is optionally the regexp."
   (let* ((names (dired--marked-or-current))
          (regexp (if (pair? args) (car args) (read-string "Search marked files (regexp): ")))
          (matches (dired-aux--grep regexp (map dired-aux--path names))))
@@ -871,7 +904,8 @@ Ask for each file, with OPERATION in the question."
 
 (define-command (dired-do-find-regexp-and-replace . args)
   "Replace matches of FROM with TO, in all marked files.
-For each file, ask for each match, as `query-replace-regexp' does."
+For each file, ask for each match, as `query-replace-regexp' does.
+ARGS is optionally the string to replace and the replacement."
   (let* ((names (dired--marked-or-current))
          (from (if (pair? args) (car args) (read-string "Query replace in marked files (regexp): ")))
          (to (if (and (pair? args) (pair? (cdr args)))
@@ -892,7 +926,8 @@ For each file, ask for each match, as `query-replace-regexp' does."
 (define-command (dired-mark-extension . args)
   "Mark all files with a certain extension for use in later commands.
 A `.' is automatically prepended to EXTENSION when it doesn't have one.
-With a prefix argument, unmark or unflag the files instead."
+With a prefix argument, unmark or unflag the files instead.
+ARGS is optionally the extension and the mark."
   (let* ((unmark (current-prefix-arg))
          (extension (if (pair? args) (car args) (read-string "Marking files with extension: ")))
          (extension (if (string-prefix? "." extension) extension (string-append "." extension))))
@@ -938,7 +973,9 @@ With a prefix argument, unmark or unflag the files instead."
             (else (forward-line 1) (loop))))))
 
 (define (dired--next-subdir arg no-error no-skip)
-  "Go to the ARGth next listing (previous if ARG is negative; 0: this listing's heading), regardless of level."
+  "Go to the ARGth next listing (previous if ARG is negative; 0: this listing's heading), regardless of level.
+NO-ERROR is true to stay without an error at the last subdirectory.
+NO-SKIP is true to search from the current position, not from the end of the line."
   (let* ((this (dired--current-directory))
          (index (+ (dired--subdir-index this) arg))
          (dirs (dired--subdir-list)))
@@ -952,20 +989,23 @@ With a prefix argument, unmark or unflag the files instead."
             (error "%s directory" (if (> arg 0) "Last" "First"))))))
 
 (define-command (dired-next-subdir . args)
-  "Go to next subdirectory, regardless of level."
+  "Go to next subdirectory, regardless of level.
+ARGS is optionally the prefix argument."
   (dired--next-subdir (simple--arg args) #f #f)
   #f)
 
 (define-command (dired-prev-subdir . args)
   "Go to previous subdirectory, regardless of level.
-When called interactively and not on a subdir line, go to this subdir's line instead."
+When called interactively and not on a subdir line, go to this subdir's line instead.
+ARGS is optionally the repeat count."
   (if (and (null? args) (not (dired--heading-p)))
       (dired--next-subdir 0 #f #f)
       (dired--next-subdir (- (simple--arg args)) #f #f))
   #f)
 
 (define-command (dired-tree-up . args)
-  "Go up ARG levels in the Dired tree."
+  "Go up ARG levels in the Dired tree.
+ARGS is optionally the prefix argument."
   (let loop ((n (simple--arg args)) (dir (dired--current-directory)))
     (if (>= n 1)
         (loop (- n 1) (dired--directory-file-name (or (file-name-directory dir) "/")))
@@ -988,7 +1028,8 @@ When called interactively and not on a subdir line, go to this subdir's line ins
 
 (define-command (dired-goto-subdir . args)
   "Go to end of header line of inserted directory DIR in this Dired buffer.
-When called interactively, prompt for the inserted subdirectory to go to."
+When called interactively, prompt for the inserted subdirectory to go to.
+ARGS is optionally the directory."
   (let ((dir (if (pair? args)
                  (car args)
                  (expand-file-name (completing-read "Goto inserted directory: " (dired--subdir-list) #f #t
@@ -1021,7 +1062,8 @@ When called interactively, prompt for the inserted subdirectory to go to."
   "Insert this subdirectory into the same Dired buffer.
 If it is already present, just move to it (type \\[dired-do-redisplay] to refresh),
 else inserts it at its natural place (as `ls -lR' would have done).
-With a prefix argument, read the `ls' switches for the listing; the listing is made again if it is present."
+With a prefix argument, read the `ls' switches for the listing; the listing is made again if it is present.
+ARGS is optionally the name and the `ls' switches."
   (let* ((opoint (point))
          (switches (cond ((and (pair? args) (pair? (cdr args))) (cadr args))
                          ((and (null? args) (current-prefix-arg))
@@ -1047,7 +1089,8 @@ With a prefix argument, read the `ls' switches for the listing; the listing is m
 
 (define-command (dired-kill-subdir . args)
   "Remove all lines of current subdirectory.
-Lower levels are unaffected."
+Lower levels are unaffected.
+ARGS is optionally the directory."
   (let* ((dir (if (pair? args) (car args) (dired--current-directory)))
          (start (dired--subdir-start dir)))
     (when (equal? dir (dired--directory)) (error "Attempt to kill top level directory"))
@@ -1067,7 +1110,8 @@ Lower levels are unaffected."
 (define-command (dired-hide-subdir . args)
   "Hide or unhide the current subdirectory and move to next directory.
 Optional prefix arg is a repeat factor.
-Use \\[dired-hide-all] to (un)hide all directories."
+Use \\[dired-hide-all] to (un)hide all directories.
+ARGS is optionally the prefix argument."
   (let loop ((n (simple--arg args)))
     (when (> n 0)
       (let* ((dir (dired--current-directory))
@@ -1088,7 +1132,8 @@ Use \\[dired-hide-all] to (un)hide all directories."
 (define-command (dired-hide-all . args)
   "Hide all subdirectories, leaving only their header lines.
 If there is already something hidden, make everything visible again.
-Use \\[dired-hide-subdir] to (un)hide a particular subdirectory."
+Use \\[dired-hide-subdir] to (un)hide a particular subdirectory.
+ARGS is ignored."
   (if (pair? (dired--hidden-list))
       (begin (for-each (lambda (dir) (dired--hide-listing dir #f)) (dired--hidden-list))
              (dired--set-hidden '()))
@@ -1116,7 +1161,8 @@ that point is in."
 
 (define-command (dired-hide-details-mode . args)
   "Toggle visibility of detailed information in current Dired buffer.
-When this minor mode is enabled, details such as file ownership and permissions are hidden from view."
+When this minor mode is enabled, details such as file ownership and permissions are hidden from view.
+ARGS is optionally the argument used instead of the prefix argument."
   (let* ((arg (if (pair? args) (car args) (current-prefix-arg)))
          (on (cond ((not arg) (not (dired--details-hidden-p)))
                    ((pair? arg) (not (dired--details-hidden-p)))
@@ -1141,7 +1187,8 @@ When this minor mode is enabled, details such as file ownership and permissions 
 (define-command (dired-undo . args)
   "Undo in a Dired buffer.
 This doesn't recover lost files, it just undoes changes in the buffer itself.
-You can use it to recover marks, killed lines or subdirs."
+You can use it to recover marks, killed lines or subdirs.
+ARGS is ignored."
   (set-buffer-read-only #f)
   (unwind-protect
       (undo)
@@ -1174,12 +1221,14 @@ You can use it to recover marks, killed lines or subdirs."
       (set! isearch-filter-predicate saved))))
 
 (define-command (dired-isearch-filenames . args)
-  "Search for a string using Isearch only in file names in the Dired buffer."
+  "Search for a string using Isearch only in file names in the Dired buffer.
+ARGS is ignored."
   (dired-aux--isearch-filenames #f)
   #f)
 
 (define-command (dired-isearch-filenames-regexp . args)
-  "Search for a regexp using Isearch only in file names in the Dired buffer."
+  "Search for a regexp using Isearch only in file names in the Dired buffer.
+ARGS is ignored."
   (dired-aux--isearch-filenames #t)
   #f)
 
@@ -1191,12 +1240,14 @@ You can use it to recover marks, killed lines or subdirs."
         (isearch-multi-files-search files regexp))))
 
 (define-command (dired-do-isearch . args)
-  "Search for a string through all marked files using Isearch."
+  "Search for a string through all marked files using Isearch.
+ARGS is ignored."
   (dired-aux--isearch-marked #f)
   #f)
 
 (define-command (dired-do-isearch-regexp . args)
-  "Search for a regexp through all marked files using Isearch."
+  "Search for a regexp through all marked files using Isearch.
+ARGS is ignored."
   (dired-aux--isearch-marked #t)
   #f)
 
@@ -1210,8 +1261,9 @@ You can use it to recover marks, killed lines or subdirs."
   (call-shell-command (string-append epa-gpg-program " --batch --yes " args " 2>&1") #f (dired--directory)))
 
 (define (dired-aux--epa name verb make-args)
-  "For each of the marked (or the current) files, run GnuPG with the argument that MAKE-ARGS makes of the
-absolute file name; a failure is an error.  Report VERB (like \"Encrypted\") and list the directory again."
+  "For each of the marked (or the current) files, run GnuPG.
+MAKE-ARGS makes its argument of the absolute file name; a failure is an error.  Report VERB (like \"Encrypted\") and list the directory again.
+NAME is the name of the operation shown in the error."
   (let ((files (map dired-aux--path (dired--marked-or-current))))
     (for-each
      (lambda (file)
@@ -1224,7 +1276,8 @@ absolute file name; a failure is an error.  Report VERB (like \"Encrypted\") and
     #f))
 
 (define-command (epa-dired-do-encrypt . args)
-  "Encrypt marked files.  The recipients are read (comma separated); with none, a passphrase is used."
+  "Encrypt marked files.  The recipients are read (comma separated); with none, a passphrase is used.
+ARGS is optionally the recipients."
   (let* ((recipients (if (pair? args)
                          (car args)
                          (read-string "Recipients (comma separated; empty for a passphrase): ")))
@@ -1247,21 +1300,24 @@ absolute file name; a failure is an error.  Report VERB (like \"Encrypted\") and
       (string-append file ".decrypted")))
 
 (define-command (epa-dired-do-decrypt . args)
-  "Decrypt marked files."
+  "Decrypt marked files.
+ARGS is ignored."
   (dired-aux--epa "Decrypt" "Decrypted"
                   (lambda (file)
                     (format "-o %s --decrypt %s" (shell-quote-argument (dired-aux--decrypted-name file))
                             (shell-quote-argument file)))))
 
 (define-command (epa-dired-do-sign . args)
-  "Sign marked files: a detached signature is saved as the file name with .sig."
+  "Sign marked files: a detached signature is saved as the file name with .sig.
+ARGS is ignored."
   (dired-aux--epa "Sign" "Signed"
                   (lambda (file)
                     (format "-o %s --detach-sign %s" (shell-quote-argument (string-append file ".sig"))
                             (shell-quote-argument file)))))
 
 (define-command (epa-dired-do-verify . args)
-  "Verify marked files, and show the result."
+  "Verify marked files, and show the result.
+ARGS is ignored."
   (let ((output ""))
     (for-each
      (lambda (file)

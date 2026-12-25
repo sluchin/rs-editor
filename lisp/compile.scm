@@ -24,7 +24,8 @@
 (define (compile--set-source name directory start end . kind)
   "Make the buffer NAME the source of `next-error': its locations lie between START and END.
 KIND is grep (the default; lines `FILE:LINE:TEXT') or compilation (lines that match
-`compilation-error-regexp-alist')."
+`compilation-error-regexp-alist').
+DIRECTORY is where the file names of the output start."
   (with-current-buffer name (set-overlay-arrow #f))
   (set! compile--sources
         (cons (list name directory start end (if (pair? kind) (car kind) 'grep))
@@ -91,7 +92,8 @@ and GNU (`FILE:LINE:COL:', `FILE:LINE.COL:' or `FILE:LINE:').  For the messages 
 
 (define (compile--scan forward)
   "Move point to the next (or previous) line with a location and return it.
-If there is none, leave point where it was and return #f."
+If there is none, leave point where it was and return #f.
+FORWARD is true to search forward."
   (let ((origin (point)))
     (let loop ()
       (let ((pos (if forward (+ (line-end-position) 1) (- (line-beginning-position) 1))))
@@ -161,7 +163,8 @@ If there is none, leave point where it was and return #f."
 
 (define (compile--next-error forward . args)
   "Visit the next (or previous) location of `next-error-last-buffer'.
-With a number in ARGS, move that many locations; with a third element true, start from the first."
+With a number in ARGS, move that many locations; with a third element true, start from the first.
+FORWARD is true to move to the next error."
   (let ((name next-error-last-buffer)
         (count (if (pair? args) (car args) 1))
         (reset (and (pair? args) (pair? (cdr args)) (cadr args))))
@@ -179,7 +182,8 @@ With a number in ARGS, move that many locations; with a third element true, star
     #f))
 
 (define (compile--next-error-1 name forward count)
-  "Visit the COUNTth next (or previous) location of the grep or compilation results in the buffer NAME."
+  "Visit the COUNTth next (or previous) location of the grep or compilation results in the buffer NAME.
+FORWARD is true to move to the next error."
   (let* ((forward (if (< count 0) (not forward) forward))
          (hit (with-current-buffer name
                 (let loop ((n (max 1 (abs count))) (hit #f))
@@ -194,16 +198,19 @@ With a number in ARGS, move that many locations; with a third element true, star
 
 (define-command (next-error . args)
   "Visit the next location of the compilation, grep (or xref) results.
-With a numeric argument N, move N locations (backward if N is negative)."
+With a numeric argument N, move N locations (backward if N is negative).
+ARGS is optionally the prefix argument."
   (compile--next-error #t (simple--arg args)))
 
 (define-command (previous-error . args)
   "Visit the previous location of the compilation, grep (or xref) results.
-With a numeric argument N, move N locations back (forward if N is negative)."
+With a numeric argument N, move N locations back (forward if N is negative).
+ARGS is optionally the prefix argument."
   (compile--next-error #f (simple--arg args)))
 
 (define-command (first-error . args)
-  "Visit the first location of the compilation, grep (or xref) results."
+  "Visit the first location of the compilation, grep (or xref) results.
+ARGS is ignored."
   (let ((name next-error-last-buffer))
     (if (not (and name (get-buffer name)))
         (user-error "No buffers contain error message locations"))
@@ -218,18 +225,21 @@ With a numeric argument N, move N locations back (forward if N is negative)."
 
 (define-command (next-error-no-select . args)
   "Move point to the next location in the results, and display the source in another window.
-With a numeric argument N, move N locations."
+With a numeric argument N, move N locations.
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (compile--no-select (lambda () (compile--next-error #t n)))))
 
 (define-command (previous-error-no-select . args)
   "Move point to the previous location in the results, and display the source in another window.
-With a numeric argument N, move N locations back."
+With a numeric argument N, move N locations back.
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (compile--no-select (lambda () (compile--next-error #f n)))))
 
 (define-command (compile-goto-error . args)
-  "Visit the location on the current line of the results, in another window."
+  "Visit the location on the current line of the results, in another window.
+ARGS is ignored."
   (let ((hit (compile--line-hit)))
     (if (not hit)
         (user-error "No error here"))
@@ -327,7 +337,8 @@ Runs COMMAND, a shell command, in the directory of the current buffer, and shows
 output in the buffer `*compilation*'.  You can then use the command \\[next-error]
 to find the next error message and move to the source code that caused it.
 Interactively, prompts for the command if the variable `compilation-read-command' is
-true; otherwise uses `compile-command'.  With a prefix argument, always prompts."
+true; otherwise uses `compile-command'.  With a prefix argument, always prompts.
+ARGS is optionally the command."
   (let ((command (cond ((pair? args) (car args))
                        ((or compilation-read-command (current-prefix-arg))
                         (compile--read-command compile-command))
@@ -341,7 +352,8 @@ true; otherwise uses `compile-command'.  With a prefix argument, always prompts.
 (define-command (recompile . args)
   "Re-compile the program including the current buffer.
 Run the command of the last compilation again in its directory (otherwise, `compile-command'
-in the directory of the current buffer).  With a prefix argument, edit the command first."
+in the directory of the current buffer).  With a prefix argument, edit the command first.
+ARGS is optionally the argument used instead of the prefix argument."
   (let* ((edit (if (pair? args) (car args) (current-prefix-arg)))
          (command (if compilation-arguments (car compilation-arguments) compile-command))
          (command (if edit (compile--read-command command) command)))
@@ -350,7 +362,8 @@ in the directory of the current buffer).  With a prefix argument, edit the comma
     #f))
 
 (define (compile--scan-in-buffer forward count)
-  "Move point to the COUNTth next (or previous) message in this buffer, without visiting it."
+  "Move point to the COUNTth next (or previous) message in this buffer, without visiting it.
+FORWARD is true to search forward."
   (let ((origin (point)))
     (let loop ((n count))
       (cond ((= n 0) #f)
@@ -361,7 +374,8 @@ in the directory of the current buffer).  With a prefix argument, edit the comma
 (define-command (compilation-next-error . args)
   "Move point to the next error in the compilation buffer.
 With a numeric argument N, move N errors (backward if N is negative).
-Does not visit the source."
+Does not visit the source.
+ARGS is optionally the prefix argument."
   (if (not (compile--source (buffer-name))) (error "Not in a compilation buffer"))
   (let ((n (simple--arg args)))
     (compile--scan-in-buffer (>= n 0) (abs n))))
@@ -369,7 +383,8 @@ Does not visit the source."
 (define-command (compilation-previous-error . args)
   "Move point to the previous error in the compilation buffer.
 With a numeric argument N, move N errors back (forward if N is negative).
-Does not visit the source."
+Does not visit the source.
+ARGS is optionally the prefix argument."
   (if (not (compile--source (buffer-name))) (error "Not in a compilation buffer"))
   (let ((n (simple--arg args)))
     (compile--scan-in-buffer (< n 0) (abs n))))
@@ -387,19 +402,22 @@ Does not visit the source."
               (else #f))))))
 
 (define-command (compilation-next-file . args)
-  "Move point to the next error for a different file than the current one."
+  "Move point to the next error for a different file than the current one.
+ARGS is optionally the prefix argument."
   (if (not (compile--source (buffer-name))) (error "Not in a compilation buffer"))
   (let ((n (simple--arg args)))
     (let loop ((i (abs n))) (when (> i 0) (compile--file-step (>= n 0)) (loop (- i 1))))))
 
 (define-command (compilation-previous-file . args)
-  "Move point to the previous error for a different file than the current one."
+  "Move point to the previous error for a different file than the current one.
+ARGS is optionally the prefix argument."
   (if (not (compile--source (buffer-name))) (error "Not in a compilation buffer"))
   (let ((n (simple--arg args)))
     (let loop ((i (abs n))) (when (> i 0) (compile--file-step (< n 0)) (loop (- i 1))))))
 
 (define-command (compilation-display-error . args)
-  "Display the source for current error in another window, without selecting it."
+  "Display the source for current error in another window, without selecting it.
+ARGS is ignored."
   (let ((name (buffer-name)))
     (compile--no-select (lambda () (compile-goto-error)))
     (set! next-error-last-buffer name)))
@@ -408,7 +426,8 @@ Does not visit the source."
   "Major mode for compilation log buffers.
 RET visits the source of the error message on the line, n and p move to the next and previous
 messages and show their source, M-n and M-p (also TAB and S-TAB) only move, M-{ and M-}
-move to the messages of another file, g runs the compilation again, and q quits the window."
+move to the messages of another file, g runs the compilation again, and q quits the window.
+ARGS is ignored."
   (set-major-mode-name 'compilation-mode)
   (for-each (lambda (binding) (local-set-key (car binding) (cadr binding)))
             '(("RET" compile-goto-error) ("C-c C-c" compile-goto-error)
@@ -483,7 +502,8 @@ move to the messages of another file, g runs the compilation again, and q quits 
     (point)))
 
 (define (grep--finish directory count interrupted)
-  "Write the last line of the *grep* buffer: how the search of DIRECTORY ended, with COUNT matches found."
+  "Write the last line of the *grep* buffer: how the search of DIRECTORY ended, with COUNT matches found.
+INTERRUPTED is true if the search was stopped."
   (with-current-buffer "*grep*"
     (set-buffer-read-only #f)
     (goto-char (point-max))
@@ -540,7 +560,8 @@ move to the messages of another file, g runs the compilation again, and q quits 
 (define (grep--run pattern dir glob recursive . rest)
   "Search for PATTERN in the files matching GLOB in DIR (and below, if RECURSIVE), and show them in *grep*.
 The optional KIND is grep (the default), zgrep (also search inside the .gz files) or find (the header shows find's command line).
-The matches are shown as the search goes on; C-g stops it."
+The matches are shown as the search goes on; C-g stops it.
+REST is optionally the kind of the search, `grep' by default."
   (let* ((directory (let ((expanded (expand-file-name dir)))
                       (if (string-suffix? "/" expanded) expanded (string-append expanded "/"))))
          (files (grep--select (grep--files directory) directory glob recursive))
@@ -577,13 +598,15 @@ The matches are shown as the search goes on; C-g stops it."
 
 (define-command (kill-compilation . args)
   "Stop the running search or compilation.
-A search of `grep' and the others runs inside the command, so C-g stops it; this reports that none is running."
+A search of `grep' and the others runs inside the command, so C-g stops it; this reports that none is running.
+ARGS is ignored."
   (error "The *grep* process is not running"))
 
 (define-command (grep . args)
   "Search the files below a directory for lines that match a regexp.
 Interactively, read the regexp and the directory in the minibuffer.
-The matches are listed in the *grep* buffer; \\[next-error] visits them."
+The matches are listed in the *grep* buffer; \\[next-error] visits them.
+ARGS is optionally the regexp and the directory."
   (let* ((pattern (if (pair? args) (car args) (grep--read-regexp (translate-message "Run grep (regexp)"))))
          (dir (if (and (pair? args) (pair? (cdr args)))
                   (cadr args)
@@ -592,7 +615,8 @@ The matches are listed in the *grep* buffer; \\[next-error] visits them."
 
 (define-command (rgrep . args)
   "Search the files matching GLOB below a directory for lines that match a regexp.
-Interactively, read the regexp, the file name wildcards (separated by spaces) and the directory."
+Interactively, read the regexp, the file name wildcards (separated by spaces) and the directory.
+ARGS is optionally the regexp, the file name pattern and the directory."
   (let* ((pattern (if (pair? args) (car args) (grep--read-regexp (translate-message "Search for (regexp)"))))
          (glob (if (and (pair? args) (pair? (cdr args)))
                    (cadr args)
@@ -604,7 +628,8 @@ Interactively, read the regexp, the file name wildcards (separated by spaces) an
 
 (define-command (zrgrep . args)
   "Search the files matching GLOB below a directory, and inside the .gz files among them, for lines that match a regexp.
-Interactively, read the regexp, the file name wildcards (separated by spaces) and the directory."
+Interactively, read the regexp, the file name wildcards (separated by spaces) and the directory.
+ARGS is optionally the regexp, the file name pattern and the directory."
   (let* ((pattern (if (pair? args) (car args) (grep--read-regexp (translate-message "Search for (regexp)"))))
          (glob (if (and (pair? args) (pair? (cdr args)))
                    (cadr args)
@@ -616,7 +641,8 @@ Interactively, read the regexp, the file name wildcards (separated by spaces) an
 
 (define-command (find-grep . args)
   "Search all the files below a directory for lines that match a regexp, like `find . -type f -exec grep -nH -e REGEXP {} +'.
-Interactively, read the regexp and the directory."
+Interactively, read the regexp and the directory.
+ARGS is optionally the regexp and the directory."
   (let* ((pattern (if (pair? args) (car args) (grep--read-regexp (translate-message "Run find-grep (regexp)"))))
          (dir (if (and (pair? args) (pair? (cdr args)))
                   (cadr args)
@@ -625,7 +651,8 @@ Interactively, read the regexp and the directory."
 
 (define-command (lgrep . args)
   "Search the files matching GLOB in a directory (not below it) for lines that match a regexp.
-Interactively, read the regexp, the file name wildcards (separated by spaces) and the directory."
+Interactively, read the regexp, the file name wildcards (separated by spaces) and the directory.
+ARGS is optionally the regexp, the file name pattern and the directory."
   (let* ((pattern (if (pair? args) (car args) (grep--read-regexp (translate-message "Search for (regexp)"))))
          (glob (if (and (pair? args) (pair? (cdr args)))
                    (cadr args)
@@ -636,7 +663,8 @@ Interactively, read the regexp, the file name wildcards (separated by spaces) an
     (grep--run pattern dir glob #f)))
 
 (define-command (grep-again . args)
-  "Run the last grep, rgrep, lgrep, zrgrep or find-grep again."
+  "Run the last grep, rgrep, lgrep, zrgrep or find-grep again.
+ARGS is ignored."
   (if grep--last
       (apply grep--run grep--last)
       (error "No grep to run again")))

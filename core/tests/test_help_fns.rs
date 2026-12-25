@@ -76,7 +76,8 @@ fn test_describe_function_interactively() {
          (find-file &rest ARGS)\n\n\
          Edit file FILENAME.\n\
          Switch to a buffer visiting file FILENAME, creating one if none already exists.\n\
-         Interactively, read FILENAME in the minibuffer with file name completion.\n"
+         Interactively, read FILENAME in the minibuffer with file name completion.\n\
+         ARGS is optionally the file name and the flag to expand wildcards.\n"
     );
     assert!(!editor.buffers.lock().unwrap()["*Help*"].modified);
 }
@@ -176,11 +177,12 @@ fn test_describe_function_in_the_help_language() {
         "(find-file &rest ARGS)\n\n\
          ファイル FILENAME を編集する.\n\
          FILENAME のファイルのバッファに切り替える (無ければ, 作る).\n\
-         対話的に呼ぶと, FILENAME をミニバッファで (ファイルの名前を補完しながら) 聞く.\n"
+         対話的に呼ぶと, FILENAME をミニバッファで (ファイルの名前を補完しながら) 聞く.\n\
+         ARGS は省略でき, ファイル名, ワイルドカードを展開するかどうかを, この順に渡す.\n"
     ));
     // 翻訳の無い言語は, 元の英語
     ev.eval("(set! help-language \"fr\")").unwrap();
-    assert!(describe(&ev, &editor, "find-file").ends_with("file name completion.\n"));
+    assert!(describe(&ev, &editor, "find-file").ends_with("the flag to expand wildcards.\n"));
 }
 
 #[test]

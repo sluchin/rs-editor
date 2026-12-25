@@ -302,7 +302,8 @@
 
 (define (ibuffer-current-buffer . args)
   "Return the name of the buffer on the current line.
-If there is none, signal an error unless OPTIONAL (the first argument) is non-nil."
+If there is none, signal an error unless OPTIONAL (the first argument) is non-nil.
+ARGS is optionally the flag to use another window."
   (let* ((entry (ibuffer--line-entry))
          (name (and (string? entry) entry)))
     (cond ((and name (member name (buffer-list))) name)
@@ -354,12 +355,14 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
         (forward-line (- target 1))))))
 
 (define-command (ibuffer-forward-line . args)
-  "Move down by ARG lines over the buffers, wrapping around at the end."
+  "Move down by ARG lines over the buffers, wrapping around at the end.
+ARGS is optionally the prefix argument."
   (ibuffer--forward-line (simple--arg args) #f)
   #f)
 
 (define-command (ibuffer-backward-line . args)
-  "Move up by ARG lines over the buffers, wrapping around at the start."
+  "Move up by ARG lines over the buffers, wrapping around at the start.
+ARGS is optionally the prefix argument."
   (ibuffer--forward-line (- (simple--arg args)) #f)
   #f)
 
@@ -396,7 +399,8 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
           (else (loop (cdr rest) #f acc)))))
 
 (define-command (ibuffer-mark-forward . args)
-  "Mark the buffers on the next ARG lines with `>' (the one on this line first)."
+  "Mark the buffers on the next ARG lines with `>' (the one on this line first).
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (let loop ((i (abs n)))
       (when (> i 0)
@@ -405,7 +409,8 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
   #f)
 
 (define-command (ibuffer-unmark-forward . args)
-  "Unmark the buffers on the next ARG lines."
+  "Unmark the buffers on the next ARG lines.
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (let loop ((i (abs n)))
       (when (> i 0)
@@ -414,7 +419,8 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
   #f)
 
 (define-command (ibuffer-unmark-backward . args)
-  "Move up and unmark the buffer there."
+  "Move up and unmark the buffer there.
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (let loop ((i (abs n)))
       (when (> i 0)
@@ -424,7 +430,8 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
   #f)
 
 (define-command (ibuffer-mark-for-delete . args)
-  "Mark the buffers on the next ARG lines for deletion with `x'."
+  "Mark the buffers on the next ARG lines for deletion with `x'.
+ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (let loop ((i (abs n)))
       (when (> i 0)
@@ -449,7 +456,8 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
   #f)
 
 (define-command (ibuffer-update . args)
-  "Regenerate the list of all buffers, and show the killed lines again."
+  "Regenerate the list of all buffers, and show the killed lines again.
+ARGS is ignored."
   (set! ibuffer--killed '())
   (message "Updating buffer list...")
   (ibuffer--refresh)
@@ -581,7 +589,8 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
     (insert text)))
 
 (define-command (ibuffer-do-shell-command-pipe . args)
-  "Pipe the contents of each marked buffer to shell command COMMAND."
+  "Pipe the contents of each marked buffer to shell command COMMAND.
+ARGS is optionally the command."
   (let ((command (if (null? args) (read-string "Pipe to shell command: ") (car args)))
         (targets (ibuffer--targets)))
     (ibuffer--empty-shell-output)
@@ -594,7 +603,8 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
   #f)
 
 (define-command (ibuffer-do-shell-command-pipe-replace . args)
-  "Replace the contents of marked buffers with output of pipe to COMMAND."
+  "Replace the contents of marked buffers with output of pipe to COMMAND.
+ARGS is optionally the command."
   (let ((command (if (null? args) (read-string "Pipe to shell command (replace): ") (car args)))
         (targets (ibuffer--targets)))
     (when (ibuffer--confirm "replace buffer contents in" targets)
@@ -625,7 +635,8 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
     (cadr result)))
 
 (define-command (ibuffer-do-shell-command-file . args)
-  "Run shell command COMMAND separately on files of marked buffers."
+  "Run shell command COMMAND separately on files of marked buffers.
+ARGS is optionally the command."
   (let ((command (if (null? args) (read-string "Shell command on buffer's file: ") (car args)))
         (targets (ibuffer--targets)))
     (ibuffer--empty-shell-output)
@@ -637,7 +648,8 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
   #f)
 
 (define-command (ibuffer-do-eval . args)
-  "Evaluate FORM in each of the marked buffers, without displaying them."
+  "Evaluate FORM in each of the marked buffers, without displaying them.
+ARGS is optionally the expression."
   (let ((form (read (if (null? args) (read-string "Eval in buffers (form): ") (car args))))
         (targets (ibuffer--targets)))
     (ibuffer--for-each-target
@@ -646,7 +658,8 @@ If there is none, signal an error unless OPTIONAL (the first argument) is non-ni
   #f)
 
 (define-command (ibuffer-do-view-and-eval . args)
-  "Evaluate FORM while displaying each of the marked buffers."
+  "Evaluate FORM while displaying each of the marked buffers.
+ARGS is optionally the expression."
   (let ((form (read (if (null? args) (read-string "Eval viewing in buffers (form): ") (car args))))
         (targets (ibuffer--targets))
         (list-buffer (buffer-name)))
@@ -691,7 +704,8 @@ If no buffers are marked, use the buffer at point."
   #f)
 
 (define-command (ibuffer-find-file . args)
-  "Like `find-file', but default to the directory of the buffer at point."
+  "Like `find-file', but default to the directory of the buffer at point.
+ARGS is optionally the file name."
   (let ((filename (if (null? args)
                       (let ((name (ibuffer--current-or-false)))
                         (read-file-name "Find file: "
@@ -814,7 +828,8 @@ If no buffers are marked, use the buffer at point."
   #f)
 
 (define-command (ibuffer-mark-by-file-name-regexp . args)
-  "Mark all buffers whose file name, as listed, matches the regexp."
+  "Mark all buffers whose file name, as listed, matches the regexp.
+ARGS is optionally the regexp."
   (let ((regexp (if (pair? args) (car args) (read-string "Mark by file name (regexp): "))))
     (ibuffer--mark-matching (lambda (name)
                               (let ((file (buffer-file-name name)))
@@ -822,13 +837,15 @@ If no buffers are marked, use the buffer at point."
   #f)
 
 (define-command (ibuffer-mark-by-content-regexp . args)
-  "Mark all buffers whose text matches the regexp."
+  "Mark all buffers whose text matches the regexp.
+ARGS is optionally the regexp."
   (let ((regexp (if (pair? args) (car args) (read-string "Mark by content (regexp): "))))
     (ibuffer--mark-matching (lambda (name) (ibuffer--content-match-p regexp name))))
   #f)
 
 (define-command (ibuffer-change-marks . args)
-  "Change all the marks of one character to another one."
+  "Change all the marks of one character to another one.
+ARGS is optionally the old mark and the new mark."
   (let* ((old (if (pair? args) (car args) (read-key "Change (old mark): ")))
          (new (if (pair? args) (cadr args)
                   (read-key (format "Change %s marks to (new mark): " old)))))
@@ -841,7 +858,8 @@ If no buffers are marked, use the buffer at point."
   #f)
 
 (define-command (ibuffer-unmark-all . args)
-  "Remove the marks of one character, or with RET all the marks."
+  "Remove the marks of one character, or with RET all the marks.
+ARGS is optionally the mark."
   (let ((mark (if (pair? args) (car args) (read-key "Remove marks (RET means all):"))))
     (if (null? (filter (lambda (name) (not (equal? (ibuffer--mark name) " "))) ibuffer--names))
         (message "No buffers marked; use m to mark a buffer")
@@ -865,13 +883,15 @@ If no buffers are marked, use the buffer at point."
 
 (define-command (ibuffer-mark-by-name-regexp . args)
   "Mark all buffers whose name matches REGEXP.
-Interactively, read REGEXP in the minibuffer."
+Interactively, read REGEXP in the minibuffer.
+ARGS is optionally the regexp."
   (let ((regexp (if (pair? args) (car args) (read-string "Mark by name (regexp): "))))
     (ibuffer--mark-matching (lambda (name) (string-match regexp name))))
   #f)
 
 (define-command (ibuffer-mark-by-mode . args)
-  "Mark all buffers whose major mode is MODE (by default that of the buffer on this line)."
+  "Mark all buffers whose major mode is MODE (by default that of the buffer on this line).
+ARGS is optionally the mode name."
   (let* ((current (ibuffer--current-or-false))
          (default (if current (symbol->string (with-current-buffer current major-mode)) ""))
          (input (if (pair? args)
@@ -883,7 +903,8 @@ Interactively, read REGEXP in the minibuffer."
   #f)
 
 (define-command (ibuffer-mark-by-mode-regexp . args)
-  "Mark all buffers whose major mode name matches REGEXP."
+  "Mark all buffers whose major mode name matches REGEXP.
+ARGS is optionally the regexp."
   (let ((regexp (if (pair? args) (car args) (read-string "Mark by major mode (regexp): "))))
     (ibuffer--mark-matching (lambda (name) (string-match regexp (ibuffer--mode-name name)))))
   #f)
@@ -894,7 +915,8 @@ Interactively, read REGEXP in the minibuffer."
   #f)
 
 (define-command (ibuffer-do-toggle-lock . args)
-  "Toggle locked status in marked buffers."
+  "Toggle locked status in marked buffers.
+ARGS is optionally the prefix argument."
   (let ((targets (ibuffer--targets))
         (arg (simple--raw-arg args)))
     (ibuffer--for-each-target
@@ -985,32 +1007,38 @@ Interactively, read REGEXP in the minibuffer."
     (message "No buffers! (note: filtering in effect)")))
 
 (define-command (ibuffer-filter-by-name . args)
-  "Add a filter that keeps the buffers whose name matches the regexp (case is ignored)."
+  "Add a filter that keeps the buffers whose name matches the regexp (case is ignored).
+ARGS is optionally the regexp."
   (let ((regexp (if (pair? args) (car args) (read-string "Filter by name (regexp): "))))
     (ibuffer--push-filter (list "name" regexp) (list "buffer name" regexp))))
 
 (define-command (ibuffer-filter-by-filename . args)
-  "Add a filter that keeps the buffers whose full file name matches the regexp."
+  "Add a filter that keeps the buffers whose full file name matches the regexp.
+ARGS is optionally the regexp."
   (let ((regexp (if (pair? args) (car args) (read-string "Filter by full file name (regexp): "))))
     (ibuffer--push-filter (list "filename" regexp) (list "full file name" regexp))))
 
 (define-command (ibuffer-filter-by-basename . args)
-  "Add a filter that keeps the buffers whose file name, without its directory, matches the regexp."
+  "Add a filter that keeps the buffers whose file name, without its directory, matches the regexp.
+ARGS is optionally the regexp."
   (let ((regexp (if (pair? args) (car args) (read-string "Filter by file basename (regexp): "))))
     (ibuffer--push-filter (list "basename" regexp) (list "file basename" regexp))))
 
 (define-command (ibuffer-filter-by-file-extension . args)
-  "Add a filter that keeps the buffers whose file extension matches the regexp."
+  "Add a filter that keeps the buffers whose file extension matches the regexp.
+ARGS is optionally the regexp."
   (let ((regexp (if (pair? args) (car args) (read-string "Filter by file extension (regexp): "))))
     (ibuffer--push-filter (list "file-extension" regexp) (list "filename extension" regexp))))
 
 (define-command (ibuffer-filter-by-directory . args)
-  "Add a filter that keeps the buffers whose directory matches the regexp."
+  "Add a filter that keeps the buffers whose directory matches the regexp.
+ARGS is optionally the regexp."
   (let ((regexp (if (pair? args) (car args) (read-string "Filter by directory name (regexp): "))))
     (ibuffer--push-filter (list "directory" regexp) (list "directory name" regexp))))
 
 (define-command (ibuffer-filter-by-used-mode . args)
-  "Add a filter that keeps the buffers in the major mode of the buffer on this line."
+  "Add a filter that keeps the buffers in the major mode of the buffer on this line.
+ARGS is optionally the mode name."
   (let* ((current (ibuffer--current-or-false))
          (mode (cond ((pair? args) (car args))
                      (current (ibuffer--mode-name current))
@@ -1018,17 +1046,20 @@ Interactively, read REGEXP in the minibuffer."
     (ibuffer--push-filter (list "used-mode" mode) (list "major mode in use" mode))))
 
 (define-command (ibuffer-filter-by-content . args)
-  "Add a filter that keeps the buffers whose contents match the regexp."
+  "Add a filter that keeps the buffers whose contents match the regexp.
+ARGS is optionally the regexp."
   (let ((regexp (if (pair? args) (car args) (read-string "Filter by content (regexp): "))))
     (ibuffer--push-filter (list "content" regexp) (list "content" regexp))))
 
 (define-command (ibuffer-filter-by-predicate . args)
-  "Add a filter that keeps the buffers for which the form returns non-nil."
+  "Add a filter that keeps the buffers for which the form returns non-nil.
+ARGS is optionally the expression."
   (let ((form (if (pair? args) (car args) (read-string "Filter by predicate (form): "))))
     (ibuffer--push-filter (list "predicate" form) (list "predicate" form))))
 
 (define-command (ibuffer-filter-by-derived-mode . args)
-  "Add a filter that keeps the buffers whose major mode is, or derives from, MODE."
+  "Add a filter that keeps the buffers whose major mode is, or derives from, MODE.
+ARGS is optionally the mode name."
   (let ((mode (if (pair? args) (car args) (read-string "Filter by derived mode: "))))
     (ibuffer--push-filter (list "derived-mode" mode) (list "derived mode" mode))))
 
@@ -1045,12 +1076,14 @@ Interactively, read REGEXP in the minibuffer."
   (ibuffer--push-filter (list "starred-name") (list "starred buffer name" "")))
 
 (define-command (ibuffer-filter-by-size-gt . args)
-  "Add a filter that keeps the buffers larger than a size."
+  "Add a filter that keeps the buffers larger than a size.
+ARGS is optionally the size."
   (let ((size (if (pair? args) (car args) (read-number "Filter by size greater than: "))))
     (ibuffer--push-filter (list "size-gt" size) (list "size greater than" (number->string size)))))
 
 (define-command (ibuffer-filter-by-size-lt . args)
-  "Add a filter that keeps the buffers smaller than a size."
+  "Add a filter that keeps the buffers smaller than a size.
+ARGS is optionally the size."
   (let ((size (if (pair? args) (car args) (read-number "Filter by size less than: "))))
     (ibuffer--push-filter (list "size-lt" size) (list "size less than" (number->string size)))))
 
@@ -1069,7 +1102,8 @@ Interactively, read REGEXP in the minibuffer."
   (ibuffer--redisplay-filtered))
 
 (define-command (ibuffer-filters-to-filter-group . args)
-  "Make the filters in effect into a filtering group, named by a string read."
+  "Make the filters in effect into a filtering group, named by a string read.
+ARGS is optionally the name."
   (let ((name (if (pair? args) (car args) (read-string "Name for filtering group: "))))
     (when (null? ibuffer--filters) (error "No filters in effect"))
     (set! ibuffer--groups (cons (cons name ibuffer--filters) ibuffer--groups))
@@ -1156,7 +1190,8 @@ Interactively, read REGEXP in the minibuffer."
   (ibuffer--redisplay-filtered))
 
 (define-command (ibuffer-decompose-filter-group . args)
-  "Remove a filter group and make its filters the filters in effect."
+  "Remove a filter group and make its filters the filters in effect.
+ARGS is optionally the name."
   (when (null? ibuffer--groups) (error "No filter groups active"))
   (let* ((name (if (pair? args) (car args)
                    (completing-read "Decompose filter group: " (map car ibuffer--groups) #f #t)))
@@ -1183,32 +1218,37 @@ Interactively, read REGEXP in the minibuffer."
   (if (pair? args) (car args) (completing-read prompt (map car alist) #f #t)))
 
 (define-command (ibuffer-save-filters . args)
-  "Save the filters in effect under a name."
+  "Save the filters in effect under a name.
+ARGS is optionally the name."
   (when (null? ibuffer--filters) (error "No filters currently in effect"))
   (let ((name (if (pair? args) (car args) (read-string "Save current filters as: "))))
     (set! ibuffer-saved-filters (ibuffer--alist-store name ibuffer--filters ibuffer-saved-filters)))
   #f)
 
 (define-command (ibuffer-delete-saved-filters . args)
-  "Delete the saved filters of a name."
+  "Delete the saved filters of a name.
+ARGS is optionally the name of the saved filters."
   (let ((name (ibuffer--read-saved args "Delete saved filters: " ibuffer-saved-filters (lambda () (error "No saved filters")))))
     (set! ibuffer-saved-filters (ibuffer--alist-remove name ibuffer-saved-filters)))
   (ibuffer--redisplay-filtered))
 
 (define-command (ibuffer-add-saved-filters . args)
-  "Add saved filters to the filters in effect."
+  "Add saved filters to the filters in effect.
+ARGS is optionally the name of the saved filters."
   (let ((name (ibuffer--read-saved args "Add saved filters: " ibuffer-saved-filters (lambda () (error "No saved filters")))))
     (set! ibuffer--filters (cons (list "saved" name) ibuffer--filters)))
   (ibuffer--redisplay-filtered))
 
 (define-command (ibuffer-switch-to-saved-filters . args)
-  "Replace the filters in effect by saved filters."
+  "Replace the filters in effect by saved filters.
+ARGS is optionally the name of the saved filters."
   (let ((name (ibuffer--read-saved args "Switch to saved filters: " ibuffer-saved-filters (lambda () (error "No saved filters")))))
     (set! ibuffer--filters (list (list "saved" name))))
   (ibuffer--redisplay-filtered))
 
 (define-command (ibuffer-save-filter-groups . args)
-  "Save the filter groups under a name."
+  "Save the filter groups under a name.
+ARGS is optionally the name."
   (when (null? ibuffer--groups) (error "No filter groups active"))
   (let ((name (if (pair? args) (car args) (read-string "Save current filter groups as: "))))
     (set! ibuffer-saved-filter-groups
@@ -1216,14 +1256,16 @@ Interactively, read REGEXP in the minibuffer."
   #f)
 
 (define-command (ibuffer-delete-saved-filter-groups . args)
-  "Delete the saved filter groups of a name.  The groups in effect stay."
+  "Delete the saved filter groups of a name.  The groups in effect stay.
+ARGS is optionally the name of the saved filters."
   (let ((name (ibuffer--read-saved args "Delete saved filter group: " ibuffer-saved-filter-groups
                                    (lambda () (error "No saved filter groups")))))
     (set! ibuffer-saved-filter-groups (ibuffer--alist-remove name ibuffer-saved-filter-groups)))
   (ibuffer--redisplay-filtered))
 
 (define-command (ibuffer-switch-to-saved-filter-groups . args)
-  "Replace the filter groups by saved ones.  With only one saved set, do not ask for its name."
+  "Replace the filter groups by saved ones.  With only one saved set, do not ask for its name.
+ARGS is optionally the name of the saved filters."
   (let* ((only (and (null? args) (pair? ibuffer-saved-filter-groups)
                     (null? (cdr ibuffer-saved-filter-groups))))
          (name (ibuffer--read-saved (if only (list (car (car ibuffer-saved-filter-groups))) args)
@@ -1251,7 +1293,8 @@ Interactively, read REGEXP in the minibuffer."
           (else (loop (cdr rest) (+ i 1))))))
 
 (define-command (ibuffer-jump-to-buffer . args)
-  "Move point to the line of a buffer, showing its filter group if it is hidden."
+  "Move point to the line of a buffer, showing its filter group if it is hidden.
+ARGS is optionally the name."
   (let ((name (if (pair? args) (car args)
                   (completing-read "Jump to buffer: " (filter ibuffer--listed-p (buffer-list)) #f #t))))
     (unless (ibuffer--goto-entry name)
@@ -1262,7 +1305,8 @@ Interactively, read REGEXP in the minibuffer."
   #f)
 
 (define-command (ibuffer-jump-to-filter-group . args)
-  "Move point to the header of a filter group."
+  "Move point to the header of a filter group.
+ARGS is optionally the name."
   (let ((name (if (pair? args) (car args)
                   (completing-read "Jump to filter group: "
                                    (append (map car ibuffer--groups) (list "Default")) #f #t))))
@@ -1299,7 +1343,8 @@ Interactively, read REGEXP in the minibuffer."
   #f)
 
 (define-command (ibuffer-mark-for-delete-backwards . args)
-  "Mark the previous ARG buffers for deletion with `x'."
+  "Mark the previous ARG buffers for deletion with `x'.
+ARGS is optionally the prefix argument."
   (let ((entry (ibuffer--line-entry)))
     (if (pair? entry)
         (ibuffer--mark-line "D" 0)
@@ -1378,14 +1423,16 @@ Interactively, read REGEXP in the minibuffer."
   #f)
 
 (define-command (ibuffer-add-to-tmp-hide . args)
-  "Do not list the buffers whose name matches a regexp, in this session."
+  "Do not list the buffers whose name matches a regexp, in this session.
+ARGS is optionally the regexp."
   (let ((regexp (if (pair? args) (car args)
                     (read-string "Never show buffers matching: " (regexp-quote (ibuffer-current-buffer))))))
     (set! ibuffer--tmp-hide (cons regexp ibuffer--tmp-hide)))
   #f)
 
 (define-command (ibuffer-add-to-tmp-show . args)
-  "Always list the buffers whose name matches a regexp, in this session."
+  "Always list the buffers whose name matches a regexp, in this session.
+ARGS is optionally the regexp."
   (let ((regexp (if (pair? args) (car args)
                     (read-string "Always show buffers matching: " (regexp-quote (ibuffer-current-buffer))))))
     (set! ibuffer--tmp-show (cons regexp ibuffer--tmp-show)))
@@ -1400,7 +1447,8 @@ Interactively, read REGEXP in the minibuffer."
                     (if (= i here) group (loop (cdr rest) (+ i 1) group))))))))
 
 (define-command (ibuffer-kill-line . args)
-  "Remove the filter group whose header is on this line; elsewhere, do as `kill-line'."
+  "Remove the filter group whose header is on this line; elsewhere, do as `kill-line'.
+ARGS is optionally the prefix argument."
   (let ((entry (ibuffer--line-entry)))
     (if (not (pair? entry))
         (apply kill-line args)
@@ -1483,7 +1531,8 @@ Interactively, read REGEXP in the minibuffer."
   "Begin using Ibuffer to edit a list of buffers.
 Type `h' after entering ibuffer for more information.
 The optional arguments are OTHER-WINDOW-P (use another window), NAME (the name of the
-Ibuffer buffer), QUALIFIERS (ignored) and NOSELECT (do not select the Ibuffer buffer)."
+Ibuffer buffer), QUALIFIERS (ignored) and NOSELECT (do not select the Ibuffer buffer).
+ARGS is optionally the flag to use another window, the name, the filters and the flag not to select the buffer."
   (let* ((other-window (and (pair? args) (car args)))
          (name (or (and (pair? args) (pair? (cdr args)) (cadr args)) "*Ibuffer*"))
          (noselect (and (ibuffer--longer-p args 3) (list-ref args 3))))

@@ -159,7 +159,8 @@ nothing, list the candidates in the *Completions* buffer.  Return #t if there wa
 
 (define-command (completion-at-point . args)
   "Perform completion on the text around point.
-The completion method is determined by `completion-at-point-functions'."
+The completion method is determined by `completion-at-point-functions'.
+ARGS is ignored."
   (let loop ((functions completion-at-point-functions))
     (if (null? functions)
         (message "No match")
@@ -187,7 +188,8 @@ The completion method is determined by `completion-at-point-functions'."
 
 (define-command (complete-symbol . args)
   "Perform completion on the symbol preceding point.
-Complete with the names defined in the Scheme evaluator."
+Complete with the names defined in the Scheme evaluator.
+ARGS is ignored."
   (set! completion-at-point-functions (list complete-symbol--capf))
   (completion-at-point)
   #f)

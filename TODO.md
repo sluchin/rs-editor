@@ -689,7 +689,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 - [x] 同じ名前の定義の重なり (変数と関数のぶつかりも、名前の場所が 1 つなので同じ指摘になる)。
 - [x] rs-editor の Scheme に無いものを使った所: ドット対 (`(a . b)` の式。引用の中は見ない)、`cond` の `=>`、`format` の `%s`、`%S`、`%d`、`%o`、`%x`、`%X`、`%%` (旗の `-` と `0`、幅は可) 以外、ベクタ、文字 (`#\a`)。
 - [x] `'()` を偽として使った所 (`(if '() ...)`、`when`、`unless` の条件に `'()` を直接書いた所だけ)。
-- [ ] docstring: コマンド (`define-command`) の docstring が無い所は見る (済)。外から使う関数と、Emacs の `checkdoc` の決まり (1 行目は文で終える、引数は大文字で書くなど) は、まだ見ない。
+- [x] docstring: コマンド (`define-command`) と、外から使う関数 (一番外側で定義する、名前に `--` の無い関数) の docstring が無い所、1 行目が文で終わらない所、引数が大文字で書かれていない所を見る (Emacs の `checkdoc` の決まりの一部)。
 - [x] 翻訳: `npm run po:check` が、`.pot` と docstring の食い違い、PO の翻訳の無いものと `fuzzy` を見つける (Phase 18)。
 - [x] 警告ごとに止める書き方: 行の中に `scmlint:ignore` と書く (コメントで)。
 - [x] `npm run lint:scheme` (`scmlint FILE...`、実装は `core/src/scmlint.rs`) を `npm run lint:all` (`npm run check`) に入れた。
@@ -809,7 +809,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 - [x] キーボードマクロ: `C-x C-k ...` (環、数え上げ、キーへの割り当て)、`C-x C-k r`、`C-x q` は完了。直すこと (edit-kbd-macro) と、1 つずつ動かすことも完了。`C-u C-x q` は、残り (Phase 14)。
 - [x] `imenu` (`M-g i`)、`eldoc-mode`、`ielm`、`eval-defun` などの評価 (Phase 14)。
 - [x] モード: `auto-fill-mode`、`visual-line-mode`、`display-line-numbers-mode`、`hl-line-mode`、`electric-pair-mode`、`delete-selection-mode`、`overwrite-mode` は完了。`prog-mode` を足して、メジャーモードの切り替え (`M-x` の `*-mode`) も完了 (Phase 14)。
-- [ ] Scheme の整形 (`scmfmt`) と lint (Phase 19, 20)。大。コードを書くときの助けになる。先に、字下げの決まりをエディタと 1 つにする。
+- [x] Scheme の整形 (`scmfmt`) と lint (Phase 19, 20)。
 - [x] 日本語入力 (skk-mode)、Markdown (markdown-mode)、paredit (Phase 21)。skk-mode は、送り仮名などの残りがある。
 - [x] ヘルプの多言語化の続き (Rust の組み込みの docstring を 1 か所に、`*Help*` の元の文を見るボタン) (Phase 18)。
 - [x] Phase 17 の続き (`save-buffers-kill-terminal` など、Emacs で Lisp のコマンドを Lisp に移す)。画面のコマンドは全て移した。
@@ -817,7 +817,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 ### P3: 使う場面が限られる、または大きい (後回し)
 
 - [ ] バージョン管理 (`C-x v ...`)、`diff`、`ediff`、綴り (`ispell`、`flyspell`)、`calc`、`calendar`、メール、`eww` / w3m、`shell`、`eshell`、`term` (Phase 14, 21)。大。外のツールで足りる。
-- [ ] フレーム (`C-x 5 ...`)。タブ (`C-x t ...`) は画面 (Tauri) で完了。残り: `C-z`、2 段の表示 (`C-x 6 ...`)、`customize`、`desktop-save-mode`、`recover-session`、`recentf`、ファイルの錠 (Phase 14)。中〜大。
+- [ ] フレーム (`C-x 5 ...`)。タブ (`C-x t ...`) は画面 (Tauri) で完了。残り: `C-z`、2 段の表示 (`C-x 6 ...`)、`customize`、`desktop-save-mode`、`recover-session`、ファイルの錠 (Phase 14)。中〜大。
 - [ ] 起動の引数のうち、画面や作り方に関わるもの: `--daemon`、`-nw`、`--display`、`--terminal`、`--no-x-resources`、`--no-desktop`、`--dump-file` など (Phase 16)。先の機能 (server、`-nw`) を決めてから。
 - [ ] Scheme のインタプリタを、独立したクレートにする (Phase 21)。大。
 - [ ] 画面 (Tauri) の `*Messages*`、Web のページを見る機能 (Phase 21)。調べてから決める。

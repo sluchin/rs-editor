@@ -63,7 +63,9 @@
       (buffer-substring (point) end))))
 
 (define (dabbrev--search abbrev reverse ignore-case)
-  "Search for something that could be used to expand ABBREV, leaving point at its end."
+  "Search for something that could be used to expand ABBREV, leaving point at its end.
+IGNORE-CASE is true to ignore the case.
+REVERSE is true to search backward."
   (let ((pattern1 (string-append (regexp-quote abbrev) "\\(" dabbrev--abbrev-char-regexp "\\)"))
         (pattern2 (string-append (regexp-quote abbrev) "\\(\\(" dabbrev--abbrev-char-regexp "\\)+\\)"))
         (found #f)
@@ -92,7 +94,8 @@
            result))))
 
 (define (dabbrev--try-find abbrev reverse n ignore-case)
-  "Search for ABBREV, backwards if REVERSE, N times.  Return the expansion found."
+  "Search for ABBREV, backwards if REVERSE, N times.  Return the expansion found.
+IGNORE-CASE is true to ignore the case."
   (save-excursion
     (let ((expansion #f)
           (saved case-fold-search))
@@ -111,7 +114,8 @@
 
 (define (dabbrev--find-expansion abbrev direction ignore-case)
   "Find one occurrence of ABBREV, and return the expansion.
-DIRECTION > 0 means look that many times backwards, < 0 forwards, = 0 both."
+DIRECTION > 0 means look that many times backwards, < 0 forwards, = 0 both.
+IGNORE-CASE is true to ignore the case."
   (save-excursion
     (or (and (>= direction 0)
              (begin (set! dabbrev--last-direction (min 1 direction)) #t)
@@ -165,7 +169,8 @@ A positive prefix argument, N, says to take the Nth backward *distinct* possibil
 A negative argument says search forward.
 
 If the cursor has not moved from the end of the previous expansion and no argument is given,
-replace the previously-made expansion with the next possible expansion not yet tried."
+replace the previously-made expansion with the next possible expansion not yet tried.
+ARGS is optionally the argument used instead of the prefix argument."
   (let* ((arg (if (pair? args) (car args) (current-prefix-arg)))
          (abbrev #f)
          (old #f)
@@ -254,7 +259,8 @@ If IGNORE-CASE is non-nil, accept matches which differ in case."
 (define-command (dabbrev-completion . args)
   "Completion on current word.
 Like `dabbrev-expand' but finds all expansions in the current buffer
-and presents suggestions for completion."
+and presents suggestions for completion.
+ARGS is optionally the argument used instead of the prefix argument."
   (dabbrev--reset-global-variables)
   (let ((arg (if (null? args) (current-prefix-arg) (car args))))
     (set! dabbrev--check-other-buffers (and arg #t))

@@ -26,45 +26,55 @@ GLOBAL true means that it is a mode of all buffers.  LABEL is the name shown in 
 
 (define-command (visual-line-mode . args)
   "Toggle visual line mode in the current buffer: long lines wrap at the window edge.
-With a positive argument, turn it on; with zero or a negative one, turn it off."
+With a positive argument, turn it on; with zero or a negative one, turn it off.
+ARGS is optionally the argument that turns the mode on or off."
   (modes--command args 'visual-line #f "Visual-Line mode"))
 
 (define-command (global-visual-line-mode . args)
-  "Toggle Visual-Line mode in all buffers."
+  "Toggle Visual-Line mode in all buffers.
+ARGS is optionally the argument that turns the mode on or off."
   (modes--command args 'visual-line #t "Global Visual-Line mode"))
 
 (define-command (display-line-numbers-mode . args)
-  "Toggle the display of line numbers in the current buffer."
+  "Toggle the display of line numbers in the current buffer.
+ARGS is optionally the argument that turns the mode on or off."
   (modes--command args 'display-line-numbers #f "Display-Line-Numbers mode"))
 
 (define-command (global-display-line-numbers-mode . args)
-  "Toggle the display of line numbers in all buffers."
+  "Toggle the display of line numbers in all buffers.
+ARGS is optionally the argument that turns the mode on or off."
   (modes--command args 'display-line-numbers #t "Global Display-Line-Numbers mode"))
 
 (define-command (hl-line-mode . args)
-  "Toggle the highlight of the line at point in the current buffer."
+  "Toggle the highlight of the line at point in the current buffer.
+ARGS is optionally the argument that turns the mode on or off."
   (modes--command args 'hl-line #f "Hl-Line mode"))
 
 (define-command (global-hl-line-mode . args)
-  "Toggle the highlight of the line at point in all buffers."
+  "Toggle the highlight of the line at point in all buffers.
+ARGS is optionally the argument that turns the mode on or off."
   (modes--command args 'hl-line #t "Global Hl-Line mode"))
 
 (define-command (line-number-mode . args)
-  "Toggle the line number in the mode line."
+  "Toggle the line number in the mode line.
+ARGS is optionally the argument that turns the mode on or off."
   (modes--command args 'line-number #t "Line number mode"))
 
 (define-command (column-number-mode . args)
-  "Toggle the column number in the mode line."
+  "Toggle the column number in the mode line.
+ARGS is optionally the argument that turns the mode on or off."
   (modes--command args 'column-number #t "Column number mode"))
 
 (define-command (show-paren-mode . args)
-  "Toggle the highlight of the parenthesis that matches the one at point."
+  "Toggle the highlight of the parenthesis that matches the one at point.
+ARGS is optionally the argument that turns the mode on or off."
   (modes--command args 'show-paren #t "Show Paren mode"))
 
 ;;; Modes that change what typed characters do
 
 (define-command (overwrite-mode . args)
-  "Toggle Overwrite mode in the current buffer: a typed character replaces the one after point."
+  "Toggle Overwrite mode in the current buffer: a typed character replaces the one after point.
+ARGS is optionally the argument that turns the mode on or off."
   (modes--command args 'overwrite #f "Overwrite mode"))
 
 (define (overwrite--before-insert)
@@ -76,7 +86,8 @@ With a positive argument, turn it on; with zero or a negative one, turn it off."
 (add-hook 'pre-self-insert-hook 'overwrite--before-insert)
 
 (define-command (electric-indent-mode . args)
-  "Toggle indentation of the new line when RET is typed (on by default)."
+  "Toggle indentation of the new line when RET is typed (on by default).
+ARGS is optionally the argument that turns the mode on or off."
   (modes--command args 'electric-indent #t "Electric-Indent mode"))
 
 (define electric-pair-pairs '(("(" ")") ("[" "]") ("{" "}") ("\"" "\""))
@@ -84,7 +95,8 @@ With a positive argument, turn it on; with zero or a negative one, turn it off."
 
 (define-command (electric-pair-mode . args)
   "Toggle inserting the closing parenthesis or quote when the opening one is typed.
-Typing the closing character when it is already after point moves over it."
+Typing the closing character when it is already after point moves over it.
+ARGS is optionally the argument that turns the mode on or off."
   (modes--command args 'electric-pair #t "Electric-Pair mode"))
 
 (define (electric-pair--after-insert)
@@ -108,7 +120,8 @@ Typing the closing character when it is already after point moves over it."
 (add-hook 'post-self-insert-hook 'electric-pair--after-insert)
 
 (define-command (auto-fill-mode . args)
-  "Toggle Auto Fill mode in the current buffer: a space typed past the fill column breaks the line."
+  "Toggle Auto Fill mode in the current buffer: a space typed past the fill column breaks the line.
+ARGS is optionally the argument that turns the mode on or off."
   (modes--command args 'auto-fill #f "Auto-Fill mode"))
 
 (define (auto-fill--break-position here)

@@ -44,7 +44,8 @@ MODE-NAME is the major mode (`major-mode-name'); GROUP is the group of REGEXP th
 
 (define-command (imenu . args)
   "Jump to a definition in the buffer: choose one of the names found, by completion.
-Called from Lisp with a NAME, jump to the first definition of that name."
+Called from Lisp with a NAME, jump to the first definition of that name.
+ARGS is optionally the name."
   (let* ((index (imenu--index))
          (names (map car index)))
     (if (null? index)

@@ -73,7 +73,11 @@ E.g. if you open /a1/b/c/d and /a2/b/c/d, the buffer names will say
         (cons (list box items) (filter (lambda (e) (not (eq? (car e) box))) uniquify--managed-table))))
 
 (define (uniquify--make-item base dirname box proposed)
-  "Return an item: a procedure taking a field name (and a new value for dirname and proposed)."
+  "Return an item: a procedure taking a field name (and a new value for dirname and proposed).
+BASE is the message that reads the base name.
+BOX is the message that reads the box.
+DIRNAME is the message that reads or sets the directory.
+PROPOSED is the message that reads or sets the proposed name."
   (lambda (field . value)
     (case field
       ((base) base)
@@ -135,6 +139,7 @@ this rationalization."
   (if (equal? dir "/") "" (file-name-nondirectory dir)))
 
 (define (uniquify-rationalize fix-list)
+  "Give the buffers in FIX-LIST distinct names."
   (for-each (lambda (item)
               (item 'proposed (uniquify-get-proposed-name (item 'base) (item 'dirname) #f))
               (uniquify--set-managed (item 'box) fix-list))
@@ -157,6 +162,7 @@ this rationalization."
   (uniquify-rationalize-a-list fix-list #f))
 
 (define (uniquify-rationalize-a-list fix-list depth)
+  "Split FIX-LIST by the proposed names, with DEPTH directory levels."
   (let ((depth (or depth uniquify-min-dir-content))
         (conflicting-sublist '())
         (old-proposed ""))
@@ -200,6 +206,7 @@ this rationalization."
           (else (error "Bad value for uniquify-buffer-name-style: %s" uniquify-buffer-name-style)))))
 
 (define (uniquify-rationalize-conflicting-sublist conf-list old-name depth)
+  "Name the buffers in CONF-LIST, adding levels to DEPTH while OLD-NAME conflicts."
   (when (pair? conf-list)
     (if (or (pair? (cdr conf-list))
             (let ((buf (get-buffer old-name)))

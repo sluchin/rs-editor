@@ -27,12 +27,14 @@
 
 (define-command (auto-revert-mode . args)
   "Toggle reverting the buffer when its file changes on disk (Auto-Revert mode) in the current buffer.
-A modified buffer is not reverted.  With a positive argument, turn it on; with zero or a negative one, turn it off."
+A modified buffer is not reverted.  With a positive argument, turn it on; with zero or a negative one, turn it off.
+ARGS is optionally the argument that turns the mode on or off."
   (auto-revert--after-mode (modes--command args 'auto-revert #f "Auto-Revert mode")))
 
 (define-command (global-auto-revert-mode . args)
   "Toggle Auto-Revert mode in all buffers that visit a file.
-With `global-auto-revert-non-file-buffers' true, it also reverts the Dired buffers."
+With `global-auto-revert-non-file-buffers' true, it also reverts the Dired buffers.
+ARGS is optionally the argument that turns the mode on or off."
   (auto-revert--after-mode (modes--command args 'auto-revert #t "Global Auto-Revert mode")))
 
 (define (auto-revert--file-stale-p)

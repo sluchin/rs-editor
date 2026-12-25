@@ -34,7 +34,8 @@
     (goto-char (marker-position (cadr location)))))
 
 (define-command (xref-go-back . args)
-  "Go back to the previous position in xref history."
+  "Go back to the previous position in xref history.
+ARGS is ignored."
   (if (null? xref--back-stack)
       (user-error "At start of xref history"))
   (let ((location (car xref--back-stack)))
@@ -44,7 +45,8 @@
     #f))
 
 (define-command (xref-go-forward . args)
-  "Go to the point where we previously were, before `xref-go-back'."
+  "Go to the point where we previously were, before `xref-go-back'.
+ARGS is ignored."
   (if (null? xref--forward-stack)
       (user-error "At end of xref history"))
   (let ((location (car xref--forward-stack)))
@@ -106,11 +108,13 @@
 
 (define-command (xref-find-definitions . args)
   "Find the definition of the identifier at point.
-With a prefix argument, or if there is no identifier at point, read it in the minibuffer."
+With a prefix argument, or if there is no identifier at point, read it in the minibuffer.
+ARGS is optionally the name."
   (xref--goto-definition (xref--identifier args "Find definitions of") #f))
 
 (define-command (xref-find-definitions-other-window . args)
-  "Like `xref-find-definitions' but switch to the other window."
+  "Like `xref-find-definitions' but switch to the other window.
+ARGS is optionally the name."
   (xref--goto-definition (xref--identifier args "Find definitions of") #t))
 
 (define (xref--project-files)
@@ -139,7 +143,8 @@ If LOCATIONS is not empty, the lines are `FILE:LINE:TEXT' and `next-error' visit
 (define-command (xref-find-references . args)
   "Find references to the identifier at point.
 With a prefix argument, or if there is no identifier at point, read it in the minibuffer.
-The references are listed in the *xref* buffer as FILE:LINE:TEXT."
+The references are listed in the *xref* buffer as FILE:LINE:TEXT.
+ARGS is optionally the name."
   (let* ((name (xref--identifier args "Find references of"))
          (found (rust-grep (string-append "\\b" (regexp-quote name) "\\b") (xref--project-files))))
     (if (null? found)
@@ -152,7 +157,8 @@ The references are listed in the *xref* buffer as FILE:LINE:TEXT."
 
 (define-command (xref-find-apropos . args)
   "Find all meaningful symbols that match PATTERN, a regexp.
-They are listed in the *xref* buffer as NAME (FILE)."
+They are listed in the *xref* buffer as NAME (FILE).
+ARGS is optionally the pattern."
   (let* ((pattern (if (pair? args) (car args) (read-string "Search for pattern (word list or regexp): ")))
          (names (filter (lambda (name) (regexp-match pattern name)) (help-function-names))))
     (if (null? names)
@@ -167,7 +173,8 @@ They are listed in the *xref* buffer as NAME (FILE)."
 
 (define-command (help-find-source . args)
   "Switch to the source of the function whose description is shown in *Help*, in another window.
-Interactively, read the function name in the minibuffer."
+Interactively, read the function name in the minibuffer.
+ARGS is optionally the function name."
   (let ((function (if (null? args)
                       (help--read-symbol "Find source of function" (help-function-names) fboundp)
                       (car args))))

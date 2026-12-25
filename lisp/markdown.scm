@@ -55,20 +55,23 @@ Signal an error, and keep point, if there is no such heading."
           (and (zero? (forward-line -1)) (loop))))))
 
 (define-command (markdown-outline-next . args)
-  "Move to the next heading line."
+  "Move to the next heading line.
+ARGS is ignored."
   (end-of-line)
   (markdown--find-heading 1 (lambda (level) #t))
   (beginning-of-line)
   #f)
 
 (define-command (markdown-outline-previous . args)
-  "Move to the previous heading line."
+  "Move to the previous heading line.
+ARGS is ignored."
   (beginning-of-line)
   (markdown--find-heading -1 (lambda (level) #t))
   #f)
 
 (define-command (markdown-outline-up . args)
-  "Move to the heading of the section that holds this one (a heading of a smaller level)."
+  "Move to the heading of the section that holds this one (a heading of a smaller level).
+ARGS is ignored."
   (let ((level (markdown--current-level)))
     (if (not level) (user-error "Not in a section"))
     (if (= level 1) (user-error "Already at top level"))
@@ -90,15 +93,18 @@ Signal an error, and keep point, if there is no such heading."
     #f))
 
 (define-command (markdown-forward-same-level . args)
-  "Move to the next heading of the same level, within the same section."
+  "Move to the next heading of the same level, within the same section.
+ARGS is ignored."
   (markdown--same-level 1))
 
 (define-command (markdown-backward-same-level . args)
-  "Move to the previous heading of the same level, within the same section."
+  "Move to the previous heading of the same level, within the same section.
+ARGS is ignored."
   (markdown--same-level -1))
 
 (define-command (markdown-promote . args)
-  "Make the heading on this line one level higher (one `#' fewer)."
+  "Make the heading on this line one level higher (one `#' fewer).
+ARGS is ignored."
   (let ((level (markdown--level-at-line)))
     (if (not level) (user-error "Not on a heading"))
     (if (= level 1) (user-error "Already at the top level"))
@@ -106,7 +112,8 @@ Signal an error, and keep point, if there is no such heading."
     #f))
 
 (define-command (markdown-demote . args)
-  "Make the heading on this line one level lower (one `#' more)."
+  "Make the heading on this line one level lower (one `#' more).
+ARGS is ignored."
   (let ((level (markdown--level-at-line)))
     (if (not level) (user-error "Not on a heading"))
     (if (= level 6) (user-error "Already at the lowest level"))

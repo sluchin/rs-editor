@@ -25,6 +25,7 @@
           (else (loop (cdr rest) out)))))
 
 (define (org-lint-orphaned-affiliated-keywords ast)
+  "Report orphaned affiliated keywords in AST."
   (org-lint--filter-map
    (lambda (x)
      (let* ((r (car x)) (key (string-upcase (org-lint--keyword-key (org-lint--text r)))))
@@ -34,6 +35,7 @@
    (org-lint--affiliated-records ast)))
 
 (define (org-lint-obsolete-affiliated-keywords ast)
+  "Report obsolete affiliated keywords in AST."
   (org-lint--filter-map
    (lambda (x)
      (let* ((r (car x))
@@ -48,6 +50,7 @@
    (org-lint--affiliated-records ast)))
 
 (define (org-lint-invalid-keyword-syntax ast)
+  "Report keywords with an invalid syntax in AST."
   (org-lint--filter-map
    (lambda (r)
      (let ((m (regexp-match "^[ \\t]*#\\+([^ \\t:]*)(?: |$)" (org-lint--text r))))
@@ -58,6 +61,7 @@
    (org-lint--records ast)))
 
 (define (org-lint-invalid-block ast)
+  "Report invalid blocks in AST."
   (org-lint--filter-map
    (lambda (r)
      (let* ((text (org-lint--text r))
@@ -77,6 +81,7 @@
 (define org-lint--raw-kinds '(comment-block example-block export-block src-block verse-block))
 
 (define (org-lint-incomplete-drawer ast)
+  "Report incomplete drawers in AST."
   (let loop ((rest (org-lint--records ast)) (inside #f) (out '()))
     (if (null? rest)
         (reverse out)
@@ -96,6 +101,7 @@
            (else (loop (cdr rest) inside out)))))))
 
 (define (org-lint-indented-diary-sexp ast)
+  "Report indented diary-sexps in AST."
   (org-lint--filter-map
    (lambda (r)
      (and (regexp-match "^[ \\t]+%%\\(" (org-lint--text r))
@@ -104,6 +110,7 @@
    (org-lint--records ast)))
 
 (define (org-lint-misplaced-planning-info ast)
+  "Report misplaced planning info lines in AST."
   (org-lint--filter-map
    (lambda (r)
      (and (regexp-match "(?i)^[ \\t]*(CLOSED|DEADLINE|SCHEDULED):" (org-lint--text r))
@@ -112,6 +119,7 @@
    (org-lint--records ast)))
 
 (define (org-lint-obsolete-properties-drawer ast)
+  "Report obsolete properties drawers in AST."
   (org-lint--filter-map
    (lambda (r)
      (and (eq? (org-lint--kind r) 'drawer)
@@ -196,6 +204,7 @@
      (org-lint--records-of ast 'affiliated)))))
 
 (define (org-lint-invalid-custom-id-link ast)
+  "Report links to unknown custom IDs in AST."
   (let ((ids (org-lint--filter-map
               (lambda (r) (let ((p (org-lint--node-property r)))
                             (and p (equal? (string-upcase (car p)) "CUSTOM_ID") (cadr p))))
@@ -208,6 +217,7 @@
      (org-lint--links ast))))
 
 (define (org-lint-invalid-fuzzy-link ast)
+  "Report fuzzy links without a destination in AST."
   (let* ((dest (org-lint--fuzzy-destinations ast)))
     (org-lint--filter-map
      (lambda (l)
@@ -229,6 +239,7 @@
         "")))
 
 (define (org-lint-link-to-local-file ast)
+  "Report links to nonexistent local files in AST."
   (org-lint--filter-map
    (lambda (l)
      (let ((info (org-lint--link-type (cadr l))))
@@ -241,6 +252,7 @@
    (org-lint--links ast)))
 
 (define (org-lint-file-application ast)
+  "Report deprecated file+application links in AST."
   (org-lint--filter-map
    (lambda (l)
      (let ((info (org-lint--link-type (cadr l))))
@@ -258,6 +270,7 @@
             (else #f)))))
 
 (define (org-lint-percent-encoding-link-escape ast)
+  "Report links escaped with obsolete percent-encoding in AST."
   (org-lint--filter-map
    (lambda (l)
      (let ((info (org-lint--link-type (cadr l))))
@@ -266,11 +279,13 @@
    (org-lint--links ast)))
 
 (define (org-lint-confusing-brackets ast)
+  "Report brackets after the end of a link in AST."
   (org-lint--filter-map
    (lambda (l) (and (list-ref l 3) (list (car l) "Trailing ']' after link end")))
    (org-lint--links ast)))
 
 (define (org-lint-brackets-inside-description ast)
+  "Report unbalanced brackets in link descriptions in AST."
   (org-lint--filter-map
    (lambda (l)
      (let ((desc (caddr l)))
@@ -298,6 +313,7 @@
     "tangle-mode" "var" "wrap"))
 
 (define (org-lint-deprecated-header-syntax ast)
+  "Report the deprecated syntax for header arguments in AST."
   (append
    (org-lint--filter-map
     (lambda (k)
@@ -323,6 +339,7 @@
     (not (file-exists? (if (equal? dir "") file (expand-file-name file dir))))))
 
 (define (org-lint-non-existent-setupfile-parameter ast)
+  "Report nonexistent setup files in AST."
   (org-lint--filter-map
    (lambda (k)
      (let ((file (org-lint--strip-quotes (cadr k))))
@@ -331,6 +348,7 @@
    (org-lint--keywords-named ast "SETUPFILE")))
 
 (define (org-lint-wrong-include-link-parameter ast)
+  "Report wrong INCLUDE keyword parameters in AST."
   (org-lint--filter-map
    (lambda (k)
      (let ((m (regexp-match "^(\".+?\"|[^ \\t]+)[ \\t]*" (cadr k))))
@@ -343,6 +361,7 @@
    (org-lint--keywords-named ast "INCLUDE")))
 
 (define (org-lint-obsolete-include-markup ast)
+  "Report obsolete markup in INCLUDE keywords in AST."
   (org-lint--filter-map
    (lambda (k)
      (let ((m (regexp-match "(?i)^(?:\".+\"|[^ \\t]+)[ \\t]+(ASCII|BEAMER|HTML|LATEX|MAN|MARKDOWN|MD|ODT|ORG|TEXINFO)" (cadr k))))
@@ -351,6 +370,7 @@
    (org-lint--keywords-named ast "INCLUDE")))
 
 (define (org-lint-inactive-planning ast)
+  "Report inactive timestamps in planning lines in AST."
   (org-lint--filter-map
    (lambda (r)
      (let ((scheduled (regexp-match "(?i)SCHEDULED:[ \\t]+\\[" (org-lint--text r)))
@@ -617,6 +637,7 @@ and the list of categories."
           (else (org-lint--start (car rest))))))
 
 (define (org-lint-misplaced-heading ast)
+  "Report misplaced headings in AST."
   ;; Emacs は, 見出し以外の位置に, 段落の次の行の始め (org-element-at-point が, 照合の結果を書き換えるため) を報告する.
   (let loop ((rest (org-lint--records ast)) (out '()))
     (if (null? rest)
@@ -635,6 +656,7 @@ and the list of categories."
                   (if (= k 0) out (add (- k 1) (cons (list pos "Possibly misplaced heading line") out)))))))))
 
 (define (org-lint-duplicate-custom-id ast)
+  "Report duplicate custom IDs in AST."
   (org-lint--collect-duplicates
    (org-lint--filter-map
     (lambda (r)
@@ -644,6 +666,7 @@ and the list of categories."
    (lambda (key) (format "Duplicate CUSTOM_ID property \"%s\"" key))))
 
 (define (org-lint-duplicate-name ast)
+  "Report duplicate NAME values in AST."
   (let loop ((rest (org-lint--records ast)) (items '()))
     (if (null? rest)
         (org-lint--collect-duplicates
@@ -674,6 +697,7 @@ and the list of categories."
           (reverse out)))))
 
 (define (org-lint-duplicate-target ast)
+  "Report duplicate targets in AST."
   (org-lint--collect-duplicates
    (apply append
           (map (lambda (r)
@@ -687,6 +711,7 @@ and the list of categories."
     (and m (cadr m))))
 
 (define (org-lint-duplicate-footnote-definition ast)
+  "Report duplicate footnote definitions in AST."
   (org-lint--collect-duplicates
    (org-lint--filter-map (lambda (r) (let ((l (org-lint--footnote-label r))) (and l (list l (org-lint--start r)))))
                          (org-lint--records-of ast 'footnote-definition))
@@ -713,6 +738,7 @@ and the list of categories."
               (filter (lambda (r) (not (eq? (org-lint--kind r) 'headline))) (org-lint--text-records ast)))))
 
 (define (org-lint-undefined-footnote-reference ast)
+  "Report references to undefined footnotes in AST."
   (let* ((refs (org-lint--footnote-references ast))
          (defs (append (org-lint--filter-map org-lint--footnote-label (org-lint--records-of ast 'footnote-definition))
                        (org-lint--filter-map (lambda (x) (and (eq? (car x) 'inline) (cadr x))) refs))))
@@ -722,6 +748,7 @@ and the list of categories."
                           refs)))
 
 (define (org-lint-unreferenced-footnote-definition ast)
+  "Report footnote definitions without a reference in AST."
   (let ((labels (map cadr (org-lint--footnote-references ast))))
     (org-lint--filter-map (lambda (r)
                             (let ((l (org-lint--footnote-label r)))
@@ -730,6 +757,7 @@ and the list of categories."
                           (org-lint--records-of ast 'footnote-definition))))
 
 (define (org-lint-deprecated-export-blocks ast)
+  "Report deprecated export blocks in AST."
   (org-lint--filter-map
    (lambda (r)
      (let ((m (and (eq? (org-lint--kind r) 'special-block)
@@ -740,6 +768,7 @@ and the list of categories."
    (org-lint--records ast)))
 
 (define (org-lint-missing-language-in-src-block ast)
+  "Report source blocks without a language in AST."
   (org-lint--filter-map
    (lambda (r)
      (and (eq? (org-lint--kind r) 'src-block)
@@ -748,6 +777,7 @@ and the list of categories."
    (org-lint--records ast)))
 
 (define (org-lint-missing-backend-in-export-block ast)
+  "Report export blocks without a backend in AST."
   (org-lint--filter-map
    (lambda (r)
      (and (eq? (org-lint--kind r) 'export-block)
@@ -756,6 +786,7 @@ and the list of categories."
    (org-lint--records ast)))
 
 (define (org-lint-deprecated-category-setup ast)
+  "Report repeated CATEGORY keywords in AST."
   (let loop ((rest (org-lint--records-of ast 'keyword)) (seen #f) (out '()))
     (cond ((null? rest) (reverse out))
           ((not (equal? (string-upcase (or (org-lint--keyword-key (org-lint--text (car rest))) "")) "CATEGORY"))
@@ -767,6 +798,7 @@ and the list of categories."
           (else (loop (cdr rest) #t out)))))
 
 (define (org-lint-special-property-in-properties-drawer ast)
+  "Report special properties in properties drawers in AST."
   (org-lint--filter-map
    (lambda (r)
      (let ((p (org-lint--node-property r)))
@@ -776,6 +808,7 @@ and the list of categories."
    (org-lint--records-of ast 'node-property)))
 
 (define (org-lint-invalid-effort-property ast)
+  "Report invalid EFFORT properties in AST."
   (org-lint--filter-map
    (lambda (r)
      (let ((p (org-lint--node-property r)))
@@ -786,6 +819,7 @@ and the list of categories."
    (org-lint--records-of ast 'node-property)))
 
 (define (org-lint-invalid-id-property ast)
+  "Report IDs that contain two colons in AST."
   (org-lint--filter-map
    (lambda (r)
      (let ((p (org-lint--node-property r)))
@@ -795,6 +829,7 @@ and the list of categories."
    (org-lint--records-of ast 'node-property)))
 
 (define (org-lint-quote-section ast)
+  "Report deprecated QUOTE sections in AST."
   (org-lint--filter-map
    (lambda (r)
      (let ((title (org-lint--strip-stars (org-lint--text r))))
@@ -803,6 +838,7 @@ and the list of categories."
    (org-lint--records-of ast 'headline)))
 
 (define (org-lint-spurious-colons ast)
+  "Report tags with a spurious colon in AST."
   (org-lint--filter-map
    (lambda (r)
      (let ((m (regexp-match "[ \\t]+(:[[:alnum:]_@#%:]+:)[ \\t]*$" (org-lint--text r))))
@@ -922,7 +958,8 @@ and the list of categories."
 (define (org-lint-reports . args)
   "Check the current Org buffer for syntax mistakes, and return the reports.
 With a list of checker names (symbols) as the argument, run only those checkers.
-Each report is (ID (LINE TRUST DESCRIPTION CHECKER)), sorted by line."
+Each report is (ID (LINE TRUST DESCRIPTION CHECKER)), sorted by line.
+ARGS is optionally the buffer to check."
   (let ((arg (if (pair? args) (car args) #f)))
     (org-lint--generate-reports (org-lines) (org-lint--select arg))))
 
@@ -952,7 +989,8 @@ Each report is (ID (LINE TRUST DESCRIPTION CHECKER)), sorted by line."
 (define-command (org-lint . args)
   "Check the current Org buffer for syntax mistakes.
 Show the reports in the *Org Lint* buffer; RET there moves to the line of the report.
-With a list of checker names (symbols) as the argument, run only those checkers and return the reports."
+With a list of checker names (symbols) as the argument, run only those checkers and return the reports.
+ARGS is optionally the buffer name."
   (cond ((pair? args) (org-lint-reports (car args)))
         (else
          (message "Org linting process starting...")

@@ -36,7 +36,8 @@
 
 (define-command (paredit-open-round . args)
   "Insert a balanced pair of parentheses and put point between them.
-Insert just a `(' in a string or a comment."
+Insert just a `(' in a string or a comment.
+ARGS is ignored."
   (if (or (not (paredit--on)) (paredit--literal))
       (insert "(")
       (begin
@@ -47,7 +48,8 @@ Insert just a `(' in a string or a comment."
 
 (define-command (paredit-close-round . args)
   "Move past the closing parenthesis of the list at point, deleting the whitespace before it.
-Insert just a `)' in a string or a comment."
+Insert just a `)' in a string or a comment.
+ARGS is ignored."
   (if (or (not (paredit--on)) (paredit--literal))
       (insert ")")
       (condition-case e
@@ -64,7 +66,8 @@ Insert just a `)' in a string or a comment."
   #f)
 
 (define-command (paredit-doublequote . args)
-  "Insert a pair of double quotes, or in a string, a quoted double quote, or move past the closing one."
+  "Insert a pair of double quotes, or in a string, a quoted double quote, or move past the closing one.
+ARGS is ignored."
   (cond ((or (not (paredit--on)) (paredit--in-comment)) (insert "\""))
         ((paredit--in-string)
          (if (equal? (paredit--next) "\"") (forward-char 1) (insert "\\\"")))
@@ -72,8 +75,9 @@ Insert just a `)' in a string or a comment."
   #f)
 
 (define-command (paredit-forward-delete . args)
-  "Delete the character after point; delete an empty pair of delimiters as a whole,
-and do not delete a delimiter of a pair that holds something."
+  "Delete the character after point; or an empty pair as a whole.
+Do not delete a delimiter of a pair that holds something.
+ARGS is ignored."
   (let ((c (paredit--next)))
     (cond ((or (not (paredit--on)) (equal? c "")) (delete-char 1))
           ((and (paredit--in-string) (equal? c "\""))
@@ -93,8 +97,9 @@ and do not delete a delimiter of a pair that holds something."
   #f)
 
 (define-command (paredit-backward-delete . args)
-  "Delete the character before point; delete an empty pair of delimiters as a whole,
-and move back over a delimiter of a pair that holds something."
+  "Delete the character before point; or an empty pair as a whole.
+Move back over a delimiter of a pair that holds something.
+ARGS is ignored."
   (let ((c (paredit--prev)))
     (cond ((or (not (paredit--on)) (equal? c "")) (delete-char -1))
           ((and (equal? c "\"") (paredit--in-string))
@@ -108,8 +113,8 @@ and move back over a delimiter of a pair that holds something."
   #f)
 
 (define (paredit--kill-end)
-  "Return the position that `paredit-kill' kills up to: the end of the last whole S-expression
-that starts on the line (a sexp that spans lines is killed whole), or the end of the line."
+  "Return the position that `paredit-kill' kills up to: the end of what it kills.
+That is the end of the last whole S-expression that starts on the line (a sexp that spans lines is killed whole), or the end of the line."
   (save-excursion
     (let loop ()
       (skip-chars-forward " \t")
@@ -124,8 +129,9 @@ that starts on the line (a sexp that spans lines is killed whole), or the end of
                      (begin (goto-char end) (loop))))))))))
 
 (define-command (paredit-kill . args)
-  "Kill a line as if with `kill-line', but respect delimiters:
-kill the S-expressions up to the end of the line, and in a string, up to its end."
+  "Kill a line as if with `kill-line', but respect delimiters.
+Kill the S-expressions up to the end of the line, and in a string, up to its end.
+ARGS is ignored."
   (cond ((or (not (paredit--on)) (paredit--in-comment) (= (point) (line-end-position)))
          (kill-line))
         ((paredit--in-string)
@@ -144,7 +150,8 @@ kill the S-expressions up to the end of the line, and in a string, up to its end
   (- (scan-lists open 1 0) 1))
 
 (define-command (paredit-forward-slurp-sexp . args)
-  "Add the S-expression after the list around point to the list: move its closing delimiter forward."
+  "Add the S-expression after the list around point to the list: move its closing delimiter forward.
+ARGS is ignored."
   (let* ((open (paredit--enclosing))
          (close (paredit--close-of open))
          (closer (buffer-substring close (+ close 1)))
@@ -159,7 +166,8 @@ kill the S-expressions up to the end of the line, and in a string, up to its end
   #f)
 
 (define-command (paredit-forward-barf-sexp . args)
-  "Remove the last S-expression of the list around point from the list: move its closing delimiter back."
+  "Remove the last S-expression of the list around point from the list: move its closing delimiter back.
+ARGS is ignored."
   (let* ((open (paredit--enclosing))
          (close (paredit--close-of open))
          (closer (buffer-substring close (+ close 1)))
@@ -178,7 +186,8 @@ kill the S-expressions up to the end of the line, and in a string, up to its end
   #f)
 
 (define-command (paredit-backward-slurp-sexp . args)
-  "Add the S-expression before the list around point to the list: move its opening delimiter back."
+  "Add the S-expression before the list around point to the list: move its opening delimiter back.
+ARGS is ignored."
   (let* ((open (paredit--enclosing))
          (opener (buffer-substring open (+ open 1)))
          (target (condition-case e (scan-sexps open -1) (error #f)))
@@ -192,7 +201,8 @@ kill the S-expressions up to the end of the line, and in a string, up to its end
   #f)
 
 (define-command (paredit-backward-barf-sexp . args)
-  "Remove the first S-expression of the list around point from the list: move its opening delimiter forward."
+  "Remove the first S-expression of the list around point from the list: move its opening delimiter forward.
+ARGS is ignored."
   (let* ((open (paredit--enclosing))
          (opener (buffer-substring open (+ open 1)))
          (close (paredit--close-of open))
@@ -211,7 +221,8 @@ kill the S-expressions up to the end of the line, and in a string, up to its end
   #f)
 
 (define-command (paredit-splice-sexp . args)
-  "Remove the delimiters of the list around point, keeping what is in it."
+  "Remove the delimiters of the list around point, keeping what is in it.
+ARGS is ignored."
   (let* ((open (paredit--enclosing))
          (close (paredit--close-of open))
          (here (point)))
@@ -223,7 +234,8 @@ kill the S-expressions up to the end of the line, and in a string, up to its end
   #f)
 
 (define-command (paredit-raise-sexp . args)
-  "Replace the list around point with the S-expression at point."
+  "Replace the list around point with the S-expression at point.
+ARGS is ignored."
   (let* ((open (paredit--enclosing))
          (close (paredit--close-of open))
          (end (scan-sexps (point) 1))
@@ -236,7 +248,8 @@ kill the S-expressions up to the end of the line, and in a string, up to its end
   #f)
 
 (define-command (paredit-wrap-round . args)
-  "Wrap the S-expression after point in a pair of parentheses; leave point after the open one."
+  "Wrap the S-expression after point in a pair of parentheses; leave point after the open one.
+ARGS is ignored."
   (let ((end (condition-case e (scan-sexps (point) 1) (error #f))))
     (if (not end) (user-error "Nothing to wrap"))
     (goto-char end)
@@ -256,7 +269,8 @@ kill the S-expressions up to the end of the line, and in a string, up to its end
 (define-command (paredit-mode . args)
   "Toggle Paredit mode: keys that edit S-expressions and keep the delimiters balanced.
 With a positive argument, turn it on; with zero or a negative one, turn it off.
-The keys are bound in the buffer when the mode is first turned on, and do their usual work while it is off."
+The keys are bound in the buffer when the mode is first turned on, and do their usual work while it is off.
+ARGS is optionally the argument that turns the mode on or off."
   (let ((on (modes--command args 'paredit #f "Paredit mode")))
     (if on
         (for-each (lambda (binding) (local-set-key (car binding) (cadr binding))) paredit--keys))

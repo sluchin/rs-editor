@@ -40,7 +40,8 @@ If true, windmove-up from the top window selects the bottom window, and so on.")
 The optional arguments are WINDOW (default: the selected one), IGNORE, SIGN, WRAP and MINIBUF.
 SIGN negative means to look from the bottom or right edge of WINDOW, otherwise from the top or left edge.
 WRAP true means to wrap around the edges of the frame.  MINIBUF true means the result may be the
-symbol minibuffer, for the minibuffer below the windows.  Return #f if there is no such window."
+symbol minibuffer, for the minibuffer below the windows.  Return #f if there is no such window.
+ARGS is optionally the window, the sign of the prefix argument, the flag to wrap around and the minibuffer flag."
   (let* ((arg (lambda (i) (and (> (length args) i) (list-ref args i))))
          (window (or (arg 0) (selected-window)))
          (sign (arg 2))
@@ -127,12 +128,14 @@ symbol minibuffer, for the minibuffer below the windows.  Return #f if there is 
 
 (define (windmove-find-other-window dir . args)
   "Return the window in direction DIR (left, up, right or down) from WINDOW (default: the selected one).
-ARG, if negative, means to look from the right or bottom edge of WINDOW."
+ARG, if negative, means to look from the right or bottom edge of WINDOW.
+ARGS is optionally the window and the sign of the prefix argument."
   (window-in-direction dir (and (> (length args) 1) (cadr args)) #f
                        (and (pair? args) (car args)) windmove-wrap-around #t))
 
 (define (windmove-do-window-select dir . args)
-  "Select the window in direction DIR from WINDOW; signal an error if there is none."
+  "Select the window in direction DIR from WINDOW; signal an error if there is none.
+ARGS is passed to `windmove-find-other-window'."
   (let ((other (apply windmove-find-other-window dir args)))
     (cond ((not other) (user-error "No window %s from selected window" dir))
           ((eq? other 'minibuffer) (user-error "Minibuffer is inactive"))
@@ -146,34 +149,39 @@ ARG, if negative, means to look from the right or bottom edge of WINDOW."
   "Select the window to the left of the current one.
 With a positive prefix argument, \"left\" is relative to the top edge of the current
 window; with a negative one, to the bottom edge.
-If no window is at the desired location, an error is signaled."
+If no window is at the desired location, an error is signaled.
+ARGS is optionally the prefix argument."
   (windmove-do-window-select 'left (windmove--arg args)))
 
 (define-command (windmove-up . args)
   "Select the window above the current one.
 With a positive prefix argument, \"up\" is relative to the left edge of the current
 window; with a negative one, to the right edge.
-If no window is at the desired location, an error is signaled."
+If no window is at the desired location, an error is signaled.
+ARGS is optionally the prefix argument."
   (windmove-do-window-select 'up (windmove--arg args)))
 
 (define-command (windmove-right . args)
   "Select the window to the right of the current one.
 With a positive prefix argument, \"right\" is relative to the top edge of the current
 window; with a negative one, to the bottom edge.
-If no window is at the desired location, an error is signaled."
+If no window is at the desired location, an error is signaled.
+ARGS is optionally the prefix argument."
   (windmove-do-window-select 'right (windmove--arg args)))
 
 (define-command (windmove-down . args)
   "Select the window below the current one.
 With a positive prefix argument, \"down\" is relative to the left edge of the current
 window; with a negative one, to the right edge.
-If no window is at the desired location, an error is signaled."
+If no window is at the desired location, an error is signaled.
+ARGS is optionally the prefix argument."
   (windmove-do-window-select 'down (windmove--arg args)))
 
 (define-command (windmove-default-keybindings . args)
   "Set up keybindings for windmove: MODIFIERS-{left,right,up,down}.
 MODIFIERS is a modifier (shift, control, meta, super or hyper) or a list of them;
-the default is shift.  If MODIFIERS is none, bind the arrow keys themselves."
+the default is shift.  If MODIFIERS is none, bind the arrow keys themselves.
+ARGS is optionally the modifier key."
   (let* ((modifiers (if (and (pair? args) (car args)) (car args) 'shift))
          (modifiers (cond ((eq? modifiers 'none) '())
                           ((list? modifiers) modifiers)

@@ -74,7 +74,8 @@ OLD-FILES is a list of (LINE-NUMBER NAME LINK-TARGET) of the lines that list a f
   (dired--set-keys))
 
 (define-command (wdired-self-insert . args)
-  "Insert the character typed; in the permission bits of a file line, replace the bit at point instead."
+  "Insert the character typed; in the permission bits of a file line, replace the bit at point instead.
+ARGS is ignored."
   (let ((char (format "%s" last-command-event))
         (column (- (point) (line-beginning-position))))
     (if (and (>= column 3) (< column 12) (dired--modes) (not (dired--details-hidden-p)))
@@ -112,13 +113,15 @@ OLD-FILES is a list of (LINE-NUMBER NAME LINK-TARGET) of the lines that list a f
     (if start (goto-char start))))
 
 (define-command (wdired-next-line . args)
-  "Move down lines then position at the file name."
+  "Move down lines then position at the file name.
+ARGS is optionally the prefix argument."
   (forward-line (simple--arg args))
   (wdired--move-to-name)
   #f)
 
 (define-command (wdired-previous-line . args)
-  "Move up lines then position at the file name."
+  "Move up lines then position at the file name.
+ARGS is optionally the prefix argument."
   (forward-line (- (simple--arg args)))
   (wdired--move-to-name)
   #f)
@@ -132,8 +135,8 @@ Toggle between Dired and Wdired modes."
   #f)
 
 (define (wdired--protect)
-  "Protect the text before the file name of each file line (the mark, the permissions and the date), the arrow
-and the target of a link (unless `wdired-allow-to-redirect-links' is true), and the last character of the buffer.
+  "Protect the parts of each file line other than the file name.
+They are the text before the name (the mark, the permissions and the date), the arrow and the target of a link (unless `wdired-allow-to-redirect-links' is true), and the last character of the buffer.
 Like Emacs, the protection of a line begins after the first change of that line.  The text before the name is
 front-sticky, so that nothing is inserted at the beginning of the line, and rear-nonsticky, so that the name can
 be extended at its beginning.  The other lines (the headings and the empty lines) are not protected."

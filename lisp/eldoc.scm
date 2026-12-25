@@ -55,7 +55,8 @@ A Lisp function shows its arguments; a built-in one shows the usage line of its 
 (define-command (eldoc-mode . args)
   "Toggle Eldoc mode: in a Lisp buffer, show the arguments of the function at point in the echo area.
 With a positive argument, turn it on; with zero or a negative one, turn it off.
-Unlike Emacs, it is off at first, and the text shows right after a command."
+Unlike Emacs, it is off at first, and the text shows right after a command.
+ARGS is optionally the argument that turns the mode on or off."
   (let* ((interactive (null? args))
          (mode (simple--mode-arg args))
          (on (if (eq? mode 'toggle) (not eldoc--on) (= mode 1))))

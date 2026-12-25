@@ -23,7 +23,8 @@
 
 (define-command (sort-lines . args)
   "Sort lines in region alphabetically; REVERSE non-nil means descending order.
-Called from a program, there are three arguments: REVERSE, BEG and END (the region to sort)."
+Called from a program, there are three arguments: REVERSE, BEG and END (the region to sort).
+ARGS is optionally the flag to sort in reverse order, the start and the end."
   (let* ((descending (if (null? args) (current-prefix-arg) (car args)))
          (beg (if (and (pair? args) (pair? (cdr args))) (cadr args) (region-beginning)))
          (end (if (and (pair? args) (pair? (cdr args))) (caddr args) (region-end)))
@@ -40,7 +41,8 @@ Called from a program, there are three arguments: REVERSE, BEG and END (the regi
 
 (define-command (reverse-region . args)
   "Reverse the order of lines in a region.
-From a program takes two point or marker arguments, BEG and END."
+From a program takes two point or marker arguments, BEG and END.
+ARGS is optionally the start and the end."
   (let* ((beg (if (null? args) (region-beginning) (car args)))
          (end (if (null? args) (region-end) (cadr args)))
          (from (min beg end))
@@ -63,7 +65,8 @@ From a program takes two point or marker arguments, BEG and END."
 (define-command (delete-duplicate-lines . args)
   "Delete all but one copy of any identical lines in the region.
 Optional REVERSE keeps the last copy; ADJACENT deletes only adjacent duplicates;
-KEEP-BLANKS keeps blank lines.  Return the number of deleted lines."
+KEEP-BLANKS keeps blank lines.  Return the number of deleted lines.
+ARGS is optionally the start, the end and the rest of the arguments."
   (let* ((beg (if (null? args) (region-beginning) (car args)))
          (end (if (null? args) (region-end) (cadr args)))
          (rest (if (or (null? args) (null? (cdr args))) '() (cddr args)))

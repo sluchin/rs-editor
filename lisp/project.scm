@@ -77,7 +77,8 @@ Set it in the init file, for example (set! project-default-root \"~/src\"); the 
 (define (project-current . args)
   "Return the project of DIRECTORY (default: that of the current buffer), as (vc BACKEND ROOT).
 If there is none and MAYBE-PROMPT is true, read a directory and use it as the root; otherwise return #f.
-The arguments are MAYBE-PROMPT and DIRECTORY."
+The arguments are MAYBE-PROMPT and DIRECTORY.
+ARGS is optionally the flag to use another window and the directory."
   (let* ((maybe-prompt (and (pair? args) (car args)))
          (directory (if (and (pair? args) (pair? (cdr args)) (cadr args)) (cadr args) (project--default-directory)))
          (root (or project--override (project--configured-root) (project--find-root directory))))
@@ -124,7 +125,8 @@ below the root."
 
 (define-command (project-find-file . args)
   "Visit a file (with completion) in the current project.
-The completion candidates are the files of the project, relative to its root."
+The completion candidates are the files of the project, relative to its root.
+ARGS is ignored."
   (let* ((project (project--current-or-ask))
          (root (project-root project))
          (files (map (lambda (file) (project--relative root file)) (project-files project)))
@@ -134,7 +136,8 @@ The completion candidates are the files of the project, relative to its root."
     #f))
 
 (define-command (project-or-external-find-file . args)
-  "Visit a file (with completion) in the current project (this editor has no external roots)."
+  "Visit a file (with completion) in the current project (this editor has no external roots).
+ARGS is ignored."
   (project-find-file))
 
 (define (project--directories project)
@@ -148,7 +151,8 @@ The completion candidates are the files of the project, relative to its root."
             (loop (cdr files) (if (member relative dirs) dirs (cons relative dirs))))))))
 
 (define-command (project-find-dir . args)
-  "Start Dired in a directory inside the current project."
+  "Start Dired in a directory inside the current project.
+ARGS is ignored."
   (let* ((project (project--current-or-ask))
          (root (project-root project))
          (dir (completing-read "Dired: " (project--directories project) #f #t)))
@@ -156,7 +160,8 @@ The completion candidates are the files of the project, relative to its root."
     #f))
 
 (define-command (project-dired . args)
-  "Start Dired in the current project's root."
+  "Start Dired in the current project's root.
+ARGS is ignored."
   (dired (project-root (project--current-or-ask)))
   #f)
 
@@ -179,7 +184,8 @@ The completion candidates are the files of the project, relative to its root."
 (define-command (project-switch-to-buffer . args)
   "Display buffer BUFFER-OR-NAME in the selected window.
 Interactively, read the name among the buffers of the current project; the default is
-another buffer of the project."
+another buffer of the project.
+ARGS is optionally the buffer name."
   (let* ((project (project--current-or-ask))
          (buffers (project--buffers project))
          (others (filter (lambda (name) (not (equal? name (buffer-name)))) buffers))
@@ -194,7 +200,8 @@ another buffer of the project."
 
 (define-command (project-kill-buffers . args)
   "Kill the buffers that belong to the current project (those that visit a file or a directory under it).
-Ask first, unless NO-CONFIRM is true."
+Ask first, unless NO-CONFIRM is true.
+ARGS is optionally the flag to skip the confirmation."
   (let* ((project (project--current-or-ask))
          (buffers (project--buffers project))
          (no-confirm (and (pair? args) (car args))))
@@ -215,19 +222,22 @@ Ask first, unless NO-CONFIRM is true."
       (set! compile--directory compile))))
 
 (define-command (project-shell-command . args)
-  "Run `shell-command' in the current project's root directory."
+  "Run `shell-command' in the current project's root directory.
+ARGS is ignored."
   (let ((project (project--current-or-ask)))
     (project--call-in-root project (lambda () (call-interactively 'shell-command)))
     #f))
 
 (define-command (project-async-shell-command . args)
-  "Run `async-shell-command' in the current project's root directory."
+  "Run `async-shell-command' in the current project's root directory.
+ARGS is ignored."
   (let ((project (project--current-or-ask)))
     (project--call-in-root project (lambda () (call-interactively 'async-shell-command)))
     #f))
 
 (define-command (project-compile . args)
-  "Run `compile' in the project root."
+  "Run `compile' in the project root.
+ARGS is ignored."
   (let ((project (project--current-or-ask)))
     (project--call-in-root project (lambda () (call-interactively 'compile)))
     #f))
@@ -235,7 +245,8 @@ Ask first, unless NO-CONFIRM is true."
 (define-command (project-find-regexp . args)
   "Find all matches for REGEXP in the current project's files.
 Interactively, read the regexp (the default is the symbol at point).  The matches are listed
-in the *xref* buffer as FILE:LINE:TEXT; \\[next-error] visits them."
+in the *xref* buffer as FILE:LINE:TEXT; \\[next-error] visits them.
+ARGS is optionally the regexp."
   (let* ((project (project--current-or-ask))
          (root (project-root project))
          (regexp (if (pair? args)
@@ -254,7 +265,8 @@ in the *xref* buffer as FILE:LINE:TEXT; \\[next-error] visits them."
     #f))
 
 (define-command (project-or-external-find-regexp . args)
-  "Find all matches for REGEXP in the current project's files (this editor has no external roots)."
+  "Find all matches for REGEXP in the current project's files (this editor has no external roots).
+ARGS is optionally the regexp."
   (apply project-find-regexp args))
 
 (define (project--menu-prompt)
@@ -263,7 +275,8 @@ in the *xref* buffer as FILE:LINE:TEXT; \\[next-error] visits them."
 (define-command (project-switch-project . args)
   "\"Switch\" to another project by running an Emacs command.
 Read the root of the project, then a key of `project-switch-commands', and run its command
-in that project."
+in that project.
+ARGS is optionally the project directory."
   (let* ((dir (if (pair? args) (project--directory-name (car args)) (project--read-directory)))
          (command (let loop ((prompt (string-append "Choose: " (project--menu-prompt))))
                     (let* ((key (read-key prompt))
@@ -279,7 +292,8 @@ in that project."
     #f))
 
 (define-command (project-forget-project . args)
-  "Remove the root of a project (read in the minibuffer) from the list of known projects."
+  "Remove the root of a project (read in the minibuffer) from the list of known projects.
+ARGS is optionally the project directory."
   (let ((dir (if (pair? args) (car args) (completing-read "Forget project: " project--list #f #t))))
     (set! project--list (filter (lambda (r) (not (equal? r dir))) project--list))
     (message "Project `%s' removed from known projects" dir)

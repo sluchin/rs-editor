@@ -66,7 +66,8 @@ Like Emacs, the prompt shows the default: \"Describe function (default car): \".
 
 (define-command (describe-variable . args)
   "Display the full documentation of VARIABLE (a symbol).
-Interactively, read VARIABLE in the minibuffer with completion."
+Interactively, read VARIABLE in the minibuffer with completion.
+ARGS is optionally the variable name."
   (let ((variable (if (null? args)
                       (help--read-symbol "Describe variable" (help--variable-names) boundp)
                       (car args))))
@@ -99,7 +100,8 @@ Interactively, read VARIABLE in the minibuffer with completion."
 
 (define-command (apropos-command . args)
   "Show the commands whose names contain PATTERN, with their keys and the first line of the documentation.
-Interactively, read PATTERN in the minibuffer."
+Interactively, read PATTERN in the minibuffer.
+ARGS is optionally the pattern."
   (let* ((pattern (help--read-pattern "Apropos command: " args))
          (names (filter (lambda (name) (string-search pattern name))
                         (help--command-names))))
@@ -109,7 +111,8 @@ Interactively, read PATTERN in the minibuffer."
 
 (define-command (apropos-documentation . args)
   "Show the functions and commands whose documentation contains PATTERN.
-Interactively, read PATTERN in the minibuffer."
+Interactively, read PATTERN in the minibuffer.
+ARGS is optionally the pattern."
   (let* ((pattern (help--read-pattern "Apropos documentation: " args))
          (names (filter (lambda (name)
                           (let ((doc (and (fboundp (string->symbol name))
@@ -121,7 +124,8 @@ Interactively, read PATTERN in the minibuffer."
     #f))
 
 (define-command (describe-mode . args)
-  "Display the documentation of the major mode of the current buffer."
+  "Display the documentation of the major mode of the current buffer.
+ARGS is ignored."
   (let* ((mode major-mode)
          (doc (and (fboundp mode) (documentation mode))))
     (help-show (string-append (format "Major mode: %s\n\n" mode)
@@ -131,7 +135,8 @@ Interactively, read PATTERN in the minibuffer."
 
 (define-command (describe-command . args)
   "Display the full documentation of COMMAND (a symbol).
-Interactively, read COMMAND in the minibuffer with completion."
+Interactively, read COMMAND in the minibuffer with completion.
+ARGS is optionally the command."
   (let ((command (if (null? args)
                      (help--read-symbol "Describe command" (help--command-names) help--command-p)
                      (car args))))
@@ -141,7 +146,8 @@ Interactively, read COMMAND in the minibuffer with completion."
 (define-command (describe-symbol . args)
   "Display the full documentation of SYMBOL.
 Show the function and the variable of that name, if there are any.
-Interactively, read SYMBOL in the minibuffer with completion."
+Interactively, read SYMBOL in the minibuffer with completion.
+ARGS is optionally the symbol."
   (let* ((symbol (if (null? args)
                      (help--read-symbol "Describe symbol"
                                         (sort (help-unique (append (help-function-names)
@@ -188,7 +194,8 @@ Interactively, read SYMBOL in the minibuffer with completion."
 
 (define-command (describe-key . args)
   "Display documentation of the function invoked by KEY.
-Interactively, read the key sequence after the prompt."
+Interactively, read the key sequence after the prompt.
+ARGS is optionally the key sequence."
   (let* ((keys (if (null? args) (help--read-key-sequence "Describe key: ") (car args)))
          (command (help--key-command keys)))
     (if command
@@ -199,7 +206,8 @@ Interactively, read the key sequence after the prompt."
 
 (define-command (describe-key-briefly . args)
   "Print the name of the function KEY invokes.  KEY is a string such as \"C-x C-f\".
-Interactively, read the key sequence after the prompt."
+Interactively, read the key sequence after the prompt.
+ARGS is optionally the key sequence."
   (let* ((keys (if (null? args) (help--read-key-sequence "Describe key briefly: ") (car args)))
          (command (help--key-command keys)))
     (if command
@@ -209,7 +217,8 @@ Interactively, read the key sequence after the prompt."
 
 (define-command (where-is . args)
   "Print message listing the key sequences that invoke the command DEFINITION.
-Interactively, read the command name in the minibuffer with completion."
+Interactively, read the command name in the minibuffer with completion.
+ARGS is optionally the command."
   (let* ((command (if (null? args)
                       (help--read-symbol "Where is command" (help--command-names) help--command-p)
                       (car args)))
@@ -220,7 +229,8 @@ Interactively, read the command name in the minibuffer with completion."
     #f))
 
 (define-command (describe-bindings . args)
-  "Display a buffer showing a list of all defined keys, and their definitions."
+  "Display a buffer showing a list of all defined keys, and their definitions.
+ARGS is ignored."
   (help-show
    (string-append
     "Global Bindings:\n\n"
@@ -233,7 +243,8 @@ Interactively, read the command name in the minibuffer with completion."
   #f)
 
 (define-command (view-lossage . args)
-  "Display the last 300 input keystrokes."
+  "Display the last 300 input keystrokes.
+ARGS is ignored."
   (help-show (string-append "Recent input:\n\n"
                             (help--wrap (string-join (recent-keys) " ") 70)
                             "\n"))
@@ -253,7 +264,8 @@ Interactively, read the command name in the minibuffer with completion."
 (define-command (view-echo-area-messages . args)
   "View the log of recent echo-area messages: the `*Messages*' buffer.
 The buffer is shown in another window.  A screen that does not write the messages
-into the buffer by itself gets the log of `message' here."
+into the buffer by itself gets the log of `message' here.
+ARGS is ignored."
   (let ((log (message-log)))
     (with-current-buffer (get-buffer-create "*Messages*")
       (when (= (point-min) (point-max))
@@ -289,23 +301,27 @@ C-q         Toggle the short help of the common help commands.
 
 (define-command (help-for-help . args)
   "You have typed \\[help-for-help], the help character.  Type a Help option.
-The options are listed in the *Help* buffer."
+The options are listed in the *Help* buffer.
+ARGS is ignored."
   (help-show help--for-help-text)
   #f)
 
 (define-command (about-rseditor . args)
-  "Show the name, the version, the license and the repository of rseditor."
+  "Show the name, the version, the license and the repository of rseditor.
+ARGS is ignored."
   (help-show
    (format "rseditor %s\n\nAn Emacs-like editor with an embedded Scheme interpreter.\n\nLicense: GPL-3.0-or-later\nRepository: https://github.com/sluchin/rs-editor\n"
            rseditor-version))
   #f)
 
 (define-command (help-quit . args)
-  "Just exit from the help command's prompt."
+  "Just exit from the help command's prompt.
+ARGS is ignored."
   #f)
 
 (define-command (help-quick-toggle . args)
-  "Toggle the display of the short help of the common help commands."
+  "Toggle the display of the short help of the common help commands.
+ARGS is ignored."
   (if (get-buffer "*Quick Help*")
       (begin (delete-windows-on "*Quick Help*") (kill-buffer "*Quick Help*"))
       (begin
@@ -317,7 +333,8 @@ The options are listed in the *Help* buffer."
   #f)
 
 (define-command (search-forward-help-for-help . args)
-  "Search forward in the help for help text."
+  "Search forward in the help for help text.
+ARGS is ignored."
   (help-for-help)
   (let loop ((windows (window-screen-list)))
     (cond ((null? windows) #f)
@@ -371,7 +388,8 @@ The options are listed in the *Help* buffer."
 
 (define-command (describe-syntax . args)
   "Describe the syntax specifications in the syntax table of the current buffer.
-The ASCII characters are listed in runs that have the same syntax."
+The ASCII characters are listed in runs that have the same syntax.
+ARGS is ignored."
   (help-show (string-append "The syntax table of the current buffer:\n\n" (help--syntax-text)))
   #f)
 

@@ -18,6 +18,7 @@
 ;; メモ ((名前 中身) のリスト) を書いた一時ディレクトリを howm-directory にして, thunk を呼ぶ.
 ;; 終わったら (失敗しても), ディレクトリを消し, 設定を戻す
 (define (howm-test-with-memos memos thunk)
+  "Call THUNK in a temporary howm directory that holds MEMOS."
   (let ((dir (make-temp-file "howm-test-" #t))
         (saved howm-directory))
     (set! howm-directory dir)
@@ -35,6 +36,7 @@
 
 ;; 今日から n 日後の日付
 (define (howm-test-day n)
+  "Return the date N days from today."
   (howm-date-shift (howm-today-date) n))
 
 ;;; 文字列とリスト

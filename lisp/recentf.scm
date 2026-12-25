@@ -50,7 +50,8 @@
 (define-command (recentf-mode . args)
   "Toggle keeping a list of the recently opened files (Recentf mode).
 With a positive argument, turn it on; with zero or a negative one, turn it off.
-The list is kept in `recentf-save-file' across sessions."
+The list is kept in `recentf-save-file' across sessions.
+ARGS is optionally the argument that turns the mode on or off."
   (let ((on (if (null? args) (not recentf--enabled) (> (car args) 0))))
     (cond ((and on (not recentf--enabled))
            (recentf-load-list)
@@ -65,7 +66,8 @@ The list is kept in `recentf-save-file' across sessions."
 
 (define-command (recentf-open . args)
   "Visit FILE from the recent list, reading it in the minibuffer with completion.
-Turn on `recentf-mode' if it is off."
+Turn on `recentf-mode' if it is off.
+ARGS is optionally the file name."
   (find-file
    (if (pair? args)
        (car args)
@@ -98,7 +100,8 @@ Turn on `recentf-mode' if it is off."
 
 (define-command (recentf-open-most-recent-file . args)
   "Visit the Nth most recent file of the list; 0 means the tenth.
-Interactively, N is the digit that was typed."
+Interactively, N is the digit that was typed.
+ARGS is optionally the repeat count."
   (let* ((digit (if (pair? args) (car args) (simple--event-digit)))
          (n (if (= digit 0) 10 digit))
          (files (if (equal? (buffer-name) "*Open Recent*") recentf--files recentf-list)))
