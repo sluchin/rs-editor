@@ -101,6 +101,8 @@ pub struct Buffer {
     mark_active: bool,
     /// 領域を矩形として扱うか (Emacs の `rectangle-mark-mode`. マークを使わなくなると, 偽に戻る).
     rectangle_mark: bool,
+    /// 行の印 `=>` を出す位置 (Emacs の `overlay-arrow-position`).
+    overlay_arrow: Option<usize>,
     /// バッファだけで入れている副モード (`visual-line`, `overwrite` など).
     minor_modes: BTreeSet<String>,
     /// マークの履歴 (新しいものが先).
@@ -204,6 +206,7 @@ impl Buffer {
             mark: None,
             mark_active: false,
             rectangle_mark: false,
+            overlay_arrow: None,
             minor_modes: BTreeSet::new(),
             mark_ring: Vec::new(),
             modified: false,
@@ -371,6 +374,17 @@ impl Buffer {
         &self.highlights
     }
 
+    /// 行の印を出す位置. 本文が短くなって位置が無ければ `None`.
+    pub fn overlay_arrow(&self) -> Option<usize> {
+        self.overlay_arrow
+            .filter(|&pos| pos < self.text.len_chars())
+    }
+
+    /// 行の印を出す位置を決めます (`None` なら出さない).
+    pub fn set_overlay_arrow(&mut self, pos: Option<usize>) {
+        self.overlay_arrow = pos;
+    }
+
     /// 強調する正規表現を足します (同じ正規表現があれば置き換える).
     pub fn add_highlight(&mut self, highlight: Highlight) {
         self.highlights.retain(|h| h.regexp != highlight.regexp);
@@ -408,6 +422,7 @@ impl Buffer {
         self.mark = None;
         self.mark_active = false;
         self.rectangle_mark = false;
+        self.overlay_arrow = None;
         self.mark_ring.clear();
         self.modified = false;
         self.undo.clear();

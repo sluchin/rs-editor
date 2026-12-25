@@ -104,6 +104,24 @@ export function regexpHighlighting(highlights: readonly Highlight[]) {
   })
 }
 
+/** 行の印を付けた行の装飾. */
+const arrowLine = Decoration.line({ class: 'cm-overlay-arrow' })
+
+/**
+ * 行の印 (`*grep*` の今の行など) を付ける拡張を作ります.
+ *
+ * @param arrow - 印を付ける位置 (無ければ付けない).
+ * @returns 拡張. 無ければ空.
+ */
+export function arrowHighlighting(arrow: number | null | undefined) {
+  if (arrow == null) return []
+  return EditorView.decorations.of((view) =>
+    arrow <= view.state.doc.length
+      ? Decoration.set([arrowLine.range(view.state.doc.lineAt(arrow).from)])
+      : Decoration.none,
+  )
+}
+
 /** シンタックスハイライトの字句 (核が返す. 位置は UTF-16). */
 export interface Token {
   /** 始まり. */

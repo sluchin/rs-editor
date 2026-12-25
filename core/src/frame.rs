@@ -80,6 +80,8 @@ pub struct BufferFrame {
     pub file: Option<String>,
     /// dired のディレクトリ.
     pub directory: Option<String>,
+    /// 行の印 `=>` を出す位置 (UTF-16 の位置).
+    pub arrow: Option<usize>,
     /// 強調する正規表現.
     pub highlights: Vec<HighlightFrame>,
     /// シンタックスハイライトの字句 (言語があるバッファで, ウィンドウに出しているものだけ).
@@ -161,6 +163,7 @@ impl FrameBuilder {
                 read_only: buffer.read_only(),
                 file: buffer.file().map(str::to_string),
                 directory: buffer.directory().map(str::to_string),
+                arrow: buffer.overlay_arrow().map(|pos| buffer.utf16_position(pos)),
                 highlights: buffer
                     .highlights()
                     .iter()

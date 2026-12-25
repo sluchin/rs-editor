@@ -334,3 +334,16 @@
 :root[data-background-mode='dark'] .code-editor-container .cm-face-lazy-highlight {
   background: #668b8b;
 }
+
+/* 行の印 (Emacs の overlay-arrow. `*grep*` の今の行) */
+.code-editor-container .cm-line.cm-overlay-arrow {
+  position: relative;
+  background: rgba(127, 127, 127, 0.25);
+}
+
+.code-editor-container .cm-line.cm-overlay-arrow::before {
+  content: '\25b6';
+  position: absolute;
+  left: 0;
+  font-size: 0.55em;
+}

@@ -598,3 +598,28 @@ fn test_next_line_treats_lines_joined_by_a_hidden_newline_as_one() {
     assert_eq!(run(&mut fx, "(begin (next-line 1) (point))"), "7");
     assert_eq!(run(&mut fx, "(begin (previous-line 1) (point))"), "3");
 }
+
+#[test]
+fn test_the_overlay_arrow_covers_the_start_of_its_line() {
+    let mut editor = Editor::new();
+    editor.current_buffer_mut().insert("abcd\nあい\n\nz");
+    let draw = |editor: &Editor, cols: usize| {
+        render(editor, &mut BTreeMap::new(), 7, cols, "", None).lines()
+    };
+    editor.current_buffer_mut().set_overlay_arrow(Some(0));
+    assert_eq!(draw(&editor, 10)[0], "=>cd");
+    // 幅の広い文字の行, 空の行
+    editor.current_buffer_mut().set_overlay_arrow(Some(5));
+    assert_eq!(draw(&editor, 10)[1], "=>い");
+    editor.current_buffer_mut().set_overlay_arrow(Some(8));
+    assert_eq!(draw(&editor, 10)[2], "=>");
+    // 印が全角の前半だけを消すときは, 後半を空白にする
+    let mut wide = Editor::new();
+    wide.current_buffer_mut().insert("aあb");
+    wide.current_buffer_mut().set_overlay_arrow(Some(0));
+    assert_eq!(draw(&wide, 10)[0], "=> b");
+    // 幅が足りなければ出さない
+    editor.current_buffer_mut().set_point(0);
+    editor.current_buffer_mut().set_overlay_arrow(Some(0));
+    assert_eq!(draw(&editor, 1)[0], "a");
+}

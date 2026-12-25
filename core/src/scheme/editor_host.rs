@@ -1469,6 +1469,15 @@ impl<U: Host> EditorHost<U> {
                 b.set_rectangle_mark(args.first().is_some_and(Value::is_non_nil));
                 Value::Nil
             }
+            "set-overlay-arrow" => {
+                let arrow = match args.first() {
+                    Some(value) if value.is_non_nil() => Some(pos(op, args, 0)?),
+                    _ => None,
+                };
+                b.set_overlay_arrow(arrow);
+                Value::Nil
+            }
+            "overlay-arrow-position" => b.overlay_arrow().map_or(Value::Boolean(false), at),
             "deactivate-mark-requested" => Value::Boolean(b.deactivate_requested()),
             "set-deactivate-mark" => {
                 b.set_deactivate_requested(args.first().is_some_and(Value::is_non_nil));

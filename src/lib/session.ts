@@ -84,6 +84,8 @@ export interface BufferFrame {
   directory: string | null
   /** 強調する正規表現. */
   highlights: HighlightFrame[]
+  /** 行の印 `=>` を出す位置 (UTF-16). */
+  arrow?: number | null
   /** シンタックスハイライトの字句 (言語があるバッファで, ウィンドウに出しているものだけ). */
   tokens: TokenFrame[]
   /** メジャーモードの情報 (核が決める). */

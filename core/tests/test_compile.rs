@@ -360,3 +360,42 @@ fn test_kill_compilation_reports_that_nothing_runs() {
     let (result, _) = run(&["(kill-compilation)"]);
     assert_eq!(result, "error: The *grep* process is not running");
 }
+
+#[test]
+fn test_the_current_hit_is_marked_in_the_results() {
+    let (_dir, path) = project();
+    let start = format!("(grep \"foo\" \"{path}\")");
+    // 印の行の文字 (印が無ければ #f)
+    let marked = "(with-current-buffer \"*grep*\" (if (overlay-arrow-position) (save-excursion (goto-char (overlay-arrow-position)) (buffer-substring (line-beginning-position) (line-end-position))) #f))";
+    assert_eq!(run(&[&start, marked]).0, "#f");
+    assert_eq!(run(&[&start, "(next-error)", marked]).0, "\"a.txt:1:foo\"");
+    assert_eq!(
+        run(&[&start, "(next-error)", "(next-error)", marked]).0,
+        "\"a.txt:2:bar foo\""
+    );
+    // RET (compile-goto-error) でも付き, 探し直すと消える
+    let goto = [
+        start.as_str(),
+        "(set-buffer \"*grep*\")",
+        "(goto-char (point-min))",
+        "(search-forward \"sub/b.txt\")",
+        "(compile-goto-error)",
+    ];
+    let mut codes = goto.to_vec();
+    codes.push(marked);
+    assert_eq!(run(&codes).0, "\"sub/b.txt:2:foo\"");
+    let mut codes = goto.to_vec();
+    codes.extend([start.as_str(), marked]);
+    assert_eq!(run(&codes).0, "#f");
+    // #f で消す
+    assert_eq!(
+        run(&[
+            &start,
+            "(next-error)",
+            "(with-current-buffer \"*grep*\" (set-overlay-arrow #f))",
+            marked
+        ])
+        .0,
+        "#f"
+    );
+}

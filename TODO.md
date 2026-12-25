@@ -243,7 +243,7 @@
 - [x] `M-g c` (goto-char), `M-g TAB` (move-to-column): 位置、桁へ (`tests/batch/cases/60-key-commands`)。
 - [x] `M-g n` / `M-g p` / `` C-x ` `` (next-error / previous-error): `M-x grep` の結果の次・前へ (Phase 15)。
 - [x] `next-error` で、`occur` と `multi-occur` の結果も使う (Emacs の `occur-next-error` と同じく、一致の始めと終わりを越えて動く)。
-- [ ] `*grep*` の中の、今の行の印 (`=>`) と強調。
+- [x] `*grep*` の中の、今の行の印 (`=>`) と強調。画面のアプリは行の先頭の三角と背景の色、ターミナルは行の先頭の `=>` (`overlay-arrow-position`、`set-overlay-arrow`)。`compile` の結果にも出す。
 - [x] `M-g i` (imenu): 定義の一覧から選んで移る (Scheme、Emacs Lisp、C、C++、Rust、TypeScript、Org の行を正規表現で読む。構文木は使わない。メニューバー、`imenu-add-to-menubar`、`C-u` は無い)。
 - [x] `C-x <` / `C-x >` (scroll-left / scroll-right): ウィンドウを横にずらす (`window-hscroll`、`set-window-hscroll`。`tests/batch/cases/112`)。
       `scroll-left` は、Emacs と同じく、使えない (disabled) コマンド。長い行を切る設定 (`truncate-lines`) のときだけ、画面が変わる。

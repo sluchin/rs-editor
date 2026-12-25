@@ -99,6 +99,8 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("activate-mark", &[], 0),
     ("rectangle-mark-p", &[], 0),
     ("set-rectangle-mark", &[Kind::Any], 1),
+    ("set-overlay-arrow", &[Kind::Any], 1),
+    ("overlay-arrow-position", &[], 0),
     ("buffer-minor-mode-p", &[Kind::Any], 1),
     ("set-buffer-minor-mode", &[Kind::Any, Kind::Any], 2),
     ("global-minor-mode-p", &[Kind::Any], 1),

@@ -17698,6 +17698,17 @@ msgstr ""
 "(outline-invisible-p POSITION)"
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:overlay-arrow-position"
+msgid ""
+"Return the position of the line marked with `=>' in the current buffer, or #f.\n"
+"\n"
+"(overlay-arrow-position)"
+msgstr ""
+"今のバッファで, `=>' の印を付けた行の位置を返す. 無ければ #f.\n"
+"\n"
+"(overlay-arrow-position)"
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:pair?"
 msgid ""
 "Return #t if OBJECT is a pair (a cons cell).\n"
@@ -18010,6 +18021,17 @@ msgstr ""
 "マークの位置を POSITION にする.\n"
 "\n"
 "(set-mark-position POSITION)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:set-overlay-arrow"
+msgid ""
+"Mark the line at POSITION with `=>' in the current buffer, or remove the mark with #f.\n"
+"\n"
+"(set-overlay-arrow POSITION)"
+msgstr ""
+"今のバッファの POSITION の行に `=>' の印を付ける. #f なら印を消す.\n"
+"\n"
+"(set-overlay-arrow POSITION)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:set-rectangle-mark"

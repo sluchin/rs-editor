@@ -25,6 +25,7 @@
   "Make the buffer NAME the source of `next-error': its locations lie between START and END.
 KIND is grep (the default; lines `FILE:LINE:TEXT') or compilation (lines that match
 `compilation-error-regexp-alist')."
+  (with-current-buffer name (set-overlay-arrow #f))
   (set! compile--sources
         (cons (list name directory start end (if (pair? kind) (car kind) 'grep))
               (filter (lambda (source) (not (equal? (car source) name))) compile--sources)))
@@ -162,6 +163,7 @@ With a number in ARGS, move that many locations; with a third element true, star
                         (if next (loop (- n 1) next) #f)))))))
     (if (not hit)
         (user-error (compile--past-message (compile--kind name) forward)))
+    (with-current-buffer name (set-overlay-arrow (line-beginning-position)))
     (compile--visit hit (equal? (buffer-name) name))))
 
 (define-command (next-error . args)
@@ -206,6 +208,7 @@ With a numeric argument N, move N locations back."
     (if (not hit)
         (user-error "No error here"))
     (compile--use-source (buffer-name))
+    (set-overlay-arrow (line-beginning-position))
     (compile--visit hit #t)
     (compile--locus-message "Current")
     #f))

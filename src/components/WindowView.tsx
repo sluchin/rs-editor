@@ -20,6 +20,7 @@ import type { DocEntry } from '../lib/docs'
 import {
   type Highlight,
   rectangleHighlighting,
+  arrowHighlighting,
   regexpHighlighting,
   type Token,
   tokenHighlighting,
@@ -85,6 +86,8 @@ interface WindowViewProps {
   minorModes: readonly string[]
   /** 色付けする所. */
   highlights: readonly Highlight[]
+  /** 行の印 `=>` を出す位置. */
+  arrow?: number | null
   /** シンタックスハイライトの字句 (核が返す). */
   tokens: readonly Token[]
   /** 入力をエディタに送ります. */
@@ -134,6 +137,7 @@ export default function WindowView({
   mode,
   minorModes,
   highlights,
+  arrow,
   tokens,
   onInput,
   handle,
@@ -194,6 +198,7 @@ export default function WindowView({
           regexpHighlighting(highlights),
           tokenHighlighting(tokens),
           rectangleHighlighting(rectangle),
+          arrowHighlighting(arrow),
         ]),
         // 本文はエディタが持つ. 日本語の変換中の文字のほかは, 自分で書き換えない
         EditorState.transactionFilter.of((tr) =>
@@ -371,9 +376,10 @@ export default function WindowView({
         regexpHighlighting(highlights),
         tokenHighlighting(tokens),
         rectangleHighlighting(JSON.parse(rectangleKey) as [number, number][]),
+        arrowHighlighting(arrow),
       ]),
     })
-  }, [highlights, tokens, rectangleKey])
+  }, [highlights, tokens, rectangleKey, arrow])
 
   // 選んでいるウィンドウに, フォーカスを移す (ミニバッファで聞いているあいだは, 移さない)
   useEffect(() => {

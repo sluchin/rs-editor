@@ -352,6 +352,9 @@ pub fn render_with(
             let (row, col) = cursor_cell(&point_visual, wrap_width);
             (row, col.saturating_sub(left))
         };
+        let arrow_line = buffer
+            .overlay_arrow()
+            .map(|pos| buffer.line_of_position(pos));
         let mut row = 0;
         let mut line = *top;
         while row < text_rows && line < buffer.line_count() {
@@ -389,6 +392,16 @@ pub fn render_with(
                         underline,
                         token,
                     };
+                }
+                // 行の印は, 端末の Emacs と同じく, 行の先頭の 2 マスに重ねて出す
+                if i == 0 && arrow_line == Some(line) && width >= 2 {
+                    for (x, ch) in ['=', '>'].into_iter().enumerate() {
+                        frame.cells[y0 + row][x0 + x].ch = ch;
+                    }
+                    // 幅の広い文字の前半を消したら, 後半は空白にする
+                    if width > 2 && frame.cells[y0 + row][x0 + 2].ch == '\0' {
+                        frame.cells[y0 + row][x0 + 2].ch = ' ';
+                    }
                 }
                 if is_selected && line == point_start && i == in_cursor_row {
                     // 切った行では, 窓の端より先のカーソルは, 端に置く

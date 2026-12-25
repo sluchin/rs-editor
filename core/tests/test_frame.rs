@@ -209,3 +209,16 @@ fn test_highlight_regexp_is_translated_for_the_screen() {
     assert!(js("[[:nonascii:]]").starts_with(r"[\u{80}"));
     assert!(translate_js(r"a\{", Dialect::Scheme).is_err());
 }
+
+#[test]
+fn test_the_overlay_arrow_is_sent_only_while_its_line_exists() {
+    let mut editor = Editor::new();
+    editor.current_buffer_mut().load("ab\ncd\n");
+    editor.current_buffer_mut().set_overlay_arrow(Some(3));
+    assert_eq!(editor.current_buffer().overlay_arrow(), Some(3));
+    editor.current_buffer_mut().set_overlay_arrow(Some(99));
+    assert_eq!(editor.current_buffer().overlay_arrow(), None);
+    editor.current_buffer_mut().set_overlay_arrow(Some(3));
+    editor.current_buffer_mut().load("x");
+    assert_eq!(editor.current_buffer().overlay_arrow(), None);
+}

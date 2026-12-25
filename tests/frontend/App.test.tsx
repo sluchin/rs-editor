@@ -362,6 +362,17 @@ describe('App (描く内容)', () => {
     expect(view.container.querySelector('.cm-face-lazy-highlight')?.textContent).toBe('scratch')
   })
 
+  it('行の印は, 核が返した位置の行に付け, 消えたら外すこと', async () => {
+    const view = await setup()
+    sendFrame({ buffers: [buf('*scratch*', { arrow: 0 })] })
+    expect(view.container.querySelector('.cm-overlay-arrow')).not.toBeNull()
+    // 本文より後ろの位置には付けない
+    sendFrame({ buffers: [buf('*scratch*', { arrow: 100000 })] })
+    expect(view.container.querySelector('.cm-overlay-arrow')).toBeNull()
+    sendFrame({ buffers: [buf('*scratch*', { arrow: null })] })
+    expect(view.container.querySelector('.cm-overlay-arrow')).toBeNull()
+  })
+
   it('核が返した字句を色付けし, 同じ内容なら引き直さないこと', async () => {
     const view = await setup()
     const tokens = [{ from: 0, to: 2, kind: 'comment-delimiter' }]

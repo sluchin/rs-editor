@@ -695,6 +695,7 @@ function App() {
                     mode={mode}
                     minorModes={b.minor_modes}
                     highlights={toHighlights(b.highlights)}
+                    arrow={b.arrow}
                     tokens={stableTokens(b.name, b.tokens)}
                     onInput={(input) => {
                       // 問いの間に *Completions* の候補を押したら, 候補を入力に入れるだけにする.

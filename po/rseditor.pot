@@ -15787,6 +15787,14 @@ msgid ""
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:overlay-arrow-position"
+msgid ""
+"Return the position of the line marked with `=>' in the current buffer, or #f.\n"
+"\n"
+"(overlay-arrow-position)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:pair?"
 msgid ""
 "Return #t if OBJECT is a pair (a cons cell).\n"
@@ -16011,6 +16019,14 @@ msgid ""
 "Set the position of the mark to POSITION.\n"
 "\n"
 "(set-mark-position POSITION)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:set-overlay-arrow"
+msgid ""
+"Mark the line at POSITION with `=>' in the current buffer, or remove the mark with #f.\n"
+"\n"
+"(set-overlay-arrow POSITION)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
