@@ -1388,8 +1388,11 @@ impl<U: Host> EditorHost<U> {
                 let regexp = text(op, args, 0)?.to_string();
                 let face = text_opt(op, args, 1)?.unwrap_or("hi-yellow").to_string();
                 let group = int_or(op, args, 2, 0)?.max(0) as usize;
-                // 正規表現に大文字が無ければ, 大文字と小文字を区別しない (hi-lock と同じ)
-                let fold = regexp == regexp.to_lowercase();
+                // 指定が無ければ, 正規表現に大文字が無いときに区別しない (hi-lock と同じ)
+                let fold = match args.get(4) {
+                    Some(Value::Boolean(fold)) => *fold,
+                    _ => regexp == regexp.to_lowercase(),
+                };
                 let js = matches!(args.get(3), Some(Value::Boolean(true)));
                 if js {
                     Pattern::from_rust(&regexp, fold)?;

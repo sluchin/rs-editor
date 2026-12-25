@@ -193,3 +193,19 @@ fn test_frame_carries_the_tab_bar() {
     assert_eq!(frame.tabs, vec!["a", "b"]);
     assert_eq!(frame.tab, 1);
 }
+
+#[test]
+fn test_highlight_regexp_is_translated_for_the_screen() {
+    use rseditor_core::search::translate_js;
+    use rseditor_core::syntax::Dialect;
+
+    let js = |regexp: &str| translate_js(regexp, Dialect::Scheme).unwrap();
+    assert_eq!(js(r"\(a\|b\)"), "(a|b)");
+    assert_eq!(js("^a.$"), "^a.$");
+    assert_eq!(js("a-b#&~"), "a-b#&~");
+    assert_eq!(js(r"\`a\'"), r"(?<![\s\S])a(?![\s\S])");
+    assert_eq!(js(r"[a\-]"), r"[a\\-]");
+    assert!(js(r"\<a").contains(r"\p{L}"));
+    assert!(js("[[:nonascii:]]").starts_with(r"[\u{80}"));
+    assert!(translate_js(r"a\{", Dialect::Scheme).is_err());
+}

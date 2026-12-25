@@ -32,7 +32,7 @@ import { getAppInfo } from './lib/appInfo'
 import type { AppInfo } from './lib/appInfo'
 import { COMPLETIONS_BUFFER, candidateAt, completeFileName } from './lib/complete'
 import { type DocEntry, DocStore } from './lib/docs'
-import type { Highlight, Token } from './lib/faces'
+import { highlightFlags, type Highlight, type Token } from './lib/faces'
 import {
   createPath,
   deletePath,
@@ -115,16 +115,17 @@ function toHighlights(highlights: readonly HighlightFrame[]): Highlight[] {
   const key = JSON.stringify(highlights)
   let cached = highlightCache.get(key)
   if (!cached) {
-    cached = highlights.flatMap(({ regexp, face, group }) => {
+    cached = highlights.flatMap(({ regexp, face, group, fold }) => {
       // JavaScript で使えない正規表現と, 空の文字に合う正規表現は, 除く
       try {
-        if (new RegExp(regexp).test('')) return []
+        if (new RegExp(regexp, highlightFlags(regexp, fold)).test('')) return []
       } catch {
         return []
       }
       const highlight: Highlight = { regexp }
       if (face !== DEFAULT_FACE) highlight.face = face
       if (group) highlight.group = group
+      if (fold) highlight.fold = true
       return [highlight]
     })
     highlightCache.set(key, cached)

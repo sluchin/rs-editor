@@ -202,3 +202,77 @@ fn test_thing_at_point_uses_the_region_and_reports_no_thing() {
     let (_, message) = thing_at_point("   ", None, 1, &[]);
     assert_eq!(message.as_deref(), Some("I-search:  [No thing at point]"));
 }
+
+/// `read-key` を包み, 問いと強調している正規表現を覚える.
+const SPY: &str = r#"
+(define spy-log '())
+(define spy-read-key read-key)
+(define (read-key . args)
+  (set! spy-log (cons (list (car args) (highlighted-regexps) (point)) spy-log))
+  (apply spy-read-key args))
+"#;
+
+/// 本文の頭から `keys` で探し, キーごとの (問い, 強調, カーソル) と, 終わった後の強調を返す.
+fn spy(setup: &str, text: &str, keys: &[&str]) -> String {
+    let ev = Evaluator::new();
+    let host = EditorHost::new(Editor::new(), FakeUi::default());
+    for source in [
+        include_str!("../../lisp/simple.scm"),
+        include_str!("../../lisp/replace.scm"),
+        include_str!("../../lisp/isearch.scm"),
+        SPY,
+        setup,
+    ] {
+        ev.eval_with(source, &host).unwrap();
+    }
+    host.editor().set_buffer("*scratch*").unwrap();
+    host.editor().current_buffer_mut().load(text);
+    host.editor().current_buffer_mut().set_point(0);
+    *host.ui().keys.lock().unwrap() = keys.iter().map(|k| k.to_string()).collect();
+    let _ = ev.eval_with("(isearch-forward)", &host);
+    ev.eval_with("(list (reverse spy-log) (highlighted-regexps))", &host)
+        .unwrap()
+        .to_string()
+}
+
+#[test]
+fn test_lazy_highlight_follows_the_string_and_is_removed() {
+    let log = spy("", "a.b A.B", &["a", ".", "Enter"]);
+    assert_eq!(
+        log,
+        r#"((("I-search: " () 1) ("I-search: a" ("a") 2) ("I-search: a." ("a\\.") 3)) ())"#
+    );
+    // C-g で取り消しても, 誤りで抜けても残さない
+    assert!(spy("", "ab", &["a", "C-g"]).ends_with(" ())"));
+    assert!(spy("", "ab", &["a"]).ends_with(" ())"));
+    // 利用者の強調は消さない
+    let log = spy("(highlight-regexp \"a\")", "ab", &["a", "Enter"]);
+    assert!(log.ends_with(r#" ("a"))"#), "{log}");
+    // 切れる
+    let log = spy("(set! isearch-lazy-highlight #f)", "ab", &["a", "Enter"]);
+    assert!(log.contains(r#"("I-search: a" () 2)"#), "{log}");
+}
+
+#[test]
+fn test_lazy_count_shows_the_current_match_and_the_total() {
+    let on = "(set! isearch-lazy-count #t)";
+    let log = spy(on, "ab ab ab", &["a", "C-s", "z", "Enter"]);
+    assert!(log.contains("1/3 I-search: a"), "{log}");
+    assert!(log.contains("2/3 I-search: a"), "{log}");
+    assert!(log.contains("0/0 Failing I-search: az"), "{log}");
+    // 空の文字に合う正規表現
+    let log = spy(on, "xx", &["M-r", "y", "*", "Enter"]);
+    assert!(log.contains("0/0 Pending regexp I-search: y*"), "{log}");
+    // 後ろへ探す
+    let log = spy(on, "ab ab", &["a", "C-r", "Enter"]);
+    assert!(log.contains("1/2 I-search backward: a"), "{log}");
+}
+
+#[test]
+fn test_quit_on_a_failing_search_goes_back_to_the_last_match() {
+    let log = spy("", "abc abd", &["a", "b", "z", "q", "C-g", "Enter"]);
+    assert!(
+        log.contains(r#"("Failing I-search: abzq" ("abzq") 3) ("I-search: ab" ("ab") 3)"#),
+        "{log}"
+    );
+}

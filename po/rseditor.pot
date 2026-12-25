@@ -5373,6 +5373,26 @@ msgid "Do an Isearch through FILES, in this order, starting with the first one."
 msgstr ""
 
 #: lisp/isearch.scm
+msgctxt "variable:isearch-lazy-highlight"
+msgid "If non-nil, highlight all matches of the search string while searching."
+msgstr ""
+
+#: lisp/isearch.scm
+msgctxt "variable:isearch-lazy-count"
+msgid "If non-nil, show the number of the current match and the number of matches in the prompt."
+msgstr ""
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--lazy-update"
+msgid "Highlight the matches of the current search string in the face `lazy-highlight'."
+msgstr ""
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--count"
+msgid "Return \"N/M \" for the N-th of M matches at point, or \"\" if `isearch-lazy-count' is nil."
+msgstr ""
+
+#: lisp/isearch.scm
 msgctxt "function:isearch--odd-backslashes"
 msgid "Return #t if STRING ends in an odd number of backslashes."
 msgstr ""

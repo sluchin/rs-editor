@@ -351,12 +351,15 @@ describe('App (描く内容)', () => {
             { regexp: '(;;) ', face: 'org-todo', group: 1 },
             { regexp: 'x*', face: 'hi-yellow', group: 0 },
             { regexp: '(', face: 'hi-yellow', group: 0 },
+            // 大文字と小文字を区別しない指定と, `u` の印が要る文字のクラス
+            { regexp: 'SCR\\p{L}+', face: 'lazy-highlight', group: 0, fold: true },
           ],
         }),
       ],
     })
     expect(view.container.querySelector('.cm-lisp-highlight')?.textContent).toBe('scratch')
     expect(view.container.querySelector('.cm-face-org-todo')?.textContent).toBe(';;')
+    expect(view.container.querySelector('.cm-face-lazy-highlight')?.textContent).toBe('scratch')
   })
 
   it('核が返した字句を色付けし, 同じ内容なら引き直さないこと', async () => {

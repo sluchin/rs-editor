@@ -50,6 +50,8 @@ export interface HighlightFrame {
   face: string
   /** 色付けする括弧の番号. */
   group: number
+  /** 大文字と小文字を区別しないか. */
+  fold?: boolean
 }
 
 /** シンタックスハイライトの字句 (種類と範囲). */

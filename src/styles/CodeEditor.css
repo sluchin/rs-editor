@@ -325,3 +325,12 @@
   background: #b4eeb4;
   color: #000000;
 }
+
+/* isearch の合った所 (Emacs の lazy-highlight) */
+.code-editor-container .cm-face-lazy-highlight {
+  background: #afeeee;
+}
+
+:root[data-background-mode='dark'] .code-editor-container .cm-face-lazy-highlight {
+  background: #668b8b;
+}

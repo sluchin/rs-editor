@@ -1792,10 +1792,11 @@ fn bi_highlight_regexp(
     name: &str,
     args: Vec<Value>,
 ) -> Result<Value, Error> {
-    // (highlight-regexp REGEXP [FACE [SUBEXP [JS]]]): FACE は記号か文字列, SUBEXP は括弧の番号,
-    // JS が non-nil なら, REGEXP は Emacs の書き方でなく, 画面の JavaScript と同じ書き方
-    if args.is_empty() || args.len() > 4 {
-        return Err("highlight-regexp expects 1 to 4 arguments"
+    // (highlight-regexp REGEXP [FACE [SUBEXP [JS [FOLD]]]]): FACE は記号か文字列, SUBEXP は括弧の番号,
+    // JS が non-nil なら, REGEXP は Emacs の書き方でなく, 画面の JavaScript と同じ書き方.
+    // FOLD は大文字と小文字を区別しないか (省くと, REGEXP に大文字が無ければ区別しない)
+    if args.is_empty() || args.len() > 5 {
+        return Err("highlight-regexp expects 1 to 5 arguments"
             .to_string()
             .into());
     }
@@ -1814,6 +1815,9 @@ fn bi_highlight_regexp(
     let mut call_args = vec![Value::String(regexp), face, group];
     if let Some(js) = args.get(3) {
         call_args.push(Value::Boolean(js.is_non_nil()));
+    }
+    if let Some(fold) = args.get(4) {
+        call_args.push(Value::Boolean(fold.is_non_nil()));
     }
     machine.host.call(name, call_args)?;
     Ok(Value::Nil)

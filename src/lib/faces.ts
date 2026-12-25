@@ -21,6 +21,8 @@ export interface Highlight {
   face?: string
   /** 色付けする括弧の番号 (0 は, 合った所の全体). */
   group?: number
+  /** 大文字と小文字を区別しないか. */
+  fold?: boolean
 }
 
 /** 下線 (face が無いとき. howm のリンクなど). */
@@ -46,15 +48,26 @@ function faceMark(face: string | undefined): Decoration {
 }
 
 /**
+ * 色付けの正規表現の印を返します. `\p{...}` は, `u` の印が無いと文字のクラスになりません.
+ *
+ * @param regexp - 正規表現.
+ * @param fold - 大文字と小文字を区別しないか.
+ * @returns 印 (`g` と `d` は除く).
+ */
+export function highlightFlags(regexp: string, fold?: boolean): string {
+  return `${fold ? 'i' : ''}${regexp.includes('\\p{') ? 'u' : ''}`
+}
+
+/**
  * 1 つの色付けの, 印を付ける部品を作ります.
  *
  * @param highlight - 色付けする所.
  * @returns 部品.
  */
-function decorator({ regexp, face, group = 0 }: Highlight): MatchDecorator {
+function decorator({ regexp, face, group = 0, fold }: Highlight): MatchDecorator {
   const mark = faceMark(face)
   return new MatchDecorator({
-    regexp: new RegExp(regexp, 'gd'),
+    regexp: new RegExp(regexp, `gd${highlightFlags(regexp, fold)}`),
     decorate: (add, from, _to, match) => {
       // 括弧が合っていなければ (省ける括弧), 付けない
       // 'd' のフラグで, 括弧ごとの位置 (行の中) が入る

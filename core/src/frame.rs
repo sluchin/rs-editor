@@ -10,6 +10,8 @@ use serde::Serialize;
 use crate::buffer::{Changes, Highlight, TextChange};
 use crate::editor::Editor;
 use crate::mode::ModeInfo;
+use crate::search::translate_js;
+use crate::syntax::Dialect;
 use crate::window::FULL;
 
 /// ウィンドウの描く内容.
@@ -38,12 +40,14 @@ pub struct WindowFrame {
 /// 強調する正規表現 (Lisp の `highlight-regexp`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct HighlightFrame {
-    /// 正規表現 (Emacs の書き方).
+    /// 正規表現 (画面の JavaScript の書き方).
     pub regexp: String,
     /// face の名前.
     pub face: String,
     /// 色付けする括弧の番号.
     pub group: usize,
+    /// 大文字と小文字を区別しないか.
+    pub fold: bool,
 }
 
 /// シンタックスハイライトの字句 (種類と範囲).
@@ -157,7 +161,11 @@ impl FrameBuilder {
                 read_only: buffer.read_only(),
                 file: buffer.file().map(str::to_string),
                 directory: buffer.directory().map(str::to_string),
-                highlights: buffer.highlights().iter().map(highlight_frame).collect(),
+                highlights: buffer
+                    .highlights()
+                    .iter()
+                    .map(|h| highlight_frame(h, buffer.dialect()))
+                    .collect(),
                 mode: buffer.mode_info(),
                 minor_modes: {
                     let mut modes = buffer.minor_modes();
@@ -218,9 +226,16 @@ impl FrameBuilder {
 }
 
 /// 強調する正規表現の描く内容.
-fn highlight_frame(h: &Highlight) -> HighlightFrame {
+fn highlight_frame(h: &Highlight, dialect: Dialect) -> HighlightFrame {
+    // Emacs の書き方は, 画面の JavaScript の書き方に直す (誤りは, 画面が捨てる)
+    let regexp = if h.js {
+        h.regexp.clone()
+    } else {
+        translate_js(&h.regexp, dialect).unwrap_or_else(|_| h.regexp.clone())
+    };
     HighlightFrame {
-        regexp: h.regexp.clone(),
+        regexp,
+        fold: !h.js && h.fold,
         face: h.face.clone(),
         group: h.group,
     }
