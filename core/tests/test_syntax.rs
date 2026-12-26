@@ -234,3 +234,18 @@ fn test_scheme_datum_comment_in_scan_lists() {
     let narrow = Source::new("#;a b", Dialect::Scheme).narrow(1, 5);
     assert_eq!(narrow.skip_comments(3, -1), (3, false));
 }
+
+/// `#/.../` (正規表現) は文字列 (Emacs との比較は `tests/batch/cases/142-scheme-regexp`).
+#[test]
+fn test_scheme_regexp_is_a_string() {
+    let source = Source::new("#/a(\\/)/ x", Dialect::Scheme);
+    // 前にも後ろにも, 1 つの式として飛ばす
+    assert_eq!(source.scan_lists(0, 1, 0, true).unwrap(), Some(8));
+    assert_eq!(source.scan_lists(8, -1, 0, true).unwrap(), Some(0));
+    // 文字列とコメントの中の `#/` は, 区切りにしない
+    let source = Source::new("\"#/\" ; #/\n(a)", Dialect::Scheme);
+    assert_eq!(source.scan_lists(10, 1, 0, true).unwrap(), Some(13));
+    // 閉じていなければ, 終わりまで文字列
+    let source = Source::new("#/a) (", Dialect::Scheme);
+    assert!(source.scan_lists(0, 1, 0, true).is_err());
+}

@@ -86,6 +86,8 @@ pub struct Syntax {
     style: u8,
     /// 入れ子にできるコメントの印なら `true` (Emacs の flag の `n`).
     nested: bool,
+    /// 文字列の区切りなら `true` (Emacs の `|`. 始めと終わりの文字が違ってよい).
+    fence: bool,
 }
 
 impl Syntax {
@@ -96,6 +98,15 @@ impl Syntax {
             flags: 0,
             style: STYLE_A,
             nested: false,
+            fence: false,
+        }
+    }
+
+    /// 正規表現 (`#/.../`) の区切り.
+    fn string_fence() -> Self {
+        Syntax {
+            fence: true,
+            ..Syntax::plain(Class::Str)
         }
     }
 
@@ -106,6 +117,7 @@ impl Syntax {
             flags: 0,
             style: STYLE_C,
             nested: true,
+            fence: false,
         }
     }
 }
@@ -219,6 +231,7 @@ pub fn syntax_of(c: char, dialect: Dialect) -> Syntax {
                 flags,
                 style: if pipe { STYLE_B } else { STYLE_A },
                 nested: pipe,
+                fence: false,
             };
         }
         if c.is_ascii_alphanumeric() {
@@ -340,9 +353,47 @@ impl Source {
             props: HashMap::new(),
         };
         if dialect == Dialect::Scheme {
+            source.propertize_regexps();
             source.propertize_datum_comments();
         }
         source
+    }
+
+    /// 正規表現 (`#/.../`) の `#` と, 閉じる `/` を, 文字列の区切りにします (Emacs の `scheme-syntax-propertize-regexp`).
+    /// 文字列とコメントの中のものは除く. 閉じる `/` が無ければ, 終わりまでが文字列.
+    fn propertize_regexps(&mut self) {
+        let end = self.chars.len();
+        let mut point = 0;
+        while let Some(at) =
+            (point..end.saturating_sub(1)).find(|&at| self.chars[at..].starts_with(&['#', '/']))
+        {
+            point = at + 2;
+            let (state, comment) = self.parse(self.min, at);
+            if comment.is_some() || state.in_string {
+                continue;
+            }
+            self.props.insert(at, Syntax::string_fence());
+            // `\` が偶数個の後の `/` で閉じる
+            let mut escaped = false;
+            while point < end {
+                let ch = self.chars[point];
+                point += 1;
+                if ch == '/' && !escaped {
+                    self.props.insert(point - 1, Syntax::string_fence());
+                    break;
+                }
+                escaped = ch == '\\' && !escaped;
+            }
+        }
+    }
+
+    /// 文字列を閉じる (開く) 印. 区切り (`#/.../`) は, どれも同じ印にする.
+    fn delimiter(&self, pos: usize) -> Option<char> {
+        if self.syntax_at(pos).fence {
+            Some('\0')
+        } else {
+            self.char_at(pos)
+        }
     }
 
     /// `#;` を探します (`from` から, `limit` までに終わるもの). 見つかれば, `#` の位置.
@@ -531,11 +582,10 @@ impl Source {
         let mut i = from;
         while i < pos {
             let class = self.class_at(i);
-            let ch = self.char_at(i);
             let mut next = i + 1;
             if state.in_string {
                 // 閉じるのは, 文字列の構文の, 同じ文字だけ (`#;` の式の終わりの `"` は, コメントの終わり)
-                if ch == term && class == Class::Str {
+                if self.delimiter(i) == term && class == Class::Str {
                     state.in_string = false;
                 } else if class == Class::Escape {
                     next += 1;
@@ -559,7 +609,7 @@ impl Source {
             } else if class == Class::Str {
                 state.in_string = true;
                 state.start = Some(i);
-                term = ch;
+                term = self.delimiter(i);
             } else if class == Class::Escape {
                 next += 1;
             } else if class == Class::Open {
@@ -691,7 +741,7 @@ impl Source {
             from -= 1;
             let prev_syntax = syntax;
             syntax = self.syntax_at(from);
-            let c = self.char_at(from);
+            let c = self.delimiter(from);
             let mut code = syntax.class;
             // 2 文字の印
             let com2start = syntax.flags & FLAG_START1 != 0
@@ -909,12 +959,12 @@ impl Source {
                         }
                     }
                     Class::Str => {
-                        let term = self.char_at(from - 1);
+                        let term = self.delimiter(from - 1);
                         loop {
                             if from >= max {
                                 return Err(lose(from));
                             }
-                            if self.char_at(from) == term && self.class_at(from) == Class::Str {
+                            if self.delimiter(from) == term && self.class_at(from) == Class::Str {
                                 break;
                             }
                             if self.scan_class(from, sexp) == Class::Escape {
@@ -1006,7 +1056,7 @@ impl Source {
                         }
                     }
                     Class::Str => {
-                        let term = self.char_at(from);
+                        let term = self.delimiter(from);
                         loop {
                             if from == min {
                                 return Err(ScanError {
@@ -1017,7 +1067,7 @@ impl Source {
                             }
                             from -= 1;
                             if !self.char_quoted(from)
-                                && self.char_at(from) == term
+                                && self.delimiter(from) == term
                                 && self.class_at(from) == Class::Str
                             {
                                 break;

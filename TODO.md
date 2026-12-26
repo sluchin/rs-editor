@@ -151,16 +151,15 @@
 - [x] 矩形とレジスタの前置引数: `C-u C-x r k` (短い行も空白で埋める), `C-u C-x r s` と `C-u C-x r r` (リージョンを消す),
       `C-u C-x r i` (カーソルを入れた文字の後ろに置く) (`tests/batch/cases/111`)。
 - [ ] `C-x r t` (string-rectangle): Emacs は、入力しているあいだ、置き換えた結果を見せる (`rectangle-preview`)。
-- [ ] ブックマーク: Emacs は、`~/.emacs.d/bookmarks` に、Lisp の形で終わるときに保存する。
-      今は、`~/.config/rseditor/bookmarks` に、JSON で付けるたびに保存する。位置は、Emacs と違い、0 から数える (UTF-16 の位置)。
+- [x] ブックマーク: Emacs と同じく、Lisp の形で `~/.rseditor.d/bookmarks` に保存し、位置は 1 から数える。`bookmark-save-flag` の意味 (`#f` は保存しない、`#t` は終了時、数値 N は N 回変えるたびと終了時) も同じ。
+      既定は、Emacs の `t` と違い、`1` (変えるたびに保存) にする (異常終了で失わないため)。
 - [x] `C-x r b` (bookmark-jump): ファイルが無いとき、Emacs と同じく、新しい場所を聞く (`n` は `tests/batch/cases/113`。`y` は、Emacs のバッチが入力を待って止まるので、比べていない)。
 - [x] `C-M-a` (beginning-of-defun) と `C-M-e` (end-of-defun): Emacs は、動く前の位置にマークを置く (リージョンは選ばない)。
 - [x] `C-x C-n` (set-goal-column): Emacs と同じく、既定で使えない (disabled) コマンド。
 - [x] `C-n`、`C-p` (`C-x C-n` で桁を決めていないとき): Emacs と同じく、表示の桁 (タブと全角の文字の幅) を保つ (`tests/batch/cases/55-line-column`)。
-- [ ] Scheme の `#;` でコメントにした式と、`#/.../` (正規表現): Emacs の scheme-mode は、式の移動 (`C-M-f`、`C-M-u` など) でも、      コメントと文字列として読む。今は、字下げと括弧の強調だけで、そう読む。
+- [x] Scheme の `#;` でコメントにした式と、`#/.../` (正規表現) を、式の移動 (`C-M-f` など) でもコメントと文字列として読む (`core/src/syntax.rs`。`tests/batch/cases/142-scheme-regexp`)。
 - [x] `M-@`、`C-M-SPC`、`C-M-h` の負の前置引数 (前へ選ぶ)。
-- [ ] `M-SPC`: Linux のデスクトップ (GNOME など) は、Alt+Space をウィンドウのメニューに使うので、エディタにキーが届かないことがある。
-      Emacs と同じく、`ESC SPC` でも動くようにするか、届かないことを README に書く。
+- [x] `M-SPC`: Linux のデスクトップ (GNOME など) は、Alt+Space をウィンドウのメニューに使うことがある。Emacs と同じく、`ESC` の次のキーは Meta を付けたキーになるので、`ESC SPC` でも動く。
 - [x] `C-x i` (insert-file): Emacs は、入れた文字の終わりにマークを置く (リージョンは選ばない)。
 - [x] `C-x s` (save-some-buffers): `C-r` (バッファを見る)、`C-f` (見て終える)、`d` (違いを見る)、`C-h`、`C-M-v` を受け、バッファの名前とファイルの名前が違えば両方を出す。
       Emacs と違い、`C-r` と `d` で見せたバッファでは、`view-mode` に入らない (Emacs の `enable-recursive-minibuffers` が `nil` のときと同じ)。`d` の出力は、`diff -u` のままで、`diff-mode` は無い。

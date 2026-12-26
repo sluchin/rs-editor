@@ -379,8 +379,19 @@ msgstr "ブックマークの位置の前後に覚える, 文字列の長さ."
 
 #: lisp/bookmark.scm
 msgctxt "variable:bookmark-save-flag"
-msgid "If non-nil, `bookmark-set' and the other changes save the bookmarks to `bookmark-default-file'."
-msgstr "空でなければ, ブックマークを変えたときに bookmark-default-file に保存する."
+msgid ""
+"When to save the bookmarks to `bookmark-default-file'.\n"
+"#f means never, unless `bookmark-save' is called.  #t means when the editor exits.\n"
+"A number N means after every N changes, and when the editor exits."
+msgstr ""
+"ブックマークを `bookmark-default-file' に保存する時期.\n"
+"#f は, `bookmark-save' を呼ばない限り保存しない. #t はエディタを終えるとき.\n"
+"数値 N は, N 回変えるたびと, エディタを終えるとき."
+
+#: lisp/bookmark.scm
+msgctxt "variable:bookmark-alist-modification-count"
+msgid "Number of changes to the bookmarks since they were saved."
+msgstr "保存してから, ブックマークを変えた回数."
 
 #: lisp/bookmark.scm
 msgctxt "variable:bookmark-alist"
@@ -417,6 +428,16 @@ msgstr "最初に, `bookmark-default-file' を `bookmark-alist' に読む."
 msgctxt "function:bookmark-save"
 msgid "Write the bookmarks to `bookmark-default-file'."
 msgstr "ブックマークを `bookmark-default-file' に書く."
+
+#: lisp/bookmark.scm
+msgctxt "function:bookmark--changed"
+msgid "Count a change to the bookmarks, and save them if `bookmark-save-flag' says so."
+msgstr "ブックマークの変更を数え, `bookmark-save-flag' に従って保存する."
+
+#: lisp/bookmark.scm
+msgctxt "function:bookmark--exit"
+msgid "Save the changed bookmarks when the editor exits, unless `bookmark-save-flag' is #f."
+msgstr "`bookmark-save-flag' が #f でなければ, 変更のあるブックマークをエディタの終了時に保存する."
 
 #: lisp/bookmark.scm
 msgctxt "function:bookmark--store"

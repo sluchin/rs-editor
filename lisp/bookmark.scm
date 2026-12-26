@@ -11,7 +11,12 @@
   "Length of the context strings recorded around a bookmark's position.")
 
 (define bookmark-save-flag 1
-  "If non-nil, `bookmark-set' and the other changes save the bookmarks to `bookmark-default-file'.")
+  "When to save the bookmarks to `bookmark-default-file'.
+#f means never, unless `bookmark-save' is called.  #t means when the editor exits.
+A number N means after every N changes, and when the editor exits.")
+
+(define bookmark-alist-modification-count 0
+  "Number of changes to the bookmarks since they were saved.")
 
 (define bookmark-alist '()
   "Association list of bookmarks.
@@ -41,7 +46,22 @@ Each element is (NAME (filename FILE) (front-context-string STRING)
   "Write the bookmarks to `bookmark-default-file'."
   (let ((file (expand-file-name bookmark-default-file)))
     (make-directory (file-name-directory file))
-    (write-file-string file (format "%S\n" bookmark-alist))))
+    (write-file-string file (format "%S\n" bookmark-alist))
+    (set! bookmark-alist-modification-count 0)))
+
+(define (bookmark--changed)
+  "Count a change to the bookmarks, and save them if `bookmark-save-flag' says so."
+  (set! bookmark-alist-modification-count (+ bookmark-alist-modification-count 1))
+  (when (and (number? bookmark-save-flag)
+             (>= bookmark-alist-modification-count bookmark-save-flag))
+    (bookmark-save)))
+
+(define (bookmark--exit)
+  "Save the changed bookmarks when the editor exits, unless `bookmark-save-flag' is #f."
+  (when (and bookmark-save-flag (> bookmark-alist-modification-count 0))
+    (bookmark-save)))
+
+(add-hook 'kill-emacs-hook 'bookmark--exit)
 
 (define (bookmark--store record mode)
   "Add RECORD to `bookmark-alist'.
@@ -56,7 +76,7 @@ and anything else to signal an error if the name is taken."
               (map (lambda (old) (if (equal? (car old) name) record old)) bookmark-alist)
               (cons record bookmark-alist)))
     (set! bookmark-current-bookmark name)
-    (if bookmark-save-flag (bookmark-save))))
+    (bookmark--changed)))
 
 (define (bookmark--make-record name)
   "Return the bookmark NAME for the point of the current buffer."
@@ -193,7 +213,7 @@ ARGS is optionally the bookmark name."
     (set! bookmark-alist (filter (lambda (b) (not (equal? (car b) name))) bookmark-alist))
     (when (equal? bookmark-current-bookmark name)
       (set! bookmark-current-bookmark #f))
-    (if bookmark-save-flag (bookmark-save))
+    (bookmark--changed)
     #f))
 
 (define-command (bookmark-rename . args)
@@ -213,7 +233,7 @@ ARGS is optionally the old name and the new name."
           (map (lambda (b) (if (equal? (car b) old) (cons new (cdr b)) b)) bookmark-alist))
     (when (equal? bookmark-current-bookmark old)
       (set! bookmark-current-bookmark new))
-    (if bookmark-save-flag (bookmark-save))
+    (bookmark--changed)
     #f))
 
 (define bookmark-sort-flag #t

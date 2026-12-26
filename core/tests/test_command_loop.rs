@@ -539,3 +539,22 @@ fn test_a_failed_command_is_told_in_the_message_language() {
     press(&mut commands, "C-f");
     assert_eq!(message(&commands), "End of buffer");
 }
+
+#[test]
+fn test_escape_is_a_meta_prefix() {
+    let mut commands = setup();
+    press(&mut commands, "a b c SPC d e f C-a");
+    // ESC f は M-f, ESC C-b は C-M-b
+    press(&mut commands, "ESC f");
+    assert_eq!(commands.host().editor().current_buffer().point(), 3);
+    press(&mut commands, "ESC C-b");
+    assert_eq!(commands.host().editor().current_buffer().point(), 0);
+    // ESC SPC は M-SPC (cycle-spacing)
+    press(&mut commands, "C-e C-b C-b C-b ESC SPC");
+    assert_eq!(text(&commands), "abc def");
+    // ESC M-x と ESC C-M-y は, Meta を重ねない
+    press(&mut commands, "ESC M-f ESC C-M-y");
+    assert_eq!(message(&commands), "C-M-y is undefined");
+    press(&mut commands, "ESC M-y ESC <f5>");
+    assert_eq!(message(&commands), "M-<f5> is undefined");
+}

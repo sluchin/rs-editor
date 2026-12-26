@@ -80,6 +80,16 @@ pub fn read_key_name(key: &str) -> String {
     .to_string()
 }
 
+/// キーに Meta を付けます (`f` は `M-f`, `C-f` は `C-M-f`). 付いていれば, そのまま.
+fn with_meta(key: &str) -> String {
+    match key.strip_prefix("C-") {
+        Some(rest) if rest.starts_with("M-") => key.to_string(),
+        Some(rest) => format!("C-M-{rest}"),
+        None if key.starts_with("M-") => key.to_string(),
+        None => format!("M-{key}"),
+    }
+}
+
 impl<U: Host + LoopUi> CommandLoop<U> {
     /// エディタの窓口と, 評価器と, キーの割り当てから作り, エディタの基本のコマンド (`lisp/simple.scm` など) を読みます.
     ///
@@ -283,7 +293,8 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         })
     }
 
-    /// 読んでいるキーを引きます. 割り当てが無く, 最後のキーに Shift があれば, Shift を外して引き直す
+    /// 読んでいるキーを引きます. 割り当てが無く, 最後のキーの前が `ESC` なら, 2 つを Meta を付けた 1 つのキーにして引き直し
+    /// (Emacs の meta-prefix-char), 最後のキーに Shift があれば, Shift を外して引き直す
     /// (Emacs の shift-translation).
     fn lookup_pending(&self) -> Lookup {
         let found = self.lookup_keys();
@@ -291,6 +302,16 @@ impl<U: Host + LoopUi> CommandLoop<U> {
             return found;
         }
         let mut pending = self.pending.lock_recover();
+        if let [.., escape, key] = pending.as_slice() {
+            if escape == "ESC" {
+                let key = with_meta(key);
+                let start = pending.len() - 2;
+                pending.truncate(start);
+                pending.push(key);
+                drop(pending);
+                return self.lookup_pending();
+            }
+        }
         let key = pending.last().and_then(|key| unshifted(key));
         let (Some(key), Some(last)) = (key, pending.last_mut()) else {
             return found;

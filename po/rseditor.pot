@@ -298,7 +298,15 @@ msgstr ""
 
 #: lisp/bookmark.scm
 msgctxt "variable:bookmark-save-flag"
-msgid "If non-nil, `bookmark-set' and the other changes save the bookmarks to `bookmark-default-file'."
+msgid ""
+"When to save the bookmarks to `bookmark-default-file'.\n"
+"#f means never, unless `bookmark-save' is called.  #t means when the editor exits.\n"
+"A number N means after every N changes, and when the editor exits."
+msgstr ""
+
+#: lisp/bookmark.scm
+msgctxt "variable:bookmark-alist-modification-count"
+msgid "Number of changes to the bookmarks since they were saved."
 msgstr ""
 
 #: lisp/bookmark.scm
@@ -332,6 +340,16 @@ msgstr ""
 #: lisp/bookmark.scm
 msgctxt "function:bookmark-save"
 msgid "Write the bookmarks to `bookmark-default-file'."
+msgstr ""
+
+#: lisp/bookmark.scm
+msgctxt "function:bookmark--changed"
+msgid "Count a change to the bookmarks, and save them if `bookmark-save-flag' says so."
+msgstr ""
+
+#: lisp/bookmark.scm
+msgctxt "function:bookmark--exit"
+msgid "Save the changed bookmarks when the editor exits, unless `bookmark-save-flag' is #f."
 msgstr ""
 
 #: lisp/bookmark.scm
