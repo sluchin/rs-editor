@@ -163,6 +163,23 @@ impl Screen for NcursesScreen {
         }
     }
 
+    #[cfg(unix)]
+    fn suspend(&mut self) {
+        // 端末を元の状態に戻してから, ジョブを止める. `fg` で続きから動く
+        def_prog_mode();
+        endwin();
+        // SAFETY: シグナルを送るだけで, メモリは触らない
+        unsafe {
+            libc::kill(0, libc::SIGTSTP);
+        }
+        reset_prog_mode();
+        refresh();
+    }
+
+    /// Windows には, ジョブの停止が無い.
+    #[cfg(not(unix))]
+    fn suspend(&mut self) {}
+
     fn interrupted(&mut self) -> bool {
         timeout(0);
         let code = get_wch();

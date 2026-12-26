@@ -261,6 +261,8 @@ const DEFAULT: &[(&str, &str)] = &[
     ("C-x i", "insert-file"),
     ("C-x C-b", "list-buffers"),
     ("C-x C-c", "save-buffers-kill-terminal"),
+    ("C-z", "suspend-frame"),
+    ("C-x C-z", "suspend-frame"),
     ("C-x b", "switch-to-buffer"),
     ("C-x d", "dired"),
     ("C-x r m", "bookmark-set"),

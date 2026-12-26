@@ -283,6 +283,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("redisplay", &[], 0),
     ("quit-requested-p", &[], 0),
     ("kill-emacs", &[Kind::Any], 0),
+    ("frame--suspend", &[], 0),
     ("toggle-project-tree", &[Kind::Any, Kind::Any], 0),
     ("gui-set-selection", &[Kind::Text], 1),
     ("gui-selection-value", &[], 0),

@@ -161,8 +161,8 @@ fn test_keys_text_and_frames() {
     });
     assert_eq!(session.host().editor().current_buffer().point(), 0);
     // 割り当ての無いキー
-    key(&mut session, "C-x C-z");
-    assert_eq!(last(&front).message, "C-x C-z is undefined");
+    key(&mut session, "C-x C-y");
+    assert_eq!(last(&front).message, "C-x C-y is undefined");
 }
 
 #[test]
@@ -224,7 +224,7 @@ fn test_keys_bindings_heights_and_macros() {
     assert_eq!(
         session
             .eval(
-                "(list (key-binding \"C-x\") (key-binding \"C-x C-f\") (key-binding \"C-x C-z\"))"
+                "(list (key-binding \"C-x\") (key-binding \"C-x C-f\") (key-binding \"C-x C-y\"))"
             )
             .unwrap(),
         "(#t \"find-file\" #f)"

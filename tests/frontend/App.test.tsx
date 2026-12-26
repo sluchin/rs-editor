@@ -16,10 +16,11 @@ vi.mock('@/lib/appInfo', async (importOriginal) => ({
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn() }))
 /** アプリの窓を閉じる関数の偽物. */
 const close = vi.fn()
+const minimize = vi.fn()
 /** 窓を閉じるときの頼みを受ける関数の偽物. */
 const onCloseRequested = vi.fn()
 vi.mock('@tauri-apps/api/window', () => ({
-  getCurrentWindow: () => ({ close, onCloseRequested }),
+  getCurrentWindow: () => ({ close, minimize, onCloseRequested }),
 }))
 /** 下のターミナルに渡した引数 (最後のもの). */
 const terminalProps = vi.hoisted(() => ({ current: null as null | Record<string, unknown> }))
@@ -1157,6 +1158,10 @@ describe('App (画面だけの操作)', () => {
     expect(inputs()).toContainEqual({ kind: 'command', name: 'save-buffers-kill-terminal' })
     expect((await request('kill-emacs')).error).toBeNull()
     expect(close).toHaveBeenCalled()
+    // C-z は, 窓を最小化する
+    minimize.mockResolvedValue(undefined)
+    expect((await request('frame--suspend')).error).toBeNull()
+    expect(minimize).toHaveBeenCalled()
     // 終わってよいと答えた後は, そのまま閉じる
     const after = { preventDefault: vi.fn() }
     onClose(after)

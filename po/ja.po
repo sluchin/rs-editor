@@ -16750,6 +16750,15 @@ msgstr ""
 "他の引数 (MINIBUF と ALL-FRAMES) は使わない (フレームは 1 つで, ミニバッファはウィンドウではない).\n"
 "ARGS は省略でき, ウィンドウを渡す."
 
+#: lisp/window.scm
+msgctxt "function:suspend-frame"
+msgid ""
+"Minimize the window, or suspend the editor on a terminal.\n"
+"On a terminal, go back to the shell; resume with the `fg' command of the shell."
+msgstr ""
+"ウィンドウを最小化する. 端末では, エディタを一時停止する.\n"
+"端末ではシェルに戻る. シェルの `fg' コマンドで再開する."
+
 #: lisp/winner.scm
 msgctxt "variable:winner--on"
 msgid "True if Winner mode is enabled (`winner-mode' of Emacs; here the name is the command)."
@@ -20297,6 +20306,17 @@ msgstr ""
 "POSITION から `forward-word' で N 語動く先の位置を返す.\n"
 "\n"
 "(forward-word-position POSITION N)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:frame--suspend"
+msgid ""
+"Suspend the editor on a terminal, or minimize the window of the screen.\n"
+"\n"
+"(frame--suspend)"
+msgstr ""
+"端末ではエディタを一時停止し, 画面版ではウィンドウを最小化する.\n"
+"\n"
+"(frame--suspend)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:get-text-property"

@@ -76,6 +76,7 @@ pub static DOCS: &[(&str, &str)] = &[
     ("forward-paragraph-position", "Return the position that `forward-paragraph' moves to from POSITION by N paragraphs.\n\n(forward-paragraph-position POSITION N)"),
     ("forward-sentence-position", "Return the position that `forward-sentence' moves to from POSITION by N sentences.\n\n(forward-sentence-position POSITION N)"),
     ("forward-word-position", "Return the position that `forward-word' moves to from POSITION by N words.\n\n(forward-word-position POSITION N)"),
+    ("frame--suspend", "Suspend the editor on a terminal, or minimize the window of the screen.\n\n(frame--suspend)"),
     ("get-text-property", "Return true if the character at POSITION has the `read-only' or `invisible' property (any other PROP gives #f).\n\n(get-text-property POSITION PROP)"),
     ("global-mark-pop", "Pop the global mark ring and return the entry.\n\n(global-mark-pop)"),
     ("global-minor-mode-p", "Return #t if the minor mode NAME is on in all buffers (`line-number', `column-number', `hl-line' and so on).\n\n(global-minor-mode-p NAME)"),

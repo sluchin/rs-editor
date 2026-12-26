@@ -414,6 +414,11 @@ function App() {
         return Promise.resolve()
           .then(() => navigator.clipboard.readText())
           .catch(() => null)
+      // C-z: 窓を最小化する (Emacs の suspend-frame)
+      case 'frame--suspend':
+        return getCurrentWindow()
+          .minimize()
+          .then(() => null)
       case 'kill-emacs':
         exitConfirmed.current = true
         return getCurrentWindow()

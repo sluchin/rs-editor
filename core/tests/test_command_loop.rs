@@ -106,8 +106,8 @@ fn test_keys_commands_and_self_insert() {
     press(&mut commands, "C-g");
     assert_eq!(message(&commands), "Quit");
     // 割り当ての無いキー
-    press(&mut commands, "C-x C-z");
-    assert_eq!(message(&commands), "C-x C-z is undefined");
+    press(&mut commands, "C-x C-y");
+    assert_eq!(message(&commands), "C-x C-y is undefined");
     // 文字列を入れる (IME で確定した文字). 前置引数の数だけ
     press(&mut commands, "C-u 3");
     assert_eq!(message(&commands), "C-u 3-");
@@ -139,8 +139,8 @@ fn test_shifted_keys_fall_back_to_the_unshifted_keys() {
     press(&mut commands, "C-S-DEL");
     assert_eq!(text(&commands), "");
     // Shift を外しても無ければ, 外したキーを知らせる
-    press(&mut commands, "C-x S-C-z");
-    assert_eq!(message(&commands), "C-x C-z is undefined");
+    press(&mut commands, "C-x S-C-y");
+    assert_eq!(message(&commands), "C-x C-y is undefined");
 }
 
 #[test]

@@ -478,6 +478,7 @@ fn test_define_command_and_global_set_key() {
             "project-tree",
             "project-tree-focus",
             "project-tree-set-root",
+            "suspend-frame",
             "find-file",
             "find-file-other-window",
             "find-alternate-file",

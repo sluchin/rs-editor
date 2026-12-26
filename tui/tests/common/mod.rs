@@ -10,6 +10,7 @@ use rseditor_tui::screen::{Frame, Screen};
 
 /// 偽の画面: 決めておいたキーを返し, 描いた画面を覚える.
 pub struct FakeScreen {
+    suspends: Arc<Mutex<usize>>,
     /// 画面の大きさ (行, 桁).
     pub size: (usize, usize),
     /// これから読むキー.
@@ -41,6 +42,10 @@ impl Screen for FakeScreen {
         !idle
     }
 
+    fn suspend(&mut self) {
+        *self.suspends.lock().unwrap() += 1;
+    }
+
     fn interrupted(&mut self) -> bool {
         let mut keys = self.keys.lock().unwrap();
         let pressed = keys.front().is_some_and(|key| key == "C-g");
@@ -59,6 +64,8 @@ pub struct Fixture {
     pub keys: Arc<Mutex<VecDeque<String>>>,
     /// 描いた画面.
     pub frames: Arc<Mutex<Vec<Frame>>>,
+    /// 端末版を止めた回数.
+    pub suspends: Arc<Mutex<usize>>,
 }
 
 impl Fixture {
@@ -70,15 +77,18 @@ impl Fixture {
     ) -> Result<Self, rseditor_core::error::Error> {
         let keys = Arc::new(Mutex::new(VecDeque::new()));
         let frames = Arc::new(Mutex::new(Vec::new()));
+        let suspends = Arc::new(Mutex::new(0));
         let screen = FakeScreen {
             size: (rows, cols),
             keys: keys.clone(),
             frames: frames.clone(),
+            suspends: suspends.clone(),
         };
         Ok(Fixture {
             app: App::new(Box::new(screen), files)?,
             keys,
             frames,
+            suspends,
         })
     }
 

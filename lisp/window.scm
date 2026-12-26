@@ -677,3 +677,8 @@ ARGS is optionally the window."
 (provide 'window)
 
 ;;; window.scm ends here
+
+(define-command (suspend-frame)
+  "Minimize the window, or suspend the editor on a terminal.
+On a terminal, go back to the shell; resume with the `fg' command of the shell."
+  (frame--suspend))

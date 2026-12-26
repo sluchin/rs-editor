@@ -3098,6 +3098,7 @@ dependencies = [
 name = "rseditor-tui"
 version = "0.2.0"
 dependencies = [
+ "libc",
  "ncurses",
  "rseditor-core",
  "tempfile",

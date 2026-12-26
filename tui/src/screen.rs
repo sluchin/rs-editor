@@ -168,4 +168,7 @@ pub trait Screen: Send {
     /// 待たずに, `C-g` を押したかを確かめます (キーボードマクロを繰り返している間に, 止めるため).
     /// `C-g` なら, 読んで捨てて `true`. ほかのキーなら, 次の `read_key` が読めるように残して `false`.
     fn interrupted(&mut self) -> bool;
+
+    /// エディタを止めて, シェルに戻ります. 再開するまで戻りません.
+    fn suspend(&mut self);
 }

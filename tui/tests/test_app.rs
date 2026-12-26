@@ -222,8 +222,8 @@ fn test_unbound_keys_and_prefix_keys() {
     assert_eq!(fx.app.message(), "C-x-");
     fx.press("C-g");
     assert_eq!(fx.app.message(), "Quit");
-    fx.press("C-x C-z");
-    assert_eq!(fx.app.message(), "C-x C-z is undefined");
+    fx.press("C-x C-y");
+    assert_eq!(fx.app.message(), "C-x C-y is undefined");
     fx.press("C-]");
     assert_eq!(fx.app.message(), "No recursive edit is in progress");
     fx.press("<f5>");
@@ -652,7 +652,7 @@ fn test_query_replace_edits_in_a_recursive_edit() {
     fx.press("a SPC a SPC a");
     fx.press("C-a");
     // C-r で再帰編集に入り, C-M-c で戻る. C-] は, 置き換えを止める
-    fx.feed("a RET X RET C-r C-e z C-x C-z C-z C-M-c y C-r C-]");
+    fx.feed("a RET X RET C-r C-e z C-x C-y C-z C-M-c y C-r C-]");
     fx.press("M-%");
     assert_eq!(fx.text(), "X a az");
     // 正規表現の置換の \, と \#

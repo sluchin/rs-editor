@@ -224,6 +224,7 @@ Emacs との違いは、次のとおりです。
 | (`M-x`) | recover-session | 異常終了したセッションの一覧を dired に出す。行で `C-c C-c` を押すと、そのファイルを 1 つずつ聞いて読み直す |
 | (`M-x`) | recover-this-file | 自動保存のファイルから読み直す。2 つのファイルの一覧を見せて、`yes`、`no`、`diff` (違いを見る)、`help` を聞く |
 | `M-x recentf-mode` | recentf-mode | 最近開いたファイルを覚える (`~/.rseditor.d/recentf`)。初期設定ファイルに `(recentf-mode 1)` と書くと、起動のたびに入る |
+| `C-z`、`C-x C-z` | suspend-frame | 画面版はウィンドウを最小化する。端末版は止めてシェルに戻る (`fg` で再開) |
 | `M-x desktop-save-mode` | desktop-save-mode | 終了時に開いているファイルと位置を保存し、次の起動で戻す (初期設定ファイルに `(desktop-save-mode 1)` を書く) |
 | `M-x desktop-save` | desktop-save | 今の状態を、指定したディレクトリに保存する |
 | `M-x desktop-read` | desktop-read | 保存した状態を読んで、ファイルを開き直す |

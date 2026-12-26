@@ -91,9 +91,9 @@ fn test_mode_line_and_echo_area() {
     assert!(mode_row.iter().all(|c| c.reverse));
     drop(frames);
     // メッセージは, 最後の行. 幅を越えたら切る
-    fx.press("C-x C-z");
+    fx.press("C-x C-y");
     fx.app.draw();
-    assert_eq!(fx.screen()[11], "C-x C-z is undefined");
+    assert_eq!(fx.screen()[11], "C-x C-y is undefined");
     fx.app
         .eval("(message \"あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほ\")")
         .unwrap();

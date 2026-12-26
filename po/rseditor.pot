@@ -13968,6 +13968,13 @@ msgid ""
 "ARGS is optionally the window."
 msgstr ""
 
+#: lisp/window.scm
+msgctxt "function:suspend-frame"
+msgid ""
+"Minimize the window, or suspend the editor on a terminal.\n"
+"On a terminal, go back to the shell; resume with the `fg' command of the shell."
+msgstr ""
+
 #: lisp/winner.scm
 msgctxt "variable:winner--on"
 msgid "True if Winner mode is enabled (`winner-mode' of Emacs; here the name is the command)."
@@ -17330,6 +17337,14 @@ msgid ""
 "Return the position that `forward-word' moves to from POSITION by N words.\n"
 "\n"
 "(forward-word-position POSITION N)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:frame--suspend"
+msgid ""
+"Suspend the editor on a terminal, or minimize the window of the screen.\n"
+"\n"
+"(frame--suspend)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

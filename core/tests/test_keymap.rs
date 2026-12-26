@@ -19,7 +19,7 @@ fn test_lookup() {
     );
     assert_eq!(keymap.lookup(&keys("C-x")), Lookup::Prefix);
     assert_eq!(keymap.lookup(&keys("M-g")), Lookup::Prefix);
-    assert_eq!(keymap.lookup(&keys("C-x C-z")), Lookup::Unbound);
+    assert_eq!(keymap.lookup(&keys("C-x C-y")), Lookup::Unbound);
     assert_eq!(keymap.lookup(&keys("a")), Lookup::Unbound);
 }
 

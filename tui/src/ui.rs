@@ -586,6 +586,10 @@ impl Host for UiHost {
                     .insert(editor.selected_window(), line.saturating_sub(row));
                 Ok(Value::Nil)
             }
+            "frame--suspend" => {
+                self.state().screen.suspend();
+                Ok(Value::Nil)
+            }
             "kill-emacs" => {
                 self.state().quit = true;
                 Ok(Value::Nil)
