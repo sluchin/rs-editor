@@ -37,6 +37,10 @@ pub const FILES: &[(&str, &str)] = &[
         include_str!("../../../lisp/recentf.scm"),
     ),
     (
+        "lisp/desktop.scm",
+        include_str!("../../../lisp/desktop.scm"),
+    ),
+    (
         "lisp/buff-menu.scm",
         include_str!("../../../lisp/buff-menu.scm"),
     ),

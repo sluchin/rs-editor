@@ -434,20 +434,34 @@ fn test_init_file_and_run() {
     let frames = front.frames.lock().unwrap();
     assert_eq!(frames.len(), 2);
     assert!(frames[1].buffers[0].changes[0].insert == "x");
-    // 画面のアプリは, セッションの記録を始める (何も自動保存しなければ, 書かない)
+    // 前のセッションのバッファを戻せなければ, 知らせる
+    let home = tempfile::tempdir().unwrap();
+    std::fs::write(home.path().join(".rseditor.desktop"), "(").unwrap();
+    let init = home.path().join("init.scm");
+    std::fs::write(&init, "(desktop-save-mode 1)").unwrap();
+    let options = Options {
+        init_directory: Some(home.path().display().to_string()),
+        ..Options::default()
+    };
     let front = Arc::new(FakeFront {
         records: true,
         ..FakeFront::default()
     });
     let (_, receiver) = std::sync::mpsc::channel();
     run(
-        front,
-        None,
-        &Options::default(),
+        front.clone(),
+        Some(&init),
+        &options,
         receiver,
         AUTO_SAVE_TIMEOUT,
     )
     .unwrap();
+    let frames = front.frames.lock().unwrap();
+    let messages: Vec<&str> = frames.iter().map(|f| f.message.as_str()).collect();
+    assert!(
+        messages.iter().any(|m| m.starts_with("Desktop: ")),
+        "{messages:?}"
+    );
 }
 
 #[test]

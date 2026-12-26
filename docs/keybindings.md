@@ -224,6 +224,11 @@ Emacs との違いは、次のとおりです。
 | (`M-x`) | recover-session | 異常終了したセッションの一覧を dired に出す。行で `C-c C-c` を押すと、そのファイルを 1 つずつ聞いて読み直す |
 | (`M-x`) | recover-this-file | 自動保存のファイルから読み直す。2 つのファイルの一覧を見せて、`yes`、`no`、`diff` (違いを見る)、`help` を聞く |
 | `M-x recentf-mode` | recentf-mode | 最近開いたファイルを覚える (`~/.rseditor.d/recentf`)。初期設定ファイルに `(recentf-mode 1)` と書くと、起動のたびに入る |
+| `M-x desktop-save-mode` | desktop-save-mode | 終了時に開いているファイルと位置を保存し、次の起動で戻す (初期設定ファイルに `(desktop-save-mode 1)` を書く) |
+| `M-x desktop-save` | desktop-save | 今の状態を、指定したディレクトリに保存する |
+| `M-x desktop-read` | desktop-read | 保存した状態を読んで、ファイルを開き直す |
+| `M-x desktop-remove` | desktop-remove | 保存した状態のファイルを消す |
+| `M-x desktop-clear` | desktop-clear | `*scratch*` と `*Messages*` 以外のバッファを消す |
 | `M-x recentf-open` | recentf-open | 最近のファイルを、補完で選んで開く |
 | `M-x recentf-open-files` | recentf-open-files | 最近のファイルを `*Open Recent*` に出す。数字 (`0` は 10 番目) か `RET` で開き、`q` でやめる |
 

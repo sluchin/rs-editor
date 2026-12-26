@@ -83,6 +83,13 @@ impl App {
         rseditor_core::startup::apply_options(&self.commands, options);
     }
 
+    /// 前のセッションのバッファを戻します (`desktop-save-mode`). 初期設定ファイルのあとで呼びます.
+    pub fn restore_desktop(&self, options: &rseditor_core::startup::Options) {
+        if let Some(error) = rseditor_core::startup::restore_desktop(&self.commands, options) {
+            self.state.lock_recover().message = error;
+        }
+    }
+
     /// このセッションの自動保存のファイルの一覧を書き始める (`recover-session` が読む).
     pub fn start_auto_save_list(&self) {
         let _ = self.commands.eval("(files--start-auto-save-list)");

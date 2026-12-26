@@ -39,6 +39,7 @@ fn main() {
         app.apply_startup(&options);
         app.load_init(init_file.as_deref());
         app.start_auto_save_list();
+        app.restore_desktop(&options);
         app.open_files(&options.files)?;
         app.run();
         rseditor_core::files::delete_session_lists();

@@ -107,6 +107,11 @@ fn test_parse_unknown_arguments_are_files() {
 }
 
 #[test]
+fn test_no_desktop() {
+    assert!(parse(&args(&["--no-desktop"])).unwrap().no_desktop);
+}
+
+#[test]
 fn test_parse_site_and_user_options() {
     let options = parse(&args(&["--no-site-file", "-nsl", "-u", "bob"])).unwrap();
     assert!(options.no_site_file);

@@ -1446,6 +1446,114 @@ msgstr ""
 "補完の候補として示す.\n"
 "ARGS は省略でき, 前置引数の代わりの値を渡す."
 
+#: lisp/desktop.scm
+msgctxt "variable:desktop-base-file-name"
+msgid "Name of the file in which the desktop is saved, without directory."
+msgstr "デスクトップを保存するファイルの名前 (ディレクトリを除く)."
+
+#: lisp/desktop.scm
+msgctxt "variable:desktop-dirname"
+msgid "The directory of the desktop file in use, or #f when none has been read or saved."
+msgstr "使っているデスクトップのファイルのディレクトリ. まだ読みも保存もしていなければ #f."
+
+#: lisp/desktop.scm
+msgctxt "variable:desktop--enabled"
+msgid "Non-#f while `desktop-save-mode' is on."
+msgstr "`desktop-save-mode' が有効な間は #f でない."
+
+#: lisp/desktop.scm
+msgctxt "function:desktop-save-mode"
+msgid ""
+"Toggle saving the buffers from one session to another (Desktop Save mode).\n"
+"While the mode is on, the files being visited, the Dired buffers, the positions\n"
+"and the current buffer are saved when the editor exits.  They are restored at\n"
+"the next start if the init file has (desktop-save-mode 1).\n"
+"With a positive argument, turn it on; otherwise turn it off.\n"
+"ARGS is optionally that argument."
+msgstr ""
+"バッファを次のセッションに引き継ぐ (Desktop Save モード) かを切り替える.\n"
+"モードが有効な間は, エディタを終えるときに, 訪れているファイル, Dired のバッファ, 位置, 選んでいるバッファを保存する.\n"
+"初期設定ファイルに (desktop-save-mode 1) があれば, 次の起動で戻す.\n"
+"引数が正なら有効に, そうでなければ無効にする.\n"
+"ARGS は, 省けるその引数."
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--file"
+msgid "Return the name of the desktop file in DIR."
+msgstr "DIR のデスクトップのファイルの名前を返す."
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--directory"
+msgid "Return DIR as an absolute directory name, ending in a slash."
+msgstr "DIR を, `/' で終わる絶対パスのディレクトリ名にして返す."
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--entry"
+msgid "Return (FILE POSITION) for the buffer NAME, or #f if it is not saved."
+msgstr "バッファ NAME の (FILE POSITION) を返す. 保存しないバッファなら #f."
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--data"
+msgid "Return what is saved: the current file and the list of (FILE POSITION)."
+msgstr "保存する内容を返す: 今のファイルと, (FILE POSITION) のリスト."
+
+#: lisp/desktop.scm
+msgctxt "function:desktop-save"
+msgid ""
+"Save the state of the editor in a desktop file in directory DIRNAME.\n"
+"Interactively, read DIRNAME in the minibuffer.\n"
+"ARGS is optionally the directory and, if non-#f, not to show a message."
+msgstr ""
+"ディレクトリ DIRNAME のデスクトップのファイルに, エディタの状態を保存する.\n"
+"対話で呼んだときは, DIRNAME をミニバッファで読む.\n"
+"ARGS は, 省けるディレクトリと, #f でなければメッセージを出さない指定."
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--restore-file"
+msgid "Visit the file of ENTRY and move to its position.  Return #f if it is missing."
+msgstr "ENTRY のファイルを訪れて, 保存した位置へ移る. ファイルが無ければ #f を返す."
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--report"
+msgid "Tell how many buffers were RESTORED and how many FAILED."
+msgstr "戻したバッファの数 RESTORED と, 失敗した数 FAILED を知らせる."
+
+#: lisp/desktop.scm
+msgctxt "function:desktop-read"
+msgid ""
+"Read the desktop file in directory DIRNAME and visit the files saved in it.\n"
+"Without DIRNAME, look in `user-emacs-directory'.  Files that no longer exist are\n"
+"left out.\n"
+"ARGS is optionally the directory."
+msgstr ""
+"ディレクトリ DIRNAME のデスクトップのファイルを読み, 保存されたファイルを訪れる.\n"
+"DIRNAME が無ければ, `user-emacs-directory' を見る. 無くなったファイルは除く.\n"
+"ARGS は, 省けるディレクトリ."
+
+#: lisp/desktop.scm
+msgctxt "function:desktop-remove"
+msgid "Delete the desktop file in `desktop-dirname', and forget the directory."
+msgstr "`desktop-dirname' のデスクトップのファイルを消し, ディレクトリを忘れる."
+
+#: lisp/desktop.scm
+msgctxt "function:desktop-clear"
+msgid "Kill all the buffers except *scratch* and *Messages*, and keep one window."
+msgstr "*scratch* と *Messages* 以外のバッファを全て消し, ウィンドウを 1 つにする."
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--kill"
+msgid ""
+"Save the desktop when the editor exits, if `desktop-save-mode' is on.\n"
+"Ask first when there is no desktop file yet."
+msgstr ""
+"`desktop-save-mode' が有効なら, エディタを終えるときにデスクトップを保存する.\n"
+"デスクトップのファイルがまだ無ければ, 先に聞く."
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--after-init"
+msgid "Restore the desktop after the init file, or turn the mode off if NO-DESKTOP."
+msgstr "初期設定ファイルのあとでデスクトップを戻す. NO-DESKTOP なら, モードを切る."
+
 #: lisp/dired-aux.scm
 msgctxt "function:dired-aux--run"
 msgid "Run the shell COMMAND in the directory of the Dired buffer.  Return (STATUS OUTPUT)."
@@ -15323,6 +15431,20 @@ msgstr ""
 "FUNCTION を, 残りの引数で呼ぶ.\n"
 "ARGUMENTS は FUNCTION に渡す."
 
+#: lisp/subr.scm
+msgctxt "variable:kill-emacs-hook"
+msgid "Hook run by `kill-emacs' before the editor exits."
+msgstr "`kill-emacs' が, エディタを終える前に動かすフック."
+
+#: lisp/subr.scm
+msgctxt "function:kill-emacs"
+msgid ""
+"Exit the editor, after running `kill-emacs-hook'.\n"
+"ARGS is optionally the exit status."
+msgstr ""
+"`kill-emacs-hook' を動かしてから, エディタを終える.\n"
+"ARGS は, 省ける終了コード."
+
 #: lisp/tab-bar.scm
 msgctxt "variable:tab-bar--tabs"
 msgid ""
@@ -17015,6 +17137,46 @@ msgstr "\"%s\" の動的な展開は見つかりません"
 #: lisp/dabbrev.scm
 msgid "No dynamic expansion for \"%s\" found in this-buffer"
 msgstr "\"%s\" の動的な展開は、このバッファに見つかりません"
+
+#: lisp/desktop.scm
+msgid "Desktop-Save mode enabled"
+msgstr "Desktop-Save モードを有効にしました"
+
+#: lisp/desktop.scm
+msgid "Desktop-Save mode disabled"
+msgstr "Desktop-Save モードを無効にしました"
+
+#: lisp/desktop.scm
+msgid "Directory to save desktop file in: "
+msgstr "デスクトップのファイルを保存するディレクトリ: "
+
+#: lisp/desktop.scm
+msgid "Desktop saved in %s"
+msgstr "デスクトップを %s に保存しました"
+
+#: lisp/desktop.scm
+msgid "Desktop: %d buffer restored."
+msgstr "デスクトップ: %d 個のバッファを戻しました."
+
+#: lisp/desktop.scm
+msgid "Desktop: %d buffers restored."
+msgstr "デスクトップ: %d 個のバッファを戻しました."
+
+#: lisp/desktop.scm
+msgid "Desktop: %d buffer restored, %d failed to restore."
+msgstr "デスクトップ: %d 個のバッファを戻しました. %d 個は戻せませんでした."
+
+#: lisp/desktop.scm
+msgid "Desktop: %d buffers restored, %d failed to restore."
+msgstr "デスクトップ: %d 個のバッファを戻しました. %d 個は戻せませんでした."
+
+#: lisp/desktop.scm
+msgid "No desktop file."
+msgstr "デスクトップのファイルがありません."
+
+#: lisp/desktop.scm
+msgid "Save desktop? "
+msgstr "デスクトップを保存しますか? "
 
 #: lisp/dired-aux.scm
 msgid "%s: %s"
@@ -22962,38 +23124,6 @@ msgstr ""
 "KEY がマウスで始まるキー列なら, 使うキーマップは, バッファに対するクリックしたマウスの位置と, 文字列のローカルのキーマップがあるかどうかによる.\n"
 "\n"
 "省ける引数 POSITION が nil でなければ, `event-start' と `event-end' が返すマウスの位置を指定し, KEY でなく, その位置に結び付いたキーマップで引く. 数かマーカーでもよく, その場合は, ポイントでなく, 指定したバッファの位置のキーマップのプロパティを使う."
-
-#: core/src/scheme/emacs_docs.rs
-msgctxt "function:kill-emacs"
-msgid ""
-"Exit the Emacs job and kill it.\n"
-"If ARG is an integer, return ARG as the exit program code.\n"
-"If ARG is a string, stuff it as keyboard input.\n"
-"Any other value of ARG, or ARG omitted, means return an\n"
-"exit code that indicates successful program termination.\n"
-"\n"
-"If RESTART is non-nil, instead of just exiting at the end, start a new\n"
-"Emacs process, using the same command line arguments as the currently\n"
-"running Emacs process.\n"
-"\n"
-"This function is called upon receipt of the signals SIGTERM\n"
-"or SIGHUP, and upon SIGINT in batch mode.  (Other fatal signals\n"
-"shut down Emacs without calling this function.)\n"
-"\n"
-"The value of `kill-emacs-hook', if not void, is a list of functions\n"
-"(of no args), all of which are called before Emacs is actually\n"
-"killed."
-msgstr ""
-"Emacs のジョブを終わらせて殺す.\n"
-"ARG が整数なら, ARG をプログラムの終了コードとして返す.\n"
-"ARG が文字列なら, キーボードの入力として詰め込む.\n"
-"それ以外の ARG や, ARG を省いたときは, プログラムが成功して終わったことを示す終了コードを返す.\n"
-"\n"
-"RESTART が nil でなければ, 終わるだけでなく, 今動いている Emacs のプロセスと同じコマンドラインの引数で, 新しい Emacs のプロセスを始める.\n"
-"\n"
-"この関数は, シグナル SIGTERM と SIGHUP を受けたときと, バッチモードで SIGINT を受けたときに呼ばれる (他の致命的なシグナルは, この関数を呼ばずに Emacs を止める).\n"
-"\n"
-"`kill-emacs-hook' の値は, void でなければ, 関数 (引数なし) のリスト. Emacs を実際に殺す前に, その全てを呼ぶ."
 
 #: core/src/scheme/emacs_docs.rs
 msgctxt "function:length"

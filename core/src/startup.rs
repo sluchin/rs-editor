@@ -17,6 +17,8 @@ pub struct Options {
     pub no_init_file: bool,
     /// 始めの画面を出さない (`--no-splash`, `-Q`, `--quick`).
     pub no_splash: bool,
+    /// 前のセッションのバッファを戻さない (`--no-desktop`).
+    pub no_desktop: bool,
     /// 初期設定ファイルの失敗で, 細かい知らせを出す (`--debug-init`).
     pub debug_init: bool,
     /// 始めのディレクトリ (`--chdir`).
@@ -54,6 +56,7 @@ pub fn parse(args: &[String]) -> Result<Options, String> {
                 options.no_site_file = true;
                 options.no_site_lisp = true;
             }
+            "--no-desktop" | "-no-desktop" => options.no_desktop = true,
             "--no-site-file" | "-no-site-file" => options.no_site_file = true,
             "--no-site-lisp" | "-no-site-lisp" | "-nsl" => options.no_site_lisp = true,
             "--user" | "-user" | "-u" => options.user = Some(value(arg, rest.next())?),
@@ -267,6 +270,26 @@ pub fn apply_options<U: Host + LoopUi>(commands: &CommandLoop<U>, options: &Opti
         }
     }
     load_site_start(commands, options, Path::new(SITE_LISP_DIR));
+}
+
+/// 初期設定ファイルのあとで, 前のセッションのバッファを戻します (`desktop-save-mode`).
+/// `--no-desktop` では戻さず, モードも切ります. 失敗はエコー領域に出します.
+///
+/// # Arguments
+///
+/// * `commands` - コマンドの評価.
+/// * `options` - 起動の引数.
+///
+/// # Returns
+///
+/// 失敗したときは, そのメッセージ.
+pub fn restore_desktop<U: Host + LoopUi>(
+    commands: &CommandLoop<U>,
+    options: &Options,
+) -> Option<String> {
+    let flag = if options.no_desktop { "#t" } else { "#f" };
+    let result = commands.eval(&format!("(desktop--after-init {flag})"));
+    result.err().map(|error| format!("Desktop: {error}"))
 }
 
 /// 全ての利用者の初期設定 (`site-start.scm`) を読みます (Emacs の `site-start.el`).

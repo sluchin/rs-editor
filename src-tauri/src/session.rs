@@ -593,6 +593,13 @@ impl<F: Front> Session<F> {
         }
     }
 
+    /// 前のセッションのバッファを戻します (`desktop-save-mode`). 初期設定ファイルのあとで呼びます.
+    pub fn restore_desktop(&mut self, options: &Options) {
+        if let Some(error) = rseditor_core::startup::restore_desktop(&self.commands, options) {
+            self.host().ui().show_message(&error);
+        }
+    }
+
     /// 初期設定ファイルを読みます (`user-init-file` にする). 無ければ何もしません.
     /// 失敗したら, エコー領域と `*Warnings*` に出します (Emacs と同じ).
     pub fn load_init(&mut self, path: Option<&Path>) {
@@ -758,6 +765,7 @@ pub fn run<F: Front>(
     session.load_init(init_file);
     if records {
         let _ = session.eval("(files--start-auto-save-list)");
+        session.restore_desktop(startup);
     }
     session.send_project_root();
     session.open_files(&startup.files);

@@ -160,3 +160,14 @@ B is the second string."
   "Call FUNCTION with the remaining arguments.
 ARGUMENTS are passed to FUNCTION."
   (apply function arguments))
+
+(define kill-emacs-hook '()
+  "Hook run by `kill-emacs' before the editor exits.")
+
+(define simple--kill-emacs kill-emacs)
+
+(define (kill-emacs . args)
+  "Exit the editor, after running `kill-emacs-hook'.
+ARGS is optionally the exit status."
+  (run-hooks 'kill-emacs-hook)
+  (apply simple--kill-emacs args))

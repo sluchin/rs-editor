@@ -1170,6 +1170,101 @@ msgid ""
 "ARGS is optionally the argument used instead of the prefix argument."
 msgstr ""
 
+#: lisp/desktop.scm
+msgctxt "variable:desktop-base-file-name"
+msgid "Name of the file in which the desktop is saved, without directory."
+msgstr ""
+
+#: lisp/desktop.scm
+msgctxt "variable:desktop-dirname"
+msgid "The directory of the desktop file in use, or #f when none has been read or saved."
+msgstr ""
+
+#: lisp/desktop.scm
+msgctxt "variable:desktop--enabled"
+msgid "Non-#f while `desktop-save-mode' is on."
+msgstr ""
+
+#: lisp/desktop.scm
+msgctxt "function:desktop-save-mode"
+msgid ""
+"Toggle saving the buffers from one session to another (Desktop Save mode).\n"
+"While the mode is on, the files being visited, the Dired buffers, the positions\n"
+"and the current buffer are saved when the editor exits.  They are restored at\n"
+"the next start if the init file has (desktop-save-mode 1).\n"
+"With a positive argument, turn it on; otherwise turn it off.\n"
+"ARGS is optionally that argument."
+msgstr ""
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--file"
+msgid "Return the name of the desktop file in DIR."
+msgstr ""
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--directory"
+msgid "Return DIR as an absolute directory name, ending in a slash."
+msgstr ""
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--entry"
+msgid "Return (FILE POSITION) for the buffer NAME, or #f if it is not saved."
+msgstr ""
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--data"
+msgid "Return what is saved: the current file and the list of (FILE POSITION)."
+msgstr ""
+
+#: lisp/desktop.scm
+msgctxt "function:desktop-save"
+msgid ""
+"Save the state of the editor in a desktop file in directory DIRNAME.\n"
+"Interactively, read DIRNAME in the minibuffer.\n"
+"ARGS is optionally the directory and, if non-#f, not to show a message."
+msgstr ""
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--restore-file"
+msgid "Visit the file of ENTRY and move to its position.  Return #f if it is missing."
+msgstr ""
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--report"
+msgid "Tell how many buffers were RESTORED and how many FAILED."
+msgstr ""
+
+#: lisp/desktop.scm
+msgctxt "function:desktop-read"
+msgid ""
+"Read the desktop file in directory DIRNAME and visit the files saved in it.\n"
+"Without DIRNAME, look in `user-emacs-directory'.  Files that no longer exist are\n"
+"left out.\n"
+"ARGS is optionally the directory."
+msgstr ""
+
+#: lisp/desktop.scm
+msgctxt "function:desktop-remove"
+msgid "Delete the desktop file in `desktop-dirname', and forget the directory."
+msgstr ""
+
+#: lisp/desktop.scm
+msgctxt "function:desktop-clear"
+msgid "Kill all the buffers except *scratch* and *Messages*, and keep one window."
+msgstr ""
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--kill"
+msgid ""
+"Save the desktop when the editor exits, if `desktop-save-mode' is on.\n"
+"Ask first when there is no desktop file yet."
+msgstr ""
+
+#: lisp/desktop.scm
+msgctxt "function:desktop--after-init"
+msgid "Restore the desktop after the init file, or turn the mode off if NO-DESKTOP."
+msgstr ""
+
 #: lisp/dired-aux.scm
 msgctxt "function:dired-aux--run"
 msgid "Run the shell COMMAND in the directory of the Dired buffer.  Return (STATUS OUTPUT)."
@@ -12799,6 +12894,18 @@ msgid ""
 "ARGUMENTS are passed to FUNCTION."
 msgstr ""
 
+#: lisp/subr.scm
+msgctxt "variable:kill-emacs-hook"
+msgid "Hook run by `kill-emacs' before the editor exits."
+msgstr ""
+
+#: lisp/subr.scm
+msgctxt "function:kill-emacs"
+msgid ""
+"Exit the editor, after running `kill-emacs-hook'.\n"
+"ARGS is optionally the exit status."
+msgstr ""
+
 #: lisp/tab-bar.scm
 msgctxt "variable:tab-bar--tabs"
 msgid ""
@@ -14212,6 +14319,46 @@ msgstr ""
 
 #: lisp/dabbrev.scm
 msgid "No dynamic expansion for \"%s\" found in this-buffer"
+msgstr ""
+
+#: lisp/desktop.scm
+msgid "Desktop-Save mode enabled"
+msgstr ""
+
+#: lisp/desktop.scm
+msgid "Desktop-Save mode disabled"
+msgstr ""
+
+#: lisp/desktop.scm
+msgid "Directory to save desktop file in: "
+msgstr ""
+
+#: lisp/desktop.scm
+msgid "Desktop saved in %s"
+msgstr ""
+
+#: lisp/desktop.scm
+msgid "Desktop: %d buffer restored."
+msgstr ""
+
+#: lisp/desktop.scm
+msgid "Desktop: %d buffers restored."
+msgstr ""
+
+#: lisp/desktop.scm
+msgid "Desktop: %d buffer restored, %d failed to restore."
+msgstr ""
+
+#: lisp/desktop.scm
+msgid "Desktop: %d buffers restored, %d failed to restore."
+msgstr ""
+
+#: lisp/desktop.scm
+msgid "No desktop file."
+msgstr ""
+
+#: lisp/desktop.scm
+msgid "Save desktop? "
 msgstr ""
 
 #: lisp/dired-aux.scm
@@ -19235,28 +19382,6 @@ msgid ""
 "occurs in the keymaps associated with it instead of KEY.  It can also\n"
 "be a number or marker, in which case the keymap properties at the\n"
 "specified buffer position instead of point are used."
-msgstr ""
-
-#: core/src/scheme/emacs_docs.rs
-msgctxt "function:kill-emacs"
-msgid ""
-"Exit the Emacs job and kill it.\n"
-"If ARG is an integer, return ARG as the exit program code.\n"
-"If ARG is a string, stuff it as keyboard input.\n"
-"Any other value of ARG, or ARG omitted, means return an\n"
-"exit code that indicates successful program termination.\n"
-"\n"
-"If RESTART is non-nil, instead of just exiting at the end, start a new\n"
-"Emacs process, using the same command line arguments as the currently\n"
-"running Emacs process.\n"
-"\n"
-"This function is called upon receipt of the signals SIGTERM\n"
-"or SIGHUP, and upon SIGINT in batch mode.  (Other fatal signals\n"
-"shut down Emacs without calling this function.)\n"
-"\n"
-"The value of `kill-emacs-hook', if not void, is a list of functions\n"
-"(of no args), all of which are called before Emacs is actually\n"
-"killed."
 msgstr ""
 
 #: core/src/scheme/emacs_docs.rs

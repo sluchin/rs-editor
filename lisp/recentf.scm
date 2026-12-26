@@ -1,7 +1,7 @@
 ;;; recentf.scm --- keep track of recently opened files -*- scheme -*-
 
 ;; Emacs の recentf.el に当たるもの (`recentf-mode`, `recentf-open`, `recentf-open-files`).
-;; `kill-emacs-hook` が無いので, 一覧は変わるたびに `recentf-save-file` に書く.
+;; 異常終了でも失わないように, 一覧は変わるたびに `recentf-save-file` に書く.
 
 (define recentf-max-saved-items 20
   "Maximum number of items of the recent list that are saved.")
