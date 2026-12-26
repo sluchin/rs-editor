@@ -440,7 +440,7 @@ rs-filer のキーとの違いは [dired_vs_rs_filer.md](dired_vs_rs_filer.md) �
 | `C-x C-q` | dired-toggle-read-only | 一覧を編集して名前を変える (wdired。`C-c C-c` で確定、`C-c ESC` か `C-c C-k` で取り消し。名前より前 (印、権限、日付) と、リンクの矢印は読み込み専用で、行の最初の変更の後から効く。権限は、`wdired-allow-to-change-permissions` が真のときだけ書き換える) | 一部 |
 | `C-/` / `C-x u` | dired-undo | マークなどを元に戻す | 実装済み |
 | `M-s f C-s` / `M-s f C-M-s` | dired-isearch-filenames(-regexp) | ファイル名だけを isearch | 実装済み |
-| `M-s a C-s` / `M-s a C-M-s` | dired-do-isearch(-regexp) | マークしたファイルの中身を isearch | 実装済み (失敗した後の `C-s` で、次のファイルへ移る) |
+| `M-s a C-s` / `M-s a C-M-s` | dired-do-isearch(-regexp) | マークしたファイルの中身を isearch | 実装済み (一致が無くなった後の `C-s` で、一致のある次のファイルへ移る。`DEL` は前のファイルに戻る) |
 | `?` | dired-summary | 主なキーを 1 行で表示 | 実装済み |
 | `h` | describe-mode | dired の説明を表示 | 実装済み (`C-h m` と同じ) |
 | `q` | quit-window | dired のウィンドウを閉じる | 実装済み |

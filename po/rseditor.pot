@@ -5862,23 +5862,24 @@ msgid "Search from point for the search string.  Return #t (point moved to the m
 msgstr ""
 
 #: lisp/isearch.scm
-msgctxt "function:isearch--search"
-msgid "Do the search with the current search string."
-msgstr ""
-
-#: lisp/isearch.scm
-msgctxt "function:isearch--looking-at"
-msgid "Return #t if the search string matches at point."
-msgstr ""
-
-#: lisp/isearch.scm
 msgctxt "variable:isearch-multi-files"
 msgid "List of the files that the Isearch in progress goes through, or #f for the current buffer only."
 msgstr ""
 
 #: lisp/isearch.scm
-msgctxt "function:isearch--multi-next"
-msgid "Go to the next (previous when searching backward) file of `isearch-multi-files', wrapping at the end."
+msgctxt "function:isearch--multi-search"
+msgid ""
+"Search the files after the current one (before it when searching backward).\n"
+"The first failure in a buffer only says so; the next search goes on to the other files,\n"
+"skipping those without a match.  Return #t after moving to a match, or #f."
+msgstr ""
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--multi-wrap"
+msgid ""
+"Wrap the search of several files.\n"
+"The first time only lets the next search leave the current buffer.  After the last file,\n"
+"go to the first one (to the last one when searching backward)."
 msgstr ""
 
 #: lisp/isearch.scm
@@ -5886,6 +5887,16 @@ msgctxt "function:isearch-multi-files-search"
 msgid ""
 "Do an Isearch through FILES, in this order, starting with the first one.\n"
 "REGEXP is true to search for a regexp."
+msgstr ""
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--search"
+msgid "Do the search with the current search string."
+msgstr ""
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--looking-at"
+msgid "Return #t if the search string matches at point."
 msgstr ""
 
 #: lisp/isearch.scm

@@ -31,10 +31,16 @@
 
 (define (isearch--get-state)
   (list isearch--string (point) isearch--success isearch--forward isearch--other-end
-        isearch--wrapped isearch--barrier isearch--error isearch--fold isearch--function isearch--regexp))
+        isearch--wrapped isearch--barrier isearch--error isearch--fold isearch--function isearch--regexp
+        (buffer-name) isearch--multi-index))
 
 (define (isearch--set-state st)
   (set! isearch--string (list-ref st 0))
+  ;; 複数のファイルを探しているときは, そのときのバッファに戻す
+  (unless (equal? (list-ref st 11) (buffer-name))
+    (switch-to-buffer (list-ref st 11))
+    (set! isearch--multi-index (list-ref st 12))
+    (set! isearch--multi-leaving #t))
   (goto-char (list-ref st 1))
   (set! isearch--success (list-ref st 2))
   (set! isearch--forward (list-ref st 3))
@@ -116,6 +122,64 @@ It is called with the beginning and the end of a match, and returns #f to skip t
               found))
       (error (set! isearch--error "incomplete input") 'error))))
 
+(define isearch-multi-files #f
+  "List of the files that the Isearch in progress goes through, or #f for the current buffer only.")
+
+(define isearch--multi-index 0)
+
+;; 次に一致が無ければ, 次のファイルへ進むなら #t (Emacs の multi-isearch-current-buffer が nil でないこと)
+(define isearch--multi-leaving #f)
+
+(define (isearch--multi-search)
+  "Search the files after the current one (before it when searching backward).
+The first failure in a buffer only says so; the next search goes on to the other files,
+skipping those without a match.  Return #t after moving to a match, or #f."
+  (if (not isearch--multi-leaving)
+      (begin (set! isearch--error "repeat for next buffer") #f)
+      (let loop ((index (+ isearch--multi-index (if isearch--forward 1 -1))))
+        (if (or (< index 0) (>= index (length isearch-multi-files)))
+            (begin (set! isearch--error "end of multi") #f)
+            (let* ((buffer (find-file-noselect (list-ref isearch-multi-files index)))
+                   (found (with-current-buffer buffer
+                            (save-excursion
+                              (goto-char (if isearch--forward (point-min) (point-max)))
+                              (and (isearch--search-string) (point))))))
+              (if found
+                  (begin
+                    (set! isearch--multi-index index)
+                    (switch-to-buffer buffer)
+                    (set! isearch--opoint (if isearch--forward (point-min) (point-max)))
+                    (set! isearch--barrier isearch--opoint)
+                    (goto-char found)
+                    #t)
+                  (loop (+ index (if isearch--forward 1 -1)))))))))
+
+(define (isearch--multi-wrap)
+  "Wrap the search of several files.
+The first time only lets the next search leave the current buffer.  After the last file,
+go to the first one (to the last one when searching backward)."
+  (if isearch--multi-leaving
+      (begin
+        (set! isearch--multi-index (if isearch--forward 0 (- (length isearch-multi-files) 1)))
+        (find-file (list-ref isearch-multi-files isearch--multi-index))
+        (goto-char (if isearch--forward (point-min) (point-max))))
+      (begin
+        (set! isearch--multi-leaving #t)
+        (set! isearch--wrapped #f))))
+
+(define (isearch-multi-files-search files regexp)
+  "Do an Isearch through FILES, in this order, starting with the first one.
+REGEXP is true to search for a regexp."
+  (let ((saved isearch-multi-files))
+    (set! isearch-multi-files files)
+    (set! isearch--multi-index 0)
+    (set! isearch--multi-leaving #f)
+    (find-file (car files))
+    (goto-char (point-min))
+    (unwind-protect
+        (isearch-mode #t regexp #f)
+      (set! isearch-multi-files saved))))
+
 (define (isearch--search)
   "Do the search with the current search string."
   (let ((saved case-fold-search)
@@ -124,6 +188,9 @@ It is called with the beginning and the end of a match, and returns #f to skip t
     (set! case-fold-search isearch--fold)
     (set! isearch--error #f)
     (set! found (isearch--search-string))
+    (when (and isearch-multi-files (not (eq? found 'error)))
+      (cond (found (set! isearch--multi-leaving #f))
+            ((isearch--multi-search) (set! isearch--multi-leaving #t) (set! found #t))))
     (set! case-fold-search saved)
     ;; 正規表現が誤っていれば, 成功のままにして, 何も変えない (Emacs は, 本体を途中でやめる)
     (when (not (eq? found 'error))
@@ -165,32 +232,6 @@ It is called with the beginning and the end of a match, and returns #f to skip t
       (set! case-fold-search saved)
       result)))
 
-(define isearch-multi-files #f
-  "List of the files that the Isearch in progress goes through, or #f for the current buffer only.")
-
-(define isearch--multi-index 0)
-
-(define (isearch--multi-next)
-  "Go to the next (previous when searching backward) file of `isearch-multi-files', wrapping at the end."
-  (let* ((n (length isearch-multi-files))
-         (next (+ isearch--multi-index (if isearch--forward 1 -1))))
-    (set! isearch--multi-index (modulo next n))
-    (when (or (< next 0) (>= next n)) (set! isearch--wrapped #t))
-    (find-file (list-ref isearch-multi-files isearch--multi-index))
-    (goto-char (if isearch--forward (point-min) (point-max)))))
-
-(define (isearch-multi-files-search files regexp)
-  "Do an Isearch through FILES, in this order, starting with the first one.
-REGEXP is true to search for a regexp."
-  (let ((saved isearch-multi-files))
-    (set! isearch-multi-files files)
-    (set! isearch--multi-index 0)
-    (find-file (car files))
-    (goto-char (point-min))
-    (unwind-protect
-        (isearch-mode #t regexp #f)
-      (set! isearch-multi-files saved))))
-
 (define (isearch--repeat forward)
   (if (eq? isearch--forward forward)
       (if (equal? isearch--string "")
@@ -199,10 +240,10 @@ REGEXP is true to search for a regexp."
                 (set! isearch--error "No previous search string")
                 (set! isearch--string (car ring))))
           (if (not isearch--success)
-              (if isearch-multi-files
-                  (isearch--multi-next)
-                  (begin
-                    (set! isearch--wrapped #t)
+              (begin
+                (set! isearch--wrapped #t)
+                (if isearch-multi-files
+                    (isearch--multi-wrap)
                     (goto-char (if isearch--forward (point-min) (point-max)))))))
       (begin
         (set! isearch--forward (not isearch--forward))
@@ -453,6 +494,7 @@ If YANKED is false, the last key did not yank, and M-y adds the last kill like C
                                 (if (eq? isearch--adjusted #t) "pending " "")
                                 (if isearch--wrapped "wrapped " "")
                                 (if (and (not isearch--success) (not isearch--fold)) "case-sensitive " "")
+                                (if isearch-multi-files "multi-file " "")
                                 (if isearch--regexp "regexp " "")
                                 (cond ((eq? isearch--function 'symbol) "symbol ") ((eq? isearch--function 'word) "word ") (else ""))
                                 "I-search" (if isearch--forward "" " backward") ": "))

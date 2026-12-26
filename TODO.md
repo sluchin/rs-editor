@@ -190,7 +190,8 @@
   7. [ ] 開始行の `available`: Emacs 30 は `dired-free-space` が `first` で、`total used in directory N available M` を出す
      (バッチでは `total` の行が出ないので、比べられない)。`file-system-info` (statvfs) が無いので、未実装として残す。
   8. [ ] `B`: バイトコンパイラは無いので、構文を調べるだけ (Emacs と違う点として残す)。
-  9. [ ] `M-s a C-s`: Emacs のバッチでは比べられないので、Emacs を画面で動かして、ファイルの切り替えの順と、`wrapped` の出し方を確かめる。
+  9. [x] `M-s a C-s`: Emacs を端末で動かして、ファイルの切り替えの順と `wrapped` の出し方を確かめ、同じにした (`tui/tests/test_multi_isearch.rs`)。
+     一致が無くなると `[repeat for next buffer]`、次の `C-s` で一致のあるファイルへ移り、最後のファイルの後は `[end of multi]` を出してから先頭に戻る。`DEL` は前のファイルに戻る。
   10. [ ] `V` (run-mail)、`C-t` (image-dired): このエディタにメールと画像が入るまで、未実装。
 - [ ] dired: Emacs 30 は、始めの行に空きの量 (`available`) を出す。今は出さない。
 - [x] dired の `v` (dired-view-file): `lisp/view.scm` の view-mode で開く (`SPC`、`DEL`、`q`、`e`)。Emacs の view-mode にある `s`、`r` (検索の別名)、`m`、`'` (しおり)、`h` は無い。`RET` と `y` は、Emacs は窓を 1 行送るが、ここは点を 1 行動かす。

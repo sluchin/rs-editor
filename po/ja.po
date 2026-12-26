@@ -6886,24 +6886,31 @@ msgid "Search from point for the search string.  Return #t (point moved to the m
 msgstr "点から検索の文字列を検索する. 一致すれば (点を一致の位置へ動かして) #t を, 無ければ #f を返す."
 
 #: lisp/isearch.scm
-msgctxt "function:isearch--search"
-msgid "Do the search with the current search string."
-msgstr "今の検索の文字列で検索する."
-
-#: lisp/isearch.scm
-msgctxt "function:isearch--looking-at"
-msgid "Return #t if the search string matches at point."
-msgstr "検索の文字列が点の位置で一致すれば #t を返す."
-
-#: lisp/isearch.scm
 msgctxt "variable:isearch-multi-files"
 msgid "List of the files that the Isearch in progress goes through, or #f for the current buffer only."
 msgstr "動いている isearch が通るファイルのリスト. 今のバッファだけなら #f."
 
 #: lisp/isearch.scm
-msgctxt "function:isearch--multi-next"
-msgid "Go to the next (previous when searching backward) file of `isearch-multi-files', wrapping at the end."
-msgstr "`isearch-multi-files' の次の (後ろへ探すなら前の) ファイルへ動く. 端まで行ったら, 反対の端へ回る."
+msgctxt "function:isearch--multi-search"
+msgid ""
+"Search the files after the current one (before it when searching backward).\n"
+"The first failure in a buffer only says so; the next search goes on to the other files,\n"
+"skipping those without a match.  Return #t after moving to a match, or #f."
+msgstr ""
+"今のファイルより後 (後ろ向きに探すときは前) のファイルを探す.\n"
+"バッファで初めて失敗したときは知らせるだけで, 次に探すと, 一致の無いファイルを飛ばして\n"
+"ほかのファイルへ進む. 一致に移ったら #t, そうでなければ #f を返す."
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--multi-wrap"
+msgid ""
+"Wrap the search of several files.\n"
+"The first time only lets the next search leave the current buffer.  After the last file,\n"
+"go to the first one (to the last one when searching backward)."
+msgstr ""
+"複数のファイルの検索を, 先頭に戻す.\n"
+"初めは, 次の検索で今のバッファを出られるようにするだけ. 最後のファイルの後は,\n"
+"最初のファイル (後ろ向きに探すときは最後のファイル) に移る."
 
 #: lisp/isearch.scm
 msgctxt "function:isearch-multi-files-search"
@@ -6913,6 +6920,16 @@ msgid ""
 msgstr ""
 "FILES を順に通して, 最初のものから isearch する.\n"
 "REGEXP が真なら正規表現で探す."
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--search"
+msgid "Do the search with the current search string."
+msgstr "今の検索の文字列で検索する."
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--looking-at"
+msgid "Return #t if the search string matches at point."
+msgstr "検索の文字列が点の位置で一致すれば #t を返す."
 
 #: lisp/isearch.scm
 msgctxt "variable:isearch-lazy-highlight"
