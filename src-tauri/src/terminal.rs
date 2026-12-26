@@ -40,7 +40,7 @@ pub struct TerminalExit {
 ///
 /// 起動するシェル. 決められなければ, 理由の文字列.
 pub fn terminal_shell(detected: &[MingwShell], default_shell: &str) -> Result<Shell, String> {
-    rs_pty::shell::resolve(None, &[], detected, default_shell)
+    Ok(rs_pty::shell::resolve(None, &[], detected, default_shell)?)
 }
 
 /// シェルを起動するディレクトリを決めます.
@@ -138,7 +138,7 @@ pub fn write_terminal(
     id: u32,
     data: String,
 ) -> Result<(), String> {
-    state.write(id, &data)
+    Ok(state.write(id, &data)?)
 }
 
 /// 疑似端末の大きさを変えます.
@@ -162,7 +162,7 @@ pub fn resize_terminal(
     rows: u16,
     cols: u16,
 ) -> Result<(), String> {
-    state.resize(id, rows, cols)
+    Ok(state.resize(id, rows, cols)?)
 }
 
 /// 疑似端末を終了します. 起動していなければ, 何もしません.

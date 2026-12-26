@@ -7,7 +7,7 @@ import type { ReactElement } from 'react'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 import log from 'loglevel'
-import { t } from '../lib/i18n'
+import { t, translateMessage } from '../lib/i18n'
 import { createKeyHandler } from '../lib/terminalKeys'
 import {
   onTerminalExit,
@@ -121,7 +121,9 @@ export default function TerminalView({
       })
       .catch((e) => {
         log.error('start_terminal failed', e)
-        terminal.write(`\r\n[${t('Could not start the shell: {error}', { error: String(e) })}]\r\n`)
+        terminal.write(
+          `\r\n[${t('Could not start the shell: {error}', { error: translateMessage(String(e)) })}]\r\n`,
+        )
       })
 
     const refit = (): void => {

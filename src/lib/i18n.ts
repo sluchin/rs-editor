@@ -42,6 +42,16 @@ const JA: Catalog = {
   'New file': '新しいファイル',
   Refresh: '再読み込み',
   'Could not start the shell: {error}': '起動に失敗しました: {error}',
+  'Could not open a pseudo terminal: {error}': '疑似端末を作れません: {error}',
+  'Could not start the program ({program}): {error}':
+    'プログラムを起動できません ({program}): {error}',
+  'Could not read the output: {error}': '出力を読めません: {error}',
+  'Could not write the input: {error}': '入力を書けません: {error}',
+  'Could not resize the terminal: {error}': '大きさを変えられません: {error}',
+  'The pseudo terminal is not running: {id}': '疑似端末が起動していません: {id}',
+  'The shell {name} was not found': 'シェル {name} が見つかりません',
+  'The shell {name} was not found (found: {found})':
+    'シェル {name} が見つかりません (見つかったもの: {found})',
   'No such file or directory': 'ファイルかディレクトリがありません',
   'Permission denied': '権限がありません',
   'File exists': 'すでにあります',
@@ -114,6 +124,37 @@ export function translateError(message: string): string {
   const suffix = / \(os error \d+\)$/.exec(tail)?.[0] ?? ''
   const reason = tail.slice(0, tail.length - suffix.length)
   return `${head}${t(reason)}${suffix}`
+}
+
+/**
+ * 値を含む英語の文 (バックエンドの失敗の文) を、使っている言語にします.
+ * 翻訳の表の `{名前}` を含む文字列を型として照合して、値を入れ替えます. 合う型が無ければ、ファイル操作の失敗の文として扱います.
+ *
+ * @param message - バックエンドの失敗の文 (英語).
+ * @returns 翻訳した文字列.
+ */
+export function translateMessage(message: string): string {
+  const catalog = CATALOGS[current]
+  if (catalog === undefined) return message
+  for (const source of Object.keys(catalog)) {
+    if (!source.includes('{')) continue
+    const names: string[] = []
+    const pattern = source
+      .split(/\{(\w+)\}/)
+      .map((part, index) => {
+        if (index % 2 === 0) return part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        names.push(part)
+        return '([\\s\\S]*)'
+      })
+      .join('')
+    const found = new RegExp(`^${pattern}$`).exec(message)
+    if (found === null) continue
+    const values = Object.fromEntries(
+      names.map((name, index) => [name, translateError(found[index + 1])]),
+    )
+    return t(source, values)
+  }
+  return translateError(message)
 }
 
 /**

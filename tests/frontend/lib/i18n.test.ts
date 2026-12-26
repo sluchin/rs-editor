@@ -1,10 +1,33 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { getLanguage, languageOf, setLanguage, t, translateError } from '@/lib/i18n'
+import {
+  getLanguage,
+  languageOf,
+  setLanguage,
+  t,
+  translateError,
+  translateMessage,
+} from '@/lib/i18n'
 
 vi.mock('@tauri-apps/api/core')
 
 describe('i18n', () => {
   afterEach(() => setLanguage('ja'))
+
+  it('値を含むバックエンドの文を、型として照合して訳すこと', () => {
+    setLanguage('ja')
+    expect(
+      translateMessage('Could not start the program (/no/sh): Permission denied (os error 13)'),
+    ).toBe('プログラムを起動できません (/no/sh): 権限がありません (os error 13)')
+    expect(translateMessage('The shell ucrt64 was not found (found: msys2)')).toBe(
+      'シェル ucrt64 が見つかりません (見つかったもの: msys2)',
+    )
+    // 合う型が無ければ、ファイル操作の失敗の文として訳す
+    expect(translateMessage('/a: File exists')).toBe('/a: すでにあります')
+    setLanguage('en')
+    expect(translateMessage('The shell ucrt64 was not found')).toBe(
+      'The shell ucrt64 was not found',
+    )
+  })
 
   it('ロケールから、言語を取り出すこと (無ければ英語)', () => {
     expect(languageOf('ja-JP')).toBe('ja')
