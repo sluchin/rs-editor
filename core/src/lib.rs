@@ -12,6 +12,7 @@ pub mod command_loop;
 pub mod comment;
 pub mod editor;
 pub mod error;
+pub mod filelock;
 pub mod files;
 pub mod fill;
 pub mod frame;

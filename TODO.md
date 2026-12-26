@@ -331,7 +331,8 @@
 - [x] `auto-revert-mode`, `global-auto-revert-mode` (`lisp/autorevert.scm`。入力を待つ間に 1 秒ごと `auto-revert-tick` を呼び、`auto-revert-interval` (5 秒) ごとに、書き換えていないバッファを読み直す。`global-auto-revert-non-file-buffers` で dired も)。違い: ファイルの通知 (`auto-revert-use-notify`)、`auto-revert-tail-mode` は無い。
 - [x] 保存するときに、ファイルが外で書き換わっていないか確かめる (`verify-visited-file-modtime`、`set-visited-file-modtime`。Emacs の「X has changed since visited or saved.  Save anyway?」)。
 - [x] 外で書き換わったファイルのバッファを、初めて書き換えるときに確かめる (`ask-user-about-supersession-threat`。「X changed on disk; really edit the buffer? (y, n, r or C-h)」。書き換えの入口 `ensure_writable` が `file-supersession-threat` のエラーを返し、`EditorHost` が聞いてやり直す)。
-- [ ] ファイルの錠 (`.#名前`。`create-lockfiles`)。
+- [x] ファイルの錠 (`.#名前`。`create-lockfiles`): 初めて書き換えるときに作り、保存、書き換えの取り消し (`set-buffer-modified-p`)、読み直し、バッファを消すとき、終了で消す。
+      ほかのプロセスの錠があれば `(s, q, p, ?)` を聞く (`core/src/filelock.rs`、`tests/batch/cases/140`)。錠は Unix だけ。Emacs と違い、`lock-file-name-transforms` と `lock-file`、`unlock-file` は無く、`C-/` で書き換える前に戻しても、錠は保存するまで残る。
 - [ ] `recover-session` (前のセッションの自動保存から、まとめて読み直す)。
 - [x] `recentf-mode`、`recentf-open`、`recentf-open-files` (最近のファイル。`lisp/recentf.scm`。一覧は `~/.rseditor.d/recentf`)。Emacs と違い、`kill-emacs-hook` が無いので一覧は変わるたびに書き、`recentf-exclude` などの設定と、メニューの「Open Recent」は無い。
 - [x] `append-to-file`, `rename-visited-file`。
@@ -820,7 +821,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 ### P3: 使う場面が限られる、または大きい (後回し)
 
 - [ ] バージョン管理 (`C-x v ...`)、`diff`、`ediff`、綴り (`ispell`、`flyspell`)、`calc`、`calendar`、メール、`eww` / w3m、`shell`、`eshell`、`term` (Phase 14, 21)。大。外のツールで足りる。
-- [ ] フレーム (`C-x 5 ...`)。タブ (`C-x t ...`) は画面 (Tauri) で完了。残り: `C-z`、2 段の表示 (`C-x 6 ...`)、`customize`、`desktop-save-mode`、`recover-session`、ファイルの錠 (Phase 14)。中〜大。
+- [ ] フレーム (`C-x 5 ...`)。タブ (`C-x t ...`) は画面 (Tauri) で完了。残り: `C-z`、2 段の表示 (`C-x 6 ...`)、`customize`、`desktop-save-mode`、`recover-session` (Phase 14。ファイルの錠は完了)。中〜大。
 - [ ] 起動の引数のうち、画面や作り方に関わるもの: `--daemon`、`-nw`、`--display`、`--terminal`、`--no-x-resources`、`--no-desktop`、`--dump-file` など (Phase 16)。先の機能 (server、`-nw`) を決めてから。
 - [ ] Scheme のインタプリタを、独立したクレートにする (Phase 21)。大。
 - [ ] 画面 (Tauri) の `*Messages*`、Web のページを見る機能 (Phase 21)。調べてから決める。

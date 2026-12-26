@@ -79,6 +79,10 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
         .run(|app, event| {
+            // 終了のときに, ファイルの錠を消す.
+            if let tauri::RunEvent::Exit = event {
+                rseditor_core::filelock::release_all();
+            }
             // macOS の Cmd+Q のように, ウィンドウを閉じる操作を経ずに終了する場合も保存する.
             if let tauri::RunEvent::ExitRequested { .. } = event {
                 if let Some(window) = window_state::main_window(app) {

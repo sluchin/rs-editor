@@ -165,6 +165,10 @@ pub struct Buffer {
     visited_modtime: Option<std::time::SystemTime>,
     /// 外で書き換わったファイルを, 書き換えてよいと答えたか (保存, 読み直し, 訪れ直しで偽に戻る).
     supersession_ok: bool,
+    /// 訪れているファイルの錠 (持っていなければ `None`).
+    lock: std::cell::RefCell<Option<std::sync::Arc<crate::filelock::FileLock>>>,
+    /// ほかのプロセスの錠があっても, 書き換えてよいと答えたか (保存, 読み直しで偽に戻る).
+    lock_ignored: bool,
     /// 字句の範囲の覚え (本文の版, 言語, 結果). 本文を書き換えると, 版が変わって使わなくなる.
     token_cache: std::cell::RefCell<Option<TokenCache>>,
 }
@@ -241,6 +245,8 @@ impl Buffer {
             auto_saved_version: 0,
             visited_modtime: None,
             supersession_ok: false,
+            lock: std::cell::RefCell::new(None),
+            lock_ignored: false,
             token_cache: std::cell::RefCell::new(None),
         }
     }
@@ -425,6 +431,7 @@ impl Buffer {
         self.overlay_arrow = None;
         self.mark_ring.clear();
         self.modified = false;
+        self.unlock();
         self.undo.clear();
         self.restriction = None;
     }
@@ -441,6 +448,9 @@ impl Buffer {
 
     /// ファイルのパスを決めます.
     pub fn set_file(&mut self, file: Option<String>) {
+        if self.file != file {
+            self.unlock();
+        }
         self.file = file;
     }
 
@@ -800,7 +810,52 @@ impl Buffer {
                 ));
             }
         }
-        Ok(())
+        self.lock_file()
+    }
+
+    /// 書き換えていないバッファを初めて書き換えるときに, 訪れているファイルの錠を取ります.
+    ///
+    /// # Errors
+    ///
+    /// ほかのプロセスが錠を持っているとき (`file-locked`).
+    fn lock_file(&self) -> Result<(), Error> {
+        let Some(file) = self.file.as_deref() else {
+            return Ok(());
+        };
+        if self.modified || self.lock_ignored || self.lock.borrow().is_some() {
+            return Ok(());
+        }
+        match crate::filelock::acquire(std::path::Path::new(file)) {
+            Ok(lock) => {
+                *self.lock.borrow_mut() = lock.map(std::sync::Arc::new);
+                Ok(())
+            }
+            Err(owner) => Err(Error::new(
+                "file-locked",
+                vec![Value::String(file.to_string()), Value::String(owner)],
+            )),
+        }
+    }
+
+    /// 持っている錠を消します.
+    pub fn unlock(&mut self) {
+        *self.lock.borrow_mut() = None;
+        self.lock_ignored = false;
+    }
+
+    /// ほかのプロセスの錠を奪います (`ask-user-about-lock` の `s`).
+    pub fn steal_lock(&mut self) {
+        if let Some(file) = self.file.as_deref() {
+            *self.lock.borrow_mut() =
+                crate::filelock::steal(std::path::Path::new(file)).map(std::sync::Arc::new);
+        }
+        // 錠を作れなくても, 聞き直さない
+        self.lock_ignored = true;
+    }
+
+    /// 錠を取らずに, 書き換えてよいことにします (`ask-user-about-lock` の `p`).
+    pub fn ignore_lock(&mut self) {
+        self.lock_ignored = true;
     }
 
     /// 訪れているファイルが, 訪れてから (最後に保存してから) 外で書き換わっていれば, そのパス.
@@ -827,6 +882,7 @@ impl Buffer {
         self.modified = modified;
         if !modified {
             self.supersession_ok = false;
+            self.unlock();
         }
     }
 

@@ -142,6 +142,10 @@ impl<U: Host> Host for EditorHost<U> {
                 Err(error) if error.kind() == "file-supersession-threat" => {
                     self.resolve_supersession(&error)?;
                 }
+                // ほかのプロセスが錠を持つファイルは, 聞いてから (s か p なら) やり直す
+                Err(error) if error.kind() == "file-locked" => {
+                    self.resolve_lock(&error)?;
+                }
                 result => break result?,
             }
         };
@@ -159,6 +163,52 @@ impl<U: Host> Host for EditorHost<U> {
 }
 
 impl<U: Host> EditorHost<U> {
+    /// ほかのプロセスが錠を持つファイルを書き換えるかを, 使う人に聞きます (Emacs の `ask-user-about-lock`).
+    ///
+    /// # Errors
+    ///
+    /// `q` と答えたとき (`file-locked`), バッチモードのとき, 答えるキーを読めないとき.
+    fn resolve_lock(&self, locked: &Error) -> Result<(), Error> {
+        #[rustfmt::skip]
+        let text = |index: usize| match locked.data().get(index) { Some(Value::String(text)) => text.clone(), _ => String::new() };
+        let (path, owner) = (text(0), text(1));
+        if self.output.lock_recover().is_some() {
+            return Err(Error::new(
+                "file-locked",
+                vec![
+                    Value::String(path),
+                    Value::String(owner),
+                    Value::String("Cannot resolve lock conflict in batch mode".to_string()),
+                ],
+            ));
+        }
+        let name = path.rsplit('/').next().unwrap_or(&path);
+        let question = format!("{name} locked by {owner}: (s, q, p, ?)? ");
+        let mut prompt = question.clone();
+        loop {
+            let key = self
+                .ui
+                .call("read-key", vec![Value::String(prompt.clone())])?;
+            #[rustfmt::skip]
+            let key = match key { Value::String(key) => key.to_lowercase(), _ => String::new() };
+            match key.as_str() {
+                "s" => self.editor.lock_recover().current_buffer_mut().steal_lock(),
+                "p" => self
+                    .editor
+                    .lock_recover()
+                    .current_buffer_mut()
+                    .ignore_lock(),
+                "q" | "c-g" => return Err(locked.clone()),
+                _ => {
+                    let help = "s: steal the lock, p: proceed anyway, q: quit. ";
+                    prompt = format!("{help}{question}");
+                    continue;
+                }
+            }
+            return Ok(());
+        }
+    }
+
     /// 外で書き換わったファイルのバッファを書き換えてよいか, 使う人に聞きます (Emacs の `ask-user-about-supersession-threat`).
     ///
     /// # Errors

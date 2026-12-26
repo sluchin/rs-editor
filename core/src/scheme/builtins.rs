@@ -2604,7 +2604,7 @@ fn read_input(machine: &mut Machine, name: &str, args: Vec<String>) -> Result<St
 fn call_asking(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
     // 最初の引数は, 問いの文 (プロンプト)
     let args = localize(machine, args);
-    let (evaluator, host) = (machine.evaluator, machine.host);
+    let (evaluator, host) = (machine.evaluator, machine.host.inner());
     host.call_waiting(name, args, &|code| evaluator.eval_with(code, host))
 }
 

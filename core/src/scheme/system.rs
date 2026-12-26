@@ -68,6 +68,7 @@ pub fn register(registry: &mut Registry) {
         "directory-files" => sys_directory_files,
         "copy-file" => sys_copy_file,
         "add-name-to-file" => sys_add_name_to_file,
+        "file-locked-p" => sys_file_locked_p,
         "file-chase-links" => sys_file_chase_links,
         "delete-directory" => sys_delete_directory,
         "directory-files-recursively" => sys_directory_files_recursively,
@@ -437,6 +438,29 @@ fn sys_file_chase_links(
     Ok(Value::String(path_string(
         &crate::atomic::resolve_symlinks(&path),
     )))
+}
+
+/// `(file-locked-p FILE)`: ファイルの錠の持ち主. このプロセスなら `#t`, 無ければ `#f`.
+///
+/// # Arguments
+///
+/// * `machine` - 評価.
+/// * `name` - 手続きの名前.
+/// * `args` - 引数.
+///
+/// # Returns
+///
+/// 結果, または失敗の内容.
+fn sys_file_locked_p(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
+    let [file] = args.as_slice() else {
+        return Err("file-locked-p expects 1 argument".to_string().into());
+    };
+    let path = expand_args(machine, name, std::slice::from_ref(file))?;
+    Ok(if crate::filelock::locked_here(&path) {
+        Value::Boolean(true)
+    } else {
+        crate::filelock::locked_by(&path).map_or(Value::Boolean(false), Value::String)
+    })
 }
 
 /// `(directory-files DIR [FULL MATCH])`: ディレクトリの中の名前の並びを返します.

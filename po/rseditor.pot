@@ -16993,6 +16993,15 @@ msgid ""
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:file-locked-p"
+msgid ""
+"Return who holds the lock of FILENAME: #t for this editor, a string naming the other\n"
+"owner, or #f if the file is not locked.\n"
+"\n"
+"(file-locked-p FILENAME)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:file-modification-time"
 msgid ""
 "Return the modification time of FILENAME, in seconds since the epoch.\n"

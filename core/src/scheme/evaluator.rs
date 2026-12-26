@@ -115,6 +115,8 @@ impl Evaluator {
         );
         // 探すとき, 大文字と小文字を区別しないか (Emacs の case-fold-search)
         global.define("case-fold-search", Value::Boolean(true));
+        // ファイルの錠 (`.#名前`) を作るか (Emacs の create-lockfiles)
+        global.define("create-lockfiles", Value::Boolean(true));
         // 読んだ初期設定ファイル (読む前と, 無いときは #f)
         global.define("user-init-file", Value::Boolean(false));
         // 初期設定ファイルのディレクトリ (Emacs の user-emacs-directory. `--init-directory` で変わる)
@@ -470,12 +472,34 @@ enum Step {
     Tail(Value, Env),
 }
 
+/// 評価の使うエディタ. 頼む前に, エディタが使う変数の値を知らせる.
+#[derive(Clone, Copy)]
+pub(crate) struct EditorRef<'a> {
+    evaluator: &'a Evaluator,
+    host: &'a dyn Host,
+}
+
+impl<'a> EditorRef<'a> {
+    /// 元のエディタ.
+    pub(crate) fn inner(&self) -> &'a dyn Host {
+        self.host
+    }
+
+    /// エディタの操作を頼む.
+    pub(crate) fn call(&self, op: &str, args: Vec<Value>) -> Result<Value, Error> {
+        // ファイルの錠を作るか (`create-lockfiles`)
+        let create = self.evaluator.global().get("create-lockfiles");
+        crate::filelock::set_enabled(create.is_none_or(|v| v.is_true()));
+        self.host.call(op, args)
+    }
+}
+
 /// 1 回の評価 (入れ子の深さと, エディタを持つ).
 pub struct Machine<'a> {
     /// 評価器 (定義とコマンドとキーを覚えている).
     pub(crate) evaluator: &'a Evaluator,
     /// エディタ (エディタの操作を頼む先).
-    pub(crate) host: &'a dyn Host,
+    pub(crate) host: EditorRef<'a>,
     /// 今の評価の入れ子の深さ ([`MAX_DEPTH`] まで).
     depth: usize,
     /// 読み込んでいるファイル (`load`) のディレクトリ (入れ子の順. 相対パスの基).
@@ -498,7 +522,7 @@ impl<'a> Machine<'a> {
     pub fn new(evaluator: &'a Evaluator, host: &'a dyn Host) -> Self {
         Machine {
             evaluator,
-            host,
+            host: EditorRef { evaluator, host },
             depth: 0,
             load_dirs: Vec::new(),
             load_files: Vec::new(),

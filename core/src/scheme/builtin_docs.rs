@@ -62,6 +62,7 @@ pub static DOCS: &[(&str, &str)] = &[
     ("file-directory?", "Return #t if FILENAME names a directory.\n\n(file-directory? FILENAME)"),
     ("file-exists?", "Return #t if the file FILENAME exists.\n\n(file-exists? FILENAME)"),
     ("file-local-mode", "Return the major mode that the file name of the current buffer selects.\n\n(file-local-mode)"),
+    ("file-locked-p", "Return who holds the lock of FILENAME: #t for this editor, a string naming the other\nowner, or #f if the file is not locked.\n\n(file-locked-p FILENAME)"),
     ("file-modification-time", "Return the modification time of FILENAME, in seconds since the epoch.\n\n(file-modification-time FILENAME)"),
     ("files--buffer-backed-up-p", "Return #t if the current buffer was already backed up.\n\n(files--buffer-backed-up-p)"),
     ("files--set-buffer-backed-up", "Record that the current buffer was backed up.\n\n(files--set-buffer-backed-up VALUE)"),
