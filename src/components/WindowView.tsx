@@ -84,6 +84,8 @@ interface WindowViewProps {
   mode: MajorMode
   /** 効いている副モード (行番号, 現在行の強調, 折り返し, 括弧の強調を決める). */
   minorModes: readonly string[]
+  /** 文字の大きさの段 (0 は元の大きさ. 1 段は 1.2 倍). */
+  textScale?: number
   /** 色付けする所. */
   highlights: readonly Highlight[]
   /** 行の印 `=>` を出す位置. */
@@ -136,6 +138,7 @@ export default function WindowView({
   asking,
   mode,
   minorModes,
+  textScale = 0,
   highlights,
   arrow,
   tokens,
@@ -367,6 +370,12 @@ export default function WindowView({
       effects: display.current.reconfigure(displayExtension(modesKey.split(','))),
     })
   }, [modesKey, bufferName])
+
+  // 文字の大きさが変わったら, 行の高さと桁の幅を測り直す
+  useEffect(() => {
+    ;(host.current as HTMLDivElement).style.setProperty('--text-scale', String(1.2 ** textScale))
+    ;(view.current as EditorView).requestMeasure()
+  }, [textScale])
 
   // 色付けが変わったら, 引き直す (矩形は, 内容が同じなら引き直さない)
   const rectangleKey = JSON.stringify(rectangle)

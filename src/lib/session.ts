@@ -86,6 +86,8 @@ export interface BufferFrame {
   highlights: HighlightFrame[]
   /** 行の印 `=>` を出す位置 (UTF-16). */
   arrow?: number | null
+  /** 文字の大きさの段 (0 は元の大きさ. 1 段は 1.2 倍). */
+  text_scale?: number
   /** シンタックスハイライトの字句 (言語があるバッファで, ウィンドウに出しているものだけ). */
   tokens: TokenFrame[]
   /** メジャーモードの情報 (核が決める). */

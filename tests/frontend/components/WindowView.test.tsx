@@ -78,6 +78,14 @@ describe('WindowView', () => {
     expect(editor().state.selection.main.head).toBe(16)
   })
 
+  it('文字の大きさの段を, 倍率にすること', () => {
+    const { view, rerender } = setup({})
+    const container = view.container.querySelector('.code-editor-container') as HTMLElement
+    expect(container.style.getPropertyValue('--text-scale')).toBe('1')
+    rerender({ textScale: 2 })
+    expect(container.style.getPropertyValue('--text-scale')).toBe(String(1.2 ** 2))
+  })
+
   it('副モードで, 行番号と現在行の強調と折り返しと括弧の強調を, 入れたり切ったりすること', async () => {
     const { view, editor, rerender } = setup({ point: 0 })
     const has = (selector: string) => view.container.querySelector(selector) !== null

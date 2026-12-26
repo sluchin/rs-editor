@@ -330,7 +330,8 @@ impl Host for BatchUi {
             | "set-buffer-directory"
             | "set-background-color"
             | "set-foreground-color"
-            | "set-font" => Ok(Value::Nil),
+            | "set-font"
+            | "frame--set-text-scale" => Ok(Value::Nil),
             other => Err(format!("The batch mode does not support {other}").into()),
         }
     }

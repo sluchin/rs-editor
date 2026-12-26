@@ -16780,6 +16780,72 @@ msgstr ""
 "ウィンドウを最小化する. 端末では, エディタを一時停止する.\n"
 "端末ではシェルに戻る. シェルの `fg' コマンドで再開する."
 
+#: lisp/window.scm
+msgctxt "function:text-scale--continue"
+msgid "Let +, -, = and 0 run COMMAND for the next key."
+msgstr "次のキーが +, -, =, 0 なら COMMAND を動かす."
+
+#: lisp/window.scm
+msgctxt "function:text-scale--step"
+msgid "Return the step for the key that called the command: INC, its negation, or 0 to reset."
+msgstr "コマンドを呼んだキーに応じた段を返す: INC, その逆, 元に戻す 0."
+
+#: lisp/window.scm
+msgctxt "function:text-scale-set"
+msgid ""
+"Set the size of the text of the current buffer to LEVEL steps.\n"
+"Each step scales the font by 1.2; 0 is the default size."
+msgstr ""
+"今のバッファの文字の大きさを LEVEL 段にする.\n"
+"1 段は 1.2 倍. 0 は元の大きさ."
+
+#: lisp/window.scm
+msgctxt "function:text-scale-increase"
+msgid ""
+"Make the text of the current buffer larger by INC steps; 0 resets the size.\n"
+"On a terminal the size does not change.\n"
+"ARGS is optionally the number of steps."
+msgstr ""
+"今のバッファの文字を INC 段大きくする. 0 は元の大きさに戻す.\n"
+"端末では大きさは変わらない.\n"
+"ARGS は, 省ける段の数."
+
+#: lisp/window.scm
+msgctxt "function:text-scale-decrease"
+msgid ""
+"Make the text of the current buffer smaller by DEC steps.\n"
+"ARGS is optionally the number of steps."
+msgstr ""
+"今のバッファの文字を DEC 段小さくする.\n"
+"ARGS は, 省ける段の数."
+
+#: lisp/window.scm
+msgctxt "function:text-scale-adjust"
+msgid ""
+"Adjust the size of the text of the current buffer.\n"
+"The key that called the command decides: + or = is larger, - is smaller and\n"
+"0 resets the size.  Those keys keep adjusting until another key is typed.\n"
+"ARGS is optionally the number of steps."
+msgstr ""
+"今のバッファの文字の大きさを調整する.\n"
+"コマンドを呼んだキーで決まる: + と = は大きく, - は小さく, 0 は元に戻す.\n"
+"ほかのキーを打つまで, これらのキーで調整を続ける.\n"
+"ARGS は, 省ける段の数."
+
+#: lisp/window.scm
+msgctxt "variable:text-scale--global"
+msgid "Number of steps by which all the text of the screen is scaled."
+msgstr "画面の全ての文字の大きさを変えている段の数."
+
+#: lisp/window.scm
+msgctxt "function:global-text-scale-adjust"
+msgid ""
+"Adjust the size of all the text of the screen, with +, = , - and 0 as in `text-scale-adjust'.\n"
+"ARGS is optionally the number of steps."
+msgstr ""
+"画面の全ての文字の大きさを調整する. +, =, -, 0 は `text-scale-adjust' と同じ.\n"
+"ARGS は, 省ける段の数."
+
 #: lisp/winner.scm
 msgctxt "variable:winner--on"
 msgid "True if Winner mode is enabled (`winner-mode' of Emacs; here the name is the command)."
@@ -19468,6 +19534,18 @@ msgstr "バッファ \"%s\" はロックされているため, 消せません"
 msgid "Tree root: "
 msgstr "ツリーの根: "
 
+#: lisp/window.scm
+msgid "Use +, -, 0 for further adjustment"
+msgstr "+, -, 0 で続けて調整できます"
+
+#: lisp/window.scm
+msgid "Cannot increase the font size any further"
+msgstr "これ以上, 文字を大きくできません"
+
+#: lisp/window.scm
+msgid "Cannot decrease the font size any further"
+msgstr "これ以上, 文字を小さくできません"
+
 #: lisp/winner.scm
 msgid "Winner mode enabled"
 msgstr "Winner モードを有効にしました"
@@ -20327,6 +20405,17 @@ msgstr ""
 "POSITION から `forward-word' で N 語動く先の位置を返す.\n"
 "\n"
 "(forward-word-position POSITION N)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:frame--set-text-scale"
+msgid ""
+"Scale all the text of the screen by AMOUNT steps of 5 percent.\n"
+"\n"
+"(frame--set-text-scale amount)"
+msgstr ""
+"画面の全ての文字の大きさを, 5% を 1 段として AMOUNT 段変える.\n"
+"\n"
+"(frame--set-text-scale amount)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:frame--suspend"
@@ -21269,6 +21358,28 @@ msgstr ""
 "今のバッファの構文の方言を返す.\n"
 "\n"
 "(syntax-dialect)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:text-scale--amount"
+msgid ""
+"Return the number of steps by which the text of the current buffer is scaled.\n"
+"\n"
+"(text-scale--amount)"
+msgstr ""
+"今のバッファの文字の大きさを変えている段の数を返す.\n"
+"\n"
+"(text-scale--amount)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:text-scale--set"
+msgid ""
+"Scale the text of the current buffer by AMOUNT steps.\n"
+"\n"
+"(text-scale--set amount)"
+msgstr ""
+"今のバッファの文字の大きさを AMOUNT 段にする.\n"
+"\n"
+"(text-scale--set amount)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:toggle-project-tree"

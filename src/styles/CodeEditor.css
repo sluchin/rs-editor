@@ -11,7 +11,7 @@
 .code-editor-container .cm-editor {
   height: 100%;
   color: var(--foreground);
-  font-size: var(--font-size);
+  font-size: calc(var(--font-size) * var(--global-text-scale, 1) * var(--text-scale, 1));
 }
 
 .code-editor-container .cm-editor.cm-focused {

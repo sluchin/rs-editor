@@ -1158,6 +1158,9 @@ describe('App (画面だけの操作)', () => {
     expect(inputs()).toContainEqual({ kind: 'command', name: 'save-buffers-kill-terminal' })
     expect((await request('kill-emacs')).error).toBeNull()
     expect(close).toHaveBeenCalled()
+    // 全ての文字の大きさは, CSS の変数で変える
+    expect((await request('frame--set-text-scale', [2])).error).toBeNull()
+    expect(document.documentElement.style.getPropertyValue('--global-text-scale')).toBe('1.1')
     // C-z は, 窓を最小化する
     minimize.mockResolvedValue(undefined)
     expect((await request('frame--suspend')).error).toBeNull()

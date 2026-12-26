@@ -13993,6 +13993,59 @@ msgid ""
 "On a terminal, go back to the shell; resume with the `fg' command of the shell."
 msgstr ""
 
+#: lisp/window.scm
+msgctxt "function:text-scale--continue"
+msgid "Let +, -, = and 0 run COMMAND for the next key."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "function:text-scale--step"
+msgid "Return the step for the key that called the command: INC, its negation, or 0 to reset."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "function:text-scale-set"
+msgid ""
+"Set the size of the text of the current buffer to LEVEL steps.\n"
+"Each step scales the font by 1.2; 0 is the default size."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "function:text-scale-increase"
+msgid ""
+"Make the text of the current buffer larger by INC steps; 0 resets the size.\n"
+"On a terminal the size does not change.\n"
+"ARGS is optionally the number of steps."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "function:text-scale-decrease"
+msgid ""
+"Make the text of the current buffer smaller by DEC steps.\n"
+"ARGS is optionally the number of steps."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "function:text-scale-adjust"
+msgid ""
+"Adjust the size of the text of the current buffer.\n"
+"The key that called the command decides: + or = is larger, - is smaller and\n"
+"0 resets the size.  Those keys keep adjusting until another key is typed.\n"
+"ARGS is optionally the number of steps."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "variable:text-scale--global"
+msgid "Number of steps by which all the text of the screen is scaled."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "function:global-text-scale-adjust"
+msgid ""
+"Adjust the size of all the text of the screen, with +, = , - and 0 as in `text-scale-adjust'.\n"
+"ARGS is optionally the number of steps."
+msgstr ""
+
 #: lisp/winner.scm
 msgctxt "variable:winner--on"
 msgid "True if Winner mode is enabled (`winner-mode' of Emacs; here the name is the command)."
@@ -16646,6 +16699,18 @@ msgstr ""
 msgid "Tree root: "
 msgstr ""
 
+#: lisp/window.scm
+msgid "Use +, -, 0 for further adjustment"
+msgstr ""
+
+#: lisp/window.scm
+msgid "Cannot increase the font size any further"
+msgstr ""
+
+#: lisp/window.scm
+msgid "Cannot decrease the font size any further"
+msgstr ""
+
 #: lisp/winner.scm
 msgid "Winner mode enabled"
 msgstr ""
@@ -17358,6 +17423,14 @@ msgid ""
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:frame--set-text-scale"
+msgid ""
+"Scale all the text of the screen by AMOUNT steps of 5 percent.\n"
+"\n"
+"(frame--set-text-scale amount)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:frame--suspend"
 msgid ""
 "Suspend the editor on a terminal, or minimize the window of the screen.\n"
@@ -18041,6 +18114,22 @@ msgid ""
 "Return the syntax dialect of the current buffer.\n"
 "\n"
 "(syntax-dialect)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:text-scale--amount"
+msgid ""
+"Return the number of steps by which the text of the current buffer is scaled.\n"
+"\n"
+"(text-scale--amount)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:text-scale--set"
+msgid ""
+"Scale the text of the current buffer by AMOUNT steps.\n"
+"\n"
+"(text-scale--set amount)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

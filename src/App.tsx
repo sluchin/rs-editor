@@ -414,6 +414,10 @@ function App() {
         return Promise.resolve()
           .then(() => navigator.clipboard.readText())
           .catch(() => null)
+      // 全ての文字の大きさ (global-text-scale-adjust). 1 段は 5%
+      case 'frame--set-text-scale':
+        root.style.setProperty('--global-text-scale', String(1 + Number(args[0]) * 0.05))
+        return null
       // C-z: 窓を最小化する (Emacs の suspend-frame)
       case 'frame--suspend':
         return getCurrentWindow()
@@ -699,6 +703,7 @@ function App() {
                     asking={question !== null}
                     mode={mode}
                     minorModes={b.minor_modes}
+                    textScale={b.text_scale}
                     highlights={toHighlights(b.highlights)}
                     arrow={b.arrow}
                     tokens={stableTokens(b.name, b.tokens)}

@@ -625,6 +625,12 @@ impl<U: Host> EditorHost<U> {
                 Value::Nil
             }
             "buffer-read-only" => Value::Boolean(ed.current_buffer().read_only()),
+            "text-scale--amount" => Value::Number(f64::from(ed.current_buffer().text_scale())),
+            "text-scale--set" => {
+                let amount = number(op, args, 0)? as i32;
+                ed.current_buffer_mut().set_text_scale(amount);
+                Value::Nil
+            }
             "set-buffer-read-only" => {
                 ed.current_buffer_mut()
                     .set_read_only(args.first().is_some_and(Value::is_true));

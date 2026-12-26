@@ -103,6 +103,8 @@ pub struct Buffer {
     rectangle_mark: bool,
     /// 行の印 `=>` を出す位置 (Emacs の `overlay-arrow-position`).
     overlay_arrow: Option<usize>,
+    /// 文字の大きさの段 (Emacs の `text-scale-mode-amount`. 0 は元の大きさ).
+    text_scale: i32,
     /// バッファだけで入れている副モード (`visual-line`, `overwrite` など).
     minor_modes: BTreeSet<String>,
     /// マークの履歴 (新しいものが先).
@@ -211,6 +213,7 @@ impl Buffer {
             mark_active: false,
             rectangle_mark: false,
             overlay_arrow: None,
+            text_scale: 0,
             minor_modes: BTreeSet::new(),
             mark_ring: Vec::new(),
             modified: false,
@@ -378,6 +381,16 @@ impl Buffer {
     /// 強調する正規表現の並び.
     pub fn highlights(&self) -> &[Highlight] {
         &self.highlights
+    }
+
+    /// 文字の大きさの段 (0 は元の大きさ).
+    pub fn text_scale(&self) -> i32 {
+        self.text_scale
+    }
+
+    /// 文字の大きさの段を決めます.
+    pub fn set_text_scale(&mut self, amount: i32) {
+        self.text_scale = amount;
     }
 
     /// 行の印を出す位置. 本文が短くなって位置が無ければ `None`.

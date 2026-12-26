@@ -682,3 +682,56 @@ ARGS is optionally the window."
   "Minimize the window, or suspend the editor on a terminal.
 On a terminal, go back to the shell; resume with the `fg' command of the shell."
   (frame--suspend))
+
+(define (text-scale--continue command)
+  "Let +, -, = and 0 run COMMAND for the next key."
+  (set-transient-map
+   (map (lambda (key) (list key command)) (list "+" "=" "-" "0" "C-+" "C-=" "C--" "C-0")))
+  (message "Use +, -, 0 for further adjustment"))
+
+(define (text-scale--step inc)
+  "Return the step for the key that called the command: INC, its negation, or 0 to reset."
+  (let* ((event (format "%s" last-command-event))
+         (key (substring event (- (string-length event) 1))))
+    (cond ((equal? key "-") (- inc))
+          ((equal? key "0") 0)
+          (else inc))))
+
+(define-command (text-scale-set level)
+  "Set the size of the text of the current buffer to LEVEL steps.
+Each step scales the font by 1.2; 0 is the default size."
+  (cond ((> level 10) (user-error "Cannot increase the font size any further"))
+        ((< level -8) (user-error "Cannot decrease the font size any further")))
+  (text-scale--set level))
+
+(define-command (text-scale-increase . args)
+  "Make the text of the current buffer larger by INC steps; 0 resets the size.
+On a terminal the size does not change.
+ARGS is optionally the number of steps."
+  (let ((inc (simple--arg args)))
+    (text-scale-set (if (= inc 0) 0 (+ (text-scale--amount) inc)))))
+
+(define-command (text-scale-decrease . args)
+  "Make the text of the current buffer smaller by DEC steps.
+ARGS is optionally the number of steps."
+  (text-scale-increase (- (simple--arg args))))
+
+(define-command (text-scale-adjust . args)
+  "Adjust the size of the text of the current buffer.
+The key that called the command decides: + or = is larger, - is smaller and
+0 resets the size.  Those keys keep adjusting until another key is typed.
+ARGS is optionally the number of steps."
+  (text-scale-increase (text-scale--step (simple--arg args)))
+  (text-scale--continue 'text-scale-adjust))
+
+(define text-scale--global 0
+  "Number of steps by which all the text of the screen is scaled.")
+
+(define-command (global-text-scale-adjust . args)
+  "Adjust the size of all the text of the screen, with +, = , - and 0 as in `text-scale-adjust'.
+ARGS is optionally the number of steps."
+  (let ((step (text-scale--step (simple--arg args))))
+    (set! text-scale--global
+          (if (= step 0) 0 (max -10 (min 40 (+ text-scale--global step)))))
+    (frame--set-text-scale text-scale--global)
+    (text-scale--continue 'global-text-scale-adjust)))

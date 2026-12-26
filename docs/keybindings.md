@@ -225,6 +225,8 @@ Emacs との違いは、次のとおりです。
 | (`M-x`) | recover-this-file | 自動保存のファイルから読み直す。2 つのファイルの一覧を見せて、`yes`、`no`、`diff` (違いを見る)、`help` を聞く |
 | `M-x recentf-mode` | recentf-mode | 最近開いたファイルを覚える (`~/.rseditor.d/recentf`)。初期設定ファイルに `(recentf-mode 1)` と書くと、起動のたびに入る |
 | `ESC` のあとにキー | | Meta を付けたキーになる (`ESC f` は `M-f`、`ESC SPC` は `M-SPC`) |
+| `C-x C-+` / `C-x C--` / `C-x C-0` | text-scale-adjust | 今のバッファの文字を大きくする、小さくする、戻す。続けて `+` `-` `0` を打てる (画面版だけ見た目が変わる) |
+| `C-x C-M-+` / `C-x C-M--` / `C-x C-M-0` | global-text-scale-adjust | 画面全体の文字の大きさを変える |
 | `C-z`、`C-x C-z` | suspend-frame | 画面版はウィンドウを最小化する。端末版は止めてシェルに戻る (`fg` で再開) |
 | `M-x desktop-save-mode` | desktop-save-mode | 終了時に開いているファイルと位置を保存し、次の起動で戻す (初期設定ファイルに `(desktop-save-mode 1)` を書く) |
 | `M-x desktop-save` | desktop-save | 今の状態を、指定したディレクトリに保存する |
