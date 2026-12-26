@@ -88,7 +88,10 @@ Such a line is \"find-file is an interactive Lisp function in `files.scm'.\""
 (define (help-function-text function)
   "Return the text of the help of FUNCTION (a symbol)."
   (let ((keys (where-is-internal function))
-        (doc (and (fboundp function) (documentation function help--raw))))
+        (doc (and (fboundp function)
+                  ;; 英語の元の文 (help--raw) でも, キーの書き方は置き換える
+                  (let ((text (documentation function help--raw)))
+                    (if help--raw (substitute-command-keys text) text)))))
     (string-append
      (help-function-kind function)
      "\n\n"

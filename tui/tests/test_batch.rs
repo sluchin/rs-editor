@@ -513,3 +513,16 @@ fn test_kbd_macro_ask_goes_on_in_batch_mode() {
     assert_eq!(status, 0);
     assert_eq!(out, "t");
 }
+
+#[test]
+fn test_substitute_command_keys_uses_the_keymap() {
+    let (status, out, err) = batch(
+        &[
+            "--batch",
+            "--eval",
+            "(princ (substitute-command-keys \"\\\\[forward-char]\"))",
+        ],
+        "",
+    );
+    assert_eq!((status, out.as_str(), err.as_str()), (0, "C-f", ""));
+}

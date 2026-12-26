@@ -17984,6 +17984,16 @@ msgid ""
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:substitute-command-keys"
+msgid ""
+"Replace the key descriptions in STRING, as in documentation strings.\n"
+"\\\\[COMMAND] becomes the key that runs COMMAND, or \"M-x COMMAND\" if it has none.\n"
+"\\\\<MAP> is removed, and \\\\= keeps the next character as it is.\n"
+"\n"
+"(substitute-command-keys string)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:symbol->string"
 msgid ""
 "Return the name of SYMBOL as a string.\n"

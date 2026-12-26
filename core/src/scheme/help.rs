@@ -89,6 +89,7 @@ pub fn register(registry: &mut Registry) {
     register!(
         registry,
         "documentation" => documentation,
+        "substitute-command-keys" => substitute_command_keys,
         "documentation-property" => documentation_property,
         "help-function-arglist" => help_function_arglist,
         "commandp" => commandp,
@@ -119,18 +120,121 @@ fn documentation(machine: &mut Machine, _name: &str, args: Vec<Value>) -> Result
         [function, raw] => (function.clone(), flag(Some(raw))),
         _ => return Err("documentation expects 1 or 2 arguments".to_string().into()),
     };
-    match resolve(machine, function)? {
-        (Value::Lambda(lambda), name) => {
-            Ok(lambda.docstring().map_or(Value::Boolean(false), |doc| {
-                translate(machine, name.map(|n| format!("function:{}", n)), doc, raw)
-            }))
-        }
-        (Value::Function(function), _) => Ok(builtin_docs::lookup(&function)
-            .map_or(Value::Boolean(false), |doc| {
-                translate(machine, Some(format!("function:{}", function)), doc, raw)
-            })),
-        (other, _) => Err(format!("Invalid function: {}", other).into()),
+    let doc = match resolve(machine, function)? {
+        (Value::Lambda(lambda), name) => lambda
+            .docstring()
+            .map(|doc| translate(machine, name.map(|n| format!("function:{}", n)), doc, raw)),
+        (Value::Function(function), _) => builtin_docs::lookup(&function)
+            .map(|doc| translate(machine, Some(format!("function:{}", function)), doc, raw)),
+        (other, _) => return Err(format!("Invalid function: {}", other).into()),
+    };
+    Ok(substituted(machine, doc, raw))
+}
+
+/// docstring の, キーの書き方を置き換えます (`raw` なら, そのまま).
+///
+/// # Arguments
+///
+/// * `machine` - 評価.
+/// * `doc` - docstring.
+/// * `raw` - 書いたままを返すか.
+///
+/// # Returns
+///
+/// 置き換えた docstring. 無ければ `#f`
+fn substituted(machine: &mut Machine, doc: Option<Value>, raw: bool) -> Value {
+    match doc {
+        Some(Value::String(text)) if !raw => Value::String(substitute(machine, &text)),
+        Some(doc) => doc,
+        None => Value::Boolean(false),
     }
+}
+
+/// `\[command]` を割り当てたキー (無ければ `M-x command`) にします. `\<map>` は取り, `\=` は次の 1 文字をそのまま残します.
+///
+/// # Arguments
+///
+/// * `machine` - 評価.
+/// * `text` - 元の文.
+///
+/// # Returns
+///
+/// 置き換えた文.
+fn substitute(machine: &mut Machine, text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(start) = rest.find('\\') {
+        out.push_str(&rest[..start]);
+        rest = &rest[start + 1..];
+        if let Some(quoted) = rest.strip_prefix('=') {
+            let mut chars = quoted.chars();
+            out.extend(chars.next());
+            rest = chars.as_str();
+        } else if let Some((command, after)) =
+            rest.strip_prefix('[').and_then(|s| s.split_once(']'))
+        {
+            out.push_str(&command_key(machine, command));
+            rest = after;
+        } else if let Some((_, after)) = rest.strip_prefix('<').and_then(|s| s.split_once('>')) {
+            rest = after;
+        } else {
+            out.push('\\');
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// コマンドを呼ぶキー (ファンクションキーでないものを先に選ぶ). 割り当てが無ければ `M-x command`.
+///
+/// # Arguments
+///
+/// * `machine` - 評価.
+/// * `command` - コマンドの名前.
+///
+/// # Returns
+///
+/// キーの書き方.
+fn command_key(machine: &mut Machine, command: &str) -> String {
+    let found = machine.host.call(
+        "where-is-internal",
+        vec![Value::String(command.to_string())],
+    );
+    let keys: Vec<String> = match found {
+        Ok(Value::List(keys)) => keys
+            .iter()
+            .filter_map(|key| match key {
+                Value::String(key) => Some(key.clone()),
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
+    };
+    keys.iter()
+        .find(|key| !key.starts_with('<'))
+        .or_else(|| keys.first())
+        .cloned()
+        .unwrap_or_else(|| format!("M-x {command}"))
+}
+
+/// `(substitute-command-keys STRING)`: docstring のキーの書き方を置き換えます.
+///
+/// # Arguments
+///
+/// * `machine` - 評価.
+/// * `name` - 手続きの名前.
+/// * `args` - 引数 (文字列 1 個).
+///
+/// # Returns
+///
+/// 置き換えた文字列. 文字列でなければ, そのまま.
+fn substitute_command_keys(
+    machine: &mut Machine,
+    name: &str,
+    args: Vec<Value>,
+) -> Result<Value, Error> {
+    let [text] = fixed::<1>(name, args)?;
+    Ok(substituted(machine, Some(text), false))
 }
 
 /// `(documentation-property SYMBOL PROP [RAW])`: 変数の docstring を返します (`variable-documentation` だけ).
@@ -166,7 +270,9 @@ fn documentation_property(
                 machine.evaluator.variable_documentation(symbol),
             ) {
                 ("variable-documentation", Some(doc)) => {
-                    translate(machine, Some(format!("variable:{}", symbol)), &doc, raw)
+                    let doc = doc.to_string();
+                    let doc = translate(machine, Some(format!("variable:{}", symbol)), &doc, raw);
+                    substituted(machine, Some(doc), raw)
                 }
                 _ => Value::Boolean(false),
             },

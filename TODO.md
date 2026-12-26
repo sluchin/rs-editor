@@ -640,7 +640,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 
 - [x] `define`、`define-command` の docstring (引数の後の文字列。本体が文字列だけなら、docstring でなく値) を覚える。
       `(documentation 'name)` と、変数の docstring (Emacs の `defvar` の 3 つ目。 `documentation-property`) も。
-- [ ] `define-syntax` の docstring。
+- [ ] `define-syntax` の docstring (`define-syntax` 自体が、まだ無い)。
 - [ ] 組み込みの関数 (Rust) の docstring を、1 か所に書く (1 から 4 まで完了。残りは、Emacs の docstring のうち、rs-editor で動きが違うものの見直し) (Emacs の C の `doc: /* ... */` と DOC ファイルに当たる)。
       画面のコマンド (TypeScript) は、核に移した (`docs/core_migration.md`) ので、コマンドは全て Lisp の docstring を持つ。
       残るのは、Rust の組み込みの手続き (`car`、`insert`、`forward-char` など)。`C-h f` で調べると、`Not documented.` と出る。
@@ -653,10 +653,8 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 - [x] `C-h f` (describe-function. `lisp/help-fns.scm`): `*Help*` を、ほかのウィンドウに出す。定義したファイル (`symbol-file`)、割り当てたキー (`where-is-internal`),
       引数の形 (`help-function-arglist`。`(find-file &rest ARGS)`), docstring (無ければ `Not documented.`)。
       候補は、Lisp と Rust の関数 (`mapatoms`、`fboundp`)。
-- [ ] `C-h v` / `C-h o` / `C-h x`。`*Help*` の、定義したファイルへのリンク、`q` で閉じる。
-      (カーソルの所の名前を既定にするのは済み。問いに `(default NAME)` を出す。)
-      docstring の中の `\\[command]` (キー) と `` `name' `` (リンク) は、Emacs と同じく置き換える。
-      引数の形は、Emacs の書き方 (`&optional`) にする (今は、残りの引数で受けて `&rest ARGS`)。
+- [x] `C-h v` / `C-h o` / `C-h x`。`*Help*` のリンクと `q`、docstring の `\\[command]` の置き換え (`substitute-command-keys`。`lisp/help-fns.scm`、`core/src/scheme/help.rs`)。
+      Emacs と違い、`\\<map>` は取るだけで、グローバルのキーを出す。引数の形は `&rest ARGS` のまま (Lisp の手続きに、省ける引数が無い)。
 - [x] `lisp/howm.scm` の `;;` の説明を、docstring (英語) に書き直す (元の日本語は、`po/ja.po` の翻訳にした)。
 - [x] `lisp/org.scm` の `;;` の説明を、docstring (英語) に書き直す (訳は `po/ja.po`)。
 - [ ] 多言語化の仕組み (Emacs には無い。 rs-editor で足す)。翻訳のファイルは gettext の PO 形式にし、読むのは Rust で行う

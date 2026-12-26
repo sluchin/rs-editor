@@ -162,6 +162,7 @@ LAZY true: the text is read-only after the first change of its line (the change 
     ("string<?", "Return #t if the string A sorts before B.\n\n(string<? A B)"),
     ("string=?", "Return #t if the strings are equal.\n\n(string=? A B)"),
     ("string?", "Return #t if OBJECT is a string.\n\n(string? OBJECT)"),
+    ("substitute-command-keys", "Replace the key descriptions in STRING, as in documentation strings.\n\\\\[COMMAND] becomes the key that runs COMMAND, or \"M-x COMMAND\" if it has none.\n\\\\<MAP> is removed, and \\\\= keeps the next character as it is.\n\n(substitute-command-keys string)"),
     ("symbol->string", "Return the name of SYMBOL as a string.\n\n(symbol->string SYMBOL)"),
     ("symbol?", "Return #t if OBJECT is a symbol.\n\n(symbol? OBJECT)"),
     ("syntax-class-at", "Return the syntax class of the character at POSITION.\n\n(syntax-class-at POSITION)"),

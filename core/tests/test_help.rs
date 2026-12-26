@@ -48,8 +48,11 @@ impl Host for Ui {
                 "C-x" => Value::Boolean(true),
                 _ => Value::Boolean(false),
             }),
+            // キーを答えられない画面と, 文字列でない答え
+            "where-is-internal" if text(0) == "broken" => Err("no keymap".into()),
             "where-is-internal" => Ok(match text(0).as_str() {
                 "find-file" => list(&["C-x C-f", "C-x 4 f"]),
+                "odd" => Value::List(vec![Value::Nil].into()),
                 _ => Value::List(Vec::new().into()),
             }),
             "all-key-bindings" => Ok(Value::List(
@@ -691,5 +694,40 @@ fn test_help_with_tutorial_asks_language_with_argument() {
         )
         .0,
         "\"TUTORIAL\""
+    );
+}
+
+#[test]
+fn test_substitute_command_keys() {
+    let substituted = |text: &str| {
+        plain(&eval(&format!(
+            "(substitute-command-keys {})",
+            Value::String(text.to_string())
+        )))
+    };
+    // 割り当てがあればキー, 無ければ M-x
+    assert_eq!(
+        substituted("\\[find-file] \\[no-such-command]"),
+        "C-x C-f M-x no-such-command"
+    );
+    // \<map> は取り, \= は次の 1 文字を残す. 閉じていない書き方は, そのまま
+    assert_eq!(
+        substituted("\\<m>a \\=\\[b] \\q \\[c").replace("\\\\", "\\"),
+        "a \\[b] \\q \\[c"
+    );
+    assert_eq!(substituted("\\[broken] \\[odd]"), "M-x broken M-x odd");
+    assert_eq!(eval("(substitute-command-keys #f)"), "#f");
+    // documentation と documentation-property は置き換える (RAW なら, そのまま)
+    let define = "(define (f) \"Run \\\\[find-file].\" 1) (define v 1 \"See \\\\[find-file].\")";
+    assert_eq!(
+        plain(&eval(&format!("{define} (documentation 'f)"))),
+        "Run C-x C-f."
+    );
+    assert!(eval(&format!("{define} (documentation 'f #t)")).contains("find-file"));
+    assert_eq!(
+        plain(&eval(&format!(
+            "{define} (documentation-property 'v 'variable-documentation)"
+        ))),
+        "See C-x C-f."
     );
 }

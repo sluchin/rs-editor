@@ -311,6 +311,19 @@ impl Host for BatchUi {
                     Lookup::Unbound => Value::Boolean(false),
                 })
             }
+            // docstring の `\\[command]` を置き換えるため, 割り当てたキーを答える
+            "where-is-internal" => {
+                let commands = self
+                    .commands
+                    .lock_recover()
+                    .upgrade()
+                    .ok_or_else(|| "The batch mode has no command loop".to_string())?;
+                let keys = commands
+                    .keymap()
+                    .lock_recover()
+                    .keys_for(&crate::ui::text(&args, 0));
+                Ok(Value::List(keys.into_iter().map(Value::String).collect()))
+            }
             // 色, 下線, 隠すこと: バッチモードでは何もしない
             "highlight-regexp"
             | "unhighlight-regexp"
