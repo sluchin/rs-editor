@@ -989,6 +989,11 @@ impl<U: Host> EditorHost<U> {
             }
             // 書いたバッファの数を返す (知らせるのは, Lisp の do-auto-save)
             "do-auto-save" => Value::Number(files::auto_save(ed) as f64),
+            "files--set-auto-save-list" => {
+                let list = files::session_list_name(text(op, args, 0)?);
+                ed.auto_save_list = Some(std::path::PathBuf::from(&list));
+                Value::String(list)
+            }
             "push-mark" => {
                 let name = ed.current_buffer_name().to_string();
                 let b = ed.current_buffer_mut();

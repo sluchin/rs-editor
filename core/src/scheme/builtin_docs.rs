@@ -65,6 +65,7 @@ pub static DOCS: &[(&str, &str)] = &[
     ("file-locked-p", "Return who holds the lock of FILENAME: #t for this editor, a string naming the other\nowner, or #f if the file is not locked.\n\n(file-locked-p FILENAME)"),
     ("file-modification-time", "Return the modification time of FILENAME, in seconds since the epoch.\n\n(file-modification-time FILENAME)"),
     ("files--buffer-backed-up-p", "Return #t if the current buffer was already backed up.\n\n(files--buffer-backed-up-p)"),
+    ("files--set-auto-save-list", "Record the files with auto save files in a session list whose name starts with PREFIX.\nReturn the name of the list.\n\n(files--set-auto-save-list PREFIX)"),
     ("files--set-buffer-backed-up", "Record that the current buffer was backed up.\n\n(files--set-buffer-backed-up VALUE)"),
     ("files--set-buffer-file-name", "Set the file name of the current buffer to FILENAME.\n\n(files--set-buffer-file-name FILENAME)"),
     ("files--set-buffer-text", "Replace the text of the current buffer with TEXT.\n\n(files--set-buffer-text TEXT MODIFIED)"),

@@ -34,6 +34,8 @@ pub fn prefix_numeric_value(arg: Option<PrefixArg>) -> i64 {
 /// エディタ.
 #[derive(Debug, Clone)]
 pub struct Editor {
+    /// セッションの一覧のファイル (決めていなければ, 書かない).
+    pub auto_save_list: Option<std::path::PathBuf>,
     /// バッファ (開いた順).
     buffers: Vec<Buffer>,
     /// バッファの名前 (作った順. `buffers` は, 使った新しい順に並べ替える).
@@ -123,6 +125,7 @@ impl Editor {
             kbd_macro: KbdMacro::default(),
             core_folding: false,
             executing_kbd_macro: false,
+            auto_save_list: None,
             keys_since_auto_save: 0,
             prefix_arg: None,
             global_mark_ring: Vec::new(),

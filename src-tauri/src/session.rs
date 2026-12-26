@@ -38,6 +38,9 @@ const RECENT_KEYS_MAX: usize = 300;
 
 /// 画面: 描く内容を受け取り, 問いと画面だけの操作に答える.
 pub trait Front: Send + Sync {
+    /// 自動保存のファイルの一覧 (`recover-session` が読む) を書くか. 画面のアプリだけが書く.
+    fn records_session(&self) -> bool;
+
     /// 描く内容を送ります.
     fn frame(&self, frame: &Frame);
 
@@ -749,9 +752,13 @@ pub fn run<F: Front>(
     inputs: Receiver<Input>,
     auto_save_timeout: Duration,
 ) -> Result<(), Error> {
+    let records = front.records_session();
     let mut session = Session::new(front)?;
     session.apply_startup(startup);
     session.load_init(init_file);
+    if records {
+        let _ = session.eval("(files--start-auto-save-list)");
+    }
     session.send_project_root();
     session.open_files(&startup.files);
     session.host().ui().send_frame();

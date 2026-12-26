@@ -170,7 +170,6 @@
 - [x] バックアップ: 前の版のファイルを、そのまま `名前~` にする (Emacs の `backup-by-copying` が `nil` のときと同じ結果)。シンボリックリンクは、指す先のファイルの隣に作る。
       Emacs は名前を変えるが、ハードリンクを作ってから、原子的な書き込みで置き換える (ファイルが無くなる瞬間を作らない)。リンクを作れなければ、写す。
 - [x] `recover-this-file`: 2 つのファイルの一覧を `*Directory*` に見せて、`yes`、`no`、`diff` (違いを見る)、`help` を聞く。
-      Emacs と違い、訪れていないファイルを指定する `M-x recover-file` は無い。
 - [x] `C-x d` (dired): dired の中のキー (`RET`、`^`、`g`、`m`、`d` など) と、読み込み専用 (`tests/batch/cases/74-dired-marks`、`75-dired-visit`)。
 - [ ] dired の残りの実装計画 (Emacs と違うところは、Emacs と同じにするか、未実装として残す。上から順に着手する):
   Emacs と違うところは、Emacs と同じにするか、未実装としてここに残す。上から順に着手する。
@@ -333,7 +332,8 @@
 - [x] 外で書き換わったファイルのバッファを、初めて書き換えるときに確かめる (`ask-user-about-supersession-threat`。「X changed on disk; really edit the buffer? (y, n, r or C-h)」。書き換えの入口 `ensure_writable` が `file-supersession-threat` のエラーを返し、`EditorHost` が聞いてやり直す)。
 - [x] ファイルの錠 (`.#名前`。`create-lockfiles`): 初めて書き換えるときに作り、保存、書き換えの取り消し (`set-buffer-modified-p`)、読み直し、バッファを消すとき、終了で消す。
       ほかのプロセスの錠があれば `(s, q, p, ?)` を聞く (`core/src/filelock.rs`、`tests/batch/cases/140`)。錠は Unix だけ。Emacs と違い、`lock-file-name-transforms` と `lock-file`、`unlock-file` は無く、`C-/` で書き換える前に戻しても、錠は保存するまで残る。
-- [ ] `recover-session` (前のセッションの自動保存から、まとめて読み直す)。
+- [x] `recover-session` (前のセッションの自動保存から、まとめて読み直す) と `recover-file`。一覧は `~/.rseditor.d/auto-save-list/.saves-PID-HOST~` で、正常に終えると消える。
+      Emacs と違い、ファイルを訪れていないバッファは自動保存しないので、一覧に無い。一覧の dired に、説明の行は足さない。
 - [x] `recentf-mode`、`recentf-open`、`recentf-open-files` (最近のファイル。`lisp/recentf.scm`。一覧は `~/.rseditor.d/recentf`)。Emacs と違い、`kill-emacs-hook` が無いので一覧は変わるたびに書き、`recentf-exclude` などの設定と、メニューの「Open Recent」は無い。
 - [x] `append-to-file`, `rename-visited-file`。
 - [x] `find-file` でディレクトリを開いたら dired にする。
@@ -821,7 +821,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 ### P3: 使う場面が限られる、または大きい (後回し)
 
 - [ ] バージョン管理 (`C-x v ...`)、`diff`、`ediff`、綴り (`ispell`、`flyspell`)、`calc`、`calendar`、メール、`eww` / w3m、`shell`、`eshell`、`term` (Phase 14, 21)。大。外のツールで足りる。
-- [ ] フレーム (`C-x 5 ...`)。タブ (`C-x t ...`) は画面 (Tauri) で完了。残り: `C-z`、2 段の表示 (`C-x 6 ...`)、`customize`、`desktop-save-mode`、`recover-session` (Phase 14。ファイルの錠は完了)。中〜大。
+- [ ] フレーム (`C-x 5 ...`)。タブ (`C-x t ...`) は画面 (Tauri) で完了。残り: `C-z`、2 段の表示 (`C-x 6 ...`)、`customize`、`desktop-save-mode` (Phase 14。ファイルの錠と `recover-session` は完了)。中〜大。
 - [ ] 起動の引数のうち、画面や作り方に関わるもの: `--daemon`、`-nw`、`--display`、`--terminal`、`--no-x-resources`、`--no-desktop`、`--dump-file` など (Phase 16)。先の機能 (server、`-nw`) を決めてから。
 - [ ] Scheme のインタプリタを、独立したクレートにする (Phase 21)。大。
 - [ ] 画面 (Tauri) の `*Messages*`、Web のページを見る機能 (Phase 21)。調べてから決める。

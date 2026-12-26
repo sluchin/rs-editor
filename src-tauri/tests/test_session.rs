@@ -15,6 +15,8 @@ use rseditor_core::startup::Options;
 /// 偽の画面.
 #[derive(Default)]
 struct FakeFront {
+    /// 自動保存のファイルの一覧を書くか.
+    records: bool,
     /// 描いた内容 (最後が最新).
     frames: Mutex<Vec<Frame>>,
     /// 頼まれた操作.
@@ -28,6 +30,10 @@ struct FakeFront {
 }
 
 impl Front for FakeFront {
+    fn records_session(&self) -> bool {
+        self.records
+    }
+
     fn frame(&self, frame: &Frame) {
         self.frames.lock().unwrap().push(frame.clone());
     }
@@ -428,6 +434,20 @@ fn test_init_file_and_run() {
     let frames = front.frames.lock().unwrap();
     assert_eq!(frames.len(), 2);
     assert!(frames[1].buffers[0].changes[0].insert == "x");
+    // 画面のアプリは, セッションの記録を始める (何も自動保存しなければ, 書かない)
+    let front = Arc::new(FakeFront {
+        records: true,
+        ..FakeFront::default()
+    });
+    let (_, receiver) = std::sync::mpsc::channel();
+    run(
+        front,
+        None,
+        &Options::default(),
+        receiver,
+        AUTO_SAVE_TIMEOUT,
+    )
+    .unwrap();
 }
 
 #[test]

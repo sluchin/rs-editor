@@ -2891,6 +2891,31 @@ msgid ""
 msgstr ""
 
 #: lisp/files.scm
+msgctxt "variable:auto-save-list-file-prefix"
+msgid ""
+"Prefix of the names of the files that list the auto save files of each session.\n"
+"#t means `.saves-' in the auto-save-list directory under `user-emacs-directory';\n"
+"#f means not to record sessions.  Set it in the init file."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "variable:auto-save-list-file-name"
+msgid ""
+"The file that lists the auto save files of this session, or #f.\n"
+"`recover-session' reads these files."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:files--session-list-prefix"
+msgid "Return the prefix of the session lists, or #f when sessions are not recorded."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:files--start-auto-save-list"
+msgid "Start recording the auto save files of this session, for `recover-session'."
+msgstr ""
+
+#: lisp/files.scm
 msgctxt "function:make-auto-save-file-name"
 msgid ""
 "Return the auto save file name of the file the current buffer visits (#NAME# in the same directory).\n"
@@ -2993,11 +3018,45 @@ msgid ""
 msgstr ""
 
 #: lisp/files.scm
+msgctxt "function:files--auto-save-name"
+msgid "Return the auto save file name of FILE."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:recover-file"
+msgid ""
+"Visit file FILE, but get contents from its last auto save file.\n"
+"The listing of both files is shown, and the answer is read as a word: yes, no, diff\n"
+"(show the differences and ask again) or help. The recovered buffer is marked as modified.\n"
+"ARGS is optionally FILE."
+msgstr ""
+
+#: lisp/files.scm
 msgctxt "function:recover-this-file"
 msgid ""
 "Recover the visited file from its auto save file.\n"
-"The listing of both files is shown, and the answer is read as a word: yes, no, diff\n"
-"(show the differences and ask again) or help. The recovered buffer is marked as modified."
+"See `recover-file'."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:recover-session"
+msgid ""
+"Recover auto save files from a previous session.\n"
+"The session lists are shown in Dired.  Move to one and type C-c C-c\n"
+"(`recover-session-finish')."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:files--session-files"
+msgid "Return the files in the session list LIST whose auto save files still exist."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:recover-session-finish"
+msgid ""
+"Recover the files of the session list on this line of the `recover-session' buffer.\n"
+"Ask about each file: y or SPC recovers it (see `recover-file'), n or DEL skips it,\n"
+"! recovers it and all the rest, . recovers it and stops, and q or RET stops."
 msgstr ""
 
 #: lisp/help-fns.scm
@@ -14720,7 +14779,7 @@ msgid "Please answer `yes' or `no' or `diff' or `help'."
 msgstr ""
 
 #: lisp/files.scm
-msgid "This buffer is not visiting a file"
+msgid "Recover file: "
 msgstr ""
 
 #: lisp/files.scm
@@ -14729,6 +14788,26 @@ msgstr ""
 
 #: lisp/files.scm
 msgid "Auto-save file %s not current"
+msgstr ""
+
+#: lisp/files.scm
+msgid "This buffer is not visiting a file"
+msgstr ""
+
+#: lisp/files.scm
+msgid "You set `auto-save-list-file-prefix' to disable making session files"
+msgstr ""
+
+#: lisp/files.scm
+msgid "No previous sessions to recover"
+msgstr ""
+
+#: lisp/files.scm
+msgid "To recover a session, move to it and type C-c C-c."
+msgstr ""
+
+#: lisp/files.scm
+msgid "No files can be recovered from this session now"
 msgstr ""
 
 #: lisp/help-fns.scm
@@ -17015,6 +17094,15 @@ msgid ""
 "Return #t if the current buffer was already backed up.\n"
 "\n"
 "(files--buffer-backed-up-p)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:files--set-auto-save-list"
+msgid ""
+"Record the files with auto save files in a session list whose name starts with PREFIX.\n"
+"Return the name of the list.\n"
+"\n"
+"(files--set-auto-save-list PREFIX)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

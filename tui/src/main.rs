@@ -38,8 +38,10 @@ fn main() {
     let result = App::new(Box::new(screen), &[]).and_then(|mut app| {
         app.apply_startup(&options);
         app.load_init(init_file.as_deref());
+        app.start_auto_save_list();
         app.open_files(&options.files)?;
         app.run();
+        rseditor_core::files::delete_session_lists();
         Ok(())
     });
     let outcome = result;

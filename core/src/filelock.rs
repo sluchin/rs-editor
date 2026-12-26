@@ -58,7 +58,7 @@ pub fn lock_path(file: &Path) -> PathBuf {
 }
 
 /// ホストの名前.
-fn host() -> String {
+pub fn host() -> String {
     std::fs::read_to_string("/proc/sys/kernel/hostname")
         .map_or_else(|_| "localhost".to_string(), |name| name.trim().to_string())
 }

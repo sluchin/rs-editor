@@ -4,6 +4,7 @@
 //! フックは, Emacs と同じく Lisp (`lisp/files.scm`) で書きます. ここは, 本文とファイルの間で読み書きするだけです.
 
 use crate::error::Error;
+use crate::sync::LockExt;
 use std::io::Write;
 use std::path::Path;
 
@@ -22,6 +23,53 @@ pub fn auto_save_file_name(path: &str) -> String {
         None => ("", path),
     };
     format!("{dir}#{base}#")
+}
+
+/// このプロセスが書いた, セッションの一覧のファイル (正常に終えるときに消す).
+static SESSION_LISTS: std::sync::Mutex<Vec<std::path::PathBuf>> = std::sync::Mutex::new(Vec::new());
+
+/// このセッションの一覧のファイルの名前 (`PREFIXプロセス-ホスト~`. Emacs の `auto-save-list-file-name`).
+pub fn session_list_name(prefix: &str) -> String {
+    format!(
+        "{prefix}{}-{}~",
+        std::process::id(),
+        crate::filelock::host()
+    )
+}
+
+/// 正常に終えるときに, セッションの一覧のファイルを消します (異常に終えたセッションの一覧だけが残る).
+pub fn delete_session_lists() {
+    for path in SESSION_LISTS.lock_recover().drain(..) {
+        let _ = std::fs::remove_file(path);
+    }
+}
+
+/// 自動保存のファイルがある, 書き換えたファイルのバッファを, セッションの一覧に書きます
+/// (ファイルの名前と自動保存のファイルの名前の, 2 行ずつ. `recover-session` が読む).
+fn write_session_list(editor: &mut Editor) {
+    let Some(list) = editor.auto_save_list.clone() else {
+        return;
+    };
+    let mut text = String::new();
+    for name in editor.buffer_list() {
+        let buffer = editor.get_buffer_mut(&name).unwrap();
+        let Some(path) = buffer.file().filter(|_| buffer.modified()) else {
+            continue;
+        };
+        let auto = auto_save_file_name(path);
+        if std::path::Path::new(&auto).exists() {
+            text.push_str(&format!("{path}\n{auto}\n"));
+        }
+    }
+    if let Some(dir) = list.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    if std::fs::write(&list, text).is_ok() {
+        let mut lists = SESSION_LISTS.lock_recover();
+        if !lists.contains(&list) {
+            lists.push(list);
+        }
+    }
 }
 
 /// ファイルの更新時刻 (ファイルが無いときは `None`).
@@ -189,6 +237,9 @@ pub fn auto_save(editor: &mut Editor) -> usize {
             buffer.set_auto_saved_version(version);
             saved += 1;
         }
+    }
+    if saved > 0 {
+        write_session_list(editor);
     }
     saved
 }

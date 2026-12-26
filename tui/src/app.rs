@@ -83,6 +83,11 @@ impl App {
         rseditor_core::startup::apply_options(&self.commands, options);
     }
 
+    /// このセッションの自動保存のファイルの一覧を書き始める (`recover-session` が読む).
+    pub fn start_auto_save_list(&self) {
+        let _ = self.commands.eval("(files--start-auto-save-list)");
+    }
+
     /// 初期設定ファイルを読みます. 失敗したら, `*Warnings*` とエコー領域に出します.
     pub fn load_init(&self, path: Option<&std::path::Path>) {
         if let Some(error) = rseditor_core::startup::load_init(&self.commands, path) {

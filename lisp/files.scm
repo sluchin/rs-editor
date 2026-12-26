@@ -544,6 +544,27 @@ and stops, C-M-v scrolls the other window, and C-h describes the answers."
             (when windows (set-window-configuration windows))
             (when switch-to (switch-to-buffer switch-to)))))))
 
+(define auto-save-list-file-prefix #t
+  "Prefix of the names of the files that list the auto save files of each session.
+#t means `.saves-' in the auto-save-list directory under `user-emacs-directory';
+#f means not to record sessions.  Set it in the init file.")
+
+(define auto-save-list-file-name #f
+  "The file that lists the auto save files of this session, or #f.
+`recover-session' reads these files.")
+
+(define (files--session-list-prefix)
+  "Return the prefix of the session lists, or #f when sessions are not recorded."
+  (if (eq? auto-save-list-file-prefix #t)
+      (string-append user-emacs-directory "auto-save-list/.saves-")
+      auto-save-list-file-prefix))
+
+(define (files--start-auto-save-list)
+  "Start recording the auto save files of this session, for `recover-session'."
+  (let ((prefix (files--session-list-prefix)))
+    (when prefix
+      (set! auto-save-list-file-name (files--set-auto-save-list (expand-file-name prefix))))))
+
 (define (make-auto-save-file-name)
   "Return the auto save file name of the file the current buffer visits (#NAME# in the same directory).
 Return #f if the buffer visits no file."
@@ -721,21 +742,73 @@ differences in the *Diff* buffer and asks again, and help describes the answers.
       (set-window-configuration windows)
       (when diffed (display-buffer "*Diff*")))))
 
-(define-command (recover-this-file)
-  "Recover the visited file from its auto save file.
+(define (files--auto-save-name file)
+  "Return the auto save file name of FILE."
+  (string-append (or (file-name-directory file) "") "#" (file-name-nondirectory file) "#"))
+
+(define-command (recover-file . args)
+  "Visit file FILE, but get contents from its last auto save file.
 The listing of both files is shown, and the answer is read as a word: yes, no, diff
-(show the differences and ask again) or help. The recovered buffer is marked as modified."
-  (let ((file (buffer-file-name))
-        (auto (make-auto-save-file-name)))
-    (cond ((not file) (message "This buffer is not visiting a file"))
-          ((and (file-exists? file) (not (file-exists? auto)))
+(show the differences and ask again) or help. The recovered buffer is marked as modified.
+ARGS is optionally FILE."
+  (let* ((file (expand-file-name (if (pair? args) (car args) (read-file-name "Recover file: "))))
+         (auto (files--auto-save-name file)))
+    (cond ((and (file-exists? file) (not (file-exists? auto)))
            (message "Auto save file %s does not exist" auto))
           ((not (file-newer-than-file-p auto file))
            (message "Auto-save file %s not current" auto))
           (else
            (when (files--read-recover-answer file auto)
+             (find-file file)
              (files--set-buffer-text (read-file-string auto) #t))
            (message "")))))
+
+(define-command (recover-this-file)
+  "Recover the visited file from its auto save file.
+See `recover-file'."
+  (if (buffer-file-name)
+      (recover-file (buffer-file-name))
+      (message "This buffer is not visiting a file")))
+
+(define-command (recover-session)
+  "Recover auto save files from a previous session.
+The session lists are shown in Dired.  Move to one and type C-c C-c
+(`recover-session-finish')."
+  (let ((prefix (files--session-list-prefix)))
+    (unless prefix
+      (error "You set `auto-save-list-file-prefix' to disable making session files"))
+    (let ((dir (file-name-directory (expand-file-name prefix))))
+      (unless (and (file-directory? dir)
+                   (pair? (directory-files dir #f (string-append "^" (regexp-quote (file-name-nondirectory prefix))))))
+        (error "No previous sessions to recover"))
+      (dired dir)
+      (local-set-key "C-c C-c" 'recover-session-finish)
+      (message "To recover a session, move to it and type C-c C-c."))))
+
+(define (files--session-files list)
+  "Return the files in the session list LIST whose auto save files still exist."
+  (let loop ((lines (split-string (read-file-string list) "\n")) (files '()))
+    (if (or (null? lines) (null? (cdr lines)))
+        (reverse files)
+        (loop (cddr lines)
+              (if (file-exists? (cadr lines)) (cons (car lines) files) files)))))
+
+(define-command (recover-session-finish)
+  "Recover the files of the session list on this line of the `recover-session' buffer.
+Ask about each file: y or SPC recovers it (see `recover-file'), n or DEL skips it,
+! recovers it and all the rest, . recovers it and stops, and q or RET stops."
+  (let ((files (files--session-files (dired-get-filename))))
+    (if (null? files)
+        (message "No files can be recovered from this session now")
+        (let loop ((files files) (all #f))
+          (when (pair? files)
+            (let ((key (if all "y" (read-key (format "Recover %s? (y, n, !, ., q) " (car files))))))
+              (cond ((member key '("y" " ")) (recover-file (car files)) (loop (cdr files) all))
+                    ((member key '("n" "Backspace" "Delete")) (loop (cdr files) all))
+                    ((equal? key "!") (loop files #t))
+                    ((equal? key ".") (recover-file (car files)))
+                    ((member key '("q" "Enter")) (message ""))
+                    (else (loop files all)))))))))
 
 (provide 'files)
 

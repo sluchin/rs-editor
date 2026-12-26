@@ -220,6 +220,8 @@ Emacs との違いは、次のとおりです。
 | `C-x i` | insert-file | ファイルの中身を、カーソルの位置に入れる |
 | `C-x s` | save-some-buffers | 変更したファイルのバッファを、1 つずつ保存するか聞く (`y` / `SPC`、`n` / `DEL`、`!` で残りを全て、`.` で保存して終える、`q` / `RET` で終える) |
 | (`M-x`) | revert-buffer | ファイルから読み直す (聞いてから。dired のバッファは、聞かずに一覧を作り直す) |
+| (`M-x`) | recover-file | ファイルを指定して、自動保存のファイルから読み直す |
+| (`M-x`) | recover-session | 異常終了したセッションの一覧を dired に出す。行で `C-c C-c` を押すと、そのファイルを 1 つずつ聞いて読み直す |
 | (`M-x`) | recover-this-file | 自動保存のファイルから読み直す。2 つのファイルの一覧を見せて、`yes`、`no`、`diff` (違いを見る)、`help` を聞く |
 | `M-x recentf-mode` | recentf-mode | 最近開いたファイルを覚える (`~/.rseditor.d/recentf`)。初期設定ファイルに `(recentf-mode 1)` と書くと、起動のたびに入る |
 | `M-x recentf-open` | recentf-open | 最近のファイルを、補完で選んで開く |

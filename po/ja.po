@@ -3588,6 +3588,36 @@ msgstr ""
 "C-M-v はほかのウィンドウをスクロールし, C-h は答えの説明を出す."
 
 #: lisp/files.scm
+msgctxt "variable:auto-save-list-file-prefix"
+msgid ""
+"Prefix of the names of the files that list the auto save files of each session.\n"
+"#t means `.saves-' in the auto-save-list directory under `user-emacs-directory';\n"
+"#f means not to record sessions.  Set it in the init file."
+msgstr ""
+"セッションごとの, 自動保存のファイルの一覧のファイルの名前の接頭辞.\n"
+"#t なら, `user-emacs-directory' の下の auto-save-list ディレクトリの `.saves-'.\n"
+"#f なら, セッションを記録しない. 初期設定ファイルで決める."
+
+#: lisp/files.scm
+msgctxt "variable:auto-save-list-file-name"
+msgid ""
+"The file that lists the auto save files of this session, or #f.\n"
+"`recover-session' reads these files."
+msgstr ""
+"このセッションの自動保存のファイルを並べたファイル, または #f.\n"
+"`recover-session' がこれらのファイルを読む."
+
+#: lisp/files.scm
+msgctxt "function:files--session-list-prefix"
+msgid "Return the prefix of the session lists, or #f when sessions are not recorded."
+msgstr "セッションの一覧の接頭辞を返す. セッションを記録しないなら #f."
+
+#: lisp/files.scm
+msgctxt "function:files--start-auto-save-list"
+msgid "Start recording the auto save files of this session, for `recover-session'."
+msgstr "`recover-session' のために, このセッションの自動保存のファイルの記録を始める."
+
+#: lisp/files.scm
 msgctxt "function:make-auto-save-file-name"
 msgid ""
 "Return the auto save file name of the file the current buffer visits (#NAME# in the same directory).\n"
@@ -3724,15 +3754,58 @@ msgstr ""
 "表示して聞き直し, help と答えると, 答えの説明を表示する."
 
 #: lisp/files.scm
+msgctxt "function:files--auto-save-name"
+msgid "Return the auto save file name of FILE."
+msgstr "FILE の自動保存のファイルの名前を返す."
+
+#: lisp/files.scm
+msgctxt "function:recover-file"
+msgid ""
+"Visit file FILE, but get contents from its last auto save file.\n"
+"The listing of both files is shown, and the answer is read as a word: yes, no, diff\n"
+"(show the differences and ask again) or help. The recovered buffer is marked as modified.\n"
+"ARGS is optionally FILE."
+msgstr ""
+"ファイル FILE を訪れ, 本文は最後の自動保存のファイルから取る.\n"
+"2 つのファイルの一覧を表示して, 答えを単語で読む: yes, no, diff (違いを表示して\n"
+"聞き直す), help. 復元したバッファは, 変更ありにする.\n"
+"ARGS は省略でき, FILE を渡す."
+
+#: lisp/files.scm
 msgctxt "function:recover-this-file"
 msgid ""
 "Recover the visited file from its auto save file.\n"
-"The listing of both files is shown, and the answer is read as a word: yes, no, diff\n"
-"(show the differences and ask again) or help. The recovered buffer is marked as modified."
+"See `recover-file'."
 msgstr ""
 "訪れているファイルを, 自動保存のファイルから復元する.\n"
-"2 つのファイルの一覧を表示して, 答えを単語で読む: yes, no, diff (違いを表示して\n"
-"聞き直す), help. 復元したバッファは, 変更ありにする."
+"`recover-file' を参照."
+
+#: lisp/files.scm
+msgctxt "function:recover-session"
+msgid ""
+"Recover auto save files from a previous session.\n"
+"The session lists are shown in Dired.  Move to one and type C-c C-c\n"
+"(`recover-session-finish')."
+msgstr ""
+"前のセッションの自動保存のファイルから復元する.\n"
+"セッションの一覧を Dired に表示する. 行に移って C-c C-c を押す\n"
+"(`recover-session-finish')."
+
+#: lisp/files.scm
+msgctxt "function:files--session-files"
+msgid "Return the files in the session list LIST whose auto save files still exist."
+msgstr "セッションの一覧 LIST にあるファイルのうち, 自動保存のファイルがまだあるものを返す."
+
+#: lisp/files.scm
+msgctxt "function:recover-session-finish"
+msgid ""
+"Recover the files of the session list on this line of the `recover-session' buffer.\n"
+"Ask about each file: y or SPC recovers it (see `recover-file'), n or DEL skips it,\n"
+"! recovers it and all the rest, . recovers it and stops, and q or RET stops."
+msgstr ""
+"`recover-session' のバッファで, この行のセッションの一覧のファイルを復元する.\n"
+"ファイルごとに聞く: y か SPC で復元し (`recover-file'), n か DEL で飛ばし,\n"
+"! で残りも全て復元し, . でそれを復元して終え, q か RET で終える."
 
 #: lisp/help-fns.scm
 msgctxt "function:help-language-from-locale"
@@ -17508,8 +17581,8 @@ msgid "Please answer `yes' or `no' or `diff' or `help'."
 msgstr "`yes', `no', `diff', `help' のどれかで答えてください."
 
 #: lisp/files.scm
-msgid "This buffer is not visiting a file"
-msgstr "このバッファはファイルを訪れていません"
+msgid "Recover file: "
+msgstr "復元するファイル: "
 
 #: lisp/files.scm
 msgid "Auto save file %s does not exist"
@@ -17518,6 +17591,26 @@ msgstr "自動保存のファイル %s はありません"
 #: lisp/files.scm
 msgid "Auto-save file %s not current"
 msgstr "自動保存のファイル %s は最新ではありません"
+
+#: lisp/files.scm
+msgid "This buffer is not visiting a file"
+msgstr "このバッファはファイルを訪れていません"
+
+#: lisp/files.scm
+msgid "You set `auto-save-list-file-prefix' to disable making session files"
+msgstr "`auto-save-list-file-prefix' で, セッションのファイルを作らない設定になっています"
+
+#: lisp/files.scm
+msgid "No previous sessions to recover"
+msgstr "復元できる前のセッションはありません"
+
+#: lisp/files.scm
+msgid "To recover a session, move to it and type C-c C-c."
+msgstr "セッションを復元するには, その行に移って C-c C-c を押してください."
+
+#: lisp/files.scm
+msgid "No files can be recovered from this session now"
+msgstr "このセッションから復元できるファイルは, もうありません"
 
 #: lisp/help-fns.scm
 msgid "No original text for this help"
@@ -19919,6 +20012,19 @@ msgstr ""
 "今のバッファを, すでにバックアップしていれば #t を返す.\n"
 "\n"
 "(files--buffer-backed-up-p)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:files--set-auto-save-list"
+msgid ""
+"Record the files with auto save files in a session list whose name starts with PREFIX.\n"
+"Return the name of the list.\n"
+"\n"
+"(files--set-auto-save-list PREFIX)"
+msgstr ""
+"自動保存のファイルがあるファイルを, 名前が PREFIX で始まるセッションの一覧に記録する.\n"
+"一覧の名前を返す.\n"
+"\n"
+"(files--set-auto-save-list PREFIX)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:files--set-buffer-backed-up"

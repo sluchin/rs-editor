@@ -242,6 +242,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("files--buffer-backed-up-p", &[], 0),
     ("files--set-buffer-backed-up", &[Kind::Any], 1),
     ("do-auto-save", &[], 0),
+    ("files--set-auto-save-list", &[Kind::Text], 1),
     ("generate-new-buffer-name", &[Kind::Text, Kind::Any], 1),
     ("rename-buffer", &[Kind::Text, Kind::Any], 1),
     ("buffer-read-only", &[], 0),

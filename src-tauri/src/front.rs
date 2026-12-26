@@ -37,6 +37,10 @@ pub struct TauriFront {
 }
 
 impl Front for TauriFront {
+    fn records_session(&self) -> bool {
+        true
+    }
+
     fn frame(&self, frame: &Frame) {
         if let Err(error) = self.app.emit(FRAME_EVENT, frame) {
             log::warn!("Could not send a frame: {error}");
