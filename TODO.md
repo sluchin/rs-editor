@@ -737,7 +737,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 - [x] 引数の数の違いを、`wrong-number-of-arguments` (データは手続きと個数) にする (`Error::wrong_number_of_arguments`。`tests/batch/cases/76-wrong-number`)。手続きごとの手書きのメッセージ (`expects 1 or 2 arguments`) は、種類が `error` のまま。
 - [x] `list-ref` と `regexp-match` の範囲外を、`args-out-of-range` にする (データは対象と位置)。
 - [x] ロックの `lock().unwrap()` を、panic のあとでも続けられるようにする (`core/src/sync.rs` の `LockExt::lock_recover`)。評価の panic で poisoned になったロックで、以後のキーが全て失敗することは無くなった。
-- [ ] 開発用の依存の `npm audit` の警告 (`minimatch`、`katex`) は、直る版が出たら上げる (今は `markdownlint-cli2@0.23.3` と、`markdown-it` の `overrides` で、high は 0 件)。
+- [ ] `typedoc` が `minimatch` の修正版 (11.0.8 以降) に対応したら更新する (Dependabot のアラート #41、#37 は、許容できるリスクとして閉じた)。`typedoc` 0.28.20 は `minimatch` 10 系の `matchOne` を使うので、`overrides` で 11 系にすると、ドキュメントの生成が失敗する。
 
 ### 完了済み
 
@@ -825,7 +825,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 - [ ] 起動の引数のうち、画面や作り方に関わるもの: `--daemon`、`-nw`、`--display`、`--terminal`、`--no-x-resources`、`--no-desktop`、`--dump-file` など (Phase 16)。先の機能 (server、`-nw`) を決めてから。
 - [ ] Scheme のインタプリタを、独立したクレートにする (Phase 21)。大。
 - [ ] 画面 (Tauri) の `*Messages*`、Web のページを見る機能 (Phase 21)。調べてから決める。
-- [ ] `npm audit` の警告 (`minimatch`、`katex`) は、直る版が出たら上げる (Phase 21)。待つ。
+- [ ] `typedoc` が `minimatch` の修正版に対応したら更新する (Phase 21)。待つ。
 
 ### 整理 (進める前に直す)
 
