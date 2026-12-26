@@ -267,7 +267,7 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-150 | `a.txt` を開いて 1 文字足した | 30 秒、何もしない | 画面下に `Auto-saving...done` と出る。`~/work/#a.txt#` ができ、足した文字を含む |
 | IT-151 | IT-150 の後 | `C-x C-s` | `~/work/a.txt~` (前の中身 `note`) ができ、`~/work/#a.txt#` が消える |
 | IT-152 | IT-151 の後 | もう一度足して `C-x C-s` | `~/work/a.txt~` は前のまま (訪れてから初めての保存だけ、バックアップを作る) |
-| IT-153 | `#a.txt#` が `a.txt` より新しい (IT-150 の後、保存せずに `C-x k` `yes`) | `C-x C-f` `~/work/a.txt` RET、`M-x` `recover-this-file` RET `yes` RET | 自動保存の中身に戻る |
+| IT-153 | `#a.txt#` が `a.txt` より新しい (IT-150 の後、保存せずに `C-x k` `yes`) | `C-x C-f` `~/work/a.txt` RET、`M-x` `recover-this-file` RET `diff` RET `yes` RET | 2 つのファイルの一覧と違いが出て、自動保存の中身に戻る |
 | IT-154 | 初期設定ファイルに `(add-hook 'find-file-hook (lambda () (message "opened %s" (buffer-name))))` | `C-x C-f` `~/work/a.txt` RET | `opened a.txt` と出る。開いているファイルをもう一度開いても出ない |
 | IT-155 | 初期設定ファイルに `(add-hook 'after-save-hook (lambda () (message "saved")))` | 書き換えて `C-x C-s` | `saved` と出る |
 | IT-156 | `a.txt` を開いた | 別のエディタで `a.txt` を書き換え、`M-x` `revert-buffer` RET `yes` RET | 新しい中身になる。`C-/` で元に戻せる |

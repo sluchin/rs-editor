@@ -169,7 +169,8 @@
       バッファを消すときと、Emacs を終えるときの扱い (`delete-auto-save-files`) も、まだ。
 - [x] バックアップ: 前の版のファイルを、そのまま `名前~` にする (Emacs の `backup-by-copying` が `nil` のときと同じ結果)。シンボリックリンクは、指す先のファイルの隣に作る。
       Emacs は名前を変えるが、ハードリンクを作ってから、原子的な書き込みで置き換える (ファイルが無くなる瞬間を作らない)。リンクを作れなければ、写す。
-- [ ] `recover-this-file`: Emacs の問いは、`diff` (違いを見る) も受け、自動保存のファイルの一覧を見せる。
+- [x] `recover-this-file`: 2 つのファイルの一覧を `*Directory*` に見せて、`yes`、`no`、`diff` (違いを見る)、`help` を聞く。
+      Emacs と違い、訪れていないファイルを指定する `M-x recover-file` は無い。
 - [x] `C-x d` (dired): dired の中のキー (`RET`、`^`、`g`、`m`、`d` など) と、読み込み専用 (`tests/batch/cases/74-dired-marks`、`75-dired-visit`)。
 - [ ] dired の残りの実装計画 (Emacs と違うところは、Emacs と同じにするか、未実装として残す。上から順に着手する):
   Emacs と違うところは、Emacs と同じにするか、未実装としてここに残す。上から順に着手する。

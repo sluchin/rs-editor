@@ -3538,6 +3538,11 @@ msgstr ""
 "ファイルを開いてから初めて保存するときは, 古いファイルをバックアップ (FILE~) に残す."
 
 #: lisp/files.scm
+msgctxt "function:files--show-diff"
+msgid "Show the differences between the files OLD and NEW, using `diff', in the *Diff* buffer."
+msgstr "ファイル OLD と NEW の違いを, `diff' で *Diff* バッファに表示する."
+
+#: lisp/files.scm
 msgctxt "function:diff-buffer-with-file"
 msgid ""
 "Show the differences between the buffer BUFFER and its file, using `diff'.\n"
@@ -3556,6 +3561,11 @@ msgid ""
 msgstr ""
 "ファイル FILE を開いているバッファ NAME についての, `save-some-buffers' の問いを返す.\n"
 "バッファの名前がファイルの名前と似ていなければ, バッファの名前を足す."
+
+#: lisp/files.scm
+msgctxt "function:files--show-help"
+msgid "Show TEXT in the *Help* buffer."
+msgstr "TEXT を *Help* バッファに表示する."
 
 #: lisp/files.scm
 msgctxt "function:files--save-help"
@@ -3698,13 +3708,31 @@ msgstr ""
 "ARGS は省略でき, ディレクトリ, 前置引数を, この順に渡す."
 
 #: lisp/files.scm
+msgctxt "function:files--show-listing"
+msgid "Show the `ls -al' lines of those FILES that exist in the *Directory* buffer."
+msgstr "FILES のうち, あるファイルの `ls -al' の行を, *Directory* バッファに表示する."
+
+#: lisp/files.scm
+msgctxt "function:files--read-recover-answer"
+msgid ""
+"Ask whether to recover FILE from its auto save file AUTO.  Return #t for yes.\n"
+"The listing of the two files is shown while asking.  The answer diff shows their\n"
+"differences in the *Diff* buffer and asks again, and help describes the answers."
+msgstr ""
+"FILE を, 自動保存のファイル AUTO から復元するかを聞く. yes なら #t を返す.\n"
+"聞いている間は, 2 つのファイルの一覧を表示する. diff と答えると, 違いを *Diff* バッファに\n"
+"表示して聞き直し, help と答えると, 答えの説明を表示する."
+
+#: lisp/files.scm
 msgctxt "function:recover-this-file"
 msgid ""
 "Recover the visited file from its auto save file.\n"
-"Ask before replacing the buffer text. The buffer is marked as modified."
+"The listing of both files is shown, and the answer is read as a word: yes, no, diff\n"
+"(show the differences and ask again) or help. The recovered buffer is marked as modified."
 msgstr ""
 "訪れているファイルを, 自動保存のファイルから復元する.\n"
-"バッファの本文を置き換える前に聞く.バッファは変更ありにする."
+"2 つのファイルの一覧を表示して, 答えを単語で読む: yes, no, diff (違いを表示して\n"
+"聞き直す), help. 復元したバッファは, 変更ありにする."
 
 #: lisp/help-fns.scm
 msgctxt "function:help-language-from-locale"
@@ -17457,6 +17485,10 @@ msgstr "ディレクトリの一覧 (詳細): "
 #: lisp/files.scm
 msgid "List directory (brief): "
 msgstr "ディレクトリの一覧 (簡易): "
+
+#: lisp/files.scm
+msgid "Please answer `yes' or `no' or `diff' or `help'."
+msgstr "`yes', `no', `diff', `help' のどれかで答えてください."
 
 #: lisp/files.scm
 msgid "This buffer is not visiting a file"

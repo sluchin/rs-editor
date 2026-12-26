@@ -2851,6 +2851,11 @@ msgid ""
 msgstr ""
 
 #: lisp/files.scm
+msgctxt "function:files--show-diff"
+msgid "Show the differences between the files OLD and NEW, using `diff', in the *Diff* buffer."
+msgstr ""
+
+#: lisp/files.scm
 msgctxt "function:diff-buffer-with-file"
 msgid ""
 "Show the differences between the buffer BUFFER and its file, using `diff'.\n"
@@ -2863,6 +2868,11 @@ msgctxt "function:files--save-prompt"
 msgid ""
 "Return the question of `save-some-buffers' about the buffer NAME, which visits FILE.\n"
 "The buffer name is added when it is not like the file name."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:files--show-help"
+msgid "Show TEXT in the *Help* buffer."
 msgstr ""
 
 #: lisp/files.scm
@@ -2970,10 +2980,24 @@ msgid ""
 msgstr ""
 
 #: lisp/files.scm
+msgctxt "function:files--show-listing"
+msgid "Show the `ls -al' lines of those FILES that exist in the *Directory* buffer."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:files--read-recover-answer"
+msgid ""
+"Ask whether to recover FILE from its auto save file AUTO.  Return #t for yes.\n"
+"The listing of the two files is shown while asking.  The answer diff shows their\n"
+"differences in the *Diff* buffer and asks again, and help describes the answers."
+msgstr ""
+
+#: lisp/files.scm
 msgctxt "function:recover-this-file"
 msgid ""
 "Recover the visited file from its auto save file.\n"
-"Ask before replacing the buffer text. The buffer is marked as modified."
+"The listing of both files is shown, and the answer is read as a word: yes, no, diff\n"
+"(show the differences and ask again) or help. The recovered buffer is marked as modified."
 msgstr ""
 
 #: lisp/help-fns.scm
@@ -14678,6 +14702,10 @@ msgstr ""
 
 #: lisp/files.scm
 msgid "List directory (brief): "
+msgstr ""
+
+#: lisp/files.scm
+msgid "Please answer `yes' or `no' or `diff' or `help'."
 msgstr ""
 
 #: lisp/files.scm

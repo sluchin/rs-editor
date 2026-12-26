@@ -440,21 +440,11 @@ If the buffer visits no file, read a file name in the minibuffer and write it th
 The first save after visiting a file keeps the old file as a backup (FILE~)."
   (basic-save-buffer))
 
-(define-command (diff-buffer-with-file . args)
-  "Show the differences between the buffer BUFFER and its file, using `diff'.
-The result is in the *Diff* buffer.  Interactively, BUFFER is the current buffer.
-ARGS is optionally the buffer name."
-  (let* ((name (if (pair? args) (car args) (buffer-name)))
-         (file (or (buffer-file-name name)
-                   (error "Buffer %s has no associated file" name)))
-         (temp (make-temp-file "buffer-content-"))
-         (output (unwind-protect
-                     (begin
-                       (with-current-buffer name (write-region #f #f temp))
-                       (cadr (call-shell-command (string-append "diff -u -- " (shell-quote-argument file)
-                                                                " " (shell-quote-argument temp))
-                                                 #f #f)))
-                   (delete-file temp))))
+(define (files--show-diff old new)
+  "Show the differences between the files OLD and NEW, using `diff', in the *Diff* buffer."
+  (let ((output (cadr (call-shell-command (string-append "diff -u -N -- " (shell-quote-argument old)
+                                                         " " (shell-quote-argument new))
+                                          #f #f))))
     (get-buffer-create "*Diff*")
     (with-current-buffer "*Diff*"
       (set-buffer-read-only #f)
@@ -462,7 +452,21 @@ ARGS is optionally the buffer name."
       (insert (if (equal? output "") "No differences found\n" output))
       (goto-char (point-min))
       (set-buffer-read-only #t))
-    (display-buffer "*Diff*")
+    (display-buffer "*Diff*")))
+
+(define-command (diff-buffer-with-file . args)
+  "Show the differences between the buffer BUFFER and its file, using `diff'.
+The result is in the *Diff* buffer.  Interactively, BUFFER is the current buffer.
+ARGS is optionally the buffer name."
+  (let* ((name (if (pair? args) (car args) (buffer-name)))
+         (file (or (buffer-file-name name)
+                   (error "Buffer %s has no associated file" name)))
+         (temp (make-temp-file "buffer-content-")))
+    (unwind-protect
+        (begin
+          (with-current-buffer name (write-region #f #f temp))
+          (files--show-diff file temp))
+      (delete-file temp))
     #f))
 
 (define (files--save-prompt name file)
@@ -475,13 +479,20 @@ The buffer name is added when it is not like the file name."
          (format "Save file %s (buffer %s)? " file name))
      "(y, n, !, ., q, C-r, C-f, d or C-h) ")))
 
-(define (files--save-help)
-  "Show the answers that `save-some-buffers' accepts."
+(define (files--show-help text)
+  "Show TEXT in the *Help* buffer."
   (get-buffer-create "*Help*")
   (with-current-buffer "*Help*"
     (set-buffer-read-only #f)
     (erase-buffer)
-    (insert "Type SPC or y to save the current buffer;
+    (insert text)
+    (goto-char (point-min))
+    (set-buffer-read-only #t))
+  (display-buffer "*Help*"))
+
+(define (files--save-help)
+  "Show the answers that `save-some-buffers' accepts."
+  (files--show-help "Type SPC or y to save the current buffer;
 DEL or n to skip the current buffer;
 RET or q to skip the current and all remaining buffers;
 C-g to quit (cancel the whole command);
@@ -490,10 +501,7 @@ C-r to view this buffer;
 C-f to view this buffer and quit;
 d to view changes in this buffer;
 C-M-v to scroll the other window;
-or . (period) to save the current buffer and exit.\n")
-    (goto-char (point-min))
-    (set-buffer-read-only #t))
-  (display-buffer "*Help*"))
+or . (period) to save the current buffer and exit.\n"))
 
 (define-command (save-some-buffers)
   "Save some modified file-visiting buffers, asking about each one.
@@ -658,9 +666,65 @@ ARGS is optionally the directory and the prefix argument."
     (display-buffer "*Directory*")
     #f))
 
+(define (files--show-listing files)
+  "Show the `ls -al' lines of those FILES that exist in the *Directory* buffer."
+  (get-buffer-create "*Directory*")
+  (with-current-buffer "*Directory*"
+    (set-buffer-read-only #f)
+    (erase-buffer)
+    (for-each (lambda (file)
+                (when (file-exists? file)
+                  ;; シンボリックリンクは, 指す先の時刻と大きさを出す
+                  (insert (cadr (call-shell-command
+                                 (string-append (if (equal? (file-chase-links file) file) "ls -al -- " "ls -alL -- ")
+                                                (shell-quote-argument file))
+                                 #f #f)))))
+              files)
+    (goto-char (point-min))
+    (set-buffer-read-only #t))
+  (display-buffer "*Directory*"))
+
+(define (files--read-recover-answer file auto)
+  "Ask whether to recover FILE from its auto save file AUTO.  Return #t for yes.
+The listing of the two files is shown while asking.  The answer diff shows their
+differences in the *Diff* buffer and asks again, and help describes the answers."
+  (let ((windows (current-window-configuration))
+        (prompt (string-append (translate-message (format "Recover auto save file %s? " auto))
+                               "(yes, no, diff, help) "))
+        (diffed #f))
+    (files--show-listing (list file auto))
+    (unwind-protect
+        (let loop ((ask prompt))
+          (let ((answer (string-downcase (string-trim (read-string ask)))))
+            (cond ((equal? answer "yes") #t)
+                  ((equal? answer "no") #f)
+                  ((equal? answer "diff")
+                   (files--show-diff file auto)
+                   (set! diffed #t)
+                   (loop prompt))
+                  ((equal? answer "help")
+                   (files--show-help "Type:
+'yes' to recover auto save file,
+'no' to don't recover auto save file,
+'diff' to show changes between auto save file and current file,
+'help' to show this help message.\n")
+                   (loop prompt))
+                  (else
+                   (when noninteractive
+                     (ding)
+                     (message "Please answer `yes' or `no' or `diff' or `help'."))
+                   (loop (if noninteractive
+                             prompt
+                             (string-append (translate-message "Please answer `yes' or `no' or `diff' or `help'.")
+                                            "  " prompt)))))))
+      ;; 一覧のウィンドウは閉じ, 差分は残す (Emacs と同じ)
+      (set-window-configuration windows)
+      (when diffed (display-buffer "*Diff*")))))
+
 (define-command (recover-this-file)
   "Recover the visited file from its auto save file.
-Ask before replacing the buffer text. The buffer is marked as modified."
+The listing of both files is shown, and the answer is read as a word: yes, no, diff
+(show the differences and ask again) or help. The recovered buffer is marked as modified."
   (let ((file (buffer-file-name))
         (auto (make-auto-save-file-name)))
     (cond ((not file) (message "This buffer is not visiting a file"))
@@ -669,7 +733,7 @@ Ask before replacing the buffer text. The buffer is marked as modified."
           ((not (file-newer-than-file-p auto file))
            (message "Auto-save file %s not current" auto))
           (else
-           (when (yes-or-no-p (format "Recover auto save file %s? " auto))
+           (when (files--read-recover-answer file auto)
              (files--set-buffer-text (read-file-string auto) #t))
            (message "")))))
 
