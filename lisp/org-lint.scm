@@ -154,6 +154,7 @@
   (let ((m (regexp-match "^([A-Za-z][-A-Za-z0-9+._]*):(.*)$" path)))
     (cond
      ((regexp-match "^#" path) (list "custom-id" (substring path 1) #f))
+     ((regexp-match "^\\(.*\\)$" path) (list "coderef" (substring path 1 (- (string-length path) 1)) #f))
      ((and m (equal? (cadr m) "file")) (list "file" (caddr m) #f))
      ((and m (member (cadr m) org-lint--link-types))
       (if (regexp-match "^file\\+" (cadr m))
@@ -635,6 +636,198 @@
        (and m (list (+ (org-lint--start r) (car (car m)))
                     "Beamer frame name may cause error when exporting.  Consider customizing `org-beamer-frame-environment'."))))
    (org-lint--records ast)))
+
+;;; Babel のヘッダーの引数
+
+(define org-lint--header-arg-names
+  (cons "dir" org-lint--babel-header-names))
+
+;; I の括弧に対する括弧の次の位置か #f (`org-babel-balanced-split' と同じ数え方)
+(define (org-lint--balanced-end str i)
+  (let loop ((j (+ i 1)) (openings (list (substring str i (+ i 1)))))
+    (cond ((null? openings) j)
+          ((>= j (string-length str)) #f)
+          (else
+           (let ((ch (substring str j (+ j 1))))
+             (loop (+ j 1)
+                   (cond ((member ch '("(" "[")) (cons ch openings))
+                         ((or (and (equal? ch "]") (equal? (car openings) "["))
+                              (and (equal? ch ")") (equal? (car openings) "(")))
+                          (cdr openings))
+                         (else openings))))))))
+
+;; I の引用符を閉じる引用符の次の位置か #f
+(define (org-lint--quote-end str i)
+  (let ((m (regexp-match-positions "[^\\\\]\"" (substring str i))))
+    (and m (+ i (cadr (car m))))))
+
+;; STR を, 空白の後の ":" で分ける. 括弧と引用符の中は分けない
+(define (org-lint--split-headers str)
+  (let loop ((i 0) (partial "") (out '()))
+    (define (flush text) (if (equal? text "") out (append out (list text))))
+    (if (>= i (string-length str))
+        (flush partial)
+        (let* ((ch (substring str i (+ i 1)))
+               (prev (if (> i 0) (substring str (- i 1) i) ""))
+               (end (cond ((member ch '("(" "[")) (org-lint--balanced-end str i))
+                          ((and (equal? ch "\"") (not (equal? prev "\\"))) (org-lint--quote-end str i))
+                          (else #f))))
+          (cond
+           ((and (equal? ch ":") (member prev '(" " "\t")))
+            (loop (+ i 1) "" (flush (substring partial 0 (- (string-length partial) 1)))))
+           (end (loop end (string-append partial (substring str i end)) out))
+           (else (loop (+ i 1) (string-append partial ch) out)))))))
+
+;; STR の引数の (名前 値があるか) の並び
+(define (org-lint--parse-headers str)
+  (if (not (org-lint--string-nw? str))
+      '()
+      (let ((pieces (org-lint--split-headers str)))
+        (map (lambda (piece)
+               (let ((m (regexp-match "([^ \\t\\n]+)[ \\t\\n]+[^ \\t\\n]" piece)))
+                 (if m (list (cadr m) #t) (list (string-trim piece) #f))))
+             (cons (car pieces) (map (lambda (p) (string-append ":" p)) (cdr pieces)))))))
+
+;; STR が OPEN で始まれば (対の中身 残り), そうでなければ ("" STR)
+(define (org-lint--paired str open close)
+  (let ((rest (org-lint--skip-paired str open close)))
+    (if (equal? rest str)
+        (list "" str)
+        (list (substring str 1 (- (string-length str) (string-length rest) 1)) rest))))
+
+;; インラインの call_name と src_lang の (位置 種類 言語 引数の文字の並び)
+(define (org-lint--inline-blocks record)
+  (let loop ((text (org-lint--mask-verbatim (org-lint--text record))) (offset 0) (out '()))
+    (let ((m (regexp-match-positions "(?:^|[^[:alnum:]])(call|src)_([^ \\t\\[({]+)" text)))
+      (if (not m)
+          (reverse out)
+          (let* ((start (car (cadr m)))
+                 (call? (equal? (substring text start (cadr (cadr m))) "call"))
+                 (name (substring text (car (caddr m)) (cadr (caddr m))))
+                 (end (cadr (car m)))
+                 (inside (org-lint--paired (substring text end) "[" "]"))
+                 (body (org-lint--paired (cadr inside) (if call? "(" "{") (if call? ")" "}")))
+                 (tail (org-lint--paired (cadr body) "[" "]"))
+                 (found (not (equal? (cadr body) (cadr inside)))))
+            (loop (substring text end) (+ offset end)
+                  (if found
+                      (cons (list (+ (org-lint--start record) offset start)
+                                  (if call? 'call 'src)
+                                  (if call? #f name)
+                                  (if call? (list (car inside) (car tail)) (list (car inside))))
+                            out)
+                      out)))))))
+
+;; #+CALL: の行の (中の引数 後ろの引数)
+(define (org-lint--call-headers value)
+  (let* ((call (cadr (regexp-match "^([^\\[\\]()]*)" value)))
+         (inside (org-lint--paired (substring value (string-length call)) "[" "]"))
+         (arguments (org-lint--paired (cadr inside) "(" ")")))
+    (list (car inside) (string-trim (cadr arguments)))))
+
+;; ソースブロックと呼び出しの (位置 種類 言語 引数の文字の並び), 上から順に
+(define (org-lint--babel-data ast)
+  (let loop ((rest (org-lint--records ast)) (headers '()) (out '()))
+    (if (null? rest)
+        (reverse out)
+        (let* ((r (car rest)) (kind (org-lint--kind r)) (text (org-lint--text r))
+               (begin (and (eq? kind 'src-block)
+                           (regexp-match "(?i)^[ \\t]*#\\+BEGIN_SRC(?:[ \\t]+([^ \\t]+))?(?:[ \\t]+(?:-l \"[^\"]*\"|[-+][A-Za-z0-9]+(?: +[0-9]+)?))*(.*)$" text))))
+          (cond
+           ((eq? kind 'affiliated)
+            (let ((m (regexp-match "(?i)^[ \\t]*#\\+HEADERS?:[ \\t]*(.*)$" text)))
+              (loop (cdr rest) (if m (append headers (list (cadr m))) headers) out)))
+           (begin
+             (loop (cdr rest) '()
+                   (cons (list (org-lint--start r) 'block (cadr begin)
+                               (cons (string-trim (caddr begin)) headers))
+                         out)))
+           ((and (eq? kind 'keyword) (equal? (string-upcase (org-lint--keyword-key text)) "CALL"))
+            (let ((value (cadr (regexp-match "^[^:]*:[ \\t]*(.*?)[ \\t]*$" text))))
+              (loop (cdr rest) '() (cons (list (org-lint--start r) 'call #f (org-lint--call-headers value)) out))))
+           ((member kind org-lint--text-kinds)
+            (loop (cdr rest) '() (append (reverse (org-lint--inline-blocks r)) out)))
+           (else (loop (cdr rest) '() out)))))))
+
+;; header-args を決める PROPERTY の行と節の性質の (位置 種類 言語 引数の文字の並び)
+(define (org-lint--header-properties ast)
+  (define (entry r name value)
+    (let ((m (regexp-match "(?i)^header-args(?::([^ \\t+]+))?\\+?$" name)))
+      (and m (list (org-lint--start r) 'property (cadr m) (list value)))))
+  (append
+   (org-lint--filter-map
+    (lambda (k)
+      (let ((m (regexp-match "^([^ \\t]+) *(.*)$" (cadr k))))
+        (and m (entry (car k) (cadr m) (caddr m)))))
+    (org-lint--keywords-named ast "PROPERTY"))
+   (org-lint--filter-map
+    (lambda (r)
+      (let ((p (org-lint--node-property r)))
+        (and p (entry r (car p) (cadr p)))))
+    (org-lint--records-of ast 'node-property))))
+
+;; DATA の引数を順に CHECK (位置 言語 名前 値があるか) へ渡し, 返った報告を, Emacs と同じく後のものから並べる
+(define (org-lint--header-reports data check)
+  (let loop ((rest (apply append
+                          (map (lambda (datum)
+                                 (map (lambda (header)
+                                        (list (car datum) (caddr datum) (car header) (cadr header)))
+                                      (apply append (map org-lint--parse-headers (list-ref datum 3)))))
+                               data)))
+             (out '()))
+    (if (null? rest)
+        out
+        (let ((report (apply check (car rest))))
+          (loop (cdr rest) (if report (cons report out) out))))))
+
+(define (org-lint-wrong-header-argument ast)
+  "Report unknown header arguments of Babel in AST."
+  (org-lint--header-reports
+   (append (org-lint--babel-data ast) (org-lint--header-properties ast))
+   (lambda (position language name _value)
+     (cond ((not (regexp-match "^:" name))
+            (list position (format "Missing colon in header argument \"%s\"" name)))
+           ((or (member (substring name 1) org-lint--header-arg-names)
+                (and (equal? (substring name 1) "lexical") (or (not language) (equal? language "emacs-lisp"))))
+            #f)
+           (else (list position (format "Unknown header argument \"%s\"" name)))))))
+
+(define (org-lint-empty-header-argument ast)
+  "Report header arguments of Babel without a value in AST."
+  (org-lint--header-reports
+   (org-lint--babel-data ast)
+   (lambda (position _language name value)
+     (and (not value) (list position (format "Empty value in header argument \"%s\"" name))))))
+
+;;; コードの参照
+
+(define (org-lint--ends-with? text end)
+  (let ((start (- (string-length text) (string-length end))))
+    (and (>= start 0) (equal? (substring text start) end))))
+
+;; ソースと例のブロックの行の中に, 参照の名前 LABEL があるか
+(define (org-lint--coderef? ast label)
+  (let loop ((rest (org-lint--records ast)) (format-string "(ref:%s)"))
+    (if (null? rest)
+        #f
+        (let* ((r (car rest)) (text (org-lint--text r))
+               (begin (regexp-match "(?i)^[ \\t]*#\\+BEGIN_(?:SRC|EXAMPLE)(?: |$)" text))
+               (custom (and begin (regexp-match " -l \"([^\"]*)\"" text))))
+          (cond (begin (loop (cdr rest) (if custom (cadr custom) "(ref:%s)")))
+                ((and (member (org-lint--kind r) '(src-block example-block))
+                      (org-lint--ends-with? (string-trim text) (org-replace-all format-string "%s" label)))
+                 #t)
+                (else (loop (cdr rest) format-string)))))))
+
+(define (org-lint-invalid-coderef-link ast)
+  "Report \"coderef\" links with unknown destination in AST."
+  (org-lint--filter-map
+   (lambda (l)
+     (let ((info (org-lint--link-type (cadr l))))
+       (and (equal? (car info) "coderef")
+            (not (org-lint--coderef? ast (cadr info)))
+            (list (car l) (format "Unknown coderef \"%s\"" (cadr info))))))
+   (org-lint--links ast)))
 
 ;;; チェッカーの登録
 
@@ -1122,6 +1315,10 @@ and the list of categories."
                       org-lint-missing-backend-in-export-block #f '(export))
 (org-lint-add-checker 'invalid-babel-call-block "Report invalid Babel call blocks"
                       org-lint-invalid-babel-call-block #f '(babel))
+(org-lint-add-checker 'wrong-header-argument "Report wrong babel headers"
+                      org-lint-wrong-header-argument #f '(babel))
+(org-lint-add-checker 'empty-header-argument "Report empty values in babel headers"
+                      org-lint-empty-header-argument 'low '(babel))
 (org-lint-add-checker 'deprecated-category-setup "Report misuse of CATEGORY keyword"
                       org-lint-deprecated-category-setup #f '(obsolete))
 (org-lint-add-checker 'special-property-in-properties-drawer "Report special properties in properties drawers"
@@ -1162,6 +1359,8 @@ and the list of categories."
                       org-lint-indented-diary-sexp 'low '())
 (org-lint-add-checker 'obsolete-properties-drawer "Report obsolete syntax for properties drawers"
                       org-lint-obsolete-properties-drawer #f '(obsolete properties))
+(org-lint-add-checker 'invalid-coderef-link "Report \"coderef\" links with unknown destination"
+                      org-lint-invalid-coderef-link #f '(link))
 (org-lint-add-checker 'invalid-custom-id-link "Report \"custom-id\" links with unknown destination"
                       org-lint-invalid-custom-id-link #f '(link))
 (org-lint-add-checker 'invalid-fuzzy-link "Report \"fuzzy\" links with unknown destination"
@@ -1284,10 +1483,9 @@ ARGS is optionally the buffer name."
     (goto-char (org-line-start (org-lines) line))))
 
 (define org-lint-unsupported-checkers
-  '(suspicious-language-in-src-block wrong-header-argument wrong-header-value named-result
-                                     empty-header-argument invalid-coderef-link invalid-id-link unknown-options-item
-                                     misspelled-export-option invalid-macro-argument-and-template invalid-cite-export-declaration
-                                     timestamp-syntax)
+  '(suspicious-language-in-src-block wrong-header-value named-result invalid-id-link
+                                     unknown-options-item misspelled-export-option invalid-macro-argument-and-template
+                                     invalid-cite-export-declaration timestamp-syntax)
   "Checkers of Emacs's org-lint that are not ported.
 They need the syntax tree (timestamps), the exporter, Babel, org-id or org-cite.")
 

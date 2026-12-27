@@ -8667,6 +8667,21 @@ msgid "Report the occurrences of the beamer frame environment in AST."
 msgstr "AST の中の beamer の frame 環境を報告する."
 
 #: lisp/org-lint.scm
+msgctxt "function:org-lint-wrong-header-argument"
+msgid "Report unknown header arguments of Babel in AST."
+msgstr "AST の中の, Babel の知らないヘッダーの引数を報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-empty-header-argument"
+msgid "Report header arguments of Babel without a value in AST."
+msgstr "AST の中の, 値の無い Babel のヘッダーの引数を報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-invalid-coderef-link"
+msgid "Report \"coderef\" links with unknown destination in AST."
+msgstr "AST の中の, 行き先の無い \"coderef\" のリンクを報告する."
+
+#: lisp/org-lint.scm
 msgctxt "function:org-lint-add-checker"
 msgid ""
 "Add a new checker for the linter.\n"

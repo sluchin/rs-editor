@@ -1,0 +1,27 @@
+#+PROPERTY: header-args :tangle no :bogus x
+#+PROPERTY: header-args:emacs-lisp+ :lexical t :nope
+
+#+HEADER: :var x=1 :wrong y
+#+BEGIN_SRC emacs-lisp -n 10 -r :session :foo "a :b" :results output
+(+ 1 2) (ref:one)
+#+END_SRC
+
+#+BEGIN_SRC python code :var s=f(a :b) :lexical yes
+x  (ref:two)
+#+END_SRC
+
+#+BEGIN_EXAMPLE -l "<<%s>>"
+text <<three>>
+#+END_EXAMPLE
+
+Links [[(one)]] [[(two)]] [[(three)]] [[(none)]] here.
+Inline src_sh[:bad 1 :dir]{ls} and call_f[:x 1](a=1)[:dir] done.
+=src_sh[:zz 1]{ls}= asrc_sh[:zz 1]{ls} src_sh[:zz 1] no body
+
+#+CALL: f(x=1) :exports both :huh
+#+CALL: g[:session](y=2) results
+
+* Node
+:PROPERTIES:
+:header-args: :bad-one yes :session
+:END:

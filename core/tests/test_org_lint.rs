@@ -142,7 +142,7 @@ fn test_org_lint_clean_buffer() {
 #[test]
 fn test_org_lint_babel_call_end_header() {
     let (ev, editor) = setup();
-    // 終わりの引数を角括弧で囲むのは, 誤り (Emacs は wrong-header-argument も出す. こちらは未対応)
+    // 終わりの引数を角括弧で囲むのは, 誤り. 中の引数も, コロンが無いと読まれる
     set_text(&editor, "#+CALL: f() [:results output]\n");
     assert_eq!(
         run(
@@ -150,6 +150,6 @@ fn test_org_lint_babel_call_end_header() {
             &editor,
             "(map (lambda (r) (list-ref (cadr r) 2)) (org-lint-reports))"
         ),
-        "(\"Babel call's end header must not be wrapped within brackets\")"
+        "(\"Missing colon in header argument \\\"[:results\\\"\" \"Babel call's end header must not be wrapped within brackets\")"
     );
 }
