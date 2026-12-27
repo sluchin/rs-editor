@@ -180,9 +180,9 @@ ARGS is optionally the directory and the `ls' switches."
 
 (define-command (dired-other-frame . args)
   "\"Edit\" directory DIRNAME.  Like `dired' but selects in another frame.
-This editor has no frames, so it works like `dired-other-window'.
 ARGS is optionally the directory and the `ls' switches."
-  (apply dired-other-window args))
+  (make-frame-command)
+  (apply dired args))
 
 (define (dired--join dir name)
   (if (string-suffix? "/" dir) (string-append dir name) (string-append dir "/" name)))

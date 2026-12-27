@@ -93,7 +93,8 @@ ARGS is ignored."
 
 (define (xref--goto-definition name other-window)
   "Go to the definition of NAME, in another window if OTHER-WINDOW."
-  (let ((definition (xref--definition name)))
+  (let ((definition (or (and (fboundp 'etags-definition) (etags-definition name))
+                        (xref--definition name))))
     (if (not definition)
         (user-error "No definition found for: %s" name))
     (xref--push-marker-stack)

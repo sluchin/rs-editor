@@ -531,6 +531,24 @@ ARGS is ignored."
       (switch-to-buffer (ibuffer-current-buffer)))
   #f)
 
+(define-command (ibuffer-do-isearch)
+  "Do an Isearch through the marked buffers (or the one on this line)."
+  (isearch-multi-files-search (ibuffer--marked-or-current) #f))
+
+(define-command (ibuffer-do-isearch-regexp)
+  "Do a regexp Isearch through the marked buffers (or the one on this line)."
+  (isearch-multi-files-search (ibuffer--marked-or-current) #t))
+
+(define-command (ibuffer-visit-tags-table)
+  "Visit the tags file of the directory of the buffer on this line."
+  (let ((file (buffer-file-name (ibuffer-current-buffer))))
+    (visit-tags-table (read-file-name "Visit tags table (default TAGS): "
+                                      (if file (file-name-directory file) (dired--default-directory))))))
+
+(define-command (ibuffer-visit-buffer-other-frame)
+  "Visit the buffer on this line in a new frame."
+  (frame--show (ibuffer-current-buffer)))
+
 (define-command (ibuffer-visit-buffer-other-window)
   "Visit the buffer on this line in another window."
   (switch-to-buffer-other-window (ibuffer-current-buffer))
@@ -1523,7 +1541,7 @@ ARGS is optionally the prefix argument."
               ("!" ibuffer-do-shell-command-file) ("F" ibuffer-do-shell-command-file)
               ("E" ibuffer-do-eval) ("L" ibuffer-do-toggle-lock) ("% L" ibuffer-mark-by-locked)
               ("* M" ibuffer-mark-by-mode) ("% m" ibuffer-mark-by-mode-regexp)
-              ("." ibuffer-mark-old-buffers) ("/ M" ibuffer-filter-by-derived-mode) ("/ c" ibuffer-filter-by-content) ("/ e" ibuffer-filter-by-predicate) ("W" ibuffer-do-view-and-eval) ("M-s a C-o" ibuffer-do-occur) ("V" ibuffer-do-revert) ("O" ibuffer-do-occur) ("r" ibuffer-do-replace-regexp) ("Q" ibuffer-do-query-replace) ("I" ibuffer-do-query-replace-regexp) ("C-o" ibuffer-visit-buffer-other-window-noselect) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
+              ("." ibuffer-mark-old-buffers) ("/ M" ibuffer-filter-by-derived-mode) ("/ c" ibuffer-filter-by-content) ("/ e" ibuffer-filter-by-predicate) ("W" ibuffer-do-view-and-eval) ("M-s a C-o" ibuffer-do-occur) ("M-s a C-s" ibuffer-do-isearch) ("M-s a C-M-s" ibuffer-do-isearch-regexp) ("C-t" ibuffer-visit-tags-table) ("H" ibuffer-visit-buffer-other-frame) ("C-x 5 RET" ibuffer-visit-buffer-other-frame) ("V" ibuffer-do-revert) ("O" ibuffer-do-occur) ("r" ibuffer-do-replace-regexp) ("Q" ibuffer-do-query-replace) ("I" ibuffer-do-query-replace-regexp) ("C-o" ibuffer-visit-buffer-other-window-noselect) ("S" ibuffer-do-save) ("T" ibuffer-do-toggle-read-only)
               ("D" ibuffer-do-delete) ("n" ibuffer-forward-line) ("p" ibuffer-backward-line) ("SPC" ibuffer-forward-line)
               ("s a" ibuffer-do-sort-by-alphabetic) ("s v" ibuffer-do-sort-by-recency)
               ("s m" ibuffer-do-sort-by-major-mode) ("s f" ibuffer-do-sort-by-filename/process)

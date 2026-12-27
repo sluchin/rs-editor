@@ -2668,12 +2668,10 @@ msgstr ""
 msgctxt "function:dired-other-frame"
 msgid ""
 "\"Edit\" directory DIRNAME.  Like `dired' but selects in another frame.\n"
-"This editor has no frames, so it works like `dired-other-window'.\n"
 "ARGS is optionally the directory and the `ls' switches."
 msgstr ""
 "ディレクトリ DIRNAME を「編集」する. `dired' と同じだが, 別のフレームで選ぶ.\n"
-"このエディタにフレームは無いので, `dired-other-window' と同じに動く.\n"
-"ARGS は省略でき, ディレクトリ, `ls' の引数を, この順に渡す."
+"ARGS は, 省略できる, ディレクトリと `ls' のスイッチ."
 
 #: lisp/dired.scm
 msgctxt "function:dired--split"
@@ -3497,6 +3495,31 @@ msgstr ""
 "Emacs と違い, 初めは切れていて, コマンドの直後に出す.\n"
 "ARGS は省略でき, モードを有効か無効にする値を渡す."
 
+#: lisp/etags.scm
+msgctxt "variable:tags-file-name"
+msgid "The tags file that `xref-find-definitions' looks in, or #f."
+msgstr "`xref-find-definitions' が探すタグのファイル. 無ければ #f."
+
+#: lisp/etags.scm
+msgctxt "function:visit-tags-table"
+msgid "Look for definitions in the tags file FILE.  ARGS is optionally FILE."
+msgstr "タグのファイル FILE で定義を探す. ARGS は, 省略できる FILE."
+
+#: lisp/etags.scm
+msgctxt "function:etags--identifier"
+msgid "Return the last identifier of TEXT, the part of a line before the tag."
+msgstr "タグより前の行の部分 TEXT の, 最後の識別子を返す."
+
+#: lisp/etags.scm
+msgctxt "function:etags--tag"
+msgid "Return (NAME LINE-NUMBER) for the LINE of a tags file, or #f."
+msgstr "タグのファイルの行 LINE の (NAME LINE-NUMBER) を返す. 無ければ #f."
+
+#: lisp/etags.scm
+msgctxt "function:etags-definition"
+msgid "Return (FILE LINE) of the definition of NAME in `tags-file-name', or #f."
+msgstr "`tags-file-name' の中の NAME の定義の (FILE LINE) を返す. 無ければ #f."
+
 #: lisp/files.scm
 msgctxt "variable:auto-mode-alist"
 msgid ""
@@ -4134,6 +4157,142 @@ msgstr ""
 "`recover-session' のバッファで, この行のセッションの一覧のファイルを復元する.\n"
 "ファイルごとに聞く: y か SPC で復元し (`recover-file'), n か DEL で飛ばし,\n"
 "! で残りも全て復元し, . でそれを復元して終え, q か RET で終える."
+
+#: lisp/frames.scm
+msgctxt "variable:frame--list"
+msgid ""
+"The frames, in order.  Each is (NAME CONFIGURATION TABS CURRENT-TAB); only NAME is up to date\n"
+"for the selected frame."
+msgstr "フレームを順に並べたもの. 各要素は (NAME CONFIGURATION TABS CURRENT-TAB). 選んでいるフレームは NAME だけが最新."
+
+#: lisp/frames.scm
+msgctxt "variable:frame--current"
+msgid "The index (from 0) of the selected frame."
+msgstr "選んでいるフレームの番号 (0 から)."
+
+#: lisp/frames.scm
+msgctxt "variable:frame--counter"
+msgid "The number in the name of the last frame made."
+msgstr "最後に作ったフレームの名前の番号."
+
+#: lisp/frames.scm
+msgctxt "variable:frame--deleted"
+msgid "The deleted frames, newest first."
+msgstr "閉じたフレーム. 新しいものが先."
+
+#: lisp/frames.scm
+msgctxt "function:frame--ensure"
+msgid "Make the entry of the first frame if there is none."
+msgstr "最初のフレームの項目が無ければ作る."
+
+#: lisp/frames.scm
+msgctxt "function:frame--save"
+msgid "Store the windows and the tabs of the selected frame."
+msgstr "選んでいるフレームのウィンドウとタブを覚える."
+
+#: lisp/frames.scm
+msgctxt "function:frame--restore"
+msgid "Show the windows and the tabs of the frame INDEX, which becomes the selected one."
+msgstr "フレーム INDEX のウィンドウとタブを出して, 選んでいるフレームにする."
+
+#: lisp/frames.scm
+msgctxt "function:frame--select"
+msgid "Select the frame INDEX."
+msgstr "フレーム INDEX を選ぶ."
+
+#: lisp/frames.scm
+msgctxt "function:frame--new"
+msgid "Make a frame after the others, showing the current buffer in one window, and select it."
+msgstr "今のバッファを 1 つのウィンドウに出すフレームを最後に作って選ぶ."
+
+#: lisp/frames.scm
+msgctxt "function:make-frame-command"
+msgid "Make a new frame that shows the current buffer, and select it."
+msgstr "今のバッファを出す新しいフレームを作って選ぶ."
+
+#: lisp/frames.scm
+msgctxt "function:clone-frame"
+msgid "Make a new frame with the same windows as the selected one, and select it."
+msgstr "選んでいるフレームと同じウィンドウの新しいフレームを作って選ぶ."
+
+#: lisp/frames.scm
+msgctxt "function:other-frame"
+msgid ""
+"Select the next frame, or the ARG-th one after the selected one (before it if negative).\n"
+"ARGS is optionally ARG."
+msgstr ""
+"次のフレーム, または選んでいるフレームから ARG 個後 (負なら前) を選ぶ.\n"
+"ARGS は, 省略できる ARG."
+
+#: lisp/frames.scm
+msgctxt "function:frame--delete"
+msgid "Delete the frame INDEX."
+msgstr "フレーム INDEX を閉じる."
+
+#: lisp/frames.scm
+msgctxt "function:delete-frame"
+msgid "Delete the selected frame.  It is an error to delete the only one."
+msgstr "選んでいるフレームを閉じる. 1 つしか無ければエラー."
+
+#: lisp/frames.scm
+msgctxt "function:delete-other-frames"
+msgid "Delete all the frames but the selected one."
+msgstr "選んでいるフレーム以外を全て閉じる."
+
+#: lisp/frames.scm
+msgctxt "function:undelete-frame"
+msgid "Restore the most recently deleted frame."
+msgstr "最後に閉じたフレームを戻す."
+
+#: lisp/frames.scm
+msgctxt "function:switch-to-buffer-other-frame"
+msgid "Switch to the buffer NAME in a new frame.  ARGS is optionally NAME."
+msgstr "新しいフレームでバッファ NAME に切り替える. ARGS は, 省略できる NAME."
+
+#: lisp/frames.scm
+msgctxt "function:frame--show"
+msgid "Show BUFFER in a new frame."
+msgstr "BUFFER を新しいフレームに出す."
+
+#: lisp/frames.scm
+msgctxt "function:find-file-other-frame"
+msgid "Edit the file FILENAME in a new frame.  ARGS is optionally FILENAME."
+msgstr "ファイル FILENAME を新しいフレームで開く. ARGS は, 省略できる FILENAME."
+
+#: lisp/frames.scm
+msgctxt "function:find-file-read-only-other-frame"
+msgid "Edit the file FILENAME in a new frame, without allowing changes.  ARGS is optionally FILENAME."
+msgstr "ファイル FILENAME を新しいフレームで読み取り専用に開く. ARGS は, 省略できる FILENAME."
+
+#: lisp/frames.scm
+msgctxt "function:other-frame-prefix"
+msgid "Display the buffer of the next command in a new frame."
+msgstr "次のコマンドのバッファを新しいフレームに出す."
+
+#: lisp/frames.scm
+msgctxt "function:project-other-frame-command"
+msgid "Run the next project command and show its buffer in a new frame."
+msgstr "次のプロジェクトのコマンドを動かし, そのバッファを新しいフレームに出す."
+
+#: lisp/frames.scm
+msgctxt "function:xref-find-definitions-other-frame"
+msgid "Like `xref-find-definitions' but in a new frame.  ARGS is optionally the name."
+msgstr "`xref-find-definitions' を新しいフレームで行う. ARGS は, 省略できる, 名前."
+
+#: lisp/frames.scm
+msgctxt "function:tab-detach"
+msgid "Move the current tab to a new frame."
+msgstr "今のタブを新しいフレームへ移す."
+
+#: lisp/frames.scm
+msgctxt "function:tab-window-detach"
+msgid "Move the selected window to a new frame."
+msgstr "選んでいるウィンドウを新しいフレームへ移す."
+
+#: lisp/frames.scm
+msgctxt "function:tear-off-window"
+msgid "Move the selected window to a new frame."
+msgstr "選んでいるウィンドウを新しいフレームへ移す."
 
 #: lisp/help-fns.scm
 msgctxt "function:help-language-from-locale"
@@ -6402,6 +6561,26 @@ msgid "Visit the buffer on this line (on the header of a group, show or hide the
 msgstr "この行のバッファを出す (グループの見出しの行では, グループを出すか隠すかを切り替える)."
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-isearch"
+msgid "Do an Isearch through the marked buffers (or the one on this line)."
+msgstr "印の付いたバッファ (無ければこの行のバッファ) を順にインクリメンタルサーチする."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-isearch-regexp"
+msgid "Do a regexp Isearch through the marked buffers (or the one on this line)."
+msgstr "印の付いたバッファ (無ければこの行のバッファ) を順に正規表現でインクリメンタルサーチする."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-visit-tags-table"
+msgid "Visit the tags file of the directory of the buffer on this line."
+msgstr "この行のバッファのディレクトリのタグのファイルを使う."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-visit-buffer-other-frame"
+msgid "Visit the buffer on this line in a new frame."
+msgstr "この行のバッファを新しいフレームで開く."
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-visit-buffer-other-window"
 msgid "Visit the buffer on this line in another window."
 msgstr "この行のバッファを, 別のウィンドウに出す."
@@ -7349,6 +7528,11 @@ msgstr "点から検索の文字列を検索する. 一致すれば (点を一�
 msgctxt "variable:isearch-multi-files"
 msgid "List of the files that the Isearch in progress goes through, or #f for the current buffer only."
 msgstr "動いている isearch が通るファイルのリスト. 今のバッファだけなら #f."
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--multi-buffer"
+msgid "Return the buffer of ENTRY of `isearch-multi-files', which is a buffer or file name."
+msgstr "`isearch-multi-files' の要素 ENTRY (バッファ名かファイル名) のバッファを返す."
 
 #: lisp/isearch.scm
 msgctxt "function:isearch--multi-search"
@@ -18834,6 +19018,14 @@ msgstr "Eldoc モードを有効にしました"
 msgid "Eldoc mode disabled"
 msgstr "Eldoc モードを無効にしました"
 
+#: lisp/etags.scm
+msgid "Visit tags table (default TAGS): "
+msgstr "使うタグの表 (既定は TAGS): "
+
+#: lisp/etags.scm
+msgid "File %s does not exist"
+msgstr "ファイル %s がありません"
+
 #: lisp/files.scm
 msgid "Find file: "
 msgstr "開くファイル: "
@@ -18985,6 +19177,38 @@ msgstr "セッションを復元するには, その行に移って C-c C-c を�
 #: lisp/files.scm
 msgid "No files can be recovered from this session now"
 msgstr "このセッションから復元できるファイルは, もうありません"
+
+#: lisp/frames.scm
+msgid "Frame %s"
+msgstr "フレーム %s"
+
+#: lisp/frames.scm
+msgid "Attempt to delete the sole visible or iconified frame"
+msgstr "唯一のフレームは閉じられません"
+
+#: lisp/frames.scm
+msgid "No deleted frame to restore"
+msgstr "戻せる閉じたフレームはありません"
+
+#: lisp/frames.scm
+msgid "Find file in other frame: "
+msgstr "別のフレームで開くファイル: "
+
+#: lisp/frames.scm
+msgid "Find file read-only in other frame: "
+msgstr "別のフレームで読み取り専用に開くファイル: "
+
+#: lisp/frames.scm
+msgid "Display next command buffer in a new frame..."
+msgstr "次のコマンドのバッファを新しいフレームに出します..."
+
+#: lisp/frames.scm
+msgid "Attempt to detach the sole tab in a frame"
+msgstr "唯一のタブは切り離せません"
+
+#: lisp/frames.scm
+msgid "Attempt to detach the sole window"
+msgstr "唯一のウィンドウは切り離せません"
 
 #: lisp/help-fns.scm
 msgid "No original text for this help"

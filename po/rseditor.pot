@@ -2184,7 +2184,6 @@ msgstr ""
 msgctxt "function:dired-other-frame"
 msgid ""
 "\"Edit\" directory DIRNAME.  Like `dired' but selects in another frame.\n"
-"This editor has no frames, so it works like `dired-other-window'.\n"
 "ARGS is optionally the directory and the `ls' switches."
 msgstr ""
 
@@ -2885,6 +2884,31 @@ msgid ""
 "ARGS is optionally the argument that turns the mode on or off."
 msgstr ""
 
+#: lisp/etags.scm
+msgctxt "variable:tags-file-name"
+msgid "The tags file that `xref-find-definitions' looks in, or #f."
+msgstr ""
+
+#: lisp/etags.scm
+msgctxt "function:visit-tags-table"
+msgid "Look for definitions in the tags file FILE.  ARGS is optionally FILE."
+msgstr ""
+
+#: lisp/etags.scm
+msgctxt "function:etags--identifier"
+msgid "Return the last identifier of TEXT, the part of a line before the tag."
+msgstr ""
+
+#: lisp/etags.scm
+msgctxt "function:etags--tag"
+msgid "Return (NAME LINE-NUMBER) for the LINE of a tags file, or #f."
+msgstr ""
+
+#: lisp/etags.scm
+msgctxt "function:etags-definition"
+msgid "Return (FILE LINE) of the definition of NAME in `tags-file-name', or #f."
+msgstr ""
+
 #: lisp/files.scm
 msgctxt "variable:auto-mode-alist"
 msgid ""
@@ -3367,6 +3391,140 @@ msgid ""
 "Recover the files of the session list on this line of the `recover-session' buffer.\n"
 "Ask about each file: y or SPC recovers it (see `recover-file'), n or DEL skips it,\n"
 "! recovers it and all the rest, . recovers it and stops, and q or RET stops."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "variable:frame--list"
+msgid ""
+"The frames, in order.  Each is (NAME CONFIGURATION TABS CURRENT-TAB); only NAME is up to date\n"
+"for the selected frame."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "variable:frame--current"
+msgid "The index (from 0) of the selected frame."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "variable:frame--counter"
+msgid "The number in the name of the last frame made."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "variable:frame--deleted"
+msgid "The deleted frames, newest first."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:frame--ensure"
+msgid "Make the entry of the first frame if there is none."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:frame--save"
+msgid "Store the windows and the tabs of the selected frame."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:frame--restore"
+msgid "Show the windows and the tabs of the frame INDEX, which becomes the selected one."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:frame--select"
+msgid "Select the frame INDEX."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:frame--new"
+msgid "Make a frame after the others, showing the current buffer in one window, and select it."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:make-frame-command"
+msgid "Make a new frame that shows the current buffer, and select it."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:clone-frame"
+msgid "Make a new frame with the same windows as the selected one, and select it."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:other-frame"
+msgid ""
+"Select the next frame, or the ARG-th one after the selected one (before it if negative).\n"
+"ARGS is optionally ARG."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:frame--delete"
+msgid "Delete the frame INDEX."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:delete-frame"
+msgid "Delete the selected frame.  It is an error to delete the only one."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:delete-other-frames"
+msgid "Delete all the frames but the selected one."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:undelete-frame"
+msgid "Restore the most recently deleted frame."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:switch-to-buffer-other-frame"
+msgid "Switch to the buffer NAME in a new frame.  ARGS is optionally NAME."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:frame--show"
+msgid "Show BUFFER in a new frame."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:find-file-other-frame"
+msgid "Edit the file FILENAME in a new frame.  ARGS is optionally FILENAME."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:find-file-read-only-other-frame"
+msgid "Edit the file FILENAME in a new frame, without allowing changes.  ARGS is optionally FILENAME."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:other-frame-prefix"
+msgid "Display the buffer of the next command in a new frame."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:project-other-frame-command"
+msgid "Run the next project command and show its buffer in a new frame."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:xref-find-definitions-other-frame"
+msgid "Like `xref-find-definitions' but in a new frame.  ARGS is optionally the name."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:tab-detach"
+msgid "Move the current tab to a new frame."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:tab-window-detach"
+msgid "Move the selected window to a new frame."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:tear-off-window"
+msgid "Move the selected window to a new frame."
 msgstr ""
 
 #: lisp/help-fns.scm
@@ -5466,6 +5624,26 @@ msgid "Visit the buffer on this line (on the header of a group, show or hide the
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-isearch"
+msgid "Do an Isearch through the marked buffers (or the one on this line)."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-isearch-regexp"
+msgid "Do a regexp Isearch through the marked buffers (or the one on this line)."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-visit-tags-table"
+msgid "Visit the tags file of the directory of the buffer on this line."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-visit-buffer-other-frame"
+msgid "Visit the buffer on this line in a new frame."
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-visit-buffer-other-window"
 msgid "Visit the buffer on this line in another window."
 msgstr ""
@@ -6289,6 +6467,11 @@ msgstr ""
 #: lisp/isearch.scm
 msgctxt "variable:isearch-multi-files"
 msgid "List of the files that the Isearch in progress goes through, or #f for the current buffer only."
+msgstr ""
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--multi-buffer"
+msgid "Return the buffer of ENTRY of `isearch-multi-files', which is a buffer or file name."
 msgstr ""
 
 #: lisp/isearch.scm
@@ -15922,6 +16105,14 @@ msgstr ""
 msgid "Eldoc mode disabled"
 msgstr ""
 
+#: lisp/etags.scm
+msgid "Visit tags table (default TAGS): "
+msgstr ""
+
+#: lisp/etags.scm
+msgid "File %s does not exist"
+msgstr ""
+
 #: lisp/files.scm
 msgid "Find file: "
 msgstr ""
@@ -16072,6 +16263,38 @@ msgstr ""
 
 #: lisp/files.scm
 msgid "No files can be recovered from this session now"
+msgstr ""
+
+#: lisp/frames.scm
+msgid "Frame %s"
+msgstr ""
+
+#: lisp/frames.scm
+msgid "Attempt to delete the sole visible or iconified frame"
+msgstr ""
+
+#: lisp/frames.scm
+msgid "No deleted frame to restore"
+msgstr ""
+
+#: lisp/frames.scm
+msgid "Find file in other frame: "
+msgstr ""
+
+#: lisp/frames.scm
+msgid "Find file read-only in other frame: "
+msgstr ""
+
+#: lisp/frames.scm
+msgid "Display next command buffer in a new frame..."
+msgstr ""
+
+#: lisp/frames.scm
+msgid "Attempt to detach the sole tab in a frame"
+msgstr ""
+
+#: lisp/frames.scm
+msgid "Attempt to detach the sole window"
 msgstr ""
 
 #: lisp/help-fns.scm

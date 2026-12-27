@@ -164,7 +164,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 - キーは Emacs の書き方 (`key-description`)。`C-c C-m` は `C-c RET`, `C-i` は `TAB` と書く。
 - 「エディタの基本のコマンド」は, Lisp で書いたコマンド (`find-file` など) のうち, 既定の global-map にキーがあり, エディタの基本のライブラリ (`simple`, `files`, `window`, `bindings`, `lisp`, `indent`, `paragraphs`, `page`, `fill`, `newcomment`, `replace`, `isearch`, `rect`, `register`, `kmacro`, `abbrev`, `dabbrev`, `buff-menu`, `dired`, `bookmark`, `xref`, `loaddefs`, `help`, `help-fns`, `info`) にあるもの。マイナーモードのコマンド (`-mode`) と, 版管理 (`vc-`) は, 入れていない。
 
-### 組み込みのコマンド (101 個. 実装済み 34 個: Lisp 34 個, Rust 0 個. Edwin にもある: 41 個)
+### 組み込みのコマンド (101 個. 実装済み 35 個: Lisp 35 個, Rust 0 個. Edwin にもある: 41 個)
 
 | コマンド | Edwin | 既定のキー | rs-editor | rs-editor のキー | 実装 |
 | --- | --- | --- | --- | --- | --- |
@@ -186,7 +186,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | `decode-coding-region` | | | | | |
 | `defining-kbd-macro` | | | | | |
 | `delete-char` | ◯ | `C-d` | 実装済み | `C-d` | Lisp (`lisp/simple.scm`) |
-| `delete-frame` | ◯ | `C-x 5 0` | | | |
+| `delete-frame` | ◯ | `C-x 5 0` | 実装済み | `C-x 5 0` | Lisp (`lisp/frames.scm`) |
 | `delete-other-windows-internal` | | | | | |
 | `delete-process` | | | | | |
 | `delete-region` | ◯ | | | | |
@@ -287,7 +287,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | 9 | ファイル, バッファ, dired, ブックマーク, シェル | - | - | - |
 | 10 | ウィンドウ | 1 | 1 | - |
 | 11 | ヘルプ, xref, info | - | - | - |
-| 12 | 入れない | 21 | 21 | - |
+| 12 | 入れない | 17 | 17 | - |
 
 #### 1. 土台: Rust のエディタの核 (ターミナルの ncurses でも動かすため)
 
@@ -351,7 +351,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 
 - rs-editor に当たる機能が無いので, 入れない。メール, フレーム (複数の窓枠), 日本語入力以外のテキスト変換, Emacs の案内の文書。
 
-### エディタの基本のコマンド (Lisp で書いたもの. 262 個. 実装済み 239 個: Lisp 239 個, Rust 0 個. Edwin にもある: 135 個)
+### エディタの基本のコマンド (Lisp で書いたもの. 262 個. 実装済み 243 個: Lisp 243 個, Rust 0 個. Edwin にもある: 135 個)
 
 | コマンド | Edwin | ライブラリ | 既定のキー | rs-editor | rs-editor のキー | 実装 | 計画 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -426,10 +426,10 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | `zap-to-char` | | simple | `M-z` | 実装済み | `M-z` | Lisp (`lisp/simple.scm`) | 済 |
 | `find-alternate-file` | ◯ | files | `C-x C-v` | 実装済み | `C-x C-v` | Lisp (`lisp/files.scm`) | 済 |
 | `find-file` | ◯ | files | `<open>`, `C-x C-f` | 実装済み | `C-x C-f` | Lisp (`lisp/files.scm`) | 済 |
-| `find-file-other-frame` | ◯ | files | `C-x 5 f`, `C-x 5 C-f` | | | | 12 |
+| `find-file-other-frame` | ◯ | files | `C-x 5 f`, `C-x 5 C-f` | 実装済み | `C-x 5 f`, `C-x 5 C-f` | Lisp (`lisp/frames.scm`) | 済 |
 | `find-file-other-window` | ◯ | files | `C-x 4 f`, `C-x 4 C-f` | 実装済み | `C-x 4 f`, `C-x 4 C-f` | Lisp (`lisp/files.scm`) | 済 |
 | `find-file-read-only` | | files | `C-x C-r` | 実装済み | `C-x C-r` | Lisp (`lisp/files.scm`) | 済 |
-| `find-file-read-only-other-frame` | | files | `C-x 5 r` | | | | 12 |
+| `find-file-read-only-other-frame` | | files | `C-x 5 r` | 実装済み | `C-x 5 r` | Lisp (`lisp/frames.scm`) | 済 |
 | `find-file-read-only-other-window` | | files | `C-x 4 r` | 実装済み | `C-x 4 r` | Lisp (`lisp/files.scm`) | 済 |
 | `insert-file` | ◯ | files | `C-x i` | 実装済み | `C-x i` | Lisp (`lisp/files.scm`) | 済 |
 | `list-directory` | ◯ | files | `C-x C-d` | 実装済み | `C-x C-d` | Lisp (`lisp/files.scm`) | 済 |
@@ -473,7 +473,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | `split-window-below` | | window | `C-x 2` | 実装済み | `C-x 2` | Lisp (`lisp/simple.scm`) | 済 |
 | `split-window-right` | | window | `C-x 3` | 実装済み | `C-x 3` | Lisp (`lisp/simple.scm`) | 済 |
 | `switch-to-buffer` | ◯ | window | `C-x b` | 実装済み | `C-x b` | Lisp (`lisp/window.scm`) | 済 |
-| `switch-to-buffer-other-frame` | ◯ | window | `C-x 5 b` | | | | 12 |
+| `switch-to-buffer-other-frame` | ◯ | window | `C-x 5 b` | 実装済み | `C-x 5 b` | Lisp (`lisp/frames.scm`) | 済 |
 | `switch-to-buffer-other-window` | ◯ | window | `C-x 4 b` | 実装済み | `C-x 4 b` | Lisp (`lisp/window.scm`) | 済 |
 | `toggle-window-dedicated` | | window | `C-x w d` | 実装済み | `C-x w d` | Lisp (`lisp/window.scm`) | 済 |
 | `window-toggle-side-windows` | | window | `C-x w s` | | | | 10 |
@@ -574,7 +574,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | `bookmark-set-no-overwrite` | | bookmark | `C-x r M` | 実装済み | `C-x r M` | Lisp (`lisp/bookmark.scm`) | 済 |
 | `xref-find-apropos` | | xref | `C-M-.` | 実装済み | `C-M-.` | Lisp (`lisp/xref.scm`) | 済 |
 | `xref-find-definitions` | | xref | `M-.` | 実装済み | `M-.` | Lisp (`lisp/xref.scm`) | 済 |
-| `xref-find-definitions-other-frame` | | xref | `C-x 5 .` | | | | 12 |
+| `xref-find-definitions-other-frame` | | xref | `C-x 5 .` | 実装済み | `C-x 5 .` | Lisp (`lisp/frames.scm`) | 済 |
 | `xref-find-definitions-other-window` | | xref | `C-x 4 .` | 実装済み | `C-x 4 .` | Lisp (`lisp/xref.scm`) | 済 |
 | `xref-find-references` | | xref | `M-?` | 実装済み | `M-?` | Lisp (`lisp/xref.scm`) | 済 |
 | `xref-go-back` | | xref | `M-,` | 実装済み | `M-,` | Lisp (`lisp/xref.scm`) | 済 |

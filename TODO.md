@@ -368,7 +368,7 @@
 - [x] `ibuffer` の `* M` `% m` (メジャーモードでの印)、`L` `% L` (ロック。`emacs-lock-mode`)、`/ c` `/ e` (中身と式のフィルター) (`tests/batch/cases/135`)。Mode の列は、メジャーモードの名前を出す。
 - [x] `ibuffer` の `.` (長く表示していないバッファに印。`ibuffer-old-time`)、`/ M` (派生元のモードでの絞り込み。`derived-mode-p`)、`ibuffer-saved-filters` の Emacs の既定値 (`tests/batch/cases/136`)。
 - [x] `ibuffer` の保存した絞り込みと絞り込みグループを、`~/.rseditor.d/ibuffer` に書いて次の起動に残す。`/ M` は、コンマで区切った複数のモードを読む。
-- [ ] `ibuffer` の残り: `H` `C-x 5 RET` (フレームが必要)、`P` (印刷が必要)、`M-s a C-s` `M-s a C-M-s` (複数バッファの isearch)、`C-t`、`ibuffer-formats` の変更 (`` ` `` での切り替えは済み。`tests/batch/cases/129`)。Mode の列は、Emacs のバッチでは空になるため、比べていない。
+- [ ] `ibuffer` の残り: `P` (印刷が必要)、`ibuffer-formats` の変更 (`` ` `` での切り替えは済み。`tests/batch/cases/129`)。`M-s a C-s` `M-s a C-M-s` `C-t` `H` `C-x 5 RET` は完了。Mode の列は、Emacs のバッチでは空になるため、比べていない。
 - [ ] `ibuffer` の Emacs と違う点:
   - モードの派生関係は `lisp/subr.scm` の `derived-mode-parents` の表で持つ (`define-derived-mode` は無いので、利用者が足したモードは表に加える必要がある)。
   - `emacs-lock-mode` はロックと解除だけで、`exit` `kill` の片方だけのロックと、`emacs-lock-unlockable-modes` による自動の解除は無い。ロックはバッファの名前で覚える。
@@ -384,10 +384,10 @@
       違い: windmove の基準の位置は、ポイントの位置でなく窓の上端か左端。winner は、窓の変化に、コマンドの後で前のコマンドの後と比べて気付く
       (Emacs は描き直すとき。バッチではどちらも気付かない)。ミニバッファを開いたときには覚えない。消したバッファの窓は、消さずに今のバッファを出す。
       `display-buffer` は、ウィンドウが 2 つ以上あれば分けずに使う (Emacs は、大きい窓なら分けることがある)。
-- [ ] `C-x 5 ...` (フレーム)。
+- [x] `C-x 5 ...` (フレーム。`lisp/frames.scm`)。端末版の Emacs と同じく、1 度に 1 つのフレームを画面全体に出して切り替える。OS の別ウィンドウは開かない。モードラインにフレームの名前は出さない。
 - [x] `C-x t ...` (タブ): `tab-new` (2)、`tab-close` (0)、`tab-close-other` (1)、`tab-next` (o)、`tab-previous` (O)、`tab-switch` (RET)、`tab-rename` (r)、`tab-move` (m)。`lisp/tab-bar.scm`。画面 (Tauri) もターミナルもタブの行を出す。
 - [x] タブ: `tab-undo` (u)、`tab-duplicate` (n)、`tab-new-to` (N)、`tab-move-to` (M)、`switch-to-buffer-other-tab` (b)、`find-file-other-tab` (f)、`find-file-read-only-other-tab` (C-r)、`dired-other-tab` (d)。
-- [ ] タブ: `tab-detach` (フレームが必要)。`tab-group` (`C-x t G`) は、グループの名前を覚えるだけで、タブの行には出さない。
+- [x] タブ: `tab-detach` (`C-x t ^ f`)、`tear-off-window` (`C-x w ^ f`)、`tab-window-detach` (`C-x w ^ t`)。`tab-group` (`C-x t G`) は、グループの名前を覚えるだけで、タブの行には出さない。
 - [x] タブの行を常に出す (タブが 1 つでも出す)。タブの閉じるボタン (「×」)。初めての起動では、サイドバーのツリーとタブの行を出さない (「≡」のメニューで出す)。
 - [x] ターミナルのアプリ (`tui/`) の、タブの行 (2 つ以上のときに一番上の行) とプロジェクトのツリー (`<f8>` `<f9>`。左のウィンドウの `*Project Tree*` に出す。ツリーでは `n` `p` `RET` `f` `b` `g` `q`)。
 - [x] タブのドラッグでの並べ替え (`tab-bar-move-tab-to`)。タブの行の右端の「≡」メニュー (新しいタブ、プロジェクトツリー表示、タブ表示、〜について。表示はチェックで切り替えて、覚える)。
@@ -830,7 +830,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 ### P3: 使う場面が限られる、または大きい (後回し)
 
 - [ ] 綴り (`ispell`、`flyspell`)、`calc`、`calendar`、メール、`eww` / w3m、`shell`、`eshell`、`term` (Phase 14, 21)。大。外のツールで足りる。
-- [ ] フレーム (`C-x 5 ...`)。タブ (`C-x t ...`) は画面 (Tauri) で完了。残り: `customize` (Phase 14。ファイルの錠、`recover-session`、`desktop-save-mode` は完了)。中〜大。
+- [ ] フレームを OS の別ウィンドウで開くこと、`customize` (Phase 14。ファイルの錠、`recover-session`、`desktop-save-mode` は完了)。中〜大。
 - [ ] 起動の引数のうち、画面や作り方に関わるもの: `--daemon`、`-nw`、`--display`、`--terminal`、`--no-x-resources`、`--dump-file` など (Phase 16)。先の機能 (server、`-nw`) を決めてから。
 - [ ] Scheme のインタプリタを、独立したクレートにする (Phase 21)。大。
 - [ ] 画面 (Tauri) の `*Messages*`、Web のページを見る機能 (Phase 21)。調べてから決める。

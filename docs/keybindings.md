@@ -299,6 +299,14 @@ Emacs との違いは、次のとおりです。
 | `C-x v G` | vc-ignore | `.gitignore` に足す |
 | `C-x v x` | vc-delete-file | ファイルを削除する |
 | `C-x v d` | vc-dir | 変更のあるファイルの一覧を出す |
+| `C-x 5 2` / `C-x 5 c` | make-frame-command / clone-frame | 新しいフレームを作る / 今の配置を写して作る |
+| `C-x 5 o` | other-frame | 次のフレームに切り替える |
+| `C-x 5 0` / `C-x 5 1` | delete-frame / delete-other-frames | フレームを閉じる / ほかを閉じる |
+| `C-x 5 u` | undelete-frame | 閉じたフレームを戻す |
+| `C-x 5 b` / `C-x 5 f` / `C-x 5 r` | switch-to-buffer-other-frame ほか | バッファ、ファイルを新しいフレームに出す |
+| `C-x 5 5` / `C-x 5 p` | other-frame-prefix / project-other-frame-command | 次のコマンドの出力を新しいフレームに出す |
+| `C-x t ^ f` | tab-detach | タブを新しいフレームへ移す |
+| `C-x w ^ f` / `C-x w ^ t` | tear-off-window / tab-window-detach | ウィンドウを新しいフレームへ移す |
 | `C-x 4 a` | add-change-log-entry-other-window | 別のウィンドウの ChangeLog に項目を足す |
 | `C-x 6 2` | 2C-two-columns | 左右に分けて 2 段で編集する |
 | `C-x 6 b` | 2C-associate-buffer | 別のバッファを 2 段目にする |

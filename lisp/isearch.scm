@@ -127,6 +127,10 @@ It is called with the beginning and the end of a match, and returns #f to skip t
 
 (define isearch--multi-index 0)
 
+(define (isearch--multi-buffer entry)
+  "Return the buffer of ENTRY of `isearch-multi-files', which is a buffer or file name."
+  (if (get-buffer entry) entry (find-file-noselect entry)))
+
 ;; 次に一致が無ければ, 次のファイルへ進むなら #t (Emacs の multi-isearch-current-buffer が nil でないこと)
 (define isearch--multi-leaving #f)
 
@@ -139,7 +143,7 @@ skipping those without a match.  Return #t after moving to a match, or #f."
       (let loop ((index (+ isearch--multi-index (if isearch--forward 1 -1))))
         (if (or (< index 0) (>= index (length isearch-multi-files)))
             (begin (set! isearch--error "end of multi") #f)
-            (let* ((buffer (find-file-noselect (list-ref isearch-multi-files index)))
+            (let* ((buffer (isearch--multi-buffer (list-ref isearch-multi-files index)))
                    (found (with-current-buffer buffer
                             (save-excursion
                               (goto-char (if isearch--forward (point-min) (point-max)))
@@ -161,7 +165,7 @@ go to the first one (to the last one when searching backward)."
   (if isearch--multi-leaving
       (begin
         (set! isearch--multi-index (if isearch--forward 0 (- (length isearch-multi-files) 1)))
-        (find-file (list-ref isearch-multi-files isearch--multi-index))
+        (switch-to-buffer (isearch--multi-buffer (list-ref isearch-multi-files isearch--multi-index)))
         (goto-char (if isearch--forward (point-min) (point-max))))
       (begin
         (set! isearch--multi-leaving #t)
@@ -174,7 +178,7 @@ REGEXP is true to search for a regexp."
     (set! isearch-multi-files files)
     (set! isearch--multi-index 0)
     (set! isearch--multi-leaving #f)
-    (find-file (car files))
+    (switch-to-buffer (isearch--multi-buffer (car files)))
     (goto-char (point-min))
     (unwind-protect
         (isearch-mode #t regexp #f)
