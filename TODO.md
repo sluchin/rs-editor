@@ -765,13 +765,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 
 ### 段階 1: 小さいもの
 
-- [ ] `C-x 8 e` の絵文字 (emoji)。絵文字の名前の表を核に持ち、`C-x 8 e e` を名前の補完にする。
-- [ ] `ibuffer` の残り: `P` (印刷が必要)、`ibuffer-formats` の変更 (`` ` `` での切り替えは済み。`tests/batch/cases/129`)。`M-s a C-s` `M-s a C-M-s` `C-t` `H` `C-x 5 RET` は完了。Mode の列は、Emacs のバッチでは空になるため、比べていない。
-  - `ibuffer-formats` は、列の並びを変数にして `lisp/ibuffer.scm` の描画を作り直す。`P` は `lpr` に渡す。
-- [ ] `.emacs.el` の表の編集のコマンド: `mark-symbol`、`mark-string`、`mark-word*`、`delete-mark-ring`、`comment-or-uncomment-region`、`C-<return>` (cua-set-rectangle-mark)、括弧の対へ移る `C-x %`、`other-window-or-split`、`open-junk-file`。`lisp/simple.scm` に足す。
-- [ ] 位置の履歴: `point-undo` / `point-redo`、`goto-last-change`。コマンドループでポイントと変更の位置を覚える。
-- [ ] 目印: `bm-toggle` / `bm-previous` / `bm-next`。行の印は overlay で出す。
-- [ ] occur の別名 (`occur-by-moccur`)、`bookmark-choice`、`file-cache-choice`、`calendar-datetime-choice`、`org-choice`、`vc-choice`。選ぶメニューは `completing-read` で作る。
+- [x] `C-x 8 e e` の絵文字 (emoji)、`ibuffer` の `P` と `ibuffer-formats`、印を付けるコマンド、`C-RET`、`C-x %`、`open-junk-file`、`point-undo` / `point-redo` (`F7` / `S-F7`)、`goto-last-change`、`bm-*`、`occur-by-moccur`、選ぶメニュー。
 
 ### 段階 2: 中くらいのもの
 

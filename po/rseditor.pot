@@ -2897,6 +2897,31 @@ msgid ""
 "ARGS is optionally the argument that turns the mode on or off."
 msgstr ""
 
+#: lisp/emoji.scm
+msgctxt "variable:emoji--recent"
+msgid "A list of (NAME EMOJI) of the emoji inserted last, newest first."
+msgstr ""
+
+#: lisp/emoji.scm
+msgctxt "function:emoji--insert"
+msgid "Insert the emoji of ENTRY, a list of (NAME EMOJI), and remember it."
+msgstr ""
+
+#: lisp/emoji.scm
+msgctxt "function:emoji--read"
+msgid "Read with PROMPT the name of one of CHOICES, a list of (NAME EMOJI), and return that entry."
+msgstr ""
+
+#: lisp/emoji.scm
+msgctxt "function:emoji-insert"
+msgid "Insert an emoji chosen by its name."
+msgstr ""
+
+#: lisp/emoji.scm
+msgctxt "function:emoji-recent"
+msgid "Insert one of the emoji inserted last."
+msgstr ""
+
 #: lisp/etags.scm
 msgctxt "variable:tags-file-name"
 msgid "The tags file that `xref-find-definitions' looks in, or #f."
@@ -2920,6 +2945,57 @@ msgstr ""
 #: lisp/etags.scm
 msgctxt "function:etags-definition"
 msgid "Return (FILE LINE) of the definition of NAME in `tags-file-name', or #f."
+msgstr ""
+
+#: lisp/filecache.scm
+msgctxt "variable:file-cache-alist"
+msgid "A list of (NAME DIRECTORY ...): the directories in which each file name of the cache is."
+msgstr ""
+
+#: lisp/filecache.scm
+msgctxt "variable:file-cache-save-file"
+msgid "The file in which `file-cache-save-to-file' keeps the cache."
+msgstr ""
+
+#: lisp/filecache.scm
+msgctxt "function:file-cache--add"
+msgid "Add FILE, an absolute name, to the cache."
+msgstr ""
+
+#: lisp/filecache.scm
+msgctxt "function:file-cache-add-directory-recursively"
+msgid ""
+"Add the files under DIRECTORY to the cache.\n"
+"ARGS is optionally the directory."
+msgstr ""
+
+#: lisp/filecache.scm
+msgctxt "function:file-cache-add-dir-from-file"
+msgid ""
+"Add the files of the directories named in FILE, one on each line.\n"
+"ARGS is optionally the file."
+msgstr ""
+
+#: lisp/filecache.scm
+msgctxt "function:file-cache-save-to-file"
+msgid "Write the cache to `file-cache-save-file'."
+msgstr ""
+
+#: lisp/filecache.scm
+msgctxt "function:file-cache-recovery-from-file"
+msgid "Read the cache from `file-cache-save-file'."
+msgstr ""
+
+#: lisp/filecache.scm
+msgctxt "function:file-cache-clear-cache"
+msgid "Forget all the files of the cache."
+msgstr ""
+
+#: lisp/filecache.scm
+msgctxt "function:file-cache-find-file"
+msgid ""
+"Open a file of the cache, chosen by its name and then, if there are several, by its directory.\n"
+"ARGS is optionally the name."
 msgstr ""
 
 #: lisp/files.scm
@@ -5550,6 +5626,56 @@ msgid "Alist from a name to the set of filter groups saved under it."
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-formats"
+msgid ""
+"The formats of the lines of Ibuffer, switched with `ibuffer-switch-format'.\n"
+"Each is a list of strings, which are shown as they are, and columns.  A column is one of the symbols\n"
+"mark, modified, read-only, locked, name, size, mode, filename and filename-and-process, or a list\n"
+"(COLUMN MIN MAX ALIGN ELIDE): it is padded to MIN characters and cut to MAX (-1 means never),\n"
+"ALIGN is :left or :right, and :elide ends a cut text with \"...\"."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "variable:ibuffer--format"
+msgid "The index in `ibuffer-formats' of the format in use."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--current-format"
+msgid "Return the format in use."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--truncate"
+msgid "Return TEXT cut to WIDTH columns, ending with \"...\" if ELIDE is true."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--fit"
+msgid "Return TEXT padded and cut as the column SPEC says."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--line"
+msgid "Return the line of the format in use, the text of each column made by CELL from its name."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--row"
+msgid "Return the line of the buffer NAME."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--header"
+msgid "Return the two lines of the titles of the columns."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--summary"
+msgid "Return the last line, which counts the buffers NAMES, their characters and their files."
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-current-buffer"
 msgid ""
 "Return the name of the buffer on the current line.\n"
@@ -5748,6 +5874,16 @@ msgstr ""
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-do-save"
 msgid "Save marked buffers as with `save-buffer'."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-print-command"
+msgid "The command that `ibuffer-do-print' gives the text of each buffer to."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-print"
+msgid "Print the marked buffers (or the one on this line) with `ibuffer-print-command'."
 msgstr ""
 
 #: lisp/ibuffer.scm
@@ -14153,6 +14289,238 @@ msgctxt "function:uniquify--rename-buffer-advice"
 msgid "Rationalize after the current buffer was renamed from OLD to NEWNAME (UNIQUE as `rename-buffer')."
 msgstr ""
 
+#: lisp/user-commands.scm
+msgctxt "function:user--skip-chars"
+msgid "Skip the characters of the syntax CLASSES, forward if FORWARD is true."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:user--mark-thing"
+msgid "Select the run of characters of the syntax CLASSES around point.  WHAT names it in the error."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:mark-symbol"
+msgid "Select the symbol at point."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:mark-word*"
+msgid "Select the word at point, from its beginning."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:mark-string"
+msgid "Select the string that point is in, with its quotes."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:delete-mark-ring"
+msgid "Delete the positions of the mark ring that are at point."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:clear-mark-ring"
+msgid "Delete all the positions of the mark ring."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:comment-or-uncomment-region"
+msgid "Comment the region, or uncomment it if it is all comments."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:cua-set-rectangle-mark"
+msgid "Set the mark at point and start to select a rectangle."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:goto-matching-paren"
+msgid ""
+"Go to the parenthesis that matches the one before or after point.\n"
+"Without a parenthesis there, insert the key that was typed.\n"
+"ARGS is optionally the prefix argument."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:other-window-or-split"
+msgid "Select the next window, splitting the only window first."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "variable:open-junk-file-format"
+msgid "The name, in the format of `format-time-string', offered by `open-junk-file'."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:open-junk-file"
+msgid ""
+"Open a new file for trying things, named after the time.\n"
+"ARGS is optionally the file name."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:insert-date"
+msgid "Insert the date, like 2026-01-31."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:insert-date-time"
+msgid "Insert the date and the time, like 2026-01-31 13:05:00."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "variable:point-undo--history"
+msgid "A list of (BUFFER-NAME UNDO REDO): the positions of point before the commands, newest first."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "variable:point-undo--limit"
+msgid "The number of positions that `point-undo' remembers in each buffer."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:point-undo--entry"
+msgid "Return the entry of the current buffer in `point-undo--history'."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:point-undo--store"
+msgid "Keep the positions UNDO and REDO for the current buffer."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:point-undo--record"
+msgid "Remember where point is before a command."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "variable:point-undo-record-hook"
+msgid "Hook that the command loop runs before each command, to remember where point is."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:point-undo--move"
+msgid "Go back in the positions of point if UNDO is true, else forward again."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:point-undo"
+msgid "Go back to where point was before the last commands."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:point-redo"
+msgid "Go again to where point was before `point-undo'."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "variable:goto-last-change--index"
+msgid "The change that `goto-last-change' visited last, 0 for the newest one."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:goto-last-change--shift"
+msgid "Return POSITION moved by the later CHANGES, a list of (KIND START LENGTH), oldest first."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:goto-last-change--positions"
+msgid "Return the positions of the changes of the current buffer, one for each undo group, newest first."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:goto-last-change"
+msgid "Go to the last change of the buffer; again, to the change before it."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:bm-toggle"
+msgid "Set a mark on the current line, or remove it."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:bm--go"
+msgid "Go to the next marked line if FORWARD is true, else to the previous one, wrapping around."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:bm-next"
+msgid "Go to the next marked line."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:bm-previous"
+msgid "Go to the previous marked line."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:user--choose"
+msgid "Read a key with PROMPT and run the command of CHOICES, a list of (KEY LABEL COMMAND)."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:bookmark-choice"
+msgid "Choose a bookmark command by a key."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:bookmark-save-command"
+msgid "Write the bookmarks to `bookmark-default-file'."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:bookmark-load"
+msgid "Read the bookmarks of `bookmark-default-file' again."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:calendar-datetime-choice"
+msgid "Choose what to insert by a key: the date or the date and time."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:file-cache-choice"
+msgid "Choose a file cache command by a key."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:org-choice"
+msgid "Choose an Org command by a key."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:org-capture-code-reading"
+msgid "Capture a note on the code at point into code-reading.org of `org-directory'."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:org-find-file-feed"
+msgid "Open feeds.org of `org-directory'."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:org-dired"
+msgid "List `org-directory' in Dired."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:kill-org-all-buffer"
+msgid "Kill all the buffers that visit Org files."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:vc-choice"
+msgid "Choose a version control command by a key."
+msgstr ""
+
+#: lisp/user-commands.scm
+msgctxt "function:occur-by-moccur"
+msgid ""
+"Show the lines of the buffer matching a regexp, like `occur'.\n"
+"ARGS is optionally the regexp."
+msgstr ""
+
 #: lisp/vc.scm
 msgctxt "variable:vc--log-files"
 msgid "The files to commit from the *vc-log* buffer."
@@ -16295,12 +16663,52 @@ msgstr ""
 msgid "Eldoc mode disabled"
 msgstr ""
 
+#: lisp/emoji.scm
+msgid "No emoji named %s"
+msgstr ""
+
+#: lisp/emoji.scm
+msgid "No recent emoji"
+msgstr ""
+
 #: lisp/etags.scm
 msgid "Visit tags table (default TAGS): "
 msgstr ""
 
 #: lisp/etags.scm
 msgid "File %s does not exist"
+msgstr ""
+
+#: lisp/filecache.scm
+msgid "Add directory: "
+msgstr ""
+
+#: lisp/filecache.scm
+msgid "Filecache: %d files added"
+msgstr ""
+
+#: lisp/filecache.scm
+msgid "Directory list: "
+msgstr ""
+
+#: lisp/filecache.scm
+msgid "Filecache saved"
+msgstr ""
+
+#: lisp/filecache.scm
+msgid "Filecache: %d names"
+msgstr ""
+
+#: lisp/filecache.scm
+msgid "Filecache cleared"
+msgstr ""
+
+#: lisp/filecache.scm
+msgid "Cached file: "
+msgstr ""
+
+#: lisp/filecache.scm
+msgid "%s is not in the file cache"
 msgstr ""
 
 #: lisp/files.scm
@@ -16701,6 +17109,10 @@ msgstr ""
 
 #: lisp/ibuffer.scm
 msgid "Eval viewing in buffers (form): "
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgid "%s failed: %s"
 msgstr ""
 
 #: lisp/ibuffer.scm
@@ -18091,6 +18503,66 @@ msgstr ""
 msgid "Bad value for uniquify-buffer-name-style: %s"
 msgstr ""
 
+#: lisp/user-commands.scm
+msgid "No %s at point"
+msgstr ""
+
+#: lisp/user-commands.scm
+msgid "Not in a string"
+msgstr ""
+
+#: lisp/user-commands.scm
+msgid "Deleted marks: %d"
+msgstr ""
+
+#: lisp/user-commands.scm
+msgid "The mark ring is empty"
+msgstr ""
+
+#: lisp/user-commands.scm
+msgid "Junk Code (Enter extension): "
+msgstr ""
+
+#: lisp/user-commands.scm
+msgid "No further point to undo"
+msgstr ""
+
+#: lisp/user-commands.scm
+msgid "No further point to redo"
+msgstr ""
+
+#: lisp/user-commands.scm
+msgid "Buffer has not been changed"
+msgstr ""
+
+#: lisp/user-commands.scm
+msgid "No further change information"
+msgstr ""
+
+#: lisp/user-commands.scm
+msgid "Bookmark added"
+msgstr ""
+
+#: lisp/user-commands.scm
+msgid "Bookmark removed"
+msgstr ""
+
+#: lisp/user-commands.scm
+msgid "%s is not a choice"
+msgstr ""
+
+#: lisp/user-commands.scm
+msgid "Bookmarks saved"
+msgstr ""
+
+#: lisp/user-commands.scm
+msgid "Bookmarks loaded"
+msgstr ""
+
+#: lisp/user-commands.scm
+msgid "Killed %d buffers"
+msgstr ""
+
 #: lisp/vc.scm
 msgid "Not in a Git repository"
 msgstr ""
@@ -18878,6 +19350,14 @@ msgid ""
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:delete-mark-ring-position"
+msgid ""
+"Delete the positions equal to POSITION from the mark ring, or all of them if it is #f.  Return the number deleted.\n"
+"\n"
+"(delete-mark-ring-position POSITION)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:directory-files"
 msgid ""
 "Return a list of names of files in DIRECTORY.\n"
@@ -18912,6 +19392,14 @@ msgid ""
 "Return the names of the commands defined by the screen (front end).\n"
 "\n"
 "(editor-command-names)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:emoji-names"
+msgid ""
+"Return the list of (NAME EMOJI) of the emoji characters.\n"
+"\n"
+"(emoji-names)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
@@ -19391,6 +19879,14 @@ msgid ""
 "Return the number of entries in the kill ring.\n"
 "\n"
 "(kill-ring-length)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:line-marks"
+msgid ""
+"Return the positions of the lines marked by `bm-toggle' in the current buffer.\n"
+"\n"
+"(line-marks)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
@@ -20246,6 +20742,14 @@ msgid ""
 "Scale the text of the current buffer by AMOUNT steps.\n"
 "\n"
 "(text-scale--set amount)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:toggle-line-mark"
+msgid ""
+"Mark the line of POSITION, or remove its mark.  Return #t if it is now marked.\n"
+"\n"
+"(toggle-line-mark POSITION)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

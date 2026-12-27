@@ -352,6 +352,11 @@
   background: #668b8b;
 }
 
+/* 目印を付けた行 (bm-toggle) */
+.code-editor-container .cm-line.cm-line-mark {
+  box-shadow: inset 4px 0 0 #e0a030;
+}
+
 /* 行の印 (Emacs の overlay-arrow. `*grep*` の今の行) */
 .code-editor-container .cm-line.cm-overlay-arrow {
   position: relative;

@@ -23,6 +23,7 @@ import {
   previewReplacing,
   rectangleHighlighting,
   arrowHighlighting,
+  lineMarkHighlighting,
   regexpHighlighting,
   type Token,
   tokenHighlighting,
@@ -103,6 +104,8 @@ interface WindowViewProps {
   highlights: readonly Highlight[]
   /** 行の印 `=>` を出す位置. */
   arrow?: number | null
+  /** 目印を付けた行の位置. */
+  lineMarks?: readonly number[]
   /** シンタックスハイライトの字句 (核が返す). */
   tokens: readonly Token[]
   /** 入力をエディタに送ります. */
@@ -157,6 +160,7 @@ export default function WindowView({
   selectiveDisplay = null,
   highlights,
   arrow,
+  lineMarks,
   tokens,
   onInput,
   handle,
@@ -221,6 +225,7 @@ export default function WindowView({
           rectangleHighlighting(rectangle),
           previewReplacing(previews),
           arrowHighlighting(arrow),
+          lineMarkHighlighting(lineMarks ?? []),
         ]),
         // 本文はエディタが持つ. 日本語の変換中の文字のほかは, 自分で書き換えない
         EditorState.transactionFilter.of((tr) =>
@@ -398,6 +403,7 @@ export default function WindowView({
 
   // 色付けが変わったら, 引き直す (矩形は, 内容が同じなら引き直さない)
   const rectangleKey = JSON.stringify(rectangle)
+  const lineMarkKey = JSON.stringify(lineMarks ?? [])
   const previewKey = JSON.stringify(previews)
   useEffect(() => {
     ;(view.current as EditorView).dispatch({
@@ -407,9 +413,10 @@ export default function WindowView({
         rectangleHighlighting(JSON.parse(rectangleKey) as [number, number][]),
         previewReplacing(JSON.parse(previewKey) as Preview[]),
         arrowHighlighting(arrow),
+        lineMarkHighlighting(JSON.parse(lineMarkKey) as number[]),
       ]),
     })
-  }, [highlights, tokens, rectangleKey, previewKey, arrow])
+  }, [highlights, tokens, rectangleKey, previewKey, arrow, lineMarkKey])
 
   // 選んでいるウィンドウに, フォーカスを移す (ミニバッファで聞いているあいだは, 移さない)
   useEffect(() => {

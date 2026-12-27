@@ -363,6 +363,14 @@ describe('App (描く内容)', () => {
     expect(view.container.querySelector('.cm-face-lazy-highlight')?.textContent).toBe('scratch')
   })
 
+  it('目印を付けた行を, 核が返した位置に出すこと', async () => {
+    const view = await setup()
+    sendFrame({ buffers: [buf('*scratch*', { line_marks: [0, 100000] })] })
+    expect(view.container.querySelectorAll('.cm-line-mark')).toHaveLength(1)
+    sendFrame({ buffers: [buf('*scratch*', { line_marks: [] })] })
+    expect(view.container.querySelector('.cm-line-mark')).toBeNull()
+  })
+
   it('行の印は, 核が返した位置の行に付け, 消えたら外すこと', async () => {
     const view = await setup()
     sendFrame({ buffers: [buf('*scratch*', { arrow: 0 })] })

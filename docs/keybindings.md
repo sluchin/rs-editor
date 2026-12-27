@@ -316,6 +316,10 @@ Emacs との違いは、次のとおりです。
 | `C-x 6 1` | 2C-merge | 2 段目を今のバッファにまとめる |
 | `C-x 6 d` | 2C-dissociate | 2 段の対応を解く |
 | `C-x 8 RET` | insert-char | 文字を Unicode の名前か番号で入れる |
+| `C-x 8 e e` / `C-x 8 e r` | emoji-insert / emoji-recent | 絵文字を名前で入れる (後者は最近使ったもの) |
+| `C-x %` | goto-matching-paren | 括弧の対へ移る (括弧が無ければ `%` を入れる) |
+| `C-RET` | cua-set-rectangle-mark | 矩形の選択を始める |
+| `F7` / `S-F7` | point-undo / point-redo | 前のポイントの位置へ戻る、進む |
 | `C-x t M` | tab-move-to | 前置引数の位置へ動かす (負なら後ろから数える) |
 | `C-x t N` | tab-new-to | 前置引数の位置に新しいタブを作る |
 | `C-x t n` | tab-duplicate | 今のタブを右に写す |
@@ -659,6 +663,21 @@ M-: でプロンプト"Eval: "を表示
 
 - 未保存の変更がある場合、先に C-x C-s で保存が必要
 - または完全に削除する場合、別の方法を検討
+
+## キーを割り当てていないコマンド
+
+| コマンド | 内容 |
+| --- | --- |
+| `mark-symbol`、`mark-word*`、`mark-string` | ポイントの所のシンボル、単語、文字列を選ぶ |
+| `delete-mark-ring`、`clear-mark-ring` | マークの履歴を消す |
+| `comment-or-uncomment-region` | リージョンのコメントを付け外しする |
+| `other-window-or-split` | 次のウィンドウへ移る (1 つなら分ける) |
+| `open-junk-file` | 時刻の名前の試し書きのファイルを開く |
+| `goto-last-change` | 最後に変更した所へ移る (繰り返すと前の変更へ) |
+| `bm-toggle`、`bm-next`、`bm-previous` | 行の目印を付け外しし、移る |
+| `bookmark-choice`、`vc-choice`、`org-choice`、`file-cache-choice`、`calendar-datetime-choice` | 1 つのキーで選ぶメニュー |
+
+初期設定ファイルで割り当てます (例: `(global-set-key "F10" 'other-window-or-split)`)。
 
 ## ターミナル
 

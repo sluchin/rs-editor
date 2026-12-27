@@ -139,6 +139,7 @@ pub fn register(registry: &mut Registry) {
         "outline-invisible-p" => bi_outline_invisible_p,
         "unhighlight-regexp" => bi_unhighlight_regexp,
         "completing-read" => bi_completing_read,
+        "emoji-names" => bi_emoji_names,
         "display-buffer" => bi_display_buffer,
         "insert-file-contents" => bi_insert_file_contents,
         "set-buffer-modified-p" => bi_set_buffer_modified_p,
@@ -1543,6 +1544,42 @@ fn bi_message(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Val
     machine.evaluator.log_message(&text);
     machine.host.call(name, vec![Value::String(text.clone())])?;
     Ok(Value::String(text))
+}
+
+/// `(emoji-names)`: 絵文字の名前と文字の組の並び (`C-x 8 e e` の候補. 名前は Unicode のもの).
+///
+/// # Arguments
+///
+/// * `_machine` - 評価.
+/// * `name` - 手続きの名前.
+/// * `args` - 引数 (無し).
+///
+/// # Returns
+///
+/// 結果, または失敗の内容.
+fn bi_emoji_names(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
+    fixed::<0>(name, args)?;
+    // 記号, 絵記号, 顔, 乗り物, 追加の絵記号の区画
+    let blocks = [
+        0x2600..=0x27BF,
+        0x1F300..=0x1F5FF,
+        0x1F600..=0x1F64F,
+        0x1F680..=0x1F6FF,
+        0x1F900..=0x1F9FF,
+        0x1FA70..=0x1FAFF,
+    ];
+    let list = blocks
+        .into_iter()
+        .flatten()
+        .filter_map(char::from_u32)
+        .filter_map(|c| {
+            let name = unicode_names2::name(c)?.to_string().to_lowercase();
+            Some(Value::List(
+                vec![Value::String(name), Value::String(c.to_string())].into(),
+            ))
+        })
+        .collect::<Vec<_>>();
+    Ok(Value::List(list.into()))
 }
 
 /// `(terpri ...)`: 組み込みの手続きです (動きは本体を見る).

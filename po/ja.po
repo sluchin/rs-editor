@@ -3511,6 +3511,31 @@ msgstr ""
 "Emacs と違い, 初めは切れていて, コマンドの直後に出す.\n"
 "ARGS は省略でき, モードを有効か無効にする値を渡す."
 
+#: lisp/emoji.scm
+msgctxt "variable:emoji--recent"
+msgid "A list of (NAME EMOJI) of the emoji inserted last, newest first."
+msgstr "最近入れた絵文字の (NAME EMOJI) のリスト (新しい順)."
+
+#: lisp/emoji.scm
+msgctxt "function:emoji--insert"
+msgid "Insert the emoji of ENTRY, a list of (NAME EMOJI), and remember it."
+msgstr "ENTRY ((NAME EMOJI)) の絵文字を入れて覚える."
+
+#: lisp/emoji.scm
+msgctxt "function:emoji--read"
+msgid "Read with PROMPT the name of one of CHOICES, a list of (NAME EMOJI), and return that entry."
+msgstr "CHOICES ((NAME EMOJI) のリスト) の名前を PROMPT で読み, その要素を返す."
+
+#: lisp/emoji.scm
+msgctxt "function:emoji-insert"
+msgid "Insert an emoji chosen by its name."
+msgstr "名前で選んだ絵文字を入れる."
+
+#: lisp/emoji.scm
+msgctxt "function:emoji-recent"
+msgid "Insert one of the emoji inserted last."
+msgstr "最近入れた絵文字から 1 つを入れる."
+
 #: lisp/etags.scm
 msgctxt "variable:tags-file-name"
 msgid "The tags file that `xref-find-definitions' looks in, or #f."
@@ -3535,6 +3560,63 @@ msgstr "タグのファイルの行 LINE の (NAME LINE-NUMBER) を返す. 無�
 msgctxt "function:etags-definition"
 msgid "Return (FILE LINE) of the definition of NAME in `tags-file-name', or #f."
 msgstr "`tags-file-name' の中の NAME の定義の (FILE LINE) を返す. 無ければ #f."
+
+#: lisp/filecache.scm
+msgctxt "variable:file-cache-alist"
+msgid "A list of (NAME DIRECTORY ...): the directories in which each file name of the cache is."
+msgstr "(NAME DIRECTORY ...) のリスト. キャッシュのファイル名ごとの, あるディレクトリ."
+
+#: lisp/filecache.scm
+msgctxt "variable:file-cache-save-file"
+msgid "The file in which `file-cache-save-to-file' keeps the cache."
+msgstr "`file-cache-save-to-file' がキャッシュを保存するファイル."
+
+#: lisp/filecache.scm
+msgctxt "function:file-cache--add"
+msgid "Add FILE, an absolute name, to the cache."
+msgstr "絶対パスの FILE をキャッシュに足す."
+
+#: lisp/filecache.scm
+msgctxt "function:file-cache-add-directory-recursively"
+msgid ""
+"Add the files under DIRECTORY to the cache.\n"
+"ARGS is optionally the directory."
+msgstr ""
+"DIRECTORY の下のファイルをキャッシュに足す.\n"
+"ARGS は省けるディレクトリ."
+
+#: lisp/filecache.scm
+msgctxt "function:file-cache-add-dir-from-file"
+msgid ""
+"Add the files of the directories named in FILE, one on each line.\n"
+"ARGS is optionally the file."
+msgstr ""
+"FILE に 1 行ずつ書いたディレクトリのファイルを足す.\n"
+"ARGS は省けるファイル."
+
+#: lisp/filecache.scm
+msgctxt "function:file-cache-save-to-file"
+msgid "Write the cache to `file-cache-save-file'."
+msgstr "キャッシュを `file-cache-save-file' に書く."
+
+#: lisp/filecache.scm
+msgctxt "function:file-cache-recovery-from-file"
+msgid "Read the cache from `file-cache-save-file'."
+msgstr "`file-cache-save-file' からキャッシュを読む."
+
+#: lisp/filecache.scm
+msgctxt "function:file-cache-clear-cache"
+msgid "Forget all the files of the cache."
+msgstr "キャッシュのファイルを全て忘れる."
+
+#: lisp/filecache.scm
+msgctxt "function:file-cache-find-file"
+msgid ""
+"Open a file of the cache, chosen by its name and then, if there are several, by its directory.\n"
+"ARGS is optionally the name."
+msgstr ""
+"キャッシュのファイルを名前で選んで開く. 同じ名前が複数あれば, 次にディレクトリを選ぶ.\n"
+"ARGS は省ける名前."
 
 #: lisp/files.scm
 msgctxt "variable:auto-mode-alist"
@@ -6475,6 +6557,60 @@ msgid "Alist from a name to the set of filter groups saved under it."
 msgstr "保存した名前から, フィルターのグループの組への対応 (alist)."
 
 #: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-formats"
+msgid ""
+"The formats of the lines of Ibuffer, switched with `ibuffer-switch-format'.\n"
+"Each is a list of strings, which are shown as they are, and columns.  A column is one of the symbols\n"
+"mark, modified, read-only, locked, name, size, mode, filename and filename-and-process, or a list\n"
+"(COLUMN MIN MAX ALIGN ELIDE): it is padded to MIN characters and cut to MAX (-1 means never),\n"
+"ALIGN is :left or :right, and :elide ends a cut text with \"...\"."
+msgstr ""
+"Ibuffer の行の形式 (`ibuffer-switch-format' で切り替える).\n"
+"各形式は, そのまま出す文字列と列のリスト. 列は mark, modified, read-only, locked, name, size, mode,\n"
+"filename, filename-and-process の記号か, (COLUMN MIN MAX ALIGN ELIDE) のリスト.\n"
+"MIN 桁まで空白を足し, MAX 桁で切る (-1 は切らない). ALIGN は :left か :right, :elide は切った所を \"...\" にする."
+
+#: lisp/ibuffer.scm
+msgctxt "variable:ibuffer--format"
+msgid "The index in `ibuffer-formats' of the format in use."
+msgstr "使っている形式の `ibuffer-formats' の中の番号."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--current-format"
+msgid "Return the format in use."
+msgstr "使っている形式を返す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--truncate"
+msgid "Return TEXT cut to WIDTH columns, ending with \"...\" if ELIDE is true."
+msgstr "TEXT を WIDTH 桁に切って返す. ELIDE が真なら \"...\" で終える."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--fit"
+msgid "Return TEXT padded and cut as the column SPEC says."
+msgstr "TEXT を列の指定 SPEC のとおりに詰めて切る."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--line"
+msgid "Return the line of the format in use, the text of each column made by CELL from its name."
+msgstr "使っている形式の行を返す. 各列の文字は, 列の名前から CELL が作る."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--row"
+msgid "Return the line of the buffer NAME."
+msgstr "バッファ NAME の行を返す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--header"
+msgid "Return the two lines of the titles of the columns."
+msgstr "列の見出しの 2 行を返す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--summary"
+msgid "Return the last line, which counts the buffers NAMES, their characters and their files."
+msgstr "最後の行を返す. バッファ NAMES の数, 文字数, ファイルの数を出す."
+
+#: lisp/ibuffer.scm
 msgctxt "function:ibuffer-current-buffer"
 msgid ""
 "Return the name of the buffer on the current line.\n"
@@ -6705,6 +6841,16 @@ msgstr "この行のバッファを, 選ばずに, 別のウィンドウに出�
 msgctxt "function:ibuffer-do-save"
 msgid "Save marked buffers as with `save-buffer'."
 msgstr "印を付けたバッファを, `save-buffer' のように保存する."
+
+#: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-print-command"
+msgid "The command that `ibuffer-do-print' gives the text of each buffer to."
+msgstr "`ibuffer-do-print' がバッファの本文を渡すコマンド."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer-do-print"
+msgid "Print the marked buffers (or the one on this line) with `ibuffer-print-command'."
+msgstr "印を付けた (か, この行の) バッファを `ibuffer-print-command' で印刷する."
 
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-do-toggle-read-only"
@@ -16805,6 +16951,244 @@ msgctxt "function:uniquify--rename-buffer-advice"
 msgid "Rationalize after the current buffer was renamed from OLD to NEWNAME (UNIQUE as `rename-buffer')."
 msgstr "今のバッファの名前が OLD から NEWNAME に変わったあとに, 付け直す (UNIQUE は `rename-buffer' と同じ)."
 
+#: lisp/user-commands.scm
+msgctxt "function:user--skip-chars"
+msgid "Skip the characters of the syntax CLASSES, forward if FORWARD is true."
+msgstr "構文の種類 CLASSES の文字を飛ばす. FORWARD が真なら前へ."
+
+#: lisp/user-commands.scm
+msgctxt "function:user--mark-thing"
+msgid "Select the run of characters of the syntax CLASSES around point.  WHAT names it in the error."
+msgstr "ポイントの周りの, 構文の種類 CLASSES の文字の並びを選ぶ. WHAT はエラーでの呼び名."
+
+#: lisp/user-commands.scm
+msgctxt "function:mark-symbol"
+msgid "Select the symbol at point."
+msgstr "ポイントの所のシンボルを選ぶ."
+
+#: lisp/user-commands.scm
+msgctxt "function:mark-word*"
+msgid "Select the word at point, from its beginning."
+msgstr "ポイントの所の単語を, 始めから選ぶ."
+
+#: lisp/user-commands.scm
+msgctxt "function:mark-string"
+msgid "Select the string that point is in, with its quotes."
+msgstr "ポイントがある文字列を, 引用符ごと選ぶ."
+
+#: lisp/user-commands.scm
+msgctxt "function:delete-mark-ring"
+msgid "Delete the positions of the mark ring that are at point."
+msgstr "マークの履歴から, ポイントの位置を消す."
+
+#: lisp/user-commands.scm
+msgctxt "function:clear-mark-ring"
+msgid "Delete all the positions of the mark ring."
+msgstr "マークの履歴を全て消す."
+
+#: lisp/user-commands.scm
+msgctxt "function:comment-or-uncomment-region"
+msgid "Comment the region, or uncomment it if it is all comments."
+msgstr "リージョンをコメントにする. 全てコメントなら外す."
+
+#: lisp/user-commands.scm
+msgctxt "function:cua-set-rectangle-mark"
+msgid "Set the mark at point and start to select a rectangle."
+msgstr "ポイントにマークを置いて, 矩形の選択を始める."
+
+#: lisp/user-commands.scm
+msgctxt "function:goto-matching-paren"
+msgid ""
+"Go to the parenthesis that matches the one before or after point.\n"
+"Without a parenthesis there, insert the key that was typed.\n"
+"ARGS is optionally the prefix argument."
+msgstr ""
+"ポイントの前か後ろの括弧の対へ移る. 括弧が無ければ, 打ったキーを入れる.\n"
+"ARGS は省ける前置引数."
+
+#: lisp/user-commands.scm
+msgctxt "function:other-window-or-split"
+msgid "Select the next window, splitting the only window first."
+msgstr "次のウィンドウを選ぶ. ウィンドウが 1 つなら, 先に分ける."
+
+#: lisp/user-commands.scm
+msgctxt "variable:open-junk-file-format"
+msgid "The name, in the format of `format-time-string', offered by `open-junk-file'."
+msgstr "`open-junk-file' が示すファイル名 (`format-time-string' の書き方)."
+
+#: lisp/user-commands.scm
+msgctxt "function:open-junk-file"
+msgid ""
+"Open a new file for trying things, named after the time.\n"
+"ARGS is optionally the file name."
+msgstr ""
+"試し書きの新しいファイルを, 時刻の名前で開く.\n"
+"ARGS は省けるファイル名."
+
+#: lisp/user-commands.scm
+msgctxt "function:insert-date"
+msgid "Insert the date, like 2026-01-31."
+msgstr "日付 (2026-01-31 の形) を入れる."
+
+#: lisp/user-commands.scm
+msgctxt "function:insert-date-time"
+msgid "Insert the date and the time, like 2026-01-31 13:05:00."
+msgstr "日付と時刻 (2026-01-31 13:05:00 の形) を入れる."
+
+#: lisp/user-commands.scm
+msgctxt "variable:point-undo--history"
+msgid "A list of (BUFFER-NAME UNDO REDO): the positions of point before the commands, newest first."
+msgstr "(BUFFER-NAME UNDO REDO) のリスト. コマンドの前のポイントの位置 (新しい順)."
+
+#: lisp/user-commands.scm
+msgctxt "variable:point-undo--limit"
+msgid "The number of positions that `point-undo' remembers in each buffer."
+msgstr "`point-undo' がバッファごとに覚える位置の数."
+
+#: lisp/user-commands.scm
+msgctxt "function:point-undo--entry"
+msgid "Return the entry of the current buffer in `point-undo--history'."
+msgstr "`point-undo--history' の今のバッファの要素を返す."
+
+#: lisp/user-commands.scm
+msgctxt "function:point-undo--store"
+msgid "Keep the positions UNDO and REDO for the current buffer."
+msgstr "今のバッファの位置 UNDO と REDO を覚える."
+
+#: lisp/user-commands.scm
+msgctxt "function:point-undo--record"
+msgid "Remember where point is before a command."
+msgstr "コマンドの前のポイントの位置を覚える."
+
+#: lisp/user-commands.scm
+msgctxt "variable:point-undo-record-hook"
+msgid "Hook that the command loop runs before each command, to remember where point is."
+msgstr "ポイントの位置を覚えるために, コマンドループが各コマンドの前に動かすフック."
+
+#: lisp/user-commands.scm
+msgctxt "function:point-undo--move"
+msgid "Go back in the positions of point if UNDO is true, else forward again."
+msgstr "UNDO が真ならポイントの位置を戻り, そうでなければ進む."
+
+#: lisp/user-commands.scm
+msgctxt "function:point-undo"
+msgid "Go back to where point was before the last commands."
+msgstr "直前のコマンドの前のポイントの位置へ戻る."
+
+#: lisp/user-commands.scm
+msgctxt "function:point-redo"
+msgid "Go again to where point was before `point-undo'."
+msgstr "`point-undo' の前の位置へもう一度移る."
+
+#: lisp/user-commands.scm
+msgctxt "variable:goto-last-change--index"
+msgid "The change that `goto-last-change' visited last, 0 for the newest one."
+msgstr "`goto-last-change' が最後に訪れた変更 (0 が最新)."
+
+#: lisp/user-commands.scm
+msgctxt "function:goto-last-change--shift"
+msgid "Return POSITION moved by the later CHANGES, a list of (KIND START LENGTH), oldest first."
+msgstr "後の変更 CHANGES ((KIND START LENGTH) の古い順) の分だけずらした POSITION を返す."
+
+#: lisp/user-commands.scm
+msgctxt "function:goto-last-change--positions"
+msgid "Return the positions of the changes of the current buffer, one for each undo group, newest first."
+msgstr "今のバッファの変更の位置を, 取り消しのまとまりごとに新しい順で返す."
+
+#: lisp/user-commands.scm
+msgctxt "function:goto-last-change"
+msgid "Go to the last change of the buffer; again, to the change before it."
+msgstr "最後に変更した所へ移る. もう一度で, その前の変更へ移る."
+
+#: lisp/user-commands.scm
+msgctxt "function:bm-toggle"
+msgid "Set a mark on the current line, or remove it."
+msgstr "今の行に目印を付けるか, 外す."
+
+#: lisp/user-commands.scm
+msgctxt "function:bm--go"
+msgid "Go to the next marked line if FORWARD is true, else to the previous one, wrapping around."
+msgstr "FORWARD が真なら次の, そうでなければ前の目印の行へ移る (端で回り込む)."
+
+#: lisp/user-commands.scm
+msgctxt "function:bm-next"
+msgid "Go to the next marked line."
+msgstr "次の目印の行へ移る."
+
+#: lisp/user-commands.scm
+msgctxt "function:bm-previous"
+msgid "Go to the previous marked line."
+msgstr "前の目印の行へ移る."
+
+#: lisp/user-commands.scm
+msgctxt "function:user--choose"
+msgid "Read a key with PROMPT and run the command of CHOICES, a list of (KEY LABEL COMMAND)."
+msgstr "PROMPT でキーを 1 つ読み, CHOICES ((KEY LABEL COMMAND) のリスト) のコマンドを実行する."
+
+#: lisp/user-commands.scm
+msgctxt "function:bookmark-choice"
+msgid "Choose a bookmark command by a key."
+msgstr "ブックマークのコマンドをキーで選ぶ."
+
+#: lisp/user-commands.scm
+msgctxt "function:bookmark-save-command"
+msgid "Write the bookmarks to `bookmark-default-file'."
+msgstr "ブックマークを `bookmark-default-file' に書く."
+
+#: lisp/user-commands.scm
+msgctxt "function:bookmark-load"
+msgid "Read the bookmarks of `bookmark-default-file' again."
+msgstr "`bookmark-default-file' のブックマークを読み直す."
+
+#: lisp/user-commands.scm
+msgctxt "function:calendar-datetime-choice"
+msgid "Choose what to insert by a key: the date or the date and time."
+msgstr "入れるもの (日付か, 日付と時刻) をキーで選ぶ."
+
+#: lisp/user-commands.scm
+msgctxt "function:file-cache-choice"
+msgid "Choose a file cache command by a key."
+msgstr "ファイルのキャッシュのコマンドをキーで選ぶ."
+
+#: lisp/user-commands.scm
+msgctxt "function:org-choice"
+msgid "Choose an Org command by a key."
+msgstr "Org のコマンドをキーで選ぶ."
+
+#: lisp/user-commands.scm
+msgctxt "function:org-capture-code-reading"
+msgid "Capture a note on the code at point into code-reading.org of `org-directory'."
+msgstr "ポイントの所のコードのメモを, `org-directory' の code-reading.org に取る."
+
+#: lisp/user-commands.scm
+msgctxt "function:org-find-file-feed"
+msgid "Open feeds.org of `org-directory'."
+msgstr "`org-directory' の feeds.org を開く."
+
+#: lisp/user-commands.scm
+msgctxt "function:org-dired"
+msgid "List `org-directory' in Dired."
+msgstr "`org-directory' を Dired で出す."
+
+#: lisp/user-commands.scm
+msgctxt "function:kill-org-all-buffer"
+msgid "Kill all the buffers that visit Org files."
+msgstr "Org のファイルのバッファを全て消す."
+
+#: lisp/user-commands.scm
+msgctxt "function:vc-choice"
+msgid "Choose a version control command by a key."
+msgstr "バージョン管理のコマンドをキーで選ぶ."
+
+#: lisp/user-commands.scm
+msgctxt "function:occur-by-moccur"
+msgid ""
+"Show the lines of the buffer matching a regexp, like `occur'.\n"
+"ARGS is optionally the regexp."
+msgstr ""
+"`occur' と同じく, 正規表現に合うバッファの行を出す.\n"
+"ARGS は省ける正規表現."
+
 #: lisp/vc.scm
 msgctxt "variable:vc--log-files"
 msgid "The files to commit from the *vc-log* buffer."
@@ -19218,6 +19602,14 @@ msgstr "Eldoc モードを有効にしました"
 msgid "Eldoc mode disabled"
 msgstr "Eldoc モードを無効にしました"
 
+#: lisp/emoji.scm
+msgid "No emoji named %s"
+msgstr "%s という絵文字はありません"
+
+#: lisp/emoji.scm
+msgid "No recent emoji"
+msgstr "最近の絵文字はありません"
+
 #: lisp/etags.scm
 msgid "Visit tags table (default TAGS): "
 msgstr "使うタグの表 (既定は TAGS): "
@@ -19225,6 +19617,38 @@ msgstr "使うタグの表 (既定は TAGS): "
 #: lisp/etags.scm
 msgid "File %s does not exist"
 msgstr "ファイル %s がありません"
+
+#: lisp/filecache.scm
+msgid "Add directory: "
+msgstr "足すディレクトリ: "
+
+#: lisp/filecache.scm
+msgid "Filecache: %d files added"
+msgstr "Filecache: %d 個のファイルを足しました"
+
+#: lisp/filecache.scm
+msgid "Directory list: "
+msgstr "ディレクトリの一覧のファイル: "
+
+#: lisp/filecache.scm
+msgid "Filecache saved"
+msgstr "Filecache を保存しました"
+
+#: lisp/filecache.scm
+msgid "Filecache: %d names"
+msgstr "Filecache: %d 個の名前"
+
+#: lisp/filecache.scm
+msgid "Filecache cleared"
+msgstr "Filecache を空にしました"
+
+#: lisp/filecache.scm
+msgid "Cached file: "
+msgstr "キャッシュのファイル: "
+
+#: lisp/filecache.scm
+msgid "%s is not in the file cache"
+msgstr "%s はファイルのキャッシュにありません"
 
 #: lisp/files.scm
 msgid "Find file: "
@@ -19625,6 +20049,10 @@ msgstr "バッファで評価する式: "
 #: lisp/ibuffer.scm
 msgid "Eval viewing in buffers (form): "
 msgstr "バッファを表示しながら評価する式: "
+
+#: lisp/ibuffer.scm
+msgid "%s failed: %s"
+msgstr "%s に失敗しました: %s"
 
 #: lisp/ibuffer.scm
 msgid "Mark by file name (regexp): "
@@ -21014,6 +21442,66 @@ msgstr ""
 msgid "Bad value for uniquify-buffer-name-style: %s"
 msgstr "uniquify-buffer-name-style の値が正しくありません: %s"
 
+#: lisp/user-commands.scm
+msgid "No %s at point"
+msgstr "ポイントの所に %s がありません"
+
+#: lisp/user-commands.scm
+msgid "Not in a string"
+msgstr "文字列の中ではありません"
+
+#: lisp/user-commands.scm
+msgid "Deleted marks: %d"
+msgstr "消したマーク: %d"
+
+#: lisp/user-commands.scm
+msgid "The mark ring is empty"
+msgstr "マークの履歴は空です"
+
+#: lisp/user-commands.scm
+msgid "Junk Code (Enter extension): "
+msgstr "試し書きのファイル (拡張子を入力): "
+
+#: lisp/user-commands.scm
+msgid "No further point to undo"
+msgstr "戻る位置はもうありません"
+
+#: lisp/user-commands.scm
+msgid "No further point to redo"
+msgstr "進む位置はもうありません"
+
+#: lisp/user-commands.scm
+msgid "Buffer has not been changed"
+msgstr "バッファは変更されていません"
+
+#: lisp/user-commands.scm
+msgid "No further change information"
+msgstr "これより前の変更の記録はありません"
+
+#: lisp/user-commands.scm
+msgid "Bookmark added"
+msgstr "目印を付けました"
+
+#: lisp/user-commands.scm
+msgid "Bookmark removed"
+msgstr "目印を外しました"
+
+#: lisp/user-commands.scm
+msgid "%s is not a choice"
+msgstr "%s は選べません"
+
+#: lisp/user-commands.scm
+msgid "Bookmarks saved"
+msgstr "ブックマークを保存しました"
+
+#: lisp/user-commands.scm
+msgid "Bookmarks loaded"
+msgstr "ブックマークを読みました"
+
+#: lisp/user-commands.scm
+msgid "Killed %d buffers"
+msgstr "%d 個のバッファを消しました"
+
 #: lisp/vc.scm
 msgid "Not in a Git repository"
 msgstr "Git のリポジトリではありません"
@@ -21912,6 +22400,17 @@ msgstr ""
 "Emacs と違い, 引数 TRASH は使えない."
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:delete-mark-ring-position"
+msgid ""
+"Delete the positions equal to POSITION from the mark ring, or all of them if it is #f.  Return the number deleted.\n"
+"\n"
+"(delete-mark-ring-position POSITION)"
+msgstr ""
+"マークの履歴から POSITION の位置を消す (#f なら全て). 消した数を返す.\n"
+"\n"
+"(delete-mark-ring-position POSITION)"
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:directory-files"
 msgid ""
 "Return a list of names of files in DIRECTORY.\n"
@@ -21964,6 +22463,17 @@ msgstr ""
 "画面 (フロントエンド) で定義したコマンドの名前を返す.\n"
 "\n"
 "(editor-command-names)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:emoji-names"
+msgid ""
+"Return the list of (NAME EMOJI) of the emoji characters.\n"
+"\n"
+"(emoji-names)"
+msgstr ""
+"絵文字の (NAME EMOJI) のリストを返す.\n"
+"\n"
+"(emoji-names)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:end-of-defun-position"
@@ -22631,6 +23141,17 @@ msgstr ""
 "キルリングの項目の数を返す.\n"
 "\n"
 "(kill-ring-length)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:line-marks"
+msgid ""
+"Return the positions of the lines marked by `bm-toggle' in the current buffer.\n"
+"\n"
+"(line-marks)"
+msgstr ""
+"今のバッファで `bm-toggle' が目印を付けた行の位置を返す.\n"
+"\n"
+"(line-marks)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:list-ref"
@@ -23839,6 +24360,17 @@ msgstr ""
 "今のバッファの文字の大きさを AMOUNT 段にする.\n"
 "\n"
 "(text-scale--set amount)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:toggle-line-mark"
+msgid ""
+"Mark the line of POSITION, or remove its mark.  Return #t if it is now marked.\n"
+"\n"
+"(toggle-line-mark POSITION)"
+msgstr ""
+"POSITION の行に目印を付けるか外す. 付けたら #t を返す.\n"
+"\n"
+"(toggle-line-mark POSITION)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:toggle-project-tree"

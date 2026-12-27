@@ -93,6 +93,8 @@ pub struct BufferFrame {
     pub directory: Option<String>,
     /// 行の印 `=>` を出す位置 (UTF-16 の位置).
     pub arrow: Option<usize>,
+    /// 目印を付けた行の位置 (`bm-toggle`. UTF-16 の位置).
+    pub line_marks: Vec<usize>,
     /// 文字の大きさの段 (0 は元の大きさ. 1 段は 1.2 倍).
     pub text_scale: i32,
     /// 強調する正規表現.
@@ -183,6 +185,11 @@ impl FrameBuilder {
                 file: buffer.file().map(str::to_string),
                 directory: buffer.directory().map(str::to_string),
                 arrow: buffer.overlay_arrow().map(|pos| buffer.utf16_position(pos)),
+                line_marks: buffer
+                    .line_marks()
+                    .into_iter()
+                    .map(|pos| buffer.utf16_position(pos))
+                    .collect(),
                 text_scale: buffer.text_scale(),
                 previews: buffer
                     .previews()

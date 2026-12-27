@@ -437,6 +437,11 @@ pub fn render_with(
         let arrow_line = buffer
             .overlay_arrow()
             .map(|pos| buffer.line_of_position(pos));
+        let marked_lines: Vec<usize> = buffer
+            .line_marks()
+            .into_iter()
+            .map(|pos| buffer.line_of_position(pos))
+            .collect();
         let mut row = 0;
         let mut line = *top;
         while row < text_rows && line < buffer.line_count() {
@@ -478,7 +483,7 @@ pub fn render_with(
                     frame.cells[y0 + row][x0 + x] = Cell {
                         ch,
                         reverse: trailing.contains(&(i, x + left)),
-                        underline,
+                        underline: underline || marked_lines.contains(&line),
                         token,
                     };
                 }

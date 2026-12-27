@@ -123,6 +123,26 @@ export function arrowHighlighting(arrow: number | null | undefined) {
   )
 }
 
+/** 目印を付けた行の装飾. */
+const markedLine = Decoration.line({ class: 'cm-line-mark' })
+
+/**
+ * 目印 (`bm-toggle`) を付けた行の拡張を作ります.
+ *
+ * @param marks - 行の位置 (前からの順).
+ * @returns 拡張. 無ければ空.
+ */
+export function lineMarkHighlighting(marks: readonly number[]) {
+  if (marks.length === 0) return []
+  return EditorView.decorations.of((view) =>
+    Decoration.set(
+      marks
+        .filter((pos) => pos <= view.state.doc.length)
+        .map((pos) => markedLine.range(view.state.doc.lineAt(pos).from)),
+    ),
+  )
+}
+
 /** シンタックスハイライトの字句 (核が返す. 位置は UTF-16). */
 export interface Token {
   /** 始まり. */

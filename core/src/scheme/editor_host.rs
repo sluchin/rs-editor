@@ -1548,6 +1548,18 @@ impl<U: Host> EditorHost<U> {
                 b.set_mark_position(pos(op, args, 0)?);
                 Value::Nil
             }
+            "delete-mark-ring-position" => {
+                let p = match args.first() {
+                    Some(Value::Boolean(false)) => None,
+                    _ => Some(pos(op, args, 0)?),
+                };
+                Value::Number(b.delete_mark_ring(p) as f64)
+            }
+            "toggle-line-mark" => {
+                let p = pos(op, args, 0)?;
+                Value::Boolean(b.toggle_line_mark(p))
+            }
+            "line-marks" => Value::List(b.line_marks().into_iter().map(at).collect()),
             "pop-mark" => {
                 b.pop_mark();
                 Value::Nil

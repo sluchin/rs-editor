@@ -103,6 +103,8 @@ pub struct Buffer {
     rectangle_mark: bool,
     /// 行の印 `=>` を出す位置 (Emacs の `overlay-arrow-position`).
     overlay_arrow: Option<usize>,
+    /// 目印を付けた行の位置 (`bm-toggle`. 行の始めの位置. 本文を書き換えると追う).
+    line_marks: Vec<usize>,
     /// 文字の大きさの段 (Emacs の `text-scale-mode-amount`. 0 は元の大きさ).
     text_scale: i32,
     /// バッファだけで入れている副モード (`visual-line`, `overwrite` など).
@@ -215,6 +217,7 @@ impl Buffer {
             mark_active: false,
             rectangle_mark: false,
             overlay_arrow: None,
+            line_marks: Vec::new(),
             text_scale: 0,
             minor_modes: BTreeSet::new(),
             mark_ring: Vec::new(),
@@ -407,6 +410,42 @@ impl Buffer {
         self.overlay_arrow = pos;
     }
 
+    /// 目印を付けた行の位置 (前からの順. 同じ行は 1 つ).
+    pub fn line_marks(&self) -> Vec<usize> {
+        let mut marks: Vec<usize> = self
+            .line_marks
+            .iter()
+            .map(|&pos| {
+                let line = self.text.char_to_line(pos.min(self.text.len_chars()));
+                self.text.line_to_char(line)
+            })
+            .collect();
+        marks.sort_unstable();
+        marks.dedup();
+        marks
+    }
+
+    /// 位置 `pos` の行の目印を付けるか, 外します. 付けたら `true`.
+    pub fn toggle_line_mark(&mut self, pos: usize) -> bool {
+        let text = &self.text;
+        let line = |p: usize| text.char_to_line(p.min(text.len_chars()));
+        let target = line(pos);
+        let before = self.line_marks.len();
+        self.line_marks.retain(|&p| line(p) != target);
+        if self.line_marks.len() != before {
+            return false;
+        }
+        self.line_marks.push(self.text.line_to_char(target));
+        true
+    }
+
+    /// マークの履歴から, 位置 `pos` を消します (`None` なら全て). 消した数を返す.
+    pub fn delete_mark_ring(&mut self, pos: Option<usize>) -> usize {
+        let before = self.mark_ring.len();
+        self.mark_ring.retain(|&p| pos.is_some_and(|pos| p != pos));
+        before - self.mark_ring.len()
+    }
+
     /// 強調する正規表現を足します (同じ正規表現があれば置き換える).
     pub fn add_highlight(&mut self, highlight: Highlight) {
         self.highlights.retain(|h| h.regexp != highlight.regexp);
@@ -446,6 +485,7 @@ impl Buffer {
         self.rectangle_mark = false;
         self.overlay_arrow = None;
         self.mark_ring.clear();
+        self.line_marks.clear();
         self.modified = false;
         self.unlock();
         self.undo.clear();
@@ -1251,6 +1291,7 @@ impl Buffer {
         shift(&mut self.point);
         self.mark.iter_mut().for_each(shift);
         self.mark_ring.iter_mut().for_each(shift);
+        self.line_marks.iter_mut().for_each(shift);
         self.markers.iter_mut().flatten().for_each(shift);
         for range in self
             .read_only_text
@@ -1312,6 +1353,7 @@ impl Buffer {
         shift(&mut self.point);
         self.mark.iter_mut().for_each(shift);
         self.mark_ring.iter_mut().for_each(shift);
+        self.line_marks.iter_mut().for_each(shift);
         self.markers.iter_mut().flatten().for_each(shift);
         self.previews.retain(|p| p.1 <= from);
         for range in self
@@ -1482,6 +1524,7 @@ impl Buffer {
         f(&mut self.point);
         self.mark.iter_mut().for_each(&mut f);
         self.mark_ring.iter_mut().for_each(&mut f);
+        self.line_marks.iter_mut().for_each(&mut f);
         self.markers.iter_mut().flatten().for_each(&mut f);
     }
 

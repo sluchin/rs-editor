@@ -88,6 +88,8 @@ export interface BufferFrame {
   previews?: { from: number; to: number; text: string }[]
   /** 行の印 `=>` を出す位置 (UTF-16). */
   arrow?: number | null
+  /** 目印を付けた行の位置 (`bm-toggle`. UTF-16). */
+  line_marks?: number[]
   /** 文字の大きさの段 (0 は元の大きさ. 1 段は 1.2 倍). */
   text_scale?: number
   /** シンタックスハイライトの字句 (言語があるバッファで, ウィンドウに出しているものだけ). */

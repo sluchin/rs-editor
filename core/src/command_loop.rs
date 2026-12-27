@@ -375,6 +375,8 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         }
         // キーから動かすコマンドは, 対話的 (called-interactively-p)
         globals.define("simple--interactive", Value::Boolean(true));
+        // `point-undo` のための位置の記録 (利用者のフックとは分ける)
+        self.run_command_hook("point-undo-record-hook");
         self.run_command_hook("pre-command-hook");
         let outcome = self.evaluator.run_command(command, &self.host).map(|_| ());
         self.evaluator

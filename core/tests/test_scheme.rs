@@ -712,6 +712,7 @@ fn test_define_command_and_global_set_key() {
             "ibuffer-do-isearch-regexp",
             "ibuffer-visit-tags-table",
             "ibuffer-visit-buffer-other-frame",
+            "ibuffer-do-print",
             "ibuffer-visit-buffer-other-window",
             "ibuffer-do-view",
             "ibuffer-do-view-horizontally",
