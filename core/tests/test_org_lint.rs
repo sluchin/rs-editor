@@ -153,3 +153,21 @@ fn test_org_lint_babel_call_end_header() {
         "(\"Missing colon in header argument \\\"[:results\\\"\" \"Babel call's end header must not be wrapped within brackets\")"
     );
 }
+
+#[test]
+fn test_org_lint_id_link_without_a_file() {
+    let (ev, editor) = setup();
+    // ファイルの無いバッファでだけ, 行き先の無い ID を報告する (Emacs の org-id-find-id-file と同じ)
+    set_text(
+        &editor,
+        "* Node\n:PROPERTIES:\n:ID: here\n:END:\n[[id:here]] [[id:gone]]\n",
+    );
+    assert_eq!(
+        run(
+            &ev,
+            &editor,
+            "(map (lambda (r) (list-ref (cadr r) 2)) (org-lint-reports))"
+        ),
+        "(\"Unknown ID \\\"gone\\\"\")"
+    );
+}

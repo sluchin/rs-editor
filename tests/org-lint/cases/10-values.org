@@ -1,0 +1,36 @@
+#+BEGIN_SRC emacs-lisp :exports maybe :results raw html :eval
+1
+#+END_SRC
+
+#+BEGIN_SRC emacs-lisp :results output replace :tangle out.el :noweb :cache "yes" :file-mode (identity 1)
+1
+#+END_SRC
+#+RESULTS:
+: 1
+
+#+NAME: r1
+#+RESULTS:
+: 1
+
+#+NAME: src1
+#+BEGIN_SRC sh :exports code
+ls
+#+END_SRC
+
+#+NAME: r2
+#+RESULTS: src1
+: x
+
+#+BEGIN_SRC emacs-lisp
+2
+#+END_SRC
+
+#+NAME: r3
+#+RESULTS:
+: 2
+
+#+BEGIN_SRC nosuchlang
+#+END_SRC
+#+BEGIN_SRC conf-unix
+#+END_SRC
+src_nolang{x} and call_f[:exports wrong]() here.

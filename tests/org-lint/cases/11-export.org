@@ -1,0 +1,28 @@
+#+OPTIONS: toc:nil num:2 bogus:t H: tags:(a b) x:
+#+MACRO: hello Hello $1
+#+MACRO: two $1 and $2
+#+MACRO: gap $2
+#+MACRO: empty
+#+MACRO: plain text
+#+CITE_EXPORT: basic author
+#+CITE_EXPORT: nosuch
+#+CITE_EXPORT:
+#+CITE_EXPORT: csl "a b" c d
+
+{{{hello(a)}}} {{{hello}}} {{{hello(a,b)}}} {{{hello(a,b,c)}}} {{{two(a)}}} {{{two}}}
+{{{plain}}} {{{nothing}}} {{{Hello(x\,y)}}} {{{title(t)}}} {{{n}}} {{{n(a,b,c)}}} {{{time}}}
+
+* Node
+:PROPERTIES:
+:ID: abc
+:TITLE: t
+:LATEX_HEADER: x
+:LATEX_CLASS: y
+:SUBTITLE: z
+:CATEGORY: c
+:END:
+[[id:abc]] [[id:missing]]
+
+<2024-01-01 Mon> <2024-01-01 Tue> <2024-01-01> <2024-1-1 Mon> [2024-01-02 Tue 9:00]
+<2024-01-01 Mon 10:00-11:30 +1w -2d> <2024-01-01 Mon +1w/3d>  <2024-01-01 Mon>--<2024-01-03 Wed>
+<2024-01-01 月> <2024-02-30 Fri> tail

@@ -7450,6 +7450,51 @@ msgid "Report \"coderef\" links with unknown destination in AST."
 msgstr ""
 
 #: lisp/org-lint.scm
+msgctxt "function:org-lint-wrong-header-value"
+msgid "Report invalid values in the header arguments of Babel in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-suspicious-language-in-src-block"
+msgid "Report suspicious languages in source blocks in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-named-result"
+msgid "Report results of evaluation with a NAME keyword in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-invalid-id-link"
+msgid "Report \"id\" links with unknown destination in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-unknown-options-item"
+msgid "Report unknown items in the OPTIONS keywords in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-export-option-keywords"
+msgid "Report potentially misspelled export options in the properties in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-invalid-macro-argument-and-template"
+msgid "Report spurious macro arguments or invalid macro templates in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-invalid-cite-export-declaration"
+msgid "Report invalid values of the CITE_EXPORT keywords in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-timestamp-syntax"
+msgid "Report malformed timestamps in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
 msgctxt "function:org-lint-add-checker"
 msgid ""
 "Add a new checker for the linter.\n"
@@ -7568,9 +7613,7 @@ msgstr ""
 
 #: lisp/org-lint.scm
 msgctxt "variable:org-lint-unsupported-checkers"
-msgid ""
-"Checkers of Emacs's org-lint that are not ported.\n"
-"They need the syntax tree (timestamps), the exporter, Babel, org-id or org-cite."
+msgid "Checkers of Emacs's org-lint that are not ported.  All of them are ported."
 msgstr ""
 
 #: lisp/org.scm

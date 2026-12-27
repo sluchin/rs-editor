@@ -8682,6 +8682,51 @@ msgid "Report \"coderef\" links with unknown destination in AST."
 msgstr "AST の中の, 行き先の無い \"coderef\" のリンクを報告する."
 
 #: lisp/org-lint.scm
+msgctxt "function:org-lint-wrong-header-value"
+msgid "Report invalid values in the header arguments of Babel in AST."
+msgstr "AST の中の, Babel のヘッダーの引数の誤った値を報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-suspicious-language-in-src-block"
+msgid "Report suspicious languages in source blocks in AST."
+msgstr "AST のソースブロックの, 知らない言語を報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-named-result"
+msgid "Report results of evaluation with a NAME keyword in AST."
+msgstr "AST の中の, NAME のキーワードを持つ評価の結果を報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-invalid-id-link"
+msgid "Report \"id\" links with unknown destination in AST."
+msgstr "AST の中の, 行き先の無い \"id\" のリンクを報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-unknown-options-item"
+msgid "Report unknown items in the OPTIONS keywords in AST."
+msgstr "AST の OPTIONS のキーワードの, 知らない項目を報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-export-option-keywords"
+msgid "Report potentially misspelled export options in the properties in AST."
+msgstr "AST の性質の中の, 書き間違いらしい書き出しの設定を報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-invalid-macro-argument-and-template"
+msgid "Report spurious macro arguments or invalid macro templates in AST."
+msgstr "AST の中の, 余分なマクロの引数と, 誤ったマクロの定義を報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-invalid-cite-export-declaration"
+msgid "Report invalid values of the CITE_EXPORT keywords in AST."
+msgstr "AST の CITE_EXPORT のキーワードの誤った値を報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-timestamp-syntax"
+msgid "Report malformed timestamps in AST."
+msgstr "AST の中の, 形の崩れた日時を報告する."
+
+#: lisp/org-lint.scm
 msgctxt "function:org-lint-add-checker"
 msgid ""
 "Add a new checker for the linter.\n"
@@ -8811,12 +8856,8 @@ msgstr "ポイントの所の報告の行に移る."
 
 #: lisp/org-lint.scm
 msgctxt "variable:org-lint-unsupported-checkers"
-msgid ""
-"Checkers of Emacs's org-lint that are not ported.\n"
-"They need the syntax tree (timestamps), the exporter, Babel, org-id or org-cite."
-msgstr ""
-"移していない, Emacs の org-lint のチェッカー.\n"
-"構文木 (日時), 書き出し, Babel, org-id, org-cite が要る."
+msgid "Checkers of Emacs's org-lint that are not ported.  All of them are ported."
+msgstr "移していない, Emacs の org-lint のチェッカー. 全て移した."
 
 #: lisp/org.scm
 msgctxt "variable:org-directory"

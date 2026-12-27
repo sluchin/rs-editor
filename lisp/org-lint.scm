@@ -10,8 +10,8 @@
 ;; Emacs と違う所:
 ;; - Emacs は, 構文木 (org-element) を作って調べる. ここは, 木が無いので, 行を種類 (見出し, ドロワー, ブロック,
 ;;   キーワード, リスト, 表, 段落など) に分けて, その上で調べる. 入れ子のリストの細かい構造は, 見ない.
-;; - 調べられないチェッカーは, 登録しない (org-lint-unsupported-checkers に並べた). 木か, ox (書き出し),
-;;   org-id, org-cite, babel の仕組みが要るもの.
+;; - 言語の名前, 引数の値, 書き出しのキーワードは, `emacs -Q' から取った表を持つ. 利用者が足した言語や形式は知らない.
+;; - "id:" のリンクの行き先は, 今のバッファの ID だけを探す (org-id の場所の一覧は無い).
 ;; - 信頼度は, Emacs と同じ (low, high, 付いていないものは nil).
 
 (require 'org)
@@ -684,8 +684,8 @@
       '()
       (let ((pieces (org-lint--split-headers str)))
         (map (lambda (piece)
-               (let ((m (regexp-match "([^ \\t\\n]+)[ \\t\\n]+[^ \\t\\n]" piece)))
-                 (if m (list (cadr m) #t) (list (string-trim piece) #f))))
+               (let ((m (regexp-match "([^ \\t\\n]+)[ \\t\\n]+([^ \\t\\n].*)" piece)))
+                 (if m (list (cadr m) (string-trim (caddr m))) (list (string-trim piece) #f))))
              (cons (car pieces) (map (lambda (p) (string-append ":" p)) (cdr pieces)))))))
 
 ;; STR が OPEN で始まれば (対の中身 残り), そうでなければ ("" STR)
@@ -828,6 +828,468 @@
             (not (org-lint--coderef? ast (cadr info)))
             (list (car l) (format "Unknown coderef \"%s\"" (cadr info))))))
    (org-lint--links ast)))
+
+(define org-lint--languages
+  (split-string
+   (string-append
+    "*table--cell-describe Buffer-menu Buffer-menu-group-by C C++ Info LaTeX TeX abbrev add-minor allout "
+    "allout-widgets antlr archive array artist ash asm authinfo auto-composition auto-compression auto-encryption "
+    "auto-fill auto-image-file auto-insert auto-lower auto-raise auto-revert auto-revert-tail auto-save "
+    "auto-save-visited autoconf awk bash bash-ts bash2 bat beamer bibtex bibtex-style binary-overwrite blink-cursor "
+    "bovine-grammar buffer-face bug-reference bug-reference-prog button c c++ c++-ts c-initialize-cc c-or-c++ "
+    "c-or-c++-ts c-ts calc calendar capitalized-words cfengine-auto cfengine2 cfengine3 change-log checkdoc-minor "
+    "cl-font-lock-built-in cl-old-struct-compat clean cmake-ts column-number comint comint-fontify-input "
+    "common-lisp compilation compilation-minor compilation-shell-minor completion-in-region completion-list "
+    "completion-preview conf conf-colon conf-desktop conf-javaprop conf-ppd conf-space conf-toml conf-unix "
+    "conf-windows conf-xdefaults context-menu cperl cpp csh csharp csharp-ts css css-ts cua cua-rectangle-mark "
+    "cua-selection current-input cursor-face-highlight cursor-intangible cursor-sensor custom-group-of "
+    "custom-set-minor customize cvs-status cwarn dash dcl decipher define-derived define-generic "
+    "define-global-minor define-globalized-minor define-minor delete-selection delphi describe describe-minor "
+    "desktop desktop-save diary dictionary dictionary-tooltip diff diff-minor dired dirtrack display-battery "
+    "display-fill-column-indicator display-line-numbers display-time ditaa dns doc-view doc-view-minor "
+    "dockerfile-ts doctex dot double dsssl dtksh dynamic-completion easy-mmode-define-global "
+    "easy-mmode-define-minor ebrowse-member ebrowse-tree edit-abbrevs editorconfig editorconfig-conf eldoc "
+    "electric-indent electric-indent-local electric-layout electric-layout-local electric-pair electric-pair-local "
+    "electric-quote electric-quote-local elide-head elisp elisp-byte-code elixir-ts emacs-authors emacs-lisp "
+    "emacs-lock emacs-news emacs-news-view enriched epa-global-mail epa-mail erts es eshell etags-regen etc-authors "
+    "eww f90 fido fido-vertical file-name-shadow flymake flyspell flyspell-prog follow font-lock font-lock-change "
+    "font-lock-value-in-major footnote forms fortran frame--current-background frame--current-backround "
+    "frame-set-background frame-terminal-default-bg fringe fundamental gdb-script generic get-scroll-bar glasses "
+    "global-auto-composition global-auto-revert global-completion-preview global-cwarn global-dictionary-tooltip "
+    "global-display-fill-column-indicator global-display-line-numbers global-ede global-eldoc global-font-lock "
+    "global-goto-address global-hi-lock global-highlight-changes global-hl-line global-prettify-symbols "
+    "global-reveal global-so-long global-subword global-superword global-tab-line global-visual-line "
+    "global-visual-wrap-prefix global-whitespace global-whitespace-newline global-window-tool-bar "
+    "global-word-wrap-whitespace glyphless-display gnus-mailing-list gnus-score go-mod-ts go-ts goto-address "
+    "goto-address-prog gpm-mouse grep gud-tooltip header-line-indent heex-ts help hexl hi-lock hide-ifdef "
+    "highlight-changes highlight-changes-visible hl-line horizontal-scroll-bar hs-minor html html-ts icomplete "
+    "icomplete-vertical icon idl idlwave ido iimage image image-dired-minor image-minor indent-according-to "
+    "indent-tabs indented-text isearch isearch--describe-regexp isearch--describe-word isearch-describe "
+    "isearch-fold-quotes ispell-minor iswitchb itcsh java java-ts javascript jcsh jit-lock jit-lock-debug js "
+    "js-base js-json js-jsx js-ts jsh json-ts kill-ring-deindent ksh ksh88 latex ld-script less-css line-number "
+    "lisp lisp-data lisp-interaction lock-file log-view lost-selection lua-ts m2 m4 mail mail-abbrevs makefile "
+    "makefile-automake makefile-bsdmake makefile-gmake makefile-imake makefile-makepp master menu-bar "
+    "menu-bar-display-line-numbers mercury message messages-buffer metafont metapost mh-folder mhtml midnight "
+    "minibuffer minibuffer-depth-indicate minibuffer-electric-default minibuffer-inactive minibuffer-regexp mixal "
+    "mksh modifier-bar modula-2 mouse-avoidance mouse-wheel msb next-error-follow-minor normal "
+    "normal-erase-is-backspace nroff nxml oash objc occur occur-edit octave octave-maybe opascal org org-agenda "
+    "org-agenda-archives org-agenda-clockreport org-agenda-entry-text org-agenda-follow org-agenda-log "
+    "org-babel-interpret-file org-beamer org-cdlatex org-check-for-org org-element--next org-export-stack "
+    "org-fontify-like-in-org org-indent org-lint--report org-list-checkbox-radio org-num org-run-like-in-org "
+    "org-src org-src-get-lang org-table-follow-field org-table-header-line orgtbl outline outline-minor overwrite "
+    "paragraph-indent-minor paragraph-indent-text pascal pdksh pending-delete perl php-ts picture pike pixel-scroll "
+    "pixel-scroll-precision plain-TeX plain-tex plstore posix pr-toggle pr-txt prettify-symbols process-menu prog "
+    "prolog ps python python-base python-ts rc rcirc-track-minor read-extended-command read-only recentf "
+    "rectangle-mark refill reftex reftex-index-phrases reftex-isearch-minor repeat reveal rmail rng-validate rpm "
+    "rst rst-minor ruby ruby-base ruby-ts ruler rust-ts save-place save-place-local savehist scheme screen "
+    "scroll-all scroll-bar scroll-lock scss semantic server ses set-auto set-binary set-buffer-major set-fringe "
+    "set-input set-input-interrupt set-input-meta set-scroll-bar sgml sh sh--redirect-bash-ts sh-base "
+    "sh-electric-here-document shell shell-script show-paren show-paren-local sieve simula size-indication slitex "
+    "smerge snmp snmpv2 so-long so-long-minor special speedbar-frame sql sqlite srecode-template srt strokes "
+    "subword superword tab-bar tab-bar-history tab-line tab-switcher table-fixed-width tabulated-list tags-table "
+    "tar tcl tcsh temp-buffer-resize tex texinfo text tildify todo todo-archive todo-filtered-items toggle-rot13 "
+    "toggle-viper toml toml-ts tool-bar tooltip tooltip-show-help-non transient-mark treesit--explorer-tree "
+    "treesit--read-major treesit-explore treesit-inspect tsx-ts turn-off-follow turn-on-auto-revert "
+    "turn-on-auto-revert-tail turn-on-eldoc turn-on-follow turn-on-gnus-dired turn-on-gnus-mailing-list "
+    "turn-on-prettify-symbols turn-on-visual-line type-break typescript-ts typescript-ts-base undelete-frame "
+    "universal-argument- url-handler variable-pitch vc vera verilog vhdl view viper visible visual-line "
+    "visual-wrap-prefix wdired-change-to-wdired which-function which-key which-key-show-full-major "
+    "which-key-show-major whitespace whitespace-newline widget-minor windmove window-divider window-tool-bar winner "
+    "wisent-grammar with-auto-compression wksh word-wrap-whitespace wsh xml xterm-mouse yaml-ts zone zsh")
+   " "))
+
+;; 引数の値の表 (Emacs の org-babel-common-header-args-w-values と, emacs-lisp の lexical).
+;; 各々は (名前 組...). 組は, 同時に 1 つだけ選べる値の並びで, ":any" は何でもよい
+(define org-lint--header-values
+  '(("cache" ("no" "yes")) ("colnames" ("nil" "no" "yes")) ("comments" ("no" "link" "yes" "org" "both" "noweb"))
+    ("eval" ("yes" "no" "no-export" "strip-export" "never-export" "eval" "never" "query"))
+    ("exports" ("code" "results" "both" "none")) ("file-mode" ("493" "365" "292" ":any")) ("hlines" ("no" "yes"))
+    ("mkdirp" ("yes" "no")) ("noweb" ("yes" "no" "tangle" "strip-tangle" "no-export" "strip-export"))
+    ("noweb-prefix" ("no" "yes")) ("padline" ("yes" "no"))
+    ("results" ("file" "list" "vector" "table" "scalar" "verbatim")
+     ("raw" "html" "latex" "org" "code" "pp" "drawer" "link" "graphics")
+     ("replace" "silent" "none" "discard" "append" "prepend") ("output" "value"))
+    ("rownames" ("no" "yes")) ("tangle" ("tangle" "yes" "no" ":any")) ("tangle-mode" ("493" "365" "292" ":any"))))
+
+;; 値の並び VALUES の報告 (後のものが先)
+(define (org-lint--value-reports position name groups values)
+  (let loop ((rest values) (used '()) (out '()))
+    (if (null? rest)
+        out
+        (let ((value (car rest)))
+          (let scan ((gs groups) (i 0) (used used) (valid #f))
+            (if (null? gs)
+                (loop (cdr rest) used
+                      (if valid out
+                          (cons (list position (format "Unknown value \"%s\" for header \"%s\"" value name)) out)))
+                (cond ((not (member value (car gs)))
+                       (if (member ":any" (car gs))
+                           (scan (cdr gs) (+ i 1) (cons (list i value) used) #t)
+                           (scan (cdr gs) (+ i 1) used valid)))
+                      ((assoc i used)
+                       (loop (cdr rest) used
+                             (cons (list position (format "Forbidden combination in header \"%s\": %s, %s"
+                                                          name (cadr (assoc i used)) value))
+                                   out)))
+                      (else (scan (cdr gs) (+ i 1) (cons (list i value) used) #t)))))))))
+
+(define (org-lint-wrong-header-value ast)
+  "Report invalid values in the header arguments of Babel in AST."
+  (let loop ((data (org-lint--babel-data ast)) (out '()))
+    (if (null? data)
+        out
+        (let each ((headers (apply append (map org-lint--parse-headers (list-ref (car data) 3)))) (out out))
+          (if (null? headers)
+              (loop (cdr data) out)
+              (let* ((name (car (car headers))) (value (cadr (car headers)))
+                     (entry (and (> (string-length name) 0) (assoc (substring name 1) org-lint--header-values))))
+                (each (cdr headers)
+                      (if (or (not entry) (and value (regexp-match "^[\\(\\['`]" value)))
+                          out
+                          (append (org-lint--value-reports
+                                   (car (car data)) name (cdr entry)
+                                   (if value
+                                       (filter org-lint--string-nw?
+                                               (split-string (org-replace-all (org-lint--strip-quotes value) "\t" " ") " "))
+                                       '("nil")))
+                                  out)))))))))
+
+;;; 言語と結果の名前
+
+(define (org-lint-suspicious-language-in-src-block ast)
+  "Report suspicious languages in source blocks in AST."
+  (org-lint--filter-map
+   (lambda (r)
+     (let ((m (and (eq? (org-lint--kind r) 'src-block)
+                   (regexp-match "(?i)^[ \\t]*#\\+BEGIN_SRC[ \\t]+([^ \\t]+)" (org-lint--text r)))))
+       (and m (not (member (cadr m) org-lint--languages))
+            (list (org-lint--start r) (format "Unknown source block language: '%s'" (cadr m))))))
+   (org-lint--records ast)))
+
+;; RECORDS の先頭から続く親和的なキーワードの行の, 正規表現 RE に合う最初の値と, 残りの行
+(define (org-lint--affiliated-run records)
+  (let loop ((rest records) (run '()))
+    (if (and (pair? rest) (eq? (org-lint--kind (car rest)) 'affiliated))
+        (loop (cdr rest) (append run (list (org-lint--text (car rest)))))
+        (list run rest))))
+
+(define (org-lint--run-value run re)
+  (let loop ((rest run))
+    (cond ((null? rest) #f)
+          ((regexp-match re (car rest)) (cadr (regexp-match re (car rest))))
+          (else (loop (cdr rest))))))
+
+(define org-lint--name-re "(?i)^[ \\t]*#\\+NAME:[ \\t]*(.*?)[ \\t]*$")
+
+(define (org-lint--src-begin? r)
+  (and (eq? (org-lint--kind r) 'src-block) (regexp-match "(?i)^[ \\t]*#\\+BEGIN_SRC" (org-lint--text r))))
+
+;; NAME の付いたソースブロックがあるか
+(define (org-lint--named-source? records name)
+  (let loop ((rest records))
+    (if (null? rest)
+        #f
+        (let* ((run (org-lint--affiliated-run rest)) (after (cadr run)))
+          (cond ((null? (car run)) (loop (cdr rest)))
+                ((and (equal? (org-lint--run-value (car run) org-lint--name-re) name)
+                      (pair? after) (org-lint--src-begin? (car after)))
+                 #t)
+                ((null? after) #f)
+                (else (loop after)))))))
+
+(define (org-lint-named-result ast)
+  "Report results of evaluation with a NAME keyword in AST."
+  ;; PREVIOUS は, 空行でない直前の行
+  (let loop ((rest (org-lint--records ast)) (previous #f) (out '()))
+    (if (null? rest)
+        (reverse out)
+        (let* ((r (car rest))
+               (run (org-lint--affiliated-run rest))
+               (name (org-lint--run-value (car run) org-lint--name-re))
+               (result (org-lint--run-value (car run) "(?i)^[ \\t]*#\\+RESULTS(?:\\[.*?\\])?:[ \\t]*(.*?)[ \\t]*$"))
+               (found (and name result (pair? (cadr run))
+                           (not (eq? (org-lint--kind (car (cadr run))) 'blank))
+                           (if (equal? result "")
+                               (and previous (eq? (org-lint--kind previous) 'src-block))
+                               (org-lint--named-source? (org-lint--records ast) result)))))
+          (cond ((pair? (car run))
+                 (loop (cadr run) previous
+                       (if found
+                           (cons (list (org-lint--start r)
+                                       (format "Links to \"%s\" will not be valid during export unless the parent source block has :exports results or both" name))
+                                 out)
+                           out)))
+                (else (loop (cdr rest) (if (eq? (org-lint--kind r) 'blank) previous r) out)))))))
+
+;;; ID のリンク
+
+(define (org-lint-invalid-id-link ast)
+  "Report \"id\" links with unknown destination in AST."
+  ;; Emacs (org-id-find-id-file) は, ID が見つからなければ今のファイルを返すので, ファイルのあるバッファでは何も出ない
+  (let ((ids (org-lint--filter-map
+              (lambda (r) (let ((p (org-lint--node-property r)))
+                            (and p (equal? (string-upcase (car p)) "ID") (cadr p))))
+              (org-lint--records-of ast 'node-property))))
+    (org-lint--filter-map
+     (lambda (l)
+       (let ((info (org-lint--link-type (cadr l))))
+         (and (not (buffer-file-name)) (equal? (car info) "id") (not (member (cadr info) ids))
+              (list (car l) (format "Unknown ID \"%s\"" (cadr info))))))
+     (org-lint--links ast))))
+
+;;; 書き出しの設定
+
+(define org-lint--options-items
+  '("H" "\\n" "num" "timestamp" "arch" "author" "expand-links" "broken-links" "c" "creator" "date" "d" "email" "*"
+    "e" ":" "f" "inline" "tex" "p" "pri" "prop" "'" "-" "stat" "^" "toc" "|" "tags" "tasks" "<" "title" "todo"
+    "html5-fancy" "html-link-use-abs-url" "html-postamble" "html-preamble" "html-style" "html-scripts"))
+
+(define (org-lint-unknown-options-item ast)
+  "Report unknown items in the OPTIONS keywords in AST."
+  (let loop ((keywords (org-lint--keywords-named ast "OPTIONS")) (out '()))
+    (if (null? keywords)
+        out
+        (let ((position (org-lint--start (car (car keywords)))))
+          (let each ((value (cadr (car keywords))) (out out))
+            (let ((m (regexp-match-positions "(.+?):(\\(.*?\\)|[^ \\t]+)?[ \\t]*" value)))
+              (if (not m)
+                  (loop (cdr keywords) out)
+                  (let* ((item (substring value (car (cadr m)) (cadr (cadr m))))
+                         (out (if (member item org-lint--options-items)
+                                  out
+                                  (cons (list position (format "Unknown OPTIONS item \"%s\"" item)) out)))
+                         (out (if (caddr m)
+                                  out
+                                  (cons (list position (string-append "Missing value for option item " (org-lint--quote item))) out))))
+                    (each (substring value (cadr (car m))) out)))))))))
+
+(define org-lint--common-options
+  '("TITLE" "DATE" "AUTHOR" "EMAIL" "LANGUAGE" "SELECT_TAGS" "EXCLUDE_TAGS" "CREATOR" "CITE_EXPORT"))
+
+;; 書き出しの形式ごとのキーワード (Emacs の登録の順)
+(define org-lint--backend-options
+  '(("beamer" "LATEX_CLASS" "COLUMNS" "BEAMER_THEME" "BEAMER_COLOR_THEME" "BEAMER_FONT_THEME" "BEAMER_INNER_THEME"
+     "BEAMER_OUTER_THEME" "BEAMER_HEADER")
+    ("odt" "ODT_STYLES_FILE" "DESCRIPTION" "KEYWORDS" "SUBTITLE" "LATEX_HEADER")
+    ("latex" "LATEX_CLASS" "LATEX_CLASS_OPTIONS" "LATEX_HEADER" "LATEX_HEADER_EXTRA" "DESCRIPTION" "KEYWORDS" "SUBTITLE"
+     "LATEX_FOOTNOTE_COMMAND" "LATEX_ENGRAVED_THEME" "LATEX_COMPILER" "DATE")
+    ("icalendar" "ICALENDAR_EXCLUDE_TAGS" "ICAL-TTL")
+    ("html" "HTML_DOCTYPE" "HTML_CONTAINER" "HTML_CONTENT_CLASS" "DESCRIPTION" "KEYWORDS" "HTML_LINK_HOME" "HTML_LINK_UP"
+     "HTML_MATHJAX" "HTML_EQUATION_REFERENCE_FORMAT" "HTML_HEAD" "HTML_HEAD_EXTRA" "SUBTITLE" "INFOJS_OPT" "CREATOR"
+     "LATEX_HEADER")
+    ("ascii" "SUBTITLE")))
+
+;; 節の性質として使う名前 (Emacs の org-default-properties)
+(define org-lint--default-properties
+  '("ARCHIVE" "CATEGORY" "SUMMARY" "DESCRIPTION" "CUSTOM_ID" "LOCATION" "LOGGING" "COLUMNS" "VISIBILITY"
+    "TABLE_EXPORT_FORMAT" "TABLE_EXPORT_FILE" "EXPORT_OPTIONS" "EXPORT_TEXT" "EXPORT_FILE_NAME" "EXPORT_TITLE"
+    "EXPORT_AUTHOR" "EXPORT_DATE" "UNNUMBERED" "ORDERED" "NOBLOCKING" "COOKIE_DATA" "LOG_INTO_DRAWER"
+    "REPEAT_TO_STATE" "CLOCK_MODELINE_TOTAL" "STYLE" "HTML_CONTAINER_CLASS" "ORG-IMAGE-ACTUAL-WIDTH"))
+
+(define (org-lint-export-option-keywords ast)
+  "Report potentially misspelled export options in the properties in AST."
+  (org-lint--filter-map
+   (lambda (r)
+     (let* ((p (org-lint--node-property r))
+            (name (and p (car p)))
+            (common (and p (member name org-lint--common-options)))
+            (backends (if p
+                          (reverse (map car (filter (lambda (b) (member name (cdr b))) org-lint--backend-options)))
+                          '())))
+       (and p (or common (pair? backends))
+            (not (member name org-lint--default-properties))
+            (list (org-lint--start r)
+                  ;; Emacs は, 全体の設定でなければ "nil" を入れて出す
+                  (format "Potentially misspelled %sexport option \"%s\"%s.  Consider \"EXPORT_%s\"."
+                          (if common "global " "nil")
+                          name
+                          (cond (common "")
+                                ((null? (cdr backends)) (string-append " in " (car backends) " export backend"))
+                                (else (string-append " in (" (string-join backends " ") ") export backends")))
+                          name)))))
+   (org-lint--records-of ast 'node-property)))
+
+;;; マクロ
+
+;; TEMPLATE の中の "$N" の N の並び (重なりは無し)
+(define (org-lint--placeholders template)
+  (let loop ((rest template) (out '()))
+    (let ((m (regexp-match-positions "\\$([1-9][0-9]*)" rest)))
+      (if (not m)
+          out
+          (let ((n (string->number (substring rest (car (cadr m)) (cadr (cadr m))))))
+            (loop (substring rest (cadr (car m))) (if (member n out) out (cons n out))))))))
+
+;; #+MACRO: の定義の (行の記録 名前 本体)
+(define (org-lint--macro-definitions ast)
+  (map (lambda (k)
+         (let ((m (regexp-match "^([^ \\t]*)[ \\t]*(.*)$" (cadr k))))
+           (list (car k) (cadr m) (string-trim (caddr m)))))
+       (org-lint--keywords-named ast "MACRO")))
+
+(define (org-lint--definition-reports ast)
+  (org-lint--filter-map
+   (lambda (d)
+     (let* ((position (org-lint--start (car d))) (name (cadr d)) (template (caddr d))
+            (numbers (org-lint--placeholders template)))
+       (cond ((equal? name "") (list position "Missing name in MACRO keyword"))
+             ;; Emacs は, 名前を入れずにこの文を出す
+             ((equal? template "") (list position "Missing template in macro \"%s\""))
+             ((< (length numbers) (if (null? numbers) 0 (apply max numbers)))
+              (list position (format "Unused placeholders in macro \"%s\"" name)))
+             (else #f))))
+   (org-lint--macro-definitions ast)))
+
+;; 引数の文字を, "\," でない "," で分ける
+(define (org-lint--macro-arguments text)
+  (let loop ((i 0) (current "") (out '()))
+    (cond ((>= i (string-length text)) (append out (list current)))
+          ((and (equal? (substring text i (+ i 1)) "\\") (< (+ i 1) (string-length text))
+                (equal? (substring text (+ i 1) (+ i 2)) ","))
+           (loop (+ i 2) (string-append current ",") out))
+          ((equal? (substring text i (+ i 1)) ",") (loop (+ i 1) "" (append out (list current))))
+          (else (loop (+ i 1) (string-append current (substring text i (+ i 1))) out)))))
+
+(define (org-lint--drop items count)
+  (if (> count 0) (org-lint--drop (cdr items) (- count 1)) items))
+
+;; 引数の数の範囲 (LOW HIGH) と, ARGS を比べた報告か #f
+(define (org-lint--check-arity position name args low high)
+  (let ((count (length args))
+        (quoted (org-lint--quote name)))
+    (cond ((< count (- low 1)) (list position (string-append "Missing arguments in macro " quoted)))
+          ((< count low) (list position (string-append "Missing argument in macro " quoted)))
+          ((> count (+ high 1))
+           (list position (format "Spurious arguments in macro %s: %s" quoted
+                                  (string-join (map string-trim (org-lint--drop args high)) ", "))))
+          ((> count high) (list position (format "Spurious argument in macro %s: %s" quoted (car (reverse args)))))
+          (else #f))))
+
+(define (org-lint--macro-call position name args definitions)
+  ;; 呼び出し {{{NAME(ARGS)}}} の報告か #f
+  (define (arity low high) (org-lint--check-arity position name args low high))
+  (define (from-template template)
+    (cond ((regexp-match "^\\(eval" template) #f)
+          (else (let ((n (let ((numbers (org-lint--placeholders template))) (if (null? numbers) 0 (apply max numbers)))))
+                  (arity n n)))))
+  (let ((definition (let loop ((rest definitions))
+                      (cond ((null? rest) #f)
+                            ((equal? (string-downcase (cadr (car rest))) name) (car rest))
+                            (else (loop (cdr rest)))))))
+    (cond ((member name '("author" "date" "email" "title" "results")) (arity 1 1))
+          ((equal? name "keyword") (arity 1 1))
+          ((equal? name "modification-time") (arity 1 2))
+          ((equal? name "n") (arity 0 2))
+          ((equal? name "property") (arity 1 2))
+          ((equal? name "time") (arity 1 1))
+          (definition (from-template (caddr definition)))
+          ((equal? name "input-file") (arity 0 0))
+          (else (list position (string-append "Undefined macro " (org-lint--quote name)))))))
+
+(define (org-lint-invalid-macro-argument-and-template ast)
+  "Report spurious macro arguments or invalid macro templates in AST."
+  (let ((definitions (org-lint--macro-definitions ast)))
+    (append
+     (org-lint--definition-reports ast)
+     (apply append
+            (map (lambda (r)
+                   (let loop ((text (org-lint--text r)) (offset 0) (out '()))
+                     (let ((m (regexp-match-positions "\\{\\{\\{([a-zA-Z][-a-zA-Z0-9_]*)(\\((.*?)\\))?\\}\\}\\}" text)))
+                       (if (not m)
+                           (reverse out)
+                           (let* ((name (string-downcase (substring text (car (cadr m)) (cadr (cadr m)))))
+                                  (inner (list-ref m 3))
+                                  (args (if (caddr m) (org-lint--macro-arguments (substring text (car inner) (cadr inner))) '()))
+                                  (report (org-lint--macro-call (+ (org-lint--start r) offset (car (car m))) name args definitions))
+                                  (end (cadr (car m))))
+                             (loop (substring text end) (+ offset end) (if report (cons report out) out)))))))
+                 (org-lint--text-records ast))))))
+
+;;; 引用の書き出し
+
+(define (org-lint--cite-export value)
+  ;; #+CITE_EXPORT: の値 VALUE の誤りの文か #f
+  (let ((m (regexp-match "^([^ \\t\"'()]+)(?:[ \\t]*(?:\"[^\"]*\"|[^ \\t\"][^ \\t]*))?(?:[ \\t]*(?:\"[^\"]*\"|[^ \\t\"][^ \\t]*))?[ \\t]*$" value)))
+    (cond ((equal? value "") "Missing export processor name")
+          ((or (not m) (regexp-match "^[-+]?[0-9.]+$" (cadr m))) "Invalid cite export processor declaration")
+          ((member (cadr m) '("basic" "csl" "natbib" "biblatex" "bibtex")) #f)
+          (else (string-append "Unknown cite export processor " (cadr m))))))
+
+(define (org-lint-invalid-cite-export-declaration ast)
+  "Report invalid values of the CITE_EXPORT keywords in AST."
+  (org-lint--filter-map
+   (lambda (k)
+     (let ((message (org-lint--cite-export (cadr k))))
+       (and message (list (org-lint--start (car k)) message))))
+   (org-lint--keywords-named ast "CITE_EXPORT")))
+
+;;; 日時
+
+;; 曜日の名前 (グレゴリオ暦. 0 が日曜日)
+(define (org-lint--day-name year month day)
+  (let* ((y (if (< month 3) (- year 1) year))
+         (offsets '(0 3 2 5 0 3 5 1 4 6 2 4))
+         (n (modulo (+ y (quotient y 4) (- (quotient y 100)) (quotient y 400) (list-ref offsets (- month 1)) day) 7)))
+    (list-ref '("Sun" "Mon" "Tue" "Wed" "Thu" "Fri" "Sat") n)))
+
+(define (org-lint--two-digits n)
+  (if (< n 10) (string-append "0" (number->string n)) (number->string n)))
+
+(define (org-lint--clock hour minute)
+  (string-append (org-lint--two-digits (string->number hour)) ":" (org-lint--two-digits (string->number minute))))
+
+;; 月の日数を越える日は, 次の月に繰り上げる (Emacs の encode-time と同じ). (年 月 日) を返す
+(define (org-lint--normal-date year month day)
+  (let* ((leap (and (= (modulo year 4) 0) (or (not (= (modulo year 100) 0)) (= (modulo year 400) 0))))
+         (length (list-ref (list 31 (if leap 29 28) 31 30 31 30 31 31 30 31 30 31) (- month 1))))
+    (cond ((<= day length) (list year month day))
+          ((= month 12) (org-lint--normal-date (+ year 1) 1 (- day length)))
+          (else (org-lint--normal-date year (+ month 1) (- day length))))))
+
+;; 括弧 OPEN CLOSE の間の INNER を読み直して, Emacs の書く形にする
+(define (org-lint--canonical-stamp open inner)
+  (let* ((close (if (equal? open "<") ">" "]"))
+         (date (regexp-match "^([0-9]{4})-([0-9]{2})-([0-9]{2})" inner))
+         (normal (org-lint--normal-date (string->number (cadr date)) (string->number (caddr date))
+                                        (string->number (list-ref date 3))))
+         (year (car normal)) (month (cadr normal)) (day (caddr normal))
+         (time (regexp-match "([0-9]{1,2}):([0-9]{2})(?:-([0-9]{1,2}):([0-9]{2}))?" inner))
+         (repeater (regexp-match " ((?:\\+\\+|\\.\\+|\\+)[0-9]+[hdwmy](?:/[0-9]+[hdwmy])?)" inner))
+         (warning (regexp-match " (--?[0-9]+[hdwmy])" inner)))
+    (string-append
+     open (number->string year) "-" (org-lint--two-digits month) "-" (org-lint--two-digits day) " " (org-lint--day-name year month day)
+     (if time (string-append " " (org-lint--clock (cadr time) (caddr time))) "")
+     (if (and time (list-ref time 3)) (string-append "-" (org-lint--clock (list-ref time 3) (list-ref time 4))) "")
+     (if repeater (string-append " " (cadr repeater)) "")
+     (if warning (string-append " " (cadr warning)) "")
+     close)))
+
+(define (org-lint--timestamp-reports r)
+  (let loop ((text (org-lint--text r)) (offset 0) (out '()))
+    (let ((m (regexp-match-positions "([<\\[])([0-9]{4}-(?:0[1-9]|1[0-2])-[0-9]{2}(?: [^\\]>]*)?)[\\]>](?:--([<\\[])([0-9]{4}-(?:0[1-9]|1[0-2])-[0-9]{2}(?: [^\\]>]*)?)[\\]>])?([ \\t]*)" text)))
+      (if (not m)
+          (reverse out)
+          (let* ((part (lambda (i) (let ((p (list-ref m i))) (and p (substring text (car p) (cadr p))))))
+                 (start (car (car m))) (end (cadr (car m)))
+                 (actual (substring text start end))
+                 (first (org-lint--canonical-stamp (part 1) (part 2)))
+                 (expected (string-append
+                            first
+                            (if (part 3) (string-append "--" (org-lint--canonical-stamp (part 1) (part 4))) "")
+                            (org-repeat " " (string-length (part 5))))))
+            (loop (substring text end) (+ offset end)
+                  (if (equal? actual expected)
+                      out
+                      (cons (list (+ (org-lint--start r) offset start)
+                                  (format "Potentially malformed timestamp %s.  Parsed as: %s" actual expected))
+                            out))))))))
+
+(define (org-lint-timestamp-syntax ast)
+  "Report malformed timestamps in AST."
+  (apply append
+         (map org-lint--timestamp-reports
+              ;; 予定の行の日時は, Emacs も調べない
+              (org-lint--text-records ast))))
 
 ;;; チェッカーの登録
 
@@ -1311,16 +1773,28 @@ and the list of categories."
                       org-lint-deprecated-export-blocks 'low '(obsolete export))
 (org-lint-add-checker 'missing-language-in-src-block "Report missing language in source blocks"
                       org-lint-missing-language-in-src-block #f '(babel))
+(org-lint-add-checker 'suspicious-language-in-src-block "Report suspicious language in source blocks"
+                      org-lint-suspicious-language-in-src-block 'low '(babel))
 (org-lint-add-checker 'missing-backend-in-export-block "Report missing backend in export blocks"
                       org-lint-missing-backend-in-export-block #f '(export))
 (org-lint-add-checker 'invalid-babel-call-block "Report invalid Babel call blocks"
                       org-lint-invalid-babel-call-block #f '(babel))
 (org-lint-add-checker 'wrong-header-argument "Report wrong babel headers"
                       org-lint-wrong-header-argument #f '(babel))
+(org-lint-add-checker 'wrong-header-value "Report invalid value in babel headers"
+                      org-lint-wrong-header-value 'low '(babel))
+(org-lint-add-checker 'named-result "Report results evaluation with #+name keyword."
+                      org-lint-named-result 'high '(babel))
 (org-lint-add-checker 'empty-header-argument "Report empty values in babel headers"
                       org-lint-empty-header-argument 'low '(babel))
 (org-lint-add-checker 'deprecated-category-setup "Report misuse of CATEGORY keyword"
                       org-lint-deprecated-category-setup #f '(obsolete))
+(org-lint-add-checker 'unknown-options-item "Report unknown items in OPTIONS keyword"
+                      org-lint-unknown-options-item 'low '(export))
+(org-lint-add-checker 'misspelled-export-option "Report potentially misspelled export options in properties."
+                      org-lint-export-option-keywords 'low '(export))
+(org-lint-add-checker 'invalid-macro-argument-and-template "Report spurious macro arguments or invalid macro templates"
+                      org-lint-invalid-macro-argument-and-template 'low '(export))
 (org-lint-add-checker 'special-property-in-properties-drawer "Report special properties in properties drawers"
                       org-lint-special-property-in-properties-drawer #f '(properties))
 (org-lint-add-checker 'invalid-effort-property "Report invalid duration in EFFORT property"
@@ -1365,6 +1839,8 @@ and the list of categories."
                       org-lint-invalid-custom-id-link #f '(link))
 (org-lint-add-checker 'invalid-fuzzy-link "Report \"fuzzy\" links with unknown destination"
                       org-lint-invalid-fuzzy-link #f '(link))
+(org-lint-add-checker 'invalid-id-link "Report \"id\" links with unknown destination"
+                      org-lint-invalid-id-link #f '(link))
 (org-lint-add-checker 'trailing-bracket-after-link "Report potentially confused trailing ']' after link."
                       org-lint-confusing-brackets 'low '(link))
 (org-lint-add-checker 'unclosed-brackets-in-link-description "Report potentially confused trailing ']' after link."
@@ -1387,6 +1863,8 @@ and the list of categories."
                       org-lint-non-existent-bibliography #f '(cite))
 (org-lint-add-checker 'missing-print-bibliography "Report missing \"print_bibliography\" keyword"
                       org-lint-missing-print-bibliography #f '(cite))
+(org-lint-add-checker 'invalid-cite-export-declaration "Report invalid value for \"cite_export\" keyword"
+                      org-lint-invalid-cite-export-declaration #f '(cite))
 (org-lint-add-checker 'incomplete-citation "Report incomplete citation object"
                       org-lint-incomplete-citation 'low '(cite))
 (org-lint-add-checker 'item-number "Report inconsistent item numbers in lists"
@@ -1395,6 +1873,8 @@ and the list of categories."
                       org-lint-LaTeX-$-ambiguous 'low '(markup))
 (org-lint-add-checker 'beamer-frame "Report that frame text contains beamer frame environment."
                       org-lint-beamer-frame 'low '(export))
+(org-lint-add-checker 'timestamp-syntax "Report malformed timestamps."
+                      org-lint-timestamp-syntax 'low '(timestamp))
 (org-lint-add-checker 'planning-inactive "Report inactive timestamps in SCHEDULED/DEADLINE."
                       org-lint-inactive-planning 'high '(timestamp))
 
@@ -1482,11 +1962,7 @@ ARGS is optionally the buffer name."
     (switch-to-buffer org-lint--source)
     (goto-char (org-line-start (org-lines) line))))
 
-(define org-lint-unsupported-checkers
-  '(suspicious-language-in-src-block wrong-header-value named-result invalid-id-link
-                                     unknown-options-item misspelled-export-option invalid-macro-argument-and-template
-                                     invalid-cite-export-declaration timestamp-syntax)
-  "Checkers of Emacs's org-lint that are not ported.
-They need the syntax tree (timestamps), the exporter, Babel, org-id or org-cite.")
+(define org-lint-unsupported-checkers '()
+  "Checkers of Emacs's org-lint that are not ported.  All of them are ported.")
 
 (provide 'org-lint)
