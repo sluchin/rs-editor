@@ -39,6 +39,7 @@ vi.mock('@/components/TerminalPanel', () => ({
 }))
 vi.mock('@/lib/fileOps', () => ({
   getHomeDir: vi.fn(),
+  gitStatus: vi.fn(async () => ({})),
   listDirectory: vi.fn(),
   projectRoot: vi.fn(),
   createPath: vi.fn(),

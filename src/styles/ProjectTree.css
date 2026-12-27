@@ -138,3 +138,19 @@
 .project-tree-hidden {
   color: var(--org-shadow);
 }
+
+/* git の状態 (名前の色より優先する) */
+.project-tree-item.project-tree-git-modified {
+  color: var(--font-lock-variable-name);
+}
+
+.project-tree-item.project-tree-git-added,
+.project-tree-item.project-tree-git-untracked {
+  color: var(--font-lock-string);
+  font-style: italic;
+}
+
+.project-tree-item.project-tree-git-deleted,
+.project-tree-item.project-tree-git-conflict {
+  color: var(--font-lock-warning);
+}

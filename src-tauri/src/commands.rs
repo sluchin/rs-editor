@@ -2,6 +2,7 @@
 //! エディタの入力は `front::session_input` で受けます. ここは, 画面だけで使うもの (ファイル名の補完, サイドバーのツリー) と,
 //! 画面に頼んだ操作の返事です.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use rseditor_core::kill_ring::KillRing;
@@ -273,6 +274,22 @@ pub fn home_dir() -> Result<String, String> {
 #[tauri::command]
 pub fn project_root(directory: String) -> String {
     rseditor_core::scheme::system::path_string(&crate::search::project_root(Path::new(&directory)))
+}
+
+/// プロジェクトの根の下の, git の状態を返します (`git status`). 大きいリポジトリで画面が止まらないように, 別のスレッドで調べます.
+///
+/// # Arguments
+///
+/// * `root` - プロジェクトの根.
+///
+/// # Returns
+///
+/// 絶対パスと状態. 調べられなければ, 空.
+#[tauri::command]
+pub async fn git_status(root: String) -> BTreeMap<String, &'static str> {
+    tauri::async_runtime::spawn_blocking(move || crate::search::git_status(&root))
+        .await
+        .unwrap_or_default()
 }
 
 /// ミニバッファの行の編集の頼み.

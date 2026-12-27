@@ -62,6 +62,19 @@ export async function projectRoot(directory: string): Promise<string> {
   return await invoke<string>('project_root', { directory })
 }
 
+/** git の状態 (ツリーの色). */
+export type GitState = 'modified' | 'added' | 'untracked' | 'deleted' | 'conflict'
+
+/**
+ * プロジェクトの根の下の, git の状態を返します.
+ *
+ * @param root - プロジェクトの根.
+ * @returns 絶対パスと状態. git のリポジトリでなければ空.
+ */
+export async function gitStatus(root: string): Promise<Record<string, GitState>> {
+  return await invoke<Record<string, GitState>>('git_status', { root })
+}
+
 /**
  * ファイルかディレクトリを作ります (同じ名前があれば失敗する).
  *

@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadTreeWidth, saveTreeWidth } from '../lib/treeState'
+import type { GitState } from '../lib/fileOps'
 import { t, translateError } from '../lib/i18n'
 import ContextMenu from './ContextMenu'
 import '../styles/ProjectTree.css'
@@ -38,6 +39,10 @@ interface ProjectTreeProps {
   currentFile: string | null
   /** ディレクトリの中の名前を返す関数 (ディレクトリには, 後ろに `/` が付く). */
   listDirectory: (path: string) => Promise<string[]>
+  /** git の状態を返す関数 (パスと状態). 省くと, 色を付けない. */
+  gitStatus?: (root: string) => Promise<Record<string, GitState>>
+  /** 変わるたびに, git の状態を読み直す (保存していないバッファの名前など). */
+  statusSignal?: string
   /** ファイルを選んだときに呼びます. */
   onOpenFile: (path: string) => void
   /** ファイルかディレクトリを作る (同じ名前があれば失敗する). */
@@ -148,6 +153,8 @@ export default function ProjectTree({
   root,
   currentFile,
   listDirectory,
+  gitStatus,
+  statusSignal = '',
   onOpenFile,
   createPath,
   renamePath,
@@ -192,6 +199,24 @@ export default function ProjectTree({
     },
     [listDirectory],
   )
+
+  // git の状態 (パスと状態)
+  const [states, setStates] = useState<Record<string, GitState>>({})
+
+  /** git の状態を読みます (読めなければ, 色を付けない). */
+  const loadStatus = useCallback(async () => {
+    if (!gitStatus) return
+    try {
+      setStates(await gitStatus(root))
+    } catch {
+      setStates({})
+    }
+  }, [root, gitStatus])
+
+  // 根が変わったときと, 保存などの後に, 読み直す
+  useEffect(() => {
+    void loadStatus()
+  }, [loadStatus, statusSignal])
 
   // 根が変わったら, 読み直す
   useEffect(() => {
@@ -463,6 +488,7 @@ export default function ProjectTree({
    */
   const refresh = () => {
     for (const dir of [root, ...expanded]) void load(dir)
+    void loadStatus()
   }
 
   // 窓へ戻ったとき (外のコマンドやほかのアプリがファイルを変えたかもしれない) に, 読み直す
@@ -501,6 +527,7 @@ export default function ProjectTree({
       ]
       const kind = isDirectory ? (name.startsWith('.') ? 'hidden' : null) : fileKind(name)
       if (kind !== null) classes.push(`project-tree-${kind}`)
+      if (states[path]) classes.push(`project-tree-git-${states[path]}`)
       if (path === currentFile) classes.push('project-tree-current')
       if (path === cursor) classes.push('project-tree-cursor')
       return (

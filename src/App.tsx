@@ -37,6 +37,7 @@ import {
   createPath,
   deletePath,
   getHomeDir,
+  gitStatus,
   listDirectory,
   projectRoot,
   renamePath,
@@ -643,6 +644,11 @@ function App() {
             root={treeRoot}
             currentFile={selectedBuffer?.file ?? null}
             listDirectory={listDirectory}
+            gitStatus={gitStatus}
+            statusSignal={frame.buffers
+              .filter((b) => b.modified)
+              .map((b) => b.name)
+              .join('\n')}
             onOpenFile={(path) => send({ kind: 'find-file', path })}
             createPath={createPath}
             renamePath={renamePath}

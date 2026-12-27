@@ -551,3 +551,33 @@ describe('ProjectTree', () => {
     })
   })
 })
+
+describe('ProjectTree git status', () => {
+  /** ツリーの引数. */
+  const props = {
+    root: '/g',
+    currentFile: null,
+    listDirectory: async () => ['a.txt', 'b.txt'],
+    onOpenFile: vi.fn(),
+    createPath: vi.fn(),
+    renamePath: vi.fn(),
+    deletePath: vi.fn(),
+    onSetRoot: vi.fn(),
+  }
+
+  it('colors the changed files and reads the status again when the signal changes', async () => {
+    const gitStatus = vi.fn(async () => ({ '/g/a.txt': 'modified' as const }))
+    const view = render(<ProjectTree {...props} gitStatus={gitStatus} />)
+    await act(async () => {})
+    expect(view.container.querySelector('.project-tree-git-modified')?.textContent).toBe('a.txt')
+    view.rerender(<ProjectTree {...props} gitStatus={gitStatus} statusSignal="a.txt" />)
+    await act(async () => {})
+    expect(gitStatus).toHaveBeenCalledTimes(2)
+  })
+
+  it('shows no color when the status cannot be read', async () => {
+    const view = render(<ProjectTree {...props} gitStatus={() => Promise.reject(new Error('x'))} />)
+    await act(async () => {})
+    expect(view.container.querySelector('[class*="project-tree-git-"]')).toBeNull()
+  })
+})
