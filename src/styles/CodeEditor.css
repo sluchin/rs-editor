@@ -65,6 +65,23 @@
   text-decoration: underline;
 }
 
+/* diff-mode の face */
+.code-editor-container .cm-face-diff-header {
+  font-weight: bold;
+}
+
+.code-editor-container .cm-face-diff-hunk-header {
+  color: var(--font-lock-function-name);
+}
+
+.code-editor-container .cm-face-diff-added {
+  background: rgb(46 160 67 / 25%);
+}
+
+.code-editor-container .cm-face-diff-removed {
+  background: rgb(248 81 73 / 25%);
+}
+
 /* Org mode の face (Lisp の highlight-regexp の face. Emacs の既定と同じ色) */
 .code-editor-container .cm-face-org-level-1 {
   color: var(--font-lock-function-name);

@@ -282,6 +282,23 @@ Emacs との違いは、次のとおりです。
 | `C-x t G` | tab-group | タブのグループの名前を付ける (空なら外す) |
 | `C-x t t` | other-tab-prefix | 次のコマンドのバッファを新しいタブに出す |
 | `C-x t p` | project-other-tab-command | 次のプロジェクトのコマンドのバッファを新しいタブに出す |
+| `C-x v v` | vc-next-action | ファイルを登録するか、変更をコミットする |
+| `C-x v i` | vc-register | ファイルを Git に登録する |
+| `C-x v =` | vc-diff | ファイルの差分を見る |
+| `C-x v D` | vc-root-diff | リポジトリ全体の差分を見る |
+| `C-x v l` / `C-x v L` | vc-print-log / vc-print-root-log | ファイル / 全体の履歴を見る |
+| `C-x v I` / `C-x v O` | vc-log-incoming / vc-log-outgoing | 上流との差のコミットを見る |
+| `C-x v g` | vc-annotate | 行ごとのコミットを見る |
+| `C-x v ~` | vc-revision-other-window | 指定した版を見る |
+| `C-x v h` | vc-region-history | 領域の行の履歴を見る |
+| `C-x v u` | vc-revert | 変更を捨てる |
+| `C-x v +` / `C-x v P` | vc-update / vc-push | 取り込む / 送る |
+| `C-x v s` / `C-x v r` | vc-create-tag / vc-retrieve-tag | タグを作る / 取り出す |
+| `C-x v b c` / `b s` / `b l` | vc-create-branch / vc-switch-branch / vc-print-branch-log | 枝を作る / 切り替える / 履歴を見る |
+| `C-x v m` | vc-merge | 枝を取り込む |
+| `C-x v G` | vc-ignore | `.gitignore` に足す |
+| `C-x v x` | vc-delete-file | ファイルを削除する |
+| `C-x v d` | vc-dir | 変更のあるファイルの一覧を出す |
 | `C-x 4 a` | add-change-log-entry-other-window | 別のウィンドウの ChangeLog に項目を足す |
 | `C-x 6 2` | 2C-two-columns | 左右に分けて 2 段で編集する |
 | `C-x 6 b` | 2C-associate-buffer | 別のバッファを 2 段目にする |

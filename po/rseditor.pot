@@ -1318,6 +1318,58 @@ msgctxt "function:desktop--after-init"
 msgid "Restore the desktop after the init file, or turn the mode off if NO-DESKTOP."
 msgstr ""
 
+#: lisp/diff-mode.scm
+msgctxt "variable:diff-font-lock-keywords"
+msgid "The regexps of the screen and the faces of a diff."
+msgstr ""
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-mode--move"
+msgid "Move to the COUNT-th match of REGEXP after point, or before it if COUNT is negative."
+msgstr ""
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-hunk-next"
+msgid "Move to the next hunk.  ARGS is optionally the number of hunks."
+msgstr ""
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-hunk-prev"
+msgid "Move to the previous hunk.  ARGS is optionally the number of hunks."
+msgstr ""
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-file-next"
+msgid "Move to the next file.  ARGS is optionally the number of files."
+msgstr ""
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-file-prev"
+msgid "Move to the previous file.  ARGS is optionally the number of files."
+msgstr ""
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-mode--source-line"
+msgid "Return (FILE LINE) for the line of point in the new version of the diff."
+msgstr ""
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-goto-source"
+msgid "Visit the file of the hunk at point, at the line of point."
+msgstr ""
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-mode"
+msgid "Set up the current buffer to show a diff: colors, read-only, and the keys n p N P RET q."
+msgstr ""
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff"
+msgid ""
+"Show the differences between the files OLD and NEW in the *Diff* buffer.\n"
+"ARGS is optionally OLD and NEW."
+msgstr ""
+
 #: lisp/dired-aux.scm
 msgctxt "function:dired-aux--run"
 msgid "Run the shell COMMAND in the directory of the Dired buffer.  Return (STATUS OUTPUT)."
@@ -2685,6 +2737,106 @@ msgctxt "function:dired--set-keys"
 msgid ""
 "Give the current Dired buffer its keys.\n"
 "The other printable characters are `undefined', and the digits and `-' make a prefix argument (like Emacs's `suppress-keymap')."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "variable:ediff--buffers"
+msgid "The names of the two buffers being compared."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "variable:ediff--differences"
+msgid "A list of (FIRST1 COUNT1 FIRST2 COUNT2): the lines of each difference, counted from 1."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "variable:ediff--current"
+msgid "The index of the selected difference."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--range"
+msgid "Return (LINE COUNT) for the range FIRST to LAST of a diff line of KIND, on the side that has no lines."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--parse"
+msgid "Return the difference that the LINE of the output of diff stands for, or #f."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--text"
+msgid "Return the contents of the buffer NAME."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--compute"
+msgid "Find the differences between the two buffers."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--goto"
+msgid "Show the line LINE of the buffer NAME at point in its window."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--select"
+msgid "Select the difference of INDEX and show it in both buffers."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-next-difference"
+msgid "Show the next difference."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-previous-difference"
+msgid "Show the previous difference."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--region-of"
+msgid "Return (START END) of the COUNT lines from the line LINE of the current buffer."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--copy"
+msgid "Copy the current difference from the buffer of index FROM to the other one."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-copy-A-to-B"
+msgid "Copy the current difference of the first buffer to the second one."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-copy-B-to-A"
+msgid "Copy the current difference of the second buffer to the first one."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-quit"
+msgid "End the comparison and close the control panel."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-buffers"
+msgid "Compare the buffers A and B side by side.  ARGS is optionally A and B."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-files"
+msgid "Compare the files A and B side by side.  ARGS is optionally A and B."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff"
+msgid "Compare two files side by side.  ARGS is optionally the files."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-revision"
+msgid "Compare the current file with its last committed version."
 msgstr ""
 
 #: lisp/eldoc.scm
@@ -13685,6 +13837,339 @@ msgctxt "function:uniquify--rename-buffer-advice"
 msgid "Rationalize after the current buffer was renamed from OLD to NEWNAME (UNIQUE as `rename-buffer')."
 msgstr ""
 
+#: lisp/vc.scm
+msgctxt "variable:vc--log-files"
+msgid "The files to commit from the *vc-log* buffer."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "variable:vc--log-directory"
+msgid "The directory in which the files of the *vc-log* buffer are committed."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "variable:vc--dir"
+msgid "The root directory shown in the *vc-dir* buffer."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "variable:vc--dir-files"
+msgid "A list of (STATE FILE) for the lines of the *vc-dir* buffer."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "variable:vc--dir-marked"
+msgid "The files marked in the *vc-dir* buffer."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--quote"
+msgid "Return the strings WORDS quoted for the shell and joined with spaces."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--git-status"
+msgid "Run git with WORDS in DIRECTORY and return (CODE OUTPUT).  INPUT is optionally the standard input."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--git"
+msgid ""
+"Run git with WORDS in DIRECTORY and return its output, or signal an error.\n"
+"INPUT is optionally the standard input."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--root"
+msgid "Return the root of the Git repository of DIRECTORY, ending with a slash, or #f."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--required-root"
+msgid "Return the root of the repository of the current buffer, or signal an error."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--lines"
+msgid "Return the non-empty lines of TEXT."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--file"
+msgid "Return the file that a command acts on: that of the *vc-dir* line, or of the buffer."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--state"
+msgid "Return the state of FILE: unregistered, added, edited or up-to-date."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--save"
+msgid "Offer to save the current buffer if it is modified."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--buffer"
+msgid "Put TEXT in the buffer NAME, read-only, and show it in another window, which is selected."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--keys"
+msgid "Bind the BINDINGS, a list of (KEY COMMAND), in the current buffer."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--show-diff"
+msgid "Show the output of git diff with WORDS in DIRECTORY in *vc-diff*, or the message EMPTY."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-diff"
+msgid "Show the changes of the current file since the last commit."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-root-diff"
+msgid "Show the changes of the whole repository since the last commit."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-register"
+msgid "Register the current file with Git."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--start-log"
+msgid "Read a log message in *vc-log* to commit FILES in DIRECTORY."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-finish"
+msgid "Commit the files with the message in the *vc-log* buffer."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-cancel"
+msgid "Leave the *vc-log* buffer without committing."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-next-action"
+msgid "Do the next version control step for the file: register it, or commit its changes."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-revert"
+msgid "Discard the changes of the current file since the last commit, after confirmation."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--show-log"
+msgid "Show the output of git log with WORDS in DIRECTORY in *vc-change-log*."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-print-log"
+msgid "Show the change log of the current file."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-print-root-log"
+msgid "Show the change log of the whole repository."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-incoming"
+msgid "Show the commits of the upstream branch that are not here (run git fetch first)."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-outgoing"
+msgid "Show the commits that are not in the upstream branch."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-next"
+msgid "Move to the next commit of the log."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-previous"
+msgid "Move to the previous commit of the log."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--log-revision"
+msgid "Return the revision of the commit of the log at point."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--show-commit"
+msgid "Show git show with WORDS in *vc-diff*."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-diff"
+msgid "Show the changes of the commit at point."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-show"
+msgid "Show the message and the changes of the commit at point."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-annotate"
+msgid "Show each line of the current file with the commit that last changed it."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--annotate-revision"
+msgid "Return the revision of the annotated line at point."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-annotate-diff"
+msgid "Show the changes of the commit of the line at point."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-annotate-show"
+msgid "Show the message and the changes of the commit of the line at point."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--revision-text"
+msgid "Return the contents of FILE at REVISION."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-revision-other-window"
+msgid ""
+"Show the revision REVISION of the current file in another window.\n"
+"ARGS is optionally the revision."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-region-history"
+msgid ""
+"Show the history of the lines of the region.\n"
+"ARGS is optionally the start and the end."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--run-in-root"
+msgid "Run git with WORDS at the root of the repository and show the message DONE."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-update"
+msgid "Pull the upstream changes (only by fast-forward)."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-push"
+msgid "Push the current branch to its upstream."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--ask"
+msgid "Return the first of ARGS, or read a string with PROMPT."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-create-tag"
+msgid "Make a tag NAME at the last commit.  ARGS is optionally the name."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-retrieve-tag"
+msgid "Check out the tag or revision NAME.  ARGS is optionally the name."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-create-branch"
+msgid "Make the branch NAME and switch to it.  ARGS is optionally the name."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-switch-branch"
+msgid "Switch to the branch NAME.  ARGS is optionally the name."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-print-branch-log"
+msgid "Show the change log of the branch NAME.  ARGS is optionally the name."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-merge"
+msgid "Merge the branch NAME into the current one.  ARGS is optionally the name."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-ignore"
+msgid "Add a pattern to the .gitignore of the repository.  ARGS is optionally the pattern."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-delete-file"
+msgid "Delete the current file from the repository and the disk, after confirmation."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-rename-file"
+msgid "Rename the current file with git mv.  ARGS is optionally the new name."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--dir-state"
+msgid "Return the name of the state of the porcelain status CODE."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--dir-refresh"
+msgid "Read the status again if the *vc-dir* buffer exists."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--dir-entry"
+msgid "Return the (STATE FILE) of the line of point, or signal an error."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-dir"
+msgid ""
+"Show the status of the files of the repository of DIRECTORY in *vc-dir*.\n"
+"ARGS is optionally the directory."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-dir-root"
+msgid "Show the status of the repository of the current buffer in *vc-dir*."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-dir-refresh"
+msgid "Read the status of the repository again."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-dir-mark"
+msgid "Mark the file of this line and move to the next one."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-dir-unmark"
+msgid "Remove the mark of the file of this line and move to the next one."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-dir-find-file"
+msgid "Visit the file of this line in another window."
+msgstr ""
+
 #: lisp/view.scm
 msgctxt "variable:view--state"
 msgid ""
@@ -14928,6 +15413,26 @@ msgstr ""
 msgid "Save desktop? "
 msgstr ""
 
+#: lisp/diff-mode.scm
+msgid "No more differences"
+msgstr ""
+
+#: lisp/diff-mode.scm
+msgid "No hunk here"
+msgstr ""
+
+#: lisp/diff-mode.scm
+msgid "No file name here"
+msgstr ""
+
+#: lisp/diff-mode.scm
+msgid "Diff original file: "
+msgstr ""
+
+#: lisp/diff-mode.scm
+msgid "Diff new file: "
+msgstr ""
+
 #: lisp/dired-aux.scm
 msgid "%s: %s"
 msgstr ""
@@ -15362,6 +15867,46 @@ msgstr ""
 
 #: lisp/dired.scm
 msgid "Create directory: "
+msgstr ""
+
+#: lisp/ediff.scm
+msgid "Difference %s of %s"
+msgstr ""
+
+#: lisp/ediff.scm
+msgid "No difference selected"
+msgstr ""
+
+#: lisp/ediff.scm
+msgid "Difference copied"
+msgstr ""
+
+#: lisp/ediff.scm
+msgid "Buffer A to compare: "
+msgstr ""
+
+#: lisp/ediff.scm
+msgid "Buffer B to compare: "
+msgstr ""
+
+#: lisp/ediff.scm
+msgid "No such buffer"
+msgstr ""
+
+#: lisp/ediff.scm
+msgid "%s differences"
+msgstr ""
+
+#: lisp/ediff.scm
+msgid "File A to compare: "
+msgstr ""
+
+#: lisp/ediff.scm
+msgid "File B to compare: "
+msgstr ""
+
+#: lisp/ediff.scm
+msgid "Buffer is not associated with a file"
 msgstr ""
 
 #: lisp/eldoc.scm
@@ -17118,6 +17663,70 @@ msgstr ""
 
 #: lisp/uniquify.scm
 msgid "Bad value for uniquify-buffer-name-style: %s"
+msgstr ""
+
+#: lisp/vc.scm
+msgid "Not in a Git repository"
+msgstr ""
+
+#: lisp/vc.scm
+msgid "Registered %s"
+msgstr ""
+
+#: lisp/vc.scm
+msgid "Enter a change comment.  Type C-c C-c when done"
+msgstr ""
+
+#: lisp/vc.scm
+msgid "Empty log message"
+msgstr ""
+
+#: lisp/vc.scm
+msgid "Committed"
+msgstr ""
+
+#: lisp/vc.scm
+msgid "Commit cancelled"
+msgstr ""
+
+#: lisp/vc.scm
+msgid "Create a Git repository here? "
+msgstr ""
+
+#: lisp/vc.scm
+msgid "Repository created"
+msgstr ""
+
+#: lisp/vc.scm
+msgid "%s is up-to-date"
+msgstr ""
+
+#: lisp/vc.scm
+msgid "No more commits"
+msgstr ""
+
+#: lisp/vc.scm
+msgid "No previous commit"
+msgstr ""
+
+#: lisp/vc.scm
+msgid "No commit here"
+msgstr ""
+
+#: lisp/vc.scm
+msgid "No revision on this line"
+msgstr ""
+
+#: lisp/vc.scm
+msgid "%s is not under version control"
+msgstr ""
+
+#: lisp/vc.scm
+msgid "Revision (default HEAD): "
+msgstr ""
+
+#: lisp/vc.scm
+msgid "Ignoring %s"
 msgstr ""
 
 #: lisp/view.scm

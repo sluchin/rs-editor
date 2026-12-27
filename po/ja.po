@@ -1610,6 +1610,60 @@ msgctxt "function:desktop--after-init"
 msgid "Restore the desktop after the init file, or turn the mode off if NO-DESKTOP."
 msgstr "初期設定ファイルのあとでデスクトップを戻す. NO-DESKTOP なら, モードを切る."
 
+#: lisp/diff-mode.scm
+msgctxt "variable:diff-font-lock-keywords"
+msgid "The regexps of the screen and the faces of a diff."
+msgstr "差分の, 画面の正規表現と face."
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-mode--move"
+msgid "Move to the COUNT-th match of REGEXP after point, or before it if COUNT is negative."
+msgstr "ポイントの後 (COUNT が負なら前) の COUNT 番目の REGEXP の一致へ移る."
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-hunk-next"
+msgid "Move to the next hunk.  ARGS is optionally the number of hunks."
+msgstr "次の差分の箇所へ移る. ARGS は, 省略できる, 箇所の数."
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-hunk-prev"
+msgid "Move to the previous hunk.  ARGS is optionally the number of hunks."
+msgstr "前の差分の箇所へ移る. ARGS は, 省略できる, 箇所の数."
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-file-next"
+msgid "Move to the next file.  ARGS is optionally the number of files."
+msgstr "次のファイルへ移る. ARGS は, 省略できる, ファイルの数."
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-file-prev"
+msgid "Move to the previous file.  ARGS is optionally the number of files."
+msgstr "前のファイルへ移る. ARGS は, 省略できる, ファイルの数."
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-mode--source-line"
+msgid "Return (FILE LINE) for the line of point in the new version of the diff."
+msgstr "差分の新しい版で, ポイントの行の (FILE LINE) を返す."
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-goto-source"
+msgid "Visit the file of the hunk at point, at the line of point."
+msgstr "ポイントの差分の箇所のファイルを, その行で開く."
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff-mode"
+msgid "Set up the current buffer to show a diff: colors, read-only, and the keys n p N P RET q."
+msgstr "今のバッファを差分の表示にする: 色, 読み取り専用, n p N P RET q のキー."
+
+#: lisp/diff-mode.scm
+msgctxt "function:diff"
+msgid ""
+"Show the differences between the files OLD and NEW in the *Diff* buffer.\n"
+"ARGS is optionally OLD and NEW."
+msgstr ""
+"ファイル OLD と NEW の差分を *Diff* バッファに出す.\n"
+"ARGS は, 省略できる, OLD と NEW."
+
 #: lisp/dired-aux.scm
 msgctxt "function:dired-aux--run"
 msgid "Run the shell COMMAND in the directory of the Dired buffer.  Return (STATUS OUTPUT)."
@@ -3290,6 +3344,106 @@ msgid ""
 msgstr ""
 "今の Dired バッファにキーを割り当てる. 他の文字は `undefined' にし, 数字と `-' は\n"
 "前置引数にする (Emacs の `suppress-keymap' と同じ)."
+
+#: lisp/ediff.scm
+msgctxt "variable:ediff--buffers"
+msgid "The names of the two buffers being compared."
+msgstr "比べている 2 つのバッファの名前."
+
+#: lisp/ediff.scm
+msgctxt "variable:ediff--differences"
+msgid "A list of (FIRST1 COUNT1 FIRST2 COUNT2): the lines of each difference, counted from 1."
+msgstr "各差分の行の (FIRST1 COUNT1 FIRST2 COUNT2) のリスト. 行は 1 から数える."
+
+#: lisp/ediff.scm
+msgctxt "variable:ediff--current"
+msgid "The index of the selected difference."
+msgstr "選んでいる差分の番号."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--range"
+msgid "Return (LINE COUNT) for the range FIRST to LAST of a diff line of KIND, on the side that has no lines."
+msgstr "diff の行の KIND で行の無い側の, FIRST から LAST の範囲の (LINE COUNT) を返す."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--parse"
+msgid "Return the difference that the LINE of the output of diff stands for, or #f."
+msgstr "diff の出力の行 LINE が表す差分を返す. 無ければ #f."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--text"
+msgid "Return the contents of the buffer NAME."
+msgstr "バッファ NAME の中身を返す."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--compute"
+msgid "Find the differences between the two buffers."
+msgstr "2 つのバッファの差分を調べる."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--goto"
+msgid "Show the line LINE of the buffer NAME at point in its window."
+msgstr "バッファ NAME の行 LINE を, そのウィンドウのポイントに出す."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--select"
+msgid "Select the difference of INDEX and show it in both buffers."
+msgstr "INDEX の差分を選んで, 両方のバッファに出す."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-next-difference"
+msgid "Show the next difference."
+msgstr "次の差分を出す."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-previous-difference"
+msgid "Show the previous difference."
+msgstr "前の差分を出す."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--region-of"
+msgid "Return (START END) of the COUNT lines from the line LINE of the current buffer."
+msgstr "今のバッファの行 LINE から COUNT 行の (START END) を返す."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--copy"
+msgid "Copy the current difference from the buffer of index FROM to the other one."
+msgstr "番号 FROM のバッファの今の差分を, もう一方に写す."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-copy-A-to-B"
+msgid "Copy the current difference of the first buffer to the second one."
+msgstr "1 つ目のバッファの今の差分を 2 つ目に写す."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-copy-B-to-A"
+msgid "Copy the current difference of the second buffer to the first one."
+msgstr "2 つ目のバッファの今の差分を 1 つ目に写す."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-quit"
+msgid "End the comparison and close the control panel."
+msgstr "比較を終えて, 操作のパネルを閉じる."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-buffers"
+msgid "Compare the buffers A and B side by side.  ARGS is optionally A and B."
+msgstr "バッファ A と B を左右に並べて比べる. ARGS は, 省略できる, A と B."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-files"
+msgid "Compare the files A and B side by side.  ARGS is optionally A and B."
+msgstr "ファイル A と B を左右に並べて比べる. ARGS は, 省略できる, A と B."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff"
+msgid "Compare two files side by side.  ARGS is optionally the files."
+msgstr "2 つのファイルを左右に並べて比べる. ARGS は, 省略できる, ファイル."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-revision"
+msgid "Compare the current file with its last committed version."
+msgstr "今のファイルを, 最後にコミットした版と比べる."
 
 #: lisp/eldoc.scm
 msgctxt "variable:eldoc--on"
@@ -16327,6 +16481,347 @@ msgctxt "function:uniquify--rename-buffer-advice"
 msgid "Rationalize after the current buffer was renamed from OLD to NEWNAME (UNIQUE as `rename-buffer')."
 msgstr "今のバッファの名前が OLD から NEWNAME に変わったあとに, 付け直す (UNIQUE は `rename-buffer' と同じ)."
 
+#: lisp/vc.scm
+msgctxt "variable:vc--log-files"
+msgid "The files to commit from the *vc-log* buffer."
+msgstr "*vc-log* バッファからコミットするファイル."
+
+#: lisp/vc.scm
+msgctxt "variable:vc--log-directory"
+msgid "The directory in which the files of the *vc-log* buffer are committed."
+msgstr "*vc-log* バッファのファイルをコミットするディレクトリ."
+
+#: lisp/vc.scm
+msgctxt "variable:vc--dir"
+msgid "The root directory shown in the *vc-dir* buffer."
+msgstr "*vc-dir* バッファに出す根のディレクトリ."
+
+#: lisp/vc.scm
+msgctxt "variable:vc--dir-files"
+msgid "A list of (STATE FILE) for the lines of the *vc-dir* buffer."
+msgstr "*vc-dir* バッファの各行の (STATE FILE) のリスト."
+
+#: lisp/vc.scm
+msgctxt "variable:vc--dir-marked"
+msgid "The files marked in the *vc-dir* buffer."
+msgstr "*vc-dir* バッファで印を付けたファイル."
+
+#: lisp/vc.scm
+msgctxt "function:vc--quote"
+msgid "Return the strings WORDS quoted for the shell and joined with spaces."
+msgstr "文字列 WORDS をシェル向けに引用して, 空白でつないで返す."
+
+#: lisp/vc.scm
+msgctxt "function:vc--git-status"
+msgid "Run git with WORDS in DIRECTORY and return (CODE OUTPUT).  INPUT is optionally the standard input."
+msgstr "DIRECTORY で WORDS を付けて git を動かし, (CODE OUTPUT) を返す. INPUT は, 省略できる, 標準入力."
+
+#: lisp/vc.scm
+msgctxt "function:vc--git"
+msgid ""
+"Run git with WORDS in DIRECTORY and return its output, or signal an error.\n"
+"INPUT is optionally the standard input."
+msgstr ""
+"DIRECTORY で WORDS を付けて git を動かし, 出力を返す. 失敗したらエラー.\n"
+"INPUT は, 省略できる, 標準入力."
+
+#: lisp/vc.scm
+msgctxt "function:vc--root"
+msgid "Return the root of the Git repository of DIRECTORY, ending with a slash, or #f."
+msgstr "DIRECTORY の Git リポジトリの根 (末尾はスラッシュ) を返す. 無ければ #f."
+
+#: lisp/vc.scm
+msgctxt "function:vc--required-root"
+msgid "Return the root of the repository of the current buffer, or signal an error."
+msgstr "今のバッファのリポジトリの根を返す. 無ければエラー."
+
+#: lisp/vc.scm
+msgctxt "function:vc--lines"
+msgid "Return the non-empty lines of TEXT."
+msgstr "TEXT の空でない行を返す."
+
+#: lisp/vc.scm
+msgctxt "function:vc--file"
+msgid "Return the file that a command acts on: that of the *vc-dir* line, or of the buffer."
+msgstr "コマンドの対象のファイルを返す: *vc-dir* の行のファイルか, バッファのファイル."
+
+#: lisp/vc.scm
+msgctxt "function:vc--state"
+msgid "Return the state of FILE: unregistered, added, edited or up-to-date."
+msgstr "FILE の状態を返す: unregistered, added, edited, up-to-date."
+
+#: lisp/vc.scm
+msgctxt "function:vc--save"
+msgid "Offer to save the current buffer if it is modified."
+msgstr "今のバッファが変更されていれば, 保存するか聞く."
+
+#: lisp/vc.scm
+msgctxt "function:vc--buffer"
+msgid "Put TEXT in the buffer NAME, read-only, and show it in another window, which is selected."
+msgstr "TEXT をバッファ NAME に読み取り専用で入れ, 別のウィンドウに出して選ぶ."
+
+#: lisp/vc.scm
+msgctxt "function:vc--keys"
+msgid "Bind the BINDINGS, a list of (KEY COMMAND), in the current buffer."
+msgstr "今のバッファに (KEY COMMAND) のリスト BINDINGS を割り当てる."
+
+#: lisp/vc.scm
+msgctxt "function:vc--show-diff"
+msgid "Show the output of git diff with WORDS in DIRECTORY in *vc-diff*, or the message EMPTY."
+msgstr "DIRECTORY で WORDS を付けた git diff の出力を *vc-diff* に出す. 無ければメッセージ EMPTY を出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-diff"
+msgid "Show the changes of the current file since the last commit."
+msgstr "最後のコミットからの, 今のファイルの変更を出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-root-diff"
+msgid "Show the changes of the whole repository since the last commit."
+msgstr "最後のコミットからの, リポジトリ全体の変更を出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-register"
+msgid "Register the current file with Git."
+msgstr "今のファイルを Git に登録する."
+
+#: lisp/vc.scm
+msgctxt "function:vc--start-log"
+msgid "Read a log message in *vc-log* to commit FILES in DIRECTORY."
+msgstr "DIRECTORY の FILES をコミットするために, *vc-log* でログのメッセージを読む."
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-finish"
+msgid "Commit the files with the message in the *vc-log* buffer."
+msgstr "*vc-log* バッファのメッセージでファイルをコミットする."
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-cancel"
+msgid "Leave the *vc-log* buffer without committing."
+msgstr "コミットせずに *vc-log* バッファを離れる."
+
+#: lisp/vc.scm
+msgctxt "function:vc-next-action"
+msgid "Do the next version control step for the file: register it, or commit its changes."
+msgstr "ファイルの次のバージョン管理の操作をする: 登録するか, 変更をコミットする."
+
+#: lisp/vc.scm
+msgctxt "function:vc-revert"
+msgid "Discard the changes of the current file since the last commit, after confirmation."
+msgstr "確かめてから, 最後のコミットからの今のファイルの変更を捨てる."
+
+#: lisp/vc.scm
+msgctxt "function:vc--show-log"
+msgid "Show the output of git log with WORDS in DIRECTORY in *vc-change-log*."
+msgstr "DIRECTORY で WORDS を付けた git log の出力を *vc-change-log* に出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-print-log"
+msgid "Show the change log of the current file."
+msgstr "今のファイルの履歴を出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-print-root-log"
+msgid "Show the change log of the whole repository."
+msgstr "リポジトリ全体の履歴を出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-incoming"
+msgid "Show the commits of the upstream branch that are not here (run git fetch first)."
+msgstr "上流の枝にあってここに無いコミットを出す (git fetch を先に動かす)."
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-outgoing"
+msgid "Show the commits that are not in the upstream branch."
+msgstr "上流の枝に無いコミットを出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-next"
+msgid "Move to the next commit of the log."
+msgstr "履歴の次のコミットへ移る."
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-previous"
+msgid "Move to the previous commit of the log."
+msgstr "履歴の前のコミットへ移る."
+
+#: lisp/vc.scm
+msgctxt "function:vc--log-revision"
+msgid "Return the revision of the commit of the log at point."
+msgstr "ポイントの履歴のコミットの版を返す."
+
+#: lisp/vc.scm
+msgctxt "function:vc--show-commit"
+msgid "Show git show with WORDS in *vc-diff*."
+msgstr "WORDS を付けた git show を *vc-diff* に出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-diff"
+msgid "Show the changes of the commit at point."
+msgstr "ポイントのコミットの変更を出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-log-show"
+msgid "Show the message and the changes of the commit at point."
+msgstr "ポイントのコミットのメッセージと変更を出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-annotate"
+msgid "Show each line of the current file with the commit that last changed it."
+msgstr "今のファイルの各行を, 最後に変えたコミットと一緒に出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc--annotate-revision"
+msgid "Return the revision of the annotated line at point."
+msgstr "ポイントの注釈の行の版を返す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-annotate-diff"
+msgid "Show the changes of the commit of the line at point."
+msgstr "ポイントの行のコミットの変更を出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-annotate-show"
+msgid "Show the message and the changes of the commit of the line at point."
+msgstr "ポイントの行のコミットのメッセージと変更を出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc--revision-text"
+msgid "Return the contents of FILE at REVISION."
+msgstr "REVISION の FILE の中身を返す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-revision-other-window"
+msgid ""
+"Show the revision REVISION of the current file in another window.\n"
+"ARGS is optionally the revision."
+msgstr ""
+"今のファイルの版 REVISION を別のウィンドウに出す.\n"
+"ARGS は, 省略できる, 版."
+
+#: lisp/vc.scm
+msgctxt "function:vc-region-history"
+msgid ""
+"Show the history of the lines of the region.\n"
+"ARGS is optionally the start and the end."
+msgstr ""
+"領域の行の履歴を出す.\n"
+"ARGS は, 省略できる, 始めと終わり."
+
+#: lisp/vc.scm
+msgctxt "function:vc--run-in-root"
+msgid "Run git with WORDS at the root of the repository and show the message DONE."
+msgstr "リポジトリの根で WORDS を付けて git を動かし, メッセージ DONE を出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-update"
+msgid "Pull the upstream changes (only by fast-forward)."
+msgstr "上流の変更を取り込む (早送りだけ)."
+
+#: lisp/vc.scm
+msgctxt "function:vc-push"
+msgid "Push the current branch to its upstream."
+msgstr "今の枝を上流に送る."
+
+#: lisp/vc.scm
+msgctxt "function:vc--ask"
+msgid "Return the first of ARGS, or read a string with PROMPT."
+msgstr "ARGS の最初の値を返す. 無ければ PROMPT で文字列を読む."
+
+#: lisp/vc.scm
+msgctxt "function:vc-create-tag"
+msgid "Make a tag NAME at the last commit.  ARGS is optionally the name."
+msgstr "最後のコミットにタグ NAME を作る. ARGS は, 省略できる, 名前."
+
+#: lisp/vc.scm
+msgctxt "function:vc-retrieve-tag"
+msgid "Check out the tag or revision NAME.  ARGS is optionally the name."
+msgstr "タグか版 NAME を取り出す. ARGS は, 省略できる, 名前."
+
+#: lisp/vc.scm
+msgctxt "function:vc-create-branch"
+msgid "Make the branch NAME and switch to it.  ARGS is optionally the name."
+msgstr "枝 NAME を作って切り替える. ARGS は, 省略できる, 名前."
+
+#: lisp/vc.scm
+msgctxt "function:vc-switch-branch"
+msgid "Switch to the branch NAME.  ARGS is optionally the name."
+msgstr "枝 NAME に切り替える. ARGS は, 省略できる, 名前."
+
+#: lisp/vc.scm
+msgctxt "function:vc-print-branch-log"
+msgid "Show the change log of the branch NAME.  ARGS is optionally the name."
+msgstr "枝 NAME の履歴を出す. ARGS は, 省略できる, 名前."
+
+#: lisp/vc.scm
+msgctxt "function:vc-merge"
+msgid "Merge the branch NAME into the current one.  ARGS is optionally the name."
+msgstr "枝 NAME を今の枝に取り込む. ARGS は, 省略できる, 名前."
+
+#: lisp/vc.scm
+msgctxt "function:vc-ignore"
+msgid "Add a pattern to the .gitignore of the repository.  ARGS is optionally the pattern."
+msgstr "リポジトリの .gitignore にパターンを足す. ARGS は, 省略できる, パターン."
+
+#: lisp/vc.scm
+msgctxt "function:vc-delete-file"
+msgid "Delete the current file from the repository and the disk, after confirmation."
+msgstr "確かめてから, 今のファイルをリポジトリとディスクから消す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-rename-file"
+msgid "Rename the current file with git mv.  ARGS is optionally the new name."
+msgstr "git mv で今のファイルの名前を変える. ARGS は, 省略できる, 新しい名前."
+
+#: lisp/vc.scm
+msgctxt "function:vc--dir-state"
+msgid "Return the name of the state of the porcelain status CODE."
+msgstr "porcelain の状態 CODE の状態の名前を返す."
+
+#: lisp/vc.scm
+msgctxt "function:vc--dir-refresh"
+msgid "Read the status again if the *vc-dir* buffer exists."
+msgstr "*vc-dir* バッファがあれば, 状態を読み直す."
+
+#: lisp/vc.scm
+msgctxt "function:vc--dir-entry"
+msgid "Return the (STATE FILE) of the line of point, or signal an error."
+msgstr "ポイントの行の (STATE FILE) を返す. 無ければエラー."
+
+#: lisp/vc.scm
+msgctxt "function:vc-dir"
+msgid ""
+"Show the status of the files of the repository of DIRECTORY in *vc-dir*.\n"
+"ARGS is optionally the directory."
+msgstr ""
+"DIRECTORY のリポジトリのファイルの状態を *vc-dir* に出す.\n"
+"ARGS は, 省略できる, ディレクトリ."
+
+#: lisp/vc.scm
+msgctxt "function:vc-dir-root"
+msgid "Show the status of the repository of the current buffer in *vc-dir*."
+msgstr "今のバッファのリポジトリの状態を *vc-dir* に出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-dir-refresh"
+msgid "Read the status of the repository again."
+msgstr "リポジトリの状態を読み直す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-dir-mark"
+msgid "Mark the file of this line and move to the next one."
+msgstr "この行のファイルに印を付けて次へ移る."
+
+#: lisp/vc.scm
+msgctxt "function:vc-dir-unmark"
+msgid "Remove the mark of the file of this line and move to the next one."
+msgstr "この行のファイルの印を外して次へ移る."
+
+#: lisp/vc.scm
+msgctxt "function:vc-dir-find-file"
+msgid "Visit the file of this line in another window."
+msgstr "この行のファイルを別のウィンドウで開く."
+
 #: lisp/view.scm
 msgctxt "variable:view--state"
 msgid ""
@@ -17830,6 +18325,26 @@ msgstr "デスクトップのファイルがありません."
 msgid "Save desktop? "
 msgstr "デスクトップを保存しますか? "
 
+#: lisp/diff-mode.scm
+msgid "No more differences"
+msgstr "これ以上の差分はありません"
+
+#: lisp/diff-mode.scm
+msgid "No hunk here"
+msgstr "ここに差分の箇所はありません"
+
+#: lisp/diff-mode.scm
+msgid "No file name here"
+msgstr "ここにファイル名はありません"
+
+#: lisp/diff-mode.scm
+msgid "Diff original file: "
+msgstr "比べる元のファイル: "
+
+#: lisp/diff-mode.scm
+msgid "Diff new file: "
+msgstr "比べる新しいファイル: "
+
 #: lisp/dired-aux.scm
 msgid "%s: %s"
 msgstr ""
@@ -18265,6 +18780,46 @@ msgstr "%s の新しい名前: "
 #: lisp/dired.scm
 msgid "Create directory: "
 msgstr "作るディレクトリ: "
+
+#: lisp/ediff.scm
+msgid "Difference %s of %s"
+msgstr "差分 %s / %s"
+
+#: lisp/ediff.scm
+msgid "No difference selected"
+msgstr "差分を選んでいません"
+
+#: lisp/ediff.scm
+msgid "Difference copied"
+msgstr "差分を写しました"
+
+#: lisp/ediff.scm
+msgid "Buffer A to compare: "
+msgstr "比べるバッファ A: "
+
+#: lisp/ediff.scm
+msgid "Buffer B to compare: "
+msgstr "比べるバッファ B: "
+
+#: lisp/ediff.scm
+msgid "No such buffer"
+msgstr "そのバッファはありません"
+
+#: lisp/ediff.scm
+msgid "%s differences"
+msgstr "%s 個の差分"
+
+#: lisp/ediff.scm
+msgid "File A to compare: "
+msgstr "比べるファイル A: "
+
+#: lisp/ediff.scm
+msgid "File B to compare: "
+msgstr "比べるファイル B: "
+
+#: lisp/ediff.scm
+msgid "Buffer is not associated with a file"
+msgstr "バッファはファイルを訪れていません"
 
 #: lisp/eldoc.scm
 msgid "Eldoc mode enabled"
@@ -20021,6 +20576,70 @@ msgstr ""
 #: lisp/uniquify.scm
 msgid "Bad value for uniquify-buffer-name-style: %s"
 msgstr "uniquify-buffer-name-style の値が正しくありません: %s"
+
+#: lisp/vc.scm
+msgid "Not in a Git repository"
+msgstr "Git のリポジトリではありません"
+
+#: lisp/vc.scm
+msgid "Registered %s"
+msgstr "%s を登録しました"
+
+#: lisp/vc.scm
+msgid "Enter a change comment.  Type C-c C-c when done"
+msgstr "変更の説明を入力してください. 終わったら C-c C-c"
+
+#: lisp/vc.scm
+msgid "Empty log message"
+msgstr "ログのメッセージが空です"
+
+#: lisp/vc.scm
+msgid "Committed"
+msgstr "コミットしました"
+
+#: lisp/vc.scm
+msgid "Commit cancelled"
+msgstr "コミットをやめました"
+
+#: lisp/vc.scm
+msgid "Create a Git repository here? "
+msgstr "ここに Git のリポジトリを作りますか? "
+
+#: lisp/vc.scm
+msgid "Repository created"
+msgstr "リポジトリを作りました"
+
+#: lisp/vc.scm
+msgid "%s is up-to-date"
+msgstr "%s は最新です"
+
+#: lisp/vc.scm
+msgid "No more commits"
+msgstr "これ以上のコミットはありません"
+
+#: lisp/vc.scm
+msgid "No previous commit"
+msgstr "前のコミットはありません"
+
+#: lisp/vc.scm
+msgid "No commit here"
+msgstr "ここにコミットはありません"
+
+#: lisp/vc.scm
+msgid "No revision on this line"
+msgstr "この行に版はありません"
+
+#: lisp/vc.scm
+msgid "%s is not under version control"
+msgstr "%s はバージョン管理されていません"
+
+#: lisp/vc.scm
+msgid "Revision (default HEAD): "
+msgstr "版 (既定は HEAD): "
+
+#: lisp/vc.scm
+msgid "Ignoring %s"
+msgstr "%s を無視します"
 
 #: lisp/view.scm
 msgid "View file: "

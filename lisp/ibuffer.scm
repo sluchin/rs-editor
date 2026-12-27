@@ -724,7 +724,8 @@ If no buffers are marked, use the buffer at point."
       (for-each ibuffer--diff-buffer-with-file targets)
       (goto-char (point-min))
       (if (looking-at "\n") (delete-char 1))
-      (set-buffer-read-only #t))
+      (set-buffer-read-only #t)
+      (when (fboundp 'diff-mode) (diff-mode)))
     (switch-to-buffer "*Ibuffer Diff*"))
   #f)
 

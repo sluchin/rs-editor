@@ -373,7 +373,7 @@
   - モードの派生関係は `lisp/subr.scm` の `derived-mode-parents` の表で持つ (`define-derived-mode` は無いので、利用者が足したモードは表に加える必要がある)。
   - `emacs-lock-mode` はロックと解除だけで、`exit` `kill` の片方だけのロックと、`emacs-lock-unlockable-modes` による自動の解除は無い。ロックはバッファの名前で覚える。
   - `W` の終わりのメッセージは、実際の件数を出す (Emacs は 1 件を処理しても `evaluated in 0 buffers`)。
-  - `=` の `*Ibuffer Diff*` は `diff-mode` にならない (色が付かず、差分の箇所への移動も無い)。バッファの中身は一時ファイルを使わずに `diff` の標準入力へ渡すので、先頭のコマンドの行の表示も違う。
+  - `=` の `*Ibuffer Diff*` は、バッファの中身を一時ファイルを使わずに `diff` の標準入力へ渡すので、先頭のコマンドの行の表示も違う。
   - `!` `F` で作った一時ファイルは、コマンドの後に消す (Emacs は残す)。
   - `RET` で、一意に決まる前方一致を補完しない (`j` などのミニバッファの入力)。
 - [x] `C-x 4 4` (other-window-prefix) と `C-x 4 1` (same-window-prefix)。次のコマンドが出すバッファ (`switch-to-buffer`、`find-file`、`display-buffer` など) を、新しいウィンドウか選んだウィンドウに出す。
@@ -447,7 +447,10 @@
       ファイルの一覧は、Git なら `git ls-files` (.gitignore のファイルは除く)、そうでなければ根の下の全て。
       違い: `s`、`e`、`v`、`r`、`x`、`o`、`C-b` は無い。`C-x p p` のメニューは `f`、`g`、`d`、`D`、`b`、`c`。
       使ったプロジェクトは、ファイルに覚えない (このセッションの間だけ)。`C-x p g` の `*xref*` は `ファイル:行:本文` の行 (Emacs はファイルごとにまとめる)。
-- [ ] `C-x v ...` (vc. バージョン管理。 `C-x v v`、`C-x v =`、`C-x v l` など), `diff`、`ediff`。
+- [x] `C-x v ...` (vc. バージョン管理)、`diff`、`ediff`。対応するのは Git だけ (`lisp/vc.scm`、`lisp/diff-mode.scm`、`lisp/ediff.scm`)。
+  - Emacs との違い: モードラインに枝の名前を出さない。`vc-update-change-log`、`vc-diff-mergebase`、`vc-log-mergebase`、`vc-edit-next-command` は無い。`annotate` に古さの色は無い。
+  - `diff-mode` は、色、`n` `p` `N` `P` の移動、`RET` でのソースへの移動だけ。差分の編集は無い。
+  - `ediff` は 2 つのバッファの比較 (`ediff-files`、`ediff-buffers`、`ediff-revision`) だけ。3 つの比較、マージ、行の中の差分の強調は無い。
 - [ ] `M-$` (ispell-word), `flyspell-mode`: 綴り。
 - [ ] `C-x *` (calc), `calendar`, `C-x m` (compose-mail), `eww`, `M-s M-w` (eww-search-words)。
 - [x] `C-z` (suspend-frame), `C-x C-z`。画面版はウィンドウを最小化し、端末版は `SIGTSTP` で止まる (Windows の端末版は何もしない)。`suspend-hook` は無い。
@@ -826,7 +829,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 
 ### P3: 使う場面が限られる、または大きい (後回し)
 
-- [ ] バージョン管理 (`C-x v ...`)、`diff`、`ediff`、綴り (`ispell`、`flyspell`)、`calc`、`calendar`、メール、`eww` / w3m、`shell`、`eshell`、`term` (Phase 14, 21)。大。外のツールで足りる。
+- [ ] 綴り (`ispell`、`flyspell`)、`calc`、`calendar`、メール、`eww` / w3m、`shell`、`eshell`、`term` (Phase 14, 21)。大。外のツールで足りる。
 - [ ] フレーム (`C-x 5 ...`)。タブ (`C-x t ...`) は画面 (Tauri) で完了。残り: `customize` (Phase 14。ファイルの錠、`recover-session`、`desktop-save-mode` は完了)。中〜大。
 - [ ] 起動の引数のうち、画面や作り方に関わるもの: `--daemon`、`-nw`、`--display`、`--terminal`、`--no-x-resources`、`--dump-file` など (Phase 16)。先の機能 (server、`-nw`) を決めてから。
 - [ ] Scheme のインタプリタを、独立したクレートにする (Phase 21)。大。

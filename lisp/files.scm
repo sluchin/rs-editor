@@ -451,7 +451,8 @@ The first save after visiting a file keeps the old file as a backup (FILE~)."
       (erase-buffer)
       (insert (if (equal? output "") "No differences found\n" output))
       (goto-char (point-min))
-      (set-buffer-read-only #t))
+      (set-buffer-read-only #t)
+      (when (fboundp 'diff-mode) (diff-mode)))
     (display-buffer "*Diff*")))
 
 (define-command (diff-buffer-with-file . args)
