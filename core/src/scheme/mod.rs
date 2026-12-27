@@ -13,6 +13,7 @@ pub mod hooks;
 pub mod host;
 pub mod keys;
 pub mod loadup;
+pub mod macros;
 pub mod parser;
 pub mod po;
 pub mod registry;

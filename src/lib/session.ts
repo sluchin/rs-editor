@@ -84,6 +84,8 @@ export interface BufferFrame {
   directory: string | null
   /** 強調する正規表現. */
   highlights: HighlightFrame[]
+  /** 表示だけを置き換える範囲 (`string-rectangle` の入力中の結果). */
+  previews?: { from: number; to: number; text: string }[]
   /** 行の印 `=>` を出す位置 (UTF-16). */
   arrow?: number | null
   /** 文字の大きさの段 (0 は元の大きさ. 1 段は 1.2 倍). */
@@ -140,6 +142,7 @@ export type Input =
   | { kind: 'close-tab'; number: number }
   | { kind: 'resize'; heights: [number, number][] }
   | { kind: 'redraw' }
+  | { kind: 'minibuffer'; input: string }
   | { kind: 'completions'; items: string[]; selected: number | null; width: number }
 
 /** エディタからの頼み. */

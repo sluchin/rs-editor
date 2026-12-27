@@ -8,6 +8,7 @@ name = "rseditor_core"
 path = "src/lib.rs"
 
 [dependencies]
+libc = "0.2"
 tempfile = "3"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

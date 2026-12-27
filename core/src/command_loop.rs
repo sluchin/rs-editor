@@ -451,3 +451,9 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         }
     }
 }
+
+/// ミニバッファの入力が変わったことを, Lisp に知らせる式.
+pub fn minibuffer_changed(input: &str) -> String {
+    let escaped = input.replace('\\', "\\\\").replace('"', "\\\"");
+    format!("(minibuffer--changed \"{escaped}\")")
+}

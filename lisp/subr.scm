@@ -171,3 +171,10 @@ ARGUMENTS are passed to FUNCTION."
 ARGS is optionally the exit status."
   (run-hooks 'kill-emacs-hook)
   (apply simple--kill-emacs args))
+
+(define minibuffer-change-function #f
+  "A function that is called with the minibuffer input each time it changes, or #f.")
+
+(define (minibuffer--changed input)
+  "Call `minibuffer-change-function' with INPUT, if there is one."
+  (when minibuffer-change-function (minibuffer-change-function input)))

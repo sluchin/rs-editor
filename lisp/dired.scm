@@ -102,6 +102,19 @@
     (set-buffer-read-only #t)
     (set-buffer-modified-p #f)))
 
+(define dired-free-space 'first
+  "Whether to show the free disk space on the first line of a Dired buffer: `first' shows it, #f does not.")
+
+(define (dired--show-free-space)
+  "Show the free disk space after the directory on the first line, without changing the text."
+  (let ((available (and dired-free-space (get-free-disk-space (dired--current-directory)))))
+    (when available
+      (save-excursion
+        (goto-char (point-min))
+        (let ((end (line-end-position)))
+          (set-preview-overlays
+           (list (list (- end 1) end (string-append ": (" available " available)")))))))))
+
 (define (dired--fill dir . subdirs)
   "Replace the text of the current buffer with the listing of DIR, and of the SUBDIRS that still exist."
   (let ((dirs (cons dir (filter (lambda (d) (and (not (equal? d dir)) (file-directory? d))) (if (pair? subdirs) (car subdirs) '())))))
@@ -113,6 +126,7 @@
                          (delete-region (point-min) (point-max))
                          (insert text))))
     (set-buffer-directory dir)
+    (dired--show-free-space)
     (dired--rehide)
     (dired--goto-first-file)))
 

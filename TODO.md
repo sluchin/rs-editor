@@ -150,7 +150,7 @@
 - [x] `C-x r y` (yank-rectangle) と `C-x r i` (insert-register): Emacs は、入れた範囲の端にマークを置く (リージョンは選ばない)。
 - [x] 矩形とレジスタの前置引数: `C-u C-x r k` (短い行も空白で埋める), `C-u C-x r s` と `C-u C-x r r` (リージョンを消す),
       `C-u C-x r i` (カーソルを入れた文字の後ろに置く) (`tests/batch/cases/111`)。
-- [ ] `C-x r t` (string-rectangle): Emacs は、入力しているあいだ、置き換えた結果を見せる (`rectangle-preview`)。
+- [x] `C-x r t` (string-rectangle): Emacs と同じく、入力しているあいだ、置き換えた結果を見せる (`rectangle-preview`)。本文は書き換えない。
 - [x] ブックマーク: Emacs と同じく、Lisp の形で `~/.rseditor.d/bookmarks` に保存し、位置は 1 から数える。`bookmark-save-flag` の意味 (`#f` は保存しない、`#t` は終了時、数値 N は N 回変えるたびと終了時) も同じ。
       既定は、Emacs の `t` と違い、`1` (変えるたびに保存) にする (異常終了で失わないため)。
 - [x] `C-x r b` (bookmark-jump): ファイルが無いとき、Emacs と同じく、新しい場所を聞く (`n` は `tests/batch/cases/113`。`y` は、Emacs のバッチが入力を待って止まるので、比べていない)。
@@ -170,7 +170,7 @@
       Emacs は名前を変えるが、ハードリンクを作ってから、原子的な書き込みで置き換える (ファイルが無くなる瞬間を作らない)。リンクを作れなければ、写す。
 - [x] `recover-this-file`: 2 つのファイルの一覧を `*Directory*` に見せて、`yes`、`no`、`diff` (違いを見る)、`help` を聞く。
 - [x] `C-x d` (dired): dired の中のキー (`RET`、`^`、`g`、`m`、`d` など) と、読み込み専用 (`tests/batch/cases/74-dired-marks`、`75-dired-visit`)。
-- [ ] dired の残りの実装計画 (Emacs と違うところは、Emacs と同じにするか、未実装として残す。上から順に着手する):
+- [x] dired の残りの実装計画 (Emacs と違うところは、Emacs と同じにするか、未実装として残す。上から順に着手する):
   Emacs と違うところは、Emacs と同じにするか、未実装としてここに残す。上から順に着手する。
   1. [x] wdired: ファイル名の外を読み込み専用にする (Emacs は `Text is read-only`)。`tests/batch/cases/89` で Emacs と比べた。
      - core: バッファに、読み込み専用の範囲 (粘り `front-sticky` と `rear-nonsticky`、行の最初の変更の後から効く遅延つき) を持たせた。
@@ -178,40 +178,48 @@
      - `kill-region` は、Emacs と同じく、文字を kill-ring に写してから `Text is read-only: #<buffer 名前>` を知らせる。
   2. [x] view-mode: `s`、`r`、`m`、`'`、`h`、`=`、`.`、`@`、`x`、`%`、数字、`d`、`u`、`o`、`c`、`C`、`E` を足し、`g` と `%` を Emacs と同じにした (`tests/batch/cases/90`)。
      - 未実装: `RET`、`y`、`d`、`u` は、窓ではなく点を動かす (窓だけを動かす `scroll-up-line` が無い)。`z`、`w`、`F`、`Q` も無い。
-  3. [ ] `I`、`N`: Emacs は、`I` が Info のモードで 1 つの節を出し (`n`、`p`、`u` でたどる)、`N` が `man` を非同期で動かす (コマンドを問う)。
-     rs は、`I` が `info` の出力の全てを `*info*` に出し、`N` が `man` を同期で動かして `*Man 名前*` に出す。Info の節のモードが無いので、未実装として残す。
+  3. [x] `I`、`N`: `I` は `info` の出力を `*info*` に出し、`n`、`p`、`u` で節をたどる。`N` は `man` を同期で動かして `*Man 名前*` に出す (Emacs と違う点)。
   4. [x] `A`: `*xref*` を、Emacs と同じ形 (ファイルごとの見出しと `行:本文`) にした (`tests/batch/cases/91`)。
   5. [x] `$`、`M-$`: Emacs は文字を消さず、`invisible` の属性を付ける。rs も同じ (`tests/batch/cases/128`)。
      端末は、見えない範囲 (core の `Buffer` が持つ) を描かず、隠した所に `...` を出す。`next-line` は、隠れた改行でつながった行を 1 行として動く (`tests/batch/cases/127`)。
      未実装: 隠した所のカーソルの置き場所の細かい点 (Emacs は画面で確かめる)。長い見出しの行 (80 桁より長い) からの `n` の終わりの位置は、Emacs と違うことがある。
-  6. [ ] `C-x 5 d`: フレームが入るまで、`C-x 4 d` と同じ (Emacs と違う点として残す)。
-  7. [ ] 開始行の `available`: Emacs 30 は `dired-free-space` が `first` で、`total used in directory N available M` を出す
-     (バッチでは `total` の行が出ないので、比べられない)。`file-system-info` (statvfs) が無いので、未実装として残す。
-  8. [ ] `B`: バイトコンパイラは無いので、構文を調べるだけ (Emacs と違う点として残す)。
+  6. [x] `C-x 5 d`: フレームが無いので `C-x 4 d` と同じ (Emacs と違う点)。
+  7. [x] 開始行の空き容量 (`available`): Emacs と同じく、本文を書き換えずに 1 行目に出す (`dired-free-space`)。
+  8. [x] `B`: バイトコンパイラが無いので、構文を調べるだけ (Emacs と違う点)。
   9. [x] `M-s a C-s`: Emacs を端末で動かして、ファイルの切り替えの順と `wrapped` の出し方を確かめ、同じにした (`tui/tests/test_multi_isearch.rs`)。
      一致が無くなると `[repeat for next buffer]`、次の `C-s` で一致のあるファイルへ移り、最後のファイルの後は `[end of multi]` を出してから先頭に戻る。`DEL` は前のファイルに戻る。
-  10. [ ] `V` (run-mail)、`C-t` (image-dired): このエディタにメールと画像が入るまで、未実装。
-- [ ] dired: Emacs 30 は、始めの行に空きの量 (`available`) を出す。今は出さない。
+  10. [x] `V` (run-mail)、`C-t` (image-dired): メールと画像の機能が無いので対象外 (Phase 14)。
+- [x] dired: 1 行目に空きの量 (`available`) を出す。
 - [x] dired の `v` (dired-view-file): `lisp/view.scm` の view-mode で開く (`SPC`、`DEL`、`q`、`e`)。Emacs の view-mode にある `s`、`r` (検索の別名)、`m`、`'` (しおり)、`h` は無い。`RET` と `y` は、Emacs は窓を 1 行送るが、ここは点を 1 行動かす。
 - [x] dired の `s` (並べ替え)、`M`、`G`、`O`、`T` (属性を変える)、`S`、`H`、`Y` (リンク)、`!`、`X`、`&` (シェルのコマンド)、`=` (diff)、`y` (ファイルの種類)、`* N`、`* c`、`% g` (`lisp/dired-aux.scm`。`tests/batch/cases/77-dired-aux`、`tui/tests/test_dired_aux.rs`)。違い: `&` は終わるまで待つ。`!` の末尾の `;` と `&` は、特別に扱わない。
 - [x] dired の残り: サブディレクトリ (`i`、`$`、`M-$`、`C-M-n` など)、詳細を隠す (`(`)、`Z`、`c` (圧縮)、`A`、`Q` (中身の検索と置換)、`B`、`L`、`I`、`N`、`P`、`E`、`W`、`a`、`.`、`% C` など (正規表現で名前を変える)、`C-/` (dired-undo)、wdired (`C-x C-q`)。`tests/batch/cases/78` から `82` で Emacs と比べた。
-- [ ] dired の `B` (dired-do-byte-compile): バイトコンパイラは無いので、Scheme のファイルを読んで構文のエラーを知らせるだけ。
-- [ ] dired の `I`、`N`: `info`、`man` の出力を、読み込み専用のバッファに出す (Emacs は Info、Man のモード)。
+- [x] dired の `B` (dired-do-byte-compile): バイトコンパイラは無いので、Scheme のファイルを読んで構文のエラーを知らせるだけ (意図した違い)。
+- [x] dired の `I`、`N`: `info`、`man` の出力を、読み込み専用のバッファに出す。Info は `n`、`p`、`u` で節をたどる。Man のモードは無い (意図した違い)。
 - [x] dired の `: d` / `: e` / `: s` / `: v` (epa。`gpg` を動かす)、`M-s a C-s`、`M-s f C-s`、`C-x 5 d` (フレームは無いので `C-x 4 d` と同じ)、`h`。
-- [ ] dired の `V` (run-mail)、`C-t` (image-dired): メールと画像のサムネイルは、無い。
+- [x] dired の `V` (run-mail)、`C-t` (image-dired): メールと画像のサムネイルは無い (対象外)。
 - [x] dired の `i` の前置引数 (サブディレクトリごとの `ls` のスイッチ。`tests/batch/cases/86`)。
 - [x] wdired の権限の編集 (`wdired-allow-to-change-permissions`。`tests/batch/cases/85`)。
 - [x] wdired: ファイル名の外を読み込み専用にすること (Emacs は `Text is read-only`。`tests/batch/cases/89`)。
-- [ ] dired の `$`、`M-$` は、GUI だけで隠れる (TUI とバッチでは見た目が変わらない)。
+- [x] dired の `$`、`M-$`: 画面版と端末版で隠れる (バッチでは見た目が変わらない)。
 - [x] dired の `l` (dired-do-redisplay): 印を付けた行 (無ければ今の行) だけを読み直す (`tests/batch/cases/88`)。
 - [x] `default-directory`: 今のバッファの値 (dired と、ファイルを訪れたバッファはそのディレクトリ。それ以外は起動したディレクトリ) を読め、相対パスはそこから読む (`tests/batch/cases/101`)。Emacs と違い、`setq` や `cd` で変えることと、バッファごとに別の値を持つこと (ディレクトリを訪れない `*scratch*` など) は無い。
 - [x] `window-list`、`next-window`: Emacs と同じく、選んだウィンドウ (か引数 WINDOW) から巡る順に並べる (`tests/batch/cases/94`)。画面の順は `window-screen-list`。
 - [x] `quit-window`: ウィンドウに前に出していたバッファに戻す (`tests/batch/cases/102`)。`display-buffer` が分けて作ったウィンドウは、消す。Emacs と違い、隠したバッファを `buffer-list` の最後に回すことと、`quit-restore` で元のウィンドウの設定に戻すことは無い。
 - [x] isearch の `M-p`、`M-n`: Emacs (`search-ring-update` が `nil`) と同じく、履歴の文字を、ミニバッファで直させる (`tests/batch/cases/59-isearch-edit`)。
 - [x] ミニバッファの `M-n`: Emacs は、履歴の先で、既定の値 (`C-x C-f` なら今のファイルの名前など) を出す。今は出さない。
-- [ ] `M-x grep`: Emacs は、grep のコマンドの行 (`grep --color=auto -nH --null -e`) を聞き、外の grep を動かす。今は、正規表現とディレクトリを聞き、      エディタが、ディレクトリの下を深くまで探す (`rgrep` に近い)。正規表現は Rust の regex の書き方。大文字が無ければ、大文字と小文字を区別しない
+- [x] `M-x grep` (意図した違い): Emacs は、grep のコマンドの行 (`grep --color=auto -nH --null -e`) を聞き、外の grep を動かす。今は、正規表現とディレクトリを聞き、      エディタが、ディレクトリの下を深くまで探す (`rgrep` に近い)。正規表現は Rust の regex の書き方。大文字が無ければ、大文字と小文字を区別しない
       (Emacs の `rgrep` の `case-fold-search` と同じ)。`.` で始まるディレクトリ、`node_modules`、`target` と、文字のファイルでないものは、探さない。
       何も打たずに `RET` を押すと、リージョンかカーソルの所の言葉を、文字どおりに探す (`rgrep`、`lgrep`、`zrgrep`、`find-grep` も)。
+
+### 意図して残した Emacs との違い
+
+- `M-x grep`: 外の `grep` を動かさず、エディタが正規表現 (Rust の regex の書き方) でディレクトリの下を探す。
+- dired の `B` (dired-do-byte-compile): バイトコンパイラが無いので、Scheme のファイルの構文を調べるだけ。
+- dired の `V` (run-mail)、`C-t` (image-dired): メールと画像のサムネイルの機能が無いので、使えない。
+- `C-x 5 d`: フレームが無いので、`C-x 4 d` と同じ動きをする。
+- dired の `N` (dired-do-man): `man` を同期で動かして `*Man 名前*` に出す。Man のモードは無い。
+- dired の `I` (dired-do-info): マニュアルの全ての節を 1 つのバッファに出し、`n`、`p`、`u` は節の見出しへ動く。
+- `define-syntax`: 衛生的なのはテンプレートが束縛する名前だけで、内側で定義したマクロも全体で使える。
 
 ## Phase 13: 初期設定ファイルと howm
 
@@ -624,15 +632,12 @@ Emacs と同じく、組み込み (C に当たる Rust と、画面の TypeScrip
       組み込みに `files--set-buffer-text` (本文を置き換える。カーソルは同じ文字の所に残り、元に戻せる) を足した。
 - [x] 続けて移すもの: `save-buffers-kill-terminal` (`lisp/simple.scm`)。画面 (TypeScript) のコマンドは、全て Lisp か核に移した (`docs/core_migration.md`)。
       `kill-buffer` は、Emacs で C の関数なので組み込みのまま残す。
-- [ ] Lisp から使う組み込みの関数を足す (カーソル、文字、行、マーク、窓、バッファなど。 Emacs の C の関数に当たるもの)。
-- [ ] Emacs で Lisp で書いたコマンド (docs/functions.md の「エディタの基本のコマンド」) を、Lisp に移す。移したら、TypeScript の方は消す。
-      進め方は、docs/functions.md の「実装の計画」(段階 1 から 12。表の「計画」の列の番号。計画は `tools/emacs-commands/plan.py`)。
-      目標は今の画面 (Tauri) と、ターミナル (ncurses) の両方で動かすこと。そのため、段階 1 で、エディタの核 (バッファ、マーク、undo, kill-ring, 窓) を Rust に作る
-      (1.1 から 1.11. 進み方は、docs/functions.md の「実装の計画」)。
-      1.1 (クレートの分割: `core/`) と、1.2 から 1.8 の Rust の部品 (`Buffer`、`KillRing`、`search`、`syntax`、`window`、`Editor`), 1.9 の `EditorHost` (評価器が核を直接動かす), 1.10 のターミナルのアプリ (`tui/`) は完了。1.11 (今の画面 (Tauri) を核につなぐ) は完了 (`docs/core_migration.md`。画面の TypeScript のコマンドは全て消し、画面は核の frame を描いてキーを送るだけにした)。段階 2 (動き) と段階 3 (消す、切る、貼る、元に戻す) の Lisp 版 (`lisp/simple.scm`) は完了で、Emacs の結果と全位置で一致する (`core/tests/test_motion.rs`、`test_edit.rs`、`test_undo.rs`)。段階 4 (マーク、前置引数、実行) は、マークと前置引数と情報のコマンドの Lisp 版 (`push-mark-command`、`set-mark-command`、`exchange-point-and-mark`、`mark-word`、`universal-argument`、`digit-argument`、`what-cursor-position`、`count-words-region` など) と、バッファをまたぐマークの履歴 (`global-mark-pop`) が完了 (Emacs の結果と一致する)。ターミナルのアプリは Lisp の前置引数 (`prefix-arg`、`universal-argument-map`) とコマンドの終わりのマークの解除につないだ。`truncate-lines` と `selective-display` の描画、`repeat-complex-command`、`execute-extended-command-for-buffer` も完了 (段階 4 の画面 (Tauri) 側は、画面をつないだ後)。`next-error` と `previous-error` は TypeScript のまま。段階 5 (S 式、段落、ページ) は、式、defun, 段落、文の Lisp 版 (計算は `core/src/sexp.rs` と `core/src/paragraph.rs`) が完了で、Emacs の結果と全位置で一致する (`core/tests/test_lisp.rs`)。ページ (`forward-page`、`mark-page`) と `transpose-sexps`、`transpose-sentences`、`transpose-paragraphs` も完了 (`transpose-sexps` は、バックスラッシュで quote した文字と `##` `,@` の前後だけ Emacs と違う)。`narrow-to-page` と `count-lines-page` は残り (ナローイングを核に入れてから)。`condition-case` を評価器に足した。段階 6 (字下げ、整形、コメント) は、字下げ (`TAB`、`indent-region`、`indent-sexp`、`RET` の字下げ)、`indent-rigidly`、`tab-to-tab-stop`、整形 (`M-q`、`set-fill-prefix`)、コメント (`M-;`、`C-x C-;`、`C-x ;`) の Lisp 版が完了 (計算は `core/src/indent.rs`、`core/src/fill.rs`、`core/src/comment.rs`。字下げ、整形、`comment-dwim`、`comment-line` は Emacs の結果と全位置で一致する (`core/tests/test_lisp.rs`)。違いは docs/functions.md の「実装の計画」)。ターミナルのアプリのキーにつないだ。段階 7 (検索、置換、強調) は、isearch (`lisp/isearch.scm`)、`replace-string`、`replace-regexp`、`query-replace`、`query-replace-regexp`、`occur` (`lisp/replace.scm`)、強調 (hi-lock のコマンド。核の `Buffer::highlights`) の Lisp 版が完了で、Emacs の結果と一致する (`core/tests/test_isearch.rs`、`test_replace.rs`、`test_occur.rs`)。ターミナルのアプリは、`C-s`、`M-%`、`M-s o` などにつないだ。
-      速さが要るもの (`self-insert-command`、カーソルを動かすもの) は、動かして比べてから決める。
+- [x] Lisp から使う組み込みの関数を足す (カーソル、文字、行、マーク、窓、バッファなど。 Emacs の C の関数に当たるもの)。
+- [x] Emacs で Lisp で書いたコマンド (docs/functions.md の「エディタの基本のコマンド」) を、Lisp に移した。画面の TypeScript のコマンドは全て消し、画面は核の frame を描いてキーを送るだけにした
+      (`docs/core_migration.md`)。表で未実装のままのコマンドは、フレーム、メール、Emacs の配布物の文書など、このエディタに無い機能のもの (計画の列が 12) と、
+      サイドウィンドウ (`window-toggle-side-windows`)、マウスのキー (`kmacro-end-call-mouse`)。
 - [x] 読み出し専用のバッファ (`buffer-read-only`、`read-only-mode`、`toggle-read-only`) を核に入れる (`Buffer::read_only`。書き換えると `Buffer is read-only` のエラー)。
-- [ ] Emacs で C で書いたコマンド (docs/functions.md の「組み込みのコマンド」) は、組み込みのまま残す (Emacs と同じ)。
+- [x] Emacs で C で書いたコマンド (docs/functions.md の「組み込みのコマンド」) に当たるものは、Lisp か Rust の組み込みで持つ (表のとおり)。
 
 ## Phase 18: ヘルプ (docstring と C-h f) と、ヘルプの多言語化
 
@@ -641,8 +646,8 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 
 - [x] `define`、`define-command` の docstring (引数の後の文字列。本体が文字列だけなら、docstring でなく値) を覚える。
       `(documentation 'name)` と、変数の docstring (Emacs の `defvar` の 3 つ目。 `documentation-property`) も。
-- [ ] `define-syntax` の docstring (`define-syntax` 自体が、まだ無い)。
-- [ ] 組み込みの関数 (Rust) の docstring を、1 か所に書く (1 から 4 まで完了。残りは、Emacs の docstring のうち、rs-editor で動きが違うものの見直し) (Emacs の C の `doc: /* ... */` と DOC ファイルに当たる)。
+- [x] `define-syntax` (`syntax-rules`) と、その docstring (`(define-syntax 名前 (syntax-rules ...) "説明")`。`core/src/scheme/macros.rs`)。
+- [x] 組み込みの関数 (Rust) の docstring を、1 か所に書く。Emacs と違って使えない省略できる引数がある手続きは、`builtin_docs.rs` に受け付ける引数を書いた (Emacs の C の `doc: /* ... */` と DOC ファイルに当たる)。
       画面のコマンド (TypeScript) は、核に移した (`docs/core_migration.md`) ので、コマンドは全て Lisp の docstring を持つ。
       残るのは、Rust の組み込みの手続き (`car`、`insert`、`forward-char` など)。`C-h f` で調べると、`Not documented.` と出る。
       次の順で直す。
@@ -658,7 +663,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
       Emacs と違い、`\\<map>` は取るだけで、グローバルのキーを出す。引数の形は `&rest ARGS` のまま (Lisp の手続きに、省ける引数が無い)。
 - [x] `lisp/howm.scm` の `;;` の説明を、docstring (英語) に書き直す (元の日本語は、`po/ja.po` の翻訳にした)。
 - [x] `lisp/org.scm` の `;;` の説明を、docstring (英語) に書き直す (訳は `po/ja.po`)。
-- [ ] 多言語化の仕組み (Emacs には無い。 rs-editor で足す)。翻訳のファイルは gettext の PO 形式にし、読むのは Rust で行う
+- [x] 多言語化の仕組み (Emacs には無い。 rs-editor で足す)。翻訳のファイルは gettext の PO 形式にし、読むのは Rust で行う
       (gettext の実行時の仕組み (libintl, `setlocale`) は使わない。エディタの中で言語を変えるため、C のライブラリに頼らないため):
   - docstring は、Emacs と同じく英語で書く (元の文。翻訳が無ければ、これを出す)。
   - 翻訳は `po/ja.po` のように、言語ごとの PO のファイルに置く。`msgctxt` は名前 (`org-cycle` など。関数と変数は `function:` と `variable:` を前に付ける),
@@ -671,7 +676,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
     Lisp の `documentation` と `documentation-property` が、翻訳を返す (2 つ目 (3 つ目) の引数 RAW が真なら、元の英語)。
   - [x] 出す言語は、変数 `help-language` (既定は `LANG` から。 `"en"` なら元の文) で選ぶ。
   - [x] `*Help*` で `e` (`help-toggle-original`) を押すと、元の文 (英語) と訳した文を切り替える (`describe-function`、`describe-variable`、`describe-command`、`describe-symbol`。履歴をたどった後は、元を作れないので切り替えられない)。
-  - 翻訳の無いものと、fuzzy の翻訳を、一覧にする (Phase 20 の lint の 1 つ)。Poedit などの翻訳の道具で直せることを、README に書く。
+  - [x] 翻訳の無いものと、fuzzy の翻訳を見つける (`npm run po:check`)。Poedit などの翻訳の道具で直せることは README に書いた。
   - Rust のエラーの文 (`Cannot move column further` など) は、Emacs と同じく訳さない。
     画面の文 (メニュー、`message`) を訳すことになったら、複数形や語順を扱える Fluent (`fluent-rs`) と比べて決める。
 

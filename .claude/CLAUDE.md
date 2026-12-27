@@ -75,6 +75,7 @@ React から呼び出し可能な新しいバックエンド関数を追加:
 - ✅ 制御フロー: if, cond, case, and, or, when, unless
 - ✅ 変数バインディング: define, set!, let (名前付きも), let*, letrec
 - ✅ lambda (残りの引数も)、末尾の呼び出し
+- ✅ マクロ: define-syntax (syntax-rules)
 - ✅ リスト操作: quote, list, car, cdr, cons, append, length, map など
 - ✅ 型チェック: number?, string?, symbol? など
 - ✅ エディタの操作と, Lisp でのカスタマイズ (define-command, global-set-key, local-set-key, 初期設定ファイル `~/.rseditor`, load)
@@ -90,7 +91,6 @@ React から呼び出し可能な新しいバックエンド関数を追加:
 - ✅ 字下げ (Emacs の scheme-mode と emacs-lisp-mode と同じ) と, 括弧の強調
 
 ### TODO
-- [ ] マクロ: define-syntax
 - [ ] ドット対 (リストは, 今は要素の配列を共有する `List` (`value.rs`) で持つ。写すこと, `cdr`, `cons` (前の空きを使う) は, 配列を写さない)
 - [ ] エディタ内のコメント（既にパースされているが）
 - [ ] 行番号付きのより良いエラーメッセージ

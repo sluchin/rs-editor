@@ -152,7 +152,8 @@ struct VisualLine {
 /// 行 `line` を始めとする, 画面の 1 行を作ります.
 fn visual_line(buffer: &Buffer, line: usize) -> VisualLine {
     let point = buffer.point();
-    if !buffer.has_invisible() {
+    let previews = buffer.previews();
+    if !buffer.has_invisible() && previews.is_empty() {
         let start = buffer.line_start_position(line);
         let text = buffer.line_text(line);
         let end = start + text.chars().count();
@@ -177,6 +178,14 @@ fn visual_line(buffer: &Buffer, line: usize) -> VisualLine {
             if pos == point && cursor.is_none() {
                 cursor = Some(text.chars().count());
             }
+            // 表示だけの置き換え (始めの位置に出して, 置き換える文字は出さない)
+            if let Some((_, _, shown)) = previews.iter().find(|p| p.0 == pos) {
+                changed = true;
+                text.push_str(shown);
+            }
+            if previews.iter().any(|p| p.0 <= pos && pos < p.1) {
+                continue;
+            }
             if buffer.invisible_at(pos) {
                 changed = true;
                 if !hidden_run && buffer.ellipsis_at(pos) {
@@ -190,6 +199,11 @@ fn visual_line(buffer: &Buffer, line: usize) -> VisualLine {
         }
         if end == point && cursor.is_none() {
             cursor = Some(text.chars().count());
+        }
+        // 行の終わりに足す置き換え
+        if let Some((_, _, shown)) = previews.iter().find(|p| p.0 == end) {
+            changed = true;
+            text.push_str(shown);
         }
         // 改行が隠れていれば, 次の行も同じ行
         if current + 1 < buffer.line_count() && buffer.invisible_at(end) {

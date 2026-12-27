@@ -3084,6 +3084,7 @@ dependencies = [
  "fancy-regex",
  "flate2",
  "gettext",
+ "libc",
  "log",
  "polib",
  "regex",

@@ -625,6 +625,26 @@ impl<U: Host> EditorHost<U> {
                 Value::Nil
             }
             "buffer-read-only" => Value::Boolean(ed.current_buffer().read_only()),
+            "set-preview-overlays" => {
+                let mut previews = Vec::new();
+                if let Some(Value::List(items)) = args.first() {
+                    for item in items.iter() {
+                        let Value::List(entry) = item else {
+                            continue;
+                        };
+                        if let [Value::Number(from), Value::Number(to), Value::String(text)] =
+                            &**entry
+                        {
+                            // 位置は 1 から
+                            let start = (*from as usize).saturating_sub(1);
+                            let end = (*to as usize).saturating_sub(1);
+                            previews.push((start, end, text.clone()));
+                        }
+                    }
+                }
+                ed.current_buffer_mut().set_previews(previews);
+                Value::Nil
+            }
             "text-scale--amount" => Value::Number(f64::from(ed.current_buffer().text_scale())),
             "text-scale--set" => {
                 let amount = number(op, args, 0)? as i32;

@@ -3,11 +3,14 @@
 //! docstring は, 変数 `help-language` の言語の翻訳があれば, 翻訳を返します ([`po`]).
 //! 元の docstring (英語) は, 引数 RAW を真にすると返します.
 
+use std::sync::Arc;
+
 use crate::error::Error;
 use crate::register;
 use crate::scheme::builtin_docs;
 use crate::scheme::builtins::fixed;
 use crate::scheme::evaluator::Machine;
+use crate::scheme::macros::Macro;
 use crate::scheme::po;
 use crate::scheme::registry::Registry;
 use crate::scheme::value::Value;
@@ -102,6 +105,14 @@ pub fn register(registry: &mut Registry) {
     );
 }
 
+/// 手続きでなく, マクロの名前なら, そのマクロ.
+fn macro_only(machine: &Machine, name: &str) -> Option<Arc<Macro>> {
+    match machine.evaluator.global().get(name) {
+        Some(_) => None,
+        None => machine.evaluator.macro_named(name),
+    }
+}
+
 /// `(documentation FUNCTION [RAW])`: 手続きの docstring を返します.
 ///
 /// # Arguments
@@ -120,6 +131,14 @@ fn documentation(machine: &mut Machine, _name: &str, args: Vec<Value>) -> Result
         [function, raw] => (function.clone(), flag(Some(raw))),
         _ => return Err("documentation expects 1 or 2 arguments".to_string().into()),
     };
+    if let Value::Symbol(name) = &function {
+        if let Some(found) = macro_only(machine, name) {
+            let doc = found
+                .doc()
+                .map(|doc| translate(machine, Some(format!("function:{name}")), doc, raw));
+            return Ok(substituted(machine, doc, raw));
+        }
+    }
     let doc = match resolve(machine, function)? {
         (Value::Lambda(lambda), name) => lambda
             .docstring()
@@ -299,6 +318,12 @@ fn help_function_arglist(
 ) -> Result<Value, Error> {
     // 引数の名前の記号のリスト (残りの引数は &rest の後). 組み込みの手続きは, 分からないので #t
     let [function] = fixed::<1>(name, args)?;
+    // マクロの引数は, パターンで決まるので, 組み込みと同じく, 分からない
+    if let Value::Symbol(symbol) = &function {
+        if macro_only(machine, symbol).is_some() {
+            return Ok(Value::Boolean(true));
+        }
+    }
     match resolve(machine, function)? {
         (Value::Lambda(lambda), _) => {
             let mut params: Vec<Value> = lambda.params.iter().cloned().map(Value::Symbol).collect();
@@ -354,10 +379,13 @@ fn fboundp(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value,
     let Value::Symbol(symbol) = symbol else {
         return Err("fboundp expects a symbol".to_string().into());
     };
-    Ok(Value::Boolean(matches!(
-        machine.evaluator.global().get(&symbol),
-        Some(Value::Lambda(_) | Value::Function(_))
-    )))
+    Ok(Value::Boolean(
+        macro_only(machine, &symbol).is_some()
+            || matches!(
+                machine.evaluator.global().get(&symbol),
+                Some(Value::Lambda(_) | Value::Function(_))
+            ),
+    ))
 }
 
 /// `(boundp SYMBOL)`: 一番外側の環境に, 名前があるか (手続きも含む) を調べます.
@@ -462,7 +490,11 @@ fn symbol_file(machine: &mut Machine, _name: &str, args: Vec<Value>) -> Result<V
 /// `()`
 fn mapatoms(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
     let [function] = fixed::<1>(name, args)?;
-    for symbol in machine.evaluator.global().names() {
+    let mut names = machine.evaluator.global().names();
+    names.extend(machine.evaluator.macro_names());
+    names.sort();
+    names.dedup();
+    for symbol in names {
         machine.apply(function.clone(), vec![Value::Symbol(symbol)])?;
     }
     Ok(Value::Nil)

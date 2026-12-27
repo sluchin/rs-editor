@@ -25,6 +25,8 @@ export interface MinibufferInputState {
   input: string
   /** Tab で補完する候補 (無ければ補完しない). */
   completions?: readonly string[]
+  /** 入力が変わるたびに, エディタに知らせるか. */
+  preview?: boolean
   /** Tab で補完する関数 (ファイルの名前など, 候補を入力から探すとき. `completions` より先に使う). */
   complete?: (input: string) => Promise<Completion>
   /** M-p と M-n で出す, 入力の履歴 (新しい順). */

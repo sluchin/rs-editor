@@ -1,7 +1,7 @@
 //! Scheme の評価器. 定義 (`define`) は, アプリが持ち続ける評価器の環境に覚えます.
 //!
 //! - 特別な形: `quote` (`'`), `if`, `define`, `set!`, `lambda`, `begin`, `let` (名前付きも), `let*`, `letrec`,
-//!   `cond`, `case`, `and`, `or`, `when`, `unless`, `unwind-protect`, `define-command`.
+//!   `cond`, `case`, `and`, `or`, `when`, `unless`, `unwind-protect`, `define-command`, `define-syntax`.
 //! - テスト ([`ert`]): `ert-deftest`, `should`, `should-not`, `should-error`, `skip-unless`.
 //! - 組み込みの手続きは [`builtins`].
 //! - 末尾の呼び出しは, 深さを使いません. それ以外の入れ子は, [`MAX_DEPTH`] までです.
@@ -18,6 +18,7 @@ use crate::scheme::ert::{self, ErtTest};
 use crate::scheme::hooks;
 use crate::scheme::host::{Host, NoHost};
 use crate::scheme::loadup;
+use crate::scheme::macros::Macro;
 
 /// `message` の記録の行数の上限.
 const MESSAGE_LOG_MAX: usize = 1000;
@@ -66,6 +67,8 @@ pub struct Evaluator {
     tests: Mutex<Vec<ErtTest>>,
     /// 変数の docstring (`(define name value "doc")`. Emacs の `variable-documentation`).
     variable_docs: Mutex<HashMap<String, String>>,
+    /// `define-syntax` で定義したマクロ (どこで定義しても, 全体で使える).
+    macros: Mutex<HashMap<String, Arc<Macro>>>,
     /// 名前を定義したファイル (読み込んでいるファイルの, 一番外側の `define`. Emacs の `symbol-file`).
     symbol_files: Mutex<HashMap<String, String>>,
     /// `message` が出した文 (Emacs の `*Messages*`). 古いものから.
@@ -141,6 +144,7 @@ impl Evaluator {
             features: Mutex::new(vec!["ert".to_string()]),
             tests: Mutex::new(Vec::new()),
             variable_docs: Mutex::new(HashMap::new()),
+            macros: Mutex::new(HashMap::new()),
             symbol_files: Mutex::new(HashMap::new()),
             message_log: Mutex::new(Vec::new()),
             default_directory: Mutex::new(None),
@@ -307,6 +311,16 @@ impl Evaluator {
     /// 環境.
     pub fn global(&self) -> &Env {
         &self.global
+    }
+
+    /// `define-syntax` で定義したマクロ. 同じ名前の変数があれば, 変数が勝ちます.
+    pub(crate) fn macro_named(&self, name: &str) -> Option<Arc<Macro>> {
+        self.macros.lock_recover().get(name).cloned()
+    }
+
+    /// マクロの名前.
+    pub(crate) fn macro_names(&self) -> Vec<String> {
+        self.macros.lock_recover().keys().cloned().collect()
     }
 
     /// 変数の docstring を返します (Emacs の `(documentation-property name 'variable-documentation)`).
@@ -692,7 +706,12 @@ impl<'a> Machine<'a> {
                 // 呼ぶ手続きの記号が無いのは, void-function
                 if let Value::Symbol(name) = &items[0] {
                     if env.get(name).is_none() {
-                        return Err(Error::void_function(name));
+                        // 手続きが無ければ, マクロを展開して評価する
+                        let Some(found) = self.evaluator.macro_named(name) else {
+                            return Err(Error::void_function(name));
+                        };
+                        let expansion = found.expand(name, &items[1..])?;
+                        return Ok(Step::Tail(expansion, env.clone()));
                     }
                 }
                 let procedure = self.eval(&items[0], env)?;
@@ -898,6 +917,7 @@ impl<'a> Machine<'a> {
                 _ => return Err("if expects 2 or 3 arguments".to_string().into()),
             },
             "define" => Step::Done(Value::Symbol(self.define(args, env)?)),
+            "define-syntax" => Step::Done(Value::Symbol(self.define_syntax(args, env)?)),
             "define-command" => {
                 let name = self.define(args, env)?;
                 match env.get(&name) {
@@ -1081,6 +1101,34 @@ impl<'a> Machine<'a> {
             }
         }
         Ok(name)
+    }
+
+    /// `(define-syntax 名前 (syntax-rules ...) [docstring])` で, マクロを定義します.
+    fn define_syntax(&mut self, args: &[Value], env: &Env) -> Result<String, Error> {
+        let (name, spec, doc) = match args {
+            [Value::Symbol(name), spec] => (name, spec, None),
+            [Value::Symbol(name), spec, Value::String(doc)] => (name, spec, Some(doc.clone())),
+            _ => {
+                return Err("define-syntax expects a name and syntax-rules"
+                    .to_string()
+                    .into())
+            }
+        };
+        if env.get(name).is_some() {
+            return Err(format!("define-syntax: {name} is already defined").into());
+        }
+        let found = Arc::new(Macro::new(spec, doc)?);
+        self.evaluator
+            .macros
+            .lock_recover()
+            .insert(name.clone(), found);
+        if let Some(file) = self.load_files.last() {
+            self.evaluator
+                .symbol_files
+                .lock_recover()
+                .insert(name.clone(), file.clone());
+        }
+        Ok(name.clone())
     }
 
     /// `define` の値を, 環境に入れます ([`Machine::define`] の中身).

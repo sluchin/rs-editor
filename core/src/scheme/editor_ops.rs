@@ -285,6 +285,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("kill-emacs", &[Kind::Any], 0),
     ("frame--suspend", &[], 0),
     ("frame--set-text-scale", &[Kind::Number], 1),
+    ("set-preview-overlays", &[Kind::Any], 1),
     ("text-scale--amount", &[], 0),
     ("text-scale--set", &[Kind::Number], 1),
     ("toggle-project-tree", &[Kind::Any, Kind::Any], 0),

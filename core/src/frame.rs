@@ -61,6 +61,17 @@ pub struct TokenFrame {
     pub kind: &'static str,
 }
 
+/// 表示だけを置き換える範囲 (UTF-16 の位置).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct PreviewFrame {
+    /// 始め.
+    pub from: usize,
+    /// 終わり (含まない).
+    pub to: usize,
+    /// 出す文字.
+    pub text: String,
+}
+
 /// バッファの描く内容.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct BufferFrame {
@@ -86,6 +97,8 @@ pub struct BufferFrame {
     pub text_scale: i32,
     /// 強調する正規表現.
     pub highlights: Vec<HighlightFrame>,
+    /// 表示だけを置き換える範囲 (`string-rectangle` の入力中の結果).
+    pub previews: Vec<PreviewFrame>,
     /// シンタックスハイライトの字句 (言語があるバッファで, ウィンドウに出しているものだけ).
     pub tokens: Vec<TokenFrame>,
     /// メジャーモードの情報 (モードラインの名前, Lisp の方言, 字下げ).
@@ -171,6 +184,15 @@ impl FrameBuilder {
                 directory: buffer.directory().map(str::to_string),
                 arrow: buffer.overlay_arrow().map(|pos| buffer.utf16_position(pos)),
                 text_scale: buffer.text_scale(),
+                previews: buffer
+                    .previews()
+                    .iter()
+                    .map(|(from, to, text)| PreviewFrame {
+                        from: buffer.utf16_position(*from),
+                        to: buffer.utf16_position(*to),
+                        text: text.clone(),
+                    })
+                    .collect(),
                 highlights: buffer
                     .highlights()
                     .iter()

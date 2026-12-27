@@ -418,7 +418,9 @@ ARGS is ignored."
          (result (call-shell-command (string-append "info --subnodes -o - -f " (shell-quote-argument file)
                                                     " 2>&1")
                                      #f (dired--directory))))
-    (dired-aux--show-output (format "*info* (%s)" (dired--base-name file)) (cadr result))
+    (let ((buffer (format "*info* (%s)" (dired--base-name file))))
+      (dired-aux--show-output buffer (cadr result))
+      (with-current-buffer buffer (info--set-keys)))
     #f))
 
 (define dired-aux-print-command "lpr"

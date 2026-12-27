@@ -19,6 +19,8 @@ import { controlChars } from '../lib/controlChars'
 import type { DocEntry } from '../lib/docs'
 import {
   type Highlight,
+  type Preview,
+  previewReplacing,
   rectangleHighlighting,
   arrowHighlighting,
   regexpHighlighting,
@@ -38,6 +40,9 @@ const remote = Annotation.define<boolean>()
 
 /** 隠した所 (Lisp の `outline-flag-region`. Emacs と同じく `...` を出す). */
 const folding = codeFolding({ placeholderText: '...' })
+
+/** 置き換えが無いときの値. */
+const NO_PREVIEWS: readonly Preview[] = []
 
 /** 画面 (App) から, ウィンドウを動かす窓口. */
 export interface WindowHandle {
@@ -87,6 +92,8 @@ interface WindowViewProps {
   minorModes: readonly string[]
   /** 文字の大きさの段 (0 は元の大きさ. 1 段は 1.2 倍). */
   textScale?: number
+  /** 表示だけを置き換える範囲. */
+  previews?: readonly Preview[]
   /** 長い行を折り返さずに切るか (`truncate-lines`). */
   truncateLines?: boolean
   /** この桁以上に字下げした行は出さない (`selective-display`). */
@@ -144,6 +151,7 @@ export default function WindowView({
   mode,
   minorModes,
   textScale = 0,
+  previews = NO_PREVIEWS,
   truncateLines = true,
   selectiveDisplay = null,
   highlights,
@@ -209,6 +217,7 @@ export default function WindowView({
           regexpHighlighting(highlights),
           tokenHighlighting(tokens),
           rectangleHighlighting(rectangle),
+          previewReplacing(previews),
           arrowHighlighting(arrow),
         ]),
         // 本文はエディタが持つ. 日本語の変換中の文字のほかは, 自分で書き換えない
@@ -387,16 +396,18 @@ export default function WindowView({
 
   // 色付けが変わったら, 引き直す (矩形は, 内容が同じなら引き直さない)
   const rectangleKey = JSON.stringify(rectangle)
+  const previewKey = JSON.stringify(previews)
   useEffect(() => {
     ;(view.current as EditorView).dispatch({
       effects: underline.current.reconfigure([
         regexpHighlighting(highlights),
         tokenHighlighting(tokens),
         rectangleHighlighting(JSON.parse(rectangleKey) as [number, number][]),
+        previewReplacing(JSON.parse(previewKey) as Preview[]),
         arrowHighlighting(arrow),
       ]),
     })
-  }, [highlights, tokens, rectangleKey, arrow])
+  }, [highlights, tokens, rectangleKey, previewKey, arrow])
 
   // 選んでいるウィンドウに, フォーカスを移す (ミニバッファで聞いているあいだは, 移さない)
   useEffect(() => {

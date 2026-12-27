@@ -11,6 +11,7 @@ import {
   MatchDecorator,
   ViewPlugin,
   type ViewUpdate,
+  WidgetType,
 } from '@codemirror/view'
 
 /** 色付けする所 (Lisp の `(highlight-regexp REGEXP FACE SUBEXP)`). */
@@ -189,6 +190,52 @@ export function rectangleHighlighting(spans: readonly (readonly [number, number]
     const ranges = spans
       .filter(([from, to]) => from < to && to <= length)
       .map(([from, to]) => rectangleMark.range(from, to))
+    return Decoration.set(ranges, true)
+  })
+}
+
+/** 表示だけを置き換える範囲 (`string-rectangle` の入力中の結果). */
+export interface Preview {
+  /** 始め. */
+  from: number
+  /** 終わり (含まない). */
+  to: number
+  /** 出す文字. */
+  text: string
+}
+
+/** 置き換えて出す文字. */
+class PreviewWidget extends WidgetType {
+  constructor(readonly text: string) {
+    super()
+  }
+
+  toDOM(): HTMLElement {
+    const span = document.createElement('span')
+    span.className = 'cm-rectangle-preview'
+    span.textContent = this.text
+    return span
+  }
+}
+
+/**
+ * 本文を書き換えずに, 表示だけを置き換える拡張を作ります.
+ *
+ * @param previews - 置き換える範囲.
+ * @returns 拡張.
+ */
+export function previewReplacing(previews: readonly Preview[]) {
+  if (previews.length === 0) return []
+  return EditorView.decorations.of((view) => {
+    const length = view.state.doc.length
+    const ranges = previews
+      .filter(({ from, to }) => from <= to && to <= length)
+      .map(({ from, to, text }) => {
+        const widget = new PreviewWidget(text)
+        return from === to
+          ? Decoration.widget({ widget, side: 1 }).range(from)
+          : Decoration.replace({ widget }).range(from, to)
+      })
     return Decoration.set(ranges, true)
   })
 }

@@ -108,7 +108,8 @@
 ### ラムダ / 関数定義
 
 - `(lambda (args) body)`
-- `(define-syntax name transformer)`
+- `(define-syntax name (syntax-rules (literal ...) (pattern template) ...) "docstring")`: マクロを定義する (docstring は省ける)。
+  パターンには `...`、`_`、リテラルを書ける。衛生的なのはテンプレートが束縛する名前だけで、どこで定義したマクロも全体で使える
 
 ### 基本的なリスト操作
 
@@ -286,7 +287,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | 9 | ファイル, バッファ, dired, ブックマーク, シェル | - | - | - |
 | 10 | ウィンドウ | 1 | 1 | - |
 | 11 | ヘルプ, xref, info | - | - | - |
-| 12 | 入れない | 22 | 22 | - |
+| 12 | 入れない | 21 | 21 | - |
 
 #### 1. 土台: Rust のエディタの核 (ターミナルの ncurses でも動かすため)
 
@@ -350,7 +351,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 
 - rs-editor に当たる機能が無いので, 入れない。メール, フレーム (複数の窓枠), 日本語入力以外のテキスト変換, Emacs の案内の文書。
 
-### エディタの基本のコマンド (Lisp で書いたもの. 262 個. 実装済み 238 個: Lisp 238 個, Rust 0 個. Edwin にもある: 135 個)
+### エディタの基本のコマンド (Lisp で書いたもの. 262 個. 実装済み 239 個: Lisp 239 個, Rust 0 個. Edwin にもある: 135 個)
 
 | コマンド | Edwin | ライブラリ | 既定のキー | rs-editor | rs-editor のキー | 実装 | 計画 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -407,7 +408,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | `set-fill-column` | ◯ | simple | `C-x f` | 実装済み | `C-x f` | Lisp (`lisp/simple.scm`) | 済 |
 | `set-goal-column` | ◯ | simple | `C-x C-n` | 実装済み | `C-x C-n` | Lisp (`lisp/simple.scm`) | 済 |
 | `set-mark-command` | ◯ | simple | `C-@`, `C-SPC` | 実装済み | `C-SPC`, `C-@` | Lisp (`lisp/simple.scm`) | 済 |
-| `set-selective-display` | | simple | `C-x $` | 実装済み | | Lisp (`lisp/simple.scm`) | 済 |
+| `set-selective-display` | | simple | `C-x $` | 実装済み | `C-x $` | Lisp (`lisp/simple.scm`) | 済 |
 | `shell-command` | ◯ | simple | `M-!` | 実装済み | `M-!` | Lisp (`lisp/simple.scm`) | 済 |
 | `shell-command-on-region` | ◯ | simple | `M-\|` | 実装済み | `M-\|` | Lisp (`lisp/simple.scm`) | 済 |
 | `split-line` | ◯ | simple | `C-M-o` | 実装済み | `C-M-o` | Lisp (`lisp/simple.scm`) | 済 |
@@ -565,7 +566,7 @@ Emacs 30.2 の組み込みのコマンド (C で書いたもの) と, エディ�
 | `dired-jump` | | dired | `C-x C-j` | 実装済み | `C-x C-j` | Lisp (`lisp/dired.scm`) | 済 |
 | `dired-jump-other-window` | | dired | `C-x 4 C-j` | 実装済み | `C-x 4 C-j` | Lisp (`lisp/dired.scm`) | 済 |
 | `dired-other-frame` | ◯ | dired | `C-x 5 d` | 実装済み | `C-x 5 d` | Lisp (`lisp/dired.scm`) | 済 |
-| `dired-other-tab` | | dired | `C-x t d` | | | | 12 |
+| `dired-other-tab` | | dired | `C-x t d` | 実装済み | `C-x t d` | Lisp (`lisp/tab-bar.scm`) | 済 |
 | `dired-other-window` | ◯ | dired | `C-x 4 d` | 実装済み | `C-x 4 d` | Lisp (`lisp/dired.scm`) | 済 |
 | `bookmark-bmenu-list` | | bookmark | `C-x r l` | 実装済み | `C-x r l` | Lisp (`lisp/bookmark.scm`) | 済 |
 | `bookmark-jump` | | bookmark | `C-x r b` | 実装済み | `C-x r b` | Lisp (`lisp/bookmark.scm`) | 済 |

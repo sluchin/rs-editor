@@ -111,6 +111,7 @@ pub fn is_waiting_input(input: &Input) -> bool {
     matches!(
         input,
         Input::Point { .. }
+            | Input::Minibuffer { .. }
             | Input::SelectTab { .. }
             | Input::MoveTab { .. }
             | Input::CloseTab { .. }

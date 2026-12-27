@@ -78,6 +78,23 @@ describe('WindowView', () => {
     expect(editor().state.selection.main.head).toBe(16)
   })
 
+  it('表示だけを置き換える範囲を, 出すこと', () => {
+    const { view, editor, rerender } = setup({ entry: entryOf('abcd\nef'), minorModes: [] })
+    const shown = () =>
+      [...view.container.querySelectorAll('.cm-rectangle-preview')].map((n) => n.textContent)
+    rerender({
+      previews: [
+        { from: 1, to: 3, text: 'XY' },
+        { from: 7, to: 7, text: 'Z' },
+        { from: 90, to: 91, text: 'out' },
+      ],
+    })
+    expect(shown()).toEqual(['XY', 'Z'])
+    expect(editor().state.doc.toString()).toBe('abcd\nef')
+    rerender({ previews: [] })
+    expect(shown()).toEqual([])
+  })
+
   it('文字の大きさの段を, 倍率にすること', () => {
     const { view, rerender } = setup({})
     const container = view.container.querySelector('.code-editor-container') as HTMLElement

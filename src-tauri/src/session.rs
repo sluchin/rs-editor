@@ -4,6 +4,7 @@
 //! 問い (`read-string`, `completing-read`, `read-key` など) と, 画面だけの操作 (色, フォント, スクロール) は,
 //! 画面に頼みます ([`Front`]). Tauri に依存する部分 (イベントとスレッド) は [`crate::commands`] に置きます.
 
+use rseditor_core::command_loop::minibuffer_changed;
 use rseditor_core::error::Error;
 use std::collections::VecDeque;
 use std::path::Path;
@@ -114,6 +115,11 @@ pub enum Input {
         from: usize,
         /// 動かした先の番号 (1 から).
         to: usize,
+    },
+    /// 問いの入力が変わった (`string-rectangle` の結果を見せる).
+    Minibuffer {
+        /// 入力.
+        input: String,
     },
     /// タブを閉じる (タブの行の「×」から).
     CloseTab {
@@ -367,6 +373,7 @@ impl<F: Front> SessionUi<F> {
                 }
                 #[rustfmt::skip]
                 Input::Completions { items, selected, width } => completions_code(&items, selected, width),
+                Input::Minibuffer { input } => minibuffer_changed(&input),
                 Input::SelectTab { number } => format!("(tab-bar-select-tab {number})"),
                 Input::MoveTab { from, to } => format!("(tab-bar-move-tab-to {from} {to})"),
                 Input::CloseTab { number } => format!("(tab-close {number})"),
@@ -390,6 +397,12 @@ impl<F: Front> Host for SessionUi<F> {
     ) -> Result<Value, Error> {
         if !matches!(op, "read-string" | "read-file-name" | "completing-read") {
             return self.call(op, args);
+        }
+        // 入力を知らせる関数があれば, 画面に, 変わるたびに知らせてもらう (7 つ目の引数)
+        let mut args = args;
+        if op == "read-string" && eval("(if minibuffer-change-function 1 0)")?.ends_with('1') {
+            args.resize(6, Value::Nil);
+            args.push(Value::Boolean(true));
         }
         self.send_frame();
         let answer = self
@@ -689,6 +702,8 @@ impl<F: Front> Session<F> {
             Input::MoveTab { from, to } => {
                 self.eval_showing_error(&format!("(tab-bar-move-tab-to {from} {to})"));
             }
+            // 問いが済んだ後に届いた入力は, 捨てる
+            Input::Minibuffer { .. } => {}
             Input::CloseTab { number } => {
                 self.eval_showing_error(&format!("(tab-close {number})"));
             }

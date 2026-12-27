@@ -1145,3 +1145,35 @@ fn test_frame_carries_truncate_lines_and_selective_display() {
     key(&mut session, "C-u 2 C-x $");
     assert_eq!(last(&front).selective_display, Some(2));
 }
+
+#[test]
+fn test_string_rectangle_previews_what_is_typed() {
+    let (mut session, front) = setup();
+    for c in ["a", "b", "c", "d"] {
+        key(&mut session, c);
+    }
+    key(&mut session, "C-a C-SPC C-f C-f");
+    front
+        .answers
+        .lock()
+        .unwrap()
+        .push_back(Value::String("XYZ".to_string()));
+    // 問いを待つ間に, 入力が届く
+    front.waiting.lock().unwrap().push(Input::Minibuffer {
+        input: "X\"\\".to_string(),
+    });
+    let before = front.frames.lock().unwrap().len();
+    key(&mut session, "C-x r t");
+    let frames = front.frames.lock().unwrap()[before..].to_vec();
+    assert!(frames.iter().any(|frame| frame.buffers.iter().any(|b| b
+        .previews
+        .iter()
+        .any(|p| p.text == "X\"\\" && p.to == p.from + 2))));
+    // 答えた後は, 置き換えを残さない
+    let last = last(&front);
+    assert!(last.buffers.iter().all(|b| b.previews.is_empty()));
+    // 答えた後に届いた入力は, 捨てる
+    session.handle(Input::Minibuffer {
+        input: "late".to_string(),
+    });
+}

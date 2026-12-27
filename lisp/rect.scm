@@ -109,6 +109,34 @@ DELETE is true to delete the columns first."
   (if delete (rect--delete-line left right #f))
   (insert string))
 
+(define rectangle-preview #t
+  "Non-nil means `string-rectangle' shows the result while the string is typed.")
+
+(define (rect--preview start end string)
+  "Show the rectangle from START to END as it would be with STRING, without changing the buffer."
+  (let ((overlays '()))
+    (apply-on-rectangle
+     (lambda (left right)
+       (let* ((column (move-to-column left))
+              (from (point))
+              (to (begin (move-to-column right) (point))))
+         (set! overlays
+               (cons (list from to (string-append (simple--spaces (max 0 (- left column))) string))
+                     overlays))))
+     start end)
+    (set-preview-overlays (reverse overlays))))
+
+(define (rect--read-string start end)
+  "Read the string for `string-rectangle', showing the result between START and END while it is typed."
+  (let ((buffer (buffer-name)))
+    (when rectangle-preview
+      (set! minibuffer-change-function
+            (lambda (string) (with-current-buffer buffer (rect--preview start end string)))))
+    (unwind-protect
+        (read-string "String rectangle: ")
+      (set! minibuffer-change-function #f)
+      (with-current-buffer buffer (set-preview-overlays '())))))
+
 (define-command (string-rectangle . args)
   "Replace rectangle contents with STRING on each line.
 The length of STRING need not be the same as the rectangle width.
@@ -118,7 +146,7 @@ ARGS is optionally the start, the end and the string."
          (end (if (null? args) (region-end) (cadr args)))
          (string (if (and (pair? args) (pair? (cdr args)) (pair? (cddr args)))
                      (caddr args)
-                     (read-string "String rectangle: "))))
+                     (rect--read-string start end))))
     (goto-char (apply-on-rectangle rect--string-line start end string #t))
     #f))
 

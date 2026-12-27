@@ -142,6 +142,8 @@ pub struct Buffer {
     /// 見えない文字の範囲 (Emacs のテキストプロパティ `invisible`. 0 から数え, 終わりは含まない. 小さい順で重ならない).
     /// 3 つ目は, 隠した所に `...` を出すか (`outline-flag-region` は出し, テキストプロパティは出さない).
     invisible: Vec<(usize, usize, bool)>,
+    /// 本文を書き換えずに, 表示だけを置き換える範囲 (1 行の中. 始め, 終わり, 出す文字. 小さい順).
+    previews: Vec<(usize, usize, String)>,
     /// 行を変えるまで効かない, 書き換えられない範囲 (Emacs の wdired は, 変更の前に呼ぶ `before-change-functions` で,
     /// その行の保護を付けるので, 行の最初の変更だけは通る).
     read_only_lazy: Vec<ReadOnlyRange>,
@@ -230,6 +232,7 @@ impl Buffer {
             markers: Vec::new(),
             read_only_text: Vec::new(),
             invisible: Vec::new(),
+            previews: Vec::new(),
             read_only_lazy: Vec::new(),
             inhibit_text_read_only: false,
             point_at_boundary: None,
@@ -698,6 +701,16 @@ impl Buffer {
             }
         }
         self.invisible = merged;
+    }
+
+    /// 表示だけを置き換える範囲を決めます (空なら, 置き換えをやめる).
+    pub fn set_previews(&mut self, previews: Vec<(usize, usize, String)>) {
+        self.previews = previews;
+    }
+
+    /// 表示だけを置き換える範囲.
+    pub fn previews(&self) -> &[(usize, usize, String)] {
+        &self.previews
     }
 
     /// 位置の文字が, 見えないか (Emacs の `invisible-p`).
@@ -1252,6 +1265,8 @@ impl Buffer {
             }
         }
         // 入れた文字は見える (Emacs の `insert` は, 性質を引き継がない). 範囲の中に入れたら, 範囲を 2 つに分ける
+        // 表示の置き換えは, 書き換えた所より前のものだけ残す
+        self.previews.retain(|p| p.1 <= pos);
         self.invisible = std::mem::take(&mut self.invisible)
             .into_iter()
             .flat_map(|(from, to, e)| {
@@ -1298,6 +1313,7 @@ impl Buffer {
         self.mark.iter_mut().for_each(shift);
         self.mark_ring.iter_mut().for_each(shift);
         self.markers.iter_mut().flatten().for_each(shift);
+        self.previews.retain(|p| p.1 <= from);
         for range in self
             .read_only_text
             .iter_mut()

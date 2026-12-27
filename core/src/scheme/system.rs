@@ -65,6 +65,7 @@ pub fn register(registry: &mut Registry) {
         "make-temp-file" => sys_make_temp_file,
         "delete-file" => sys_delete_file,
         "rename-file" => sys_rename_file,
+        "get-free-disk-space" => get_free_disk_space,
         "directory-files" => sys_directory_files,
         "copy-file" => sys_copy_file,
         "add-name-to-file" => sys_add_name_to_file,
@@ -1568,4 +1569,52 @@ pub fn browse_url(program: &str, url: &str) -> Result<(), Error> {
     // 終わったプログラムを片付ける
     std::thread::spawn(move || child.wait());
     Ok(())
+}
+
+/// `(get-free-disk-space DIR)`: DIR のあるファイルシステムの空きを, `1.5 GiB` のような文字列で返します (分からなければ `#f`).
+fn get_free_disk_space(
+    _machine: &mut Machine,
+    name: &str,
+    args: Vec<Value>,
+) -> Result<Value, Error> {
+    let [directory] = fixed::<1>(name, args)?;
+    let Value::String(directory) = directory else {
+        return Err("get-free-disk-space expects a string".to_string().into());
+    };
+    Ok(free_bytes(&directory).map_or(Value::Boolean(false), |n| Value::String(iec_size(n))))
+}
+
+/// 一般の利用者が使える空きのバイト数.
+#[cfg(unix)]
+fn free_bytes(directory: &str) -> Option<u64> {
+    let path = std::ffi::CString::new(directory).ok()?;
+    let mut stats = std::mem::MaybeUninit::<libc::statvfs>::uninit();
+    // SAFETY: path は NUL で終わる文字列, stats は statvfs が書く領域.
+    let result = unsafe { libc::statvfs(path.as_ptr(), stats.as_mut_ptr()) };
+    // SAFETY: statvfs が 0 を返したら, stats は埋まっている.
+    (result == 0).then(|| unsafe {
+        let stats = stats.assume_init();
+        stats.f_bavail * stats.f_frsize
+    })
+}
+
+/// Unix のほかでは, 分からない.
+#[cfg(not(unix))]
+fn free_bytes(_directory: &str) -> Option<u64> {
+    None
+}
+
+/// バイト数を, Emacs の `file-size-human-readable-iec` と同じ形にします.
+pub fn iec_size(bytes: u64) -> String {
+    let units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB"];
+    let mut size = bytes as f64;
+    let mut unit = 0;
+    while size >= 1024.0 && unit + 1 < units.len() {
+        size /= 1024.0;
+        unit += 1;
+    }
+    // 10 未満で, 端数があれば, 小数第 1 位まで
+    let tenths = (size * 10.0).round() as u64 % 10;
+    let digits = usize::from(size < 10.0 && tenths != 0);
+    format!("{size:.digits$} {}", units[unit])
 }

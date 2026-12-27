@@ -3,6 +3,7 @@
 //! 評価器は, 別のスレッドでコマンドを動かし, 画面の要る操作で止まって, キーが来るのを待ちます.
 //! ここでは, その場で画面を描き, キーを読んで,答えを返します.
 
+use rseditor_core::command_loop::minibuffer_changed;
 use rseditor_core::error::Error;
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -183,6 +184,18 @@ impl UiHost {
         completion: Completion,
         history: &HistoryArgs,
     ) -> Result<String, Error> {
+        self.read_line_watching(prompt, initial, completion, history, &|_| {})
+    }
+
+    /// ミニバッファで 1 行を読みます. 入力が変わるたびに, `changed` を呼ぶ.
+    fn read_line_watching(
+        &self,
+        prompt: &str,
+        initial: &str,
+        completion: Completion,
+        history: &HistoryArgs,
+        changed: &dyn Fn(&str),
+    ) -> Result<String, Error> {
         let mut input: Vec<char> = initial.chars().collect();
         let mut cursor = input.len();
         let defaults = &history.defaults;
@@ -199,8 +212,14 @@ impl UiHost {
         let mut navigator = Navigator::starting_at(history.start, initial, &items);
         // 直前の行の編集 (続けて切った文字はまとめ, `M-y` は `C-y` の後だけ効く)
         let mut last = LastEdit::Other;
+        // 入力が変わるたびに知らせる (始めの入力も)
+        let mut told = None;
         loop {
             let text: String = input.iter().collect();
+            if told.as_ref() != Some(&text) {
+                changed(&text);
+                told = Some(text.clone());
+            }
             self.draw(Some(&Minibuffer {
                 prompt,
                 input: &text,
@@ -425,20 +444,35 @@ pub(crate) fn text(args: &[Value], i: usize) -> String {
 }
 
 impl Host for UiHost {
+    fn call_waiting(
+        &self,
+        op: &str,
+        args: Vec<Value>,
+        eval: &dyn Fn(&str) -> Result<String, Error>,
+    ) -> Result<Value, Error> {
+        if op != "read-string" {
+            return self.call(op, args);
+        }
+        self.read_line_watching(
+            &text(&args, 0),
+            &text(&args, 1),
+            Completion::None,
+            &HistoryArgs::from_args(&args, 2),
+            &|input| {
+                if let Err(e) = eval(&minibuffer_changed(input)) {
+                    self.state().message = e.to_string();
+                }
+            },
+        )
+        .map(Value::String)
+    }
+
     fn call(&self, op: &str, args: Vec<Value>) -> Result<Value, Error> {
         match op {
             "message" => {
                 self.state().message = text(&args, 0);
                 Ok(Value::Nil)
             }
-            "read-string" => self
-                .read_line(
-                    &text(&args, 0),
-                    &text(&args, 1),
-                    Completion::None,
-                    &HistoryArgs::from_args(&args, 2),
-                )
-                .map(Value::String),
             "read-file-name" => self
                 .read_line(
                     &text(&args, 0),

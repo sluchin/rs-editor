@@ -262,6 +262,10 @@ function App() {
     items?: readonly string[],
   ): Promise<string> =>
     new Promise((resolve, reject) => {
+      // 結果を見せる問いは, 始めの入力も知らせる
+      if (state.mode === 'input' && state.preview) {
+        void sendInput({ kind: 'minibuffer', input: state.input })
+      }
       setInputState(state.mode === 'input' ? state : null)
       setQuestion({ state, history, items, resolve, reject })
     })
@@ -314,6 +318,7 @@ function App() {
             defaults: stringList(args[3]),
             historyPos: start,
             historySaved: input,
+            preview: args[6] === true,
           },
           history,
           items,
@@ -704,6 +709,7 @@ function App() {
                     mode={mode}
                     minorModes={b.minor_modes}
                     textScale={b.text_scale}
+                    previews={b.previews}
                     truncateLines={frame.truncate_lines}
                     selectiveDisplay={frame.selective_display}
                     highlights={toHighlights(b.highlights)}
@@ -746,7 +752,10 @@ function App() {
           </div>
           <Minibuffer
             state={minibufferState}
-            onInputChange={(value, state) => setInputState({ ...state, input: value })}
+            onInputChange={(value, state) => {
+              if (state.preview) void sendInput({ kind: 'minibuffer', input: value })
+              setInputState({ ...state, input: value })
+            }}
             onSubmit={handleSubmit}
             onCancel={handleCancel}
             onQueryKey={handleQueryKey}

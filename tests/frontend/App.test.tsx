@@ -591,6 +591,19 @@ describe('App (問い)', () => {
     await reply(id)
   })
 
+  it('read-string: 結果を見せる問いは, 入力が変わるたびに知らせること', async () => {
+    const view = await setup()
+    const sent = () =>
+      inputs()
+        .filter((input) => (input as { kind: string }).kind === 'minibuffer')
+        .map((input) => (input as { input: string }).input)
+    const id = ask('read-string', ['String: ', 'a', null, null, null, null, true])
+    fireEvent.change(minibufferInput(view), { target: { value: 'ab' } })
+    expect(sent()).toEqual(['a', 'ab'])
+    fireEvent.keyDown(minibufferInput(view), { key: 'Enter' })
+    expect(await reply(id)).toMatchObject({ value: 'ab' })
+  })
+
   it('read-string: M-n で核が渡した既定の値を出すこと', async () => {
     const view = await setup()
     const id = ask('read-string', ['Name: ', '', 'minibuffer', ['dflt', 1]])
