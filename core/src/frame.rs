@@ -3,12 +3,12 @@
 //! コマンドの後に作って, 画面に送ります. 本文は, 前に送ったバッファなら変更だけ (UTF-16 の位置) を,
 //! 初めて送るバッファと, 読み直したバッファは全体を送ります.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use serde::Serialize;
 
 use crate::buffer::{Changes, Highlight, TextChange};
-use crate::editor::Editor;
+use crate::editor::{Editor, WindowConfiguration};
 use crate::mode::ModeInfo;
 use crate::search::translate_js;
 use crate::syntax::Dialect;
@@ -132,11 +132,58 @@ pub struct Frame {
     pub selective_display: Option<usize>,
 }
 
-/// 描く内容を作るもの (前に本文を送ったバッファを覚える).
+/// フレームに出すもの: ウィンドウの分け方と, ウィンドウごとのバッファ.
+struct View {
+    /// フレームの名前.
+    name: String,
+    /// ウィンドウの設定.
+    windows: WindowConfiguration,
+    /// タブの名前.
+    tabs: Vec<String>,
+    /// 選んでいるタブの番号.
+    tab: usize,
+}
+
+impl View {
+    /// 全てのフレームに出すもの (選んでいるフレームが先頭).
+    fn all(editor: &Editor) -> Vec<View> {
+        let ids = editor.window_list();
+        let shown = |w: usize| (w, editor.window_buffer(w).unwrap_or_default().to_string());
+        let mut views = vec![View {
+            name: editor.selected_frame(),
+            windows: WindowConfiguration {
+                layout: editor.layout().clone(),
+                window_buffers: ids.into_iter().map(shown).collect(),
+                selected: editor.selected_window(),
+            },
+            tabs: editor.tab_bar().0.to_vec(),
+            tab: editor.tab_bar().1,
+        }];
+        for frame in editor.other_frames() {
+            let windows = frame
+                .configuration
+                .and_then(|id| editor.window_configuration(id));
+            views.extend(windows.map(|windows| View {
+                name: frame.name,
+                windows,
+                tabs: frame.tabs,
+                tab: frame.tab,
+            }));
+        }
+        views
+    }
+
+    /// バッファを出しているか.
+    fn shows(&self, name: &str) -> bool {
+        self.windows.window_buffers.values().any(|b| b == name)
+    }
+}
+
+/// 描く内容を作るもの (フレームごとに, 前に本文を送ったバッファを覚える).
 #[derive(Debug, Default)]
 pub struct FrameBuilder {
-    /// 本文を送ったバッファの名前.
-    sent: HashSet<String>,
+    /// フレームの名前ごとの, 本文を送ったバッファの名前 (送った後の変更は, 全て送ってある).
+    sent: HashMap<String, HashSet<String>>,
 }
 
 impl FrameBuilder {
@@ -150,122 +197,182 @@ impl FrameBuilder {
         self.sent.clear();
     }
 
-    /// 描く内容を作ります. ウィンドウに出しているバッファの変更を取り出す.
+    /// フレームの本文を送り直すようにします (そのフレームの画面を作り直したとき).
+    ///
+    /// # Arguments
+    ///
+    /// * `frame` - フレームの名前.
+    pub fn reset_frame(&mut self, frame: &str) {
+        self.sent.remove(frame);
+    }
+
+    /// 選んでいるフレームの描く内容を作ります. ウィンドウに出しているバッファの変更を取り出す.
     ///
     /// # Arguments
     ///
     /// * `editor` - エディタ.
     /// * `message` - エコー領域の文字.
     pub fn build(&mut self, editor: &mut Editor, message: &str) -> Frame {
-        let shown: HashSet<String> = editor
-            .window_list()
-            .into_iter()
-            .filter_map(|w| editor.window_buffer(w).map(str::to_string))
-            .collect();
+        self.build_all(editor, message).swap_remove(0).1
+    }
+
+    /// 全てのフレームの描く内容を作ります. ウィンドウに出しているバッファの変更を取り出す.
+    ///
+    /// # Arguments
+    ///
+    /// * `editor` - エディタ.
+    /// * `message` - エコー領域の文字 (選んでいるフレームにだけ出す).
+    ///
+    /// # Returns
+    ///
+    /// フレームの名前と描く内容. 選んでいるフレームが先頭.
+    pub fn build_all(&mut self, editor: &mut Editor, message: &str) -> Vec<(String, Frame)> {
+        let views = View::all(editor);
         let names = editor.buffer_list();
-        let global_modes = editor.global_modes();
-        // 消したバッファは, 忘れる
-        self.sent.retain(|name| names.contains(name));
-        let mut buffers = Vec::new();
+        // 変更は 1 度しか取り出せないので, どのフレームが出していても, 先に取り出して分け合う. 全体を送るものは `None`
+        let mut taken: HashMap<String, Option<Vec<TextChange>>> = HashMap::new();
         for name in &names {
-            let buffer = editor.get_buffer_mut(name).expect("listed buffer");
-            let (text, changes) = if shown.contains(name) {
-                match (buffer.take_changes(), self.sent.insert(name.clone())) {
-                    (Changes::Edits(changes), false) => (None, changes),
-                    _ => (Some(buffer.text()), Vec::new()),
-                }
-            } else {
-                (None, Vec::new())
-            };
-            buffers.push(BufferFrame {
-                name: name.clone(),
-                version: buffer.version(),
-                text,
-                changes,
-                modified: buffer.modified(),
-                read_only: buffer.read_only(),
-                file: buffer.file().map(str::to_string),
-                directory: buffer.directory().map(str::to_string),
-                arrow: buffer.overlay_arrow().map(|pos| buffer.utf16_position(pos)),
-                mode_line_info: buffer.mode_line_info().to_string(),
-                line_marks: buffer
-                    .line_marks()
-                    .into_iter()
-                    .map(|pos| buffer.utf16_position(pos))
-                    .collect(),
-                text_scale: buffer.text_scale(),
-                previews: buffer
-                    .previews()
-                    .iter()
-                    .map(|(from, to, text)| PreviewFrame {
-                        from: buffer.utf16_position(*from),
-                        to: buffer.utf16_position(*to),
-                        text: text.clone(),
-                    })
-                    .collect(),
-                highlights: buffer
-                    .highlights()
-                    .iter()
-                    .map(|h| highlight_frame(h, buffer.dialect()))
-                    .collect(),
-                mode: buffer.mode_info(),
-                minor_modes: {
-                    let mut modes = buffer.minor_modes();
-                    modes.extend(global_modes.iter().cloned());
-                    modes.sort();
-                    modes.dedup();
-                    modes
-                },
-                tokens: if shown.contains(name) {
-                    buffer
-                        .token_spans()
-                        .iter()
-                        .map(|span| TokenFrame {
-                            from: buffer.utf16_position(span.start),
-                            to: buffer.utf16_position(span.end),
-                            kind: span.kind.name(),
-                        })
-                        .collect()
-                } else {
-                    Vec::new()
-                },
+            if views.iter().any(|view| view.shows(name)) {
+                let buffer = editor.get_buffer_mut(name).expect("listed buffer");
+                let changes = match buffer.take_changes() {
+                    Changes::Edits(changes) => Some(changes),
+                    _ => None,
+                };
+                taken.insert(name.clone(), changes);
+            }
+        }
+        // 閉じたフレームは, 忘れる
+        self.sent
+            .retain(|frame, _| views.iter().any(|view| view.name == *frame));
+        let mut frames = Vec::new();
+        for (i, view) in views.into_iter().enumerate() {
+            let sent = self.sent.entry(view.name.clone()).or_default();
+            // 消したバッファと, ほかのフレームだけが変更を受け取ったバッファは, 忘れる
+            sent.retain(|name| {
+                names.contains(name)
+                    && (view.shows(name)
+                        || taken
+                            .get(name)
+                            .is_none_or(|c| c.as_ref().is_some_and(Vec::is_empty)))
             });
+            let message = if i == 0 { message } else { "" };
+            let frame = view_frame(editor, &view, &names, sent, &taken, message);
+            frames.push((view.name, frame));
         }
-        let windows = editor
-            .layout()
-            .rects(FULL)
-            .into_iter()
-            .map(|r| {
-                let name = editor.window_buffer(r.id).unwrap_or_default().to_string();
-                let buffer = editor.get_buffer(&name).expect("window buffer");
-                let utf16 = |pos: usize| buffer.utf16_position(pos);
-                WindowFrame {
-                    id: r.id,
-                    left: r.left,
-                    top: r.top,
-                    width: r.width,
-                    height: r.height,
-                    point: utf16(buffer.point()),
-                    mark: buffer.mark().filter(|_| buffer.mark_active()).map(utf16),
-                    rectangle: buffer
-                        .rectangle_spans()
-                        .into_iter()
-                        .map(|(from, to)| (utf16(from), utf16(to)))
-                        .collect(),
-                    buffer: name,
-                }
-            })
-            .collect();
-        Frame {
-            windows,
-            selected: editor.selected_window(),
-            buffers,
-            message: message.to_string(),
-            tabs: editor.tab_bar().0.to_vec(),
-            tab: editor.tab_bar().1,
-            truncate_lines: false,
-            selective_display: None,
-        }
+        frames
+    }
+}
+
+/// 1 つのフレームの描く内容を作ります.
+fn view_frame(
+    editor: &mut Editor,
+    view: &View,
+    names: &[String],
+    sent: &mut HashSet<String>,
+    taken: &HashMap<String, Option<Vec<TextChange>>>,
+    message: &str,
+) -> Frame {
+    let global_modes = editor.global_modes();
+    let mut buffers = Vec::new();
+    for name in names {
+        let buffer = editor.get_buffer_mut(name).expect("listed buffer");
+        let (text, changes) = if view.shows(name) {
+            match (&taken[name], sent.insert(name.clone())) {
+                (Some(changes), false) => (None, changes.clone()),
+                _ => (Some(buffer.text()), Vec::new()),
+            }
+        } else {
+            (None, Vec::new())
+        };
+        buffers.push(BufferFrame {
+            name: name.clone(),
+            version: buffer.version(),
+            text,
+            changes,
+            modified: buffer.modified(),
+            read_only: buffer.read_only(),
+            file: buffer.file().map(str::to_string),
+            directory: buffer.directory().map(str::to_string),
+            arrow: buffer.overlay_arrow().map(|pos| buffer.utf16_position(pos)),
+            mode_line_info: buffer.mode_line_info().to_string(),
+            line_marks: buffer
+                .line_marks()
+                .into_iter()
+                .map(|pos| buffer.utf16_position(pos))
+                .collect(),
+            text_scale: buffer.text_scale(),
+            previews: buffer
+                .previews()
+                .iter()
+                .map(|(from, to, text)| PreviewFrame {
+                    from: buffer.utf16_position(*from),
+                    to: buffer.utf16_position(*to),
+                    text: text.clone(),
+                })
+                .collect(),
+            highlights: buffer
+                .highlights()
+                .iter()
+                .map(|h| highlight_frame(h, buffer.dialect()))
+                .collect(),
+            mode: buffer.mode_info(),
+            minor_modes: {
+                let mut modes = buffer.minor_modes();
+                modes.extend(global_modes.iter().cloned());
+                modes.sort();
+                modes.dedup();
+                modes
+            },
+            tokens: if view.shows(name) {
+                buffer
+                    .token_spans()
+                    .iter()
+                    .map(|span| TokenFrame {
+                        from: buffer.utf16_position(span.start),
+                        to: buffer.utf16_position(span.end),
+                        kind: span.kind.name(),
+                    })
+                    .collect()
+            } else {
+                Vec::new()
+            },
+        });
+    }
+    let windows = view
+        .windows
+        .layout
+        .rects(FULL)
+        .into_iter()
+        .map(|r| {
+            let name = view.windows.window_buffers[&r.id].clone();
+            let buffer = editor.get_buffer(&name).expect("window buffer");
+            let utf16 = |pos: usize| buffer.utf16_position(pos);
+            WindowFrame {
+                id: r.id,
+                left: r.left,
+                top: r.top,
+                width: r.width,
+                height: r.height,
+                point: utf16(buffer.point()),
+                mark: buffer.mark().filter(|_| buffer.mark_active()).map(utf16),
+                rectangle: buffer
+                    .rectangle_spans()
+                    .into_iter()
+                    .map(|(from, to)| (utf16(from), utf16(to)))
+                    .collect(),
+                buffer: name,
+            }
+        })
+        .collect();
+    Frame {
+        windows,
+        selected: view.windows.selected,
+        buffers,
+        message: message.to_string(),
+        tabs: view.tabs.clone(),
+        tab: view.tab,
+        truncate_lines: false,
+        selective_display: None,
     }
 }
 

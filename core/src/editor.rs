@@ -84,17 +84,37 @@ pub struct Editor {
     display_created: BTreeMap<usize, String>,
     /// 全てのバッファで入れている副モード (`line-number`, `column-number`, `global-hl-line` の `hl-line` など).
     global_modes: BTreeSet<String>,
+    /// フレーム (Lisp の `frame--publish`. 知らせを受けるまでは空で, 始めのフレームだけがある).
+    frames: Vec<FrameInfo>,
+    /// 選んでいるフレームの位置.
+    selected_frame: usize,
+}
+
+/// 始めのフレームの名前 (Emacs の端末のフレームと同じ).
+pub const FIRST_FRAME: &str = "F1";
+
+/// フレーム (ウィンドウの配置とタブの組). 選んでいるフレームは, 名前だけが正しい.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FrameInfo {
+    /// 名前 (`F1`, `F2`).
+    pub name: String,
+    /// 覚えたウィンドウの設定の番号.
+    pub configuration: Option<usize>,
+    /// タブの名前.
+    pub tabs: Vec<String>,
+    /// 選んでいるタブの番号.
+    pub tab: usize,
 }
 
 /// ウィンドウの設定: 分け方と, ウィンドウごとのバッファと, 選んでいるウィンドウ.
 #[derive(Debug, Clone)]
-struct WindowConfiguration {
+pub struct WindowConfiguration {
     /// ウィンドウの分け方.
-    layout: Layout,
+    pub layout: Layout,
     /// ウィンドウごとのバッファの名前.
-    window_buffers: BTreeMap<usize, String>,
+    pub window_buffers: BTreeMap<usize, String>,
     /// 選んでいるウィンドウ.
-    selected: usize,
+    pub selected: usize,
 }
 
 /// `global-mark-ring` の長さの上限 (Emacs の `global-mark-ring-max`).
@@ -130,6 +150,8 @@ impl Editor {
             prefix_arg: None,
             global_mark_ring: Vec::new(),
             window_configurations: Vec::new(),
+            frames: Vec::new(),
+            selected_frame: 0,
             tab_bar: (Vec::new(), 0),
             string_match: None,
             dedicated: BTreeMap::new(),
@@ -765,6 +787,50 @@ impl Editor {
         self.window_configurations.len() - 1
     }
 
+    /// 覚えたウィンドウの設定を返します. その後に消したバッファを出していたウィンドウは, 今のバッファを出す.
+    ///
+    /// # Returns
+    ///
+    /// 設定. 番号の設定が無ければ [`None`].
+    pub fn window_configuration(&self, id: usize) -> Option<WindowConfiguration> {
+        let mut config = self.window_configurations.get(id)?.clone();
+        for name in config.window_buffers.values_mut() {
+            if self.get_buffer(name).is_none() {
+                *name = self.current.clone();
+            }
+        }
+        Some(config)
+    }
+
+    /// フレームの一覧と, 選んでいるフレームの位置を決めます (Lisp の `frame--publish`).
+    pub fn set_frames(&mut self, frames: Vec<FrameInfo>, selected: usize) {
+        self.selected_frame = selected.min(frames.len().saturating_sub(1));
+        self.frames = frames;
+    }
+
+    /// 選んでいないフレーム.
+    pub fn other_frames(&self) -> Vec<FrameInfo> {
+        let selected = self.selected_frame;
+        let others = self.frames.iter().enumerate();
+        others
+            .filter(|(i, _)| *i != selected)
+            .map(|(_, frame)| frame.clone())
+            .collect()
+    }
+
+    /// フレームの名前 (順に. 知らせを受けるまでは, 始めのフレームだけ).
+    pub fn frame_names(&self) -> Vec<String> {
+        if self.frames.is_empty() {
+            return vec![FIRST_FRAME.to_string()];
+        }
+        self.frames.iter().map(|frame| frame.name.clone()).collect()
+    }
+
+    /// 選んでいるフレームの名前.
+    pub fn selected_frame(&self) -> String {
+        self.frame_names().swap_remove(self.selected_frame)
+    }
+
     /// 覚えたウィンドウの設定に戻します (Emacs の `set-window-configuration`). 選ぶウィンドウのバッファが, 今のバッファになる.
     /// その後に消したバッファを出していたウィンドウは, 今のバッファを出す.
     ///
@@ -773,24 +839,10 @@ impl Editor {
     /// 番号の設定が無いとき.
     pub fn restore_window_configuration(&mut self, id: usize) -> Result<(), String> {
         let config = self
-            .window_configurations
-            .get(id)
-            .ok_or("Wrong type argument: window-configuration-p")?
-            .clone();
-        let fallback = self.current.clone();
+            .window_configuration(id)
+            .ok_or("Wrong type argument: window-configuration-p")?;
         self.layout = config.layout;
-        self.window_buffers = config
-            .window_buffers
-            .into_iter()
-            .map(|(window, name)| {
-                let name = if self.get_buffer(&name).is_some() {
-                    name
-                } else {
-                    fallback.clone()
-                };
-                (window, name)
-            })
-            .collect();
+        self.window_buffers = config.window_buffers;
         // 設定を覚えた後に作ったウィンドウの番号と, 重ならない
         self.next_window = self
             .next_window

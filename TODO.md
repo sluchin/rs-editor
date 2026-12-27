@@ -184,7 +184,7 @@
   5. [x] `$`、`M-$`: Emacs は文字を消さず、`invisible` の属性を付ける。rs も同じ (`tests/batch/cases/128`)。
      端末は、見えない範囲 (core の `Buffer` が持つ) を描かず、隠した所に `...` を出す。`next-line` は、隠れた改行でつながった行を 1 行として動く (`tests/batch/cases/127`)。
      未実装: 隠した所のカーソルの置き場所の細かい点 (Emacs は画面で確かめる)。長い見出しの行 (80 桁より長い) からの `n` の終わりの位置は、Emacs と違うことがある。
-  6. [x] `C-x 5 d`: フレームが無いので `C-x 4 d` と同じ (Emacs と違う点)。
+  6. [x] `C-x 5 d`: 新しいフレームで開く。
   7. [x] 開始行の空き容量 (`available`): Emacs と同じく、本文を書き換えずに 1 行目に出す (`dired-free-space`)。
   8. [x] `B`: バイトコンパイラが無いので、構文を調べるだけ (Emacs と違う点)。
   9. [x] `M-s a C-s`: Emacs を端末で動かして、ファイルの切り替えの順と `wrapped` の出し方を確かめ、同じにした (`tui/tests/test_multi_isearch.rs`)。
@@ -196,7 +196,7 @@
 - [x] dired の残り: サブディレクトリ (`i`、`$`、`M-$`、`C-M-n` など)、詳細を隠す (`(`)、`Z`、`c` (圧縮)、`A`、`Q` (中身の検索と置換)、`B`、`L`、`I`、`N`、`P`、`E`、`W`、`a`、`.`、`% C` など (正規表現で名前を変える)、`C-/` (dired-undo)、wdired (`C-x C-q`)。`tests/batch/cases/78` から `82` で Emacs と比べた。
 - [x] dired の `B` (dired-do-byte-compile): バイトコンパイラは無いので、Scheme のファイルを読んで構文のエラーを知らせるだけ (意図した違い)。
 - [x] dired の `I`、`N`: `info`、`man` の出力を、読み込み専用のバッファに出す。Info は `n`、`p`、`u` で節をたどる。Man のモードは無い (意図した違い)。
-- [x] dired の `: d` / `: e` / `: s` / `: v` (epa。`gpg` を動かす)、`M-s a C-s`、`M-s f C-s`、`C-x 5 d` (フレームは無いので `C-x 4 d` と同じ)、`h`。
+- [x] dired の `: d` / `: e` / `: s` / `: v` (epa。`gpg` を動かす)、`M-s a C-s`、`M-s f C-s`、`C-x 5 d`、`h`。
 - [x] dired の `V` (run-mail)、`C-t` (image-dired): メールと画像のサムネイルは無い (対象外)。
 - [x] dired の `i` の前置引数 (サブディレクトリごとの `ls` のスイッチ。`tests/batch/cases/86`)。
 - [x] wdired の権限の編集 (`wdired-allow-to-change-permissions`。`tests/batch/cases/85`)。
@@ -383,7 +383,7 @@
       違い: windmove の基準の位置は、ポイントの位置でなく窓の上端か左端。winner は、窓の変化に、コマンドの後で前のコマンドの後と比べて気付く
       (Emacs は描き直すとき。バッチではどちらも気付かない)。ミニバッファを開いたときには覚えない。消したバッファの窓は、消さずに今のバッファを出す。
       `display-buffer` は、ウィンドウが 2 つ以上あれば分けずに使う (Emacs は、大きい窓なら分けることがある)。
-- [x] `C-x 5 ...` (フレーム。`lisp/frames.scm`)。端末版の Emacs と同じく、1 度に 1 つのフレームを画面全体に出して切り替える。OS の別ウィンドウは開かない。モードラインにフレームの名前は出さない。
+- [x] `C-x 5 ...` (フレーム。`lisp/frames.scm`)。画面のアプリは、フレームごとに OS のウィンドウを開く。ターミナルのアプリは、端末版の Emacs と同じく、1 度に 1 つのフレームを画面全体に出して切り替える。モードラインにフレームの名前は出さない。
 - [x] `C-x t ...` (タブ): `tab-new` (2)、`tab-close` (0)、`tab-close-other` (1)、`tab-next` (o)、`tab-previous` (O)、`tab-switch` (RET)、`tab-rename` (r)、`tab-move` (m)。`lisp/tab-bar.scm`。画面 (Tauri) もターミナルもタブの行を出す。
 - [x] タブ: `tab-undo` (u)、`tab-duplicate` (n)、`tab-new-to` (N)、`tab-move-to` (M)、`switch-to-buffer-other-tab` (b)、`find-file-other-tab` (f)、`find-file-read-only-other-tab` (C-r)、`dired-other-tab` (d)。
 - [x] タブ: `tab-detach` (`C-x t ^ f`)、`tear-off-window` (`C-x w ^ f`)、`tab-window-detach` (`C-x w ^ t`)。`tab-group` (`C-x t G`) は、グループの名前を覚えるだけで、タブの行には出さない。
@@ -798,7 +798,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 - [ ] `shell`, `eshell`, `term`。
 - [ ] `M-$` (ispell-word), `flyspell-mode`: 綴り。
 - [ ] `C-x *` (calc), `calendar`, `C-x m` (compose-mail), `eww`, `M-s M-w` (eww-search-words)。
-- [ ] フレームを OS の別ウィンドウで開く。`Session` を、ウィンドウごとの描画に分ける。
+- [x] フレームを OS の別ウィンドウで開く (画面のアプリ。ターミナルは 1 度に 1 つのフレームを出す)。
 
 順序は次のとおり。
 

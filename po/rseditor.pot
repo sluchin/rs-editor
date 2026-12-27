@@ -3789,7 +3789,7 @@ msgstr ""
 msgctxt "variable:frame--list"
 msgid ""
 "The frames, in order.\n"
-"Each is (NAME CONFIGURATION TABS CURRENT-TAB); only NAME is up to date for the selected frame."
+"Each is (NAME CONFIGURATION TABS CURRENT-TAB TAB-NAMES); only NAME is up to date for the selected frame."
 msgstr ""
 
 #: lisp/frames.scm
@@ -3818,6 +3818,16 @@ msgid "Store the windows and the tabs of the selected frame."
 msgstr ""
 
 #: lisp/frames.scm
+msgctxt "function:frame--sync"
+msgid "Tell the screen the frames and the selected one."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:frame--announce"
+msgid "Show the name of the selected frame in the echo area."
+msgstr ""
+
+#: lisp/frames.scm
 msgctxt "function:frame--restore"
 msgid "Show the windows and the tabs of the frame INDEX, which becomes the selected one."
 msgstr ""
@@ -3825,6 +3835,21 @@ msgstr ""
 #: lisp/frames.scm
 msgctxt "function:frame--select"
 msgid "Select the frame INDEX."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:frame--index"
+msgid "Return the index of the frame NAME, or #f."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:frame--select-name"
+msgid "Select the frame NAME without a message (its window got the focus)."
+msgstr ""
+
+#: lisp/frames.scm
+msgctxt "function:frame--close-name"
+msgid "Delete the frame NAME (its window was closed)."
 msgstr ""
 
 #: lisp/frames.scm
@@ -14505,6 +14530,11 @@ msgid "Return the names shown for the tabs."
 msgstr ""
 
 #: lisp/tab-bar.scm
+msgctxt "function:tab-bar--shown-names"
+msgid "Return the names of the tabs to show, or an empty list if there is only one tab."
+msgstr ""
+
+#: lisp/tab-bar.scm
 msgctxt "function:tab-bar--update"
 msgid "Tell the screen the names of the tabs and the current one."
 msgstr ""
@@ -20390,6 +20420,16 @@ msgid ""
 "Return the position that `forward-word' moves to from POSITION by N words.\n"
 "\n"
 "(forward-word-position POSITION N)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:frame--publish"
+msgid ""
+"Tell the screen the frames and the selected one.\n"
+"Each frame is (NAME CONFIGURATION TABS TAB): the name, the number of the window configuration,\n"
+"the names of the tabs and the index of the current tab.\n"
+"\n"
+"(frame--publish FRAMES CURRENT)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

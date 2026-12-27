@@ -299,7 +299,7 @@ Emacs との違いは、次のとおりです。
 | `C-x v G` | vc-ignore | `.gitignore` に足す |
 | `C-x v x` | vc-delete-file | ファイルを削除する |
 | `C-x v d` | vc-dir | 変更のあるファイルの一覧を出す |
-| `C-x 5 2` / `C-x 5 c` | make-frame-command / clone-frame | 新しいフレームを作る / 今の配置を写して作る |
+| `C-x 5 2` / `C-x 5 c` | make-frame-command / clone-frame | 新しいフレームを OS の別のウィンドウに作る (ターミナルでは画面を切り替える) / 今の配置を写して作る |
 | `C-x 5 o` | other-frame | 次のフレームに切り替える |
 | `C-x 5 0` / `C-x 5 1` | delete-frame / delete-other-frames | フレームを閉じる / ほかを閉じる |
 | `C-x 5 u` | undelete-frame | 閉じたフレームを戻す |
@@ -388,7 +388,7 @@ rs-filer のキーとの違いは [dired_vs_rs_filer.md](dired_vs_rs_filer.md) �
 | ------ | --------- | ------ | ------ |
 | `C-x d` | dired | ディレクトリを開く | 実装済み |
 | `C-x 4 d` | dired-other-window | 別のウィンドウでディレクトリを開く | 実装済み |
-| `C-x 5 d` | dired-other-frame | 別のフレームでディレクトリを開く | 一部 (フレームは無いので、`C-x 4 d` と同じ) |
+| `C-x 5 d` | dired-other-frame | 別のフレームでディレクトリを開く | 実装済み |
 | `C-x C-j` | dired-jump | 今のファイルのディレクトリを開き、そのファイルにカーソルを合わせる | 実装済み |
 | `C-x 4 C-j` | dired-jump-other-window | `C-x C-j` を別のウィンドウで | 実装済み |
 

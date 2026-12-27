@@ -1,8 +1,8 @@
 //! 描く内容 (`frame`) と, 本文の変更の記録のテスト.
 
 use rseditor_core::buffer::{Buffer, Changes, TextChange};
-use rseditor_core::editor::Editor;
-use rseditor_core::frame::FrameBuilder;
+use rseditor_core::editor::{Editor, FrameInfo};
+use rseditor_core::frame::{BufferFrame, Frame, FrameBuilder};
 use rseditor_core::window::Direction;
 
 fn change(from: usize, to: usize, insert: &str) -> TextChange {
@@ -221,4 +221,91 @@ fn test_the_overlay_arrow_is_sent_only_while_its_line_exists() {
     editor.current_buffer_mut().set_overlay_arrow(Some(3));
     editor.current_buffer_mut().load("x");
     assert_eq!(editor.current_buffer().overlay_arrow(), None);
+}
+
+/// 2 つのフレーム: F1 は `a` を, F2 (選んでいる) は `b` を出す.
+fn two_frames() -> Editor {
+    let mut editor = Editor::new();
+    editor.get_buffer_create("a").insert("aa");
+    editor.get_buffer_create("b").insert("bb");
+    let window = editor.selected_window();
+    editor.set_window_buffer(window, "a").unwrap();
+    let configuration = Some(editor.save_window_configuration());
+    editor.set_window_buffer(window, "b").unwrap();
+    editor.select_window(window).unwrap();
+    let info = |name: &str, configuration| FrameInfo {
+        name: name.to_string(),
+        configuration,
+        tabs: vec!["t".to_string()],
+        tab: 0,
+    };
+    editor.set_frames(vec![info("F1", configuration), info("F2", None)], 1);
+    editor
+}
+
+/// バッファの本文と変更.
+fn buffer_of<'a>(frames: &'a [(String, Frame)], frame: usize, name: &str) -> &'a BufferFrame {
+    let buffers = &frames[frame].1.buffers;
+    buffers.iter().find(|b| b.name == name).unwrap()
+}
+
+#[test]
+fn test_every_frame_gets_its_own_buffers() {
+    let mut editor = two_frames();
+    assert_eq!(editor.frame_names(), ["F1", "F2"]);
+    let mut builder = FrameBuilder::new();
+    let frames = builder.build_all(&mut editor, "hello");
+    let names: Vec<&str> = frames.iter().map(|(name, _)| name.as_str()).collect();
+    assert_eq!(names, ["F2", "F1"]);
+    assert_eq!(frames[0].1.message, "hello");
+    assert_eq!(frames[1].1.message, "");
+    assert_eq!(frames[1].1.tabs, ["t"]);
+    assert_eq!(frames[0].1.windows[0].buffer, "b");
+    assert_eq!(frames[1].1.windows[0].buffer, "a");
+    assert_eq!(buffer_of(&frames, 0, "b").text.as_deref(), Some("bb"));
+    assert_eq!(buffer_of(&frames, 0, "a").text, None);
+    assert_eq!(buffer_of(&frames, 1, "a").text.as_deref(), Some("aa"));
+
+    // 選んでいないフレームのバッファの変更も, 変更だけを送る
+    editor.get_buffer_mut("a").unwrap().insert("!");
+    let frames = builder.build_all(&mut editor, "");
+    assert_eq!(buffer_of(&frames, 1, "a").text, None);
+    assert_eq!(buffer_of(&frames, 1, "a").changes.len(), 1);
+}
+
+#[test]
+fn test_two_frames_share_the_changes_of_a_buffer() {
+    let mut editor = two_frames();
+    let window = editor.selected_window();
+    editor.set_window_buffer(window, "a").unwrap();
+    let mut builder = FrameBuilder::new();
+    builder.build_all(&mut editor, "");
+    editor.get_buffer_mut("a").unwrap().insert("!");
+    let frames = builder.build_all(&mut editor, "");
+    for frame in 0..2 {
+        assert_eq!(buffer_of(&frames, frame, "a").text, None);
+        assert_eq!(buffer_of(&frames, frame, "a").changes.len(), 1);
+    }
+    // 出していない間に, ほかのフレームが受け取った変更があれば, 次に出すときは全体を送る
+    editor.set_window_buffer(window, "b").unwrap();
+    editor.get_buffer_mut("a").unwrap().insert("?");
+    builder.build_all(&mut editor, "");
+    editor.set_window_buffer(window, "a").unwrap();
+    let frames = builder.build_all(&mut editor, "");
+    let whole = editor.get_buffer("a").unwrap().text();
+    assert_eq!(buffer_of(&frames, 0, "a").text, Some(whole));
+    assert_eq!(buffer_of(&frames, 1, "a").text, None);
+    // 画面を作り直したフレームにだけ, 全体を送る
+    builder.reset_frame("F1");
+    let frames = builder.build_all(&mut editor, "");
+    assert_eq!(buffer_of(&frames, 0, "a").text, None);
+    assert!(buffer_of(&frames, 1, "a").text.is_some());
+}
+
+#[test]
+fn test_a_killed_buffer_is_replaced_in_the_other_frames() {
+    let mut editor = two_frames();
+    editor.kill_buffer("a").unwrap();
+    let frames = FrameBuilder::new().build_all(&mut editor, "");
+    assert_eq!(frames[1].1.windows[0].buffer, "b");
 }

@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import { listenFrames, listenRequests, sendInput, utf16Offset } from '@/lib/session'
+import { isMainWindow, listenFrames, listenRequests, sendInput, utf16Offset } from '@/lib/session'
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }))
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn() }))
+const current = vi.hoisted(() => ({ label: 'main' }))
+vi.mock('@tauri-apps/api/window', () => ({ getCurrentWindow: () => current }))
 
 const mockedInvoke = vi.mocked(invoke)
 const mockedListen = vi.mocked(listen)
@@ -40,6 +42,7 @@ describe('session', () => {
     const frame = { windows: [], selected: 1, buffers: [], message: 'hi' }
     handlerOf('frame')({ payload: frame })
     expect(handler).toHaveBeenCalledWith(frame)
+    expect(mockedListen.mock.calls[0][2]).toEqual({ target: 'main' })
   })
 
   it('頼みに答え, 失敗したら, 失敗の内容を返すこと', async () => {
@@ -64,6 +67,22 @@ describe('session', () => {
         { id: 4, value: null, error: null },
       ]),
     )
+  })
+
+  it('番号が 0 の頼みには, 返事をしないこと', async () => {
+    const perform = vi.fn()
+    await listenRequests(perform)
+    handlerOf('editor-request')({ payload: { id: 0, op: 'set-font', args: ['x'] } })
+    await Promise.resolve()
+    expect(perform).toHaveBeenCalledWith('set-font', ['x'])
+    expect(mockedInvoke).not.toHaveBeenCalled()
+  })
+
+  it('始めのフレームのウィンドウを見分けること', () => {
+    expect(isMainWindow()).toBe(true)
+    current.label = 'frame-F2'
+    expect(isMainWindow()).toBe(false)
+    current.label = 'main'
   })
 
   it('文字の数の位置を, UTF-16 の位置にすること', () => {

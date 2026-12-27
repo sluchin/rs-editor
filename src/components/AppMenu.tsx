@@ -24,6 +24,8 @@ interface AppMenuProps {
   terminalShown: boolean
   /** 「ターミナル」を選んだときに呼びます. */
   onToggleTerminal: () => void
+  /** 始めのウィンドウにだけ出すもの (ツリー, ターミナル, 更新の知らせ) の項目を出すか. */
+  panels: boolean
   /** 新しいリリースを知らせるか. */
   updateNoticeOn: boolean
   /** 「更新の通知」を選んだときに呼びます. */
@@ -40,6 +42,7 @@ export const APP_NAME = 'rseditor'
  * @returns ボタンと、開いているメニュー.
  */
 export default function AppMenu({
+  panels,
   onNewTab,
   onAbout,
   treeShown,
@@ -113,15 +116,17 @@ export default function AppMenu({
               {t('New tab')}
             </li>
           )}
-          <li
-            role="menuitemcheckbox"
-            aria-checked={treeShown}
-            className="app-menu-item"
-            onClick={choose(onToggleTree)}
-          >
-            <span className="app-menu-check">{treeShown ? '✓' : ''}</span>
-            {t('Show project tree')}
-          </li>
+          {panels && (
+            <li
+              role="menuitemcheckbox"
+              aria-checked={treeShown}
+              className="app-menu-item"
+              onClick={choose(onToggleTree)}
+            >
+              <span className="app-menu-check">{treeShown ? '✓' : ''}</span>
+              {t('Show project tree')}
+            </li>
+          )}
           <li
             role="menuitemcheckbox"
             aria-checked={tabBarShown}
@@ -131,24 +136,28 @@ export default function AppMenu({
             <span className="app-menu-check">{tabBarShown ? '✓' : ''}</span>
             {t('Show tab bar')}
           </li>
-          <li
-            role="menuitemcheckbox"
-            aria-checked={terminalShown}
-            className="app-menu-item"
-            onClick={choose(onToggleTerminal)}
-          >
-            <span className="app-menu-check">{terminalShown ? '✓' : ''}</span>
-            {t('Show terminal')}
-          </li>
-          <li
-            role="menuitemcheckbox"
-            aria-checked={updateNoticeOn}
-            className="app-menu-item"
-            onClick={choose(onToggleUpdateNotice)}
-          >
-            <span className="app-menu-check">{updateNoticeOn ? '✓' : ''}</span>
-            {t('Notify about updates')}
-          </li>
+          {panels && (
+            <li
+              role="menuitemcheckbox"
+              aria-checked={terminalShown}
+              className="app-menu-item"
+              onClick={choose(onToggleTerminal)}
+            >
+              <span className="app-menu-check">{terminalShown ? '✓' : ''}</span>
+              {t('Show terminal')}
+            </li>
+          )}
+          {panels && (
+            <li
+              role="menuitemcheckbox"
+              aria-checked={updateNoticeOn}
+              className="app-menu-item"
+              onClick={choose(onToggleUpdateNotice)}
+            >
+              <span className="app-menu-check">{updateNoticeOn ? '✓' : ''}</span>
+              {t('Notify about updates')}
+            </li>
+          )}
           <li role="menuitem" className="app-menu-item" onClick={choose(onAbout)}>
             {t('About {name}', { name: APP_NAME })}
           </li>

@@ -222,6 +222,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("delete-window", &[Kind::Number], 0),
     ("delete-other-windows", &[], 0),
     ("set-tab-bar", &[Kind::Any, Kind::Number], 2),
+    ("frame--publish", &[Kind::Any, Kind::Number], 2),
     ("current-window-configuration", &[], 0),
     ("set-window-configuration", &[Kind::Number], 1),
     ("other-window", &[Kind::Number], 0),

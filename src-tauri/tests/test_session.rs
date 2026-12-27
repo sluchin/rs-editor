@@ -27,6 +27,12 @@ struct FakeFront {
     interrupt: std::sync::atomic::AtomicBool,
     /// 答えを待つ間に届く入力 (`request_idle` が, 待つ間に取り出させる).
     waiting: Mutex<Vec<Input>>,
+    /// 選んでいないフレームに描いた内容.
+    others: Mutex<Vec<(String, Frame)>>,
+    /// 知らされたフレームの一覧と, 選んでいるフレーム (最後のもの).
+    shown: Mutex<(Vec<String>, String)>,
+    /// 使う人が選んだフレーム.
+    focused: Mutex<Vec<String>>,
 }
 
 impl Front for FakeFront {
@@ -36,6 +42,19 @@ impl Front for FakeFront {
 
     fn frame(&self, frame: &Frame) {
         self.frames.lock().unwrap().push(frame.clone());
+    }
+
+    fn other_frame(&self, name: &str, frame: &Frame) {
+        let mut others = self.others.lock().unwrap();
+        others.push((name.to_string(), frame.clone()));
+    }
+
+    fn show_frames(&self, names: &[String], selected: &str) {
+        *self.shown.lock().unwrap() = (names.to_vec(), selected.to_string());
+    }
+
+    fn frame_focused(&self, name: &str) {
+        self.focused.lock().unwrap().push(name.to_string());
     }
 
     fn request_idle(
@@ -1176,4 +1195,86 @@ fn test_string_rectangle_previews_what_is_typed() {
     session.handle(Input::Minibuffer {
         input: "late".to_string(),
     });
+}
+
+/// フレームのウィンドウからの入力.
+fn from_frame(session: &mut Session<FakeFront>, frame: &str, input: Input) {
+    session.handle(Input::InFrame {
+        frame: frame.to_string(),
+        input: Box::new(input),
+    });
+}
+
+/// 知らされたフレームの名前と, 選んでいるフレーム.
+fn shown(front: &FakeFront) -> (Vec<String>, String) {
+    front.shown.lock().unwrap().clone()
+}
+
+#[test]
+fn test_frames_are_windows_of_the_screen() {
+    let (mut session, front) = setup();
+    from_frame(&mut session, "F1", Input::Redraw);
+    assert_eq!(shown(&front), (vec!["F1".to_string()], "F1".to_string()));
+    key(&mut session, "C-x 5 2");
+    let both = vec!["F1".to_string(), "F2".to_string()];
+    assert_eq!(shown(&front), (both.clone(), "F2".to_string()));
+    let (name, frame) = front.others.lock().unwrap().last().unwrap().clone();
+    assert_eq!(name, "F1");
+    assert_eq!(frame.windows[0].buffer, "*scratch*");
+
+    // F1 で打つと, F1 を選ぶ. 同じバッファなので, F2 にも変更が届く
+    let text_input = |text: &str| Input::Text {
+        text: text.to_string(),
+    };
+    from_frame(&mut session, "F1", text_input("x"));
+    assert_eq!(shown(&front), (both, "F1".to_string()));
+    assert_eq!(*front.focused.lock().unwrap(), ["F1"]);
+    let (name, _) = front.others.lock().unwrap().last().unwrap().clone();
+    assert_eq!(name, "F2");
+    assert_eq!(text(&session), format!("{SCRATCH_TEXT}x"));
+
+    // 変わらないフレームには, 送り直さない. 作り直したウィンドウには, 全体を送る
+    let count = front.others.lock().unwrap().len();
+    from_frame(&mut session, "F1", Input::Focus);
+    let settled = front.others.lock().unwrap().len();
+    from_frame(&mut session, "F1", Input::Focus);
+    assert_eq!(front.others.lock().unwrap().len(), settled);
+    assert!(settled <= count + 1);
+    from_frame(&mut session, "F2", Input::Redraw);
+    let (_, frame) = front.others.lock().unwrap().last().unwrap().clone();
+    assert!(frame.buffers.iter().any(|b| b.text.is_some()));
+
+    // 閉じる. 閉じた後に届いた入力は, 捨てる
+    from_frame(&mut session, "F2", Input::CloseWindow);
+    assert_eq!(shown(&front).0, ["F1"]);
+    from_frame(&mut session, "F2", text_input("y"));
+    assert_eq!(text(&session), format!("{SCRATCH_TEXT}x"));
+}
+
+#[test]
+fn test_closing_the_last_window_quits() {
+    let (mut session, front) = setup();
+    from_frame(&mut session, "F1", Input::CloseWindow);
+    let quits = |front: &FakeFront| {
+        let requests = front.requests.lock().unwrap();
+        requests.iter().filter(|op| *op == "kill-emacs").count()
+    };
+    assert_eq!(quits(&front), 1);
+    session.handle(Input::CloseWindow);
+    assert_eq!(quits(&front), 2);
+}
+
+#[test]
+fn test_every_frame_has_its_window_heights() {
+    let (mut session, _) = setup();
+    key(&mut session, "C-x 5 2");
+    let window = session.host().editor().selected_window();
+    let resize = |height| Input::Resize {
+        heights: vec![(window, height)],
+    };
+    from_frame(&mut session, "F1", resize(11));
+    from_frame(&mut session, "F2", resize(22));
+    assert_eq!(session.eval("(window-body-height)").unwrap(), "22");
+    from_frame(&mut session, "F1", Input::Focus);
+    assert_eq!(session.eval("(window-body-height)").unwrap(), "11");
 }

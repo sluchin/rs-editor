@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use crate::buffer::{Buffer, UndoEntry};
 use crate::casefiddle::{self, Case};
-use crate::editor::{prefix_numeric_value, Editor, PrefixArg, GLOBAL_MARK_RING_MAX};
+use crate::editor::{prefix_numeric_value, Editor, FrameInfo, PrefixArg, GLOBAL_MARK_RING_MAX};
 use crate::files;
 use crate::indent::{self, Config as IndentConfig, Plan};
 use crate::paragraph::{forward_paragraph, forward_sentence};
@@ -394,6 +394,29 @@ fn number(_op: &str, args: &[Value], i: usize) -> Result<f64, Error> {
             other.unwrap_or(&Value::Nil),
         )),
     }
+}
+
+/// `frame--publish` のフレーム 1 つ (`(NAME CONFIGURATION TABS TAB)`) を読みます.
+fn frame_info(op: &str, item: &Value) -> Result<FrameInfo, Error> {
+    let fields = match item {
+        Value::List(fields) if fields.len() == 4 => fields.to_vec(),
+        _ => return Err(format!("{op}: a frame must be (NAME CONFIGURATION TABS TAB)").into()),
+    };
+    Ok(FrameInfo {
+        name: text(op, &fields, 0)?.to_string(),
+        configuration: match fields[1] {
+            Value::Number(id) => Some(id as usize),
+            _ => None,
+        },
+        tabs: match &fields[2] {
+            Value::List(names) => names
+                .iter()
+                .map(|name| text(op, std::slice::from_ref(name), 0).map(str::to_string))
+                .collect::<Result<_, _>>()?,
+            _ => Vec::new(),
+        },
+        tab: int(op, &fields, 3)?.max(0) as usize,
+    })
 }
 
 /// 整数を取り出します (小数は切り捨てる).
@@ -855,6 +878,18 @@ impl<U: Host> EditorHost<U> {
                     _ => Vec::new(),
                 };
                 ed.set_tab_bar(names, int(op, args, 1)?.max(0) as usize);
+                Value::Nil
+            }
+            // フレームの一覧 ((名前 設定 タブの名前 タブの番号) のリスト) と, 選んでいるフレームの位置
+            "frame--publish" => {
+                let frames = match args.first() {
+                    Some(Value::List(items)) => items
+                        .iter()
+                        .map(|item| frame_info(op, item))
+                        .collect::<Result<Vec<_>, _>>()?,
+                    _ => Vec::new(),
+                };
+                ed.set_frames(frames, int(op, args, 1)?.max(0) as usize);
                 Value::Nil
             }
             "current-window-configuration" => Value::Number(ed.save_window_configuration() as f64),

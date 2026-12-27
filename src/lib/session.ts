@@ -9,6 +9,7 @@
 
 import { invoke } from '@tauri-apps/api/core'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 
 /** 本文の変更 (UTF-16 の位置). */
 export interface TextChange {
@@ -146,6 +147,8 @@ export type Input =
   | { kind: 'close-tab'; number: number }
   | { kind: 'resize'; heights: [number, number][] }
   | { kind: 'redraw' }
+  | { kind: 'focus' }
+  | { kind: 'close-window' }
   | { kind: 'minibuffer'; input: string }
   | { kind: 'completions'; items: string[]; selected: number | null; width: number }
 
@@ -160,6 +163,15 @@ export interface EditorRequest {
 }
 
 /**
+ * 始めのフレームのウィンドウかを返します. ツリー, ターミナル, 更新の知らせは, ここにだけ出します.
+ *
+ * @returns 始めのフレームのウィンドウなら `true`. `C-x 5 2` などで開いたウィンドウなら `false`.
+ */
+export function isMainWindow(): boolean {
+  return getCurrentWindow().label === 'main'
+}
+
+/**
  * 入力をエディタに送ります.
  *
  * @param input - 入力.
@@ -170,17 +182,19 @@ export function sendInput(input: Input): Promise<void> {
 }
 
 /**
- * 描く内容を受けます.
+ * このウィンドウ (フレーム) の描く内容を受けます.
  *
  * @param handler - 受け取る関数.
  * @returns 受けるのをやめる関数.
  */
 export function listenFrames(handler: (frame: Frame) => void): Promise<UnlistenFn> {
-  return listen<Frame>('frame', ({ payload }) => handler(payload))
+  return listen<Frame>('frame', ({ payload }) => handler(payload), {
+    target: getCurrentWindow().label,
+  })
 }
 
 /**
- * エディタからの頼みを受けて, 答えます. 答えが Promise なら, 終わるのを待って答えます.
+ * エディタからの頼みを受けて, 答えます. 答えが Promise なら, 終わるのを待って答えます. 番号が 0 の頼みには, 返事をしません.
  *
  * @param handler - 頼みに答える関数 (失敗したら投げる).
  * @returns 受けるのをやめる関数.
@@ -188,17 +202,15 @@ export function listenFrames(handler: (frame: Frame) => void): Promise<UnlistenF
 export function listenRequests(
   handler: (op: string, args: unknown[]) => unknown,
 ): Promise<UnlistenFn> {
-  return listen<EditorRequest>('editor-request', ({ payload: { id, op, args } }) => {
+  const answer = ({ payload: { id, op, args } }: { payload: EditorRequest }) => {
+    const reply = (value: unknown, error: string | null) =>
+      id === 0 ? undefined : invoke('editor_reply', { id, value, error })
     void new Promise((resolve) => resolve(handler(op, args))).then(
-      (value) => invoke('editor_reply', { id, value: value ?? null, error: null }),
-      (err) =>
-        invoke('editor_reply', {
-          id,
-          value: null,
-          error: err instanceof Error ? err.message : String(err),
-        }),
+      (value) => reply(value ?? null, null),
+      (err) => reply(null, err instanceof Error ? err.message : String(err)),
     )
-  })
+  }
+  return listen<EditorRequest>('editor-request', answer, { target: getCurrentWindow().label })
 }
 
 /**

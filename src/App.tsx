@@ -54,6 +54,7 @@ import {
   listenFrames,
   listenRequests,
   sendInput,
+  isMainWindow,
   utf16Offset,
 } from './lib/session'
 import { setBackgroundColor, setFont, setForegroundColor } from './lib/theme'
@@ -174,10 +175,12 @@ function App() {
   const [picked, setPicked] = useState<{ text: string; n: number } | null>(null)
   const [histories, setHistories] = useState<Record<string, string[]>>({})
   // 前に出していたツリーは, 起動のときに, 同じ根で出す (初めての起動では、出さない)
-  const [treeRoot, setTreeRoot] = useState<string | null>(loadTreeRoot)
+  // `C-x 5 2` などで開いたウィンドウには, ツリーもターミナルも出さない
+  const [isMain] = useState(isMainWindow)
+  const [treeRoot, setTreeRoot] = useState<string | null>(() => (isMain ? loadTreeRoot() : null))
   useEffect(() => {
-    saveTreeRoot(treeRoot)
-  }, [treeRoot])
+    if (isMain) saveTreeRoot(treeRoot)
+  }, [isMain, treeRoot])
   // タブの行を出すか (前の状態を、起動のときに戻す)
   const [tabBarVisible, setTabBarVisible] = useState(loadTabBarVisible)
   // 文書のビューアで見ているバッファの名前と本文 (無ければ null). 本文は, frame が来るたびに読み直す
@@ -189,7 +192,7 @@ function App() {
     saveTabBarVisible(tabBarVisible)
   }, [tabBarVisible])
   // 下のターミナル. 出したことがあれば、隠してもシェルは動かしたままにする (シェルが終わったら、片付けて、次に出すとき作り直す)
-  const [terminalVisible, setTerminalVisible] = useState(loadTerminalVisible)
+  const [terminalVisible, setTerminalVisible] = useState(() => isMain && loadTerminalVisible())
   // タブの疑似端末の ID (並べる順) と、選んでいるタブ、次に振る ID
   const [terminals, setTerminals] = useState({
     ids: terminalVisible ? [1] : [],
@@ -204,8 +207,8 @@ function App() {
   // 設定で決めたプロジェクトの根 (決めていなければ null)
   const configuredRoot = useRef<string | null>(null)
   useEffect(() => {
-    saveTerminalVisible(terminalShown)
-  }, [terminalShown])
+    if (isMain) saveTerminalVisible(terminalShown)
+  }, [isMain, terminalShown])
   useEffect(() => {
     saveTerminalHeight(terminalHeight)
   }, [terminalHeight])
@@ -491,6 +494,13 @@ function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
+  // OS のウィンドウを選んだら, そのフレームを選ぶ
+  useEffect(() => {
+    const onFocus = () => void sendInput({ kind: 'focus' })
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [])
+
   // 描いた後に, ウィンドウの見えている行の数を知らせる (変わったときだけ)
   useEffect(() => {
     const list: [number, number][] = [...views.current].map(([id, view]) => [id, view.bodyHeight()])
@@ -559,6 +569,7 @@ function App() {
   // 「≡」のメニュー (ツリーとタブの行の表示は、チェックで出し入れする)
   const menu = (
     <AppMenu
+      panels={isMain}
       onNewTab={() => send({ kind: 'command', name: 'tab-new' })}
       onAbout={() => {
         getAppInfo()
@@ -599,7 +610,7 @@ function App() {
   useEffect(() => {
     cancelRef.current = handleCancel
   })
-  // 窓を閉じるときは, エディタに聞く (保存していないバッファがあれば, 終わってよいか聞く).
+  // 窓を閉じるときは, エディタに頼む (最後の窓で, 保存していないバッファがあれば, 終わってよいか聞く).
   // ミニバッファで答えを待っているときは, その問いをやめてから頼む (でないと, 答えるまで終われない)
   const askingRef = useRef(false)
   useEffect(() => {
@@ -610,7 +621,7 @@ function App() {
       if (exitConfirmed.current) return
       event.preventDefault()
       if (askingRef.current) cancelRef.current()
-      void sendInput({ kind: 'command', name: 'save-buffers-kill-terminal' })
+      void sendInput({ kind: 'close-window' })
     })
     return () => {
       void unlisten.then((f) => f())
@@ -638,7 +649,7 @@ function App() {
 
   return (
     <div className="app">
-      <UpdateNotice enabled={updateNoticeOn} />
+      <UpdateNotice enabled={isMain && updateNoticeOn} />
       <div className="main">
         {treeRoot !== null && (
           <ProjectTree

@@ -1,11 +1,12 @@
-;;; frames.scm --- frames that take turns on the screen -*- scheme -*-
+;;; frames.scm --- frames: OS windows, or taking turns on a terminal -*- scheme -*-
 
-;; Emacs の frame.el のうち, フレームのコマンド (C-x 5). 端末版の Emacs と同じく, 1 度に 1 つのフレームを
-;; 画面全体に出す. フレームは, ウィンドウの配置とタブの組. 起動のときに読む (core/src/scheme/loadup.rs).
+;; Emacs の frame.el のうち, フレームのコマンド (C-x 5). フレームは, ウィンドウの配置とタブの組.
+;; ターミナルでは, 端末版の Emacs と同じく, 1 度に 1 つのフレームを画面全体に出す. 画面のアプリは,
+;; `frame--publish' で受けた一覧に合わせて, フレームごとに OS のウィンドウを開け閉めする. 起動のときに読む (core/src/scheme/loadup.rs).
 
 (define frame--list '()
   "The frames, in order.
-Each is (NAME CONFIGURATION TABS CURRENT-TAB); only NAME is up to date for the selected frame.")
+Each is (NAME CONFIGURATION TABS CURRENT-TAB TAB-NAMES); only NAME is up to date for the selected frame.")
 
 (define frame--current 0
   "The index (from 0) of the selected frame.")
@@ -19,7 +20,7 @@ Each is (NAME CONFIGURATION TABS CURRENT-TAB); only NAME is up to date for the s
 (define (frame--ensure)
   "Make the entry of the first frame if there is none."
   (when (null? frame--list)
-    (set! frame--list (list (list "F1" #f '() 0)))
+    (set! frame--list (list (list "F1" #f '() 0 '())))
     (set! frame--current 0)))
 
 (define (frame--save)
@@ -28,7 +29,19 @@ Each is (NAME CONFIGURATION TABS CURRENT-TAB); only NAME is up to date for the s
   (set! frame--list
         (tab-bar--list-set frame--list frame--current
                            (list (car (tab-bar--list-ref frame--list frame--current))
-                                 (current-window-configuration) tab-bar--tabs tab-bar--current))))
+                                 (current-window-configuration) tab-bar--tabs tab-bar--current
+                                 (tab-bar--shown-names)))))
+
+(define (frame--sync)
+  "Tell the screen the frames and the selected one."
+  (frame--publish (map (lambda (frame)
+                         (list (car frame) (cadr frame) (list-ref frame 4) (list-ref frame 3)))
+                       frame--list)
+                  frame--current))
+
+(define (frame--announce)
+  "Show the name of the selected frame in the echo area."
+  (message "Frame %s" (car (tab-bar--list-ref frame--list frame--current))))
 
 (define (frame--restore index)
   "Show the windows and the tabs of the frame INDEX, which becomes the selected one."
@@ -38,13 +51,35 @@ Each is (NAME CONFIGURATION TABS CURRENT-TAB); only NAME is up to date for the s
     (set! tab-bar--tabs (caddr frame))
     (set! tab-bar--current (list-ref frame 3))
     (tab-bar--update)
-    (message "Frame %s" (car frame))))
+    (frame--sync)))
 
 (define (frame--select index)
   "Select the frame INDEX."
   (unless (= index frame--current)
     (frame--save)
-    (frame--restore index)))
+    (frame--restore index)
+    (frame--announce)))
+
+(define (frame--index name)
+  "Return the index of the frame NAME, or #f."
+  (let loop ((frames frame--list) (index 0))
+    (cond ((null? frames) #f)
+          ((equal? (car (car frames)) name) index)
+          (else (loop (cdr frames) (+ index 1))))))
+
+(define (frame--select-name name)
+  "Select the frame NAME without a message (its window got the focus)."
+  (let ((index (frame--index name)))
+    (when (and index (not (= index frame--current)))
+      (frame--save)
+      (frame--restore index))
+    #f))
+
+(define (frame--close-name name)
+  "Delete the frame NAME (its window was closed)."
+  (let ((index (frame--index name)))
+    (when index (frame--delete index))
+    #f))
 
 (define (frame--new)
   "Make a frame after the others, showing the current buffer in one window, and select it."
@@ -55,9 +90,10 @@ Each is (NAME CONFIGURATION TABS CURRENT-TAB); only NAME is up to date for the s
     (set! tab-bar--tabs '())
     (set! tab-bar--current 0)
     (tab-bar--update)
-    (set! frame--list (append frame--list (list (list name #f '() 0))))
+    (set! frame--list (append frame--list (list (list name #f '() 0 '()))))
     (set! frame--current (- (length frame--list) 1))
-    (message "Frame %s" name)))
+    (frame--sync)
+    (frame--announce)))
 
 (define-command (make-frame-command)
   "Make a new frame that shows the current buffer, and select it."
@@ -86,7 +122,9 @@ ARGS is optionally ARG."
   (let ((selected (= index frame--current)))
     (set! frame--list (tab-bar--list-remove frame--list index))
     (cond (selected (frame--restore (min index (- (length frame--list) 1))))
-          ((< index frame--current) (set! frame--current (- frame--current 1))))))
+          (else
+           (when (< index frame--current) (set! frame--current (- frame--current 1)))
+           (frame--sync)))))
 
 (define-command (delete-frame)
   "Delete the selected frame.  It is an error to delete the only one."
@@ -94,6 +132,7 @@ ARGS is optionally ARG."
   (when (null? (cdr frame--list))
     (error "Attempt to delete the sole visible or iconified frame"))
   (frame--delete frame--current)
+  (frame--announce)
   #f)
 
 (define-command (delete-other-frames)
@@ -105,7 +144,8 @@ ARGS is optionally ARG."
           (append (filter (lambda (other) (not (equal? (car other) (car frame)))) frame--list)
                   frame--deleted))
     (set! frame--list (list (tab-bar--list-ref frame--list frame--current)))
-    (set! frame--current 0))
+    (set! frame--current 0)
+    (frame--sync))
   #f)
 
 (define-command (undelete-frame)
@@ -116,7 +156,8 @@ ARGS is optionally ARG."
         (set! frame--deleted (cdr frame--deleted))
         (frame--save)
         (set! frame--list (append frame--list (list frame)))
-        (frame--restore (- (length frame--list) 1))))
+        (frame--restore (- (length frame--list) 1))
+        (frame--announce)))
   #f)
 
 (define-command (switch-to-buffer-other-frame . args)

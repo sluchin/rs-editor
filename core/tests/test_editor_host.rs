@@ -1156,3 +1156,22 @@ fn test_buffer_list_order_ops() {
         "((\"b\" \"*scratch*\" \"a\") (\"*scratch*\" \"a\" \"b\"))"
     );
 }
+
+#[test]
+fn test_frame_publish_checks_the_frames() {
+    let editor = rseditor_core::scheme::editor_host::EditorHost::new(
+        rseditor_core::editor::Editor::new(),
+        rseditor_core::scheme::host::NoHost,
+    );
+    let ev = rseditor_core::scheme::loadup::evaluator();
+    let run = |code: &str| ev.eval_with(code, &editor);
+    run("(frame--publish '((\"F1\" 0 (\"a\" \"b\") 1) (\"F2\" #f #f 0)) 1)").unwrap();
+    assert_eq!(editor.editor().frame_names(), ["F1", "F2"]);
+    assert_eq!(editor.editor().selected_frame(), "F2");
+    assert_eq!(editor.editor().other_frames()[0].tabs, ["a", "b"]);
+    assert_eq!(editor.editor().other_frames()[0].tab, 1);
+    assert!(run("(frame--publish '(1) 0)").is_err());
+    assert!(run("(frame--publish '((\"F1\" 0 (1) 0)) 0)").is_err());
+    run("(frame--publish #f 3)").unwrap();
+    assert_eq!(editor.editor().selected_frame(), "F1");
+}

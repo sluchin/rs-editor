@@ -11,6 +11,7 @@ function setup(treeShown = false, tabBarShown = true, terminalShown = false) {
   const onToggleUpdateNotice = vi.fn()
   const view = render(
     <AppMenu
+      panels
       onNewTab={onNewTab}
       onAbout={onAbout}
       treeShown={treeShown}

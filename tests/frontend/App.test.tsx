@@ -19,8 +19,9 @@ const close = vi.fn()
 const minimize = vi.fn()
 /** 窓を閉じるときの頼みを受ける関数の偽物. */
 const onCloseRequested = vi.fn()
+const windowLabel = vi.hoisted(() => ({ current: 'main' }))
 vi.mock('@tauri-apps/api/window', () => ({
-  getCurrentWindow: () => ({ close, minimize, onCloseRequested }),
+  getCurrentWindow: () => ({ label: windowLabel.current, close, minimize, onCloseRequested }),
 }))
 /** 下のターミナルに渡した引数 (最後のもの). */
 const terminalProps = vi.hoisted(() => ({ current: null as null | Record<string, unknown> }))
@@ -447,7 +448,7 @@ describe('App (問い)', () => {
     }) => void
     onClose({ preventDefault: vi.fn() })
     expect(await reply(id)).toMatchObject({ error: 'Quit' })
-    expect(inputs()).toContainEqual({ kind: 'command', name: 'save-buffers-kill-terminal' })
+    expect(inputs()).toContainEqual({ kind: 'close-window' })
   })
 
   it('答えを待つ間に、ミニバッファの外でキーを打つと、C-g なら問いをやめ、ほかのキーならミニバッファに戻すこと', async () => {
@@ -1173,6 +1174,24 @@ describe('App (画面だけの操作)', () => {
     expect(view.container.querySelector('.project-tree')).not.toBeNull()
   })
 
+  it('2 つ目からのフレームのウィンドウには, ツリーとターミナルを出さず, 選んだことを知らせること', async () => {
+    windowLabel.current = 'frame-F2'
+    localStorage.setItem('rseditor.projectTree.root', '/p')
+    try {
+      const view = await setup()
+      expect(view.container.querySelector('.project-tree')).toBeNull()
+      fireEvent.click(view.getByLabelText('メニュー'))
+      expect(view.queryByText('ターミナル表示')).toBeNull()
+      expect(view.queryByText('プロジェクトツリー表示')).toBeNull()
+      expect(view.queryByText('更新の通知')).toBeNull()
+      expect(view.getByText('タブ表示')).not.toBeNull()
+      fireEvent.focus(window)
+      expect(inputs()).toContainEqual({ kind: 'focus' })
+    } finally {
+      windowLabel.current = 'main'
+    }
+  })
+
   it('窓を閉じるときはエディタに聞き, kill-emacs で閉じること', async () => {
     await setup()
     const onClose = onCloseRequested.mock.calls[0][0] as (event: {
@@ -1181,7 +1200,7 @@ describe('App (画面だけの操作)', () => {
     const event = { preventDefault: vi.fn() }
     onClose(event)
     expect(event.preventDefault).toHaveBeenCalled()
-    expect(inputs()).toContainEqual({ kind: 'command', name: 'save-buffers-kill-terminal' })
+    expect(inputs()).toContainEqual({ kind: 'close-window' })
     expect((await request('kill-emacs')).error).toBeNull()
     expect(close).toHaveBeenCalled()
     // 全ての文字の大きさは, CSS の変数で変える

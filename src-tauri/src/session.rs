@@ -6,7 +6,7 @@
 
 use rseditor_core::command_loop::minibuffer_changed;
 use rseditor_core::error::Error;
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::path::Path;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -41,8 +41,18 @@ pub trait Front: Send + Sync {
     /// 自動保存のファイルの一覧 (`recover-session` が読む) を書くか. 画面のアプリだけが書く.
     fn records_session(&self) -> bool;
 
-    /// 描く内容を送ります.
+    /// 選んでいるフレームの描く内容を送ります.
     fn frame(&self, frame: &Frame);
+
+    /// 選んでいないフレームの描く内容を送ります (フレームごとに OS のウィンドウを持つ画面だけが使う).
+    fn other_frame(&self, name: &str, frame: &Frame);
+
+    /// フレームの一覧と, 選んでいるフレームを知らせます. 画面は, 一覧に合わせて OS のウィンドウを開け閉めします.
+    /// 描くたびに, 描く内容の前に呼びます.
+    fn show_frames(&self, names: &[String], selected: &str);
+
+    /// 使う人が, フレームのウィンドウを選んだことを知らせます (画面が, もう一度前に出さないように).
+    fn frame_focused(&self, name: &str);
 
     /// 問いと画面だけの操作を頼み, 返事を待ちます.
     ///
@@ -132,6 +142,17 @@ pub enum Input {
     },
     /// 描く内容を, 本文の全体から送り直す (画面を読み直したとき).
     Redraw,
+    /// OS のウィンドウを選んだ (そのフレームを選ぶ).
+    Focus,
+    /// OS のウィンドウを閉じる. 最後の 1 つなら, エディタを終わる (保存していないバッファがあれば, 聞く).
+    CloseWindow,
+    /// フレームのウィンドウから届いた入力 (画面の窓口が, 送り元の名前を付ける).
+    InFrame {
+        /// フレームの名前.
+        frame: String,
+        /// 入力.
+        input: Box<Input>,
+    },
     /// ミニバッファの補完の候補を, `*Completions*` のウィンドウに出す (空なら閉じる. 問いの答えを待つ間に届く).
     Completions {
         /// 候補.
@@ -163,8 +184,10 @@ struct State {
     macro_loop: Vec<String>,
     /// 今のキーが, キーボードマクロから来たものか.
     executing_macro: bool,
-    /// ウィンドウごとの見えている行の数.
-    heights: Vec<(usize, usize)>,
+    /// フレームの名前ごとの, ウィンドウの見えている行の数.
+    heights: HashMap<String, Vec<(usize, usize)>>,
+    /// 選んでいないフレームに, 前に送った描く内容 (同じなら送らない).
+    others: HashMap<String, Frame>,
     /// 長い行を切るか (Lisp の `truncate-lines`).
     truncate_lines: bool,
     /// この桁以上に字下げした行は出さない (Lisp の `selective-display`).
@@ -206,16 +229,29 @@ impl<F: Front> SessionUi<F> {
 
     /// 描く内容を作って画面に送ります.
     pub fn send_frame(&self) {
-        let frame = {
+        let (names, frames) = {
             let mut editor = self.editor.lock_recover();
             let mut state = self.state();
             let message = state.message.clone();
-            let mut frame = state.frames.build(&mut editor, &message);
-            frame.truncate_lines = state.truncate_lines;
-            frame.selective_display = state.selective_display;
-            frame
+            let mut frames = state.frames.build_all(&mut editor, &message);
+            for (_, frame) in &mut frames {
+                frame.truncate_lines = state.truncate_lines;
+                frame.selective_display = state.selective_display;
+            }
+            (editor.frame_names(), frames)
         };
+        let mut frames = frames.into_iter();
+        let (selected, frame) = frames.next().expect("the selected frame");
+        self.front.show_frames(&names, &selected);
         self.front.frame(&frame);
+        let mut others = HashMap::new();
+        for (name, frame) in frames {
+            if self.state().others.get(&name) != Some(&frame) {
+                self.front.other_frame(&name, &frame);
+            }
+            others.insert(name, frame);
+        }
+        self.state().others = others;
     }
 
     /// エコー領域に出し, *Messages* にも書きます (空の文は, 書かない).
@@ -228,11 +264,14 @@ impl<F: Front> SessionUi<F> {
 
     /// 選んでいるウィンドウの, 見えている行の数 (知らなければ 20).
     fn body_height(&self) -> usize {
-        let selected = self.editor.lock_recover().selected_window();
+        let (frame, selected) = {
+            let editor = self.editor.lock_recover();
+            (editor.selected_frame(), editor.selected_window())
+        };
         self.state()
             .heights
-            .iter()
-            .find(|(w, _)| *w == selected)
+            .get(&frame)
+            .and_then(|heights| heights.iter().find(|(w, _)| *w == selected))
             .map_or(20, |(_, h)| *h)
     }
 
@@ -710,10 +749,65 @@ impl<F: Front> Session<F> {
             Input::Completions { items, selected, width } => {
                 self.eval_showing_error(&completions_code(&items, selected, width));
             }
-            Input::Resize { heights } => self.host().ui().state().heights = heights,
-            Input::Redraw => self.host().ui().state().frames.reset(),
+            Input::Resize { heights } => {
+                let frame = self.host().editor().selected_frame();
+                self.host().ui().state().heights.insert(frame, heights);
+            }
+            Input::Redraw => {
+                let mut state = self.host().ui().state();
+                state.frames.reset();
+                state.others.clear();
+            }
+            Input::Focus => {}
+            Input::CloseWindow => {
+                let frame = self.host().editor().selected_frame();
+                self.close_frame(&frame);
+            }
+            Input::InFrame { frame, input } => return self.handle_in_frame(&frame, *input),
         }
         self.host().ui().send_frame();
+    }
+
+    /// フレームのウィンドウから届いた入力を処理します. 閉じたフレームの入力は, 捨てる.
+    fn handle_in_frame(&mut self, frame: &str, input: Input) {
+        let (names, selected) = {
+            let editor = self.host().editor();
+            (editor.frame_names(), editor.selected_frame())
+        };
+        if !names.iter().any(|name| name == frame) {
+            return;
+        }
+        match input {
+            // 選ばずに済ませるもの (開いたばかりのウィンドウと, 大きさの変わったウィンドウが送る)
+            Input::Resize { heights } => {
+                let mut state = self.host().ui().state();
+                state.heights.insert(frame.to_string(), heights);
+            }
+            Input::Redraw => {
+                let mut state = self.host().ui().state();
+                state.frames.reset_frame(frame);
+                state.others.remove(frame);
+            }
+            Input::CloseWindow => self.close_frame(frame),
+            input => {
+                if frame != selected {
+                    self.host().ui().front.frame_focused(frame);
+                    let name = lisp_string(frame);
+                    self.eval_showing_error(&format!("(frame--select-name {name})"));
+                }
+                return self.handle(input);
+            }
+        }
+        self.host().ui().send_frame();
+    }
+
+    /// フレームを閉じます. 最後の 1 つなら, エディタを終わります (保存していないバッファがあれば, 聞く).
+    fn close_frame(&mut self, frame: &str) {
+        if self.host().editor().frame_names().len() < 2 {
+            self.commands.execute("save-buffers-kill-terminal");
+        } else {
+            self.eval_showing_error(&format!("(frame--close-name {})", lisp_string(frame)));
+        }
     }
 
     /// キーを 1 つ処理します (キーボードマクロを覚えているなら, 覚える).

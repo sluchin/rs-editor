@@ -81,9 +81,13 @@ was left, and CAPTION the buffer name at that time.")
                         (if (= index tab-bar--current) (buffer-name) (caddr (car tabs))))
                     names)))))
 
+(define (tab-bar--shown-names)
+  "Return the names of the tabs to show, or an empty list if there is only one tab."
+  (if (pair? (cdr tab-bar--tabs)) (tab-bar--names) '()))
+
 (define (tab-bar--update)
   "Tell the screen the names of the tabs and the current one."
-  (set-tab-bar (if (pair? (cdr tab-bar--tabs)) (tab-bar--names) '()) tab-bar--current))
+  (set-tab-bar (tab-bar--shown-names) tab-bar--current))
 
 (define (tab-bar--select index)
   "Make the tab INDEX (from 0) the current one."

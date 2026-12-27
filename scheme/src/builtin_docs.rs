@@ -102,6 +102,7 @@ pub static DOCS: &[(&str, &str)] = &[
     ("forward-paragraph-position", "Return the position that `forward-paragraph' moves to from POSITION by N paragraphs.\n\n(forward-paragraph-position POSITION N)"),
     ("forward-sentence-position", "Return the position that `forward-sentence' moves to from POSITION by N sentences.\n\n(forward-sentence-position POSITION N)"),
     ("forward-word-position", "Return the position that `forward-word' moves to from POSITION by N words.\n\n(forward-word-position POSITION N)"),
+    ("frame--publish", "Tell the screen the frames and the selected one.\nEach frame is (NAME CONFIGURATION TABS TAB): the name, the number of the window configuration,\nthe names of the tabs and the index of the current tab.\n\n(frame--publish FRAMES CURRENT)"),
     ("frame--set-text-scale", "Scale all the text of the screen by AMOUNT steps of 5 percent.\n\n(frame--set-text-scale amount)"),
     ("frame--suspend", "Suspend the editor on a terminal, or minimize the window of the screen.\n\n(frame--suspend)"),
     ("generate-new-buffer", "Create and return a buffer with a name based on NAME.\n\n(generate-new-buffer name)\n\nUnlike Emacs, the argument INHIBIT-BUFFER-HOOKS is not supported."),
