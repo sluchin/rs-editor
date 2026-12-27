@@ -704,6 +704,8 @@ function App() {
                     mode={mode}
                     minorModes={b.minor_modes}
                     textScale={b.text_scale}
+                    truncateLines={frame.truncate_lines}
+                    selectiveDisplay={frame.selective_display}
                     highlights={toHighlights(b.highlights)}
                     arrow={b.arrow}
                     tokens={stableTokens(b.name, b.tokens)}

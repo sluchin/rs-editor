@@ -29,6 +29,7 @@ import { emacsKey } from '../lib/keys'
 import { dialectConfig } from '../lib/lispParser'
 import type { MajorMode } from '../lib/session'
 import type { Input } from '../lib/session'
+import { selectiveDisplayExtension } from '../lib/selectiveDisplay'
 import { showParen } from '../lib/showParen'
 import '../styles/CodeEditor.css'
 
@@ -86,6 +87,10 @@ interface WindowViewProps {
   minorModes: readonly string[]
   /** 文字の大きさの段 (0 は元の大きさ. 1 段は 1.2 倍). */
   textScale?: number
+  /** 長い行を折り返さずに切るか (`truncate-lines`). */
+  truncateLines?: boolean
+  /** この桁以上に字下げした行は出さない (`selective-display`). */
+  selectiveDisplay?: number | null
   /** 色付けする所. */
   highlights: readonly Highlight[]
   /** 行の印 `=>` を出す位置. */
@@ -139,6 +144,8 @@ export default function WindowView({
   mode,
   minorModes,
   textScale = 0,
+  truncateLines = true,
+  selectiveDisplay = null,
   highlights,
   arrow,
   tokens,
@@ -179,7 +186,8 @@ export default function WindowView({
     modes.includes('show-paren') ? showParen() : [],
     modes.includes('display-line-numbers') ? lineNumbers() : [],
     modes.includes('hl-line') ? highlightActiveLine() : [],
-    modes.includes('visual-line') ? EditorView.lineWrapping : [],
+    modes.includes('visual-line') || !truncateLines ? EditorView.lineWrapping : [],
+    selectiveDisplay === null ? [] : selectiveDisplayExtension(selectiveDisplay),
   ]
 
   /**
@@ -369,7 +377,7 @@ export default function WindowView({
     ;(view.current as EditorView).dispatch({
       effects: display.current.reconfigure(displayExtension(modesKey.split(','))),
     })
-  }, [modesKey, bufferName])
+  }, [modesKey, truncateLines, selectiveDisplay, bufferName])
 
   // 文字の大きさが変わったら, 行の高さと桁の幅を測り直す
   useEffect(() => {

@@ -109,6 +109,10 @@ pub struct Frame {
     pub tabs: Vec<String>,
     /// 選んでいるタブの番号.
     pub tab: usize,
+    /// 長い行を折り返さずに切るか (Lisp の `truncate-lines`).
+    pub truncate_lines: bool,
+    /// この桁以上に字下げした行は出さない (Lisp の `selective-display`).
+    pub selective_display: Option<usize>,
 }
 
 /// 描く内容を作るもの (前に本文を送ったバッファを覚える).
@@ -227,6 +231,8 @@ impl FrameBuilder {
             message: message.to_string(),
             tabs: editor.tab_bar().0.to_vec(),
             tab: editor.tab_bar().1,
+            truncate_lines: false,
+            selective_display: None,
         }
     }
 }

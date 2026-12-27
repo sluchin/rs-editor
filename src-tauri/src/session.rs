@@ -160,6 +160,10 @@ struct State {
     executing_macro: bool,
     /// ウィンドウごとの見えている行の数.
     heights: Vec<(usize, usize)>,
+    /// 長い行を切るか (Lisp の `truncate-lines`).
+    truncate_lines: bool,
+    /// この桁以上に字下げした行は出さない (Lisp の `selective-display`).
+    selective_display: Option<usize>,
     /// 描く内容を作るもの.
     frames: FrameBuilder,
 }
@@ -201,7 +205,10 @@ impl<F: Front> SessionUi<F> {
             let mut editor = self.editor.lock_recover();
             let mut state = self.state();
             let message = state.message.clone();
-            state.frames.build(&mut editor, &message)
+            let mut frame = state.frames.build(&mut editor, &message);
+            frame.truncate_lines = state.truncate_lines;
+            frame.selective_display = state.selective_display;
+            frame
         };
         self.front.frame(&frame);
     }
@@ -517,7 +524,11 @@ impl<F: Front> LoopUi for SessionUi<F> {
         state.macro_loop.clear();
     }
 
-    fn set_display(&self, _truncate_lines: bool, _selective_display: Option<usize>) {}
+    fn set_display(&self, truncate_lines: bool, selective_display: Option<usize>) {
+        let mut state = self.state();
+        state.truncate_lines = truncate_lines;
+        state.selective_display = selective_display;
+    }
 }
 
 impl<F: Front> SessionUi<F> {

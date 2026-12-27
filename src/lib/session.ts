@@ -122,6 +122,10 @@ export interface Frame {
   tabs: string[]
   /** 選んでいるタブの番号 (0 から). */
   tab: number
+  /** 長い行を折り返さずに切るか (Lisp の `truncate-lines`). */
+  truncate_lines?: boolean
+  /** この桁以上に字下げした行は出さない (Lisp の `selective-display`). */
+  selective_display?: number | null
 }
 
 /** 画面からの入力. */

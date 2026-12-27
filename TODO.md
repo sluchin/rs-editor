@@ -443,7 +443,8 @@
 - [ ] `M-$` (ispell-word), `flyspell-mode`: 綴り。
 - [ ] `C-x *` (calc), `calendar`, `C-x m` (compose-mail), `eww`, `M-s M-w` (eww-search-words)。
 - [x] `C-z` (suspend-frame), `C-x C-z`。画面版はウィンドウを最小化し、端末版は `SIGTSTP` で止まる (Windows の端末版は何もしない)。`suspend-hook` は無い。
-- [ ] 2 段の表示 (`C-x 6 ...`), `C-x $` (set-selective-display), `C-x 4 a` (add-change-log-entry-other-window)。
+- [x] `C-x $` (set-selective-display): 端末版と画面版で、深く字下げした行を出さない。画面版は `truncate-lines` も反映し、切らない設定なら長い行を折り返す。どちらの設定も、Emacs と違ってバッファごとではなく全体に効く。
+- [ ] 2 段の表示 (`C-x 6 ...`), `C-x 4 a` (add-change-log-entry-other-window)。
 - [ ] `M-x customize` と、設定の保存 (`custom-file`)。
 - [x] `desktop-save-mode`、`desktop-save`、`desktop-read`、`desktop-remove`、`desktop-clear` (`lisp/desktop.scm`)。開いていたファイルと Dired、位置、選んでいたバッファを `~/.rseditor.d/.rseditor.desktop` に保存する。Emacs と違い、ウィンドウの分け方、マイナーモード、履歴などの変数は保存せず、アイドル時の自動保存とデスクトップの錠は無い。ディレクトリは聞かず、`user-emacs-directory` を使う。
 
@@ -489,7 +490,7 @@
 | [ ] | `<f2>` | toggle-debug-on-error | 1262 | |
 | [ ] | `C-^` | global-whitespace-mode | 1403 | |
 | [x] | `C-\` | skk-mode | 1415, 3784 | 先に nil にして、後で skk-mode |
-| [ ] | `C-c C-l` | toggle-truncate-lines | 1418 | |
+| [x] | `C-c C-l` | toggle-truncate-lines | 1418 | |
 | [x] | `C-c C-g` | (message nil) | 1421 | エコー領域を消す。`C-g` で消える |
 | [ ] | `<f10>` | other-window-or-split | 1440 | `C-x o` と `C-x 2` は有る |
 | [ ] | `C-c t` | tabbar-mode | 3520 | |
@@ -508,8 +509,8 @@
 | [ ] | `C-x M-l` | find-file-at-point-goto-line | 1398 | |
 | [ ] | `C-x M-f` | find-file-at-point | 1399 | |
 | [ ] | `C-x M-d` | dired-at-point | 1400 | |
-| [ ] | `C-x C-j` | dired-jump | 1564 | |
-| [ ] | `C-x j` | dired-jump-other-window | 1565 | 後で cua-set-rectangle-mark に付け直している |
+| [x] | `C-x C-j` | dired-jump | 1564 | |
+| [x] | `C-x j` | dired-jump-other-window | 1565 | 後で cua-set-rectangle-mark に付け直している |
 | [~] | `C-c x` / `<f6>` | speedbar-get-focus / sr-speedbar-toggle | 1842, 1843, 1957, 1958 | `F8` (project-tree) が近い |
 | [x] | `C-c C-x` / `<f12>` | recentf-open-files | 2651, 2652 | `lisp/recentf.scm`。キーは初期設定ファイルで割り当てる |
 | [ ] | `C-c C-f` | file-cache-choice | 2720 | |

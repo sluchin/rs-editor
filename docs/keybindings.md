@@ -227,6 +227,8 @@ Emacs との違いは、次のとおりです。
 | `ESC` のあとにキー | | Meta を付けたキーになる (`ESC f` は `M-f`、`ESC SPC` は `M-SPC`) |
 | `C-x C-+` / `C-x C--` / `C-x C-0` | text-scale-adjust | 今のバッファの文字を大きくする、小さくする、戻す。続けて `+` `-` `0` を打てる (画面版だけ見た目が変わる) |
 | `C-x C-M-+` / `C-x C-M--` / `C-x C-M-0` | global-text-scale-adjust | 画面全体の文字の大きさを変える |
+| `C-x x t` | toggle-truncate-lines | 長い行を切るか折り返すかを切り替える |
+| `C-x $` | set-selective-display | 前置引数の桁以上に字下げした行を出さない (引数が無ければ戻す) |
 | `C-z`、`C-x C-z` | suspend-frame | 画面版はウィンドウを最小化する。端末版は止めてシェルに戻る (`fg` で再開) |
 | `M-x desktop-save-mode` | desktop-save-mode | 終了時に開いているファイルと位置を保存し、次の起動で戻す (初期設定ファイルに `(desktop-save-mode 1)` を書く) |
 | `M-x desktop-save` | desktop-save | 今の状態を、指定したディレクトリに保存する |

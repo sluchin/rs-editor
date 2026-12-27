@@ -186,6 +186,7 @@ const DEFAULT: &[(&str, &str)] = &[
     ("M-g TAB", "move-to-column"),
     ("C-x n g", "goto-line-relative"),
     ("C-x x t", "toggle-truncate-lines"),
+    ("C-x $", "set-selective-display"),
     ("C-M-S-v", "scroll-other-window-down"),
     ("M-<prior>", "scroll-other-window-down"),
     ("C-M-S-l", "recenter-other-window"),

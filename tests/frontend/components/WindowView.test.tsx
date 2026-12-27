@@ -104,6 +104,12 @@ describe('WindowView', () => {
 
     rerender({ minorModes: [] })
     expect(has('.cm-lineNumbers')).toBe(false)
+    // truncate-lines でなければ折り返し, selective-display なら深い行を出さない
+    rerender({ truncateLines: false, entry: entryOf('a\n    b') })
+    expect(editor().contentDOM.classList.contains('cm-lineWrapping')).toBe(true)
+    rerender({ truncateLines: true, selectiveDisplay: 2 })
+    expect(editor().contentDOM.classList.contains('cm-lineWrapping')).toBe(false)
+    expect(has('.cm-selective-ellipsis')).toBe(true)
   })
 
   it('矩形の領域は, 行ごとの範囲に印を付け, 選択はカーソルだけにすること', () => {

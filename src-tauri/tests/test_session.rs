@@ -1134,3 +1134,14 @@ fn test_a_click_while_the_minibuffer_waits_moves_point() {
     session.eval("(read-string \"Name: \")").unwrap();
     assert_eq!(session.eval("(point)").unwrap(), "3");
 }
+
+#[test]
+fn test_frame_carries_truncate_lines_and_selective_display() {
+    let (mut session, front) = setup();
+    key(&mut session, "C-x x t");
+    let frame = last(&front);
+    assert!(frame.truncate_lines);
+    assert_eq!(frame.selective_display, None);
+    key(&mut session, "C-u 2 C-x $");
+    assert_eq!(last(&front).selective_display, Some(2));
+}
