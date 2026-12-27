@@ -138,3 +138,18 @@ fn test_org_lint_clean_buffer() {
     run(&ev, &editor, "(org-lint)");
     assert_eq!(editor.text(), "Line  Trust  Warning  Checker\n");
 }
+
+#[test]
+fn test_org_lint_babel_call_end_header() {
+    let (ev, editor) = setup();
+    // 終わりの引数を角括弧で囲むのは, 誤り (Emacs は wrong-header-argument も出す. こちらは未対応)
+    set_text(&editor, "#+CALL: f() [:results output]\n");
+    assert_eq!(
+        run(
+            &ev,
+            &editor,
+            "(map (lambda (r) (list-ref (cadr r) 2)) (org-lint-reports))"
+        ),
+        "(\"Babel call's end header must not be wrapped within brackets\")"
+    );
+}

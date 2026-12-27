@@ -8612,6 +8612,61 @@ msgid "Report inactive timestamps in planning lines in AST."
 msgstr "AST の中の予定の行の無効な日時を報告する."
 
 #: lisp/org-lint.scm
+msgctxt "function:org-lint-regular-keyword-before-affiliated"
+msgid "Report independent keywords preceding affiliated keywords in AST."
+msgstr "AST の中の, 親和的なキーワードの前にある独立したキーワードを報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-invalid-babel-call-block"
+msgid "Report invalid Babel call blocks in AST."
+msgstr "AST の中の誤った Babel の call ブロックを報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-extraneous-element-in-footnote-section"
+msgid "Report non-footnote definitions in the footnote section of AST."
+msgstr "AST の脚注の節の中の, 脚注の定義でないものを報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-invalid-image-alignment"
+msgid "Report unsupported alignment attributes of the images in AST."
+msgstr "AST の中の画像の, 使えない配置の属性を報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-mismatched-planning-repeaters"
+msgid "Report mismatched repeaters in the planning lines of AST."
+msgstr "AST の予定の行の, 食い違う繰り返しを報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-non-existent-bibliography"
+msgid "Report nonexistent bibliography files in AST."
+msgstr "AST の中の, 存在しない文献ファイルを報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-missing-print-bibliography"
+msgid "Report a missing PRINT_BIBLIOGRAPHY keyword in AST."
+msgstr "AST に PRINT_BIBLIOGRAPHY のキーワードが無いことを報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-incomplete-citation"
+msgid "Report incomplete citation objects in AST."
+msgstr "AST の中の不完全な引用を報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-item-number"
+msgid "Report inconsistent item numbers in the lists of AST."
+msgstr "AST のリストの, 食い違う項目の番号を報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-LaTeX-$-ambiguous"
+msgid "Report the text that looks like a LaTeX fragment boundary in AST."
+msgstr "AST の中の, LaTeX の断片の境界に見える文字を報告する."
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-beamer-frame"
+msgid "Report the occurrences of the beamer frame environment in AST."
+msgstr "AST の中の beamer の frame 環境を報告する."
+
+#: lisp/org-lint.scm
 msgctxt "function:org-lint-add-checker"
 msgid ""
 "Add a new checker for the linter.\n"
@@ -8743,10 +8798,10 @@ msgstr "ポイントの所の報告の行に移る."
 msgctxt "variable:org-lint-unsupported-checkers"
 msgid ""
 "Checkers of Emacs's org-lint that are not ported.\n"
-"They need the syntax tree (links, timestamps, items), the exporter, Babel, org-id or org-cite."
+"They need the syntax tree (timestamps), the exporter, Babel, org-id or org-cite."
 msgstr ""
 "移していない, Emacs の org-lint のチェッカー.\n"
-"構文木 (リンク, 日時, 項目), 書き出し, Babel, org-id, org-cite が要る."
+"構文木 (日時), 書き出し, Babel, org-id, org-cite が要る."
 
 #: lisp/org.scm
 msgctxt "variable:org-directory"
@@ -19835,6 +19890,10 @@ msgstr "Electric-Pair モード"
 #: lisp/modes.scm
 msgid "Auto-Fill mode"
 msgstr "Auto-Fill モード"
+
+#: lisp/org-lint.scm
+msgid "\"%s\" not a supported value for #+ATTR_ORG keyword attribute \"%s\"."
+msgstr "\"%s\" は #+ATTR_ORG の属性 \"%s\" に使えない値です."
 
 #: lisp/org-lint.scm
 msgid "Invalid argument `%S' for `org-lint'"

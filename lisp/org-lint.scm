@@ -380,6 +380,262 @@
              (else #f))))
    (org-lint--records-of ast 'planning)))
 
+;;; キーワードと要素
+
+(define (org-lint-regular-keyword-before-affiliated ast)
+  "Report independent keywords preceding affiliated keywords in AST."
+  (let loop ((rest (org-lint--records ast)) (out '()))
+    (if (null? rest)
+        (reverse out)
+        (let ((r (car rest)) (tail (cdr rest)))
+          (loop tail
+                (if (and (eq? (org-lint--kind r) 'keyword)
+                         (pair? tail)
+                         (eq? (org-lint--kind (car tail)) 'affiliated)
+                         (org-lint--named-element? (cdr tail)))
+                    (cons (list (org-lint--start r)
+                                (format "Independent keyword %s may be confused with affiliated keywords below"
+                                        (string-upcase (org-lint--keyword-key (org-lint--text r)))))
+                          out)
+                    out))))))
+
+(define (org-lint--skip-paired str open close)
+  ;; STR が OPEN で始まれば, 対の CLOSE の後ろを返す. そうでなければ STR
+  (if (and (> (string-length str) 0) (equal? (substring str 0 1) open))
+      (let loop ((i 0) (depth 0))
+        (if (>= i (string-length str))
+            str
+            (let* ((ch (substring str i (+ i 1)))
+                   (next (cond ((equal? ch open) (+ depth 1)) ((equal? ch close) (- depth 1)) (else depth))))
+              (if (= next 0) (substring str (+ i 1)) (loop (+ i 1) next)))))
+      str))
+
+(define (org-lint-invalid-babel-call-block ast)
+  "Report invalid Babel call blocks in AST."
+  (org-lint--filter-map
+   (lambda (k)
+     (let* ((value (cadr k))
+            (call (cadr (regexp-match "^([^\\[\\]()]*)" value)))
+            (rest (substring value (string-length call)))
+            (end-header (string-trim (org-lint--skip-paired (org-lint--skip-paired rest "[" "]") "(" ")"))))
+       (cond ((equal? call "") (list (org-lint--start (car k)) "Invalid syntax in babel call block"))
+             ((regexp-match "^\\[.*\\]$" end-header)
+              (list (org-lint--start (car k)) "Babel call's end header must not be wrapped within brackets"))
+             (else #f))))
+   (org-lint--keywords-named ast "CALL")))
+
+(define (org-lint--level text)
+  ;; 見出し TEXT の星の数
+  (string-length (cadr (regexp-match "^(\\*+)" text))))
+
+(define (org-lint--extraneous? records level)
+  ;; 脚注の節の中身 RECORDS に, 脚注の定義でないものがあるか. 定義は, 空行が 2 つ続くまで
+  (let loop ((rest records) (definition #f) (blanks 0))
+    (if (null? rest)
+        #f
+        (let* ((r (car rest)) (kind (org-lint--kind r)) (text (org-lint--text r)))
+          (cond
+           ((eq? kind 'headline)
+            (cond ((<= (org-lint--level text) level) #f)
+                  ((regexp-match "^COMMENT( |$)" (org-lint--headline-title text)) (loop (cdr rest) #f 0))
+                  (else #t)))
+           ((eq? kind 'blank) (loop (cdr rest) (and definition (< blanks 1)) (+ blanks 1)))
+           ((eq? kind 'footnote-definition) (loop (cdr rest) #t 0))
+           ((or definition (member kind '(comment comment-block property-drawer node-property drawer-end planning)))
+            (loop (cdr rest) definition 0))
+           (else #t))))))
+
+(define (org-lint-extraneous-element-in-footnote-section ast)
+  "Report non-footnote definitions in the footnote section of AST."
+  (let loop ((rest (org-lint--records ast)) (out '()))
+    (if (null? rest)
+        (reverse out)
+        (let ((r (car rest)))
+          (loop (cdr rest)
+                (if (and (eq? (org-lint--kind r) 'headline)
+                         (equal? (org-lint--headline-title (org-lint--text r)) "Footnotes")
+                         (org-lint--extraneous? (cdr rest) (org-lint--level (org-lint--text r))))
+                    (cons (list (org-lint--start r) "Extraneous elements in footnote section are not exported") out)
+                    out))))))
+
+(define (org-lint--alignment-reports start value)
+  (let ((center (regexp-match ":center[ \\t]+([^ \\t]+)" value))
+        (align (regexp-match ":align[ \\t]+([^ \\t]+)" value))
+        (message "\"%s\" not a supported value for #+ATTR_ORG keyword attribute \"%s\"."))
+    (append
+     (if (and center (not (equal? (cadr center) "t")))
+         (list (list start (format message (cadr center) ":center")))
+         '())
+     (if (and align (not (member (cadr align) '("left" "center" "right"))))
+         (list (list start (format message (cadr align) ":align")))
+         '()))))
+
+(define (org-lint-invalid-image-alignment ast)
+  "Report unsupported alignment attributes of the images in AST."
+  ;; START と VALUE は, 続いている親和的なキーワードの始めと, 最初の ATTR_ORG の値
+  (let loop ((rest (org-lint--records ast)) (start #f) (value #f) (out '()))
+    (if (null? rest)
+        out
+        (let ((r (car rest)))
+          (if (eq? (org-lint--kind r) 'affiliated)
+              (let ((m (regexp-match "(?i)^[ \\t]*#\\+ATTR_ORG:[ \\t]*(.*)$" (org-lint--text r))))
+                (loop (cdr rest) (or start (org-lint--start r)) (or value (and m (cadr m))) out))
+              (loop (cdr rest) #f #f
+                    (if (and value (eq? (org-lint--kind r) 'paragraph))
+                        (append out (org-lint--alignment-reports start value))
+                        out)))))))
+
+(define (org-lint--repeater key text)
+  ;; 予定の行 TEXT の KEY の日時の繰り返し (種類 値 単位). 累積 (+, ++) でなければ #f
+  (let* ((stamp (regexp-match (string-append key ":[ \\t]*<([^>]*)>") text))
+         (m (and stamp (regexp-match "(?:^| )(\\.\\+|\\+\\+|\\+)([0-9]+)([hdwmy])" (cadr stamp)))))
+    (and m (not (equal? (cadr m) ".+")) (> (string->number (caddr m)) 0)
+         (list (cadr m) (string->number (caddr m)) (list-ref m 3)))))
+
+(define (org-lint-mismatched-planning-repeaters ast)
+  "Report mismatched repeaters in the planning lines of AST."
+  (org-lint--filter-map
+   (lambda (r)
+     (let ((scheduled (org-lint--repeater "SCHEDULED" (org-lint--text r)))
+           (deadline (org-lint--repeater "DEADLINE" (org-lint--text r))))
+       (and scheduled deadline (not (equal? scheduled deadline))
+            (list (org-lint--start r) "Different repeaters in SCHEDULED and DEADLINE timestamps."))))
+   (org-lint--records-of ast 'planning)))
+
+(define (org-lint-non-existent-bibliography ast)
+  "Report nonexistent bibliography files in AST."
+  (org-lint--filter-map
+   (lambda (k)
+     (let ((file (org-lint--strip-quotes (cadr k))))
+       (and (not (regexp-match "^/[^/:|]+:" file)) (org-lint--file-missing? file)
+            (list (org-lint--start (car k)) (string-append "Non-existent bibliography " (org-lint--quote file))))))
+   (org-lint--keywords-named ast "BIBLIOGRAPHY")))
+
+;;; 引用
+
+(define org-lint--citation-prefix "\\[cite(?:/[/_\\-A-Za-z0-9]+)?:[ \\t]*")
+
+(define (org-lint--paragraph-rest records)
+  ;; RECORDS の先頭の行と, 続く段落の行をつなげた文字
+  (let loop ((rest (cdr records)) (text (org-lint--text (car records))))
+    (if (and (pair? rest) (eq? (org-lint--kind (car rest)) 'paragraph))
+        (loop (cdr rest) (string-append text "\n" (org-lint--text (car rest))))
+        text)))
+
+;; 段落ごとの (始めの位置 完全な引用があるか 不完全な引用があるか)
+(define (org-lint--citations ast)
+  (let loop ((rest (org-lint--records ast)) (inside #f) (out '()))
+    (if (null? rest)
+        (reverse out)
+        (let* ((r (car rest)) (kind (org-lint--kind r)))
+          (cond
+           ((and inside (eq? kind 'paragraph)) (loop (cdr rest) #t out))
+           ((not (member kind org-lint--text-kinds)) (loop (cdr rest) #f out))
+           (else
+            (let scan ((text (org-lint--paragraph-rest rest)) (complete #f) (incomplete #f))
+              (let ((m (regexp-match-positions org-lint--citation-prefix text)))
+                (if m
+                    (let* ((after (substring text (cadr (car m))))
+                           (whole (regexp-match "^[^\\[\\]]*@[^ \\t\\n;\\]]+[^\\[\\]]*\\]" after)))
+                      (scan after (or complete (and whole #t)) (or incomplete (not whole))))
+                    (loop (cdr rest) (eq? kind 'paragraph)
+                          (cons (list (org-lint--start r) complete incomplete) out)))))))))))
+
+(define (org-lint-missing-print-bibliography ast)
+  "Report a missing PRINT_BIBLIOGRAPHY keyword in AST."
+  (if (and (pair? (filter cadr (org-lint--citations ast)))
+           (null? (org-lint--keywords-named ast "PRINT_BIBLIOGRAPHY")))
+      (let ((last (car (reverse (org-lint--records ast)))))
+        (list (list (+ (org-lint--start last) (string-length (org-lint--text last)))
+                    "Possibly missing \"PRINT_BIBLIOGRAPHY\" keyword")))
+      '()))
+
+(define (org-lint-incomplete-citation ast)
+  "Report incomplete citation objects in AST."
+  (org-lint--filter-map
+   (lambda (c) (and (caddr c) (list (car c) "Possibly incomplete citation markup")))
+   (org-lint--citations ast)))
+
+;;; リスト
+
+(define (org-lint--indent text)
+  (string-length (cadr (regexp-match "^([ \\t]*)" text))))
+
+(define (org-lint--deeper stack indent)
+  ;; STACK ((字下げ 番号) の並び. 内側が先) から, 字下げが INDENT より深いものを除く
+  (if (and (pair? stack) (> (car (car stack)) indent))
+      (org-lint--deeper (cdr stack) indent)
+      stack))
+
+(define (org-lint-item-number ast)
+  "Report inconsistent item numbers in the lists of AST."
+  (let loop ((rest (org-lint--records ast)) (stack '()) (blanks 0) (out '()))
+    (if (null? rest)
+        (reverse out)
+        (let* ((r (car rest)) (kind (org-lint--kind r)) (text (org-lint--text r)))
+          (cond
+           ((eq? kind 'headline) (loop (cdr rest) '() 0 out))
+           ((eq? kind 'blank) (loop (cdr rest) (if (< blanks 1) stack '()) (+ blanks 1) out))
+           (else
+            (let ((m (regexp-match "^[ \\t]*(([0-9]+)[.)](?:[ \\t]+|$)|[-+*][ \\t]+)(?:\\[@(?:start:)?([0-9]+)\\])?" text))
+                  (indent (org-lint--indent text)))
+              (if (and m (eq? kind 'item))
+                  (let* ((outer (org-lint--deeper stack indent))
+                         (sibling (and (pair? outer) (= (car (car outer)) indent)))
+                         (counter (and (list-ref m 3) (string->number (list-ref m 3))))
+                         (number (cond (counter counter) (sibling (+ (cadr (car outer)) 1)) (else 1)))
+                         (bullet (and (caddr m) (string->number (caddr m)))))
+                    (loop (cdr rest)
+                          (cons (list indent number) (if sibling (cdr outer) outer))
+                          0
+                          (if (and bullet (not counter) (not (= bullet number)))
+                              (cons (list (org-lint--start r)
+                                          (format "Bullet counter \"%s\" is not the same with item position %d.  Consider adding manual [@%d] counter."
+                                                  (cadr m) number bullet))
+                                    out)
+                              out)))
+                  (loop (cdr rest) (org-lint--deeper stack (- indent 1)) 0 out)))))))))
+
+;;; 書き出し
+
+;; =...= と ~...~ の中身を, 同じ長さの文字にする
+(define (org-lint--mask-verbatim text)
+  (let ((m (regexp-match-positions "(?:^|[ \\t({'\"])(=[^ \\t](?:[^=]*[^ \\t])?=|~[^ \\t](?:[^~]*[^ \\t])?~)" text)))
+    (if m
+        (let ((start (car (cadr m))) (end (cadr (cadr m))))
+          (string-append (substring text 0 start)
+                         (org-repeat "x" (- end start))
+                         (org-lint--mask-verbatim (substring text end))))
+        text)))
+
+(define (org-lint--ambiguous-dollars text)
+  ;; "$." と数字の並びの, 後ろの位置
+  (let loop ((rest text) (offset 0) (out '()))
+    (let ((m (regexp-match-positions "\\$\\.[0-9]" rest)))
+      (if m
+          (let ((end (cadr (car m))))
+            (loop (substring rest end) (+ offset end) (cons (+ offset end) out)))
+          (reverse out)))))
+
+(define (org-lint-LaTeX-$-ambiguous ast)
+  "Report the text that looks like a LaTeX fragment boundary in AST."
+  (apply append
+         (map (lambda (r)
+                (map (lambda (i)
+                       (list (+ (org-lint--start r) i)
+                             "$ symbol potentially matching LaTeX fragment boundary.  Consider using \\dollar entity."))
+                     (org-lint--ambiguous-dollars (org-lint--mask-verbatim (org-lint--text r)))))
+              (org-lint--text-records ast))))
+
+(define (org-lint-beamer-frame ast)
+  "Report the occurrences of the beamer frame environment in AST."
+  (org-lint--filter-map
+   (lambda (r)
+     (let ((m (regexp-match-positions "\\\\(begin|end)\\{orgframe\\}" (org-lint--text r))))
+       (and m (list (+ (org-lint--start r) (car (car m)))
+                    "Beamer frame name may cause error when exporting.  Consider customizing `org-beamer-frame-environment'."))))
+   (org-lint--records ast)))
+
 ;;; チェッカーの登録
 
 ;; 登録されたチェッカーの並び (新しいものが先). 各々は (NAME SUMMARY FUNCTION TRUST CATEGORIES).
@@ -864,6 +1120,8 @@ and the list of categories."
                       org-lint-missing-language-in-src-block #f '(babel))
 (org-lint-add-checker 'missing-backend-in-export-block "Report missing backend in export blocks"
                       org-lint-missing-backend-in-export-block #f '(export))
+(org-lint-add-checker 'invalid-babel-call-block "Report invalid Babel call blocks"
+                      org-lint-invalid-babel-call-block #f '(babel))
 (org-lint-add-checker 'deprecated-category-setup "Report misuse of CATEGORY keyword"
                       org-lint-deprecated-category-setup #f '(obsolete))
 (org-lint-add-checker 'special-property-in-properties-drawer "Report special properties in properties drawers"
@@ -882,12 +1140,20 @@ and the list of categories."
                       org-lint-spurious-colons #f '(tags))
 (org-lint-add-checker 'orphaned-affiliated-keywords "Report orphaned affiliated keywords"
                       org-lint-orphaned-affiliated-keywords 'low '())
+(org-lint-add-checker 'combining-keywords-with-affiliated "Report independent keywords preceding affiliated keywords."
+                      org-lint-regular-keyword-before-affiliated 'low '())
 (org-lint-add-checker 'obsolete-affiliated-keywords "Report obsolete affiliated keywords"
                       org-lint-obsolete-affiliated-keywords #f '(obsolete))
+(org-lint-add-checker 'extraneous-element-in-footnote-section "Report non-footnote definitions in footnote section"
+                      org-lint-extraneous-element-in-footnote-section #f '(footnote))
 (org-lint-add-checker 'invalid-keyword-syntax "Report mistakes in keyword syntax"
                       org-lint-invalid-keyword-syntax 'low '())
+(org-lint-add-checker 'invalid-image-alignment "Report unsupported align attribute for keyword"
+                      org-lint-invalid-image-alignment 'high '())
 (org-lint-add-checker 'invalid-block "Report invalid blocks"
                       org-lint-invalid-block 'low '())
+(org-lint-add-checker 'mismatched-planning-repeaters "Report mismatched repeaters in planning info line"
+                      org-lint-mismatched-planning-repeaters 'low '())
 (org-lint-add-checker 'misplaced-planning-info "Report misplaced planning info line"
                       org-lint-misplaced-planning-info 'low '())
 (org-lint-add-checker 'incomplete-drawer "Report forbidden or incomplete drawers"
@@ -918,6 +1184,18 @@ and the list of categories."
                       org-lint-wrong-include-link-parameter 'low '())
 (org-lint-add-checker 'obsolete-include-markup "Report obsolete markup in INCLUDE keyword"
                       org-lint-obsolete-include-markup 'low '(obsolete export))
+(org-lint-add-checker 'non-existent-bibliography "Report invalid bibliography file"
+                      org-lint-non-existent-bibliography #f '(cite))
+(org-lint-add-checker 'missing-print-bibliography "Report missing \"print_bibliography\" keyword"
+                      org-lint-missing-print-bibliography #f '(cite))
+(org-lint-add-checker 'incomplete-citation "Report incomplete citation object"
+                      org-lint-incomplete-citation 'low '(cite))
+(org-lint-add-checker 'item-number "Report inconsistent item numbers in lists"
+                      org-lint-item-number #f '(plain-list))
+(org-lint-add-checker 'LaTeX-$ "Report $ that might be treated as LaTeX fragment boundary."
+                      org-lint-LaTeX-$-ambiguous 'low '(markup))
+(org-lint-add-checker 'beamer-frame "Report that frame text contains beamer frame environment."
+                      org-lint-beamer-frame 'low '(export))
 (org-lint-add-checker 'planning-inactive "Report inactive timestamps in SCHEDULED/DEADLINE."
                       org-lint-inactive-planning 'high '(timestamp))
 
@@ -1006,14 +1284,11 @@ ARGS is optionally the buffer name."
     (goto-char (org-line-start (org-lines) line))))
 
 (define org-lint-unsupported-checkers
-  '(suspicious-language-in-src-block combining-keywords-with-affiliated
-                                     invalid-babel-call-block wrong-header-argument wrong-header-value named-result empty-header-argument
-                                     invalid-coderef-link invalid-id-link unknown-options-item misspelled-export-option
-                                     invalid-macro-argument-and-template extraneous-element-in-footnote-section invalid-image-alignment
-                                     mismatched-planning-repeaters non-existent-bibliography
-                                     missing-print-bibliography invalid-cite-export-declaration incomplete-citation item-number
-                                     LaTeX-$ beamer-frame timestamp-syntax)
+  '(suspicious-language-in-src-block wrong-header-argument wrong-header-value named-result
+                                     empty-header-argument invalid-coderef-link invalid-id-link unknown-options-item
+                                     misspelled-export-option invalid-macro-argument-and-template invalid-cite-export-declaration
+                                     timestamp-syntax)
   "Checkers of Emacs's org-lint that are not ported.
-They need the syntax tree (links, timestamps, items), the exporter, Babel, org-id or org-cite.")
+They need the syntax tree (timestamps), the exporter, Babel, org-id or org-cite.")
 
 (provide 'org-lint)

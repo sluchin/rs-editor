@@ -1,0 +1,45 @@
+#+TITLE: t
+#+NAME: a
+| x |
+
+#+CALL: ()
+#+CALL: f(x=(+ 1 2))
+#+CALL: f[:exports code](y=1) :results raw
+
+#+ATTR_ORG: :align middle :center nil
+[[file:00-clean.org]]
+
+#+ATTR_ORG: :align left :center t
+text
+
+* Planning
+SCHEDULED: <2024-01-01 Mon +1w> DEADLINE: <2024-01-02 Tue +2w>
+* Same
+SCHEDULED: <2024-01-01 Mon ++1w> DEADLINE: <2024-01-02 Tue ++1w>
+* Restart
+SCHEDULED: <2024-01-01 Mon .+1w> DEADLINE: <2024-01-02 Tue +2w>
+* Footnotes
+[fn:1] def
+continued
+
+
+extra paragraph
+* Lists
+1. a
+3. b
+   1. c
+   2. d
+- e
+
+
+1. [@5] f
+6. g
+6. h
+
+
+para
+2. i
+
+- x
+  1. y
+  5. z

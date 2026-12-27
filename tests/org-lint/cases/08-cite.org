@@ -1,0 +1,17 @@
+#+BIBLIOGRAPHY: missing.bib
+#+BIBLIOGRAPHY: "00-clean.org"
+
+A [cite:@key] and [cite/t:see @k2 p. 3].
+
+Bad [cite:nokey] here
+
+Open [cite:@k
+
+Cost $.5 and $.x and =$.7= ~$.8~ then $a+b$.
+- item $.9
+
+\begin{orgframe}
+x
+\end{orgframe}
+* Footnotes
+** COMMENT no

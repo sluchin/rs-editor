@@ -7380,6 +7380,61 @@ msgid "Report inactive timestamps in planning lines in AST."
 msgstr ""
 
 #: lisp/org-lint.scm
+msgctxt "function:org-lint-regular-keyword-before-affiliated"
+msgid "Report independent keywords preceding affiliated keywords in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-invalid-babel-call-block"
+msgid "Report invalid Babel call blocks in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-extraneous-element-in-footnote-section"
+msgid "Report non-footnote definitions in the footnote section of AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-invalid-image-alignment"
+msgid "Report unsupported alignment attributes of the images in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-mismatched-planning-repeaters"
+msgid "Report mismatched repeaters in the planning lines of AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-non-existent-bibliography"
+msgid "Report nonexistent bibliography files in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-missing-print-bibliography"
+msgid "Report a missing PRINT_BIBLIOGRAPHY keyword in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-incomplete-citation"
+msgid "Report incomplete citation objects in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-item-number"
+msgid "Report inconsistent item numbers in the lists of AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-LaTeX-$-ambiguous"
+msgid "Report the text that looks like a LaTeX fragment boundary in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
+msgctxt "function:org-lint-beamer-frame"
+msgid "Report the occurrences of the beamer frame environment in AST."
+msgstr ""
+
+#: lisp/org-lint.scm
 msgctxt "function:org-lint-add-checker"
 msgid ""
 "Add a new checker for the linter.\n"
@@ -7500,7 +7555,7 @@ msgstr ""
 msgctxt "variable:org-lint-unsupported-checkers"
 msgid ""
 "Checkers of Emacs's org-lint that are not ported.\n"
-"They need the syntax tree (links, timestamps, items), the exporter, Babel, org-id or org-cite."
+"They need the syntax tree (timestamps), the exporter, Babel, org-id or org-cite."
 msgstr ""
 
 #: lisp/org.scm
@@ -16919,6 +16974,10 @@ msgstr ""
 
 #: lisp/modes.scm
 msgid "Auto-Fill mode"
+msgstr ""
+
+#: lisp/org-lint.scm
+msgid "\"%s\" not a supported value for #+ATTR_ORG keyword attribute \"%s\"."
 msgstr ""
 
 #: lisp/org-lint.scm
