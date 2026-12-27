@@ -273,7 +273,7 @@
 - [x] `C-x TAB` (indent-rigidly): リージョンを、桁の数だけ字下げする。
 - [x] `C-x C-;` (comment-line), `C-x ;` (comment-set-column)。
 - [x] `C-x 8 RET` (insert-char): 文字を番号 (16 進、`#x`、`#o`、`#10r` など) で入れる。
-- [ ] `C-x 8 RET` は、Unicode の名前 (大文字と小文字は問わない) でも入れられる (`char-from-name`。`tests/batch/cases/97`)。Emacs の、名前の補完は無い。`C-x 8` の表 (`é`、`ö`、`«` など 240 個) は、`tests/batch/cases/114` で全部を比べた。`C-x 8 e` の絵文字は、未実装。割り当ての無いキーは、Emacs と同じく警告音 (ベル) も鳴らす (`tests/batch/cases/115`)。
+- [ ] `C-x 8 RET` は、Unicode の名前 (大文字と小文字は問わない) でも入れられる (`char-from-name`。`tests/batch/cases/97`)。名前は補完できる (漢字とハングルの音節の名前は、候補に出ない)。`C-x 8` の表 (`é`、`ö`、`«` など 240 個) は、`tests/batch/cases/114` で全部を比べた。`C-x 8 e` の絵文字は、未実装。割り当ての無いキーは、Emacs と同じく警告音 (ベル) も鳴らす (`tests/batch/cases/115`)。
 - [x] `read-number`: 既定の値が無いとき、空の入力は聞き直す (Emacs と同じ。`tests/batch/cases/96`)。
 - [x] `C-x =` (what-cursor-position): カーソルの文字と位置を出す。
 - [x] `C-x z` (repeat), `C-x ESC ESC` (repeat-complex-command): 前のコマンドの繰り返し。続けて `z` を押すと、また繰り返す。
@@ -288,7 +288,7 @@
 - [x] `C-M-i` (complete-symbol), `C-M-/` (dabbrev-completion): 補完の候補の一覧。
 - [x] キーの無いコマンド: `untabify`、`tabify` (`tests/batch/cases/62-tabify`。タブの幅は 8)。
 - [x] `align-regexp` (規則を引数で渡す形と、対話の形。`tests/batch/cases/107`。タブ位置に揃え、`align-to-tab-stop` と同じ。`align-regexp` の対話の入力は、Emacs のバッチで比べていない)。
-- [ ] キーの無いコマンド: `align` (規則の表 `align-rules-list` が要る)、`whitespace-mode` (`center-line`、`center-region`、`center-paragraph` は完了。`tests/batch/cases/95`) (ほかの `sort-lines` などは完了)。
+- [x] キーの無いコマンド: `align` (C の宣言と代入をそろえる。Emacs の規則の表 `align-rules-list` と、ほかの言語の規則は無い)、`whitespace-mode` (`whitespace-style` は無く、空白、タブ、改行の印と行末の空白の強調は固定)、(`center-line`、`center-region`、`center-paragraph` は完了。`tests/batch/cases/95`) (ほかの `sort-lines` などは完了)。
 
 ### リージョン・矩形・レジスタ・ブックマーク
 
@@ -387,7 +387,7 @@
 - [ ] `C-x 5 ...` (フレーム)。
 - [x] `C-x t ...` (タブ): `tab-new` (2)、`tab-close` (0)、`tab-close-other` (1)、`tab-next` (o)、`tab-previous` (O)、`tab-switch` (RET)、`tab-rename` (r)、`tab-move` (m)。`lisp/tab-bar.scm`。画面 (Tauri) はタブの行を出す。ターミナルは出さない。
 - [x] タブ: `tab-undo` (u)、`tab-duplicate` (n)、`tab-new-to` (N)、`tab-move-to` (M)、`switch-to-buffer-other-tab` (b)、`find-file-other-tab` (f)、`find-file-read-only-other-tab` (C-r)、`dired-other-tab` (d)。
-- [ ] タブ: `tab-detach`、`tab-group`、`other-tab-prefix` (t)、`project-other-tab-command` (p)。`tab-close` のあとに選ぶタブは、Emacs では直前に使っていたタブ、ここでは次のタブ。
+- [ ] タブ: `tab-detach` (フレームが必要)。`tab-group` (`C-x t G`) は、グループの名前を覚えるだけで、タブの行には出さない。
 - [x] タブの行を常に出す (タブが 1 つでも出す)。タブの閉じるボタン (「×」)。初めての起動では、サイドバーのツリーとタブの行を出さない (「≡」のメニューで出す)。
 - [ ] ターミナルのアプリ (`tui/`) の、タブの行とプロジェクトのツリー。
 - [x] タブのドラッグでの並べ替え (`tab-bar-move-tab-to`)。タブの行の右端の「≡」メニュー (新しいタブ、プロジェクトツリー表示、タブ表示、〜について。表示はチェックで切り替えて、覚える)。
@@ -419,7 +419,7 @@
 - [x] 再帰編集 (`recursive-edit`、`C-M-c`、`C-]`)。違い: コマンドループを入れ子に動かさず、キーを読んで、キーの並びの割り当てのコマンドを呼ぶ。
       前置引数、キーボードマクロの記録、`pre-command-hook` などは、再帰編集の中では使えない。
 - [x] `M-x` で、コマンドのキーを知らせる (「You can run the command ... with C-x ...」。`suggest-key-bindings`)。Emacs は、知らせたあと 2 秒待つ (`sit-for`)。待たない。
-- [ ] `M-X` (execute-extended-command-for-buffer) は、モードに合うコマンドだけを出す。
+- [x] `M-X` (execute-extended-command-for-buffer) は、バッファのキーに割り当てたコマンドと、名前がメジャーモードの名前で始まるコマンドだけを出す。
 - [x] `C-u M-x` などの、前置引数を付けたコマンドの実行 (`tests/batch/cases/108`)。
 - [x] ミニバッファの中での、エディタのキー (`C-a`、`C-e`、`C-b`、`C-f`、`M-b`、`M-f`、`C-d`、`C-k`、`M-d`、`M-DEL`、`C-y`、`M-y`)。kill-ring はエディタと同じ。Emacs と違い、`C-w`、`M-w`、`C-t`、`C-/`、前置引数は無く、`C-y` していないときの `M-y` は何もしない。画面のアプリは、`select-enable-clipboard` が `nil` でもクリップボードを使う。
 
@@ -452,7 +452,8 @@
 - [ ] `C-x *` (calc), `calendar`, `C-x m` (compose-mail), `eww`, `M-s M-w` (eww-search-words)。
 - [x] `C-z` (suspend-frame), `C-x C-z`。画面版はウィンドウを最小化し、端末版は `SIGTSTP` で止まる (Windows の端末版は何もしない)。`suspend-hook` は無い。
 - [x] `C-x $` (set-selective-display): 端末版と画面版で、深く字下げした行を出さない。画面版は `truncate-lines` も反映し、切らない設定なら長い行を折り返す。どちらの設定も、Emacs と違ってバッファごとではなく全体に効く。
-- [ ] 2 段の表示 (`C-x 6 ...`), `C-x 4 a` (add-change-log-entry-other-window)。
+- [x] `C-x 4 a` (add-change-log-entry-other-window)。項目は ChangeLog の先頭に足す。
+- [ ] 2 段の表示 (`C-x 6 ...`)。
 - [ ] `M-x customize` と、設定の保存 (`custom-file`)。
 - [x] `desktop-save-mode`、`desktop-save`、`desktop-read`、`desktop-remove`、`desktop-clear` (`lisp/desktop.scm`)。開いていたファイルと Dired、位置、選んでいたバッファを `~/.rseditor.d/.rseditor.desktop` に保存する。Emacs と違い、ウィンドウの分け方、マイナーモード、履歴などの変数は保存せず、アイドル時の自動保存とデスクトップの錠は無い。ディレクトリは聞かず、`user-emacs-directory` を使う。
 

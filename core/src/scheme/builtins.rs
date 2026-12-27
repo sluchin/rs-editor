@@ -77,6 +77,7 @@ pub fn register(registry: &mut Registry) {
         "string-to-char" => bi_string_to_char,
         "char-to-string" => bi_char_to_string,
         "char-from-name" => bi_char_from_name,
+        "unicode-character-names" => bi_unicode_character_names,
         "string->utf8" => bi_string_utf8,
         "even?" => bi_even_and_odd,
         "odd?" => bi_even_and_odd,
@@ -812,6 +813,23 @@ fn bi_char_to_string(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Re
     char::from_u32(code as u32)
         .map(|c| Value::String(c.to_string()))
         .ok_or_else(|| format!("{name}: invalid character {code}").into())
+}
+
+/// `(unicode-character-names)`: Unicode の文字の名前 (小文字) の一覧. 番号から決まる名前 (漢字とハングル) は除く.
+fn bi_unicode_character_names(
+    _machine: &mut Machine,
+    name: &str,
+    args: Vec<Value>,
+) -> Result<Value, Error> {
+    let [] = fixed::<0>(name, args)?;
+    let names: Vec<Value> = (0..=u32::from(char::MAX))
+        .filter_map(char::from_u32)
+        .filter_map(unicode_names2::name)
+        .map(|n| n.to_string())
+        .filter(|n| !n.starts_with("CJK UNIFIED") && !n.starts_with("HANGUL SYLLABLE"))
+        .map(|n| Value::String(n.to_lowercase()))
+        .collect();
+    Ok(Value::List(names.into()))
 }
 
 /// `(char-from-name NAME [IGNORE-CASE])`: Unicode の名前の文字の番号を返します. 無ければ #f.

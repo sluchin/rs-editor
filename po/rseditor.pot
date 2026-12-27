@@ -209,6 +209,41 @@ msgid ""
 "ARGS is ignored."
 msgstr ""
 
+#: lisp/add-log.scm
+msgctxt "variable:user-full-name"
+msgid "The full name of the user, written in change log entries."
+msgstr ""
+
+#: lisp/add-log.scm
+msgctxt "variable:user-mail-address"
+msgid "The mail address of the user, written in change log entries."
+msgstr ""
+
+#: lisp/add-log.scm
+msgctxt "variable:change-log-default-name"
+msgid "The name of the change log file."
+msgstr ""
+
+#: lisp/add-log.scm
+msgctxt "function:add-log--find-change-log"
+msgid "Return the change log of DIRECTORY or of the nearest directory above it, or one in DIRECTORY."
+msgstr ""
+
+#: lisp/add-log.scm
+msgctxt "function:add-log--current-defun"
+msgid "Return the name of the definition around point, or #f."
+msgstr ""
+
+#: lisp/add-log.scm
+msgctxt "function:add-log--add-item"
+msgid "Add an item for the file NAME and the definition DEFUN under the header at the start of the buffer."
+msgstr ""
+
+#: lisp/add-log.scm
+msgctxt "function:add-change-log-entry-other-window"
+msgid "Add an entry to the change log for the current file and definition, in another window."
+msgstr ""
+
 #: lisp/autorevert.scm
 msgctxt "variable:auto-revert-interval"
 msgid "Time, in seconds, between the checks of the files that Auto-Revert mode watches."
@@ -6759,6 +6794,21 @@ msgid ""
 msgstr ""
 
 #: lisp/modes.scm
+msgctxt "function:whitespace-mode"
+msgid ""
+"Toggle the visualization of blanks in the current buffer.\n"
+"Spaces, tabs and newlines are shown with marks, and trailing blanks are highlighted.\n"
+"ARGS is optionally the argument that turns the mode on or off."
+msgstr ""
+
+#: lisp/modes.scm
+msgctxt "function:global-whitespace-mode"
+msgid ""
+"Toggle Whitespace mode in all buffers.\n"
+"ARGS is optionally the argument that turns the mode on or off."
+msgstr ""
+
+#: lisp/modes.scm
 msgctxt "function:global-visual-line-mode"
 msgid ""
 "Toggle Visual-Line mode in all buffers.\n"
@@ -11859,8 +11909,13 @@ msgid "Tell the user the key that runs the command NAME, if it has one (not whil
 msgstr ""
 
 #: lisp/simple.scm
+msgctxt "function:simple--commands-for-buffer"
+msgid "Return the commands for the current buffer: those bound in its local keys, and those of its major mode."
+msgstr ""
+
+#: lisp/simple.scm
 msgctxt "function:simple--run-named-command"
-msgid "Read a command name with PROMPT, remember it, and run it."
+msgid "Read a command name with PROMPT among NAMES (all the commands if omitted), remember it, and run it."
 msgstr ""
 
 #: lisp/simple.scm
@@ -11874,7 +11929,8 @@ msgstr ""
 msgctxt "function:execute-extended-command-for-buffer"
 msgid ""
 "Read a command name in the minibuffer, with completion, and run it.\n"
-"Unlike Emacs, every command is offered, not only those that fit the major mode.\n"
+"Only the commands bound in the local keys of the buffer and those whose name\n"
+"starts with the name of the major mode are offered.\n"
 "ARGS is ignored."
 msgstr ""
 
@@ -12313,7 +12369,7 @@ msgctxt "function:read-char-by-name"
 msgid ""
 "Read a character in the minibuffer with PROMPT, and return its code.\n"
 "The input is a hex number like 3042, a number with a radix like #x3042, #o30102 or #10r12354,\n"
-"or a Unicode character name like \"greek small letter alpha\" (any case; Emacs also completes the names)."
+"or a Unicode character name like \"greek small letter alpha\" (any case), with completion."
 msgstr ""
 
 #: lisp/simple.scm
@@ -12337,6 +12393,44 @@ msgid ""
 "Optional second argument MINIMUM says always do at least MINIMUM spaces even if that goes past COLUMN.\n"
 "Return the column where point ends up.\n"
 "REST is optionally the minimum number of spaces."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "variable:align--declaration"
+msgid "A line with a C declaration: the type, the space and the name."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "variable:align--assignment"
+msgid "A line with an assignment: the left side, the operator and the right side."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:align--lines"
+msgid "Return a list of (START SIZE PARTS) for the lines matching REGEXP in the accessible buffer."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:align--apply"
+msgid "Replace each line of ENTRIES, the last one first, with what TEXT returns for its parts."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:align--section"
+msgid "Align the declarations and then the assignments of the accessible buffer."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:align--rest"
+msgid "Return the text of the line after the declaration that point starts."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:align"
+msgid ""
+"Align the declarations and the assignments of the region, as in a C program.\n"
+"Sections separated by blank lines are aligned separately.\n"
+"ARGS is optionally the start and the end."
 msgstr ""
 
 #: lisp/simple.scm
@@ -13003,6 +13097,26 @@ msgid ""
 msgstr ""
 
 #: lisp/tab-bar.scm
+msgctxt "variable:tab-bar--clock"
+msgid "A number that grows each time a tab is left."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-bar--time"
+msgid "Return how recently TAB was left (0 if never)."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-bar--group"
+msgid "Return the group of TAB, or #f."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-bar--recent-index"
+msgid "Return the index of the most recently left tab."
+msgstr ""
+
+#: lisp/tab-bar.scm
 msgctxt "variable:tab-bar--current"
 msgid "The index (from 0) of the current tab."
 msgstr ""
@@ -13120,6 +13234,23 @@ msgctxt "function:tab-rename"
 msgid ""
 "Give the current tab the name NAME.  An empty name gives it the buffer name again.\n"
 "ARGS is optionally the name."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-group"
+msgid ""
+"Put the current tab in the group GROUP (no group if it is empty).\n"
+"ARGS is optionally the group."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:other-tab-prefix"
+msgid "Display the buffer of the next command in a new tab."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:project-other-tab-command"
+msgid "Run the next project command and show its buffer in a new tab."
 msgstr ""
 
 #: lisp/tab-bar.scm
@@ -15750,6 +15881,14 @@ msgid "Visual-Line mode"
 msgstr ""
 
 #: lisp/modes.scm
+msgid "Whitespace mode"
+msgstr ""
+
+#: lisp/modes.scm
+msgid "Global Whitespace mode"
+msgstr ""
+
+#: lisp/modes.scm
 msgid "Global Visual-Line mode"
 msgstr ""
 
@@ -16723,6 +16862,14 @@ msgstr ""
 
 #: lisp/tab-bar.scm
 msgid "Rename tab: "
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgid "Group name: "
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgid "Display next command buffer in a new tab..."
 msgstr ""
 
 #: lisp/tab-bar.scm
@@ -18004,6 +18151,14 @@ msgid ""
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:local-key-commands"
+msgid ""
+"Return the names of the commands bound in the local keys of the current buffer.\n"
+"\n"
+"(local-key-commands)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:looking-at"
 msgid ""
 "Return t if text after point matches regular expression REGEXP.\n"
@@ -18843,6 +18998,15 @@ msgid ""
 "Return STRING itself if there is no translation. Use it to translate a prompt or a message before composing it with other strings; `message', `error' and `user-error' translate their format string by themselves.\n"
 "\n"
 "(translate-message STRING)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:unicode-character-names"
+msgid ""
+"Return the names of the Unicode characters, in lower case.\n"
+"The names made of the code (CJK ideographs and Hangul syllables) are left out.\n"
+"\n"
+"(unicode-character-names)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

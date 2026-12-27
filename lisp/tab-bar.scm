@@ -9,6 +9,24 @@
 Each is (NAME CONFIGURATION CAPTION): NAME is the name given by `tab-rename' or #f, CONFIGURATION the window configuration saved when the tab
 was left, and CAPTION the buffer name at that time.")
 
+(define tab-bar--clock 0
+  "A number that grows each time a tab is left.")
+
+(define (tab-bar--time tab)
+  "Return how recently TAB was left (0 if never)."
+  (if (> (length tab) 3) (list-ref tab 3) 0))
+
+(define (tab-bar--group tab)
+  "Return the group of TAB, or #f."
+  (if (> (length tab) 4) (list-ref tab 4) #f))
+
+(define (tab-bar--recent-index)
+  "Return the index of the most recently left tab."
+  (let loop ((tabs tab-bar--tabs) (index 0) (best 0) (time -1))
+    (cond ((null? tabs) best)
+          ((> (tab-bar--time (car tabs)) time) (loop (cdr tabs) (+ index 1) index (tab-bar--time (car tabs))))
+          (else (loop (cdr tabs) (+ index 1) best time)))))
+
 (define tab-bar--current 0
   "The index (from 0) of the current tab.")
 
@@ -48,7 +66,10 @@ was left, and CAPTION the buffer name at that time.")
   (let ((tab (tab-bar--list-ref tab-bar--tabs tab-bar--current)))
     (set! tab-bar--tabs
           (tab-bar--list-set tab-bar--tabs tab-bar--current
-                             (list (car tab) (current-window-configuration) (buffer-name))))))
+                             (begin
+                               (set! tab-bar--clock (+ tab-bar--clock 1))
+                               (list (car tab) (current-window-configuration) (buffer-name)
+                                     tab-bar--clock (tab-bar--group tab)))))))
 
 (define (tab-bar--names)
   "Return the names shown for the tabs."
@@ -111,7 +132,8 @@ ARGS is optionally the tab number."
       (set! tab-bar--closed (cons (list index (tab-bar--list-ref tab-bar--tabs index)) tab-bar--closed))
       (set! tab-bar--tabs (tab-bar--list-remove tab-bar--tabs index))
       (cond (was-current
-             (set! tab-bar--current (min index (- (length tab-bar--tabs) 1)))
+             ;; 直前に使っていたタブへ (Emacs の `tab-bar-close-tab-select' の `recent')
+             (set! tab-bar--current (tab-bar--recent-index))
              (set-window-configuration (cadr (tab-bar--list-ref tab-bar--tabs tab-bar--current))))
             ((< index tab-bar--current)
              (set! tab-bar--current (- tab-bar--current 1)))))
@@ -178,9 +200,36 @@ ARGS is optionally the name."
          (tab (tab-bar--list-ref tab-bar--tabs tab-bar--current)))
     (set! tab-bar--tabs
           (tab-bar--list-set tab-bar--tabs tab-bar--current
-                             (list (if (equal? name "") #f name) (cadr tab) (caddr tab))))
+                             (cons (if (equal? name "") #f name) (cdr tab))))
     (tab-bar--update)
     #f))
+
+(define-command (tab-group . args)
+  "Put the current tab in the group GROUP (no group if it is empty).
+ARGS is optionally the group."
+  (tab-bar--ensure)
+  (tab-bar--save-current)
+  (let ((group (if (pair? args) (car args) (read-string "Group name: ")))
+        (tab (tab-bar--list-ref tab-bar--tabs tab-bar--current)))
+    (set! tab-bar--tabs
+          (tab-bar--list-set tab-bar--tabs tab-bar--current
+                             (list (car tab) (cadr tab) (caddr tab) (tab-bar--time tab)
+                                   (if (equal? group "") #f group))))
+    #f))
+
+(define-command (other-tab-prefix)
+  "Display the buffer of the next command in a new tab."
+  (window--override-next-command 'tab)
+  (message "Display next command buffer in a new tab..."))
+
+(define-command (project-other-tab-command)
+  "Run the next project command and show its buffer in a new tab."
+  (other-tab-prefix)
+  (set-transient-map (list (list "f" 'project-find-file)
+                           (list "F" 'project-or-external-find-file)
+                           (list "b" 'project-switch-to-buffer)
+                           (list "d" 'project-find-dir)
+                           (list "D" 'project-dired))))
 
 (define-command (tab-move . args)
   "Move the current tab N places ahead (back if N is negative), wrapping around.
@@ -310,6 +359,9 @@ ARGS is optionally the directory and the `ls' switches."
 (global-set-key "C-x t RET" 'tab-switch)
 (global-set-key "C-x t r" 'tab-rename)
 (global-set-key "C-x t m" 'tab-move)
+(global-set-key "C-x t G" 'tab-group)
+(global-set-key "C-x t t" 'other-tab-prefix)
+(global-set-key "C-x t p" 'project-other-tab-command)
 (global-set-key "C-x t M" 'tab-move-to)
 (global-set-key "C-x t N" 'tab-new-to)
 (global-set-key "C-x t n" 'tab-duplicate)

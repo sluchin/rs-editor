@@ -625,6 +625,13 @@ impl<U: Host> EditorHost<U> {
                 Value::Nil
             }
             "buffer-read-only" => Value::Boolean(ed.current_buffer().read_only()),
+            "local-key-commands" => Value::List(
+                crate::keymap::buffer_keymap(ed.current_buffer())
+                    .bindings()
+                    .into_iter()
+                    .map(|(_, command)| Value::String(command))
+                    .collect(),
+            ),
             "set-preview-overlays" => {
                 let mut previews = Vec::new();
                 if let Some(Value::List(items)) = args.first() {

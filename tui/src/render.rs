@@ -27,6 +27,8 @@ pub struct Display {
     pub truncate_lines: bool,
     /// 数 N なら, N 桁以上字下げした行を出さない.
     pub selective_display: Option<usize>,
+    /// 真なら, 空白, タブ, 改行に印を付ける (`whitespace-mode`. 窓のバッファごと).
+    pub whitespace: bool,
 }
 
 /// 文字を画面のマスにします (タブは桁に合わせて空白に, 制御文字は `^X` に, 幅の広い文字は 2 マスにする).
@@ -67,6 +69,38 @@ fn wrap(line: &str, width: usize) -> Vec<Vec<char>> {
         rows.last_mut().unwrap().extend(cells);
     }
     rows
+}
+
+/// [`wrap`] した行の空白を `·` に, タブを `»` にします (`whitespace-mode`). `newline` なら, 末尾に `$` を足します.
+/// 返すのは, 行末の空白のマス (行の番号と桁) です.
+fn mark_whitespace(
+    line: &str,
+    width: usize,
+    rows: &mut [Vec<char>],
+    newline: bool,
+) -> Vec<(usize, usize)> {
+    let trailing = line.trim_end_matches([' ', '\t']).chars().count();
+    let mut marked = Vec::new();
+    let (mut row, mut x, mut column) = (0, 0, 0);
+    for (i, c) in line.chars().enumerate() {
+        let count = cells_of(c, column).len();
+        column += count;
+        if x + count > width {
+            row += 1;
+            x = 0;
+        }
+        if c == ' ' || c == '\t' {
+            rows[row][x] = if c == ' ' { '·' } else { '»' };
+            if i >= trailing {
+                marked.extend((x..x + count).map(|x| (row, x)));
+            }
+        }
+        x += count;
+    }
+    if newline && x < width {
+        rows[row].push('$');
+    }
+    marked
 }
 
 /// `wrap` と同じに折り返して, マスごとに, 文字の位置 `value` で決まる値を返します (幅の広い文字の 2 マスは, 同じ値).
@@ -334,6 +368,11 @@ pub fn render_with(
         } else {
             (width, 0)
         };
+        let display = Display {
+            whitespace: editor.global_mode("whitespace")
+                || buffer.minor_modes().iter().any(|m| m == "whitespace"),
+            ..display
+        };
         let top = tops.entry(rect.id).or_insert(0);
         // 絞り込んでいれば, 見える範囲の最初の行から
         *top = (*top).max(buffer.first_line());
@@ -383,7 +422,14 @@ pub fn render_with(
                     wrap_tokens(text, wrap_width, &buffer.line_token_spans(line)),
                 )
             };
-            for (i, cells) in rows_for(text, wrap_width, display).into_iter().enumerate() {
+            let mut cell_rows = rows_for(text, wrap_width, display);
+            let trailing = if display.whitespace && !cell_rows.is_empty() {
+                let newline = visual.next < buffer.line_count();
+                mark_whitespace(text, wrap_width, &mut cell_rows, newline)
+            } else {
+                Vec::new()
+            };
+            for (i, cells) in cell_rows.into_iter().enumerate() {
                 if row >= text_rows {
                     break;
                 }
@@ -402,7 +448,7 @@ pub fn render_with(
                         .flatten();
                     frame.cells[y0 + row][x0 + x] = Cell {
                         ch,
-                        reverse: false,
+                        reverse: trailing.contains(&(i, x + left)),
                         underline,
                         token,
                     };

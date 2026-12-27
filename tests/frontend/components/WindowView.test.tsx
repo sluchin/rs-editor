@@ -119,6 +119,9 @@ describe('WindowView', () => {
     expect(editor().contentDOM.classList.contains('cm-lineWrapping')).toBe(true)
     expect(has('.cm-show-paren-match')).toBe(false)
 
+    rerender({ minorModes: ['whitespace'], entry: entryOf('a b\nc') })
+    expect(has('.cm-newline-mark')).toBe(true)
+
     rerender({ minorModes: [] })
     expect(has('.cm-lineNumbers')).toBe(false)
     // truncate-lines でなければ折り返し, selective-display なら深い行を出さない

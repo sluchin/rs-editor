@@ -696,6 +696,7 @@ impl LoopUi for UiHost {
         self.state().display = Display {
             truncate_lines,
             selective_display,
+            whitespace: false,
         };
     }
 }

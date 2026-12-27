@@ -278,6 +278,41 @@ msgstr ""
 "`abbrev-mode' が nil でも, 明示的に呼べば効く.\n"
 "ARGS は使わない."
 
+#: lisp/add-log.scm
+msgctxt "variable:user-full-name"
+msgid "The full name of the user, written in change log entries."
+msgstr "変更の記録の項目に書く, ユーザーの氏名."
+
+#: lisp/add-log.scm
+msgctxt "variable:user-mail-address"
+msgid "The mail address of the user, written in change log entries."
+msgstr "変更の記録の項目に書く, ユーザーのメールアドレス."
+
+#: lisp/add-log.scm
+msgctxt "variable:change-log-default-name"
+msgid "The name of the change log file."
+msgstr "変更の記録のファイルの名前."
+
+#: lisp/add-log.scm
+msgctxt "function:add-log--find-change-log"
+msgid "Return the change log of DIRECTORY or of the nearest directory above it, or one in DIRECTORY."
+msgstr "DIRECTORY か, その上の一番近いディレクトリの変更の記録を返す. 無ければ DIRECTORY の中のもの."
+
+#: lisp/add-log.scm
+msgctxt "function:add-log--current-defun"
+msgid "Return the name of the definition around point, or #f."
+msgstr "ポイントのある定義の名前を返す. 無ければ #f."
+
+#: lisp/add-log.scm
+msgctxt "function:add-log--add-item"
+msgid "Add an item for the file NAME and the definition DEFUN under the header at the start of the buffer."
+msgstr "バッファの先頭の見出しの下に, ファイル NAME と定義 DEFUN の項目を足す."
+
+#: lisp/add-log.scm
+msgctxt "function:add-change-log-entry-other-window"
+msgid "Add an entry to the change log for the current file and definition, in another window."
+msgstr "今のファイルと定義の項目を, 別のウィンドウの変更の記録に足す."
+
 #: lisp/autorevert.scm
 msgctxt "variable:auto-revert-interval"
 msgid "Time, in seconds, between the checks of the files that Auto-Revert mode watches."
@@ -7107,6 +7142,8 @@ msgid ""
 "When you enter a space or spaces in the incremental search, it will match any sequence\n"
 "matched by this regexp.  M-s SPC toggles this."
 msgstr ""
+"非 nil なら, 並んだ空白に一致させる正規表現.\n"
+"インクリメンタルサーチで空白を打つと, この正規表現に一致する並びに一致する. M-s SPC で切り替える."
 
 #: lisp/isearch.scm
 msgctxt "function:isearch--pattern"
@@ -7951,6 +7988,26 @@ msgstr ""
 "今のバッファで, 見た目の行のモードを切り替える: 長い行は, ウィンドウの端で折り返す.\n"
 "引数が正なら入れ, 0 か負なら切る.\n"
 "ARGS は省略でき, モードを有効か無効にする値を渡す."
+
+#: lisp/modes.scm
+msgctxt "function:whitespace-mode"
+msgid ""
+"Toggle the visualization of blanks in the current buffer.\n"
+"Spaces, tabs and newlines are shown with marks, and trailing blanks are highlighted.\n"
+"ARGS is optionally the argument that turns the mode on or off."
+msgstr ""
+"今のバッファの空白の表示を切り替える.\n"
+"空白, タブ, 改行に印を付け, 行末の空白を強調する.\n"
+"ARGS は, 省略できる, モードを入れるか切るかの引数."
+
+#: lisp/modes.scm
+msgctxt "function:global-whitespace-mode"
+msgid ""
+"Toggle Whitespace mode in all buffers.\n"
+"ARGS is optionally the argument that turns the mode on or off."
+msgstr ""
+"全てのバッファで Whitespace モードを切り替える.\n"
+"ARGS は, 省略できる, モードを入れるか切るかの引数."
 
 #: lisp/modes.scm
 msgctxt "function:global-visual-line-mode"
@@ -14133,9 +14190,14 @@ msgid "Tell the user the key that runs the command NAME, if it has one (not whil
 msgstr ""
 
 #: lisp/simple.scm
+msgctxt "function:simple--commands-for-buffer"
+msgid "Return the commands for the current buffer: those bound in its local keys, and those of its major mode."
+msgstr "今のバッファのコマンド (バッファのキーに割り当てたものと, メジャーモードのもの) を返す."
+
+#: lisp/simple.scm
 msgctxt "function:simple--run-named-command"
-msgid "Read a command name with PROMPT, remember it, and run it."
-msgstr "PROMPT でコマンドの名前を読み, 覚えて, 動かす."
+msgid "Read a command name with PROMPT among NAMES (all the commands if omitted), remember it, and run it."
+msgstr "PROMPT で NAMES (省くと全てのコマンド) の中からコマンドの名前を読み, 覚えて, 動かす."
 
 #: lisp/simple.scm
 msgctxt "function:execute-extended-command"
@@ -14150,11 +14212,13 @@ msgstr ""
 msgctxt "function:execute-extended-command-for-buffer"
 msgid ""
 "Read a command name in the minibuffer, with completion, and run it.\n"
-"Unlike Emacs, every command is offered, not only those that fit the major mode.\n"
+"Only the commands bound in the local keys of the buffer and those whose name\n"
+"starts with the name of the major mode are offered.\n"
 "ARGS is ignored."
 msgstr ""
 "ミニバッファでコマンドの名前を, 補完して読み, 動かす.\n"
-"Emacs と違い, メジャーモードに合うものだけでなく, 全てのコマンドを出す.\n"
+"バッファのキーに割り当てたコマンドと, 名前がメジャーモードの名前で始まる\n"
+"コマンドだけを出す.\n"
 "ARGS は使わない."
 
 #: lisp/simple.scm
@@ -14717,11 +14781,11 @@ msgctxt "function:read-char-by-name"
 msgid ""
 "Read a character in the minibuffer with PROMPT, and return its code.\n"
 "The input is a hex number like 3042, a number with a radix like #x3042, #o30102 or #10r12354,\n"
-"or a Unicode character name like \"greek small letter alpha\" (any case; Emacs also completes the names)."
+"or a Unicode character name like \"greek small letter alpha\" (any case), with completion."
 msgstr ""
 "PROMPT でミニバッファで文字を聞き, その文字コードを返す.\n"
 "入力は, 3042 のような 16 進の数, #x3042, #o30102, #10r12354 のような基数付きの数,\n"
-"か, \"greek small letter alpha\" のような Unicode の名前 (大文字と小文字は問わない. Emacs は名前の補完もする)."
+"か, \"greek small letter alpha\" のような Unicode の名前 (大文字と小文字は問わない). 名前は補完できる."
 
 #: lisp/simple.scm
 msgctxt "function:simple--valid-char"
@@ -14753,6 +14817,47 @@ msgstr ""
 "2 つ目の引数 MINIMUM は, COLUMN を過ぎても, 少なくとも MINIMUM 個の空白を入れる.\n"
 "字下げした後の桁を返す.\n"
 "REST は省略でき, 空白の最少の数を渡す."
+
+#: lisp/simple.scm
+msgctxt "variable:align--declaration"
+msgid "A line with a C declaration: the type, the space and the name."
+msgstr "C の宣言の行: 型, 空白, 名前."
+
+#: lisp/simple.scm
+msgctxt "variable:align--assignment"
+msgid "A line with an assignment: the left side, the operator and the right side."
+msgstr "代入の行: 左辺, 演算子, 右辺."
+
+#: lisp/simple.scm
+msgctxt "function:align--lines"
+msgid "Return a list of (START SIZE PARTS) for the lines matching REGEXP in the accessible buffer."
+msgstr "アクセスできる範囲で REGEXP に一致する行の, (START PARTS) のリストを返す."
+
+#: lisp/simple.scm
+msgctxt "function:align--apply"
+msgid "Replace each line of ENTRIES, the last one first, with what TEXT returns for its parts."
+msgstr "ENTRIES の各行を, 最後の行から, TEXT が部品から作る文字列に置き換える."
+
+#: lisp/simple.scm
+msgctxt "function:align--section"
+msgid "Align the declarations and then the assignments of the accessible buffer."
+msgstr "アクセスできる範囲の宣言をそろえ, 次に代入をそろえる."
+
+#: lisp/simple.scm
+msgctxt "function:align--rest"
+msgid "Return the text of the line after the declaration that point starts."
+msgstr "ポイントから始まる宣言の後の, 行の残りを返す."
+
+#: lisp/simple.scm
+msgctxt "function:align"
+msgid ""
+"Align the declarations and the assignments of the region, as in a C program.\n"
+"Sections separated by blank lines are aligned separately.\n"
+"ARGS is optionally the start and the end."
+msgstr ""
+"C のプログラムのように, 領域の宣言と代入をそろえる.\n"
+"空行で区切った部分ごとにそろえる.\n"
+"ARGS は, 省略できる, 始めと終わり."
 
 #: lisp/simple.scm
 msgctxt "variable:align-default-spacing"
@@ -15564,6 +15669,26 @@ msgid ""
 msgstr "タブの並び。各タブは (NAME CONFIGURATION CAPTION)。NAME は `tab-rename' で付けた名前か #f、CONFIGURATION はタブを離れたときのウィンドウの設定、CAPTION はそのときのバッファの名前。"
 
 #: lisp/tab-bar.scm
+msgctxt "variable:tab-bar--clock"
+msgid "A number that grows each time a tab is left."
+msgstr "タブを離れるたびに増える数."
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-bar--time"
+msgid "Return how recently TAB was left (0 if never)."
+msgstr "TAB を離れたのがどれだけ最近かを返す (離れていなければ 0)."
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-bar--group"
+msgid "Return the group of TAB, or #f."
+msgstr "TAB のグループを返す. 無ければ #f."
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-bar--recent-index"
+msgid "Return the index of the most recently left tab."
+msgstr "最も最近離れたタブの番号を返す."
+
+#: lisp/tab-bar.scm
 msgctxt "variable:tab-bar--current"
 msgid "The index (from 0) of the current tab."
 msgstr "選んでいるタブの番号 (0 から)。"
@@ -15697,6 +15822,25 @@ msgid ""
 msgstr ""
 "選んでいるタブに NAME という名前を付ける。空の名前なら、バッファの名前に戻す。\n"
 "ARGS は省略でき, 名前を渡す."
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-group"
+msgid ""
+"Put the current tab in the group GROUP (no group if it is empty).\n"
+"ARGS is optionally the group."
+msgstr ""
+"今のタブをグループ GROUP に入れる (空ならグループ無し).\n"
+"ARGS は, 省略できる, グループ."
+
+#: lisp/tab-bar.scm
+msgctxt "function:other-tab-prefix"
+msgid "Display the buffer of the next command in a new tab."
+msgstr "次のコマンドのバッファを新しいタブに出す."
+
+#: lisp/tab-bar.scm
+msgctxt "function:project-other-tab-command"
+msgid "Run the next project command and show its buffer in a new tab."
+msgstr "次のプロジェクトのコマンドを動かし, そのバッファを新しいタブに出す."
 
 #: lisp/tab-bar.scm
 msgctxt "function:tab-move"
@@ -18622,6 +18766,14 @@ msgid "Visual-Line mode"
 msgstr "Visual-Line モード"
 
 #: lisp/modes.scm
+msgid "Whitespace mode"
+msgstr "Whitespace モード"
+
+#: lisp/modes.scm
+msgid "Global Whitespace mode"
+msgstr "Global Whitespace モード"
+
+#: lisp/modes.scm
 msgid "Global Visual-Line mode"
 msgstr "全体の Visual-Line モード"
 
@@ -19527,11 +19679,11 @@ msgstr ""
 
 #: lisp/simple.scm
 msgid "Complex align using regexp: "
-msgstr ""
+msgstr "正規表現で詳しくそろえる: "
 
 #: lisp/simple.scm
 msgid "Align regexp: "
-msgstr ""
+msgstr "そろえる正規表現: "
 
 #: lisp/simple.scm
 msgid "Parenthesis group to modify (justify if negative): "
@@ -19596,6 +19748,14 @@ msgstr "名前が `%s' のタブはありません"
 #: lisp/tab-bar.scm
 msgid "Rename tab: "
 msgstr "タブの新しい名前: "
+
+#: lisp/tab-bar.scm
+msgid "Group name: "
+msgstr "グループの名前: "
+
+#: lisp/tab-bar.scm
+msgid "Display next command buffer in a new tab..."
+msgstr "次のコマンドのバッファを新しいタブに出します..."
 
 #: lisp/tab-bar.scm
 msgid "No more closed tabs to undo"
@@ -21198,6 +21358,17 @@ msgstr ""
 "(list? OBJECT)"
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:local-key-commands"
+msgid ""
+"Return the names of the commands bound in the local keys of the current buffer.\n"
+"\n"
+"(local-key-commands)"
+msgstr ""
+"今のバッファだけのキーに割り当てたコマンドの名前を返す.\n"
+"\n"
+"(local-key-commands)"
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:looking-at"
 msgid ""
 "Return t if text after point matches regular expression REGEXP.\n"
@@ -22388,6 +22559,19 @@ msgstr ""
 "訳が無ければ, STRING をそのまま返す. 問いやメッセージを, 他の文字列と組み立てる前に訳すときに使う. `message', `error', `user-error' は, 書式を自分で訳す.\n"
 "\n"
 "(translate-message STRING)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:unicode-character-names"
+msgid ""
+"Return the names of the Unicode characters, in lower case.\n"
+"The names made of the code (CJK ideographs and Hangul syllables) are left out.\n"
+"\n"
+"(unicode-character-names)"
+msgstr ""
+"Unicode の文字の名前を, 小文字で返す.\n"
+"番号から決まる名前 (漢字とハングルの音節) は除く.\n"
+"\n"
+"(unicode-character-names)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:up-list-position"

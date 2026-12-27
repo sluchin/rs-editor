@@ -279,6 +279,11 @@ Emacs との違いは、次のとおりです。
 | `C-x t RET` | tab-switch | 名前を選んで切り替える |
 | `C-x t r` | tab-rename | 名前を付ける (空なら、バッファの名前に戻す) |
 | `C-x t m` | tab-move | 右へ動かす (前置引数 N で N 個。負なら左) |
+| `C-x t G` | tab-group | タブのグループの名前を付ける (空なら外す) |
+| `C-x t t` | other-tab-prefix | 次のコマンドのバッファを新しいタブに出す |
+| `C-x t p` | project-other-tab-command | 次のプロジェクトのコマンドのバッファを新しいタブに出す |
+| `C-x 4 a` | add-change-log-entry-other-window | 別のウィンドウの ChangeLog に項目を足す |
+| `C-x 8 RET` | insert-char | 文字を Unicode の名前か番号で入れる |
 | `C-x t M` | tab-move-to | 前置引数の位置へ動かす (負なら後ろから数える) |
 | `C-x t N` | tab-new-to | 前置引数の位置に新しいタブを作る |
 | `C-x t n` | tab-duplicate | 今のタブを右に写す |

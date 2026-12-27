@@ -30,6 +30,17 @@ With a positive argument, turn it on; with zero or a negative one, turn it off.
 ARGS is optionally the argument that turns the mode on or off."
   (modes--command args 'visual-line #f "Visual-Line mode"))
 
+(define-command (whitespace-mode . args)
+  "Toggle the visualization of blanks in the current buffer.
+Spaces, tabs and newlines are shown with marks, and trailing blanks are highlighted.
+ARGS is optionally the argument that turns the mode on or off."
+  (modes--command args 'whitespace #f "Whitespace mode"))
+
+(define-command (global-whitespace-mode . args)
+  "Toggle Whitespace mode in all buffers.
+ARGS is optionally the argument that turns the mode on or off."
+  (modes--command args 'whitespace #t "Global Whitespace mode"))
+
 (define-command (global-visual-line-mode . args)
   "Toggle Visual-Line mode in all buffers.
 ARGS is optionally the argument that turns the mode on or off."

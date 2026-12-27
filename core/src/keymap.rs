@@ -279,6 +279,7 @@ const DEFAULT: &[(&str, &str)] = &[
     ("C-x r b", "bookmark-jump"),
     ("C-x r l", "bookmark-bmenu-list"),
     ("C-x 4 d", "dired-other-window"),
+    ("C-x 4 a", "add-change-log-entry-other-window"),
     ("C-x 5 d", "dired-other-frame"),
     ("C-x C-j", "dired-jump"),
     ("C-x 4 C-j", "dired-jump-other-window"),

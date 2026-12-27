@@ -2612,9 +2612,17 @@ ARGS is optionally the prefix argument."
       (when (pair? keys)
         (message "You can run the command ‘%s’ with %s" name (car keys))))))
 
-(define (simple--run-named-command prompt)
-  "Read a command name with PROMPT, remember it, and run it."
-  (let ((name (completing-read prompt (simple--command-names) #f #t)))
+(define (simple--commands-for-buffer)
+  "Return the commands for the current buffer: those bound in its local keys, and those of its major mode."
+  (let* ((mode (symbol->string (major-mode-name)))
+         (prefix (string-append (substring mode 0 (- (string-length mode) 5)) "-"))
+         (local (local-key-commands)))
+    (filter (lambda (name) (or (member name local) (string-prefix? prefix name)))
+            (simple--command-names))))
+
+(define (simple--run-named-command prompt . names)
+  "Read a command name with PROMPT among NAMES (all the commands if omitted), remember it, and run it."
+  (let ((name (completing-read prompt (if (pair? names) (car names) (simple--command-names)) #f #t)))
     (when (not (equal? name ""))
       (simple--remember-command name)
       (set! this-command (string->symbol name))
@@ -2628,9 +2636,10 @@ ARGS is ignored."
 
 (define-command (execute-extended-command-for-buffer . args)
   "Read a command name in the minibuffer, with completion, and run it.
-Unlike Emacs, every command is offered, not only those that fit the major mode.
+Only the commands bound in the local keys of the buffer and those whose name
+starts with the name of the major mode are offered.
 ARGS is ignored."
-  (simple--run-named-command "M-X "))
+  (simple--run-named-command "M-X " (simple--commands-for-buffer)))
 
 (define last-repeatable-command #f
   "The last command run from a key, other than the prefix argument commands (the command loop sets it).")
@@ -3306,8 +3315,8 @@ ARGS is optionally the start and the end."
 (define (read-char-by-name prompt)
   "Read a character in the minibuffer with PROMPT, and return its code.
 The input is a hex number like 3042, a number with a radix like #x3042, #o30102 or #10r12354,
-or a Unicode character name like \"greek small letter alpha\" (any case; Emacs also completes the names)."
-  (let ((input (string-trim (read-string prompt))))
+or a Unicode character name like \"greek small letter alpha\" (any case), with completion."
+  (let ((input (string-trim (completing-read prompt (unicode-character-names) #f #f))))
     (cond ((string-match "\\`[0-9a-fA-F]+\\'" input) (simple--valid-char (string->number input 16)))
           ((string-match "\\`#\\([xX]\\|[oO]\\|[bB]\\|\\([0-9]+\\)r\\)\\([0-9a-zA-Z]+\\)\\'" input)
            (let* ((kind (string-downcase (match-string 1 input)))
@@ -3350,7 +3359,101 @@ REST is optionally the minimum number of spaces."
     (simple--indent-to target)
     target))
 
-;;; Align (Emacs's align.el: `align-regexp')
+;;; Align (Emacs's align.el: `align' and `align-regexp')
+
+(define align--declaration
+  "^\\([ \t]*[A-Za-z_][A-Za-z0-9_]*\\)\\([ \t]+\\)\\(\\**[A-Za-z_][A-Za-z0-9_]*[ \t]*[=;[]\\)"
+  "A line with a C declaration: the type, the space and the name.")
+
+(define align--assignment
+  "^\\(.*?[^ \t=<>!+*/%&|^-]\\)[ \t]*\\([+*/%&|^-]?=\\)[ \t]*\\([^=\n].*\\)?$"
+  "A line with an assignment: the left side, the operator and the right side.")
+
+(define (align--lines regexp)
+  "Return a list of (START SIZE PARTS) for the lines matching REGEXP in the accessible buffer."
+  (save-excursion
+    (goto-char (point-min))
+    (let loop ((found '()))
+      (let* ((start (point))
+             (entry (if (looking-at regexp)
+                        (list start (list (match-string 1) (match-string 2) (match-string 3)))
+                        #f))
+             (next (if entry (cons entry found) found)))
+        (if (and (zero? (forward-line 1)) (not (eobp)))
+            (loop next)
+            next)))))
+
+(define (align--apply entries text)
+  "Replace each line of ENTRIES, the last one first, with what TEXT returns for its parts."
+  (save-excursion
+    (for-each (lambda (entry)
+                (goto-char (car entry))
+                (let ((new (text (cadr entry))))
+                  (delete-region (point) (line-end-position))
+                  (insert new)))
+              entries)))
+
+(define (align--section)
+  "Align the declarations and then the assignments of the accessible buffer."
+  (let ((entries (align--lines align--declaration)))
+    (when (pair? entries)
+      ;; 名前 (`*` の後) の桁をそろえる
+      (let* ((stars (lambda (name)
+                      (let loop ((i 0))
+                        (if (equal? (substring name i (+ i 1)) "*") (loop (+ i 1)) i))))
+             (column (apply max (map (lambda (entry)
+                                       (+ (string-length (car (cadr entry))) 1 (stars (caddr (cadr entry)))))
+                                     entries))))
+        (align--apply entries
+                      (lambda (parts)
+                        (let ((type (car parts)) (name (caddr parts)))
+                          (string-append
+                           type
+                           (simple--spaces (- column (string-length type) (stars name)))
+                           name
+                           (align--rest))))))))
+  (let ((entries (align--lines align--assignment)))
+    (when (pair? entries)
+      (let ((column (+ (apply max (map (lambda (entry) (string-length (car (cadr entry)))) entries))
+                       (apply max (map (lambda (entry) (string-length (cadr (cadr entry)))) entries)))))
+        (align--apply entries
+                      (lambda (parts)
+                        (let ((left (car parts)) (op (cadr parts)) (right (or (caddr parts) "")))
+                          (string-append
+                           left
+                           (simple--spaces (+ 1 (- column (string-length left) (string-length op))))
+                           op " " right))))))))
+
+(define (align--rest)
+  "Return the text of the line after the declaration that point starts."
+  (save-excursion
+    (re-search-forward align--declaration (line-end-position) #t)
+    (buffer-substring (point) (line-end-position))))
+
+(define-command (align . args)
+  "Align the declarations and the assignments of the region, as in a C program.
+Sections separated by blank lines are aligned separately.
+ARGS is optionally the start and the end."
+  (let ((beg (if (pair? args) (car args) (region-beginning)))
+        (end (if (pair? args) (cadr args) (region-end))))
+    (save-excursion
+      (save-restriction
+        (narrow-to-region (min beg end) (max beg end))
+        (goto-char (point-min))
+        (let loop ()
+          (let ((start (point)))
+            (let ((stop (if (re-search-forward "^[ \t]*$" #f #t)
+                            (line-beginning-position)
+                            (point-max))))
+              (let ((rest (copy-marker (min (point-max) (+ (line-end-position) 1)))))
+                (when (> stop start)
+                  (save-restriction
+                    (narrow-to-region start stop)
+                    (align--section)))
+                (goto-char (marker-position rest))
+                (marker-release rest)
+                (unless (eobp) (loop))))))))
+    #f))
 
 (define align-default-spacing 1
   "An integer that represents the default amount of padding to use.")

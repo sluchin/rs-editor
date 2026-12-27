@@ -32,6 +32,7 @@ import { dialectConfig } from '../lib/lispParser'
 import type { MajorMode } from '../lib/session'
 import type { Input } from '../lib/session'
 import { selectiveDisplayExtension } from '../lib/selectiveDisplay'
+import { whitespaceExtension } from '../lib/whitespace'
 import { showParen } from '../lib/showParen'
 import '../styles/CodeEditor.css'
 
@@ -194,6 +195,7 @@ export default function WindowView({
     modes.includes('show-paren') ? showParen() : [],
     modes.includes('display-line-numbers') ? lineNumbers() : [],
     modes.includes('hl-line') ? highlightActiveLine() : [],
+    modes.includes('whitespace') ? whitespaceExtension : [],
     modes.includes('visual-line') || !truncateLines ? EditorView.lineWrapping : [],
     selectiveDisplay === null ? [] : selectiveDisplayExtension(selectiveDisplay),
   ]
