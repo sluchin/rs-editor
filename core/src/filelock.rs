@@ -81,7 +81,8 @@ fn own_info() -> String {
 }
 
 /// 錠の中身 `info` を, 持ち主の名前 (`ユーザー@ホスト (pid N)`) にします.
-/// このホストの, 終了したプロセスか前の起動の錠なら `None` (取り直してよい).
+/// このホストの, 終了したプロセスの錠か, 前の起動の錠なら `None` (取り直してよい).
+/// 起動の時刻の測り方は Emacs と違うことがあるので, 時刻がずれていても, 生きているエディタの錠は残します.
 fn owner(info: &str) -> Option<String> {
     let (user_host, rest) = info.rsplit_once('.')?;
     let (pid, boot) = rest.split_once(':').unwrap_or((rest, "0"));
@@ -91,11 +92,17 @@ fn owner(info: &str) -> Option<String> {
         let boot: u64 = boot.parse().unwrap_or(0);
         let rebooted = boot != 0 && boot.abs_diff(boot_time()) > 1;
         let dead = Path::new("/proc").is_dir() && !Path::new(&format!("/proc/{pid}")).exists();
-        if rebooted || dead {
+        if dead || (rebooted && !is_editor(pid)) {
             return None;
         }
     }
     Some(format!("{user_host} (pid {pid})"))
+}
+
+/// プロセス `pid` が, Emacs かこのエディタか.
+fn is_editor(pid: u32) -> bool {
+    std::fs::read_to_string(format!("/proc/{pid}/comm"))
+        .is_ok_and(|name| name.starts_with("emacs") || name.starts_with("rseditor"))
 }
 
 /// ほかのプロセスが `file` の錠を持っていれば, その持ち主.

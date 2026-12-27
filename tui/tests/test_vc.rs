@@ -125,3 +125,78 @@ fn test_ediff_copies_a_difference() {
     );
     fx.press("q");
 }
+
+#[test]
+fn test_dir_keeps_its_repository_and_commits_unusual_names() {
+    let dir = repository();
+    let other = repository();
+    std::fs::write(dir.path().join("日本 語.txt"), "n\n").unwrap();
+    git(dir.path(), &["mv", "a.txt", "b c.txt"]);
+    std::fs::write(other.path().join("a.txt"), "changed\n").unwrap();
+    let mut fx = Fixture::sized(30, 100, &[]).unwrap();
+    eval(&fx, &format!("(vc-dir {:?})", dir.path()));
+    let text = fx.text();
+    assert!(text.contains("renamed         b c.txt"), "{text}");
+    assert!(text.contains("unregistered    日本 語.txt"), "{text}");
+
+    // ほかのリポジトリの差分を見ても, *vc-dir* は元のまま
+    let visit = format!("(find-file {:?})", other.path().join("a.txt"));
+    eval(&fx, &visit);
+    fx.press("C-x v =");
+    eval(&fx, "(switch-to-buffer \"*vc-dir*\") (vc-dir-refresh)");
+    assert!(fx.text().contains("b c.txt"), "{}", fx.text());
+
+    // 未登録と, 名前を変えたファイルに印を付けて, `v` でコミットする
+    eval(
+        &fx,
+        "(goto-char (point-min)) (forward-line 5) (vc-dir-mark) (vc-dir-mark)",
+    );
+    fx.press("v");
+    assert_eq!(eval(&fx, "(buffer-name)"), "\"*vc-log*\"");
+    eval(&fx, "(insert \"second\")");
+    fx.press("C-c C-c");
+    assert_eq!(fx.app.message(), "Committed");
+    let status = Command::new("git")
+        .current_dir(dir.path())
+        .args(["status", "--porcelain"])
+        .output()
+        .unwrap();
+    assert_eq!(String::from_utf8_lossy(&status.stdout), "");
+}
+
+#[test]
+fn test_switching_branches_reads_the_buffers_again() {
+    let dir = repository();
+    let file = dir.path().join("a.txt");
+    git(dir.path(), &["checkout", "-qb", "other"]);
+    std::fs::write(&file, "other\n").unwrap();
+    git(dir.path(), &["commit", "-qam", "other"]);
+    git(dir.path(), &["checkout", "-q", "-"]);
+    let fx = Fixture::sized(30, 100, &[]).unwrap();
+    eval(&fx, &format!("(find-file {file:?})"));
+    eval(&fx, "(vc-switch-branch \"other\")");
+    assert_eq!(eval(&fx, "(buffer-string)"), "\"other\\n\"");
+    // 失敗したら, 知らせる
+    assert!(fx.app.eval("(vc-switch-branch \"none\")").is_err());
+}
+
+#[test]
+fn test_ediff_revision_and_copying_twice() {
+    let dir = repository();
+    let file = dir.path().join("a.txt");
+    std::fs::write(&file, "ONE\ntwo\nTHREE\n").unwrap();
+    let mut fx = Fixture::sized(30, 80, &[]).unwrap();
+    eval(&fx, &format!("(find-file {file:?})"));
+    eval(&fx, "(vc-revision-other-window \"HEAD\")");
+    eval(&fx, &format!("(find-file {file:?}) (ediff-revision)"));
+    fx.press("n n a");
+    let current = "(with-current-buffer \"a.txt\" (buffer-string))";
+    assert_eq!(eval(&fx, current), "\"ONE\\ntwo\\nthree\\n\"");
+    // 写した後は, 選び直すまで写さない
+    fx.press("a");
+    assert_eq!(eval(&fx, current), "\"ONE\\ntwo\\nthree\\n\"");
+    fx.press("p a");
+    assert_eq!(eval(&fx, current), "\"one\\ntwo\\nthree\\n\"");
+    fx.press("n");
+    assert_eq!(fx.app.message(), "No more differences");
+}

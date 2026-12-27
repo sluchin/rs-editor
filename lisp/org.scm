@@ -322,7 +322,7 @@ LINES is the list of the lines of the buffer."
 (define (org-todo-regexp)
   "Return the regexp of the TODO keywords, in a group."
   (let ((words (org-todo-keywords-1)))
-    (if (null? words) "[^\\s\\S]" (string-join (map regexp-quote words) "|"))))
+    (if (null? words) "[^\\s\\S]" (string-join (map rust-regexp-quote words) "|"))))
 
 (define (org-parse-heading line)
   "Split the heading LINE into (STARS TODO PRIORITY TITLE TAGS).
@@ -421,10 +421,10 @@ Return #f if there is none."
   "Return the regexps and faces for highlighting, as a list of (REGEXP FACE GROUP).
 The regexps are JavaScript regexps of the editor, matched line by line.
 Later ones are drawn over earlier ones."
-  (let ((todo (string-join (map regexp-quote (filter (lambda (w) (not (org-done-keyword? w)))
-                                                     (org-todo-keywords-1)))
+  (let ((todo (string-join (map rust-regexp-quote (filter (lambda (w) (not (org-done-keyword? w)))
+                                                          (org-todo-keywords-1)))
                            "|"))
-        (done (string-join (map regexp-quote (org-done-keywords)) "|")))
+        (done (string-join (map rust-regexp-quote (org-done-keywords)) "|")))
     (append
      ;; 見出し (8 段. 9 段目からは, 1 段目の色に戻る)
      (map (lambda (n)
@@ -1762,7 +1762,7 @@ LINES is the list of the lines of the buffer."
         (let loop ((k (+ n 2)))
           (cond ((or (> k (org-line-count lines)) (regexp-match "^[ \\t]*:END:[ \\t]*$" (org-line lines k)))
                  (org-replace-lines lines (- k 1) (- k 1) (list (org-line lines (- k 1)) line)))
-                ((regexp-match (format "^[ \\t]*:%s:" (regexp-quote name)) (org-line lines k))
+                ((regexp-match (format "^[ \\t]*:%s:" (rust-regexp-quote name)) (org-line lines k))
                  (org-set-line lines k line))
                 (else (loop (+ k 1)))))
         (org-insert-lines-after lines n (list ":PROPERTIES:" line ":END:")))))
@@ -1774,7 +1774,7 @@ LINES is the list of the lines of the buffer."
     (let loop ((k (+ h 1)))
       (if (> k end)
           #f
-          (let ((m (regexp-match (format "^[ \\t]*:%s:[ \\t]*(.*?)[ \\t]*$" (regexp-quote name)) (org-line lines k))))
+          (let ((m (regexp-match (format "^[ \\t]*:%s:[ \\t]*(.*?)[ \\t]*$" (rust-regexp-quote name)) (org-line lines k))))
             (if m (cadr m) (loop (+ k 1))))))))
 
 (define-command (org-todo)
@@ -2466,7 +2466,7 @@ TARGET is *HEADING, #ID, a line number, /REGEXP/, <<TARGET>>, a title or words."
            ((string-prefix? "*" target) (find (title-is (substring target 1))))
            ((string-prefix? "#" target)
             (let ((h (find (lambda (line) (regexp-match (format "^[ \\t]*:CUSTOM_ID:[ \\t]*%s[ \\t]*$"
-                                                                (regexp-quote (substring target 1)))
+                                                                (rust-regexp-quote (substring target 1)))
                                                         line)))))
               (and h (org-heading-line lines h))))
            ((regexp-match "^[0-9]+$" target) (min (string->number target) count))
@@ -2704,10 +2704,10 @@ ROWS is a list of (LINE ENTRY); ENTRY is #f for a heading line."
                    '("^  .{12}(Sched\\. ?\\d+x: .*)" "org-scheduled-previously" 1)
                    '("^  .{12}(?:[ \\d:.-]{12})?(Deadline: .*|\\d+ d\\. ago: .*)" "org-warning" 1)
                    '("^  .{12}(In +\\d+ d\\.: .*)" "org-upcoming-deadline" 1))
-             (let ((todo (string-join (map regexp-quote (filter (lambda (w) (not (org-done-keyword? w)))
-                                                                (org-todo-keywords-1)))
+             (let ((todo (string-join (map rust-regexp-quote (filter (lambda (w) (not (org-done-keyword? w)))
+                                                                     (org-todo-keywords-1)))
                                       "|"))
-                   (done (string-join (map regexp-quote (org-done-keywords)) "|")))
+                   (done (string-join (map rust-regexp-quote (org-done-keywords)) "|")))
                (append (if (equal? todo "") '() (list (list (format "^  .*?\\b(%s)\\b" todo) "org-todo" 1)))
                        (if (equal? done "") '() (list (list (format "^  .*?\\b(%s)\\b" done) "org-done" 1))))))))
 

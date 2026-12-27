@@ -2605,12 +2605,17 @@ ARGS is optionally the prefix argument."
 (define suggest-key-bindings #t
   "Non-nil means show the equivalent key binding when M-x command has one.")
 
-(define (simple--suggest-key-binding name)
-  "Tell the user the key that runs the command NAME, if it has one (not while a keyboard macro runs)."
+(define (simple--suggest-key-binding name log)
+  "Tell the user the key that runs the command NAME, if it has one (not while a keyboard macro runs).
+LOG is the message log from before the command: a message of the command stays in front of the hint."
   (when (and suggest-key-bindings (not executing-kbd-macro))
     (let ((keys (where-is-internal (string->symbol name))))
       (when (pair? keys)
-        (message "You can run the command ‘%s’ with %s" name (car keys))))))
+        (let ((now (message-log))
+              (hint (format (translate-message "You can run the command ‘%s’ with %s") name (car keys))))
+          (if (equal? now log)
+              (message "%s" hint)
+              (message "%s  (%s)" (car (reverse now)) hint)))))))
 
 (define (simple--commands-for-buffer)
   "Return the commands for the current buffer: those bound in its local keys, and those of its major mode."
@@ -2626,8 +2631,9 @@ ARGS is optionally the prefix argument."
     (when (not (equal? name ""))
       (simple--remember-command name)
       (set! this-command (string->symbol name))
-      (call-interactively (string->symbol name))
-      (simple--suggest-key-binding name))))
+      (let ((log (message-log)))
+        (call-interactively (string->symbol name))
+        (simple--suggest-key-binding name log)))))
 
 (define-command (execute-extended-command . args)
   "Read a command name in the minibuffer, with completion, and run it.
@@ -3732,7 +3738,9 @@ REST is optionally FIXEDCASE, LITERAL, SUBEXP and START."
               (let ((empty (= (match-beginning 0) (match-end 0))))
                 (if (procedure? rep)
                     (replace-match (rep (match-string 0)) #t #t)
-                    (replace-match rep))
+                    (replace-match rep
+                                   (and (pair? rest) (car rest))
+                                   (and (pair? rest) (pair? (cdr rest)) (cadr rest))))
                 (if (and empty (not (eobp))) (forward-char 1))
                 (unless (and empty (eobp)) (loop)))))
           (buffer-string))

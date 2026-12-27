@@ -20,8 +20,9 @@
     ("q" view-quit) ("e" view-exit) ("C-c C-c" view-exit)))
 
 (define view--state '()
-  "List of (BUFFER-NAME RETURN-BUFFER KILL-ON-QUIT WAS-READ-ONLY) of the buffers in View mode.
-RETURN-BUFFER is the name of the buffer to go back to when the view ends, or #f.")
+  "List of (BUFFER-NAME RETURN-BUFFER KILL-ON-QUIT WAS-READ-ONLY KEYS) of the buffers in View mode.
+RETURN-BUFFER is the name of the buffer to go back to when the view ends, or #f.
+KEYS are the local bindings that View mode hides, as (KEY COMMAND).")
 
 (define view--regexp #f)
 
@@ -32,14 +33,25 @@ RETURN-BUFFER is the name of the buffer to go back to when the view ends, or #f.
     (set! view--state (filter (lambda (e) (not (equal? (car e) name))) view--state))))
 
 (define (view--on return kill)
-  (set! view--state (cons (list (buffer-name) return kill (buffer-read-only)) (filter (lambda (e) (not (equal? (car e) (buffer-name)))) view--state)))
+  "Turn View mode on.  RETURN and KILL say what the end of the view does (see `view--state')."
+  ;; viewing again keeps what the first time saved
+  (let* ((old (view--entry))
+         (read-only (if old (list-ref old 3) (buffer-read-only)))
+         (keys (if old
+                   (list-ref old 4)
+                   (map (lambda (binding) (list (car binding) (local-key-binding (car binding)))) view--keys)))
+         (kill (or kill (and old (caddr old)))))
+    (view--forget)
+    (set! view--state (cons (list (buffer-name) return kill read-only keys) view--state)))
   (set-buffer-read-only #t)
   (for-each (lambda (binding) (local-set-key (car binding) (cadr binding))) view--keys))
 
 (define (view--off)
-  (for-each (lambda (binding) (local-set-key (car binding) #f)) view--keys)
+  "Turn View mode off, and put back the local keys and the read-only state."
   (let ((entry (view--entry)))
-    (when entry (set-buffer-read-only (list-ref entry 3)))
+    (when entry
+      (for-each (lambda (binding) (local-set-key (car binding) (cadr binding))) (list-ref entry 4))
+      (set-buffer-read-only (list-ref entry 3)))
     (view--forget)))
 
 (define-command (view-mode . args)

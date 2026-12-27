@@ -1566,8 +1566,8 @@ msgstr ""
 
 #: lisp/desktop.scm
 msgctxt "function:desktop--restore-file"
-msgid "Visit the file of ENTRY and move to its position.  Return #f if it is missing."
-msgstr "ENTRY のファイルを訪れて, 保存した位置へ移る. ファイルが無ければ #f を返す."
+msgid "Visit the file of ENTRY and move to its position.  Return #f if it is missing or cannot be read."
+msgstr "ENTRY のファイルを訪れて, 保存した位置へ移る. ファイルが無いか読めなければ #f を返す."
 
 #: lisp/desktop.scm
 msgctxt "function:desktop--report"
@@ -1681,8 +1681,12 @@ msgstr "COMMAND の失敗のエラーを出す. RESULT は (終了コード 出�
 
 #: lisp/dired-aux.scm
 msgctxt "function:dired-aux--ln"
-msgid "Return a procedure of the source and the target that makes a link with PROGRAM (like \"ln -s\")."
-msgstr "PROGRAM (\"ln -s\" など) でリンクを作る手続き (元と先を取る) を返す."
+msgid ""
+"Return a procedure of the source and the target that makes a link with PROGRAM (like \"ln -s\").\n"
+"Its optional third argument means to replace an existing target."
+msgstr ""
+"PROGRAM (\"ln -s\" など) でリンクを作る手続き (元と先を取る) を返す.\n"
+"省ける 3 番目の引数は, 既にある先を置き換えるか."
 
 #: lisp/dired-aux.scm
 msgctxt "function:dired-aux--keep"
@@ -1770,6 +1774,11 @@ msgstr ""
 "印を付けた (または次の ARG 個の) ファイルの更新日時を変える.\n"
 "日時は, `touch -t' のとおり (202601011200 など). `yesterday' のような語は `touch -d' に渡す.\n"
 "ARGS は省略でき, 新しい値を渡す."
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--between"
+msgid "Return a procedure that puts TEXT in place of the `*' or `?' of a match, keeping the spaces around it."
+msgstr "合った部分の `*' か `?' を, 前後の空白を残して TEXT にする手続きを返す."
 
 #: lisp/dired-aux.scm
 msgctxt "function:dired-aux--substitute"
@@ -2128,14 +2137,14 @@ msgstr "Dired のバッファで, FROM の後の最初のファイルのうち, 
 msgctxt "function:dired-aux--create-regexp"
 msgid ""
 "Make a new file for each of NAMES whose name matches REGEXP, the new name made from NEWNAME.\n"
-"CREATOR takes the old and the new absolute names; MARKER is the mark of the new files (#f: keep the mark of the old).\n"
+"CREATOR takes the old and the new absolute names and whether to replace an existing file; MARKER is the mark of the new files (#f: keep the mark of the old).\n"
 "Only the non-directory part of the name is matched, unless WHOLE-NAME.\n"
 "OPERATION is the word shown in the messages, such as \"Rename\"."
 msgstr ""
-"NAMES のうち, 名前が REGEXP に合うものそれぞれに, NEWNAME から作った名前で新しいファイルを作る.\n"
-"CREATOR は, 古い絶対パスと新しい絶対パスを取る. MARKER は新しいファイルの印 (#f なら, 古い印を引き継ぐ).\n"
-"WHOLE-NAME でなければ, 名前のうち, ディレクトリの部分を除いた所だけを合わせる.\n"
-"OPERATION は \"Rename\" などの, メッセージに出す語."
+"NAMES のうち, 名前が REGEXP に合うファイルごとに, NEWNAME から作った名前の新しいファイルを作る.\n"
+"CREATOR は元と先の絶対パスと, 既にあるファイルを置き換えるかを取る. MARKER は新しいファイルの印 (#f なら元の印のまま).\n"
+"WHOLE-NAME でなければ, ディレクトリを除いた名前だけを合わせる.\n"
+"OPERATION はメッセージに出す語 (\"Rename\" など)."
 
 #: lisp/dired-aux.scm
 msgctxt "function:dired-aux--read-regexp-args"
@@ -2493,12 +2502,14 @@ msgstr "GnuPG を ARGS (文字列) で動かし, (STATUS OUTPUT) を返す."
 msgctxt "function:dired-aux--epa"
 msgid ""
 "For each of the marked (or the current) files, run GnuPG.\n"
-"MAKE-ARGS makes its argument of the absolute file name; a failure is an error.  Report VERB (like \"Encrypted\") and list the directory again.\n"
-"NAME is the name of the operation shown in the error."
+"OUTPUT makes the name of the file to write of the absolute file name, and MAKE-ARGS makes the argument\n"
+"of GnuPG of both; a failure is an error.  Ask before an existing file is overwritten.\n"
+"Report VERB (like \"Encrypted\") and list the directory again.  NAME is the name of the operation shown in the error."
 msgstr ""
-"印を付けた (か, 今の) ファイルそれぞれの絶対パスから MAKE-ARGS が作る引数で GnuPG を動かす. 失敗はエラー.\n"
-"VERB (\"Encrypted\" など) を知らせ, ディレクトリを読み直す.\n"
-"NAME はエラーに出す操作の名前."
+"印を付けた (か, 今の) ファイルそれぞれについて GnuPG を動かす.\n"
+"OUTPUT はファイルの絶対パスから書き出す名前を作り, MAKE-ARGS は両方から GnuPG の引数を作る.\n"
+"失敗はエラー. 既にあるファイルを上書きする前には聞く.\n"
+"VERB (\"Encrypted\" など) を知らせ, ディレクトリを読み直す. NAME はエラーに出す操作の名前."
 
 #: lisp/dired-aux.scm
 msgctxt "function:epa-dired-do-encrypt"
@@ -3357,6 +3368,11 @@ msgstr "各差分の行の (FIRST1 COUNT1 FIRST2 COUNT2) のリスト. 行は 1 
 msgctxt "variable:ediff--current"
 msgid "The index of the selected difference."
 msgstr "選んでいる差分の番号."
+
+#: lisp/ediff.scm
+msgctxt "variable:ediff--after"
+msgid "The index of the difference that follows the point of comparison while none is selected."
+msgstr "どの差分も選んでいないときの, 比べている位置の次の差分の番号."
 
 #: lisp/ediff.scm
 msgctxt "function:ediff--range"
@@ -7616,6 +7632,11 @@ msgstr ""
 "WANT-BACKSLASH が真なら, 末尾のバックスラッシュが奇数個であることを求める."
 
 #: lisp/isearch.scm
+msgctxt "function:isearch--yank-string"
+msgid "Add STRING, taken from the buffer or the kill ring, to the search string: it is searched literally."
+msgstr "バッファか kill-ring から取った STRING を検索の文字列に足す. 文字どおりに探す."
+
+#: lisp/isearch.scm
 msgctxt "function:isearch--yank-word"
 msgid "Add the word after point (or after the current match) to the search string."
 msgstr "点の後ろの単語 (今の一致があれば, その後ろの単語) を, 検索の文字列に加える."
@@ -7646,11 +7667,13 @@ msgid ""
 "Replace the text that C-y or M-y added by the next older kill (M-y).\n"
 "If YANKED is false, the last key did not yank, and M-y adds the last kill like C-y."
 msgstr ""
+"C-y か M-y で足した文字を, 1 つ古い kill に置き換える (M-y).\n"
+"YANKED が偽なら, 直前のキーは貼り付けていないので, M-y は C-y と同じく最後の kill を足す."
 
 #: lisp/isearch.scm
 msgctxt "function:isearch--yank-until-char"
 msgid "Add the text from point (or the end of the match) up to a character that is read (C-M-z)."
-msgstr ""
+msgstr "ポイント (か一致の終わり) から, 読んだ 1 文字までの文字を足す (C-M-z)."
 
 #: lisp/isearch.scm
 msgctxt "function:isearch--del-char"
@@ -14743,8 +14766,12 @@ msgstr "nil でなければ, M-x で動かしたコマンドにキーがある�
 
 #: lisp/simple.scm
 msgctxt "function:simple--suggest-key-binding"
-msgid "Tell the user the key that runs the command NAME, if it has one (not while a keyboard macro runs)."
+msgid ""
+"Tell the user the key that runs the command NAME, if it has one (not while a keyboard macro runs).\n"
+"LOG is the message log from before the command: a message of the command stays in front of the hint."
 msgstr ""
+"NAME のコマンドを実行するキーがあれば知らせる (キーボードマクロの実行中は除く).\n"
+"LOG はコマンドの前のメッセージの記録. コマンドが出したメッセージは, 案内の前に残す."
 
 #: lisp/simple.scm
 msgctxt "function:simple--commands-for-buffer"
@@ -16790,13 +16817,22 @@ msgstr "*vc-log* バッファのファイルをコミットするディレクト
 
 #: lisp/vc.scm
 msgctxt "variable:vc--dir"
+msgid "The root directory of the repository shown in the *vc-diff*, log or annotate buffer."
+msgstr "*vc-diff*, ログ, annotate のバッファに出しているリポジトリの根のディレクトリ."
+
+#: lisp/vc.scm
+msgctxt "variable:vc--dir-root"
 msgid "The root directory shown in the *vc-dir* buffer."
 msgstr "*vc-dir* バッファに出す根のディレクトリ."
 
 #: lisp/vc.scm
 msgctxt "variable:vc--dir-files"
-msgid "A list of (STATE FILE) for the lines of the *vc-dir* buffer."
-msgstr "*vc-dir* バッファの各行の (STATE FILE) のリスト."
+msgid ""
+"A list of (STATE FILE) for the lines of the *vc-dir* buffer.\n"
+"A renamed file also has its old name: (STATE FILE OLD)."
+msgstr ""
+"*vc-dir* バッファの各行の (STATE FILE) のリスト.\n"
+"名前を変えたファイルは, 前の名前も持つ: (STATE FILE OLD)."
 
 #: lisp/vc.scm
 msgctxt "variable:vc--dir-marked"
@@ -16858,6 +16894,21 @@ msgid "Offer to save the current buffer if it is modified."
 msgstr "今のバッファが変更されていれば, 保存するか聞く."
 
 #: lisp/vc.scm
+msgctxt "function:vc--under-root-p"
+msgid "Return #t if FILE, the file of a buffer or #f, is under the directory ROOT."
+msgstr "FILE (バッファのファイルか #f) が, ディレクトリ ROOT の下なら #t を返す."
+
+#: lisp/vc.scm
+msgctxt "function:vc--revert-buffer"
+msgid "Read the file of the buffer NAME again, if it still exists."
+msgstr "バッファ NAME のファイルがまだあれば, 読み直す."
+
+#: lisp/vc.scm
+msgctxt "function:vc--refresh-buffers"
+msgid "Read again the unmodified buffers whose files under ROOT were changed on the disk."
+msgstr "ROOT の下のファイルがディスクで変わった, 書き換えていないバッファを読み直す."
+
+#: lisp/vc.scm
 msgctxt "function:vc--buffer"
 msgid "Put TEXT in the buffer NAME, read-only, and show it in another window, which is selected."
 msgstr "TEXT をバッファ NAME に読み取り専用で入れ, 別のウィンドウに出して選ぶ."
@@ -16901,6 +16952,11 @@ msgstr "*vc-log* バッファのメッセージでファイルをコミットす
 msgctxt "function:vc-log-cancel"
 msgid "Leave the *vc-log* buffer without committing."
 msgstr "コミットせずに *vc-log* バッファを離れる."
+
+#: lisp/vc.scm
+msgctxt "function:vc--with-old-names"
+msgid "Return FILES of *vc-dir*, and the old names of those that were renamed."
+msgstr "*vc-dir* の FILES と, そのうち名前を変えたものの前の名前を返す."
 
 #: lisp/vc.scm
 msgctxt "function:vc-next-action"
@@ -17081,6 +17137,11 @@ msgid "Return the name of the state of the porcelain status CODE."
 msgstr "porcelain の状態 CODE の状態の名前を返す."
 
 #: lisp/vc.scm
+msgctxt "function:vc--dir-records"
+msgid "Return the entries (STATE FILE) of OUTPUT of git status -z, its NULs turned into newlines."
+msgstr "git status -z の出力 OUTPUT (NUL は改行にしたもの) から, (STATE FILE) の並びを返す."
+
+#: lisp/vc.scm
 msgctxt "function:vc--dir-refresh"
 msgid "Read the status again if the *vc-dir* buffer exists."
 msgstr "*vc-dir* バッファがあれば, 状態を読み直す."
@@ -17127,11 +17188,23 @@ msgstr "この行のファイルを別のウィンドウで開く."
 #: lisp/view.scm
 msgctxt "variable:view--state"
 msgid ""
-"List of (BUFFER-NAME RETURN-BUFFER KILL-ON-QUIT WAS-READ-ONLY) of the buffers in View mode.\n"
-"RETURN-BUFFER is the name of the buffer to go back to when the view ends, or #f."
+"List of (BUFFER-NAME RETURN-BUFFER KILL-ON-QUIT WAS-READ-ONLY KEYS) of the buffers in View mode.\n"
+"RETURN-BUFFER is the name of the buffer to go back to when the view ends, or #f.\n"
+"KEYS are the local bindings that View mode hides, as (KEY COMMAND)."
 msgstr ""
-"View モードのバッファの (BUFFER-NAME RETURN-BUFFER KILL-ON-QUIT WAS-READ-ONLY) のリスト.\n"
-"RETURN-BUFFER は, 見終わったら戻るバッファの名前. 無ければ #f."
+"View モードのバッファの (BUFFER-NAME RETURN-BUFFER KILL-ON-QUIT WAS-READ-ONLY KEYS) のリスト.\n"
+"RETURN-BUFFER は, 見終わったら戻るバッファの名前. 無ければ #f.\n"
+"KEYS は View モードが隠すバッファだけの割り当て ((KEY COMMAND) の並び)."
+
+#: lisp/view.scm
+msgctxt "function:view--on"
+msgid "Turn View mode on.  RETURN and KILL say what the end of the view does (see `view--state')."
+msgstr "View モードを入れる. RETURN と KILL は, 見終わったときにすること (`view--state' を参照)."
+
+#: lisp/view.scm
+msgctxt "function:view--off"
+msgid "Turn View mode off, and put back the local keys and the read-only state."
+msgstr "View モードを切り, バッファだけのキーと読み取り専用の状態を戻す."
 
 #: lisp/view.scm
 msgctxt "function:view-mode"
@@ -17403,6 +17476,16 @@ msgid ""
 msgstr ""
 "ファイルの名前を, まとめて変える. RENAMES は (OLD NEW) (絶対パス) のリスト.\n"
 "(ERRORS SUCCESSFUL-NEWS) を返す."
+
+#: lisp/wdired.scm
+msgctxt "function:wdired--shell"
+msgid "Run the shell COMMAND in DIRECTORY, and signal an error if it fails."
+msgstr "DIRECTORY でシェルの COMMAND を動かし, 失敗したらエラーを投げる."
+
+#: lisp/wdired.scm
+msgctxt "function:wdired--ln-command"
+msgid "Return the shell command that makes FILE a symbolic link to TARGET."
+msgstr "FILE を TARGET へのシンボリックリンクにするシェルのコマンドを返す."
 
 #: lisp/wdired.scm
 msgctxt "function:wdired-finish-edit"
@@ -18602,6 +18685,10 @@ msgstr "デスクトップのファイルを保存するディレクトリ: "
 #: lisp/desktop.scm
 msgid "Desktop saved in %s"
 msgstr "デスクトップを %s に保存しました"
+
+#: lisp/desktop.scm
+msgid "Desktop: %s: %s"
+msgstr ""
 
 #: lisp/desktop.scm
 msgid "Desktop: %d buffer restored."
@@ -20700,6 +20787,10 @@ msgid "You can run the command ‘%s’ with %s"
 msgstr ""
 
 #: lisp/simple.scm
+msgid "%s  (%s)"
+msgstr ""
+
+#: lisp/simple.scm
 msgid "There is nothing to repeat"
 msgstr "繰り返すものがありません"
 
@@ -22564,6 +22655,17 @@ msgstr ""
 "(list? OBJECT)"
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:local-key-binding"
+msgid ""
+"Return the name of the command bound to KEY in the local keys of the current buffer, or #f.\n"
+"\n"
+"(local-key-binding KEY)"
+msgstr ""
+"今のバッファだけのキーで KEY に割り当てたコマンドの名前を返す. 無ければ #f.\n"
+"\n"
+"(local-key-binding KEY)"
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:local-key-commands"
 msgid ""
 "Return the names of the commands bound in the local keys of the current buffer.\n"
@@ -23128,6 +23230,17 @@ msgstr ""
 "FILES の行のうち, 正規表現 PATTERN に合うものを返す.\n"
 "\n"
 "(rust-grep PATTERN FILES)"
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:rust-regexp-quote"
+msgid ""
+"Return a regexp, in the syntax of Rust's regex (of `regexp-match' and `rust-grep'), that matches STRING literally.\n"
+"\n"
+"(rust-regexp-quote STRING)"
+msgstr ""
+"STRING に文字どおりに合う, Rust の正規表現 (`regexp-match' と `rust-grep' の書き方) を返す.\n"
+"\n"
+"(rust-regexp-quote STRING)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:rust-zgrep"

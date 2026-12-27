@@ -83,6 +83,7 @@ pub fn register(registry: &mut Registry) {
         "regexp-match" => sys_regexp_match_and_regexp_match_positions,
         "regexp-match-positions" => sys_regexp_match_and_regexp_match_positions,
         "regexp-quote" => sys_regexp_quote,
+        "rust-regexp-quote" => sys_rust_regexp_quote,
         "rust-grep" => sys_rust_grep,
         "rust-zgrep" => sys_rust_zgrep,
         "getenv" => sys_getenv,
@@ -801,6 +802,34 @@ fn sys_regexp_quote(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Res
         let mut quoted = String::new();
         for c in string(name, &text)?.chars() {
             if "[*.\\?+^$".contains(c) {
+                quoted.push('\\');
+            }
+            quoted.push(c);
+        }
+        Ok(Value::String(quoted))
+    })
+}
+
+/// `(rust-regexp-quote STRING)`: Rust の正規表現 (`rust-grep`, `regexp-match` と, 画面の JavaScript) の特別な文字を, 逃がします.
+///
+/// # Arguments
+///
+/// * `_machine` - 評価.
+/// * `name` - 手続きの名前.
+/// * `args` - 引数.
+///
+/// # Returns
+///
+/// 結果, または失敗の内容.
+fn sys_rust_regexp_quote(
+    _machine: &mut Machine,
+    name: &str,
+    args: Vec<Value>,
+) -> Result<Value, Error> {
+    fixed::<1>(name, args).and_then(|[text]| {
+        let mut quoted = String::new();
+        for c in string(name, &text)?.chars() {
+            if "\\.+*?()|[]{}^$".contains(c) {
                 quoted.push('\\');
             }
             quoted.push(c);

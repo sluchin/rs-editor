@@ -369,6 +369,10 @@ WANT-BACKSLASH is true to require an odd number of trailing backslashes."
   (set! isearch--string (string-append isearch--string string))
   (isearch--search-and-update))
 
+(define (isearch--yank-string string)
+  "Add STRING, taken from the buffer or the kill ring, to the search string: it is searched literally."
+  (isearch--add (if isearch--regexp (regexp-quote string) string)))
+
 (define (isearch--delete-char)
   (if (null? (cdr isearch--cmds))
       (ding)
@@ -382,7 +386,7 @@ WANT-BACKSLASH is true to require an odd number of trailing backslashes."
                   (forward-word 1)
                   (buffer-substring start (point))))))
     (set! isearch--yank-flag #t)
-    (isearch--add text)
+    (isearch--yank-string text)
     (set! isearch--yank-flag #f)))
 
 (define (isearch--yank-internal jump)
@@ -393,7 +397,7 @@ WANT-BACKSLASH is true to require an odd number of trailing backslashes."
                   (jump)
                   (buffer-substring start (point))))))
     (set! isearch--yank-flag #t)
-    (isearch--add text)
+    (isearch--yank-string text)
     (set! isearch--yank-flag #f)))
 
 (define (isearch--yank-char)
@@ -414,7 +418,7 @@ WANT-BACKSLASH is true to require an odd number of trailing backslashes."
 
 (define (isearch--yank-kill)
   "Add the last kill to the search string (C-y)."
-  (isearch--add (current-kill 0)))
+  (isearch--yank-string (current-kill 0)))
 
 (define (isearch--yank-pop yanked)
   "Replace the text that C-y or M-y added by the next older kill (M-y).
@@ -422,7 +426,7 @@ If YANKED is false, the last key did not yank, and M-y adds the last kill like C
   (if yanked
       (begin
         (isearch--delete-char)
-        (isearch--add (current-kill 1)))
+        (isearch--yank-string (current-kill 1)))
       (isearch--yank-kill)))
 
 (define (isearch--yank-until-char)

@@ -1401,7 +1401,7 @@ and the list of categories."
           (cond
            ;; 生のブロックの中
            ((and block (org-lint--raw-block? (car block)))
-            (if (regexp-match (string-append "(?i)^[ \\t]*#\\+END_" (regexp-quote (cadr block)) "[ \\t]*$") text)
+            (if (regexp-match (string-append "(?i)^[ \\t]*#\\+END_" (rust-regexp-quote (cadr block)) "[ \\t]*$") text)
                 (loop tail (+ n 1) next-start (cons (emit (car block) (string-upcase (cadr block))) out) #f drawer 'block-end container)
                 (loop tail (+ n 1) next-start (cons (emit (car block) (string-upcase (cadr block))) out) block drawer 'raw container)))
            ;; 見出し (ドロワーとブロックの外)
@@ -1417,7 +1417,7 @@ and the list of categories."
                ((and begin
                      (org-lint--has-before-headline
                       tail
-                      (lambda (l) (regexp-match (string-append "(?i)^[ \\t]*#\\+END_" (regexp-quote (cadr begin)) "[ \\t]*$") l))))
+                      (lambda (l) (regexp-match (string-append "(?i)^[ \\t]*#\\+END_" (rust-regexp-quote (cadr begin)) "[ \\t]*$") l))))
                 (let ((type (org-lint--raw-block-type (cadr begin))))
                   (loop tail (+ n 1) next-start (cons (emit type (string-upcase (cadr begin))) out)
                         (if (org-lint--raw-block? type) (list type (cadr begin)) #f)

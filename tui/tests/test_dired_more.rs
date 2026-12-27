@@ -607,3 +607,83 @@ fn test_h_describes_the_mode() {
         "\"describe-mode\""
     );
 }
+
+#[test]
+fn test_regexp_commands_ask_again_and_overwrite() {
+    let (fx, dir) = setup("regexp-answer");
+    // `!` は, その 1 回のコマンドだけ
+    fx.feed("!");
+    fx.app
+        .eval("(dired-do-copy-regexp \"txt\" \"bak\")")
+        .unwrap();
+    fx.feed("n");
+    fx.app
+        .eval("(dired-goto-file \"a.txt\") (dired-do-copy-regexp \"txt\" \"new\")")
+        .unwrap();
+    assert!(!dir.join("a.new").exists());
+    // 「上書きする」と答えたら, 上書きする
+    fx.feed("y");
+    fx.feed("y");
+    fx.app
+        .eval("(dired-goto-file \"a.txt\") (dired-do-rename-regexp \"a.txt\" \"b.txt\")")
+        .unwrap();
+    assert_eq!(
+        std::fs::read_to_string(dir.join("b.txt")).unwrap(),
+        "foo\nbar foo\n"
+    );
+}
+
+#[test]
+fn test_names_with_an_apostrophe_and_binary_files() {
+    let (fx, dir) = setup("apostrophe");
+    std::fs::write(dir.join("it's"), "foo\n").unwrap();
+    std::fs::write(dir.join("0bin"), [0xff, 0xfe, 0x00]).unwrap();
+    assert_eq!(
+        fx.app
+            .eval("(car (dired-aux--substitute \"cat *\" (list \"it's\")))")
+            .unwrap(),
+        "\"cat 'it'\\\\''s'\""
+    );
+    fx.app.eval("(revert-buffer)").unwrap();
+    fx.app
+        .eval("(dired-mark-files-containing-regexp \"foo\")")
+        .unwrap();
+    assert_eq!(
+        fx.app.eval("(length (dired--marked-or-current))").unwrap(),
+        "2"
+    );
+}
+
+#[test]
+fn test_gpg_asks_before_overwriting() {
+    let (fx, dir) = setup("gpg-overwrite");
+    std::fs::write(dir.join("a.txt.sig"), "keep").unwrap();
+    fx.feed("n");
+    fx.app.eval("(epa-dired-do-sign)").unwrap();
+    assert_eq!(
+        std::fs::read_to_string(dir.join("a.txt.sig")).unwrap(),
+        "keep"
+    );
+    assert_eq!(message(&fx), "Signed 0 files");
+}
+
+#[test]
+fn test_wdired_keeps_the_link_when_ln_fails() {
+    let (fx, dir) = setup("wdired-link");
+    std::os::unix::fs::symlink("a.txt", dir.join("link")).unwrap();
+    // 長すぎる行き先は, `ln` が失敗する
+    fx.app
+        .eval("(revert-buffer) (wdired-change-to-wdired-mode)")
+        .unwrap();
+    fx.app
+        .eval(&format!(
+            "(goto-char (point-min)) (search-forward \" -> a.txt\") (delete-region (- (point) 5) (point)) (insert \"{}\") (wdired-finish-edit)",
+            "x".repeat(5000)
+        ))
+        .unwrap();
+    assert_eq!(
+        std::fs::read_link(dir.join("link")).unwrap(),
+        std::path::Path::new("a.txt")
+    );
+    assert_eq!(message(&fx), "1 actions failed");
+}

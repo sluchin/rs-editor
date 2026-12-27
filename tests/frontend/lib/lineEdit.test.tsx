@@ -127,4 +127,33 @@ describe('行の編集', () => {
     await vi.waitFor(() => expect(invoke).toHaveBeenCalledTimes(4))
     expect(lasts().slice(2)).toEqual(['kill', 'other'])
   })
+
+  it('編集の返事を待つあいだの文字と Enter は, 編集の後にすること', async () => {
+    const onInputChange = vi.fn()
+    const onSubmit = vi.fn()
+    const view = render(
+      <Minibuffer
+        state={{ mode: 'input', prompt: 'Q: ', input: 'abc' }}
+        onInputChange={onInputChange}
+        onSubmit={onSubmit}
+        onCancel={vi.fn()}
+        onQueryKey={vi.fn()}
+        onCompletions={vi.fn()}
+        picked={null}
+      />,
+    )
+    const input = view.container.querySelector('input') as HTMLInputElement
+    let answer: (reply: unknown) => void = () => undefined
+    vi.mocked(invoke).mockImplementationOnce(
+      () => new Promise((resolve) => (answer = resolve)) as Promise<never>,
+    )
+    fireEvent.keyDown(input, { key: 'k', ctrlKey: true })
+    fireEvent.keyDown(input, { key: 'x' })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(onSubmit).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(invoke).toHaveBeenCalled())
+    answer({ text: 'a', cursor: 1, last: { kind: 'kill' }, killed: null })
+    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledWith('ax'))
+    expect(onInputChange).toHaveBeenLastCalledWith('ax', expect.anything())
+  })
 })

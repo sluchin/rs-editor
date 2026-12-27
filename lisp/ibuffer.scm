@@ -87,7 +87,10 @@
 
 (define (ibuffer--column text width right)
   (let* ((text (if (> (string-width text) width)
-                   (string-append (substring text 0 (- width 3)) "...")
+                   (let loop ((end (min (string-length text) (- width 3))))
+                     (if (> (string-width (substring text 0 end)) (- width 3))
+                         (loop (- end 1))
+                         (string-append (substring text 0 end) "...")))
                    text))
          (fill (buff-menu--spaces (- width (string-width text)))))
     (if right

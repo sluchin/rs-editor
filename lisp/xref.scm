@@ -80,7 +80,7 @@ ARGS is ignored."
 
 (define (xref--definition-regexp name)
   "Return a regexp (for `grep') that matches the line that defines NAME."
-  (string-append "^[ \t]*\\(define(-command)?[ \t]+\\(?" (regexp-quote name) "([ \t)]|$)"))
+  (string-append "^[ \t]*\\(define(-command)?[ \t]+\\(?" (rust-regexp-quote name) "([ \t)]|$)"))
 
 (define (xref--definition name)
   "Return (FILE LINE) of the definition of NAME, or #f."
@@ -147,7 +147,7 @@ With a prefix argument, or if there is no identifier at point, read it in the mi
 The references are listed in the *xref* buffer as FILE:LINE:TEXT.
 ARGS is optionally the name."
   (let* ((name (xref--identifier args "Find references of"))
-         (found (rust-grep (string-append "\\b" (regexp-quote name) "\\b") (xref--project-files))))
+         (found (rust-grep (string-append "\\b" (rust-regexp-quote name) "\\b") (xref--project-files))))
     (if (null? found)
         (user-error "No references found for: %s" name))
     (xref--push-marker-stack)

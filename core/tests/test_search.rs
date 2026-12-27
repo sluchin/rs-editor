@@ -2,7 +2,7 @@
 //! (`core/tests/search.json`. `tools/syntax/run.sh` で作る).
 
 use rseditor_core::buffer::Buffer;
-use rseditor_core::search::{translate, Pattern};
+use rseditor_core::search::{translate, translate_js, Pattern};
 use rseditor_core::syntax::Dialect;
 use serde_json::{json, Value};
 
@@ -242,4 +242,10 @@ fn test_classes_and_syntax_sets() {
     assert!(buffer.looking_at(&pattern(r"\B")) && !buffer.looking_at(&pattern(r"\b")));
     buffer.set_point(0);
     assert!(buffer.looking_at(&pattern(r"\b")));
+}
+
+#[test]
+fn test_translate_js_keeps_a_two_digit_escape() {
+    let js = translate_js("[[:space:]]", Dialect::Fundamental).unwrap();
+    assert!(js.contains(r"\x0c"), "{js}");
 }

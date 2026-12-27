@@ -625,6 +625,18 @@ impl<U: Host> EditorHost<U> {
                 Value::Nil
             }
             "buffer-read-only" => Value::Boolean(ed.current_buffer().read_only()),
+            "local-key-binding" => {
+                let keys = crate::keymap::from_codemirror(&crate::scheme::keys::to_codemirror(
+                    text(op, args, 0)?,
+                )?);
+                ed.current_buffer()
+                    .local_keys()
+                    .iter()
+                    .find(|(k, _)| *k == keys)
+                    .map_or(Value::Boolean(false), |(_, command)| {
+                        Value::String(command.clone())
+                    })
+            }
             "local-key-commands" => Value::List(
                 crate::keymap::buffer_keymap(ed.current_buffer())
                     .bindings()

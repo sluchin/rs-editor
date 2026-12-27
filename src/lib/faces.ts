@@ -56,7 +56,7 @@ function faceMark(face: string | undefined): Decoration {
  * @returns 印 (`g` と `d` は除く).
  */
 export function highlightFlags(regexp: string, fold?: boolean): string {
-  return `${fold ? 'i' : ''}${regexp.includes('\\p{') ? 'u' : ''}`
+  return `${fold ? 'i' : ''}${/\\[pu]\{/.test(regexp) ? 'u' : ''}`
 }
 
 /**

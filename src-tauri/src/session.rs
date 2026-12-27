@@ -612,8 +612,8 @@ impl<F: Front> Session<F> {
 
     /// 起動の引数のファイルを開きます (最後のファイルが, 出ているバッファになる. Emacs と同じ).
     pub fn open_files(&mut self, files: &[String]) {
-        for file in files {
-            let _ = self.eval(&format!("(find-file {})", Value::String(file.clone())));
+        for file in rseditor_core::startup::absolute_files(&self.commands, files) {
+            let _ = self.eval(&format!("(find-file {file})"));
         }
     }
 

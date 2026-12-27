@@ -61,12 +61,15 @@ ARGS is optionally the directory and, if non-#f, not to show a message."
       (message "Desktop saved in %s" dir))))
 
 (define (desktop--restore-file entry)
-  "Visit the file of ENTRY and move to its position.  Return #f if it is missing."
+  "Visit the file of ENTRY and move to its position.  Return #f if it is missing or cannot be read."
   (let ((file (car entry)))
     (and (file-exists? file)
-         (let ((buffer (find-file-noselect file)))
-           (with-current-buffer buffer (goto-char (cadr entry)))
-           buffer))))
+         (condition-case err
+             (let ((buffer (find-file-noselect file)))
+               (with-current-buffer buffer (goto-char (cadr entry)))
+               buffer)
+           (error (message "Desktop: %s: %s" file (error-message-string err))
+                  #f)))))
 
 (define (desktop--report restored failed)
   "Tell how many buffers were RESTORED and how many FAILED."

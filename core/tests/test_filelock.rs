@@ -44,6 +44,18 @@ fn test_other_and_stale_locks() {
     assert_eq!(locked_by(&file), None);
     link(&format!("u@{host}.1:12345"));
     assert_eq!(locked_by(&file), None);
+    // 起動の時刻がずれていても, 動いているエディタの錠は奪わない
+    let emacs = dir.path().join("emacs");
+    fs::write(&emacs, "#!/bin/sh\nsleep 30\n").unwrap();
+    fs::set_permissions(&emacs, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    let mut editor = std::process::Command::new(&emacs).spawn().unwrap();
+    link(&format!("u@{host}.{}:12345", editor.id()));
+    assert_eq!(
+        locked_by(&file),
+        Some(format!("u@{host} (pid {})", editor.id()))
+    );
+    editor.kill().unwrap();
+    editor.wait().unwrap();
     // 動いているプロセスの錠は, ほかの人のもの
     link(&format!("u@{host}.1"));
     assert_eq!(locked_by(&file), Some(format!("u@{host} (pid 1)")));

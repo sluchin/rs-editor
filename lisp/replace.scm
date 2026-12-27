@@ -107,7 +107,7 @@ re-executed as a normal key sequence."
 
 (define (replace--quote value)
   "Return VALUE as a string with each backslash doubled (`replace-quote')."
-  (replace-regexp-in-string "\\\\" "\\\\\\\\" (if (string? value) value (format "%s" value)) #t #t))
+  (replace-regexp-in-string "\\\\" "\\\\" (if (string? value) value (format "%s" value)) #t #t))
 
 (define (query-replace-compile-replacement to regexp)
   "Return TO for `perform-replace': if REGEXP and TO has \\, or \\#, a procedure.

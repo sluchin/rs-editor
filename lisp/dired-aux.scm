@@ -22,11 +22,13 @@
 ;;; リンク
 
 (define (dired-aux--ln program)
-  "Return a procedure of the source and the target that makes a link with PROGRAM (like \"ln -s\")."
+  "Return a procedure of the source and the target that makes a link with PROGRAM (like \"ln -s\").
+Its optional third argument means to replace an existing target."
   (let ((dir (dired--directory)))
-    (lambda (from to)
+    (lambda (from to . ok)
       (let ((result (call-shell-command
-                     (string-append program " -- " (shell-quote-argument from) " " (shell-quote-argument to))
+                     (string-append program (if (and (pair? ok) (car ok)) " -f" "")
+                                    " -- " (shell-quote-argument from) " " (shell-quote-argument to))
                      #f dir)))
         (unless (= (car result) 0) (dired-aux--fail program result))))))
 
@@ -103,18 +105,23 @@ ARGS is optionally the new value."
 
 ;;; シェルのコマンド
 
+(define (dired-aux--between text)
+  "Return a procedure that puts TEXT in place of the `*' or `?' of a match, keeping the spaces around it."
+  (lambda (match)
+    (string-append (if (string-prefix? " " match) " " "") text (if (string-suffix? " " match) " " ""))))
+
 (define (dired-aux--substitute command names)
   "Return the list of the command lines for COMMAND on NAMES (like `dired-shell-stuff-it').
 A `*' between spaces is replaced by all the names, once.  A `?' between spaces (or `?' in backquotes) is
 replaced by one name, for each name.  Else the name is added at the end, for each name."
   (let ((all (dired-aux--quote-names names)))
     (cond ((string-match-p "\\(^\\| \\)\\*\\( \\|$\\)" command)
-           (list (replace-regexp-in-string "\\(^\\| \\)\\*\\( \\|$\\)" (string-append "\\1" all "\\2") command)))
+           (list (replace-regexp-in-string "\\(^\\| \\)\\*\\( \\|$\\)" (dired-aux--between all) command #t #t)))
           ((string-match-p "\\(^\\| \\)\\?\\( \\|$\\)\\|`?`" command)
            (map (lambda (name)
                   (replace-regexp-in-string "\\(^\\| \\)\\?\\( \\|$\\)"
-                                            (string-append "\\1" (shell-quote-argument name) "\\2")
-                                            command))
+                                            (dired-aux--between (shell-quote-argument name))
+                                            command #t #t))
                 names))
           (else (map (lambda (name) (string-append command " " (shell-quote-argument name))) names)))))
 
@@ -319,7 +326,10 @@ ARGS is optionally the regexp and the mark."
                              (file-exists? path)
                              (not (file-directory? path))
                              (begin (message "Checking %s" path)
-                                    (string-match-p regexp (read-file-string path))))))
+                                    ;; a binary or unreadable file does not match
+                                    (condition-case err
+                                        (string-match-p regexp (read-file-string path))
+                                      (error #f))))))
                     "matching file")))
 
 ;;; 外のアプリ, Lisp の読み込み, man, info, 印刷
@@ -498,7 +508,7 @@ ARGS is optionally the argument used instead of the prefix argument."
 %i is the quoted names of the files, and %o the quoted name of the archive.")
 
 (define (dired-aux--fill-command command input output)
-  (replace-regexp-in-string "%o" output (replace-regexp-in-string "%i" input command #f #t) #f #t))
+  (replace-regexp-in-string "%o" output (replace-regexp-in-string "%i" input command #t #t) #t #t))
 
 (define (dired-aux--rule alist name)
   (let loop ((rest alist))
@@ -724,7 +734,7 @@ PLACES is a list of (ANCHOR NEW-NAME): the line of NEW-NAME goes before the line
 
 (define (dired-aux--create-regexp creator operation names regexp newname whole-name marker)
   "Make a new file for each of NAMES whose name matches REGEXP, the new name made from NEWNAME.
-CREATOR takes the old and the new absolute names; MARKER is the mark of the new files (#f: keep the mark of the old).
+CREATOR takes the old and the new absolute names and whether to replace an existing file; MARKER is the mark of the new files (#f: keep the mark of the old).
 Only the non-directory part of the name is matched, unless WHOLE-NAME.
 OPERATION is the word shown in the messages, such as \"Rename\"."
   (let ((dir (dired--directory))
@@ -733,6 +743,7 @@ OPERATION is the word shown in the messages, such as \"Rename\"."
         (places '())
         (skipped 0)
         (failed 0))
+    (set! dired-aux--answer #f)
     (for-each
      (lambda (name)
        (let* ((from (dired-aux--path name))
@@ -752,7 +763,8 @@ OPERATION is the word shown in the messages, such as \"Rename\"."
                (else
                 (condition-case err
                     (let ((anchor (if (equal? operation "Rename") (dired-aux--next-name name names) name)))
-                      (creator from new)
+                      ;; an existing file was confirmed above
+                      (creator from new (file-exists? new))
                       (set! places (cons (list anchor (dired--base-name new)) places))
                       (set! done (cons (list name new) done)))
                   (error (set! failed (+ failed 1))
@@ -796,13 +808,13 @@ NEWNAME may contain \\N or \\& as in `query-replace-regexp'.
 With a zero prefix arg, renaming by regexp affects the absolute file name.
 Normally, only the non-directory part of the file name is used and changed.
 ARGS is optionally the prefix argument."
-  (dired-aux--regexp-command "Rename" "Rename" (lambda (from to) (rename-file from to)) #f args))
+  (dired-aux--regexp-command "Rename" "Rename" (lambda (from to ok) (rename-file from to ok)) #f args))
 
 (define-command (dired-do-copy-regexp . args)
   "Copy selected files whose names match REGEXP to NEWNAME.
 See `dired-do-rename-regexp' for more info.
 ARGS is optionally the prefix argument."
-  (dired-aux--regexp-command "Copy" "Copy [-p]" (lambda (from to) (copy-file from to)) "C" args))
+  (dired-aux--regexp-command "Copy" "Copy [-p]" (lambda (from to ok) (copy-file from to ok)) "C" args))
 
 (define-command (dired-do-hardlink-regexp . args)
   "Hardlink selected files whose names match REGEXP to NEWNAME.
@@ -1262,18 +1274,22 @@ ARGS is ignored."
   "Run the GnuPG program with ARGS (a string), and return its (STATUS OUTPUT)."
   (call-shell-command (string-append epa-gpg-program " --batch --yes " args " 2>&1") #f (dired--directory)))
 
-(define (dired-aux--epa name verb make-args)
+(define (dired-aux--epa name verb output make-args)
   "For each of the marked (or the current) files, run GnuPG.
-MAKE-ARGS makes its argument of the absolute file name; a failure is an error.  Report VERB (like \"Encrypted\") and list the directory again.
-NAME is the name of the operation shown in the error."
-  (let ((files (map dired-aux--path (dired--marked-or-current))))
+OUTPUT makes the name of the file to write of the absolute file name, and MAKE-ARGS makes the argument
+of GnuPG of both; a failure is an error.  Ask before an existing file is overwritten.
+Report VERB (like \"Encrypted\") and list the directory again.  NAME is the name of the operation shown in the error."
+  (let ((done 0))
     (for-each
      (lambda (file)
-       (let ((result (dired-aux--gpg (make-args file))))
-         (unless (= (car result) 0)
-           (error "%s %s failed: %s" name (dired--base-name file) (cadr result)))))
-     files)
-    (message "%s %d file%s" verb (length files) (if (= (length files) 1) "" "s"))
+       (let ((out (output file)))
+         (when (or (not (file-exists? out)) (y-or-n-p (format "Overwrite `%s'?" out)))
+           (let ((result (dired-aux--gpg (make-args file out))))
+             (unless (= (car result) 0)
+               (error "%s %s failed: %s" name (dired--base-name file) (cadr result)))
+             (set! done (+ done 1))))))
+     (map dired-aux--path (dired--marked-or-current)))
+    (message "%s %d file%s" verb done (if (= done 1) "" "s"))
     (dired--relist (dired--marks))
     #f))
 
@@ -1291,9 +1307,9 @@ ARGS is optionally the recipients."
                                    (split-string recipients ",")))
                        "--encrypt"))))
     (dired-aux--epa "Encrypt" "Encrypted"
-                    (lambda (file)
-                      (format "-o %s %s %s" (shell-quote-argument (string-append file ".gpg")) options
-                              (shell-quote-argument file))))))
+                    (lambda (file) (string-append file ".gpg"))
+                    (lambda (file out)
+                      (format "-o %s %s %s" (shell-quote-argument out) options (shell-quote-argument file))))))
 
 (define (dired-aux--decrypted-name file)
   "Return the name that the decrypted FILE is saved under: without its .gpg, .pgp or .asc extension."
@@ -1304,18 +1320,17 @@ ARGS is optionally the recipients."
 (define-command (epa-dired-do-decrypt . args)
   "Decrypt marked files.
 ARGS is ignored."
-  (dired-aux--epa "Decrypt" "Decrypted"
-                  (lambda (file)
-                    (format "-o %s --decrypt %s" (shell-quote-argument (dired-aux--decrypted-name file))
-                            (shell-quote-argument file)))))
+  (dired-aux--epa "Decrypt" "Decrypted" dired-aux--decrypted-name
+                  (lambda (file out)
+                    (format "-o %s --decrypt %s" (shell-quote-argument out) (shell-quote-argument file)))))
 
 (define-command (epa-dired-do-sign . args)
   "Sign marked files: a detached signature is saved as the file name with .sig.
 ARGS is ignored."
   (dired-aux--epa "Sign" "Signed"
-                  (lambda (file)
-                    (format "-o %s --detach-sign %s" (shell-quote-argument (string-append file ".sig"))
-                            (shell-quote-argument file)))))
+                  (lambda (file) (string-append file ".sig"))
+                  (lambda (file out)
+                    (format "-o %s --detach-sign %s" (shell-quote-argument out) (shell-quote-argument file)))))
 
 (define-command (epa-dired-do-verify . args)
   "Verify marked files, and show the result.

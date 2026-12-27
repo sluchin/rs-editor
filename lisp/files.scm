@@ -780,7 +780,7 @@ The session lists are shown in Dired.  Move to one and type C-c C-c
       (error "You set `auto-save-list-file-prefix' to disable making session files"))
     (let ((dir (file-name-directory (expand-file-name prefix))))
       (unless (and (file-directory? dir)
-                   (pair? (directory-files dir #f (string-append "^" (regexp-quote (file-name-nondirectory prefix))))))
+                   (pair? (directory-files dir #f (string-append "^" (rust-regexp-quote (file-name-nondirectory prefix))))))
         (error "No previous sessions to recover"))
       (dired dir)
       (local-set-key "C-c C-c" 'recover-session-finish)

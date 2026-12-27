@@ -10,7 +10,6 @@ use rseditor_core::files;
 use rseditor_core::keymap::Keymap;
 use rseditor_core::scheme::editor_host::EditorHost;
 use rseditor_core::scheme::evaluator::Evaluator;
-use rseditor_core::scheme::value::Value;
 
 use crate::render::{render_with, Display};
 use crate::screen::Screen;
@@ -70,11 +69,10 @@ impl App {
     ///
     /// 開けなかったとき.
     pub fn open_files(&self, files: &[String]) -> Result<(), Error> {
-        for file in files {
+        for file in rseditor_core::startup::absolute_files(&self.commands, files) {
             // Lisp の find-file-noselect (find-file-hook を動かす)
             self.eval(&format!(
-                "(pop-to-buffer-same-window (find-file-noselect {}))",
-                Value::String(file.clone())
+                "(pop-to-buffer-same-window (find-file-noselect {file}))"
             ))?;
         }
         Ok(())

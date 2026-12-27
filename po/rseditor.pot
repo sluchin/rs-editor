@@ -1279,7 +1279,7 @@ msgstr ""
 
 #: lisp/desktop.scm
 msgctxt "function:desktop--restore-file"
-msgid "Visit the file of ENTRY and move to its position.  Return #f if it is missing."
+msgid "Visit the file of ENTRY and move to its position.  Return #f if it is missing or cannot be read."
 msgstr ""
 
 #: lisp/desktop.scm
@@ -1387,7 +1387,9 @@ msgstr ""
 
 #: lisp/dired-aux.scm
 msgctxt "function:dired-aux--ln"
-msgid "Return a procedure of the source and the target that makes a link with PROGRAM (like \"ln -s\")."
+msgid ""
+"Return a procedure of the source and the target that makes a link with PROGRAM (like \"ln -s\").\n"
+"Its optional third argument means to replace an existing target."
 msgstr ""
 
 #: lisp/dired-aux.scm
@@ -1454,6 +1456,11 @@ msgid ""
 "Change the timestamp of the marked (or next ARG) files.\n"
 "The timestamp is read as `touch -t' does (like 202601011200), or `touch -d' with a word like \"yesterday\".\n"
 "ARGS is optionally the new value."
+msgstr ""
+
+#: lisp/dired-aux.scm
+msgctxt "function:dired-aux--between"
+msgid "Return a procedure that puts TEXT in place of the `*' or `?' of a match, keeping the spaces around it."
 msgstr ""
 
 #: lisp/dired-aux.scm
@@ -1746,7 +1753,7 @@ msgstr ""
 msgctxt "function:dired-aux--create-regexp"
 msgid ""
 "Make a new file for each of NAMES whose name matches REGEXP, the new name made from NEWNAME.\n"
-"CREATOR takes the old and the new absolute names; MARKER is the mark of the new files (#f: keep the mark of the old).\n"
+"CREATOR takes the old and the new absolute names and whether to replace an existing file; MARKER is the mark of the new files (#f: keep the mark of the old).\n"
 "Only the non-directory part of the name is matched, unless WHOLE-NAME.\n"
 "OPERATION is the word shown in the messages, such as \"Rename\"."
 msgstr ""
@@ -2029,8 +2036,9 @@ msgstr ""
 msgctxt "function:dired-aux--epa"
 msgid ""
 "For each of the marked (or the current) files, run GnuPG.\n"
-"MAKE-ARGS makes its argument of the absolute file name; a failure is an error.  Report VERB (like \"Encrypted\") and list the directory again.\n"
-"NAME is the name of the operation shown in the error."
+"OUTPUT makes the name of the file to write of the absolute file name, and MAKE-ARGS makes the argument\n"
+"of GnuPG of both; a failure is an error.  Ask before an existing file is overwritten.\n"
+"Report VERB (like \"Encrypted\") and list the directory again.  NAME is the name of the operation shown in the error."
 msgstr ""
 
 #: lisp/dired-aux.scm
@@ -2751,6 +2759,11 @@ msgstr ""
 #: lisp/ediff.scm
 msgctxt "variable:ediff--current"
 msgid "The index of the selected difference."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "variable:ediff--after"
+msgid "The index of the difference that follows the point of comparison while none is selected."
 msgstr ""
 
 #: lisp/ediff.scm
@@ -6539,6 +6552,11 @@ msgid ""
 "ALLOW-INVALID is true to accept an incomplete regexp.\n"
 "TO-BARRIER is true to go back to the barrier.\n"
 "WANT-BACKSLASH is true to require an odd number of trailing backslashes."
+msgstr ""
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--yank-string"
+msgid "Add STRING, taken from the buffer or the kill ring, to the search string: it is searched literally."
 msgstr ""
 
 #: lisp/isearch.scm
@@ -12456,7 +12474,9 @@ msgstr ""
 
 #: lisp/simple.scm
 msgctxt "function:simple--suggest-key-binding"
-msgid "Tell the user the key that runs the command NAME, if it has one (not while a keyboard macro runs)."
+msgid ""
+"Tell the user the key that runs the command NAME, if it has one (not while a keyboard macro runs).\n"
+"LOG is the message log from before the command: a message of the command stays in front of the hint."
 msgstr ""
 
 #: lisp/simple.scm
@@ -14145,12 +14165,19 @@ msgstr ""
 
 #: lisp/vc.scm
 msgctxt "variable:vc--dir"
+msgid "The root directory of the repository shown in the *vc-diff*, log or annotate buffer."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "variable:vc--dir-root"
 msgid "The root directory shown in the *vc-dir* buffer."
 msgstr ""
 
 #: lisp/vc.scm
 msgctxt "variable:vc--dir-files"
-msgid "A list of (STATE FILE) for the lines of the *vc-dir* buffer."
+msgid ""
+"A list of (STATE FILE) for the lines of the *vc-dir* buffer.\n"
+"A renamed file also has its old name: (STATE FILE OLD)."
 msgstr ""
 
 #: lisp/vc.scm
@@ -14211,6 +14238,21 @@ msgid "Offer to save the current buffer if it is modified."
 msgstr ""
 
 #: lisp/vc.scm
+msgctxt "function:vc--under-root-p"
+msgid "Return #t if FILE, the file of a buffer or #f, is under the directory ROOT."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--revert-buffer"
+msgid "Read the file of the buffer NAME again, if it still exists."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--refresh-buffers"
+msgid "Read again the unmodified buffers whose files under ROOT were changed on the disk."
+msgstr ""
+
+#: lisp/vc.scm
 msgctxt "function:vc--buffer"
 msgid "Put TEXT in the buffer NAME, read-only, and show it in another window, which is selected."
 msgstr ""
@@ -14253,6 +14295,11 @@ msgstr ""
 #: lisp/vc.scm
 msgctxt "function:vc-log-cancel"
 msgid "Leave the *vc-log* buffer without committing."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--with-old-names"
+msgid "Return FILES of *vc-dir*, and the old names of those that were renamed."
 msgstr ""
 
 #: lisp/vc.scm
@@ -14430,6 +14477,11 @@ msgid "Return the name of the state of the porcelain status CODE."
 msgstr ""
 
 #: lisp/vc.scm
+msgctxt "function:vc--dir-records"
+msgid "Return the entries (STATE FILE) of OUTPUT of git status -z, its NULs turned into newlines."
+msgstr ""
+
+#: lisp/vc.scm
 msgctxt "function:vc--dir-refresh"
 msgid "Read the status again if the *vc-dir* buffer exists."
 msgstr ""
@@ -14474,8 +14526,19 @@ msgstr ""
 #: lisp/view.scm
 msgctxt "variable:view--state"
 msgid ""
-"List of (BUFFER-NAME RETURN-BUFFER KILL-ON-QUIT WAS-READ-ONLY) of the buffers in View mode.\n"
-"RETURN-BUFFER is the name of the buffer to go back to when the view ends, or #f."
+"List of (BUFFER-NAME RETURN-BUFFER KILL-ON-QUIT WAS-READ-ONLY KEYS) of the buffers in View mode.\n"
+"RETURN-BUFFER is the name of the buffer to go back to when the view ends, or #f.\n"
+"KEYS are the local bindings that View mode hides, as (KEY COMMAND)."
+msgstr ""
+
+#: lisp/view.scm
+msgctxt "function:view--on"
+msgid "Turn View mode on.  RETURN and KILL say what the end of the view does (see `view--state')."
+msgstr ""
+
+#: lisp/view.scm
+msgctxt "function:view--off"
+msgid "Turn View mode off, and put back the local keys and the read-only state."
 msgstr ""
 
 #: lisp/view.scm
@@ -14710,6 +14773,16 @@ msgctxt "function:wdired--do-renames"
 msgid ""
 "Rename the files, RENAMES is a list of (OLD NEW) absolute names, in parallel.\n"
 "Return (ERRORS SUCCESSFUL-NEWS)."
+msgstr ""
+
+#: lisp/wdired.scm
+msgctxt "function:wdired--shell"
+msgid "Run the shell COMMAND in DIRECTORY, and signal an error if it fails."
+msgstr ""
+
+#: lisp/wdired.scm
+msgctxt "function:wdired--ln-command"
+msgid "Return the shell command that makes FILE a symbolic link to TARGET."
 msgstr ""
 
 #: lisp/wdired.scm
@@ -15688,6 +15761,10 @@ msgstr ""
 
 #: lisp/desktop.scm
 msgid "Desktop saved in %s"
+msgstr ""
+
+#: lisp/desktop.scm
+msgid "Desktop: %s: %s"
 msgstr ""
 
 #: lisp/desktop.scm
@@ -17787,6 +17864,10 @@ msgid "You can run the command ‘%s’ with %s"
 msgstr ""
 
 #: lisp/simple.scm
+msgid "%s  (%s)"
+msgstr ""
+
+#: lisp/simple.scm
 msgid "There is nothing to repeat"
 msgstr ""
 
@@ -19329,6 +19410,14 @@ msgid ""
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:local-key-binding"
+msgid ""
+"Return the name of the command bound to KEY in the local keys of the current buffer, or #f.\n"
+"\n"
+"(local-key-binding KEY)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:local-key-commands"
 msgid ""
 "Return the names of the commands bound in the local keys of the current buffer.\n"
@@ -19724,6 +19813,14 @@ msgid ""
 "Return the lines of FILES that match the regular expression PATTERN.\n"
 "\n"
 "(rust-grep PATTERN FILES)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:rust-regexp-quote"
+msgid ""
+"Return a regexp, in the syntax of Rust's regex (of `regexp-match' and `rust-grep'), that matches STRING literally.\n"
+"\n"
+"(rust-regexp-quote STRING)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

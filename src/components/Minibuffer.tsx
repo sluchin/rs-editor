@@ -152,6 +152,8 @@ export default function Minibuffer({
   // 行の編集: 直前の編集と, 順に処理するための列 (続けて押したキーが, 前の結果に重なるように)
   const lastEdit = useRef<LastEdit>(NO_EDIT)
   const edits = useRef(Promise.resolve())
+  // 終わっていない編集の数 (ある間の文字と Enter は, 列に並べて, 編集の後にする)
+  const pending = useRef(0)
   useEffect(() => {
     lastEdit.current = NO_EDIT
   }, [inputKey])
@@ -241,6 +243,33 @@ export default function Minibuffer({
             }
           })
           .catch(() => undefined)
+          .finally(() => {
+            pending.current -= 1
+          })
+        pending.current += 1
+        return
+      }
+      // 編集の返事を待つあいだに打った文字は, 編集の後に入れる
+      const typed = !e.ctrlKey && !e.altKey && !e.metaKey && Array.from(e.key).length === 1
+      if (pending.current > 0 && typed) {
+        e.preventDefault()
+        const input = e.currentTarget
+        const character = e.key
+        lastEdit.current = NO_EDIT
+        edits.current = edits.current
+          .then(() => {
+            input.setRangeText(
+              character,
+              input.selectionStart as number,
+              input.selectionEnd as number,
+              'end',
+            )
+            onInputChange(input.value, state)
+          })
+          .finally(() => {
+            pending.current -= 1
+          })
+        pending.current += 1
         return
       }
       // 修飾キーだけのほかは, 続けて切ることと, `M-y` を打ち切る
@@ -340,7 +369,13 @@ export default function Minibuffer({
 
       if (e.key === 'Enter') {
         e.preventDefault()
-        onSubmit(state.input)
+        if (pending.current === 0) {
+          onSubmit(state.input)
+        } else {
+          // 編集の後の文字で確定する
+          const input = e.currentTarget
+          edits.current = edits.current.then(() => onSubmit(input.value))
+        }
       } else if (isQuitKey(e)) {
         e.preventDefault()
         onCancel()

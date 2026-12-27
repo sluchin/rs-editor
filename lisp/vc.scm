@@ -10,10 +10,14 @@
   "The directory in which the files of the *vc-log* buffer are committed.")
 
 (define vc--dir #f
+  "The root directory of the repository shown in the *vc-diff*, log or annotate buffer.")
+
+(define vc--dir-root #f
   "The root directory shown in the *vc-dir* buffer.")
 
 (define vc--dir-files '()
-  "A list of (STATE FILE) for the lines of the *vc-dir* buffer.")
+  "A list of (STATE FILE) for the lines of the *vc-dir* buffer.
+A renamed file also has its old name: (STATE FILE OLD).")
 
 (define vc--dir-marked '()
   "The files marked in the *vc-dir* buffer.")
@@ -46,7 +50,9 @@ INPUT is optionally the standard input."
 
 (define (vc--required-root)
   "Return the root of the repository of the current buffer, or signal an error."
-  (or (if (and vc--dir (string-prefix? "*vc-" (buffer-name))) vc--dir (vc--root (vc--directory)))
+  (or (cond ((and vc--dir-root (equal? (buffer-name) "*vc-dir*")) vc--dir-root)
+            ((and vc--dir (string-prefix? "*vc-" (buffer-name))) vc--dir)
+            (else (vc--root (vc--directory))))
       (error "Not in a Git repository")))
 
 (define (vc--lines text)
@@ -55,7 +61,7 @@ INPUT is optionally the standard input."
 
 (define (vc--file)
   "Return the file that a command acts on: that of the *vc-dir* line, or of the buffer."
-  (cond ((equal? (buffer-name) "*vc-dir*") (string-append vc--dir (cadr (vc--dir-entry))))
+  (cond ((equal? (buffer-name) "*vc-dir*") (string-append vc--dir-root (cadr (vc--dir-entry))))
         ((buffer-file-name) (buffer-file-name))
         (else (error "Buffer is not associated with a file"))))
 
@@ -73,6 +79,24 @@ INPUT is optionally the standard input."
   (when (and (buffer-file-name) (buffer-modified-p (buffer-name)))
     (when (y-or-n-p (format "Save file %s? " (buffer-file-name)))
       (save-buffer))))
+
+(define (vc--under-root-p file root)
+  "Return #t if FILE, the file of a buffer or #f, is under the directory ROOT."
+  (and file (string-prefix? root file)))
+
+(define (vc--revert-buffer name)
+  "Read the file of the buffer NAME again, if it still exists."
+  (when (file-exists? (buffer-file-name name))
+    (with-current-buffer name (revert-buffer #t #t))))
+
+(define (vc--refresh-buffers root)
+  "Read again the unmodified buffers whose files under ROOT were changed on the disk."
+  (for-each (lambda (name)
+              (when (and (vc--under-root-p (buffer-file-name name) root)
+                         (not (buffer-modified-p name))
+                         (not (with-current-buffer name (verify-visited-file-modtime))))
+                (vc--revert-buffer name)))
+            (buffer-list)))
 
 (define (vc--buffer name text)
   "Put TEXT in the buffer NAME, read-only, and show it in another window, which is selected."
@@ -130,6 +154,10 @@ INPUT is optionally the standard input."
   "Commit the files with the message in the *vc-log* buffer."
   (let ((text (string-trim (buffer-string))))
     (when (equal? text "") (error "Empty log message"))
+    (for-each (lambda (file)
+                (when (and (file-exists? file) (eq? (vc--state file) 'unregistered))
+                  (vc--git vc--log-directory (list "add" "--" file))))
+              vc--log-files)
     (vc--git vc--log-directory (append (list "commit" "-F" "-" "--") vc--log-files) (string-append text "\n"))
     (quit-window)
     (kill-buffer "*vc-log*")
@@ -143,16 +171,27 @@ INPUT is optionally the standard input."
   (kill-buffer "*vc-log*")
   (message "Commit cancelled"))
 
+(define (vc--with-old-names files)
+  "Return FILES of *vc-dir*, and the old names of those that were renamed."
+  (apply append (map (lambda (file)
+                       (let ((entry (filter (lambda (e) (equal? (cadr e) file)) vc--dir-files)))
+                         (if (and (pair? entry) (pair? (cddr (car entry))))
+                             (list file (caddr (car entry)))
+                             (list file))))
+                     files)))
+
 (define-command (vc-next-action)
   "Do the next version control step for the file: register it, or commit its changes."
-  (if (not (vc--root (vc--directory)))
+  (if (not (or (equal? (buffer-name) "*vc-dir*") (vc--root (vc--directory))))
       (when (y-or-n-p "Create a Git repository here? ")
         (vc--git (vc--directory) (list "init"))
         (message "Repository created"))
       (begin
         (vc--save)
         (if (and (equal? (buffer-name) "*vc-dir*") (pair? vc--dir-marked))
-            (vc--start-log vc--dir (map (lambda (file) (string-append vc--dir file)) vc--dir-marked))
+            (vc--start-log vc--dir-root
+                           (map (lambda (file) (string-append vc--dir-root file))
+                                (vc--with-old-names vc--dir-marked)))
             (let* ((file (vc--file))
                    (state (vc--state file)))
               (cond ((eq? state 'unregistered) (vc-register))
@@ -164,7 +203,8 @@ INPUT is optionally the standard input."
   (let ((file (vc--file)))
     (when (y-or-n-p (format "Discard changes in %s? " (file-name-nondirectory file)))
       (vc--git (file-name-directory file) (list "checkout" "HEAD" "--" file))
-      (when (equal? (buffer-file-name) file) (revert-buffer #t #t))
+      (let ((buffer (find-buffer-visiting file)))
+        (when buffer (vc--revert-buffer buffer)))
       (vc--dir-refresh))))
 
 (define (vc--show-log directory words)
@@ -275,9 +315,13 @@ ARGS is optionally the start and the end."
 
 (define (vc--run-in-root words done)
   "Run git with WORDS at the root of the repository and show the message DONE."
-  (vc--git (vc--required-root) words)
-  (message "%s" done)
-  (vc--dir-refresh))
+  (let* ((root (vc--required-root))
+         (result (vc--git-status root words)))
+    ;; a merge with conflicts fails, but it has changed the files
+    (vc--refresh-buffers root)
+    (vc--dir-refresh)
+    (unless (equal? (car result) 0) (error "%s" (string-trim (cadr result))))
+    (message "%s" done)))
 
 (define-command (vc-update)
   "Pull the upstream changes (only by fast-forward)."
@@ -356,21 +400,34 @@ ARGS is optionally the start and the end."
         ((string-search "U" code) "conflict")
         (else "edited")))
 
+(define (vc--dir-records output)
+  "Return the entries (STATE FILE) of OUTPUT of git status -z, its NULs turned into newlines."
+  (let loop ((lines (vc--lines output)) (entries '()))
+    (if (null? lines)
+        (reverse entries)
+        (let* ((line (car lines))
+               (code (substring line 0 2))
+               (file (substring line 3 (string-length line))))
+          ;; the old name of a renamed or copied file follows it
+          (if (or (string-search "R" code) (string-search "C" code))
+              (loop (cddr lines) (cons (list (vc--dir-state code) file (cadr lines)) entries))
+              (loop (cdr lines) (cons (list (vc--dir-state code) file) entries)))))))
+
 (define (vc--dir-refresh)
   "Read the status again if the *vc-dir* buffer exists."
   (when (get-buffer "*vc-dir*")
-    (let* ((output (vc--git vc--dir (list "status" "--porcelain" "--untracked-files=all")))
-           (branch (car (vc--lines (cadr (vc--git-status vc--dir (list "branch" "--show-current"))))))
-           (stash (vc--lines (vc--git vc--dir (list "stash" "list")))))
-      (set! vc--dir-files
-            (map (lambda (line)
-                   (list (vc--dir-state (substring line 0 2)) (substring line 3 (string-length line))))
-                 (vc--lines output)))
+    (let* ((branch (car (vc--lines (cadr (vc--git-status vc--dir-root (list "branch" "--show-current"))))))
+           (stash (vc--lines (vc--git vc--dir-root (list "stash" "list"))))
+           ;; -z: the names are not quoted
+           (output (cadr (call-shell-command
+                          "git --no-pager status --porcelain --untracked-files=all -z | tr '\\0' '\\n'"
+                          #f vc--dir-root))))
+      (set! vc--dir-files (vc--dir-records output))
       (with-current-buffer "*vc-dir*"
         (let ((line (line-number-at-pos)))
           (set-buffer-read-only #f)
           (erase-buffer)
-          (insert "VC backend : Git\nWorking dir: " vc--dir
+          (insert "VC backend : Git\nWorking dir: " vc--dir-root
                   "\nBranch     : " (if branch branch "none (detached)")
                   "\nStash      : " (if (null? stash) "Nothing stashed" (number->string (length stash)))
                   "\n\n")
@@ -396,7 +453,7 @@ ARGS is optionally the start and the end."
 ARGS is optionally the directory."
   (let ((root (or (vc--root (if (pair? args) (car args) (vc--directory)))
                   (error "Not in a Git repository"))))
-    (set! vc--dir root)
+    (set! vc--dir-root root)
     (set! vc--dir-marked '())
     (switch-to-buffer-other-window "*vc-dir*")
     (vc--keys '(("n" next-line) ("p" previous-line) ("m" vc-dir-mark) ("u" vc-dir-unmark)
@@ -430,7 +487,7 @@ ARGS is optionally the directory."
 
 (define-command (vc-dir-find-file)
   "Visit the file of this line in another window."
-  (find-file-other-window (string-append vc--dir (cadr (vc--dir-entry)))))
+  (find-file-other-window (string-append vc--dir-root (cadr (vc--dir-entry)))))
 
 (global-set-key "C-x v v" 'vc-next-action)
 (global-set-key "C-x v i" 'vc-register)

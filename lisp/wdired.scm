@@ -235,6 +235,15 @@ Return (ERRORS SUCCESSFUL-NEWS)."
                 (loop rest residue #t errors (cons new done))
                 (loop rest residue #t (+ errors 1) done))))))))))
 
+(define (wdired--shell command directory)
+  "Run the shell COMMAND in DIRECTORY, and signal an error if it fails."
+  (let ((result (call-shell-command (string-append command " 2>&1") #f directory)))
+    (unless (= (car result) 0) (error "%s" (string-trim (cadr result))))))
+
+(define (wdired--ln-command target file)
+  "Return the shell command that makes FILE a symbolic link to TARGET."
+  (string-append "ln -s -- " (shell-quote-argument target) " " (shell-quote-argument file)))
+
 (define-command (wdired-finish-edit)
   "Actually rename files based on your editing in the Dired buffer."
   (let ((entry (wdired--entry)))
@@ -264,7 +273,7 @@ Return (ERRORS SUCCESSFUL-NEWS)."
                  (when (and bits (not (equal? (dired--modes) (list-ref old 3))))
                    (set! changes #t)
                    (condition-case err
-                       (call-shell-command (format "chmod %o -- %s" bits (shell-quote-argument (path (cadr old)))) #f top)
+                       (wdired--shell (format "chmod %o -- %s" bits (shell-quote-argument (path (cadr old)))) top)
                      (error (set! errors (+ errors 1))
                             (message "Setting permissions of `%s' failed: %s" (cadr old) (error-message-string err)))))))
              ;; the target of a link
@@ -273,9 +282,12 @@ Return (ERRORS SUCCESSFUL-NEWS)."
                (condition-case err
                    (let ((file (path (cadr old))))
                      (delete-file file)
-                     (call-shell-command (string-append "ln -s -- " (shell-quote-argument link) " "
-                                                        (shell-quote-argument file))
-                                         #f top))
+                     (condition-case failed
+                         (wdired--shell (wdired--ln-command link file) top)
+                       (error
+                        ;; put the old link back
+                        (wdired--shell (wdired--ln-command (caddr old) file) top)
+                        (signal (car failed) (cdr failed)))))
                  (error (set! errors (+ errors 1))
                         (message "Link `%s' failed: %s" (cadr old) (error-message-string err)))))
              (cond ((and base (equal? new (cadr old))))

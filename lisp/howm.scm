@@ -465,7 +465,7 @@ Files matching `howm-excluded-file-regexp' are excluded."
   "Return the title of the memo FILE, or \"\" if it has none.
 The title is the first line starting with \"= \"."
   (let ((found (regexp-match
-                (string-append "(?m)^" (regexp-quote howm-view-title-header) " ?(.*)$")
+                (string-append "(?m)^" (rust-regexp-quote howm-view-title-header) " ?(.*)$")
                 (read-file-string file))))
     (if found (string-trim (cadr found)) "")))
 
@@ -521,7 +521,7 @@ The collected keywords are reused."
 
 (define (howm-keyword-regexp keywords)
   "Return a regexp matching any of KEYWORDS, longer ones first."
-  (string-join (map regexp-quote
+  (string-join (map rust-regexp-quote
                     (sort keywords (lambda (a b) (> (string-length a) (string-length b)))))
                "|"))
 
@@ -724,7 +724,7 @@ If the item has no file, search for its text."
   "Search the memos for REGEXP.
 Lines of \"<<< KEYWORD\" come first, then newer files first."
   (let* ((found (rust-grep regexp (howm-files)))
-         (come-from (string-append (howm-case-fold "<<<\\s*" keyword) (regexp-quote keyword)))
+         (come-from (string-append (howm-case-fold "<<<\\s*" keyword) (rust-regexp-quote keyword)))
          (rank (lambda (item) (if (regexp-match come-from (list-ref item 2)) 0 1))))
     (howm-show-summary
      (sort found
@@ -737,7 +737,7 @@ Lines of \"<<< KEYWORD\" come first, then newer files first."
 
 (define (howm-search-keyword keyword)
   "Search the memos for KEYWORD as a fixed string."
-  (howm-search (howm-case-fold (regexp-quote keyword) keyword) keyword))
+  (howm-search (howm-case-fold (rust-regexp-quote keyword) keyword) keyword))
 
 (define (howm-search-keyword-with-history keyword)
   "Search the memos for KEYWORD and add it to the history."
@@ -866,7 +866,7 @@ Letters that cannot be converted are kept."
   "Return a regexp matching ROMA as romaji, hiragana or katakana."
   (let ((hiragana (howm-roma-to-hiragana (string-downcase roma))))
     (string-append "(?i)(?:"
-                   (string-join (map regexp-quote
+                   (string-join (map rust-regexp-quote
                                      (howm-unique
                                       (list roma hiragana (howm-hiragana-to-katakana hiragana))))
                                 "|")
@@ -1149,7 +1149,7 @@ Create a memo of \"<<< KEYWORD\" if there is none, or search for it.
 If KEYWORD is %name%, open that menu."
   (cond ((and (howm-menu-keyword? keyword) (howm-menu-find-section keyword))
          (howm-menu-open-section keyword))
-        ((null? (rust-grep (string-append "<<<\\s*" (regexp-quote keyword)) (howm-files)))
+        ((null? (rust-grep (string-append "<<<\\s*" (rust-regexp-quote keyword)) (howm-files)))
          (howm-create-memo (string-append "<<< " keyword)))
         (else (howm-search-keyword-with-history keyword))))
 
@@ -1410,7 +1410,7 @@ Write the default menu if the file does not exist."
   "Return the memo of \"<<< KEYWORD\" in TEXT, or #f.
 It runs from the title line to the line before the next title line."
   (let ((lines (split-string text "\n"))
-        (regexp (string-append "<<<\\s*" (regexp-quote keyword) "\\s*$")))
+        (regexp (string-append "<<<\\s*" (rust-regexp-quote keyword) "\\s*$")))
     (let loop ((rest lines) (n 1))
       (cond ((null? rest) #f)
             ((and (howm-title-line? (car rest)) (regexp-match regexp (car rest)))
@@ -1625,7 +1625,7 @@ FILE is the file of the template; RELOAD refreshes the menu."
     (local-set-key "RET" 'howm-action)
     (howm-highlight
      (list (string-append "\\[(?:"
-                          (string-join (map (lambda (b) (regexp-quote (car b))) howm-menu-buttons) "|")
+                          (string-join (map (lambda (b) (rust-regexp-quote (car b))) howm-menu-buttons) "|")
                           ")\\]")
            "%(?:eval|call)%.*"))))
 
@@ -1669,7 +1669,7 @@ FILE is the file of the template; RELOAD refreshes the menu."
   (map (lambda (found)
          (list (format "%s | %s" (howm-file-label (car found)) (list-ref found 2))
                (car found) (cadr found)))
-       (rust-grep (howm-case-fold (regexp-quote keyword) keyword) (howm-files))))
+       (rust-grep (howm-case-fold (rust-regexp-quote keyword) keyword) (howm-files))))
 
 (define (howm-menu-last-update)
   "Return the current date and time for the menu, for %here%."

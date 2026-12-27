@@ -125,12 +125,7 @@ FORWARD is true to search forward."
 
 (define (grep--quote text)
   "Return a regexp, in the syntax of `grep' here (Rust's regex), that matches TEXT literally."
-  (let loop ((i 0) (result ""))
-    (if (= i (string-length text))
-        result
-        (let ((c (substring text i (+ i 1))))
-          (loop (+ i 1)
-                (string-append result (if (string-search c "\\.+*?()|[]{}^$") "\\" "") c))))))
+  (rust-regexp-quote text))
 
 (define (grep--read-regexp prompt)
   "Read a regexp with PROMPT; empty input means the text at point (see `grep--tag-default'), taken literally."

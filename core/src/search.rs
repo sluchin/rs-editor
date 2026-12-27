@@ -184,14 +184,15 @@ pub fn translate_js(pattern: &str, dialect: Dialect) -> Result<String, Error> {
         .replace("(?s:.)", r"[\s\S]");
     let mut out = String::new();
     let mut in_class = false;
-    let mut chars = rust.chars();
+    let mut chars = rust.chars().peekable();
     while let Some(c) = chars.next() {
         match c {
             // `translate` の結果は, `\\` の後に必ず 1 文字ある
             '\\' => match chars.next().unwrap_or_default() {
                 'A' => out.push_str(r"(?<![\s\S])"),
                 'z' => out.push_str(r"(?![\s\S])"),
-                'x' => out.push_str(r"\u"),
+                // `\x{...}` は `\u{...}`. 2 桁の `\x0c` は, そのまま
+                'x' if chars.peek() == Some(&'{') => out.push_str(r"\u"),
                 // `u` の印では, 記号でない文字の `\` は誤りになる
                 n @ ('#' | '&' | '~') => out.push(n),
                 '-' if !in_class => out.push('-'),

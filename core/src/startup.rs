@@ -82,6 +82,33 @@ pub fn parse(args: &[String]) -> Result<Options, String> {
     Ok(options)
 }
 
+/// 起動の引数のファイルを開く Lisp の式を, ファイルごとに作ります.
+///
+/// 相対の名前は, どのファイルも開く前のディレクトリから探すので, 先に全て絶対の名前にします.
+///
+/// # Arguments
+///
+/// * `commands` - コマンドループ.
+/// * `files` - 起動の引数のファイル.
+///
+/// # Returns
+///
+/// Lisp の文字列 (絶対の名前) の並び. 絶対にできない名前は, そのまま.
+pub fn absolute_files<U: Host + LoopUi>(
+    commands: &CommandLoop<U>,
+    files: &[String],
+) -> Vec<String> {
+    files
+        .iter()
+        .map(|file| {
+            let literal = Value::String(file.clone()).to_string();
+            commands
+                .eval(&format!("(expand-file-name {literal})"))
+                .unwrap_or(literal)
+        })
+        .collect()
+}
+
 /// 全ての利用者の Lisp のディレクトリ (Emacs の `site-lisp`). `load-path` に入れ, `site-start.scm` を探す.
 pub const SITE_LISP_DIR: &str = "/usr/local/share/rseditor/site-lisp";
 

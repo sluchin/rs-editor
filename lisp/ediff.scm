@@ -12,6 +12,9 @@
 (define ediff--current -1
   "The index of the selected difference.")
 
+(define ediff--after 0
+  "The index of the difference that follows the point of comparison while none is selected.")
+
 (define (ediff--range first last kind)
   "Return (LINE COUNT) for the range FIRST to LAST of a diff line of KIND, on the side that has no lines."
   (let ((start (string->number first)))
@@ -66,11 +69,11 @@
 
 (define-command (ediff-next-difference)
   "Show the next difference."
-  (ediff--select (+ ediff--current 1)))
+  (ediff--select (if (< ediff--current 0) ediff--after (+ ediff--current 1))))
 
 (define-command (ediff-previous-difference)
   "Show the previous difference."
-  (ediff--select (- ediff--current 1)))
+  (ediff--select (- (if (< ediff--current 0) ediff--after ediff--current) 1)))
 
 (define (ediff--region-of line count)
   "Return (START END) of the COUNT lines from the line LINE of the current buffer."
@@ -99,7 +102,9 @@
           (goto-char (car region))
           (insert text))))
     (ediff--compute)
-    (set! ediff--current (- ediff--current 1))
+    ;; the copied difference is gone: none is selected until n or p
+    (set! ediff--after ediff--current)
+    (set! ediff--current -1)
     (message "Difference copied")))
 
 (define-command (ediff-copy-A-to-B)
@@ -122,6 +127,7 @@
     (unless (and (get-buffer a) (get-buffer b)) (error "No such buffer"))
     (set! ediff--buffers (list a b))
     (set! ediff--current -1)
+    (set! ediff--after 0)
     (ediff--compute)
     (delete-other-windows)
     (split-window 'below)
@@ -157,6 +163,8 @@
          (text (vc--revision-text file "HEAD")))
     (get-buffer-create old)
     (with-current-buffer old
+      ;; `C-x v ~' leaves the buffer read-only
+      (set-buffer-read-only #f)
       (erase-buffer)
       (insert text))
     (ediff-buffers old name)))
