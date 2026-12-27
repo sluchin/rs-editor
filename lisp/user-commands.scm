@@ -79,7 +79,7 @@ ARGS is optionally the file name."
                   (car args)
                   (read-file-name "Junk Code (Enter extension): " ""
                                   (format-time-string open-junk-file-format)))))
-    (make-directory (file-name-directory (expand-file-name file)) #t)
+    (make-directory (file-name-directory (expand-file-name file)))
     (find-file-other-window file)))
 
 (define-command (insert-date)

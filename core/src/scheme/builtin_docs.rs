@@ -189,6 +189,7 @@ LAZY true: the text is read-only after the first change of its line (the change 
     ("rust-zgrep", "Like `rust-grep', but expand .gz files before searching.\n\n(rust-zgrep PATTERN FILES)"),
     ("scan-error-reason", "Return the message of the scan error ERROR.\n\n(scan-error-reason ERROR)"),
     ("select-window", "Select WINDOW which must be a live window.\n\n(select-window window)\n\nUnlike Emacs, the argument NORECORD is not supported."),
+    ("set", "Set the value of the variable SYMBOL to VALUE, and return VALUE.\n\n(set SYMBOL VALUE)"),
     ("set-buffer-directory", "Set the default directory of the current buffer.\n\n(set-buffer-directory DIRECTORY)"),
     ("set-buffer-minor-mode", "Turn the minor mode NAME on (VALUE true) or off (VALUE false) in the current buffer only.\nThe screen shows `visual-line', `display-line-numbers' and `hl-line'.\n\n(set-buffer-minor-mode NAME VALUE)"),
     ("set-buffer-read-only", "Make the current buffer read-only (VALUE true) or writable (VALUE false).\n\n(set-buffer-read-only VALUE)"),

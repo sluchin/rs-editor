@@ -99,6 +99,7 @@ pub fn register(registry: &mut Registry) {
         "fboundp" => fboundp,
         "boundp" => boundp,
         "symbol-value" => symbol_value,
+        "set" => set_symbol_value,
         "message-log" => message_log,
         "symbol-file" => symbol_file,
         "mapatoms" => mapatoms,
@@ -421,6 +422,16 @@ fn boundp(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, 
 /// # Returns
 ///
 /// 値. 無ければ [`Err`]
+fn set_symbol_value(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
+    // (set SYMBOL VALUE): 一番外側の環境の変数に, 値を入れる
+    let [symbol, value] = fixed::<2>(name, args)?;
+    let Value::Symbol(symbol) = symbol else {
+        return Err("set expects a symbol".to_string().into());
+    };
+    machine.evaluator.global().define(&symbol, value.clone());
+    Ok(value)
+}
+
 fn symbol_value(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
     let [symbol] = fixed::<1>(name, args)?;
     let Value::Symbol(symbol) = symbol else {

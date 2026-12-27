@@ -389,6 +389,17 @@ pub fn load_init<U: Host + LoopUi>(
     commands: &CommandLoop<U>,
     path: Option<&Path>,
 ) -> Option<String> {
+    let failure = load_init_file(commands, path);
+    // 保存した設定 (`custom-file`) は, 初期設定ファイルのあとで読む. `-q` では読まない
+    let custom = path.and_then(|_| commands.eval("(custom--load)").err());
+    commands.sync_lisp_keys();
+    failure.or_else(|| custom.map(|error| init_error_text(&error, false)))
+}
+
+fn load_init_file<U: Host + LoopUi>(
+    commands: &CommandLoop<U>,
+    path: Option<&Path>,
+) -> Option<String> {
     // 保存した ibuffer の絞り込みは, 初期設定ファイルより先に読む (初期設定ファイルで上書きできる)
     if path.is_some() {
         // 読めなくても, 起動は続ける
