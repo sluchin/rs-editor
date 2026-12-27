@@ -4,8 +4,8 @@
 ;; 画面全体に出す. フレームは, ウィンドウの配置とタブの組. 起動のときに読む (core/src/scheme/loadup.rs).
 
 (define frame--list '()
-  "The frames, in order.  Each is (NAME CONFIGURATION TABS CURRENT-TAB); only NAME is up to date
-for the selected frame.")
+  "The frames, in order.
+Each is (NAME CONFIGURATION TABS CURRENT-TAB); only NAME is up to date for the selected frame.")
 
 (define frame--current 0
   "The index (from 0) of the selected frame.")
@@ -171,8 +171,7 @@ ARGS is optionally ARG."
   (tab-bar--ensure)
   (when (null? (cdr tab-bar--tabs))
     (error "Attempt to detach the sole tab in a frame"))
-  (let ((name (buffer-name))
-        (windows (current-window-configuration)))
+  (let ((windows (current-window-configuration)))
     (tab-close)
     (frame--new)
     (set-window-configuration windows)

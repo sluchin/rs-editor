@@ -3396,8 +3396,8 @@ msgstr ""
 #: lisp/frames.scm
 msgctxt "variable:frame--list"
 msgid ""
-"The frames, in order.  Each is (NAME CONFIGURATION TABS CURRENT-TAB); only NAME is up to date\n"
-"for the selected frame."
+"The frames, in order.\n"
+"Each is (NAME CONFIGURATION TABS CURRENT-TAB); only NAME is up to date for the selected frame."
 msgstr ""
 
 #: lisp/frames.scm
