@@ -1378,6 +1378,327 @@ msgstr ""
 "最後の grep, rgrep, lgrep, zrgrep, find-grep をもう一度行う.\n"
 "ARGS は使わない."
 
+#: lisp/cscope.scm
+msgctxt "variable:cscope-program"
+msgid "The program that the cscope commands run."
+msgstr "cscope のコマンドが実行するプログラム."
+
+#: lisp/cscope.scm
+msgctxt "variable:cscope-initial-directory"
+msgid "The directory of cscope.out, or #f to look in the directory of the file and above."
+msgstr "cscope.out のあるディレクトリ. #f なら, ファイルのディレクトリから上へ探す."
+
+#: lisp/cscope.scm
+msgctxt "variable:cscope-display-cscope-buffer"
+msgid "Non-nil means to show the buffer of the results after a search."
+msgstr "nil でなければ, 検索の後に結果のバッファを出す."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope--directory"
+msgid "Return the directory of cscope.out."
+msgstr "cscope.out のあるディレクトリを返す."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope--line"
+msgid "Return `FILE:LINE:TEXT' for LINE of the output of cscope (file function line text)."
+msgstr "cscope の出力の行 LINE (ファイル 関数 行 本文) を `ファイル:行:本文' にして返す."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope--search"
+msgid "Search NAME with the field NUMBER of cscope, and list the hits in *xref*.  WHAT names the search."
+msgstr "cscope の NUMBER 番の欄で NAME を探し, 合った行を *xref* に並べる. WHAT は検索の名前."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-set-initial-directory"
+msgid ""
+"Search with the cscope.out of DIRECTORY.\n"
+"ARGS is optionally the directory."
+msgstr ""
+"DIRECTORY の cscope.out で探す.\n"
+"ARGS は, 省略できるディレクトリ."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-unset-initial-directory"
+msgid "Look for cscope.out in the directory of the file and above again."
+msgstr "cscope.out を, ファイルのディレクトリから上へ探すように戻す."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-this-symbol"
+msgid "Find the uses of a symbol.  ARGS is optionally the symbol."
+msgstr "シンボルを使っている所を探す. ARGS は, 省略できるシンボル."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-global-definition"
+msgid "Find the global definition of a symbol.  ARGS is optionally the symbol."
+msgstr "シンボルのグローバルな定義を探す. ARGS は, 省略できるシンボル."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-global-definition-no-prompting"
+msgid "Find the global definition of the symbol at point, without asking."
+msgstr "聞かずに, ポイントの所のシンボルのグローバルな定義を探す."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-called-functions"
+msgid "Find the functions that a function calls.  ARGS is optionally the function."
+msgstr "関数が呼んでいる関数を探す. ARGS は, 省略できる関数."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-functions-calling-this-function"
+msgid "Find the functions that call a function.  ARGS is optionally the function."
+msgstr "関数を呼んでいる関数を探す. ARGS は, 省略できる関数."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-this-text-string"
+msgid "Find a text string.  ARGS is optionally the string."
+msgstr "文字列を探す. ARGS は, 省略できる文字列."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-egrep-pattern"
+msgid "Find an egrep pattern.  ARGS is optionally the pattern."
+msgstr "egrep のパターンを探す. ARGS は, 省略できるパターン."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-this-file"
+msgid "Find a file by its name.  ARGS is optionally the name."
+msgstr "名前でファイルを探す. ARGS は, 省略できる名前."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-files-including-file"
+msgid "Find the files that include a file.  ARGS is optionally the file."
+msgstr "ファイルを include しているファイルを探す. ARGS は, 省略できるファイル."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-pop-mark"
+msgid "Go back to where the last search started."
+msgstr "最後の検索を始めた所へ戻る."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope--next-file"
+msgid "Call STEP, `next-error' or `previous-error', until another file is visited."
+msgstr "別のファイルに移るまで, STEP (`next-error' か `previous-error') を呼ぶ."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-history-forward-line"
+msgid "Go to the next hit."
+msgstr "次の合った行へ移る."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-history-backward-line"
+msgid "Go to the previous hit."
+msgstr "前の合った行へ移る."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-history-forward-file"
+msgid "Go to the first hit of the next file."
+msgstr "次のファイルの最初の合った行へ移る."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-history-backward-file"
+msgid "Go to the last hit of the previous file."
+msgstr "前のファイルの最後の合った行へ移る."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-display-buffer"
+msgid "Show the buffer of the results."
+msgstr "結果のバッファを出す."
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-display-buffer-toggle"
+msgid "Toggle whether a search shows the buffer of the results."
+msgstr "検索で結果のバッファを出すかどうかを切り替える."
+
+#: lisp/custom.scm
+msgctxt "variable:custom-file"
+msgid ""
+"File where the saved settings are written; it is loaded after the init file.\n"
+"If #f, settings are not saved."
+msgstr ""
+"保存した設定を書くファイル. 初期設定ファイルの後に読み込む.\n"
+"#f なら, 設定を保存しない."
+
+#: lisp/custom.scm
+msgctxt "variable:custom--saved"
+msgid "The saved settings: a list of (NAME VALUE)."
+msgstr "保存した設定. (NAME VALUE) のリスト."
+
+#: lisp/custom.scm
+msgctxt "variable:custom--originals"
+msgid "The values that the variables had before they were customized: a list of (NAME VALUE)."
+msgstr "customize で変える前の変数の値. (NAME VALUE) のリスト."
+
+#: lisp/custom.scm
+msgctxt "function:custom--remember-original"
+msgid "Keep the present value of the variable NAME, unless one is kept already."
+msgstr "まだ覚えていなければ, 変数 NAME の今の値を覚える."
+
+#: lisp/custom.scm
+msgctxt "function:custom-set-variables"
+msgid "Set the variables of ENTRIES, each (NAME VALUE), and keep them as saved settings."
+msgstr "ENTRIES の各 (NAME VALUE) の変数に値を入れ, 保存した設定として覚える."
+
+#: lisp/custom.scm
+msgctxt "function:custom--load"
+msgid "Load `custom-file', if there is one."
+msgstr "`custom-file' があれば読み込む."
+
+#: lisp/custom.scm
+msgctxt "function:custom--print"
+msgid ""
+"Return VALUE written so that reading it gives VALUE again, or #f if it cannot be written.\n"
+"\"format\" writes #t and #f as Emacs does, so they are written here."
+msgstr ""
+"読むと VALUE になる書き方で VALUE を返す. 書けなければ #f.\n"
+"\"format\" は #t と #f を Emacs の書き方にするので, ここで書く."
+
+#: lisp/custom.scm
+msgctxt "function:custom--text"
+msgid "Return VALUE written as an expression that evaluates to it, or #f if it cannot be written."
+msgstr "評価すると VALUE になる式を返す. 書けなければ #f."
+
+#: lisp/custom.scm
+msgctxt "function:custom--write"
+msgid "Write the saved settings to `custom-file'."
+msgstr "保存した設定を `custom-file' に書く."
+
+#: lisp/custom.scm
+msgctxt "function:custom--read-variable"
+msgid "Return the variable in ARGS, or read one with PROMPT."
+msgstr "ARGS の変数を返す. 無ければ PROMPT で聞く."
+
+#: lisp/custom.scm
+msgctxt "function:custom--read-value"
+msgid "Return the value in the rest of ARGS, or read an expression for the variable NAME."
+msgstr "ARGS の残りの値を返す. 無ければ, 変数 NAME の値の式を聞く."
+
+#: lisp/custom.scm
+msgctxt "function:custom--apply"
+msgid "Set the variable NAME to VALUE, keeping the value it had."
+msgstr "元の値を覚えてから, 変数 NAME に VALUE を入れる."
+
+#: lisp/custom.scm
+msgctxt "function:custom--save"
+msgid "Write the present value of the variable NAME to `custom-file'."
+msgstr "変数 NAME の今の値を `custom-file' に書く."
+
+#: lisp/custom.scm
+msgctxt "function:customize-set-variable"
+msgid ""
+"Set VARIABLE to VALUE for this session.\n"
+"The value is read as an expression.  ARGS is optionally the variable and the value."
+msgstr ""
+"この起動の間, VARIABLE に VALUE を入れる.\n"
+"値は式として読む. ARGS は, 省略できる変数と値."
+
+#: lisp/custom.scm
+msgctxt "function:customize-save-variable"
+msgid ""
+"Set VARIABLE to VALUE and save it in `custom-file' for the sessions to come.\n"
+"The value is read as an expression.  ARGS is optionally the variable and the value."
+msgstr ""
+"VARIABLE に VALUE を入れ, 次の起動のために `custom-file' に保存する.\n"
+"値は式として読む. ARGS は, 省略できる変数と値."
+
+#: lisp/custom.scm
+msgctxt "variable:custom--buffer-names"
+msgid "The variables listed in the *Customize* buffer, in the order of the lines."
+msgstr "*Customize* バッファに並べた変数. 行の順."
+
+#: lisp/custom.scm
+msgctxt "variable:custom--header-lines"
+msgid "The number of lines above the first variable in the *Customize* buffer."
+msgstr "*Customize* バッファの, 最初の変数より上の行の数."
+
+#: lisp/custom.scm
+msgctxt "function:custom--doc"
+msgid "Return the first line of the documentation of the variable NAME, or #f."
+msgstr "変数 NAME の説明の最初の行を返す. 無ければ #f."
+
+#: lisp/custom.scm
+msgctxt "function:custom--variables"
+msgid "Return the documented variables that match PATTERN and that a user may set, sorted."
+msgstr "説明があり, 利用者が値を入れられ, PATTERN に合う変数を, 名前の順で返す."
+
+#: lisp/custom.scm
+msgctxt "function:custom--line"
+msgid "Return the line of the variable NAME."
+msgstr "変数 NAME の行を返す."
+
+#: lisp/custom.scm
+msgctxt "function:custom--render"
+msgid "Write the list of the variables in the current buffer."
+msgstr "今のバッファに, 変数の一覧を書く."
+
+#: lisp/custom.scm
+msgctxt "function:custom--redraw"
+msgid "Write the list again, leaving point on the same line."
+msgstr "ポイントを同じ行に置いたまま, 一覧を書き直す."
+
+#: lisp/custom.scm
+msgctxt "function:custom--show"
+msgid "Show the variables NAMES in the *Customize* buffer."
+msgstr "変数 NAMES を *Customize* バッファに出す."
+
+#: lisp/custom.scm
+msgctxt "function:custom--variable-at-point"
+msgid "Return the variable of the line at point."
+msgstr "ポイントの行の変数を返す."
+
+#: lisp/custom.scm
+msgctxt "function:customize"
+msgid "Show the settings, to change and save them."
+msgstr "設定を並べて, 変えて保存できるようにする."
+
+#: lisp/custom.scm
+msgctxt "function:customize-apropos"
+msgid ""
+"Show the settings whose name has PATTERN in it.\n"
+"ARGS is optionally the pattern."
+msgstr ""
+"名前に PATTERN を含む設定を出す.\n"
+"ARGS は, 省略できるパターン."
+
+#: lisp/custom.scm
+msgctxt "function:customize-variable"
+msgid ""
+"Show the setting VARIABLE, to change and save it.\n"
+"ARGS is optionally the variable."
+msgstr ""
+"設定 VARIABLE を出して, 変えて保存できるようにする.\n"
+"ARGS は, 省略できる変数."
+
+#: lisp/custom.scm
+msgctxt "function:customize-change-at-point"
+msgid ""
+"Change the variable of this line for this session.\n"
+"ARGS is optionally the value."
+msgstr ""
+"この起動の間, この行の変数を変える.\n"
+"ARGS は, 省略できる値."
+
+#: lisp/custom.scm
+msgctxt "function:customize-change-and-save-at-point"
+msgid ""
+"Change the variable of this line and save it.\n"
+"ARGS is optionally the value."
+msgstr ""
+"この行の変数を変えて保存する.\n"
+"ARGS は, 省略できる値."
+
+#: lisp/custom.scm
+msgctxt "function:customize-save-at-point"
+msgid "Save the present value of the variable of this line."
+msgstr "この行の変数の今の値を保存する."
+
+#: lisp/custom.scm
+msgctxt "function:customize-reset-at-point"
+msgid "Give the variable of this line the value it had before, and forget its saved value."
+msgstr "この行の変数を前の値に戻し, 保存した値を消す."
+
+#: lisp/custom.scm
+msgctxt "function:customize-redraw"
+msgid "Write the list of the settings again."
+msgstr "設定の一覧を書き直す."
+
 #: lisp/dabbrev.scm
 msgctxt "variable:dabbrev-backward-only"
 msgid "If non-nil, `dabbrev-expand' only looks backwards."
@@ -7621,8 +7942,12 @@ msgstr ""
 
 #: lisp/info.scm
 msgctxt "function:info--goto-index-entry"
-msgid "In the Emacs manual, go to the node of the index entry NAME."
-msgstr "Emacs のマニュアルの, 索引の項目 NAME の節へ移る."
+msgid ""
+"In the Emacs manual, go to the node of the index entry NAME.\n"
+"MANUAL is optionally another manual."
+msgstr ""
+"Emacs のマニュアルで, 索引の項目 NAME の節へ移る.\n"
+"MANUAL は, 省略できる別のマニュアル."
 
 #: lisp/info.scm
 msgctxt "function:Info-goto-emacs-command-node"
@@ -8257,6 +8582,165 @@ msgstr ""
 "最後のキーボードマクロを, 1 コマンドずつ, 動かす前に聞きながら動かす.\n"
 "SPC か `y' で動かし, `n' で飛ばし, `!' で残りを全部動かし, `q' か C-g で止める.\n"
 "ARGS は使わない."
+
+#: lisp/lookup.scm
+msgctxt "variable:ffap--characters"
+msgid "The characters of a file name or a URL at point, as `skip-chars-forward' takes them."
+msgstr "ポイントの所のファイル名か URL の文字. `skip-chars-forward' に渡す形."
+
+#: lisp/lookup.scm
+msgctxt "function:ffap--string-at-point"
+msgid "Return the file name or URL around point, without a trailing period or colon."
+msgstr "ポイントの前後のファイル名か URL を, 末尾のピリオドとコロンを除いて返す."
+
+#: lisp/lookup.scm
+msgctxt "function:ffap--parse"
+msgid "Return (FILE LINE) of TEXT like \"main.c:12:3\"; LINE is #f without one."
+msgstr "\"main.c:12:3\" のような TEXT を (FILE LINE) にして返す. 行が無ければ LINE は #f."
+
+#: lisp/lookup.scm
+msgctxt "function:ffap--url-p"
+msgid "Return #t if TEXT is a URL."
+msgstr "TEXT が URL なら #t を返す."
+
+#: lisp/lookup.scm
+msgctxt "function:ffap--read"
+msgid "Return the first of ARGS, or read with PROMPT a name that starts as the one at point."
+msgstr "ARGS の先頭を返す. 無ければ, ポイントの所の名前を初めの入力にして PROMPT で聞く."
+
+#: lisp/lookup.scm
+msgctxt "function:find-file-at-point"
+msgid ""
+"Open the file or the URL at point, after asking with it as the default.\n"
+"ARGS is optionally the name."
+msgstr ""
+"ポイントの所のファイルか URL を, 初めの入力にして聞いてから開く.\n"
+"ARGS は, 省略できる名前."
+
+#: lisp/lookup.scm
+msgctxt "function:find-file-at-point-goto-line"
+msgid "Open the file named at point and go to the line written after it, like \"main.c:12\"."
+msgstr "ポイントの所の名前のファイルを開き, \"main.c:12\" のように後ろに書いた行へ移る."
+
+#: lisp/lookup.scm
+msgctxt "function:dired-at-point"
+msgid ""
+"Open Dired on the directory at point, or on the directory of the file at point.\n"
+"ARGS is optionally the name."
+msgstr ""
+"ポイントの所のディレクトリか, ファイルのディレクトリを Dired で開く.\n"
+"ARGS は, 省略できる名前."
+
+#: lisp/lookup.scm
+msgctxt "variable:which-function-mode--on"
+msgid "True while `which-function-mode' is on."
+msgstr "`which-function-mode' が入っていれば真."
+
+#: lisp/lookup.scm
+msgctxt "variable:which-function-limit"
+msgid "The number of lines before point in which `which-function-mode' looks for the definition."
+msgstr "`which-function-mode' が定義を探す, ポイントより前の行の数."
+
+#: lisp/lookup.scm
+msgctxt "function:which-function"
+msgid "Return the name of the definition that point is in, or #f."
+msgstr "ポイントのある定義の名前を返す. 無ければ #f."
+
+#: lisp/lookup.scm
+msgctxt "function:which-function--update"
+msgid "Show the current function in the mode line."
+msgstr "今の関数をモードラインに出す."
+
+#: lisp/lookup.scm
+msgctxt "function:which-function-mode"
+msgid ""
+"Toggle Which Function mode: show the name of the current definition in the mode line.\n"
+"With a positive argument, turn it on; with zero or a negative one, turn it off.\n"
+"ARGS is optionally the argument that turns the mode on or off."
+msgstr ""
+"Which Function モードを切り替える. 今の定義の名前をモードラインに出す.\n"
+"引数が正なら入れ, 0 か負なら切る.\n"
+"ARGS は, 省略できる, 入れるか切るかの引数."
+
+#: lisp/lookup.scm
+msgctxt "variable:manual-program"
+msgid "The program that `man' runs."
+msgstr "`man' が実行するプログラム."
+
+#: lisp/lookup.scm
+msgctxt "function:man--show"
+msgid "Run the shell COMMAND in DIRECTORY and show its output in the buffer *Man NAME*."
+msgstr "DIRECTORY でシェルの COMMAND を実行し, 出力を *Man NAME* バッファに出す."
+
+#: lisp/lookup.scm
+msgctxt "function:man--arguments"
+msgid "Return the arguments of `man' for TOPIC, like \"printf(3)\" or \"3 printf\"."
+msgstr "\"printf(3)\" や \"3 printf\" のような TOPIC に対する `man' の引数を返す."
+
+#: lisp/lookup.scm
+msgctxt "function:lookup--word"
+msgid "Return the first of ARGS, or read with PROMPT, the symbol at point by default."
+msgstr "ARGS の先頭を返す. 無ければ PROMPT で聞く (初めの値はポイントの所のシンボル)."
+
+#: lisp/lookup.scm
+msgctxt "function:man"
+msgid ""
+"Show the manual page of TOPIC.\n"
+"ARGS is optionally the topic."
+msgstr ""
+"TOPIC のマニュアルページを出す.\n"
+"ARGS は, 省略できる項目."
+
+#: lisp/lookup.scm
+msgctxt "function:woman"
+msgid ""
+"Show the manual page of TOPIC, like `man'.\n"
+"ARGS is optionally the topic."
+msgstr ""
+"`man' と同じく, TOPIC のマニュアルページを出す.\n"
+"ARGS は, 省略できる項目."
+
+#: lisp/lookup.scm
+msgctxt "variable:info-lookup-manuals"
+msgid "List of (MODE-NAME MANUAL) for `info-lookup-symbol'; the other modes use the Emacs Lisp manual."
+msgstr "`info-lookup-symbol' の (MODE-NAME MANUAL) のリスト. ほかのモードは Emacs Lisp のマニュアルを使う."
+
+#: lisp/lookup.scm
+msgctxt "function:info-lookup-symbol"
+msgid ""
+"Go to the description of SYMBOL in the manual of the language of the buffer.\n"
+"ARGS is optionally the symbol."
+msgstr ""
+"バッファの言語のマニュアルで, SYMBOL の説明へ移る.\n"
+"ARGS は, 省略できるシンボル."
+
+#: lisp/lookup.scm
+msgctxt "variable:info-program"
+msgid "The program that `info-apropos' runs."
+msgstr "`info-apropos' が実行するプログラム."
+
+#: lisp/lookup.scm
+msgctxt "function:info-apropos"
+msgid ""
+"List the index entries of all the manuals that match STRING.\n"
+"ARGS is optionally the string."
+msgstr ""
+"全てのマニュアルの索引から, STRING に合う項目を並べる.\n"
+"ARGS は, 省略できる文字列."
+
+#: lisp/lookup.scm
+msgctxt "variable:common-lisp-hyperspec-url"
+msgid "The address that `hyperspec-lookup' puts the name of the symbol after."
+msgstr "`hyperspec-lookup' がシンボルの名前を後ろに付けるアドレス."
+
+#: lisp/lookup.scm
+msgctxt "function:hyperspec-lookup"
+msgid ""
+"Show the page of SYMBOL of the Common Lisp HyperSpec in the web browser.\n"
+"ARGS is optionally the symbol."
+msgstr ""
+"Common Lisp HyperSpec の SYMBOL のページを, ウェブブラウザで出す.\n"
+"ARGS は, 省略できるシンボル."
 
 #: lisp/markdown.scm
 msgctxt "variable:markdown-font-lock-keywords"
@@ -16019,8 +16503,8 @@ msgstr "大きな辞書 (SKK-JISYO.L) のファイル. #f なら, /usr/share/skk
 
 #: lisp/skk.scm
 msgctxt "variable:skk--mode"
-msgid "The state of the input: hiragana, katakana or latin."
-msgstr "入力の状態: hiragana, katakana, latin のどれか."
+msgid "The state of the input: hiragana, katakana, latin or zenkaku (full-width latin)."
+msgstr "入力の状態. hiragana, katakana, latin, zenkaku (全角英数)."
 
 #: lisp/skk.scm
 msgctxt "variable:skk--pending"
@@ -16054,8 +16538,28 @@ msgstr "出している候補の, `skk--candidates' での位置."
 
 #: lisp/skk.scm
 msgctxt "variable:skk--dictionary"
-msgid "The text of the dictionaries, or #f before it is read."
-msgstr "辞書の中身. 読む前は #f."
+msgid "The text of the large dictionary, or #f before it is read."
+msgstr "大きい辞書の本文. 読む前は #f."
+
+#: lisp/skk.scm
+msgctxt "variable:skk--okuri-head"
+msgid "The consonant (or vowel) that starts the okurigana of the reading, or #f."
+msgstr "読みの送り仮名の最初の子音 (または母音). 無ければ #f."
+
+#: lisp/skk.scm
+msgctxt "variable:skk--okuri"
+msgid "The okurigana of the reading that is being converted."
+msgstr "変換している読みの送り仮名."
+
+#: lisp/skk.scm
+msgctxt "variable:skk--abbrev"
+msgid "True while the reading is an abbreviation typed in latin letters (after `/')."
+msgstr "読みが英字で打つ略語 (`/' の後) の間は真."
+
+#: lisp/skk.scm
+msgctxt "variable:skk--completions"
+msgid "The readings that `skk-tab' has not shown yet."
+msgstr "`skk-tab' がまだ出していない読み."
 
 #: lisp/skk.scm
 msgctxt "variable:skk--rows"
@@ -16106,19 +16610,73 @@ msgstr ""
 "その前にある `skk--pending' 個の文字は, 打ったローマ字."
 
 #: lisp/skk.scm
+msgctxt "function:skk--read-file"
+msgid "Return the contents of FILE (with `~'), or \"\" if there is none."
+msgstr "FILE (`~' を含んでもよい) の中身を返す. 無ければ \"\"."
+
+#: lisp/skk.scm
 msgctxt "function:skk--read-dictionary"
-msgid "Read the dictionaries into `skk--dictionary' (one string, with a newline before each line)."
-msgstr "辞書を `skk--dictionary' に読む (1 つの文字列で, 各行の前に改行を付ける)."
+msgid "Read the large dictionary into `skk--dictionary' (one string, with a newline before each line)."
+msgstr "大きい辞書を `skk--dictionary' (各行の前に改行を置いた 1 つの文字列) に読む."
+
+#: lisp/skk.scm
+msgctxt "function:skk--line-of"
+msgid ""
+"Return the candidates part (after the first slash) of the line of READING in TEXT, or #f.\n"
+"TEXT has a newline before each line."
+msgstr ""
+"TEXT の中の READING の行の, 候補の部分 (最初のスラッシュより後ろ) を返す. 無ければ #f.\n"
+"TEXT は, 各行の前に改行がある."
+
+#: lisp/skk.scm
+msgctxt "function:skk--words"
+msgid "Return the candidates of LINE, without annotations, expressions and okurigana blocks."
+msgstr "LINE の候補を, 注釈と式と送りのブロックを除いて返す."
+
+#: lisp/skk.scm
+msgctxt "function:skk--lookup"
+msgid "Return the candidates of READING, those of the dictionary of the user first."
+msgstr "READING の候補を, 利用者の辞書のものを先にして返す."
+
+#: lisp/skk.scm
+msgctxt "function:skk--digit-p"
+msgid "Return true if the one-character string CHAR is an ASCII digit."
+msgstr "1 文字の文字列 CHAR が ASCII の数字なら真を返す."
+
+#: lisp/skk.scm
+msgctxt "function:skk--split-numbers"
+msgid "Return (KEY NUMBERS): READING with each run of digits turned into #, and the runs."
+msgstr "READING の数字の並びを # にした (KEY NUMBERS) を返す. NUMBERS は数字の並び."
+
+#: lisp/skk.scm
+msgctxt "function:skk--map-chars"
+msgid "Return TEXT with each character replaced by what FUNCTION returns for it."
+msgstr "TEXT の各文字を FUNCTION の戻り値に置き換えて返す."
+
+#: lisp/skk.scm
+msgctxt "function:skk--kanji-number"
+msgid "Return the number written in DIGITS in kanji, like 百二十三 for 123."
+msgstr "DIGITS の数を, 123 なら百二十三のように漢数字で返す."
+
+#: lisp/skk.scm
+msgctxt "function:skk--fill-numbers"
+msgid "Return CANDIDATE with each #0, #1 and #3 replaced by the next of NUMBERS, in that style."
+msgstr "CANDIDATE の #0, #1, #3 を, NUMBERS の数を順にその書き方にして置き換える."
 
 #: lisp/skk.scm
 msgctxt "function:skk--candidates-of"
-msgid "Return the candidates of READING in the dictionaries, in order."
-msgstr "辞書にある READING の候補を, 順に返す."
+msgid "Return the candidates of READING in the dictionaries, in order.  Digits in READING match #."
+msgstr "辞書の READING の候補を順に返す. READING の数字は # に合う."
 
 #: lisp/skk.scm
-msgctxt "function:skk--register"
-msgid "Add WORD as a candidate of READING to the dictionary of the user."
-msgstr "利用者の辞書に, READING の候補として WORD を足す."
+msgctxt "function:skk--lines"
+msgid "Return the non-empty lines of TEXT."
+msgstr "TEXT の空でない行を返す."
+
+#: lisp/skk.scm
+msgctxt "function:skk--learn"
+msgid "Make WORD the first candidate of READING in the dictionary of the user."
+msgstr "利用者の辞書で, WORD を READING の最初の候補にする."
 
 #: lisp/skk.scm
 msgctxt "function:skk--valid-p"
@@ -16126,9 +16684,14 @@ msgid "Return true if the state of the conversion still agrees with the buffer."
 msgstr "変換の状態が, バッファと合っていれば真を返す."
 
 #: lisp/skk.scm
+msgctxt "function:skk--reset"
+msgid "Forget the conversion that was going on."
+msgstr "途中の変換を忘れる."
+
+#: lisp/skk.scm
 msgctxt "function:skk--commit"
-msgid "Accept the text of the conversion: remove the mark ▽ or ▼."
-msgstr "変換の文字を確定する: 印の ▽ か ▼ を消す."
+msgid "Accept the text of the conversion: remove the mark ▽ or ▼, and remember the chosen candidate."
+msgstr "変換の文字を確定する. 印の ▽ か ▼ を消し, 選んだ候補を覚える."
 
 #: lisp/skk.scm
 msgctxt "function:skk--show-candidate"
@@ -16141,6 +16704,31 @@ msgid "Look up the reading between ▽ and point, and show the first candidate a
 msgstr "▽ から点までの読みを辞書で引き, ▼ の後に最初の候補を出す."
 
 #: lisp/skk.scm
+msgctxt "function:skk--set-mode"
+msgid "Change the state of the input to MODE, and show LABEL."
+msgstr "入力の状態を MODE にして, LABEL を出す."
+
+#: lisp/skk.scm
+msgctxt "function:skk--zenkaku-char"
+msgid "Return the full-width form of the one-character string CHAR."
+msgstr "1 文字の文字列 CHAR の全角の形を返す."
+
+#: lisp/skk.scm
+msgctxt "function:skk--start-preedit"
+msgid "Put ▽ at point and start a reading."
+msgstr "ポイントに ▽ を置いて, 読みを始める."
+
+#: lisp/skk.scm
+msgctxt "function:skk--start-okurigana"
+msgid "Start the okurigana with the capital letter CH, just typed."
+msgstr "打ったばかりの大文字 CH で送り仮名を始める."
+
+#: lisp/skk.scm
+msgctxt "function:skk--finish-okurigana"
+msgid "Convert the reading when the kana of the okurigana is complete."
+msgstr "送り仮名のかなが揃ったら, 読みを変換する."
+
+#: lisp/skk.scm
 msgctxt "function:skk--after-insert"
 msgid "Turn the typed letter into kana, and handle ▽ and ▼, for `skk-mode'."
 msgstr "`skk-mode' のために, 打った文字をかなにし, ▽ と ▼ を扱う."
@@ -16149,11 +16737,11 @@ msgstr "`skk-mode' のために, 打った文字をかなにし, ▽ と ▼ を
 msgctxt "function:skk-kakutei"
 msgid ""
 "Accept the conversion that is going on; or insert a newline.\n"
-"In the latin state, go to the hiragana state; otherwise insert a newline.\n"
+"In the latin and zenkaku states, go to the hiragana state; otherwise insert a newline.\n"
 "ARGS is ignored."
 msgstr ""
-"進んでいる変換を確定する. 英数の状態では, ひらがなの状態にする.\n"
-"そうでなければ, 改行を入れる.\n"
+"途中の変換を確定する. 無ければ改行する.\n"
+"英数と全角英数の状態では, ひらがなの状態に戻る. それ以外は改行する.\n"
 "ARGS は使わない."
 
 #: lisp/skk.scm
@@ -16166,21 +16754,36 @@ msgstr ""
 "ARGS は使わない."
 
 #: lisp/skk.scm
+msgctxt "function:skk--readings"
+msgid "Return the readings of the dictionary of the user that start with PREFIX."
+msgstr "利用者の辞書の読みのうち, PREFIX で始まるものを返す."
+
+#: lisp/skk.scm
+msgctxt "function:skk-tab"
+msgid ""
+"Complete the reading after ▽ from the dictionary of the user; again, show the next one.\n"
+"Without a reading, indent the line."
+msgstr ""
+"▽ の後ろの読みを, 利用者の辞書から補完する. もう一度呼ぶと次を出す.\n"
+"読みが無ければ, 行を字下げする."
+
+#: lisp/skk.scm
 msgctxt "function:skk-mode"
 msgid ""
 "Toggle SKK, a Japanese input method, in the current buffer.\n"
 "Type romaji for hiragana (a capital letter starts a reading, SPC converts it, x goes back to the previous candidate),\n"
-"l for the latin state, q to switch between hiragana and katakana, and C-j to accept a conversion\n"
-"(in the latin state, to go to the hiragana state).  The dictionaries are `skk-jisyo' and `skk-large-jisyo'.\n"
+"l for the latin state, L for the full-width one, q to switch between hiragana and katakana, and C-j to accept\n"
+"a conversion (in the latin states, to go to the hiragana state).  A capital letter in a reading starts the\n"
+"okurigana, / starts an abbreviation, and TAB completes a reading.  The dictionaries are `skk-jisyo' and `skk-large-jisyo'.\n"
 "With a positive argument, turn it on; with zero or a negative one, turn it off.\n"
 "ARGS is optionally the argument that turns the mode on or off."
 msgstr ""
 "今のバッファで, 日本語入力の SKK を切り替える.\n"
-"ローマ字でひらがなを打つ (大文字で読みを始め, SPC で変換し, x で前の候補へ戻る).\n"
-"l で英数の状態, q でひらがなとカタカナの切り替え, C-j で変換の確定 (英数の状態では, ひらがなの状態へ).\n"
-"辞書は `skk-jisyo' と `skk-large-jisyo'.\n"
+"ローマ字を打つとひらがなになる (大文字は読みの始め, SPC で変換, x で前の候補).\n"
+"l で英数, L で全角英数, q でひらがなとカタカナの切り替え, C-j で確定 (英数の状態では, ひらがなの状態に戻る).\n"
+"読みの途中の大文字は送り仮名の始め, / は略語の始め, TAB は読みの補完. 辞書は `skk-jisyo' と `skk-large-jisyo'.\n"
 "引数が正なら入れ, 0 か負なら切る.\n"
-"ARGS は省略でき, モードを有効か無効にする値を渡す."
+"ARGS は, 省略できる, 入れるか切るかの引数."
 
 #: lisp/sort.scm
 msgctxt "function:sort--split-lines"
@@ -16231,6 +16834,21 @@ msgstr ""
 "REVERSE を渡すと, 最後の行を残す. ADJACENT は, 隣り合う行だけを消す.\n"
 "KEEP-BLANKS は, 空行を残す. 消した行の数を返す.\n"
 "ARGS は省略でき, 始まり, 終わり, 残りの引数を, この順に渡す."
+
+#: lisp/startup-screen.scm
+msgctxt "variable:inhibit-startup-screen"
+msgid "Non-nil means not to show the startup screen."
+msgstr "nil でなければ, 始めの画面を出さない."
+
+#: lisp/startup-screen.scm
+msgctxt "function:display-splash-screen"
+msgid "Show the startup screen."
+msgstr "始めの画面を出す."
+
+#: lisp/startup-screen.scm
+msgctxt "function:startup--show-screen"
+msgid "Show the startup screen, unless it is turned off or another buffer is shown already."
+msgstr "消していないか, ほかのバッファを出していなければ, 始めの画面を出す."
 
 #: lisp/subr.scm
 msgctxt "variable:noninteractive"
@@ -19030,6 +19648,74 @@ msgstr "ディレクトリ: "
 msgid "No grep to run again"
 msgstr "もう一度動かす grep がありません"
 
+#: lisp/cscope.scm
+msgid "No cscope.out; make it with cscope -bR"
+msgstr "cscope.out がありません. cscope -bR で作ってください"
+
+#: lisp/cscope.scm
+msgid "Nothing to search"
+msgstr "探すものがありません"
+
+#: lisp/cscope.scm
+msgid "%s"
+msgstr ""
+
+#: lisp/cscope.scm
+msgid "No matches for %s"
+msgstr "%s に合うものはありません"
+
+#: lisp/cscope.scm
+msgid "cscope directory: "
+msgstr "cscope のディレクトリ: "
+
+#: lisp/cscope.scm
+msgid "cscope directory: %s"
+msgstr "cscope のディレクトリ: %s"
+
+#: lisp/cscope.scm
+msgid "cscope directory unset"
+msgstr "cscope のディレクトリを取り消しました"
+
+#: lisp/cscope.scm
+msgid "No cscope results"
+msgstr "cscope の結果がありません"
+
+#: lisp/cscope.scm
+msgid "The cscope buffer is %s"
+msgstr "cscope のバッファの表示: %s"
+
+#: lisp/custom.scm
+msgid "custom-file is #f, so nothing is saved"
+msgstr "custom-file が #f なので, 保存しません"
+
+#: lisp/custom.scm
+msgid "The value of %s cannot be saved"
+msgstr "%s の値は保存できません"
+
+#: lisp/custom.scm
+msgid "Saved %s in %s"
+msgstr "%s を %s に保存しました"
+
+#: lisp/custom.scm
+msgid "%s set to %S"
+msgstr "%s を %S にしました"
+
+#: lisp/custom.scm
+msgid "No variables to customize"
+msgstr "設定できる変数がありません"
+
+#: lisp/custom.scm
+msgid "No variable on this line"
+msgstr "この行に変数はありません"
+
+#: lisp/custom.scm
+msgid "Customize apropos: "
+msgstr "設定の検索: "
+
+#: lisp/custom.scm
+msgid "%s has not been customized"
+msgstr "%s は変えていません"
+
 #: lisp/dabbrev.scm
 msgid "No possible abbreviation preceding point"
 msgstr "ポイントの前に、略語にできるものがありません"
@@ -19161,10 +19847,6 @@ msgstr "更新日時が指定されていない"
 #: lisp/dired-aux.scm
 msgid "(Shell command succeeded with no output)"
 msgstr "(シェルコマンドは成功しました。出力はありません)"
-
-#: lisp/dired-aux.scm
-msgid "%s"
-msgstr ""
 
 #: lisp/dired-aux.scm
 msgid "! on %s: "
@@ -20354,6 +21036,14 @@ msgstr "マクロは空です"
 msgid "Stepping stopped"
 msgstr "ステップ実行を止めました"
 
+#: lisp/lookup.scm
+msgid "No such file: %s"
+msgstr "ファイルがありません: %s"
+
+#: lisp/lookup.scm
+msgid "No man args given"
+msgstr "man の引数がありません"
+
 #: lisp/markdown.scm
 msgid "No more headings"
 msgstr "これ以上見出しがありません"
@@ -21349,6 +22039,10 @@ msgstr ""
 #: lisp/skk.scm
 msgid "%s (%s/%s)"
 msgstr "%s (%s/%s)"
+
+#: lisp/skk.scm
+msgid "No completions"
+msgstr "補完の候補がありません"
 
 #: lisp/skk.scm
 msgid "SKK mode"
@@ -23801,6 +24495,17 @@ msgstr ""
 "Emacs と違い, 引数 NORECORD は使えない."
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:set"
+msgid ""
+"Set the value of the variable SYMBOL to VALUE, and return VALUE.\n"
+"\n"
+"(set SYMBOL VALUE)"
+msgstr ""
+"変数 SYMBOL の値を VALUE にして, VALUE を返す.\n"
+"\n"
+"(set SYMBOL VALUE)"
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:set-buffer-directory"
 msgid ""
 "Set the default directory of the current buffer.\n"
@@ -23941,6 +24646,17 @@ msgstr ""
 "(set-match-data list)\n"
 "\n"
 "Emacs と違い, 引数 RESEAT は使えない."
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:set-mode-line-info"
+msgid ""
+"Show TEXT in the mode line of the current buffer, after the mode.\n"
+"\n"
+"(set-mode-line-info TEXT)"
+msgstr ""
+"今のバッファのモードラインの, モードの後ろに TEXT を出す.\n"
+"\n"
+"(set-mode-line-info TEXT)"
 
 #: core/src/scheme/builtin_docs.rs
 msgctxt "function:set-overlay-arrow"

@@ -1123,6 +1123,309 @@ msgid ""
 "ARGS is ignored."
 msgstr ""
 
+#: lisp/cscope.scm
+msgctxt "variable:cscope-program"
+msgid "The program that the cscope commands run."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "variable:cscope-initial-directory"
+msgid "The directory of cscope.out, or #f to look in the directory of the file and above."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "variable:cscope-display-cscope-buffer"
+msgid "Non-nil means to show the buffer of the results after a search."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope--directory"
+msgid "Return the directory of cscope.out."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope--line"
+msgid "Return `FILE:LINE:TEXT' for LINE of the output of cscope (file function line text)."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope--search"
+msgid "Search NAME with the field NUMBER of cscope, and list the hits in *xref*.  WHAT names the search."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-set-initial-directory"
+msgid ""
+"Search with the cscope.out of DIRECTORY.\n"
+"ARGS is optionally the directory."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-unset-initial-directory"
+msgid "Look for cscope.out in the directory of the file and above again."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-this-symbol"
+msgid "Find the uses of a symbol.  ARGS is optionally the symbol."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-global-definition"
+msgid "Find the global definition of a symbol.  ARGS is optionally the symbol."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-global-definition-no-prompting"
+msgid "Find the global definition of the symbol at point, without asking."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-called-functions"
+msgid "Find the functions that a function calls.  ARGS is optionally the function."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-functions-calling-this-function"
+msgid "Find the functions that call a function.  ARGS is optionally the function."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-this-text-string"
+msgid "Find a text string.  ARGS is optionally the string."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-egrep-pattern"
+msgid "Find an egrep pattern.  ARGS is optionally the pattern."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-this-file"
+msgid "Find a file by its name.  ARGS is optionally the name."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-find-files-including-file"
+msgid "Find the files that include a file.  ARGS is optionally the file."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-pop-mark"
+msgid "Go back to where the last search started."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope--next-file"
+msgid "Call STEP, `next-error' or `previous-error', until another file is visited."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-history-forward-line"
+msgid "Go to the next hit."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-history-backward-line"
+msgid "Go to the previous hit."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-history-forward-file"
+msgid "Go to the first hit of the next file."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-history-backward-file"
+msgid "Go to the last hit of the previous file."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-display-buffer"
+msgid "Show the buffer of the results."
+msgstr ""
+
+#: lisp/cscope.scm
+msgctxt "function:cscope-display-buffer-toggle"
+msgid "Toggle whether a search shows the buffer of the results."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "variable:custom-file"
+msgid ""
+"File where the saved settings are written; it is loaded after the init file.\n"
+"If #f, settings are not saved."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "variable:custom--saved"
+msgid "The saved settings: a list of (NAME VALUE)."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "variable:custom--originals"
+msgid "The values that the variables had before they were customized: a list of (NAME VALUE)."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--remember-original"
+msgid "Keep the present value of the variable NAME, unless one is kept already."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom-set-variables"
+msgid "Set the variables of ENTRIES, each (NAME VALUE), and keep them as saved settings."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--load"
+msgid "Load `custom-file', if there is one."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--print"
+msgid ""
+"Return VALUE written so that reading it gives VALUE again, or #f if it cannot be written.\n"
+"\"format\" writes #t and #f as Emacs does, so they are written here."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--text"
+msgid "Return VALUE written as an expression that evaluates to it, or #f if it cannot be written."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--write"
+msgid "Write the saved settings to `custom-file'."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--read-variable"
+msgid "Return the variable in ARGS, or read one with PROMPT."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--read-value"
+msgid "Return the value in the rest of ARGS, or read an expression for the variable NAME."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--apply"
+msgid "Set the variable NAME to VALUE, keeping the value it had."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--save"
+msgid "Write the present value of the variable NAME to `custom-file'."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:customize-set-variable"
+msgid ""
+"Set VARIABLE to VALUE for this session.\n"
+"The value is read as an expression.  ARGS is optionally the variable and the value."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:customize-save-variable"
+msgid ""
+"Set VARIABLE to VALUE and save it in `custom-file' for the sessions to come.\n"
+"The value is read as an expression.  ARGS is optionally the variable and the value."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "variable:custom--buffer-names"
+msgid "The variables listed in the *Customize* buffer, in the order of the lines."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "variable:custom--header-lines"
+msgid "The number of lines above the first variable in the *Customize* buffer."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--doc"
+msgid "Return the first line of the documentation of the variable NAME, or #f."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--variables"
+msgid "Return the documented variables that match PATTERN and that a user may set, sorted."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--line"
+msgid "Return the line of the variable NAME."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--render"
+msgid "Write the list of the variables in the current buffer."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--redraw"
+msgid "Write the list again, leaving point on the same line."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--show"
+msgid "Show the variables NAMES in the *Customize* buffer."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:custom--variable-at-point"
+msgid "Return the variable of the line at point."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:customize"
+msgid "Show the settings, to change and save them."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:customize-apropos"
+msgid ""
+"Show the settings whose name has PATTERN in it.\n"
+"ARGS is optionally the pattern."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:customize-variable"
+msgid ""
+"Show the setting VARIABLE, to change and save it.\n"
+"ARGS is optionally the variable."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:customize-change-at-point"
+msgid ""
+"Change the variable of this line for this session.\n"
+"ARGS is optionally the value."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:customize-change-and-save-at-point"
+msgid ""
+"Change the variable of this line and save it.\n"
+"ARGS is optionally the value."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:customize-save-at-point"
+msgid "Save the present value of the variable of this line."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:customize-reset-at-point"
+msgid "Give the variable of this line the value it had before, and forget its saved value."
+msgstr ""
+
+#: lisp/custom.scm
+msgctxt "function:customize-redraw"
+msgid "Write the list of the settings again."
+msgstr ""
+
 #: lisp/dabbrev.scm
 msgctxt "variable:dabbrev-backward-only"
 msgid "If non-nil, `dabbrev-expand' only looks backwards."
@@ -6555,7 +6858,9 @@ msgstr ""
 
 #: lisp/info.scm
 msgctxt "function:info--goto-index-entry"
-msgid "In the Emacs manual, go to the node of the index entry NAME."
+msgid ""
+"In the Emacs manual, go to the node of the index entry NAME.\n"
+"MANUAL is optionally another manual."
 msgstr ""
 
 #: lisp/info.scm
@@ -7082,6 +7387,148 @@ msgid ""
 "Run the last keyboard macro one command at a time, asking before each one.\n"
 "SPC or `y' runs the command, `n' skips it, `!' runs all the rest, and `q' or C-g stops.\n"
 "ARGS is ignored."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "variable:ffap--characters"
+msgid "The characters of a file name or a URL at point, as `skip-chars-forward' takes them."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:ffap--string-at-point"
+msgid "Return the file name or URL around point, without a trailing period or colon."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:ffap--parse"
+msgid "Return (FILE LINE) of TEXT like \"main.c:12:3\"; LINE is #f without one."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:ffap--url-p"
+msgid "Return #t if TEXT is a URL."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:ffap--read"
+msgid "Return the first of ARGS, or read with PROMPT a name that starts as the one at point."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:find-file-at-point"
+msgid ""
+"Open the file or the URL at point, after asking with it as the default.\n"
+"ARGS is optionally the name."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:find-file-at-point-goto-line"
+msgid "Open the file named at point and go to the line written after it, like \"main.c:12\"."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:dired-at-point"
+msgid ""
+"Open Dired on the directory at point, or on the directory of the file at point.\n"
+"ARGS is optionally the name."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "variable:which-function-mode--on"
+msgid "True while `which-function-mode' is on."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "variable:which-function-limit"
+msgid "The number of lines before point in which `which-function-mode' looks for the definition."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:which-function"
+msgid "Return the name of the definition that point is in, or #f."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:which-function--update"
+msgid "Show the current function in the mode line."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:which-function-mode"
+msgid ""
+"Toggle Which Function mode: show the name of the current definition in the mode line.\n"
+"With a positive argument, turn it on; with zero or a negative one, turn it off.\n"
+"ARGS is optionally the argument that turns the mode on or off."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "variable:manual-program"
+msgid "The program that `man' runs."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:man--show"
+msgid "Run the shell COMMAND in DIRECTORY and show its output in the buffer *Man NAME*."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:man--arguments"
+msgid "Return the arguments of `man' for TOPIC, like \"printf(3)\" or \"3 printf\"."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:lookup--word"
+msgid "Return the first of ARGS, or read with PROMPT, the symbol at point by default."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:man"
+msgid ""
+"Show the manual page of TOPIC.\n"
+"ARGS is optionally the topic."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:woman"
+msgid ""
+"Show the manual page of TOPIC, like `man'.\n"
+"ARGS is optionally the topic."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "variable:info-lookup-manuals"
+msgid "List of (MODE-NAME MANUAL) for `info-lookup-symbol'; the other modes use the Emacs Lisp manual."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:info-lookup-symbol"
+msgid ""
+"Go to the description of SYMBOL in the manual of the language of the buffer.\n"
+"ARGS is optionally the symbol."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "variable:info-program"
+msgid "The program that `info-apropos' runs."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:info-apropos"
+msgid ""
+"List the index entries of all the manuals that match STRING.\n"
+"ARGS is optionally the string."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "variable:common-lisp-hyperspec-url"
+msgid "The address that `hyperspec-lookup' puts the name of the symbol after."
+msgstr ""
+
+#: lisp/lookup.scm
+msgctxt "function:hyperspec-lookup"
+msgid ""
+"Show the page of SYMBOL of the Common Lisp HyperSpec in the web browser.\n"
+"ARGS is optionally the symbol."
 msgstr ""
 
 #: lisp/markdown.scm
@@ -13482,7 +13929,7 @@ msgstr ""
 
 #: lisp/skk.scm
 msgctxt "variable:skk--mode"
-msgid "The state of the input: hiragana, katakana or latin."
+msgid "The state of the input: hiragana, katakana, latin or zenkaku (full-width latin)."
 msgstr ""
 
 #: lisp/skk.scm
@@ -13517,7 +13964,27 @@ msgstr ""
 
 #: lisp/skk.scm
 msgctxt "variable:skk--dictionary"
-msgid "The text of the dictionaries, or #f before it is read."
+msgid "The text of the large dictionary, or #f before it is read."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "variable:skk--okuri-head"
+msgid "The consonant (or vowel) that starts the okurigana of the reading, or #f."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "variable:skk--okuri"
+msgid "The okurigana of the reading that is being converted."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "variable:skk--abbrev"
+msgid "True while the reading is an abbreviation typed in latin letters (after `/')."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "variable:skk--completions"
+msgid "The readings that `skk-tab' has not shown yet."
 msgstr ""
 
 #: lisp/skk.scm
@@ -13565,18 +14032,70 @@ msgid ""
 msgstr ""
 
 #: lisp/skk.scm
+msgctxt "function:skk--read-file"
+msgid "Return the contents of FILE (with `~'), or \"\" if there is none."
+msgstr ""
+
+#: lisp/skk.scm
 msgctxt "function:skk--read-dictionary"
-msgid "Read the dictionaries into `skk--dictionary' (one string, with a newline before each line)."
+msgid "Read the large dictionary into `skk--dictionary' (one string, with a newline before each line)."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--line-of"
+msgid ""
+"Return the candidates part (after the first slash) of the line of READING in TEXT, or #f.\n"
+"TEXT has a newline before each line."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--words"
+msgid "Return the candidates of LINE, without annotations, expressions and okurigana blocks."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--lookup"
+msgid "Return the candidates of READING, those of the dictionary of the user first."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--digit-p"
+msgid "Return true if the one-character string CHAR is an ASCII digit."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--split-numbers"
+msgid "Return (KEY NUMBERS): READING with each run of digits turned into #, and the runs."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--map-chars"
+msgid "Return TEXT with each character replaced by what FUNCTION returns for it."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--kanji-number"
+msgid "Return the number written in DIGITS in kanji, like 百二十三 for 123."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--fill-numbers"
+msgid "Return CANDIDATE with each #0, #1 and #3 replaced by the next of NUMBERS, in that style."
 msgstr ""
 
 #: lisp/skk.scm
 msgctxt "function:skk--candidates-of"
-msgid "Return the candidates of READING in the dictionaries, in order."
+msgid "Return the candidates of READING in the dictionaries, in order.  Digits in READING match #."
 msgstr ""
 
 #: lisp/skk.scm
-msgctxt "function:skk--register"
-msgid "Add WORD as a candidate of READING to the dictionary of the user."
+msgctxt "function:skk--lines"
+msgid "Return the non-empty lines of TEXT."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--learn"
+msgid "Make WORD the first candidate of READING in the dictionary of the user."
 msgstr ""
 
 #: lisp/skk.scm
@@ -13585,8 +14104,13 @@ msgid "Return true if the state of the conversion still agrees with the buffer."
 msgstr ""
 
 #: lisp/skk.scm
+msgctxt "function:skk--reset"
+msgid "Forget the conversion that was going on."
+msgstr ""
+
+#: lisp/skk.scm
 msgctxt "function:skk--commit"
-msgid "Accept the text of the conversion: remove the mark ▽ or ▼."
+msgid "Accept the text of the conversion: remove the mark ▽ or ▼, and remember the chosen candidate."
 msgstr ""
 
 #: lisp/skk.scm
@@ -13600,6 +14124,31 @@ msgid "Look up the reading between ▽ and point, and show the first candidate a
 msgstr ""
 
 #: lisp/skk.scm
+msgctxt "function:skk--set-mode"
+msgid "Change the state of the input to MODE, and show LABEL."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--zenkaku-char"
+msgid "Return the full-width form of the one-character string CHAR."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--start-preedit"
+msgid "Put ▽ at point and start a reading."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--start-okurigana"
+msgid "Start the okurigana with the capital letter CH, just typed."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--finish-okurigana"
+msgid "Convert the reading when the kana of the okurigana is complete."
+msgstr ""
+
+#: lisp/skk.scm
 msgctxt "function:skk--after-insert"
 msgid "Turn the typed letter into kana, and handle ▽ and ▼, for `skk-mode'."
 msgstr ""
@@ -13608,7 +14157,7 @@ msgstr ""
 msgctxt "function:skk-kakutei"
 msgid ""
 "Accept the conversion that is going on; or insert a newline.\n"
-"In the latin state, go to the hiragana state; otherwise insert a newline.\n"
+"In the latin and zenkaku states, go to the hiragana state; otherwise insert a newline.\n"
 "ARGS is ignored."
 msgstr ""
 
@@ -13620,12 +14169,25 @@ msgid ""
 msgstr ""
 
 #: lisp/skk.scm
+msgctxt "function:skk--readings"
+msgid "Return the readings of the dictionary of the user that start with PREFIX."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk-tab"
+msgid ""
+"Complete the reading after ▽ from the dictionary of the user; again, show the next one.\n"
+"Without a reading, indent the line."
+msgstr ""
+
+#: lisp/skk.scm
 msgctxt "function:skk-mode"
 msgid ""
 "Toggle SKK, a Japanese input method, in the current buffer.\n"
 "Type romaji for hiragana (a capital letter starts a reading, SPC converts it, x goes back to the previous candidate),\n"
-"l for the latin state, q to switch between hiragana and katakana, and C-j to accept a conversion\n"
-"(in the latin state, to go to the hiragana state).  The dictionaries are `skk-jisyo' and `skk-large-jisyo'.\n"
+"l for the latin state, L for the full-width one, q to switch between hiragana and katakana, and C-j to accept\n"
+"a conversion (in the latin states, to go to the hiragana state).  A capital letter in a reading starts the\n"
+"okurigana, / starts an abbreviation, and TAB completes a reading.  The dictionaries are `skk-jisyo' and `skk-large-jisyo'.\n"
 "With a positive argument, turn it on; with zero or a negative one, turn it off.\n"
 "ARGS is optionally the argument that turns the mode on or off."
 msgstr ""
@@ -13668,6 +14230,21 @@ msgid ""
 "Optional REVERSE keeps the last copy; ADJACENT deletes only adjacent duplicates;\n"
 "KEEP-BLANKS keeps blank lines.  Return the number of deleted lines.\n"
 "ARGS is optionally the start, the end and the rest of the arguments."
+msgstr ""
+
+#: lisp/startup-screen.scm
+msgctxt "variable:inhibit-startup-screen"
+msgid "Non-nil means not to show the startup screen."
+msgstr ""
+
+#: lisp/startup-screen.scm
+msgctxt "function:display-splash-screen"
+msgid "Show the startup screen."
+msgstr ""
+
+#: lisp/startup-screen.scm
+msgctxt "function:startup--show-screen"
+msgid "Show the startup screen, unless it is turned off or another buffer is shown already."
 msgstr ""
 
 #: lisp/subr.scm
@@ -16091,6 +16668,74 @@ msgstr ""
 msgid "No grep to run again"
 msgstr ""
 
+#: lisp/cscope.scm
+msgid "No cscope.out; make it with cscope -bR"
+msgstr ""
+
+#: lisp/cscope.scm
+msgid "Nothing to search"
+msgstr ""
+
+#: lisp/cscope.scm
+msgid "%s"
+msgstr ""
+
+#: lisp/cscope.scm
+msgid "No matches for %s"
+msgstr ""
+
+#: lisp/cscope.scm
+msgid "cscope directory: "
+msgstr ""
+
+#: lisp/cscope.scm
+msgid "cscope directory: %s"
+msgstr ""
+
+#: lisp/cscope.scm
+msgid "cscope directory unset"
+msgstr ""
+
+#: lisp/cscope.scm
+msgid "No cscope results"
+msgstr ""
+
+#: lisp/cscope.scm
+msgid "The cscope buffer is %s"
+msgstr ""
+
+#: lisp/custom.scm
+msgid "custom-file is #f, so nothing is saved"
+msgstr ""
+
+#: lisp/custom.scm
+msgid "The value of %s cannot be saved"
+msgstr ""
+
+#: lisp/custom.scm
+msgid "Saved %s in %s"
+msgstr ""
+
+#: lisp/custom.scm
+msgid "%s set to %S"
+msgstr ""
+
+#: lisp/custom.scm
+msgid "No variables to customize"
+msgstr ""
+
+#: lisp/custom.scm
+msgid "No variable on this line"
+msgstr ""
+
+#: lisp/custom.scm
+msgid "Customize apropos: "
+msgstr ""
+
+#: lisp/custom.scm
+msgid "%s has not been customized"
+msgstr ""
+
 #: lisp/dabbrev.scm
 msgid "No possible abbreviation preceding point"
 msgstr ""
@@ -16221,10 +16866,6 @@ msgstr ""
 
 #: lisp/dired-aux.scm
 msgid "(Shell command succeeded with no output)"
-msgstr ""
-
-#: lisp/dired-aux.scm
-msgid "%s"
 msgstr ""
 
 #: lisp/dired-aux.scm
@@ -17415,6 +18056,14 @@ msgstr ""
 msgid "Stepping stopped"
 msgstr ""
 
+#: lisp/lookup.scm
+msgid "No such file: %s"
+msgstr ""
+
+#: lisp/lookup.scm
+msgid "No man args given"
+msgstr ""
+
 #: lisp/markdown.scm
 msgid "No more headings"
 msgstr ""
@@ -18409,6 +19058,10 @@ msgstr ""
 
 #: lisp/skk.scm
 msgid "%s (%s/%s)"
+msgstr ""
+
+#: lisp/skk.scm
+msgid "No completions"
 msgstr ""
 
 #: lisp/skk.scm
@@ -20346,6 +20999,14 @@ msgid ""
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs
+msgctxt "function:set"
+msgid ""
+"Set the value of the variable SYMBOL to VALUE, and return VALUE.\n"
+"\n"
+"(set SYMBOL VALUE)"
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
 msgctxt "function:set-buffer-directory"
 msgid ""
 "Set the default directory of the current buffer.\n"
@@ -20444,6 +21105,14 @@ msgid ""
 "(set-match-data list)\n"
 "\n"
 "Unlike Emacs, the argument RESEAT is not supported."
+msgstr ""
+
+#: core/src/scheme/builtin_docs.rs
+msgctxt "function:set-mode-line-info"
+msgid ""
+"Show TEXT in the mode line of the current buffer, after the mode.\n"
+"\n"
+"(set-mode-line-info TEXT)"
 msgstr ""
 
 #: core/src/scheme/builtin_docs.rs

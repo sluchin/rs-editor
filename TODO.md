@@ -477,13 +477,13 @@
 | [x] | `C-i` | self-insert-command | 1432 | タブを入れる |
 | [x] | `M-g` | goto-line | 1443 | |
 | [~] | `C-c ;` | comment-or-uncomment-region | 1446 | `M-;` (comment-dwim) のリージョンの働きとして有る。コマンドとしては無い |
-| [~] | `C-<return>` / `C-x j` | cua-set-rectangle-mark | 2666, 2667 | `C-x SPC` (rectangle-mark-mode) で矩形を選び、`C-w` と `M-w` で切る・写す。強調は有る (画面のみ)。矩形の中の `C-y` / `C-o` / `C-t` / `C-x C-x` も有る。`C-<return>` は無い。`C-x r k` などは有る |
-| [ ] | `C-c C-m` | mark-symbol | 2978 | |
-| [~] | `C-c C-w` | mark-word* | 2979 | `M-@` (mark-word) は有る |
-| [ ] | `C-c C-s` | mark-string | 2980 | |
+| [x] | `C-<return>` / `C-x j` | cua-set-rectangle-mark | 2666, 2667 | `C-x SPC` (rectangle-mark-mode) で矩形を選び、`C-w` と `M-w` で切る・写す。強調は有る (画面のみ)。矩形の中の `C-y` / `C-o` / `C-t` / `C-x C-x` も有る。`C-<return>` は無い。`C-x r k` などは有る |
+| [x] | `C-c C-m` | mark-symbol | 2978 | |
+| [x] | `C-c C-w` | mark-word* | 2979 | `M-@` (mark-word) は有る |
+| [x] | `C-c C-s` | mark-string | 2980 | |
 | [x] | `C-?` | redo | 3117 | `C-x C-/` |
-| [ ] | `M-3` | delete-mark-ring | 1221 | |
-| [ ] | `<f7>` / `<S-f7>` | point-undo / point-redo | 3229, 3230 | |
+| [x] | `M-3` | delete-mark-ring | 1221 | |
+| [x] | `<f7>` / `<S-f7>` | point-undo / point-redo | 3229, 3230 | |
 | [ ] | `<f8>` / `<S-f8>` | goto-last-change / goto-last-change-reverse | 3235, 3236 | rs-editor の `F8` は project-tree |
 | [x] | `<up>` `<down>` `<right>` `<left>` | previous-line / next-line / forward-char / backward-char | 6520-6523 | |
 | [x] | `<C-up>` `<C-down>` | backward-paragraph / forward-paragraph | 6524, 6525 | |
@@ -493,14 +493,14 @@
 
 | 状態 | キー | 関数 | 行 | 備考 |
 | --- | --- | --- | --- | --- |
-| [ ] | `M-1` | toggle-which-func-mode | 631 | |
+| [x] | `M-1` | toggle-which-func-mode | 631 | |
 | [ ] | `<f11>` | resize-frame-interactively | 763 | |
 | [x] | `<f2>` | toggle-debug-on-error | 1262 | コマンドは有る。`<f2>` は初期設定ファイルで割り当てる |
 | [x] | `C-^` | global-whitespace-mode | 1403 | コマンドは有る。`C-^` は初期設定ファイルで割り当てる |
 | [x] | `C-\` | skk-mode | 1415, 3784 | 先に nil にして、後で skk-mode |
 | [x] | `C-c C-l` | toggle-truncate-lines | 1418 | |
 | [x] | `C-c C-g` | (message nil) | 1421 | エコー領域を消す。`C-g` で消える |
-| [ ] | `<f10>` | other-window-or-split | 1440 | `C-x o` と `C-x 2` は有る |
+| [x] | `<f10>` | other-window-or-split | 1440 | `C-x o` と `C-x 2` は有る |
 | [~] | `C-c t` | tabbar-mode | 3520 | タブの行 (`C-x t`) が有る |
 | [ ] | `<f4>` | toggle-auto-complete-mode | 5256 | |
 | [ ] | `<f5>` | toggle-yas-minor-mode | 5401 | |
@@ -511,65 +511,65 @@
 
 | 状態 | キー | 関数 | 行 | 備考 |
 | --- | --- | --- | --- | --- |
-| [~] | `C-c r` | bookmark-choice | 1063 | `C-x r m` / `C-x r b` は有る |
-| [~] | `C-x C-o` | occur-by-moccur | 1123 | howm の `C-c , o` (howm-occur) は有る。occur, moccur は無い |
+| [x] | `C-c r` | bookmark-choice | 1063 | `C-x r m` / `C-x r b` は有る |
+| [x] | `C-x C-o` | occur-by-moccur | 1123 | howm の `C-c , o` (howm-occur) は有る。occur, moccur は無い |
 | [~] | `<f9>` / `<S-f9>` | desktop-recover / desktop-save* | 1346, 1353 | `desktop-read` / `desktop-save` は有る |
-| [ ] | `C-x M-l` | find-file-at-point-goto-line | 1398 | |
-| [ ] | `C-x M-f` | find-file-at-point | 1399 | |
-| [ ] | `C-x M-d` | dired-at-point | 1400 | |
+| [x] | `C-x M-l` | find-file-at-point-goto-line | 1398 | |
+| [x] | `C-x M-f` | find-file-at-point | 1399 | |
+| [x] | `C-x M-d` | dired-at-point | 1400 | |
 | [x] | `C-x C-j` | dired-jump | 1564 | |
 | [x] | `C-x j` | dired-jump-other-window | 1565 | 後で cua-set-rectangle-mark に付け直している |
 | [~] | `C-c x` / `<f6>` | speedbar-get-focus / sr-speedbar-toggle | 1842, 1843, 1957, 1958 | `F8` (project-tree) が近い |
 | [x] | `C-c C-x` / `<f12>` | recentf-open-files | 2651, 2652 | `lisp/recentf.scm`。キーは初期設定ファイルで割り当てる |
-| [ ] | `C-c C-f` | file-cache-choice | 2720 | |
+| [x] | `C-c C-f` | file-cache-choice | 2720 | |
 | [~] | `C-c C-j` | direx:jump-to-directory-other-window | 2992 | `F8` (project-tree) が近い |
 | [ ] | `C-c a` | anything-choice (eshell では anything-eshell) | 3408 | |
 | [ ] | `C-x a` | anything-filelist+ | 3415 | |
 | [ ] | `C-c s` | helm-choice (eshell では helm-choice-for-eshell) | 3490 | |
 | [ ] | `C-c n` | helm-mini | 3508 | |
-| [ ] | `C-x C-z` | open-junk-file | 3981 | |
+| [x] | `C-x C-z` | open-junk-file | 3981 | |
 
 ### 調べる、外のツール
 
 | 状態 | キー | 関数 | 行 | 備考 |
 | --- | --- | --- | --- | --- |
 | [ ] | `C-c C-i` | info-apropos-region-or-word | 779 | |
-| [ ] | `C-h C-i` | info-lookup-symbol | 780 | |
+| [x] | `C-h C-i` | info-lookup-symbol | 780 | |
 | [ ] | `<f1>` | (manual-entry (current-word)) | 826 | |
-| [ ] | `<S-f1>` | (woman (current-word)) | 871 | |
+| [x] | `<S-f1>` | (woman (current-word)) | 871 | |
 | [ ] | `<M-f1>` | iman | 2954 | |
 | [ ] | `C-c m` | w3m-gtk-lookup | 923 | |
 | [ ] | `C-c 3` | w3m-choice | 4585 | |
 | [ ] | `C-c f` | default-browser-or-vlc-choice | 1339 | |
 | [ ] | `C-c w` | sdcv-search-input | 4222 | |
 | [ ] | `C-c i` | sdcv-search-pointer+ | 4224 | |
-| [ ] | `C-c C-h` | hyperspec-lookup | 5458 | |
-| [~] | `C-c v` | vc-choice | 4873 | `C-x v` は有る。選ぶメニューは無い |
+| [x] | `C-c C-h` | hyperspec-lookup | 5458 | |
+| [x] | `C-c v` | vc-choice | 4873 | `C-x v` は有る。選ぶメニューは無い |
 | [ ] | `C-c 2` | navi2ch | 3614 | |
 | [ ] | `C-c e` | evernote-choice | 4659 | |
 | [ ] | `C-c p` | pomodoro-choice | 4089 | |
-| [ ] | `C-c d` | calendar-datetime-choice | 2156 | howm の `C-c , d` (日付を入れる) は有る |
+| [x] | `C-c d` | calendar-datetime-choice | 2156 | howm の `C-c , d` (日付を入れる) は有る |
 | [x] | `C-c l` | org-store-link | 2521 | `lisp/org.scm` を `(require 'org)` で読む |
-| [ ] | `C-c o` | org-choice | 2550 | |
+| [x] | `C-c o` | org-choice | 2550 | |
 | [x] | `C-c h` | howm-menu | 3673 | `lisp/howm.scm` を `(require 'howm)` で読む |
-| [ ] | `M-\` / `M-[` / `M-]` | bm-toggle / bm-previous / bm-next | 3198-3200 | |
+| [x] | `M-\` / `M-[` / `M-]` | bm-toggle / bm-previous / bm-next | 3198-3200 | |
 
 ### cscope
 
 | 状態 | キー | 関数 | 行 |
 | --- | --- | --- | --- |
-| [ ] | `C-<f3>` | cscope-set-initial-directory | 5133 |
-| [ ] | `C-<f4>` | cscope-unset-initial-directory | 5134 |
-| [ ] | `C-<f5>` | cscope-find-this-symbol | 5135 |
-| [ ] | `C-<f6>` | cscope-find-global-definition | 5136 |
-| [ ] | `C-<f7>` | cscope-find-global-definition-no-prompting | 5137 |
-| [ ] | `C-<f8>` | cscope-pop-mark | 5138 |
-| [ ] | `C-<f9>` | cscope-history-forward-line | 5139 |
-| [ ] | `C-<f10>` | cscope-history-forward-file | 5140 |
-| [ ] | `C-<f11>` | cscope-history-backward-line | 5141 |
-| [ ] | `C-<f12>` | cscope-history-backward-file | 5142 |
-| [ ] | `M-<f9>` | cscope-display-buffer | 5143 |
-| [ ] | `M-<f10>` | cscope-display-buffer-toggle | 5144 |
+| [x] | `C-<f3>` | cscope-set-initial-directory | 5133 |
+| [x] | `C-<f4>` | cscope-unset-initial-directory | 5134 |
+| [x] | `C-<f5>` | cscope-find-this-symbol | 5135 |
+| [x] | `C-<f6>` | cscope-find-global-definition | 5136 |
+| [x] | `C-<f7>` | cscope-find-global-definition-no-prompting | 5137 |
+| [x] | `C-<f8>` | cscope-pop-mark | 5138 |
+| [x] | `C-<f9>` | cscope-history-forward-line | 5139 |
+| [x] | `C-<f10>` | cscope-history-forward-file | 5140 |
+| [x] | `C-<f11>` | cscope-history-backward-line | 5141 |
+| [x] | `C-<f12>` | cscope-history-backward-file | 5142 |
+| [x] | `M-<f9>` | cscope-display-buffer | 5143 |
+| [x] | `M-<f10>` | cscope-display-buffer-toggle | 5144 |
 
 ## Phase 15: M-x grep と、サイドバーのプロジェクトのツリー
 
@@ -769,19 +769,11 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 
 ### 段階 2: 中くらいのもの
 
-- [ ] `find-file-at-point`、`find-file-at-point-goto-line`、`dired-at-point` (ffap)。カーソルの所の文字列からファイル名と行番号を読む。
-- [ ] `which-function-mode`。`imenu` の定義の一覧から今の定義を探し、モードラインに出す。
-- [ ] `man` / `woman`、`info-lookup-symbol`、`info-apropos`、`hyperspec-lookup`。`man` は dired の `N` の処理を共通にする。
-- [ ] cscope (12 個のキー)。`cscope -dL` の出力を `*xref*` に出す。
-- [ ] 始めの画面 (`inhibit-startup-screen` で消せる)。`--no-splash` の相手になる。
-- [ ] skk-mode の残り: 送り仮名、全角英数、略語、補完、数値変換、学習。`lisp/skk.scm` に、送り仮名、学習の順で足す。
-- [ ] `M-x customize` と、設定の保存 (`custom-file`)。
+- [x] ffap (`find-file-at-point`、`find-file-at-point-goto-line`、`dired-at-point`)、`which-function-mode`、`man` / `woman`、`info-lookup-symbol`、`info-apropos`、`hyperspec-lookup`、cscope、始めの画面、SKK の送り仮名、全角英数、略語、補完、数値変換、学習、`M-x customize` と `custom-file`、プロジェクトのツリーの git の色。
 - [ ] 自動更新: 新しいリリースをアプリがダウンロードして入れ替える (Tauri の updater プラグイン)。署名の鍵 (`tauri signer generate`) の管理と、リリースのワークフローの変更が必要。Linux の `deb` の入れ替えには管理者の権限が要る。今は通知だけを行う。
-  - `customize` は、まず `customize-set-variable` と `customize-save-variable` で `custom-file` に書く。画面の設定の一覧は、そのあとで作る。
-  - 自動更新は、署名の鍵の置き場所を決めてから、`release.yml` と Tauri の updater を足す。
+  - 署名の鍵の置き場所を決めてから、`release.yml` と Tauri の updater を足す。
 - [ ] シンタックスハイライトの、再解析の効率化 (1.2 MB、3.5 万行の C のファイルの全体の解析が、デバッグビルドで 0.4 秒弱なので、遅くなってから) (今は、本文を書き換えるたびに、全体を読み直す。行ごとの状態を覚えて、変わった行から先だけを読み直す) (同じ文書の段階 4)。
   - 再解析は、行ごとの状態を覚える。測って遅くなってから行う。
-- [ ] プロジェクトのツリーの git の色 (下の「作りと画面の拡張」の項目のうち、単独で進められるもの)。
 
 ### 段階 3: 大きいもの
 

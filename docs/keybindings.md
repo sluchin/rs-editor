@@ -677,7 +677,52 @@ M-: でプロンプト"Eval: "を表示
 | `bm-toggle`、`bm-next`、`bm-previous` | 行の目印を付け外しし、移る |
 | `bookmark-choice`、`vc-choice`、`org-choice`、`file-cache-choice`、`calendar-datetime-choice` | 1 つのキーで選ぶメニュー |
 
+| `find-file-at-point`、`find-file-at-point-goto-line`、`dired-at-point` | カーソルの所のファイル名、URL、行番号から開く |
+| `which-function-mode` | 今の定義の名前をモードラインに出す |
+| `man`、`woman`、`info-lookup-symbol`、`info-apropos`、`hyperspec-lookup` | マニュアルと Info と HyperSpec を調べる |
+| `customize`、`customize-apropos`、`customize-variable`、`customize-set-variable`、`customize-save-variable` | 設定を変えて保存する |
+| `display-splash-screen` | 始めの画面を出す |
+
 初期設定ファイルで割り当てます (例: `(global-set-key "F10" 'other-window-or-split)`)。
+
+## cscope
+
+`cscope -bR` で作った `cscope.out` を、ファイルのディレクトリから上へ探します。結果は `*xref*` に出します。
+
+| キー | コマンド |
+| --- | --- |
+| `C-<f3>` / `C-<f4>` | 索引のディレクトリを決める / 取り消す |
+| `C-<f5>` / `C-<f6>` | シンボル / 定義を聞いて探す |
+| `C-<f7>` | カーソルの所の定義を探す |
+| `C-<f8>` | 探す前の所へ戻る |
+| `C-<f9>` / `C-<f11>` | 次 / 前の結果へ移る |
+| `C-<f10>` / `C-<f12>` | 次 / 前のファイルの結果へ移る |
+| `M-<f9>` / `M-<f10>` | 結果のバッファを出す / 出すかを切り替える |
+
+## 設定 (`M-x customize`)
+
+説明の付いた変数を並べます。保存した値は `custom-file` (初めの値は `~/.rseditor.d/custom.scm`) に書き、初期設定ファイルのあとで読みます。`-q` では読みません。
+
+| キー (`*Customize*`) | 動作 |
+| --- | --- |
+| `RET` | この起動の間だけ値を変える |
+| `s` | 値を変えて保存する |
+| `S` | 今の値を保存する |
+| `r` | 変える前の値に戻し、保存した値を消す |
+| `g` / `q` | 読み直す / 閉じる |
+
+## SKK (`C-\`)
+
+| キー | 動作 |
+| --- | --- |
+| 大文字 | 読み (▽) を始める。読みの途中の大文字は送り仮名の始め |
+| `SPC` / `x` | 次 / 前の候補 |
+| `q` / `l` / `L` | カタカナ / 英数 / 全角英数 |
+| `/` | 略語を入力する |
+| `TAB` | 利用者の辞書の読みを補完する |
+| `C-j` | 確定する。英数と全角英数ではひらがなに戻る |
+
+確定した候補は利用者の辞書 (`skk-jisyo`) の先頭に移します。
 
 ## ターミナル
 

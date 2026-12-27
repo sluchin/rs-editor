@@ -36,8 +36,6 @@ To turn it off, put (set! inhibit-startup-screen #t) in the init file.
   (when (and (not inhibit-startup-screen) (equal? (buffer-name) "*scratch*"))
     (display-splash-screen)))
 
-(global-set-key "C-h C-a" 'display-splash-screen)
-
 (provide 'startup-screen)
 
 ;;; startup-screen.scm ends here
