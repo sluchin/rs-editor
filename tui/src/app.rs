@@ -58,6 +58,8 @@ impl App {
         let host = EditorHost::shared(editor, ui);
         let commands = CommandLoop::new(host, Evaluator::new(), keymap)?;
         let app = App { commands, state };
+        // ツリーは, サイドバーが無いので, ウィンドウに出す
+        app.eval("(set! project-tree-in-window #t)")?;
         app.open_files(files)?;
         Ok(app)
     }

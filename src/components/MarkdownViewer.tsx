@@ -176,11 +176,17 @@ export default function MarkdownViewer({
         </button>
       </div>
       {isHtmlFile(file ?? title) ? (
-        // スクリプトは動かさず (`sandbox` は, 何も許さない), 外への接続も許さない
+        // スクリプトは動かさず, 外への接続も許さない. 同じ出所にするのは, 中の右クリックの
+        // WebView の標準のメニューを止めるためだけ (`allow-scripts` が無いので, 中のスクリプトは動かない)
         <iframe
           className="markdown-viewer-frame"
           title={title}
-          sandbox=""
+          sandbox="allow-same-origin"
+          onLoad={(event) =>
+            event.currentTarget.contentDocument?.addEventListener('contextmenu', (menu) =>
+              menu.preventDefault(),
+            )
+          }
           srcDoc={viewerDocument(text)}
         />
       ) : (

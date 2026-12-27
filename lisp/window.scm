@@ -636,17 +636,35 @@ Set it in the init file, for example (set! project-tree-default-root \"~/src\").
       (expand-file-name project-tree-default-root)
       (or (and (fboundp 'project--configured-root) (project--configured-root)) "")))
 
+(define (get-buffer-window name . args)
+  "Return a window showing the buffer NAME, or #f.
+ARGS is ignored."
+  (let loop ((windows (window-list)))
+    (cond ((null? windows) #f)
+          ((equal? (window-buffer (car windows)) name) (car windows))
+          (else (loop (cdr windows))))))
+
+(define project-tree-in-window #f
+  "Non-nil means that the project tree is shown in a window, as on the terminal.")
+
+(define (project-tree--toggle mode directory)
+  "Show or hide the project tree as MODE says with DIRECTORY as the root.
+On the terminal, the tree is shown in a window instead of the side bar."
+  (if project-tree-in-window
+      (project-tree-text mode directory)
+      (toggle-project-tree mode directory)))
+
 (define-command (project-tree . args)
   "Show or hide the tree of the files of the project in the side bar.
 ARGS is ignored."
-  (toggle-project-tree 'toggle (project-tree--default-root)))
+  (project-tree--toggle 'toggle (project-tree--default-root)))
 
 (define-command (project-tree-focus . args)
   "Show the project tree in the side bar if it is hidden, and move the focus to it.
 In the tree, n and p move, RET opens, f and b open and close a directory,
 g reads again, and q or C-g returns to the editor.
 ARGS is ignored."
-  (toggle-project-tree 'focus (project-tree--default-root)))
+  (project-tree--toggle 'focus (project-tree--default-root)))
 
 (define-command (project-tree-set-root . args)
   "Show the project tree in the side bar with DIRECTORY as its root.
@@ -655,7 +673,7 @@ ARGS is optionally the directory."
   (let ((directory (if (null? args)
                        (read-file-name "Tree root: " (compile--default-directory))
                        (car args))))
-    (toggle-project-tree 'set directory)
+    (project-tree--toggle 'set directory)
     #f))
 
 (define (window-list . args)

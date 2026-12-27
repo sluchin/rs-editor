@@ -301,6 +301,11 @@ fn to_cells(percent: f64, total: usize) -> usize {
     (percent / 100.0 * total as f64).round() as usize
 }
 
+/// タブの行に使う行の数 (タブが 2 つ以上で, 画面に余裕があれば 1).
+pub fn tab_rows(editor: &Editor, rows: usize) -> usize {
+    usize::from(editor.tab_bar().0.len() > 1 && rows > 3)
+}
+
 /// 画面を作ります.
 ///
 /// # Arguments
@@ -341,8 +346,32 @@ pub fn render_with(
     display: Display,
 ) -> Frame {
     let mut frame = Frame::blank(rows, cols);
-    let body_rows = rows.saturating_sub(1);
+    // タブが 2 つ以上なら, 一番上の行に出す (`tab-bar-show` の 1 と同じ)
+    let top_rows = tab_rows(editor, rows);
+    let body_rows = rows.saturating_sub(1 + top_rows);
     let selected = editor.selected_window();
+    if top_rows > 0 {
+        let (names, current) = editor.tab_bar();
+        let mut x = 0;
+        for (i, name) in names.iter().enumerate() {
+            for c in format!(" {name} ").chars() {
+                if x + char_width(c) > cols {
+                    break;
+                }
+                frame.cells[0][x].ch = c;
+                frame.cells[0][x].reverse = i == current;
+                if char_width(c) == 2 {
+                    frame.cells[0][x + 1].ch = '\0';
+                    frame.cells[0][x + 1].reverse = i == current;
+                }
+                x += char_width(c);
+            }
+            if x < cols {
+                frame.cells[0][x].ch = '|';
+                x += 1;
+            }
+        }
+    }
     let mut cursor = (0, 0);
     for rect in editor.layout().rects(FULL) {
         let (x0, x1) = (
@@ -350,8 +379,8 @@ pub fn render_with(
             to_cells(rect.left + rect.width, cols),
         );
         let (y0, y1) = (
-            to_cells(rect.top, body_rows),
-            to_cells(rect.top + rect.height, body_rows),
+            top_rows + to_cells(rect.top, body_rows),
+            top_rows + to_cells(rect.top + rect.height, body_rows),
         );
         if y1 < y0 + 2 || x1 <= x0 {
             continue;

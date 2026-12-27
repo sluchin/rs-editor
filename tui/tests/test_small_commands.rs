@@ -163,3 +163,74 @@ fn test_whitespace_mode_on_a_wrapped_line() {
     let screen = fx.screen().join("\n");
     assert!(screen.contains("·k$"), "{screen}");
 }
+
+#[test]
+fn test_tab_row_on_the_terminal() {
+    let mut fx = Fixture::sized(8, 30, &[]).unwrap();
+    fx.app.draw();
+    assert!(!fx.screen()[0].contains("*scratch* |"));
+    fx.press("C-x t 2");
+    fx.app.draw();
+    let screen = fx.screen();
+    assert!(
+        screen[0].starts_with(" *scratch* | *scratch* |"),
+        "{screen:?}"
+    );
+    // 名前が端まで入らなければ, 切る. 幅の広い文字の名前も出す
+    eval(&fx, "(tab-new) (rename-buffer \"あいうえおかきくけこ\")");
+    fx.press("C-f");
+    fx.app.draw();
+    assert!(fx.screen()[0].contains("あ"), "{:?}", fx.screen());
+    fx.press("C-x t 1");
+    fx.app.draw();
+    assert!(!fx.screen()[0].contains('|'));
+}
+
+#[test]
+fn test_project_tree_on_the_terminal() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::create_dir(dir.path().join(".git")).unwrap();
+    std::fs::create_dir(dir.path().join("src")).unwrap();
+    std::fs::write(dir.path().join("src/a.txt"), "inside\n").unwrap();
+    std::fs::write(dir.path().join("b.txt"), "bee\n").unwrap();
+    let mut fx = Fixture::sized(12, 80, &[]).unwrap();
+    eval(&fx, &format!("(find-file {:?})", dir.path().join("b.txt")));
+    let tree = |fx: &Fixture| {
+        eval(
+            fx,
+            "(with-current-buffer \"*Project Tree*\" (buffer-string))",
+        )
+    };
+    fx.press("<f8>");
+    assert_eq!(eval(&fx, "(buffer-name)"), "\"b.txt\"");
+    assert!(
+        tree(&fx).ends_with("/\\n+ src/\\n  b.txt\""),
+        "{}",
+        tree(&fx)
+    );
+    // 移って, ディレクトリを開き, ファイルを開く
+    eval(&fx, "(project-tree-focus)");
+    assert_eq!(eval(&fx, "(buffer-name)"), "\"*Project Tree*\"");
+    fx.press("n RET");
+    assert!(tree(&fx).contains("- src/\\n    a.txt"), "{}", tree(&fx));
+    fx.press("g n RET");
+    assert_eq!(fx.text(), "inside\n");
+    eval(&fx, "(project-tree-focus)");
+    fx.press("p b");
+    assert!(!tree(&fx).contains("a.txt"), "{}", tree(&fx));
+    fx.press("f f");
+    assert!(!tree(&fx).contains("a.txt"), "{}", tree(&fx));
+    // 根の行には, ファイルが無い
+    eval(&fx, "(goto-char (point-min))");
+    fx.press("RET");
+    assert!(fx.app.message().contains("No file on this line"));
+    fx.press("q");
+    assert_ne!(eval(&fx, "(buffer-name)"), "\"*Project Tree*\"");
+    fx.press("<f8>");
+    assert_eq!(eval(&fx, "(length (window-list))"), "1");
+    eval(
+        &fx,
+        &format!("(project-tree-set-root {:?})", dir.path().join("src")),
+    );
+    assert!(tree(&fx).contains("  a.txt"), "{}", tree(&fx));
+}

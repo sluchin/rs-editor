@@ -208,7 +208,12 @@ describe('MarkdownViewer', () => {
       <MarkdownViewer title="a.html" text="<h1>Hi</h1>" file="/w/a.html" onClose={vi.fn()} />,
     )
     const frame = view.container.querySelector('iframe') as HTMLIFrameElement
-    expect(frame.getAttribute('sandbox')).toBe('')
+    expect(frame.getAttribute('sandbox')).toBe('allow-same-origin')
+    // 中の右クリックでは, WebView の標準のメニューを出さない
+    fireEvent.load(frame)
+    const menu = new MouseEvent('contextmenu', { cancelable: true, bubbles: true })
+    frame.contentDocument?.body.dispatchEvent(menu)
+    expect(menu.defaultPrevented).toBe(true)
     expect(frame.getAttribute('srcdoc')).toContain('<h1>Hi</h1>')
     expect(frame.getAttribute('srcdoc')).toContain('Content-Security-Policy')
     expect(view.container.querySelector('.markdown-viewer-body')).toBeNull()

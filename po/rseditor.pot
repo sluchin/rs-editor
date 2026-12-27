@@ -9116,6 +9116,88 @@ msgid ""
 "ARGS is optionally the argument that turns the mode on or off."
 msgstr ""
 
+#: lisp/project-tree.scm
+msgctxt "variable:project-tree-window-width"
+msgid "The width of the window of the project tree."
+msgstr ""
+
+#: lisp/project-tree.scm
+msgctxt "variable:project-tree--root"
+msgid "The root directory of the tree, ending with a slash."
+msgstr ""
+
+#: lisp/project-tree.scm
+msgctxt "variable:project-tree--open"
+msgid "The directories that are open in the tree."
+msgstr ""
+
+#: lisp/project-tree.scm
+msgctxt "variable:project-tree--entries"
+msgid "The file of each line of the tree, from the first line after the root."
+msgstr ""
+
+#: lisp/project-tree.scm
+msgctxt "function:project-tree--resolve"
+msgid "Return the root of the tree for DIRECTORY (\"\" means the project of the current buffer)."
+msgstr ""
+
+#: lisp/project-tree.scm
+msgctxt "function:project-tree--list"
+msgid "Return a list of (FILE DEPTH DIRECTORY?) for the files under DIRECTORY, the directories first."
+msgstr ""
+
+#: lisp/project-tree.scm
+msgctxt "function:project-tree--line"
+msgid "Return the line of ENTRY of the tree."
+msgstr ""
+
+#: lisp/project-tree.scm
+msgctxt "function:project-tree--draw"
+msgid "Draw the tree in the current buffer, keeping the line of point."
+msgstr ""
+
+#: lisp/project-tree.scm
+msgctxt "function:project-tree--window"
+msgid "Return the window showing the tree, or #f."
+msgstr ""
+
+#: lisp/project-tree.scm
+msgctxt "function:project-tree--show"
+msgid ""
+"Show the tree in a new window on the left and select it.\n"
+"Return the window that now shows the buffer that was selected."
+msgstr ""
+
+#: lisp/project-tree.scm
+msgctxt "function:project-tree-text"
+msgid "Show or hide the tree window as MODE (`toggle', `focus' or `set') says, with DIRECTORY as the root."
+msgstr ""
+
+#: lisp/project-tree.scm
+msgctxt "function:project-tree--entry"
+msgid "Return the entry of the line of point, or signal an error."
+msgstr ""
+
+#: lisp/project-tree.scm
+msgctxt "function:project-tree-visit"
+msgid "Open or close the directory of this line, or visit its file in another window."
+msgstr ""
+
+#: lisp/project-tree.scm
+msgctxt "function:project-tree-close-directory"
+msgid "Close the directory of this line."
+msgstr ""
+
+#: lisp/project-tree.scm
+msgctxt "function:project-tree-revert"
+msgid "Read the directories of the tree again."
+msgstr ""
+
+#: lisp/project-tree.scm
+msgctxt "function:project-tree-quit"
+msgid "Leave the tree and return to the other window."
+msgstr ""
+
 #: lisp/project.scm
 msgctxt "variable:project-vc-markers"
 msgid "The names whose presence in a directory makes the directory the root of a project."
@@ -14220,6 +14302,25 @@ msgid ""
 "`project-default-root' if that is set, and otherwise the root of the project of the current buffer\n"
 "(the directory with .git).\n"
 "Set it in the init file, for example (set! project-tree-default-root \"~/src\")."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "function:get-buffer-window"
+msgid ""
+"Return a window showing the buffer NAME, or #f.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "variable:project-tree-in-window"
+msgid "Non-nil means that the project tree is shown in a window, as on the terminal."
+msgstr ""
+
+#: lisp/window.scm
+msgctxt "function:project-tree--toggle"
+msgid ""
+"Show or hide the project tree as MODE says with DIRECTORY as the root.\n"
+"On the terminal, the tree is shown in a window instead of the side bar."
 msgstr ""
 
 #: lisp/window.scm

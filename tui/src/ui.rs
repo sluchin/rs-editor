@@ -703,7 +703,8 @@ impl LoopUi for UiHost {
 
 /// 選んでいる窓の, 本文の行の数 (モードラインは含まない).
 fn body_height(editor: &Editor, state: &UiState) -> usize {
-    let rows = state.screen.size().0.saturating_sub(1);
+    let size = state.screen.size().0;
+    let rows = size.saturating_sub(1 + crate::render::tab_rows(editor, size));
     let height = editor
         .layout()
         .rects(rseditor_core::window::FULL)
