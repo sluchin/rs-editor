@@ -84,4 +84,11 @@ describe('ModeLine Component (バッファの数)', () => {
     )
     expect(container.textContent).toContain('[2/3]')
   })
+
+  it('shows the additional information after the mode', () => {
+    const { container } = render(
+      <ModeLine bufferName="a" modified={false} cursor={{ line: 1, column: 1 }} info="[foo]" />,
+    )
+    expect(container.textContent).toContain('(Scheme) [foo]')
+  })
 })

@@ -741,6 +741,7 @@ function App() {
                     readOnly={b.read_only}
                     cursor={{ line: line.number, column: w.point - line.from + 1 }}
                     mode={mode.name}
+                    info={b.mode_line_info}
                     lineNumber={b.minor_modes.includes('line-number')}
                     columnNumber={b.minor_modes.includes('column-number')}
                     bufferCount={frame.buffers.length}

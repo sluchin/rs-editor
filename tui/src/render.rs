@@ -291,7 +291,11 @@ fn mode_line(buffer: &Buffer, line_number: bool, width: usize) -> String {
     } else {
         String::new()
     };
-    let text = format!("-:{flag}-  {}   {place}({mode}) ", buffer.name());
+    let mut text = format!("-:{flag}-  {}   {place}({mode}) ", buffer.name());
+    if !buffer.mode_line_info().is_empty() {
+        text.push_str(buffer.mode_line_info());
+        text.push(' ');
+    }
     let used: usize = text.chars().map(char_width).sum();
     format!("{text}{}", "-".repeat(width.saturating_sub(used)))
 }

@@ -148,4 +148,6 @@ pub const EDITOR_FILES: &[(&str, &str)] = &[
         include_str!("../../../lisp/user-commands.scm"),
     ),
     ("lisp/emoji.scm", include_str!("../../../lisp/emoji.scm")),
+    ("lisp/lookup.scm", include_str!("../../../lisp/lookup.scm")),
+    ("lisp/cscope.scm", include_str!("../../../lisp/cscope.scm")),
 ];

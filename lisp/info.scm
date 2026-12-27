@@ -121,9 +121,10 @@ ARGS is ignored."
   (info--show "emacs" #f)
   #f)
 
-(define (info--goto-index-entry name)
-  "In the Emacs manual, go to the node of the index entry NAME."
-  (info--show "emacs" #f)
+(define (info--goto-index-entry name . manual)
+  "In the Emacs manual, go to the node of the index entry NAME.
+MANUAL is optionally another manual."
+  (info--show (if (pair? manual) (car manual) "emacs") #f)
   (goto-char (point-min))
   (if (not (re-search-forward (string-append "^\\* " (regexp-quote name) ":[ \t]+\\([^.\n]+\\)\\.") #f #t))
       (user-error "Couldn't find documentation for %s" name))

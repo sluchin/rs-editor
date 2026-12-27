@@ -1555,6 +1555,10 @@ impl<U: Host> EditorHost<U> {
                 };
                 Value::Number(b.delete_mark_ring(p) as f64)
             }
+            "set-mode-line-info" => {
+                b.set_mode_line_info(text(op, args, 0)?);
+                Value::Nil
+            }
             "toggle-line-mark" => {
                 let p = pos(op, args, 0)?;
                 Value::Boolean(b.toggle_line_mark(p))

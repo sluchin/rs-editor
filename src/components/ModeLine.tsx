@@ -24,6 +24,8 @@ interface ModeLineProps {
   cursor: CursorInfo
   /** メジャーモードの名前. 省くと `Scheme`. */
   mode?: string
+  /** モードの後に足す文字. */
+  info?: string
   /** 行を出すなら `true` (`line-number-mode`. 省くと `true`). */
   lineNumber?: boolean
   /** 桁を出すなら `true` (`column-number-mode`. 省くと `true`). */
@@ -48,6 +50,7 @@ export default function ModeLine({
   readOnly = false,
   cursor,
   mode = 'Scheme',
+  info = '',
   lineNumber = true,
   columnNumber = true,
   bufferCount = 1,
@@ -63,7 +66,7 @@ export default function ModeLine({
   return (
     <div className={active ? 'mode-line' : 'mode-line mode-line-inactive'}>
       -:{status}- {bufferName}
-      {bufferIndicator} All {position ? `${position} ` : ''}({mode})
+      {bufferIndicator} All {position ? `${position} ` : ''}({mode}){info ? ` ${info}` : ''}
     </div>
   )
 }

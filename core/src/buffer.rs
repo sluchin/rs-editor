@@ -103,6 +103,8 @@ pub struct Buffer {
     rectangle_mark: bool,
     /// 行の印 `=>` を出す位置 (Emacs の `overlay-arrow-position`).
     overlay_arrow: Option<usize>,
+    /// モードラインに足す文字 (`which-function-mode` の関数の名前).
+    mode_line_info: String,
     /// 目印を付けた行の位置 (`bm-toggle`. 行の始めの位置. 本文を書き換えると追う).
     line_marks: Vec<usize>,
     /// 文字の大きさの段 (Emacs の `text-scale-mode-amount`. 0 は元の大きさ).
@@ -217,6 +219,7 @@ impl Buffer {
             mark_active: false,
             rectangle_mark: false,
             overlay_arrow: None,
+            mode_line_info: String::new(),
             line_marks: Vec::new(),
             text_scale: 0,
             minor_modes: BTreeSet::new(),
@@ -408,6 +411,16 @@ impl Buffer {
     /// 行の印を出す位置を決めます (`None` なら出さない).
     pub fn set_overlay_arrow(&mut self, pos: Option<usize>) {
         self.overlay_arrow = pos;
+    }
+
+    /// モードラインに足す文字.
+    pub fn mode_line_info(&self) -> &str {
+        &self.mode_line_info
+    }
+
+    /// モードラインに足す文字を決めます.
+    pub fn set_mode_line_info(&mut self, text: &str) {
+        self.mode_line_info = text.to_string();
     }
 
     /// 目印を付けた行の位置 (前からの順. 同じ行は 1 つ).

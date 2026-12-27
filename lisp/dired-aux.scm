@@ -415,11 +415,10 @@ ARGS is ignored."
 
 (define-command (dired-do-man)
   "In Dired, run `man' on this file."
-  (let* ((file (dired--file-for-visit))
-         (result (call-shell-command (string-append "MANWIDTH=80 man -l " (shell-quote-argument file)
-                                                    " 2>&1 | col -b")
-                                     #f (dired--directory))))
-    (dired-aux--show-output (format "*Man %s*" (dired--base-name file)) (cadr result))
+  (let ((file (dired--file-for-visit)))
+    (man--show (dired--base-name file)
+               (string-append "MANWIDTH=80 " manual-program " -l " (shell-quote-argument file) " 2>&1 | col -b")
+               (dired--directory))
     #f))
 
 (define-command (dired-do-info)

@@ -94,6 +94,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("delete-mark-ring-position", &[Kind::Any], 1),
     ("toggle-line-mark", &[Kind::Number], 1),
     ("line-marks", &[], 0),
+    ("set-mode-line-info", &[Kind::Text], 1),
     ("deactivate-mark", &[], 0),
     ("region-beginning", &[], 0),
     ("region-end", &[], 0),

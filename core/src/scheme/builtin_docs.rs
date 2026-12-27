@@ -203,6 +203,7 @@ LAZY true: the text is read-only after the first change of its line (the change 
     ("set-major-mode-name", "Set the name of the major mode of the current buffer.\n\n(set-major-mode-name NAME)"),
     ("set-mark-position", "Set the position of the mark to POSITION.\n\n(set-mark-position POSITION)"),
     ("set-match-data", "Set internal data on last search match from elements of LIST.\n\n(set-match-data list)\n\nUnlike Emacs, the argument RESEAT is not supported."),
+    ("set-mode-line-info", "Show TEXT in the mode line of the current buffer, after the mode.\n\n(set-mode-line-info TEXT)"),
     ("set-overlay-arrow", "Mark the line at POSITION with `=>' in the current buffer, or remove the mark with #f.\n\n(set-overlay-arrow POSITION)"),
     ("set-preview-overlays", "Show each (FROM TO STRING) of OVERLAYS in the current buffer: STRING in place of the text from FROM to TO, without changing the buffer.\n\n(set-preview-overlays overlays)"),
     ("set-rectangle-mark", "Treat the region as a rectangle (VALUE true) or as ordinary text (VALUE false).\n\n(set-rectangle-mark VALUE)"),
