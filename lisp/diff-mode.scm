@@ -57,7 +57,7 @@
   "Visit the file of the hunk at point, at the line of point."
   (let* ((source (diff-mode--source-line))
          (file (car source))
-         (root (vc--root (dired--default-directory))))
+         (root (if (equal? (buffer-name) "*vc-diff*") vc--dir (vc--root (vc--directory)))))
     (find-file-other-window (if (and root (not (file-exists? file))) (string-append root file) file))
     (goto-char (point-min))
     (forward-line (- (cadr source) 1))

@@ -103,6 +103,7 @@ fn test_dir_register_and_revert() {
         "(goto-char (point-min)) (forward-line 5) (vc-dir-unmark)",
     );
     assert!(!fx.text().contains('*'), "{}", fx.text());
+    eval(&fx, "(goto-char (point-min)) (forward-line 5)");
     fx.feed("y");
     eval(&fx, "(vc-revert)");
     assert_eq!(

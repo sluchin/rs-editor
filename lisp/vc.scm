@@ -35,6 +35,10 @@ INPUT is optionally the standard input."
     (unless (equal? (car result) 0) (error "%s" (string-trim (cadr result))))
     (cadr result)))
 
+(define (vc--directory)
+  "Return the absolute directory of the current buffer."
+  (expand-file-name (dired--default-directory)))
+
 (define (vc--root directory)
   "Return the root of the Git repository of DIRECTORY, ending with a slash, or #f."
   (let ((result (vc--git-status directory (list "rev-parse" "--show-toplevel"))))
@@ -42,7 +46,7 @@ INPUT is optionally the standard input."
 
 (define (vc--required-root)
   "Return the root of the repository of the current buffer, or signal an error."
-  (or (if (and vc--dir (string-prefix? "*vc-" (buffer-name))) vc--dir (vc--root (dired--default-directory)))
+  (or (if (and vc--dir (string-prefix? "*vc-" (buffer-name))) vc--dir (vc--root (vc--directory)))
       (error "Not in a Git repository")))
 
 (define (vc--lines text)
@@ -89,6 +93,7 @@ INPUT is optionally the standard input."
     (if (equal? output "")
         (message "%s" empty)
         (begin
+          (set! vc--dir (vc--root directory))
           (vc--buffer "*vc-diff*" output)
           (diff-mode)))))
 
@@ -140,9 +145,9 @@ INPUT is optionally the standard input."
 
 (define-command (vc-next-action)
   "Do the next version control step for the file: register it, or commit its changes."
-  (if (not (vc--root (dired--default-directory)))
+  (if (not (vc--root (vc--directory)))
       (when (y-or-n-p "Create a Git repository here? ")
-        (vc--git (dired--default-directory) (list "init"))
+        (vc--git (vc--directory) (list "init"))
         (message "Repository created"))
       (begin
         (vc--save)
@@ -389,7 +394,7 @@ ARGS is optionally the start and the end."
 (define-command (vc-dir . args)
   "Show the status of the files of the repository of DIRECTORY in *vc-dir*.
 ARGS is optionally the directory."
-  (let ((root (or (vc--root (if (pair? args) (car args) (dired--default-directory)))
+  (let ((root (or (vc--root (if (pair? args) (car args) (vc--directory)))
                   (error "Not in a Git repository"))))
     (set! vc--dir root)
     (set! vc--dir-marked '())

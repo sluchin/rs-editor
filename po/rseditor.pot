@@ -13880,6 +13880,11 @@ msgid ""
 msgstr ""
 
 #: lisp/vc.scm
+msgctxt "function:vc--directory"
+msgid "Return the absolute directory of the current buffer."
+msgstr ""
+
+#: lisp/vc.scm
 msgctxt "function:vc--root"
 msgid "Return the root of the Git repository of DIRECTORY, ending with a slash, or #f."
 msgstr ""
