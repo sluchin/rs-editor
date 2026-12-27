@@ -446,17 +446,31 @@ pub fn render_with(
             .into_iter()
             .map(|pos| buffer.line_of_position(pos))
             .collect();
+        let misspellings = editor.misspellings(buffer);
         let mut row = 0;
         let mut line = *top;
         while row < text_rows && line < buffer.line_count() {
             let visual = visual_line(buffer, line);
             let text = &visual.text;
             // 隠した文字を除いた行は, 強調や字句の位置が合わないので, 使わない
+            let highlighted = || {
+                let start = buffer.line_start_position(line);
+                let end = start + text.chars().count();
+                let mut spans = buffer.highlighted_spans(line);
+                let first = misspellings.partition_point(|&(_, to)| to <= start);
+                let wrong = misspellings[first..].iter();
+                spans.extend(
+                    wrong
+                        .take_while(|&&(from, _)| from < end)
+                        .map(|&(from, to)| (from - start, to - start)),
+                );
+                spans
+            };
             let (marks, tokens) = if visual.changed {
                 (Vec::new(), Vec::new())
             } else {
                 (
-                    wrap_marks(text, wrap_width, &buffer.highlighted_spans(line)),
+                    wrap_marks(text, wrap_width, &highlighted()),
                     wrap_tokens(text, wrap_width, &buffer.line_token_spans(line)),
                 )
             };

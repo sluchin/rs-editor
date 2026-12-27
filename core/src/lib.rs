@@ -28,6 +28,7 @@ pub mod scmfmt;
 pub mod scmlint;
 pub mod search;
 pub mod sexp;
+pub mod spell;
 pub mod startup;
 pub mod syntax;
 pub mod window;

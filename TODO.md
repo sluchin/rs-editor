@@ -793,15 +793,14 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 #### 外のツールと大きなモード
 
 - [ ] `shell`, `eshell`, `term`。
-- [ ] `M-$` (ispell-word), `flyspell-mode`: 綴り。
+- [x] 綴り: `M-$` (ispell-word)、`ispell`、`ispell-region`、`ispell-buffer`、`ispell-change-dictionary`、`flyspell-mode`、`flyspell-prog-mode` (`lisp/ispell.scm`。`aspell`、`ispell`、`hunspell` のどれかを使う)。`flyspell-mode` は、入力が 1 秒止まるたびに新しい語を確かめる (Emacs は語を打ち終えるたび)。
 - [ ] `C-x *` (calc), `calendar`, `C-x m` (compose-mail), `eww`, `M-s M-w` (eww-search-words)。
 - [x] フレームを OS の別ウィンドウで開く (画面のアプリ。ターミナルは 1 度に 1 つのフレームを出す)。
 
 順序は次のとおり。
 
-1. 綴り: `aspell -a` を動かして `ispell-word` を作り、次に `flyspell-mode` を足す。
-2. `shell`: 下のターミナル (`rs-pty` と xterm.js) を開くコマンドにする。バッファに出力を取り込む `eshell` と `term` は、そのあと。
-3. `calendar`、`calc`、`compose-mail`、`eww`: それぞれ独立した Phase にする。
+1. `shell`: 下のターミナル (`rs-pty` と xterm.js) を開くコマンドにする。バッファに出力を取り込む `eshell` と `term` は、そのあと。
+2. `calendar`、`calc`、`compose-mail`、`eww`: それぞれ独立した Phase にする。
 
 #### 作りと画面の拡張
 

@@ -116,7 +116,7 @@ pub struct BufferFrame {
     pub highlights: Vec<HighlightFrame>,
     /// 表示だけを置き換える範囲 (`string-rectangle` の入力中の結果).
     pub previews: Vec<PreviewFrame>,
-    /// シンタックスハイライトの字句 (言語があるバッファで, ウィンドウに出しているものだけ).
+    /// シンタックスハイライトの字句と, 綴りの誤りの語 (`misspelled`). ウィンドウに出しているバッファだけ.
     pub tokens: Vec<TokenFrame>,
     /// メジャーモードの情報 (モードラインの名前, Lisp の方言, 字下げ).
     pub mode: ModeInfo,
@@ -288,6 +288,12 @@ fn view_frame(
     let global_modes = editor.global_modes();
     let mut buffers = Vec::new();
     for name in names {
+        let misspellings = if view.shows(name) {
+            let buffer = editor.get_buffer(name).expect("listed buffer");
+            editor.misspellings(buffer)
+        } else {
+            Default::default()
+        };
         let buffer = editor.get_buffer_mut(name).expect("listed buffer");
         let (text, changes) = if view.shows(name) {
             match (&taken[name], sent.insert(name.clone())) {
@@ -354,6 +360,12 @@ fn view_frame(
                         to: buffer.utf16_position(span.end),
                         kind: span.kind.name(),
                     })
+                    // 誤りの語は, ほかの字句と重なってよい字句として送る (`flyspell-mode`)
+                    .chain(misspellings.iter().map(|&(from, to)| TokenFrame {
+                        from: buffer.utf16_position(from),
+                        to: buffer.utf16_position(to),
+                        kind: "misspelled",
+                    }))
                     .collect()
             } else {
                 Vec::new()

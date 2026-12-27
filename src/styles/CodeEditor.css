@@ -352,6 +352,12 @@
   background: #668b8b;
 }
 
+/* 綴りの誤りの語 (flyspell-mode) */
+.code-editor-container .cm-tok-misspelled {
+  text-decoration: underline wavy #d1242f;
+  text-decoration-skip-ink: none;
+}
+
 /* 目印を付けた行 (bm-toggle) */
 .code-editor-container .cm-line.cm-line-mark {
   box-shadow: inset 4px 0 0 #e0a030;

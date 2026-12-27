@@ -176,7 +176,6 @@ rs-editor が、Emacs の初期状態 (`emacs -Q`) の機能のうち、実装�
 | `C-x C-+` / `C-x C--` | text-scale-adjust | 文字の大きさ |
 | - | shell / eshell / compile / rgrep | 外部のプログラム (`grep` は、実装済み) |
 | `C-x v ...` | vc-* | バージョン管理 |
-| `M-$` | ispell-word | 綴りの確かめ |
 
 ---
 

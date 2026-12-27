@@ -8491,6 +8491,284 @@ msgstr ""
 "C-x 8 の後に打ったキーが表す文字を入れる (C-x 8 ' e なら é).\n"
 "表は `iso-transl--table'."
 
+#: lisp/ispell.scm
+msgctxt "variable:ispell-program-name"
+msgid ""
+"Program that checks the spelling: aspell, ispell, hunspell or a path to one of them.\n"
+"If it is #f, the first of these that is installed is used."
+msgstr ""
+"綴りを確かめるプログラム: aspell, ispell, hunspell か, そのどれかへのパス.\n"
+"#f なら, 入っているもののうち, この順で始めのものを使います."
+
+#: lisp/ispell.scm
+msgctxt "variable:ispell-dictionary"
+msgid ""
+"Name of the dictionary to use, or #f for the default dictionary of the program.\n"
+"If the program has no dictionary for the language of the environment, \"en\" is used."
+msgstr ""
+"使う辞書の名前. #f ならプログラムの既定の辞書.\n"
+"環境の言語の辞書がプログラムに無ければ, \"en\" を使います."
+
+#: lisp/ispell.scm
+msgctxt "variable:ispell--fallback-dictionary"
+msgid "The dictionary used in place of the default one, when the program has none for the language."
+msgstr "言語の辞書がプログラムに無いとき, 既定の辞書の代わりに使う辞書."
+
+#: lisp/ispell.scm
+msgctxt "variable:ispell--accepted"
+msgid "The words accepted for this session with `a' in `ispell-word'."
+msgstr "`ispell-word' の `a' で, このセッションの間だけ受け入れた語."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--program"
+msgid "Return the program that checks the spelling, or signal an error."
+msgstr "綴りを確かめるプログラムを返します. 無ければエラーにします."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--kind"
+msgid "Return the kind of the spelling checker as a string: aspell, hunspell or ispell."
+msgstr "綴りを確かめるプログラムの種類を文字列で返します: aspell, hunspell, ispell のどれか."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--try"
+msgid ""
+"Run the spelling checker with the argument MODE and the text INPUT.  Return (CODE OUTPUT).\n"
+"DICTIONARY is the name of the dictionary, or #f."
+msgstr ""
+"綴りを確かめるプログラムを, 引数 MODE と本文 INPUT で動かします. (CODE OUTPUT) を返します.\n"
+"DICTIONARY は辞書の名前か #f."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--run"
+msgid "Run the spelling checker with the argument MODE and the text INPUT, and return its output."
+msgstr "綴りを確かめるプログラムを, 引数 MODE と本文 INPUT で動かし, 出力を返します."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--lines"
+msgid "Return WORDS as the lines of a text, each after PREFIX."
+msgstr "WORDS を, それぞれの前に PREFIX を付けた行にした文字列を返します."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--learn"
+msgid "Ask the spelling checker about WORDS and record which of them are correct."
+msgstr "WORDS を綴りのプログラムに聞き, どれが正しいかを記録します."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--suggestions"
+msgid "Return the list of the words that may replace WORD, or #t if WORD is correct."
+msgstr "WORD の代わりになる語のリストを返します. WORD が正しければ #t."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--insert-word"
+msgid "Put WORD in the personal dictionary."
+msgstr "WORD を個人の辞書に入れます."
+
+#: lisp/ispell.scm
+msgctxt "variable:ispell--command-keys"
+msgid "The keys that are commands in the spelling choices, so they are not used for the choices."
+msgstr "綴りの候補を選ぶときのコマンドのキー. 候補には使いません."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--choices"
+msgid "Return a list of (KEY WORD) for WORDS.  The keys are the characters from 0 on that are not commands."
+msgstr "WORDS から (KEY WORD) のリストを返します. キーは, 0 から後ろの文字のうち, コマンドでないものです."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--show-choices"
+msgid "Show the CHOICES, a list of (KEY WORD), in the *Choices* buffer in another window."
+msgstr "(KEY WORD) のリスト CHOICES を, 別のウィンドウの *Choices* バッファに出します."
+
+#: lisp/ispell.scm
+msgctxt "variable:ispell--help"
+msgid "The help text for the keys of the spelling choices."
+msgstr "綴りの候補を選ぶときのキーの説明."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--read-choice"
+msgid ""
+"Read what to do with WORD, whose CHOICES are a list of (KEY REPLACEMENT).\n"
+"Return #f to leave it, exit, stop, or (REPLACEMENT EVERYWHERE)."
+msgstr ""
+"WORD をどうするかを読みます. 候補 CHOICES は (KEY REPLACEMENT) のリスト.\n"
+"そのままなら #f, ほかは exit か stop か (REPLACEMENT EVERYWHERE) を返します."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--ask"
+msgid ""
+"Show the suggestions for WORD, between START and END, and do what the user chooses.\n"
+"Return the position after the word, exit or stop."
+msgstr ""
+"START と END の間の WORD の候補を出し, 選ばれたことをします.\n"
+"語の後ろの位置か, exit か stop を返します."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--replace-everywhere"
+msgid "Replace WORD with REPLACEMENT in the rest of the buffer, asking for each one."
+msgstr "バッファの残りの WORD を, 1 つずつ聞きながら REPLACEMENT に置き換えます."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell-word"
+msgid ""
+"Check the spelling of the word under or before the cursor.\n"
+"If it is not in the dictionary, show the possible corrections and read a key that chooses one.\n"
+"If the region is active, check all the words in it."
+msgstr ""
+"カーソルの下か前の語の綴りを確かめます.\n"
+"辞書に無ければ, 直す候補を出し, キーを読んで選びます.\n"
+"リージョンが活性なら, その中の全ての語を確かめます."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--check-region"
+msgid "Check the words between START and END one after another.  Return #t if it was not stopped."
+msgstr "START と END の間の語を順に確かめます. 途中でやめなければ #t を返します."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--check"
+msgid "Check the words between START and END, called NAME in the messages, and return to where point was."
+msgstr "START と END の間の語を確かめ, カーソルを元の所に戻します. NAME はメッセージに出す名前."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell-region"
+msgid ""
+"Check the spelling of the words in the region.\n"
+"ARGS is optionally the start and the end."
+msgstr ""
+"リージョンの中の語の綴りを確かめます.\n"
+"ARGS は, 省略できる, 始めと終わり."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell-buffer"
+msgid "Check the spelling of the words in the buffer."
+msgstr "バッファの中の語の綴りを確かめます."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell"
+msgid "Check the spelling of the words in the region if it is active, else in the buffer."
+msgstr "リージョンが活性ならその中の, でなければバッファの語の綴りを確かめます."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell-change-dictionary"
+msgid ""
+"Use another dictionary to check the spelling.  An empty name means the default dictionary.\n"
+"ARGS is optionally the name of the dictionary."
+msgstr ""
+"綴りを確かめる辞書を変えます. 空の名前は既定の辞書です.\n"
+"ARGS は, 省略できる, 辞書の名前."
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--dictionaries"
+msgid "Return the list of the names of the dictionaries, if the program can tell them."
+msgstr "プログラムが答えられれば, 辞書の名前のリストを返します."
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell--prog-p"
+msgid "Return true if only the comments and the strings of the current buffer are checked."
+msgstr "今のバッファの注釈と文字列だけを確かめるなら真を返します."
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell--check"
+msgid ""
+"Ask about the words of the current buffer that are not known yet.\n"
+"A word that ends at the position SKIP is left out.  Return true if there were such words."
+msgstr ""
+"今のバッファの, まだ分からない語を確かめます.\n"
+"位置 SKIP で終わる語は除きます. そのような語があれば真を返します."
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-tick"
+msgid ""
+"Check the new words of the buffers in Flyspell mode.\n"
+"The word being typed is left out.  Return the number of the buffers that had new words."
+msgstr ""
+"Flyspell モードのバッファの新しい語を確かめます.\n"
+"打っている途中の語は除きます. 新しい語のあったバッファの数を返します."
+
+#: lisp/ispell.scm
+msgctxt "variable:flyspell--keys"
+msgid "The keys of Flyspell mode."
+msgstr "Flyspell モードのキー."
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell--set"
+msgid ""
+"Turn Flyspell mode of the current buffer on if ON is true, else off.\n"
+"PROG true means that only the comments and the strings are checked."
+msgstr ""
+"ON が真なら今のバッファの Flyspell モードを入れ, でなければ切ります.\n"
+"PROG が真なら, 注釈と文字列だけを確かめます."
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell--mode"
+msgid ""
+"Turn Flyspell mode on or off for ARGS, like a minor mode command.\n"
+"PROG true means that only the comments and the strings are checked.  LABEL is the name in the message."
+msgstr ""
+"副モードのコマンドのように, ARGS に従って Flyspell モードを入れるか切ります.\n"
+"PROG が真なら, 注釈と文字列だけを確かめます. LABEL はメッセージに出す名前."
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-mode"
+msgid ""
+"Toggle Flyspell mode in the current buffer: underline the words that are not in the dictionary.\n"
+"ARGS is optionally the argument that turns the mode on or off."
+msgstr ""
+"今のバッファの Flyspell モードを入れるか切ります: 辞書に無い語に下線を引きます.\n"
+"ARGS は, 省略できる, モードを入れるか切るかの引数."
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-prog-mode"
+msgid ""
+"Toggle Flyspell mode for the comments and the strings of a program.\n"
+"ARGS is optionally the argument that turns the mode on or off."
+msgstr ""
+"プログラムの注釈と文字列だけの Flyspell モードを入れるか切ります.\n"
+"ARGS は, 省略できる, モードを入れるか切るかの引数."
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-buffer"
+msgid "Check the whole buffer and underline the words that are not in the dictionary."
+msgstr "バッファの全体を確かめ, 辞書に無い語に下線を引きます."
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-goto-next-error"
+msgid "Go to the next word that is not in the dictionary, going on from the beginning after the last one."
+msgstr "辞書に無い次の語へ移ります. 最後の語の次は始めに戻ります."
+
+#: lisp/ispell.scm
+msgctxt "variable:flyspell--correction"
+msgid "The state of `flyspell-auto-correct-word': (START END WORDS), where WORDS are the ones to try next."
+msgstr "`flyspell-auto-correct-word' の状態: (START END WORDS). WORDS は, 次に試す語."
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell--correct"
+msgid "Replace the word of PLACE, (START END WORD), with its first suggestion, and remember the others."
+msgstr "PLACE (START END WORD) の語を始めの候補に置き換え, ほかの候補を覚えます."
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell--replace"
+msgid "Replace the text between START and END with the first of WORDS, keeping point at its place."
+msgstr "START と END の間の文字を WORDS の始めの語に置き換えます. カーソルはその所に残します."
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell--repeat-p"
+msgid "Return true if the last command is one of COMMANDS and the word that it put is still in its place."
+msgstr "直前のコマンドが COMMANDS のどれかで, それが入れた語がまだその所にあれば真を返します."
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-auto-correct-word"
+msgid "Correct the word at point with the first suggestion; again, with the next one."
+msgstr "カーソルの所の語を始めの候補に直します. 続けて動かすと, 次の候補にします."
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-auto-correct-previous-word"
+msgid "Correct the last misspelled word before point with the first suggestion; again, with the next one."
+msgstr "カーソルより前の最後の誤りの語を, 始めの候補に直します. 続けて動かすと, 次の候補にします."
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-correct-word-before-point"
+msgid "Choose a correction for the word at or before point."
+msgstr "カーソルの所か前の語の直し方を選びます."
+
 #: lisp/kmacro.scm
 msgctxt "variable:kmacro-ring"
 msgid "The keyboard macros before the last one, the newest first.  Each is (KEYS COUNTER FORMAT)."
@@ -21187,6 +21465,70 @@ msgstr "M-s "
 msgid "No thing"
 msgstr "対象がありません"
 
+#: lisp/ispell.scm
+msgid "No spelling checker is installed (aspell, ispell or hunspell)"
+msgstr "綴りを確かめるプログラム (aspell, ispell, hunspell) が入っていません"
+
+#: lisp/ispell.scm
+msgid "Insert: "
+msgstr "辞書に入れる語: "
+
+#: lisp/ispell.scm
+msgid "Replacement for: "
+msgstr "置き換える語: "
+
+#: lisp/ispell.scm
+msgid "No word found to check!"
+msgstr "確かめる語がありません"
+
+#: lisp/ispell.scm
+msgid "%s is correct"
+msgstr "%s は正しい綴りです"
+
+#: lisp/ispell.scm
+msgid "Spell-checking %s using %s with %s dictionary..."
+msgstr "%s の綴りを %s と辞書 %s で確かめています..."
+
+#: lisp/ispell.scm
+msgid "Spell-checking %s...done"
+msgstr "%s の綴りを確かめています...終わりました"
+
+#: lisp/ispell.scm
+msgid "Spell-checking stopped"
+msgstr "綴りの確認をやめました"
+
+#: lisp/ispell.scm
+msgid "Use new dictionary (RET for default, SPC to complete): "
+msgstr "使う辞書 (RET で既定, SPC で補完): "
+
+#: lisp/ispell.scm
+msgid "Ispell dictionary set to %s"
+msgstr "辞書を %s にしました"
+
+#: lisp/ispell.scm
+msgid "Flyspell mode disabled: %s"
+msgstr "Flyspell モードを切りました: %s"
+
+#: lisp/ispell.scm
+msgid "%s enabled in current buffer"
+msgstr "このバッファの %s を有効にしました"
+
+#: lisp/ispell.scm
+msgid "%s disabled in current buffer"
+msgstr "このバッファの %s を無効にしました"
+
+#: lisp/ispell.scm
+msgid "Spell checking completed."
+msgstr "綴りを確かめました."
+
+#: lisp/ispell.scm
+msgid "No more miss-spelled word!"
+msgstr "誤りの語は, もうありません"
+
+#: lisp/ispell.scm
+msgid "No corrections for %s"
+msgstr "%s の直す候補はありません"
+
 #: lisp/kmacro.scm
 msgid "No other keyboard macros"
 msgstr "他のキーボードマクロはありません"
@@ -21296,16 +21638,8 @@ msgid "%s enabled"
 msgstr "%s を有効にしました"
 
 #: lisp/modes.scm
-msgid "%s enabled in current buffer"
-msgstr "このバッファの %s を有効にしました"
-
-#: lisp/modes.scm
 msgid "%s disabled"
 msgstr "%s を無効にしました"
-
-#: lisp/modes.scm
-msgid "%s disabled in current buffer"
-msgstr "このバッファの %s を無効にしました"
 
 #: lisp/modes.scm
 msgid "Visual-Line mode"
@@ -25043,6 +25377,69 @@ msgstr ""
 "WINDOW を左へ COLUMNS 桁ずらす (0 なら, 行の全体をまた見せる).\n"
 "\n"
 "(set-window-hscroll WINDOW COLUMNS)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:spelling-clear"
+msgid ""
+"Forget the words recorded by `spelling-record'.\n"
+"\n"
+"(spelling-clear)"
+msgstr ""
+"`spelling-record' が記録した語を忘れます.\n"
+"\n"
+"(spelling-clear)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:spelling-next-error"
+msgid ""
+"Return the first word between START and END that was recorded as incorrect: (BEGIN END WORD), or #f.\n"
+"PROG true means that only comments and strings are searched.\n"
+"\n"
+"(spelling-next-error START END &optional PROG)"
+msgstr ""
+"START と END の間の, 誤りと記録した始めの語を返します: (BEGIN END WORD) か #f.\n"
+"PROG が真なら, 注釈と文字列だけを探します.\n"
+"\n"
+"(spelling-next-error START END &optional PROG)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:spelling-record"
+msgid ""
+"Record WORDS, a list of strings, as correct words if CORRECT is true, else as misspelled words.\n"
+"Flyspell mode underlines the misspelled ones.\n"
+"\n"
+"(spelling-record WORDS CORRECT)"
+msgstr ""
+"文字列のリスト WORDS を, CORRECT が真なら正しい語, でなければ誤りの語として記録します.\n"
+"Flyspell モードは, 誤りの語に下線を引きます.\n"
+"\n"
+"(spelling-record WORDS CORRECT)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:spelling-unknown-words"
+msgid ""
+"Return the words between START and END that were not recorded by `spelling-record' yet.\n"
+"PROG true means that only comments and strings are searched.\n"
+"A word that ends at the position SKIP is left out.\n"
+"\n"
+"(spelling-unknown-words START END &optional PROG SKIP)"
+msgstr ""
+"START と END の間の, まだ `spelling-record' が記録していない語を返します.\n"
+"PROG が真なら, 注釈と文字列だけを探します.\n"
+"位置 SKIP で終わる語は除きます.\n"
+"\n"
+"(spelling-unknown-words START END &optional PROG SKIP)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:spelling-word-at"
+msgid ""
+"Return the word at POSITION, or the last one before it: (BEGIN END WORD), or #f.\n"
+"\n"
+"(spelling-word-at POSITION)"
+msgstr ""
+"POSITION の語か, その前の最後の語を返します: (BEGIN END WORD) か #f.\n"
+"\n"
+"(spelling-word-at POSITION)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:split-root-window"

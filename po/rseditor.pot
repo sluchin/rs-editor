@@ -7328,6 +7328,255 @@ msgid ""
 "The table is `iso-transl--table'."
 msgstr ""
 
+#: lisp/ispell.scm
+msgctxt "variable:ispell-program-name"
+msgid ""
+"Program that checks the spelling: aspell, ispell, hunspell or a path to one of them.\n"
+"If it is #f, the first of these that is installed is used."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "variable:ispell-dictionary"
+msgid ""
+"Name of the dictionary to use, or #f for the default dictionary of the program.\n"
+"If the program has no dictionary for the language of the environment, \"en\" is used."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "variable:ispell--fallback-dictionary"
+msgid "The dictionary used in place of the default one, when the program has none for the language."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "variable:ispell--accepted"
+msgid "The words accepted for this session with `a' in `ispell-word'."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--program"
+msgid "Return the program that checks the spelling, or signal an error."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--kind"
+msgid "Return the kind of the spelling checker as a string: aspell, hunspell or ispell."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--try"
+msgid ""
+"Run the spelling checker with the argument MODE and the text INPUT.  Return (CODE OUTPUT).\n"
+"DICTIONARY is the name of the dictionary, or #f."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--run"
+msgid "Run the spelling checker with the argument MODE and the text INPUT, and return its output."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--lines"
+msgid "Return WORDS as the lines of a text, each after PREFIX."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--learn"
+msgid "Ask the spelling checker about WORDS and record which of them are correct."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--suggestions"
+msgid "Return the list of the words that may replace WORD, or #t if WORD is correct."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--insert-word"
+msgid "Put WORD in the personal dictionary."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "variable:ispell--command-keys"
+msgid "The keys that are commands in the spelling choices, so they are not used for the choices."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--choices"
+msgid "Return a list of (KEY WORD) for WORDS.  The keys are the characters from 0 on that are not commands."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--show-choices"
+msgid "Show the CHOICES, a list of (KEY WORD), in the *Choices* buffer in another window."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "variable:ispell--help"
+msgid "The help text for the keys of the spelling choices."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--read-choice"
+msgid ""
+"Read what to do with WORD, whose CHOICES are a list of (KEY REPLACEMENT).\n"
+"Return #f to leave it, exit, stop, or (REPLACEMENT EVERYWHERE)."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--ask"
+msgid ""
+"Show the suggestions for WORD, between START and END, and do what the user chooses.\n"
+"Return the position after the word, exit or stop."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--replace-everywhere"
+msgid "Replace WORD with REPLACEMENT in the rest of the buffer, asking for each one."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell-word"
+msgid ""
+"Check the spelling of the word under or before the cursor.\n"
+"If it is not in the dictionary, show the possible corrections and read a key that chooses one.\n"
+"If the region is active, check all the words in it."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--check-region"
+msgid "Check the words between START and END one after another.  Return #t if it was not stopped."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--check"
+msgid "Check the words between START and END, called NAME in the messages, and return to where point was."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell-region"
+msgid ""
+"Check the spelling of the words in the region.\n"
+"ARGS is optionally the start and the end."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell-buffer"
+msgid "Check the spelling of the words in the buffer."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell"
+msgid "Check the spelling of the words in the region if it is active, else in the buffer."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell-change-dictionary"
+msgid ""
+"Use another dictionary to check the spelling.  An empty name means the default dictionary.\n"
+"ARGS is optionally the name of the dictionary."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:ispell--dictionaries"
+msgid "Return the list of the names of the dictionaries, if the program can tell them."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell--prog-p"
+msgid "Return true if only the comments and the strings of the current buffer are checked."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell--check"
+msgid ""
+"Ask about the words of the current buffer that are not known yet.\n"
+"A word that ends at the position SKIP is left out.  Return true if there were such words."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-tick"
+msgid ""
+"Check the new words of the buffers in Flyspell mode.\n"
+"The word being typed is left out.  Return the number of the buffers that had new words."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "variable:flyspell--keys"
+msgid "The keys of Flyspell mode."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell--set"
+msgid ""
+"Turn Flyspell mode of the current buffer on if ON is true, else off.\n"
+"PROG true means that only the comments and the strings are checked."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell--mode"
+msgid ""
+"Turn Flyspell mode on or off for ARGS, like a minor mode command.\n"
+"PROG true means that only the comments and the strings are checked.  LABEL is the name in the message."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-mode"
+msgid ""
+"Toggle Flyspell mode in the current buffer: underline the words that are not in the dictionary.\n"
+"ARGS is optionally the argument that turns the mode on or off."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-prog-mode"
+msgid ""
+"Toggle Flyspell mode for the comments and the strings of a program.\n"
+"ARGS is optionally the argument that turns the mode on or off."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-buffer"
+msgid "Check the whole buffer and underline the words that are not in the dictionary."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-goto-next-error"
+msgid "Go to the next word that is not in the dictionary, going on from the beginning after the last one."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "variable:flyspell--correction"
+msgid "The state of `flyspell-auto-correct-word': (START END WORDS), where WORDS are the ones to try next."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell--correct"
+msgid "Replace the word of PLACE, (START END WORD), with its first suggestion, and remember the others."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell--replace"
+msgid "Replace the text between START and END with the first of WORDS, keeping point at its place."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell--repeat-p"
+msgid "Return true if the last command is one of COMMANDS and the word that it put is still in its place."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-auto-correct-word"
+msgid "Correct the word at point with the first suggestion; again, with the next one."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-auto-correct-previous-word"
+msgid "Correct the last misspelled word before point with the first suggestion; again, with the next one."
+msgstr ""
+
+#: lisp/ispell.scm
+msgctxt "function:flyspell-correct-word-before-point"
+msgid "Choose a correction for the word at or before point."
+msgstr ""
+
 #: lisp/kmacro.scm
 msgctxt "variable:kmacro-ring"
 msgid "The keyboard macros before the last one, the newest first.  Each is (KEYS COUNTER FORMAT)."
@@ -18183,6 +18432,70 @@ msgstr ""
 msgid "No thing"
 msgstr ""
 
+#: lisp/ispell.scm
+msgid "No spelling checker is installed (aspell, ispell or hunspell)"
+msgstr ""
+
+#: lisp/ispell.scm
+msgid "Insert: "
+msgstr ""
+
+#: lisp/ispell.scm
+msgid "Replacement for: "
+msgstr ""
+
+#: lisp/ispell.scm
+msgid "No word found to check!"
+msgstr ""
+
+#: lisp/ispell.scm
+msgid "%s is correct"
+msgstr ""
+
+#: lisp/ispell.scm
+msgid "Spell-checking %s using %s with %s dictionary..."
+msgstr ""
+
+#: lisp/ispell.scm
+msgid "Spell-checking %s...done"
+msgstr ""
+
+#: lisp/ispell.scm
+msgid "Spell-checking stopped"
+msgstr ""
+
+#: lisp/ispell.scm
+msgid "Use new dictionary (RET for default, SPC to complete): "
+msgstr ""
+
+#: lisp/ispell.scm
+msgid "Ispell dictionary set to %s"
+msgstr ""
+
+#: lisp/ispell.scm
+msgid "Flyspell mode disabled: %s"
+msgstr ""
+
+#: lisp/ispell.scm
+msgid "%s enabled in current buffer"
+msgstr ""
+
+#: lisp/ispell.scm
+msgid "%s disabled in current buffer"
+msgstr ""
+
+#: lisp/ispell.scm
+msgid "Spell checking completed."
+msgstr ""
+
+#: lisp/ispell.scm
+msgid "No more miss-spelled word!"
+msgstr ""
+
+#: lisp/ispell.scm
+msgid "No corrections for %s"
+msgstr ""
+
 #: lisp/kmacro.scm
 msgid "No other keyboard macros"
 msgstr ""
@@ -18292,15 +18605,7 @@ msgid "%s enabled"
 msgstr ""
 
 #: lisp/modes.scm
-msgid "%s enabled in current buffer"
-msgstr ""
-
-#: lisp/modes.scm
 msgid "%s disabled"
-msgstr ""
-
-#: lisp/modes.scm
-msgid "%s disabled in current buffer"
 msgstr ""
 
 #: lisp/modes.scm
@@ -21424,6 +21729,50 @@ msgid ""
 "Scroll WINDOW to the left by COLUMNS columns (0 shows the whole line again).\n"
 "\n"
 "(set-window-hscroll WINDOW COLUMNS)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:spelling-clear"
+msgid ""
+"Forget the words recorded by `spelling-record'.\n"
+"\n"
+"(spelling-clear)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:spelling-next-error"
+msgid ""
+"Return the first word between START and END that was recorded as incorrect: (BEGIN END WORD), or #f.\n"
+"PROG true means that only comments and strings are searched.\n"
+"\n"
+"(spelling-next-error START END &optional PROG)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:spelling-record"
+msgid ""
+"Record WORDS, a list of strings, as correct words if CORRECT is true, else as misspelled words.\n"
+"Flyspell mode underlines the misspelled ones.\n"
+"\n"
+"(spelling-record WORDS CORRECT)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:spelling-unknown-words"
+msgid ""
+"Return the words between START and END that were not recorded by `spelling-record' yet.\n"
+"PROG true means that only comments and strings are searched.\n"
+"A word that ends at the position SKIP is left out.\n"
+"\n"
+"(spelling-unknown-words START END &optional PROG SKIP)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:spelling-word-at"
+msgid ""
+"Return the word at POSITION, or the last one before it: (BEGIN END WORD), or #f.\n"
+"\n"
+"(spelling-word-at POSITION)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

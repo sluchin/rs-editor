@@ -7,7 +7,7 @@
 //! 位置は Emacs と同じく 1 から数えます (核の [`Buffer`] は 0 から数えるので, ここで 1 を足し引きします).
 
 use crate::error::Error;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use crate::buffer::{Buffer, ChangeKind, UndoEntry};
@@ -22,6 +22,7 @@ use crate::search::{CharSet, Pattern};
 use crate::sexp::{
     beginning_of_defun, end_of_defun_scanning, forward_sexp, mark_defun, up_list, MotionError,
 };
+use crate::spell::SpellWord;
 use crate::sync::LockExt;
 use crate::syntax::{class_of_designator, syntax_of, Class, Dialect, Source};
 use crate::window::Direction;
@@ -416,6 +417,13 @@ fn frame_info(op: &str, item: &Value) -> Result<FrameInfo, Error> {
             _ => Vec::new(),
         },
         tab: int(op, &fields, 3)?.max(0) as usize,
+    })
+}
+
+/// 綴りを確かめる語を `(BEGIN END WORD)` にします (無ければ `#f`).
+fn spell_place(word: Option<SpellWord>) -> Value {
+    word.map_or(Value::Boolean(false), |word| {
+        Value::List(vec![at(word.from), at(word.to), Value::String(word.text)].into())
     })
 }
 
@@ -1136,6 +1144,57 @@ impl<U: Host> EditorHost<U> {
     fn buffer_op(&self, ed: &mut Editor, op: &str, args: &[Value]) -> Result<Option<Value>, Error> {
         // 名前でバッファを引く操作は, ここで先に済ませる
         match op {
+            "spelling-unknown-words" => {
+                let (from, to) = (pos(op, args, 0)?, pos(op, args, 1)?);
+                let prog = args.get(2).is_some_and(Value::is_non_nil);
+                // 打っている途中の語は除く
+                let skip = match args.get(3) {
+                    Some(Value::Number(_)) => Some(pos(op, args, 3)?),
+                    _ => None,
+                };
+                let mut seen = HashSet::new();
+                let words = ed.current_buffer().spell_words(from, to, prog);
+                let unknown = words
+                    .into_iter()
+                    .filter(|word| Some(word.to) != skip)
+                    .filter(|word| ed.spelling.status(&word.text).is_none())
+                    .filter(|word| seen.insert(word.text.clone()))
+                    .map(|word| Value::String(word.text))
+                    .collect();
+                return Ok(Some(Value::List(unknown)));
+            }
+            "spelling-next-error" => {
+                let (from, to) = (pos(op, args, 0)?, pos(op, args, 1)?);
+                let prog = args.get(2).is_some_and(Value::is_non_nil);
+                let words = ed.current_buffer().spell_words(from, to, prog);
+                let wrong = words
+                    .into_iter()
+                    .find(|word| ed.spelling.status(&word.text) == Some(false));
+                return Ok(Some(spell_place(wrong)));
+            }
+            "spelling-word-at" => {
+                let at = pos(op, args, 0)?;
+                let buffer = ed.current_buffer();
+                let words = buffer.spell_words(buffer.begv(), buffer.zv(), false);
+                let word = words.into_iter().take_while(|word| word.from <= at).last();
+                return Ok(Some(spell_place(word)));
+            }
+            "spelling-record" => {
+                let words: Vec<String> = match &args[0] {
+                    Value::List(items) => items
+                        .iter()
+                        .map(|word| text(op, std::slice::from_ref(word), 0).map(str::to_string))
+                        .collect::<Result<_, _>>()?,
+                    _ => Vec::new(),
+                };
+                ed.spelling
+                    .record(words, args.get(1).is_some_and(Value::is_non_nil));
+                return Ok(Some(Value::Nil));
+            }
+            "spelling-clear" => {
+                ed.spelling.clear();
+                return Ok(Some(Value::Nil));
+            }
             // 隠すこと: 画面が受け持たない (端末) ときは, エディタが受け持つ
             "outline-flag-region" if ed.core_folding => {
                 let buffer = ed.current_buffer_mut();

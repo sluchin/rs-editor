@@ -306,6 +306,8 @@ Emacs との違いは、次のとおりです。
 | `C-x 5 u` | undelete-frame | 閉じたフレームを戻す |
 | `C-x 5 b` / `C-x 5 f` / `C-x 5 r` | switch-to-buffer-other-frame ほか | バッファ、ファイルを新しいフレームに出す |
 | `C-x 5 5` / `C-x 5 p` | other-frame-prefix / project-other-frame-command | 次のコマンドの出力を新しいフレームに出す |
+| `M-$` | ispell-word | カーソルの語 (選んでいれば範囲) の綴りを確かめて、直す |
+| `C-,` / `C-.` / `C-;` | flyspell-goto-next-error ほか | `flyspell-mode` で、次の誤りへ移る / 語を直す / 前の誤りを直す |
 | `C-x t ^ f` | tab-detach | タブを新しいフレームへ移す |
 | `C-x w ^ f` / `C-x w ^ t` | tear-off-window / tab-window-detach | ウィンドウを新しいフレームへ移す |
 | `C-x 4 a` | add-change-log-entry-other-window | 別のウィンドウの ChangeLog に項目を足す |

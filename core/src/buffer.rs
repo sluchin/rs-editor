@@ -6,6 +6,7 @@
 
 use crate::error::Error;
 use crate::scheme::value::Value;
+use crate::spell::{spell_words, SpellTable, SpellWord};
 use ropey::Rope;
 use std::collections::BTreeSet;
 
@@ -183,7 +184,12 @@ pub struct Buffer {
     lock_ignored: bool,
     /// 字句の範囲の覚え (本文の版, 言語, 結果). 本文を書き換えると, 版が変わって使わなくなる.
     token_cache: std::cell::RefCell<Option<TokenCache>>,
+    /// 誤りの語の範囲の覚え.
+    spell_cache: std::cell::RefCell<Option<SpellCache>>,
 }
+
+/// 誤りの語の範囲の覚え (本文の版, 語の表を変えた回数, 注釈と文字列だけか, 結果).
+type SpellCache = (u64, u64, bool, std::sync::Arc<Vec<(usize, usize)>>);
 
 /// 字句の範囲の覚え (本文の版, 言語, 結果).
 type TokenCache = (
@@ -309,6 +315,7 @@ impl Buffer {
             lock: std::cell::RefCell::new(None),
             lock_ignored: false,
             token_cache: std::cell::RefCell::new(None),
+            spell_cache: std::cell::RefCell::new(None),
         }
     }
 
@@ -683,6 +690,58 @@ impl Buffer {
         }
         let spans = std::sync::Arc::new(crate::highlight::tokenize(language, &self.text()));
         *cache = Some((self.version, language, spans.clone()));
+        spans
+    }
+
+    /// 範囲の中の, 綴りを確かめる語 (端にかかる語は除く).
+    ///
+    /// # Arguments
+    ///
+    /// * `from` - 始まり (文字の位置).
+    /// * `to` - 終わり.
+    /// * `prog` - 注釈と文字列の中だけにするか (`flyspell-prog-mode`).
+    pub fn spell_words(&self, from: usize, to: usize, prog: bool) -> Vec<SpellWord> {
+        let to = to.min(self.text.len_chars());
+        let from = from.min(to);
+        // 端にかかる語は, 途中から切り出さないように, 行ごと読んで, 範囲で除く
+        let start = self.text.line_to_char(self.text.char_to_line(from));
+        let end_line = (self.text.char_to_line(to) + 1).min(self.text.len_lines());
+        let end = self.text.line_to_char(end_line);
+        let mut words = spell_words(self.text.slice(start..end).chars(), start);
+        words.retain(|word| from <= word.from && word.to <= to);
+        if prog {
+            use crate::highlight::TokenKind::{Comment, DocComment, String};
+            let spans = self.token_spans();
+            words.retain(|word| {
+                let next = spans.partition_point(|span| span.end <= word.from);
+                spans.get(next).is_some_and(|span| {
+                    span.start <= word.from && matches!(span.kind, Comment | DocComment | String)
+                })
+            });
+        }
+        words
+    }
+
+    /// 誤りと分かっている語の範囲 (`flyspell-mode` でなければ空). 本文と表が変わるまでは, 覚えた結果を返す.
+    pub fn misspellings(&self, table: &SpellTable) -> std::sync::Arc<Vec<(usize, usize)>> {
+        if !self.minor_mode("flyspell") {
+            return std::sync::Arc::default();
+        }
+        let prog = self.minor_mode("flyspell-prog");
+        let mut cache = self.spell_cache.borrow_mut();
+        if let Some((version, generation, cached_prog, spans)) = cache.as_ref() {
+            if (*version, *generation, *cached_prog) == (self.version, table.generation(), prog) {
+                return spans.clone();
+            }
+        }
+        let spans: Vec<_> = self
+            .spell_words(0, self.text.len_chars(), prog)
+            .into_iter()
+            .filter(|word| table.status(&word.text) == Some(false))
+            .map(|word| (word.from, word.to))
+            .collect();
+        let spans = std::sync::Arc::new(spans);
+        *cache = Some((self.version, table.generation(), prog, spans.clone()));
         spans
     }
 

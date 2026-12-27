@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::buffer::{Buffer, Groups};
 use crate::kbd_macro::KbdMacro;
 use crate::kill_ring::KillRing;
+use crate::spell::SpellTable;
 use crate::window::{Direction, Layout, FULL};
 
 /// 前置引数 (Emacs の `current-prefix-arg`).
@@ -84,6 +85,8 @@ pub struct Editor {
     display_created: BTreeMap<usize, String>,
     /// 全てのバッファで入れている副モード (`line-number`, `column-number`, `global-hl-line` の `hl-line` など).
     global_modes: BTreeSet<String>,
+    /// 綴りを確かめた語の表 (`flyspell-mode`).
+    pub spelling: SpellTable,
     /// フレーム (Lisp の `frame--publish`. 知らせを受けるまでは空で, 始めのフレームだけがある).
     frames: Vec<FrameInfo>,
     /// 選んでいるフレームの位置.
@@ -159,6 +162,7 @@ impl Editor {
             window_next: BTreeMap::new(),
             window_hscroll: BTreeMap::new(),
             display_created: BTreeMap::new(),
+            spelling: SpellTable::default(),
             global_modes: BTreeSet::from(
                 [
                     "line-number",
@@ -170,6 +174,11 @@ impl Editor {
                 .map(str::to_string),
             ),
         }
+    }
+
+    /// バッファの, 誤りと分かっている語の範囲 (文字の位置. `flyspell-mode` でなければ空).
+    pub fn misspellings(&self, buffer: &Buffer) -> std::sync::Arc<Vec<(usize, usize)>> {
+        buffer.misspellings(&self.spelling)
     }
 
     /// 全てのバッファの副モードが入っているか.
