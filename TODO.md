@@ -770,8 +770,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 ### 段階 2: 中くらいのもの
 
 - [x] ffap (`find-file-at-point`、`find-file-at-point-goto-line`、`dired-at-point`)、`which-function-mode`、`man` / `woman`、`info-lookup-symbol`、`info-apropos`、`hyperspec-lookup`、cscope、始めの画面、SKK の送り仮名、全角英数、略語、補完、数値変換、学習、`M-x customize` と `custom-file`、プロジェクトのツリーの git の色。
-- [ ] 自動更新: 新しいリリースをアプリがダウンロードして入れ替える (Tauri の updater プラグイン)。署名の鍵 (`tauri signer generate`) の管理と、リリースのワークフローの変更が必要。Linux の `deb` の入れ替えには管理者の権限が要る。今は通知だけを行う。
-  - 署名の鍵の置き場所を決めてから、`release.yml` と Tauri の updater を足す。
+- [ ] 自動更新 (Tauri の updater プラグイン): アプリとリリースのワークフローは実装済み。署名の鍵も登録済み。残りは、署名付きの版を 2 つ続けて出して、入れ替わることを確かめること (手順は `docs/release.md`)。
 - [ ] シンタックスハイライトの、再解析の効率化 (1.2 MB、3.5 万行の C のファイルの全体の解析が、デバッグビルドで 0.4 秒弱なので、遅くなってから) (今は、本文を書き換えるたびに、全体を読み直す。行ごとの状態を覚えて、変わった行から先だけを読み直す) (同じ文書の段階 4)。
   - 再解析は、行ごとの状態を覚える。測って遅くなってから行う。
 

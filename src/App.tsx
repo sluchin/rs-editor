@@ -28,6 +28,7 @@ import AppMenu from './components/AppMenu'
 import AboutDialog from './components/AboutDialog'
 import UpdateNotice from './components/UpdateNotice'
 import { loadUpdateNotice, saveUpdateNotice } from './lib/updateCheck'
+import { installPending } from './lib/updater'
 import { getAppInfo } from './lib/appInfo'
 import type { AppInfo } from './lib/appInfo'
 import { COMPLETIONS_BUFFER, candidateAt, completeFileName } from './lib/complete'
@@ -431,8 +432,8 @@ function App() {
           .then(() => null)
       case 'kill-emacs':
         exitConfirmed.current = true
-        return getCurrentWindow()
-          .close()
+        return installPending()
+          .then(() => getCurrentWindow().close())
           .then(() => null)
       default:
         throw new Error(`Unknown editor operation: ${op}`)

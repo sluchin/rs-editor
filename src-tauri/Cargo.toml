@@ -20,6 +20,7 @@ base64 = "0.23"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 sys-locale = "0.3.2"
 tauri-plugin-opener = "2"
+tauri-plugin-updater = "2"
 
 [features]
 default = ["custom-protocol"]

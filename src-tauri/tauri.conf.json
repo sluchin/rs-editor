@@ -36,5 +36,12 @@
     "security": {
       "csp": null
     }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDJGQ0IxMTRGQ0UwNDhERjcKUldUM2pRVE9UeEhMTHl3VzdRYUtjK2szNTBtY3NaaVBqVm85UU9Xa0xFUi9PYU43VjNaZys2eHEK",
+      "endpoints": ["https://github.com/sluchin/rs-editor/releases/latest/download/latest.json"],
+      "requireSignedVersion": true
+    }
   }
 }

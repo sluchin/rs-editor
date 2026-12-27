@@ -23,6 +23,18 @@ use scheme::host::Bridge;
 /// 画面の返事を待つ長さ (エディタの操作 1 つごと).
 const EDITOR_TIMEOUT: Duration = Duration::from_secs(5);
 
+/// 更新の入れ替えの前に, 終了のときの後始末をします (Windows の入れ替えは, 終了のイベントを経ずに
+/// アプリを終わらせるため).
+#[cfg(not(tarpaulin_include))]
+#[tauri::command]
+fn prepare_exit(app: tauri::AppHandle) {
+    if let Some(window) = window_state::main_window(&app) {
+        window_state::save(&window);
+    }
+    rseditor_core::filelock::release_all();
+    rseditor_core::files::delete_session_lists();
+}
+
 /// アプリケーションを起動します.
 ///
 /// # Panics
@@ -38,6 +50,7 @@ pub fn run() {
     log::info!("Started rseditor {}", env!("CARGO_PKG_VERSION"));
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(Arc::new(Bridge::new(EDITOR_TIMEOUT)))
         .manage(front::Inputs::default())
         .manage(rs_pty::pty::PtyState::default())
@@ -62,7 +75,8 @@ pub fn run() {
             terminal::resize_terminal,
             terminal::stop_terminal,
             terminal::start_terminal_log,
-            terminal::stop_terminal_log
+            terminal::stop_terminal_log,
+            prepare_exit
         ])
         .setup(|app| {
             if let Some(window) = window_state::main_window(app) {
