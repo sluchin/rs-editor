@@ -378,7 +378,8 @@
       `display-buffer` は、ウィンドウが 2 つ以上あれば分けずに使う (Emacs は、大きい窓なら分けることがある)。
 - [ ] `C-x 5 ...` (フレーム)。
 - [x] `C-x t ...` (タブ): `tab-new` (2)、`tab-close` (0)、`tab-close-other` (1)、`tab-next` (o)、`tab-previous` (O)、`tab-switch` (RET)、`tab-rename` (r)、`tab-move` (m)。`lisp/tab-bar.scm`。画面 (Tauri) はタブの行を出す。ターミナルは出さない。
-- [ ] タブ: `tab-undo`、`tab-duplicate`、`tab-detach`、`switch-to-buffer-other-tab` などの `C-x t` のほかのキー。
+- [x] タブ: `tab-undo` (u)、`tab-duplicate` (n)、`tab-new-to` (N)、`tab-move-to` (M)、`switch-to-buffer-other-tab` (b)、`find-file-other-tab` (f)、`find-file-read-only-other-tab` (C-r)、`dired-other-tab` (d)。
+- [ ] タブ: `tab-detach`、`tab-group`、`other-tab-prefix` (t)、`project-other-tab-command` (p)。`tab-close` のあとに選ぶタブは、Emacs では直前に使っていたタブ、ここでは次のタブ。
 - [x] タブの行を常に出す (タブが 1 つでも出す)。タブの閉じるボタン (「×」)。初めての起動では、サイドバーのツリーとタブの行を出さない (「≡」のメニューで出す)。
 - [ ] ターミナルのアプリ (`tui/`) の、タブの行とプロジェクトのツリー。
 - [x] タブのドラッグでの並べ替え (`tab-bar-move-tab-to`)。タブの行の右端の「≡」メニュー (新しいタブ、プロジェクトツリー表示、タブ表示、〜について。表示はチェックで切り替えて、覚える)。

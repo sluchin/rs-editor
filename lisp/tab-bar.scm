@@ -12,6 +12,9 @@ was left, and CAPTION the buffer name at that time.")
 (define tab-bar--current 0
   "The index (from 0) of the current tab.")
 
+(define tab-bar--closed '()
+  "The closed tabs, newest first.  Each is (INDEX TAB).")
+
 (define (tab-bar--list-ref items index)
   "Return the element INDEX of ITEMS."
   (if (= index 0) (car items) (tab-bar--list-ref (cdr items) (- index 1))))
@@ -104,6 +107,8 @@ ARGS is optionally the tab number."
     (when (null? (cdr tab-bar--tabs))
       (error "Attempt to delete the sole tab in a frame"))
     (let ((was-current (= index tab-bar--current)))
+      (when was-current (tab-bar--save-current))
+      (set! tab-bar--closed (cons (list index (tab-bar--list-ref tab-bar--tabs index)) tab-bar--closed))
       (set! tab-bar--tabs (tab-bar--list-remove tab-bar--tabs index))
       (cond (was-current
              (set! tab-bar--current (min index (- (length tab-bar--tabs) 1)))
@@ -118,6 +123,11 @@ ARGS is optionally the tab number."
 ARGS is ignored."
   (tab-bar--ensure)
   (tab-bar--save-current)
+  (let loop ((tabs tab-bar--tabs) (index 0))
+    (when (pair? tabs)
+      (unless (= index tab-bar--current)
+        (set! tab-bar--closed (cons (list index (car tabs)) tab-bar--closed)))
+      (loop (cdr tabs) (+ index 1))))
   (set! tab-bar--tabs (list (tab-bar--list-ref tab-bar--tabs tab-bar--current)))
   (set! tab-bar--current 0)
   (tab-bar--update)
@@ -185,6 +195,89 @@ ARGS is optionally the prefix argument."
     (tab-bar--update)
     #f))
 
+(define (tab-bar--insert-and-select index tab)
+  "Put TAB at INDEX (from 0) and make it the current one, showing its window configuration."
+  (set! tab-bar--tabs (tab-bar--list-insert tab-bar--tabs index tab))
+  (set! tab-bar--current index)
+  (set-window-configuration (cadr tab))
+  (tab-bar--update)
+  #f)
+
+(define (tab-bar--clamp index)
+  "Return INDEX limited to the places where a tab can be inserted."
+  (max 0 (min index (length tab-bar--tabs))))
+
+(define-command (tab-undo . args)
+  "Restore the most recently closed tab.
+ARGS is ignored."
+  (tab-bar--ensure)
+  (if (null? tab-bar--closed)
+      (message "No more closed tabs to undo")
+      (let ((closed (car tab-bar--closed)))
+        (tab-bar--save-current)
+        (set! tab-bar--closed (cdr tab-bar--closed))
+        (tab-bar--insert-and-select (tab-bar--clamp (car closed)) (cadr closed)))))
+
+(define-command (tab-duplicate . args)
+  "Clone the current tab to the right of it.
+ARGS is ignored."
+  (tab-bar--ensure)
+  (tab-bar--save-current)
+  (tab-bar--insert-and-select (+ tab-bar--current 1)
+                              (tab-bar--list-ref tab-bar--tabs tab-bar--current)))
+
+(define-command (tab-new-to . args)
+  "Create a new tab at the place N (from 1).
+ARGS is optionally the prefix argument."
+  (tab-new)
+  (tab-move-to (tab-bar--count-arg args)))
+
+(define-command (tab-move-to . args)
+  "Move the current tab to the place N (from 1; negative counts from the end).
+ARGS is optionally the prefix argument."
+  (tab-bar--ensure)
+  (let* ((count (length tab-bar--tabs))
+         (number (tab-bar--count-arg args))
+         (place (if (< number 0) (+ count number 1) number)))
+    (tab-bar-move-tab-to (+ tab-bar--current 1) (max 1 (min place count)))))
+
+(define-command (switch-to-buffer-other-tab . args)
+  "Switch to buffer BUFFER-OR-NAME in another tab.
+ARGS is optionally the buffer name."
+  (let ((name (window--default-buffer-name args "Switch to buffer in other tab")))
+    (unless (equal? name "")
+      (tab-new)
+      (switch-to-buffer name))
+    #f))
+
+(define (tab-bar--show-in-new-tab buffer)
+  "Make a new tab that shows BUFFER."
+  (tab-new)
+  (switch-to-buffer buffer)
+  #f)
+
+(define-command (find-file-other-tab . args)
+  "Edit file FILENAME, in another tab.
+ARGS is optionally the file name."
+  (tab-bar--show-in-new-tab
+   (find-file-noselect (if (null? args) (read-file-name "Find file in other tab: ") (car args)))))
+
+(define-command (find-file-read-only-other-tab . args)
+  "Edit file FILENAME in another tab, but don't allow changes.
+ARGS is optionally the file name."
+  (files--find-file-read-only find-file-other-tab
+                              (if (null? args)
+                                  (read-file-name "Find file read-only in other tab: ")
+                                  (car args))))
+
+(define-command (dired-other-tab . args)
+  "\"Edit\" directory DIRNAME.  Like `dired' but selects in another tab.
+ARGS is optionally the directory and the `ls' switches."
+  (tab-bar--show-in-new-tab
+   (dired-noselect (if (null? args)
+                       (read-file-name "Dired in other tab (directory): " (dired--default-directory))
+                       (car args)))))
+
 ;; 画面のタブの行で, タブをドラッグして並べ替えるときに呼ぶ (Input::MoveTab)
 (define (tab-bar-move-tab-to from to)
   "Move the tab FROM (from 1) to the place TO (from 1), keeping the current tab current."
@@ -217,6 +310,15 @@ ARGS is optionally the prefix argument."
 (global-set-key "C-x t RET" 'tab-switch)
 (global-set-key "C-x t r" 'tab-rename)
 (global-set-key "C-x t m" 'tab-move)
+(global-set-key "C-x t M" 'tab-move-to)
+(global-set-key "C-x t N" 'tab-new-to)
+(global-set-key "C-x t n" 'tab-duplicate)
+(global-set-key "C-x t u" 'tab-undo)
+(global-set-key "C-x t b" 'switch-to-buffer-other-tab)
+(global-set-key "C-x t f" 'find-file-other-tab)
+(global-set-key "C-x t C-f" 'find-file-other-tab)
+(global-set-key "C-x t C-r" 'find-file-read-only-other-tab)
+(global-set-key "C-x t d" 'dired-other-tab)
 
 (provide 'tab-bar)
 

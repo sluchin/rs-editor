@@ -15480,6 +15480,11 @@ msgid "The index (from 0) of the current tab."
 msgstr "選んでいるタブの番号 (0 から)。"
 
 #: lisp/tab-bar.scm
+msgctxt "variable:tab-bar--closed"
+msgid "The closed tabs, newest first.  Each is (INDEX TAB)."
+msgstr "閉じたタブ. 新しいものが先. それぞれは (INDEX TAB)."
+
+#: lisp/tab-bar.scm
 msgctxt "function:tab-bar--list-ref"
 msgid "Return the element INDEX of ITEMS."
 msgstr "ITEMS の INDEX 番目の要素を返す。"
@@ -15612,6 +15617,93 @@ msgid ""
 msgstr ""
 "選んでいるタブを N 個先 (負なら戻る) に動かす。端まで行くと、反対側に回る。\n"
 "ARGS は省略でき, 前置引数を渡す."
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-bar--insert-and-select"
+msgid "Put TAB at INDEX (from 0) and make it the current one, showing its window configuration."
+msgstr "TAB を INDEX (0 から) に入れて今のタブにし, そのウィンドウの設定を出す."
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-bar--clamp"
+msgid "Return INDEX limited to the places where a tab can be inserted."
+msgstr "INDEX を, タブを入れられる位置の範囲に収めて返す."
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-undo"
+msgid ""
+"Restore the most recently closed tab.\n"
+"ARGS is ignored."
+msgstr ""
+"最後に閉じたタブを戻す.\n"
+"ARGS は使わない."
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-duplicate"
+msgid ""
+"Clone the current tab to the right of it.\n"
+"ARGS is ignored."
+msgstr ""
+"今のタブを, その右に写す.\n"
+"ARGS は使わない."
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-new-to"
+msgid ""
+"Create a new tab at the place N (from 1).\n"
+"ARGS is optionally the prefix argument."
+msgstr ""
+"位置 N (1 から) に新しいタブを作る.\n"
+"ARGS は, 省ける前置引数."
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-move-to"
+msgid ""
+"Move the current tab to the place N (from 1; negative counts from the end).\n"
+"ARGS is optionally the prefix argument."
+msgstr ""
+"今のタブを位置 N (1 から. 負は後ろから数える) へ動かす.\n"
+"ARGS は, 省ける前置引数."
+
+#: lisp/tab-bar.scm
+msgctxt "function:switch-to-buffer-other-tab"
+msgid ""
+"Switch to buffer BUFFER-OR-NAME in another tab.\n"
+"ARGS is optionally the buffer name."
+msgstr ""
+"別のタブでバッファ BUFFER-OR-NAME に切り替える.\n"
+"ARGS は, 省けるバッファの名前."
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-bar--show-in-new-tab"
+msgid "Make a new tab that shows BUFFER."
+msgstr "BUFFER を出す新しいタブを作る."
+
+#: lisp/tab-bar.scm
+msgctxt "function:find-file-other-tab"
+msgid ""
+"Edit file FILENAME, in another tab.\n"
+"ARGS is optionally the file name."
+msgstr ""
+"ファイル FILENAME を, 別のタブで編集する.\n"
+"ARGS は, 省けるファイルの名前."
+
+#: lisp/tab-bar.scm
+msgctxt "function:find-file-read-only-other-tab"
+msgid ""
+"Edit file FILENAME in another tab, but don't allow changes.\n"
+"ARGS is optionally the file name."
+msgstr ""
+"ファイル FILENAME を別のタブで開くが, 変更は許さない.\n"
+"ARGS は, 省けるファイルの名前."
+
+#: lisp/tab-bar.scm
+msgctxt "function:dired-other-tab"
+msgid ""
+"\"Edit\" directory DIRNAME.  Like `dired' but selects in another tab.\n"
+"ARGS is optionally the directory and the `ls' switches."
+msgstr ""
+"ディレクトリ DIRNAME を「編集」する. `dired' と同じだが, 別のタブで選ぶ.\n"
+"ARGS は, 省けるディレクトリと `ls' のスイッチ."
 
 #: lisp/tab-bar.scm
 msgctxt "function:tab-bar-move-tab-to"
@@ -19401,6 +19493,22 @@ msgstr "名前が `%s' のタブはありません"
 #: lisp/tab-bar.scm
 msgid "Rename tab: "
 msgstr "タブの新しい名前: "
+
+#: lisp/tab-bar.scm
+msgid "No more closed tabs to undo"
+msgstr "戻せる閉じたタブはありません"
+
+#: lisp/tab-bar.scm
+msgid "Find file in other tab: "
+msgstr "別のタブで開くファイル: "
+
+#: lisp/tab-bar.scm
+msgid "Find file read-only in other tab: "
+msgstr "別のタブで読み取り専用で開くファイル: "
+
+#: lisp/tab-bar.scm
+msgid "Dired in other tab (directory): "
+msgstr "別のタブの Dired (ディレクトリ): "
 
 #: lisp/tutorial.scm
 msgid "Language: "

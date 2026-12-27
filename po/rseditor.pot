@@ -12938,6 +12938,11 @@ msgid "The index (from 0) of the current tab."
 msgstr ""
 
 #: lisp/tab-bar.scm
+msgctxt "variable:tab-bar--closed"
+msgid "The closed tabs, newest first.  Each is (INDEX TAB)."
+msgstr ""
+
+#: lisp/tab-bar.scm
 msgctxt "function:tab-bar--list-ref"
 msgid "Return the element INDEX of ITEMS."
 msgstr ""
@@ -13052,6 +13057,77 @@ msgctxt "function:tab-move"
 msgid ""
 "Move the current tab N places ahead (back if N is negative), wrapping around.\n"
 "ARGS is optionally the prefix argument."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-bar--insert-and-select"
+msgid "Put TAB at INDEX (from 0) and make it the current one, showing its window configuration."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-bar--clamp"
+msgid "Return INDEX limited to the places where a tab can be inserted."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-undo"
+msgid ""
+"Restore the most recently closed tab.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-duplicate"
+msgid ""
+"Clone the current tab to the right of it.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-new-to"
+msgid ""
+"Create a new tab at the place N (from 1).\n"
+"ARGS is optionally the prefix argument."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-move-to"
+msgid ""
+"Move the current tab to the place N (from 1; negative counts from the end).\n"
+"ARGS is optionally the prefix argument."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:switch-to-buffer-other-tab"
+msgid ""
+"Switch to buffer BUFFER-OR-NAME in another tab.\n"
+"ARGS is optionally the buffer name."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:tab-bar--show-in-new-tab"
+msgid "Make a new tab that shows BUFFER."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:find-file-other-tab"
+msgid ""
+"Edit file FILENAME, in another tab.\n"
+"ARGS is optionally the file name."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:find-file-read-only-other-tab"
+msgid ""
+"Edit file FILENAME in another tab, but don't allow changes.\n"
+"ARGS is optionally the file name."
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgctxt "function:dired-other-tab"
+msgid ""
+"\"Edit\" directory DIRNAME.  Like `dired' but selects in another tab.\n"
+"ARGS is optionally the directory and the `ls' switches."
 msgstr ""
 
 #: lisp/tab-bar.scm
@@ -16565,6 +16641,22 @@ msgstr ""
 
 #: lisp/tab-bar.scm
 msgid "Rename tab: "
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgid "No more closed tabs to undo"
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgid "Find file in other tab: "
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgid "Find file read-only in other tab: "
+msgstr ""
+
+#: lisp/tab-bar.scm
+msgid "Dired in other tab (directory): "
 msgstr ""
 
 #: lisp/tutorial.scm

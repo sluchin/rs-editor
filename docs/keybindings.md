@@ -277,6 +277,14 @@ Emacs との違いは、次のとおりです。
 | `C-x t RET` | tab-switch | 名前を選んで切り替える |
 | `C-x t r` | tab-rename | 名前を付ける (空なら、バッファの名前に戻す) |
 | `C-x t m` | tab-move | 右へ動かす (前置引数 N で N 個。負なら左) |
+| `C-x t M` | tab-move-to | 前置引数の位置へ動かす (負なら後ろから数える) |
+| `C-x t N` | tab-new-to | 前置引数の位置に新しいタブを作る |
+| `C-x t n` | tab-duplicate | 今のタブを右に写す |
+| `C-x t u` | tab-undo | 最後に閉じたタブを戻す |
+| `C-x t b` | switch-to-buffer-other-tab | バッファを新しいタブに出す |
+| `C-x t f`、`C-x t C-f` | find-file-other-tab | ファイルを新しいタブで開く |
+| `C-x t C-r` | find-file-read-only-other-tab | ファイルを新しいタブで読み取り専用に開く |
+| `C-x t d` | dired-other-tab | ディレクトリを新しいタブで開く |
 
 ターミナルのアプリは、タブの行を出しません (コマンドとキーは同じ)。
 
