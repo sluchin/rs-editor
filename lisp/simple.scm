@@ -2096,13 +2096,21 @@ ARGS is optionally the prefix argument."
 (define-command (save-buffers-kill-terminal . args)
   "Offer to save the modified buffers, and exit the editor.
 Ask once more if modified buffers remain.
+In a frame made for a client of the server, or if the editor is a daemon, just close the frame.
+ARGS is ignored."
+  (unless (server--kill-terminal) (save-buffers-kill-emacs)))
+
+(define-command (save-buffers-kill-emacs . args)
+  "Offer to save the modified buffers, and exit the editor, even if it is a daemon.
+Ask once more if modified buffers remain, or if clients of the server wait.
 ARGS is ignored."
   (let ((locked (filter (lambda (name) (emacs-lock--locked-p name)) (buffer-list))))
     (if (pair? locked)
         (error "Emacs cannot exit because buffer \"%s\" is locked" (car locked))))
   (save-some-buffers)
-  (when (or (null? (simple--modified-file-buffers))
-            (yes-or-no-p "Modified buffers exist; exit anyway? "))
+  (when (and (or (null? (simple--modified-file-buffers))
+                 (yes-or-no-p "Modified buffers exist; exit anyway? "))
+             (server--exit-p))
     (kill-emacs)))
 
 ;;; Transposing sexps, sentences and paragraphs

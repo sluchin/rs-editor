@@ -19,6 +19,7 @@ use crate::paragraph::{forward_paragraph, forward_sentence};
 use crate::scheme::host::Host;
 use crate::scheme::value::Value;
 use crate::search::{CharSet, Pattern};
+use crate::server::{default_socket_path, Event, Server};
 use crate::sexp::{
     beginning_of_defun, end_of_defun_scanning, forward_sexp, mark_defun, up_list, MotionError,
 };
@@ -425,6 +426,32 @@ fn spell_place(word: Option<SpellWord>) -> Value {
     word.map_or(Value::Boolean(false), |word| {
         Value::List(vec![at(word.from), at(word.to), Value::String(word.text)].into())
     })
+}
+
+/// サーバーに起きたことを, Lisp のリストにします (`server--next-event`).
+fn server_event(event: Event) -> Value {
+    let list = |items: Vec<Value>| Value::List(items.into());
+    let (id, request) = match event {
+        Event::Gone(id) => return list(vec![Value::Number(id as f64)]),
+        Event::Request(id, request) => (id, request),
+    };
+    let place = |n: Option<usize>| n.map_or(Value::Boolean(false), |n| Value::Number(n as f64));
+    let files = request.files.into_iter().map(|file| {
+        list(vec![
+            Value::String(file.name),
+            place(file.line),
+            place(file.column),
+        ])
+    });
+    list(vec![
+        Value::Number(id as f64),
+        request.dir.map_or(Value::Boolean(false), Value::String),
+        list(files.collect()),
+        list(request.evals.into_iter().map(Value::String).collect()),
+        Value::Boolean(request.create_frame),
+        Value::Boolean(request.nowait),
+        Value::Boolean(request.tty),
+    ])
 }
 
 /// `set-line-changes` の変わった所 1 つ (`(LINE COUNT KIND)`) を読みます.
@@ -1189,6 +1216,35 @@ impl<U: Host> EditorHost<U> {
                 };
                 ed.spelling
                     .record(words, args.get(1).is_some_and(Value::is_non_nil));
+                return Ok(Some(Value::Nil));
+            }
+            "server--listen" => {
+                let path = default_socket_path(text(op, args, 0)?);
+                ed.server.running = None;
+                let server = Server::start(&path, ed.server.wake.clone())?;
+                ed.server.running = Some(Arc::new(server));
+                return Ok(Some(Value::String(path.to_string_lossy().into_owned())));
+            }
+            "server--close" => {
+                ed.server.running = None;
+                return Ok(Some(Value::Nil));
+            }
+            "server--next-event" => {
+                let server = ed.server.running.as_ref();
+                let event = server.and_then(|server| server.next_event());
+                return Ok(Some(event.map_or(Value::Boolean(false), server_event)));
+            }
+            "server--send" => {
+                let (word, message) = (text(op, args, 1)?, text(op, args, 2)?);
+                if let Some(server) = &ed.server.running {
+                    server.send(number(op, args, 0)? as u64, word, message);
+                }
+                return Ok(Some(Value::Nil));
+            }
+            "server--disconnect" => {
+                if let Some(server) = &ed.server.running {
+                    server.disconnect(number(op, args, 0)? as u64);
+                }
                 return Ok(Some(Value::Nil));
             }
             "spelling-clear" => {

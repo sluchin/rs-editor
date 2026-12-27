@@ -146,6 +146,8 @@ pub enum Input {
     Focus,
     /// OS のウィンドウを閉じる. 最後の 1 つなら, エディタを終わる (保存していないバッファがあれば, 聞く).
     CloseWindow,
+    /// サーバーに頼みが届いた (ほかのプログラムがファイルを開くなど. 画面ではなく, サーバーが送る).
+    Server,
     /// フレームのウィンドウから届いた入力 (画面の窓口が, 送り元の名前を付ける).
     InFrame {
         /// フレームの名前.
@@ -705,7 +707,7 @@ impl<F: Front> Session<F> {
     pub fn auto_revert(&mut self) {
         let reverted = self
             .commands
-            .eval("(+ (auto-revert-tick) (diff-hl-tick) (flyspell-tick))");
+            .eval("(+ (auto-revert-tick) (diff-hl-tick) (flyspell-tick) (server-tick))");
         if reverted.is_ok_and(|count| count != "0") {
             self.host().ui().send_frame();
         }
@@ -761,6 +763,7 @@ impl<F: Front> Session<F> {
                 state.others.clear();
             }
             Input::Focus => {}
+            Input::Server => self.eval_showing_error("(server-tick)"),
             Input::CloseWindow => {
                 let frame = self.host().editor().selected_frame();
                 self.close_frame(&frame);
@@ -806,7 +809,11 @@ impl<F: Front> Session<F> {
     /// フレームを閉じます. 最後の 1 つなら, エディタを終わります (保存していないバッファがあれば, 聞く).
     fn close_frame(&mut self, frame: &str) {
         if self.host().editor().frame_names().len() < 2 {
-            self.commands.execute("save-buffers-kill-terminal");
+            // 画面の無いエディタ (`--daemon`) は, 隠すだけで, 動き続ける
+            let hidden = self.commands.eval("(server--hide-last-frame)");
+            if hidden.as_deref() != Ok("#t") {
+                self.commands.execute("save-buffers-kill-terminal");
+            }
         } else {
             self.eval_showing_error(&format!("(frame--close-name {})", lisp_string(frame)));
         }
@@ -893,6 +900,7 @@ pub fn run<F: Front>(
     if records {
         rseditor_core::startup::show_startup_screen(&session.commands, startup);
     }
+    rseditor_core::startup::start_daemon(&session.commands, startup);
     session.host().ui().send_frame();
     // 入力が無い間は, `IDLE_TICK` ごとに, ファイルの書き換わりを見る. 入力が止まった時間が `auto_save_timeout` になったら, 自動保存する
     let tick = auto_save_timeout.min(rseditor_core::files::IDLE_TICK);

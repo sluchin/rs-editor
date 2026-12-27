@@ -415,6 +415,19 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-334 | 同上 | `C-;` を続けて押す | カーソルの前の誤りの語が、候補の語に順に変わる |
 | IT-335 | プログラムのファイルを開いている | `M-x flyspell-prog-mode` | 注釈と文字列の誤りの語だけに波線が出る |
 
+### 4.27 サーバーとクライアント
+
+| 番号 | 事前の状態 | 操作 | 期待する結果 |
+| --- | --- | --- | --- |
+| IT-336 | rseditor を開いている | `M-x server-start`、端末で `rseditor --client a.txt` | rseditor が前に出て `a.txt` を開く。端末の `rseditor --client` は待つ |
+| IT-337 | IT-336 の続き | 書き換えて `C-x #`、`y` | 保存してバッファを消し、端末の `rseditor --client` が終わる |
+| IT-338 | IT-336 と同じサーバー | `EDITOR="rseditor --client" git commit` | メッセージを rseditor で書き、`C-x #` でコミットが済む |
+| IT-339 | 同上 | `rseditor --client -c b.txt`、`C-x #` | 別のウィンドウに開き、済むとウィンドウが閉じる |
+| IT-340 | 同上 | `rseditor --client -e '(+ 1 2)'` | 端末に `3` が出る |
+| IT-341 | rseditor が動いていない | `rseditor --daemon`、`rseditor --client a.txt` | `--daemon` はウィンドウを出さずに戻る。`--client` でウィンドウが出る |
+| IT-342 | IT-341 の続き | ウィンドウを閉じ、もう一度 `rseditor --client a.txt` | 閉じるとクライアントが終わり、2 度目もすぐにウィンドウが出る |
+| IT-343 | 同上 | `rseditor --client -e '(kill-emacs)'` | デーモンが終わり、ソケットが消える |
+
 ## 5. 結果の記録
 
 試験のたびに、次の表を `docs/integration_test_results/` に、日付 (`2026-11-02.md` など) の名前で作る。

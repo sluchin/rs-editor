@@ -17,6 +17,7 @@ use crate::commands::{
 use crate::scheme::host::{to_json, Bridge, EditorRequest};
 use crate::scheme::value::Value;
 use crate::session::{self, Front, Input};
+use rseditor_core::server::Wake;
 use rseditor_core::sync::LockExt;
 
 /// 描く内容を送るイベントの名前.
@@ -147,6 +148,8 @@ pub struct TauriFront {
     editor: SharedEditor,
     /// フレームごとの OS のウィンドウ (`Inputs` と同じもの).
     screens: Arc<Mutex<Screens>>,
+    /// サーバーに頼みが届いたことを, エディタのスレッドに知らせる関数.
+    wake: Wake,
 }
 
 impl TauriFront {
@@ -168,8 +171,28 @@ impl TauriFront {
         }
     }
 
+    /// 選んでいるフレームのウィンドウを, 前に出すか, 隠します (`--daemon` とサーバーが使う).
+    fn set_visible(&self, visible: bool) {
+        let frame = self.screens.lock_recover().selected.clone();
+        if let Some(window) = self.window(&frame) {
+            let done = if visible {
+                window
+                    .show()
+                    .and_then(|()| window.unminimize())
+                    .and_then(|()| window.set_focus())
+            } else {
+                window.hide()
+            };
+            log_failure("show or hide", &frame, done);
+        }
+    }
+
     /// 選んでいるフレームのウィンドウに頼み, 返事を待ちます. 始めのウィンドウの操作は, 始めのウィンドウに頼みます.
     fn ask(&self, op: &str, args: Vec<Value>, idle: Option<&dyn Fn()>) -> Result<Value, Error> {
+        if op == "frame--set-visible" {
+            self.set_visible(args.first().is_some_and(Value::is_non_nil));
+            return Ok(Value::Nil);
+        }
         let (target, others) = {
             let mut screens = self.screens.lock_recover();
             let main = MAIN_OPS.contains(&op);
@@ -316,6 +339,7 @@ impl Front for TauriFront {
     }
 
     fn share_editor(&self, editor: Arc<Mutex<Editor>>) {
+        editor.lock_recover().server.wake = Some(self.wake.clone());
         *self.editor.lock_recover() = Some(editor);
     }
 }
@@ -423,7 +447,13 @@ fn session_input_normal(
     let mut sender = inputs.0.lock_recover();
     if sender.is_none() {
         let (tx, rx) = mpsc::channel();
+        let requests = tx.clone();
+        let wake = Wake(Arc::new(move || {
+            // エディタのスレッドが終わっていれば, 知らせなくてよい
+            let _ = requests.send(Input::Server);
+        }));
         let front = Arc::new(TauriFront {
+            wake,
             app: app.clone(),
             bridge: Arc::clone(bridge),
             interrupt: Arc::clone(&inputs.1),

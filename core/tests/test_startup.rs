@@ -397,3 +397,32 @@ fn test_start_directory_is_where_the_editor_was_started() {
         format!("{here:?}")
     );
 }
+
+#[test]
+fn test_daemon_arguments() {
+    let daemon = |arg: &str| {
+        let options = parse(&[arg.to_string()]).unwrap();
+        (options.daemon, options.foreground, options.files)
+    };
+    let named = |name: &str, foreground| (Some(name.to_string()), foreground, vec![]);
+    assert_eq!(daemon("--daemon"), named("server", false));
+    assert_eq!(daemon("-daemon=a"), named("a", false));
+    assert_eq!(daemon("--bg-daemon="), named("server", false));
+    assert_eq!(daemon("--fg-daemon=a"), named("a", true));
+    assert_eq!(daemon("daemon"), (None, false, vec!["daemon".to_string()]));
+}
+
+#[test]
+fn test_start_daemon_logs_a_failure() {
+    // サーバーの Lisp の無い評価器では, 失敗をログに出すだけ
+    let commands = setup();
+    let options = parse(&["--daemon".to_string()]).unwrap();
+    apply_options(&commands, &options);
+    rseditor_core::startup::start_daemon(&commands, &Options::default());
+    commands
+        .eval("(define (server--start-daemon) (error \"no\"))")
+        .unwrap();
+    rseditor_core::startup::start_daemon(&commands, &options);
+    let name = commands.evaluator().global().get("server--daemon");
+    assert_eq!(name, Some(Value::String("server".to_string())));
+}

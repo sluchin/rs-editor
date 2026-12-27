@@ -205,9 +205,11 @@ impl App {
     }
 
     /// ファイルが外で書き換わっていれば, `auto-revert-mode` のバッファを読み直します (`auto-revert-interval` 秒ごと).
-    /// `flyspell-mode` のバッファの新しい語も確かめます.
+    /// `flyspell-mode` のバッファの新しい語も確かめ, サーバーへの頼みに答えます.
     pub fn auto_revert(&mut self) {
-        let _ = self.commands.eval("(auto-revert-tick) (flyspell-tick)");
+        let _ = self
+            .commands
+            .eval("(auto-revert-tick) (flyspell-tick) (server-tick)");
     }
 
     /// 書き換えたファイルのバッファを, 自動保存のファイル (`#名前#`) に書きます (Emacs の `do-auto-save`).

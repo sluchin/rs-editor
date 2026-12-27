@@ -11622,6 +11622,309 @@ msgid ""
 "ARGS is optionally the regexp, the start and the end."
 msgstr ""
 
+#: lisp/server.scm
+msgctxt "variable:server-name"
+msgid ""
+"The name of the Emacs server, or the path of its socket.\n"
+"Set it before `server-start'."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "variable:server-raise-frame"
+msgid "If true, raise and select the frame when switching to a buffer for a client."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "variable:server-visit-hook"
+msgid "Hook run when visiting a file for a client of the server."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "variable:server-switch-hook"
+msgid "Hook run when switching to a buffer for a client of the server."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "variable:server-after-make-frame-hook"
+msgid "Hook run when the server creates a client frame.  The created frame is selected."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "variable:server-done-hook"
+msgid "Hook run when done editing a buffer for a client of the server."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "variable:server-kill-new-buffers"
+msgid ""
+"Whether to kill the buffers opened for clients when done with them.\n"
+"Buffers that existed before the client asked for them are only buried."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "variable:server-temp-file-regexp"
+msgid ""
+"Regexp matching names of temporary files.\n"
+"They are saved without asking, and their buffers are always killed when done."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "variable:server-client-instructions"
+msgid "If true, show instructions on how to exit the client on connection."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "variable:server-process"
+msgid "The path of the socket while the server is running, or #f."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "variable:server-clients"
+msgid ""
+"The clients that wait for the editor.\n"
+"Each is (ID KEYS FRAME): the buffers to edit (see `server--key') and the name of the frame made\n"
+"for it, or #f."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "variable:server--new-buffers"
+msgid "The keys of the buffers that were opened for clients."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "variable:server--nowait-frames"
+msgid "The names of the frames made for clients that did not wait."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "variable:server--daemon"
+msgid "The name of the server if the editor was started as a daemon, or #f."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "variable:server--hidden"
+msgid "Whether the last window of a daemon is hidden."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "variable:server--done-running"
+msgid "Whether `server--buffer-done' is running."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:daemonp"
+msgid "Return true if the editor was started as a daemon: the name of the server."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--key"
+msgid "Return what identifies the buffer NAME even if it is renamed: its file, or its name."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--buffer"
+msgid "Return the name of the live buffer that `server--key' gave KEY for, or #f."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--without"
+msgid "Return ITEMS without ITEM."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--frame-name"
+msgid "Return the name of the selected frame."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--clients-with"
+msgid "Return the clients that wait for the buffer KEY."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--add-client"
+msgid "Remember the client ID, which waits for KEYS and has FRAME."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--forget-client"
+msgid "Forget the client ID and return it, or #f if there is none."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--delete-client"
+msgid "Tell the client ID that it is done, forget it and close its frame."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--close-frame"
+msgid "Close the frame NAME, if it still exists.  The last one is hidden if the editor is a daemon."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--hide-last-frame"
+msgid "Hide the only frame if the editor is a daemon, and return whether it was hidden."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--frame-deleted"
+msgid "Tell the clients whose frame is NAME that they are done, because it was deleted."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--show-frame"
+msgid ""
+"Show a frame for a client, a new one if CREATE is true.\n"
+"Return the name of the frame if it was made for the client, else #f."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--goto"
+msgid "Move point to LINE and COLUMN (from 1), if LINE is not #f."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--refresh"
+msgid "Read the file of the current buffer again if it changed, or offer to write it if it is gone."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--visit"
+msgid ""
+"Visit FILE, a list (NAME LINE COLUMN), for a client in the directory DIR.\n"
+"Return the key of its buffer."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--eval"
+msgid "Evaluate EXPRESSION, a string, and send the value to the client ID."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--error"
+msgid "Show TEXT, send it to the client ID as an error, and finish the client."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--request"
+msgid ""
+"Do what the client ID asked for.\n"
+"DIR is its directory, FILES the files to edit, EVALS the expressions to evaluate.  CREATE true\n"
+"means a new frame, NOWAIT true that the client does not wait, and TTY true that it wants a frame\n"
+"on its own terminal, which is not supported."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--execute"
+msgid ""
+"Visit FILES and evaluate EVALS for the client ID.\n"
+"DIR, CREATE and NOWAIT are as in `server--request'."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server-tick"
+msgid "Do what the clients asked for since the last call.  Return the number of requests."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--switch-to"
+msgid "Select the window that shows the buffer KEY, or show it in the selected window."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--temp-file-p"
+msgid "Return true if FILE is a temporary file (`server-temp-file-regexp')."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--next-key"
+msgid "Return the key of the buffer to edit after KEY for one of its clients, or #f."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--release"
+msgid "Take the buffer KEY away from its clients.  The clients with no other live buffer are done."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--buffer-done"
+msgid ""
+"Mark the buffer NAME as done for its clients, and bury or kill it.\n"
+"FOR-KILLING true means that the buffer is being killed.\n"
+"Return (NEXT KILLED): the key of the next buffer to edit or #f, and whether the buffer was killed."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--kill-buffer"
+msgid "Tell the clients of the current buffer that it is done.  For use on `kill-buffer-hook'."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server-done"
+msgid ""
+"Offer to save the current buffer, and mark it as done for its clients.\n"
+"Return (NEXT KILLED) like `server--buffer-done', or #f if it has no clients."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--switch-to-next"
+msgid "Show the next buffer that a client waits for, after DONE, the result of `server-done'."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server-edit"
+msgid ""
+"Switch to next server editing buffer; say \"Done\" for current buffer.\n"
+"If a server buffer is current, it is marked \"done\" and optionally saved.\n"
+"The buffer is also killed if it did not exist before the clients asked for it.\n"
+"When all of a client's buffers are marked as \"done\", the client is notified.\n"
+"If there is no server running, or with a prefix argument, start the server.\n"
+"ARGS is optionally the prefix argument."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server-edit-abort"
+msgid "Abort editing the current buffer: its clients exit with an error."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--exit-p"
+msgid "Return true if the editor may exit: no client waits, or the user agrees."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--kill-terminal"
+msgid ""
+"Close the selected frame if it was made for a client or the editor is a daemon.\n"
+"Return true if it was, and #f if the editor should exit instead."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server-start"
+msgid ""
+"Allow this editor to be a server for client processes.\n"
+"Other programs open files in it with `rseditor --client FILE' (Emacs's `emacsclient').\n"
+"With a prefix argument, just stop the server.\n"
+"ARGS is optionally the prefix argument."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--stop"
+msgid "Stop the server, if it is running.  The clients exit."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server-mode"
+msgid ""
+"Toggle the server: other programs can open files in this editor while it is on.\n"
+"ARGS is optionally the argument that turns the mode on or off."
+msgstr ""
+
+#: lisp/server.scm
+msgctxt "function:server--start-daemon"
+msgid "Start the server of a daemon, whose window is hidden.  Exit if it cannot be started."
+msgstr ""
+
 #: lisp/simple.scm
 msgctxt "variable:last-command"
 msgid ""
@@ -13064,6 +13367,15 @@ msgctxt "function:save-buffers-kill-terminal"
 msgid ""
 "Offer to save the modified buffers, and exit the editor.\n"
 "Ask once more if modified buffers remain.\n"
+"In a frame made for a client of the server, or if the editor is a daemon, just close the frame.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:save-buffers-kill-emacs"
+msgid ""
+"Offer to save the modified buffers, and exit the editor, even if it is a daemon.\n"
+"Ask once more if modified buffers remain, or if clients of the server wait.\n"
 "ARGS is ignored."
 msgstr ""
 
@@ -19228,6 +19540,42 @@ msgstr ""
 msgid "%d occurrences"
 msgstr ""
 
+#: lisp/server.scm
+msgid "Frames on the terminal of a client are not supported; use rseditor-tui"
+msgstr ""
+
+#: lisp/server.scm
+msgid "When done with a buffer, type \\[server-edit]"
+msgstr ""
+
+#: lisp/server.scm
+msgid "When done with this frame, type \\[delete-frame]"
+msgstr ""
+
+#: lisp/server.scm
+msgid "No server buffers remain to edit"
+msgstr ""
+
+#: lisp/server.scm
+msgid "No server editing buffers exist"
+msgstr ""
+
+#: lisp/server.scm
+msgid "This buffer has no clients"
+msgstr ""
+
+#: lisp/server.scm
+msgid "This Emacs session has other clients; exit anyway? "
+msgstr ""
+
+#: lisp/server.scm
+msgid "Server mode"
+msgstr ""
+
+#: lisp/server.scm
+msgid "Unable to start the daemon: %s"
+msgstr ""
+
 #: lisp/simple.scm
 msgid "No goal column"
 msgstr ""
@@ -20076,6 +20424,10 @@ msgstr ""
 msgid "Assertion failed"
 msgstr ""
 
+#: core/src/client.rs
+msgid "The server is not supported on this system"
+msgstr ""
+
 #: core/src/comment.rs
 msgid "No comment syntax is defined"
 msgstr ""
@@ -20146,6 +20498,10 @@ msgstr ""
 
 #: core/src/search.rs
 msgid "Invalid ISO C character class: %s"
+msgstr ""
+
+#: core/src/server.rs
+msgid "There is an existing server, named %s"
 msgstr ""
 
 #: core/src/sexp.rs
@@ -20848,6 +21204,14 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:frame--set-visible"
+msgid ""
+"Show the window of the selected frame and select it if VISIBLE is true, else hide it.\n"
+"\n"
+"(frame--set-visible VISIBLE)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:frame--suspend"
 msgid ""
 "Suspend the editor on a terminal, or minimize the window of the screen.\n"
@@ -21523,6 +21887,48 @@ msgid ""
 "(select-window window)\n"
 "\n"
 "Unlike Emacs, the argument NORECORD is not supported."
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:server--close"
+msgid ""
+"Stop the server and disconnect its clients.\n"
+"\n"
+"(server--close)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:server--disconnect"
+msgid ""
+"Disconnect the client ID of the server, which makes it exit.\n"
+"\n"
+"(server--disconnect ID)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:server--listen"
+msgid ""
+"Start the server on the socket NAME, a name or a path, and return the path.\n"
+"\n"
+"(server--listen NAME)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:server--next-event"
+msgid ""
+"Return the next event of the server and forget it, or #f if there is none.\n"
+"It is (ID DIR FILES EVALS CREATE NOWAIT TTY) for a request of the client ID, where each of FILES\n"
+"is (NAME LINE COLUMN), and (ID) when the client is gone.\n"
+"\n"
+"(server--next-event)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:server--send"
+msgid ""
+"Send TEXT to the client ID of the server, after WORD: -print or -error.\n"
+"\n"
+"(server--send ID WORD TEXT)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

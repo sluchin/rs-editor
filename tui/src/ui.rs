@@ -677,6 +677,7 @@ impl Host for UiHost {
             | "set-background-color"
             | "set-foreground-color"
             | "set-font"
+            | "frame--set-visible"
             | "frame--set-text-scale" => Ok(Value::Nil),
             other => Err(format!("The terminal does not support {other}").into()),
         }

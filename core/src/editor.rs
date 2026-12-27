@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::buffer::{Buffer, Groups};
 use crate::kbd_macro::KbdMacro;
 use crate::kill_ring::KillRing;
+use crate::server::ServerState;
 use crate::spell::SpellTable;
 use crate::window::{Direction, Layout, FULL};
 
@@ -87,6 +88,8 @@ pub struct Editor {
     global_modes: BTreeSet<String>,
     /// 綴りを確かめた語の表 (`flyspell-mode`).
     pub spelling: SpellTable,
+    /// ほかのプログラムの頼みを受けるサーバー (`server-start`).
+    pub server: ServerState,
     /// フレーム (Lisp の `frame--publish`. 知らせを受けるまでは空で, 始めのフレームだけがある).
     frames: Vec<FrameInfo>,
     /// 選んでいるフレームの位置.
@@ -163,6 +166,7 @@ impl Editor {
             window_hscroll: BTreeMap::new(),
             display_created: BTreeMap::new(),
             spelling: SpellTable::default(),
+            server: ServerState::default(),
             global_modes: BTreeSet::from(
                 [
                     "line-number",

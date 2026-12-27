@@ -3,11 +3,13 @@
 //! `-q` (`--no-init-file`), `-Q` (`--quick`), `--no-splash`, `--debug-init`, `--chdir DIR`,
 //! `--init-directory DIR`, `--no-site-file`, `--no-site-lisp` (`-nsl`), `--user USER` (`-u USER`) を読みます. 値は `--chdir DIR` と `--chdir=DIR` の両方の書き方を受けます.
 //! `--display DISPLAY` (`-d DISPLAY`) は画面のアプリが使い, `--fingerprint` は版を出して終えます.
+//! `--daemon` (`--bg-daemon`, `--fg-daemon`) は, 画面のアプリがウィンドウを出さずに動き, 頼みを待ちます ([`crate::server`]).
 //! Emacs の作り方のための引数 ([`IGNORED`], [`IGNORED_WITH_VALUE`]) は, 受けて何もしません.
 //! 知らない引数は, Emacs と同じく, 開くファイルとして扱います.
 
 use std::path::{Path, PathBuf};
 
+use crate::client::DEFAULT_SERVER;
 use crate::command_loop::{CommandLoop, LoopUi};
 use crate::scheme::host::Host;
 use crate::scheme::value::Value;
@@ -39,6 +41,10 @@ pub struct Options {
     pub fingerprint: bool,
     /// `--seccomp` があった (守りの働きをしないことを知らせる).
     pub seccomp: bool,
+    /// 画面を出さずに動き, 頼みを待つサーバーの名前 (`--daemon`, `--bg-daemon`, `--fg-daemon`).
+    pub daemon: Option<String>,
+    /// 端末から切り離さずに動く (`--fg-daemon`).
+    pub foreground: bool,
     /// 開くファイル (引数の順).
     pub files: Vec<String>,
 }
@@ -64,6 +70,23 @@ fn attached<'a>(arg: &'a str, name: &str) -> Option<&'a str> {
     arg.strip_prefix(name)?.strip_prefix('=')
 }
 
+/// 引数が `--daemon[=名前]`, `--bg-daemon[=名前]`, `--fg-daemon[=名前]` なら, サーバーの名前と,
+/// 端末から切り離さずに動くかを返します.
+pub fn daemon_argument(arg: &str) -> Option<(&str, bool)> {
+    let (option, name) = arg.split_once('=').unwrap_or((arg, ""));
+    let foreground = match option.trim_start_matches('-') {
+        "daemon" | "bg-daemon" => false,
+        "fg-daemon" => true,
+        _ => return None,
+    };
+    let name = if name.is_empty() {
+        DEFAULT_SERVER
+    } else {
+        name
+    };
+    option.starts_with('-').then_some((name, foreground))
+}
+
 /// 起動の引数を読みます.
 ///
 /// # Arguments
@@ -77,6 +100,11 @@ pub fn parse(args: &[String]) -> Result<Options, String> {
     let mut options = Options::default();
     let mut rest = args.iter();
     while let Some(arg) = rest.next() {
+        if let Some((name, foreground)) = daemon_argument(arg) {
+            options.daemon = Some(name.to_string());
+            options.foreground = foreground;
+            continue;
+        }
         match arg.as_str() {
             "-q" | "--no-init-file" | "-no-init-file" => options.no_init_file = true,
             "-Q" | "--quick" | "-quick" => {
@@ -348,6 +376,10 @@ pub fn apply_options<U: Host + LoopUi>(commands: &CommandLoop<U>, options: &Opti
         };
         global.define("user-emacs-directory", Value::String(dir));
     }
+    if let Some(name) = &options.daemon {
+        global.define("server--daemon", Value::String(name.clone()));
+        global.define("server-name", Value::String(name.clone()));
+    }
     global.define("init-file-debug", Value::Boolean(options.debug_init));
     if options.seccomp {
         let _ = commands.eval(
@@ -371,10 +403,24 @@ pub fn apply_options<U: Host + LoopUi>(commands: &CommandLoop<U>, options: &Opti
 /// * `commands` - コマンドループ.
 /// * `options` - 起動の引数.
 pub fn show_startup_screen<U: Host + LoopUi>(commands: &CommandLoop<U>, options: &Options) {
-    if !options.no_splash && options.files.is_empty() {
+    if !options.no_splash && options.files.is_empty() && options.daemon.is_none() {
         // 出せなくても, 起動は続ける
         let _ = commands.eval("(startup--show-screen)");
         commands.sync_lisp_keys();
+    }
+}
+
+/// `--daemon` で起動したなら, 頼みを待つサーバーを始めます. 初期設定ファイルを読み, ファイルを開いたあとに呼びます.
+///
+/// # Arguments
+///
+/// * `commands` - コマンドループ.
+/// * `options` - 起動の引数.
+pub fn start_daemon<U: Host + LoopUi>(commands: &CommandLoop<U>, options: &Options) {
+    if options.daemon.is_some() {
+        if let Err(error) = commands.eval("(server--start-daemon)") {
+            log::error!("Could not start the daemon: {error}");
+        }
     }
 }
 

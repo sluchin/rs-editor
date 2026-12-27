@@ -119,33 +119,37 @@ ARGS is optionally ARG."
   "Delete the frame INDEX."
   (frame--save)
   (set! frame--deleted (cons (tab-bar--list-ref frame--list index) frame--deleted))
-  (let ((selected (= index frame--current)))
+  (let ((selected (= index frame--current))
+        (name (car (tab-bar--list-ref frame--list index))))
     (set! frame--list (tab-bar--list-remove frame--list index))
     (cond (selected (frame--restore (min index (- (length frame--list) 1))))
           (else
            (when (< index frame--current) (set! frame--current (- frame--current 1)))
-           (frame--sync)))))
+           (frame--sync)))
+    (server--frame-deleted name)))
 
 (define-command (delete-frame)
   "Delete the selected frame.  It is an error to delete the only one."
   (frame--ensure)
-  (when (null? (cdr frame--list))
-    (error "Attempt to delete the sole visible or iconified frame"))
-  (frame--delete frame--current)
-  (frame--announce)
+  (cond ((pair? (cdr frame--list))
+         (frame--delete frame--current)
+         (frame--announce))
+        ;; 画面の無いエディタ (`--daemon') の最後のウィンドウは, 隠すだけ
+        ((not (server--hide-last-frame))
+         (error "Attempt to delete the sole visible or iconified frame")))
   #f)
 
 (define-command (delete-other-frames)
   "Delete all the frames but the selected one."
   (frame--ensure)
-  (let ((frame (tab-bar--list-ref frame--list frame--current)))
+  (let* ((frame (tab-bar--list-ref frame--list frame--current))
+         (others (filter (lambda (other) (not (equal? (car other) (car frame)))) frame--list)))
     (frame--save)
-    (set! frame--deleted
-          (append (filter (lambda (other) (not (equal? (car other) (car frame)))) frame--list)
-                  frame--deleted))
+    (set! frame--deleted (append others frame--deleted))
     (set! frame--list (list (tab-bar--list-ref frame--list frame--current)))
     (set! frame--current 0)
-    (frame--sync))
+    (frame--sync)
+    (for-each (lambda (other) (server--frame-deleted (car other))) others))
   #f)
 
 (define-command (undelete-frame)

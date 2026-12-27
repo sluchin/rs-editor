@@ -1278,3 +1278,53 @@ fn test_every_frame_has_its_window_heights() {
     from_frame(&mut session, "F1", Input::Focus);
     assert_eq!(session.eval("(window-body-height)").unwrap(), "11");
 }
+
+#[cfg(unix)]
+#[test]
+fn test_requests_to_the_server_are_drawn_and_a_daemon_hides_its_last_window() {
+    use std::io::Write;
+    let dir = tempfile::tempdir().unwrap();
+    let (socket, file) = (dir.path().join("socket"), dir.path().join("a"));
+    std::fs::write(&file, "served").unwrap();
+    let front = Arc::new(FakeFront::default());
+    let (tx, rx) = std::sync::mpsc::channel();
+    let name = format!("--daemon={}", socket.display());
+    let options = rseditor_core::startup::parse(&["-Q".to_string(), name]).unwrap();
+    let shared = front.clone();
+    let editor = std::thread::spawn(move || {
+        rseditor::session::run(
+            shared,
+            None,
+            &options,
+            rx,
+            rseditor::session::AUTO_SAVE_TIMEOUT,
+        )
+        .unwrap();
+    });
+    let shown = |text: &str| {
+        for _ in 0..1000 {
+            let frames = front.frames.lock().unwrap();
+            let bodies = frames.iter().flat_map(|f| f.buffers.iter());
+            if format!("{:?}", bodies.collect::<Vec<_>>()).contains(text) {
+                return true;
+            }
+            drop(frames);
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        false
+    };
+    while !rseditor_core::client::server_running(socket.to_str().unwrap()) {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let mut client = std::os::unix::net::UnixStream::connect(&socket).unwrap();
+    writeln!(client, "-current-frame -file {}", file.display()).unwrap();
+    tx.send(Input::Server).unwrap();
+    assert!(shown("served"), "{:?}", front.frames.lock().unwrap().last());
+    // 最後のウィンドウを閉じても, 終わらずに隠れる
+    tx.send(Input::CloseWindow).unwrap();
+    drop(tx);
+    editor.join().unwrap();
+    let requests = front.requests.lock().unwrap();
+    let count = |op: &str| requests.iter().filter(|r| *r == op).count();
+    assert_eq!((count("frame--set-visible"), count("kill-emacs")), (2, 0));
+}

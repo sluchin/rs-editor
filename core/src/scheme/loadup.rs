@@ -102,6 +102,7 @@ pub const EDITOR_FILES: &[(&str, &str)] = &[
         include_str!("../../../lisp/add-log.scm"),
     ),
     ("lisp/frames.scm", include_str!("../../../lisp/frames.scm")),
+    ("lisp/server.scm", include_str!("../../../lisp/server.scm")),
     ("lisp/etags.scm", include_str!("../../../lisp/etags.scm")),
     (
         "lisp/diff-mode.scm",

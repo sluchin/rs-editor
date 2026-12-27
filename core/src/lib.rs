@@ -7,6 +7,7 @@
 
 pub mod buffer;
 pub mod casefiddle;
+pub mod client;
 pub mod command_loop;
 pub mod comment;
 pub mod editor;
@@ -27,6 +28,7 @@ pub mod scheme;
 pub mod scmfmt;
 pub mod scmlint;
 pub mod search;
+pub mod server;
 pub mod sexp;
 pub mod spell;
 pub mod startup;

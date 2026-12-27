@@ -44,10 +44,31 @@ fn prepare_exit(app: tauri::AppHandle) {
 pub fn run() {
     // 引数の誤りは, ログを始めたあとの `commands::startup_options` が知らせる
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().is_some_and(|arg| arg == "--client") {
+        let version = env!("CARGO_PKG_VERSION");
+        std::process::exit(rseditor_core::client::run_process(&args[1..], version));
+    }
     let options = rseditor_core::startup::parse(&args).unwrap_or_default();
     if options.fingerprint {
         println!("{}", env!("CARGO_PKG_VERSION"));
         return;
+    }
+    if let Some(name) = &options.daemon {
+        let others = args
+            .iter()
+            .filter(|arg| rseditor_core::startup::daemon_argument(arg).is_none());
+        if rseditor_core::client::server_running(name) {
+            eprintln!("rseditor: the daemon named {name} is already running");
+            std::process::exit(1);
+        }
+        if !options.foreground {
+            let others: Vec<String> = others.cloned().collect();
+            let started = rseditor_core::client::spawn_own_daemon(&others, name);
+            if let Err(error) = &started {
+                eprintln!("rseditor: {error}");
+            }
+            std::process::exit(i32::from(started.is_err()));
+        }
     }
     // Wayland では, ウィンドウの位置を扱えない. 位置を記憶できるよう, XWayland (X11) で動かす.
     // GTK の初期化の前 (スレッドを作る前) に設定する.
@@ -55,6 +76,13 @@ pub fn run() {
     window_state::prefer_x11(options.display.as_deref());
     logging::init_logging();
     log::info!("Started rseditor {}", env!("CARGO_PKG_VERSION"));
+    let mut context: tauri::Context = tauri::generate_context!();
+    if options.daemon.is_some() {
+        // 画面を出さずに始める (頼みが来たら出す)
+        for window in &mut context.config_mut().app.windows {
+            window.visible = false;
+        }
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -98,7 +126,7 @@ pub fn run() {
                 }
             }
         })
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("error while building tauri application")
         .run(|app, event| {
             // 終了のときに, ファイルの錠を消す.

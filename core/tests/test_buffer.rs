@@ -552,6 +552,9 @@ fn test_line_changes_follow_the_text() {
     assert_eq!(buffer.line_changes_key(), None);
     buffer.delete_region(0, 6).unwrap();
     assert_eq!(buffer.line_changes(), [change(0, 4, ChangeKind::Insert)]);
+    // 大文字にしても, 印はそのまま
+    buffer.replace_region(0, 3, "TWO").unwrap();
+    assert_eq!(buffer.line_changes(), [change(0, 4, ChangeKind::Insert)]);
     for kind in [ChangeKind::Insert, ChangeKind::Change, ChangeKind::Delete] {
         assert_eq!(ChangeKind::from_name(kind.name()), Some(kind));
     }

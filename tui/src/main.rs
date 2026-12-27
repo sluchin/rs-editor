@@ -28,6 +28,10 @@ fn main() {
         println!("{}", env!("CARGO_PKG_VERSION"));
         return;
     }
+    if options.daemon.is_some() {
+        eprintln!("rseditor-tui: --daemon is supported only by rseditor");
+        std::process::exit(1);
+    }
     if let Some(dir) = &options.chdir {
         if let Err(error) = std::env::set_current_dir(dir) {
             eprintln!("rseditor-tui: {dir}: {error}");
