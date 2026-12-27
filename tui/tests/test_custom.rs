@@ -41,6 +41,11 @@ fn test_save_and_load() {
     );
     assert_eq!(eval(&fx, "custom-a"), "2");
     assert_eq!(eval(&fx, "(length custom-b)"), "4");
+    // 改行も 1 行に書く
+    assert_eq!(
+        eval(&fx, "(custom--print \"a\\nb\")"),
+        "\"\\\"a\\\\nb\\\"\""
+    );
     eval(&fx, "(customize-set-variable 'custom-a 3)");
     assert_eq!(eval(&fx, "custom-a"), "3");
     assert!(fx

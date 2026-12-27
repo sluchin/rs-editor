@@ -22,7 +22,7 @@
                 (else (loop (file-name-directory (substring directory 0 (- (string-length directory) 1))))))))))
 
 (define (cscope--line directory line)
-  "Return `FILE:LINE:TEXT' for LINE of the output of cscope (file function line text)."
+  "Return `FILE:LINE:TEXT' for LINE of the output of cscope (file function line text) run in DIRECTORY."
   (if (string-match "^\\([^ ]+\\) \\([^ ]+\\) \\([0-9]+\\) \\(.*\\)$" line)
       (let ((file (match-string 1 line))
             (function (match-string 2 line))
@@ -139,12 +139,12 @@ ARGS is optionally the directory."
   (message "The cscope buffer is %s" (if cscope-display-cscope-buffer "shown" "hidden")))
 
 (for-each (lambda (binding) (global-set-key (car binding) (cadr binding)))
-          '(("C-F3" cscope-set-initial-directory) ("C-F4" cscope-unset-initial-directory)
-            ("C-F5" cscope-find-this-symbol) ("C-F6" cscope-find-global-definition)
-            ("C-F7" cscope-find-global-definition-no-prompting) ("C-F8" cscope-pop-mark)
-            ("C-F9" cscope-history-forward-line) ("C-F10" cscope-history-forward-file)
-            ("C-F11" cscope-history-backward-line) ("C-F12" cscope-history-backward-file)
-            ("M-F9" cscope-display-buffer) ("M-F10" cscope-display-buffer-toggle)))
+          '(("C-<f3>" cscope-set-initial-directory) ("C-<f4>" cscope-unset-initial-directory)
+            ("C-<f5>" cscope-find-this-symbol) ("C-<f6>" cscope-find-global-definition)
+            ("C-<f7>" cscope-find-global-definition-no-prompting) ("C-<f8>" cscope-pop-mark)
+            ("C-<f9>" cscope-history-forward-line) ("C-<f10>" cscope-history-forward-file)
+            ("C-<f11>" cscope-history-backward-line) ("C-<f12>" cscope-history-backward-file)
+            ("M-<f9>" cscope-display-buffer) ("M-<f10>" cscope-display-buffer-toggle)))
 
 (provide 'cscope)
 

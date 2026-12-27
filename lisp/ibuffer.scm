@@ -226,7 +226,7 @@ ALIGN is :left or :right, and :elide ends a cut text with \"...\".")
 
 (define (ibuffer--truncate text width elide)
   "Return TEXT cut to WIDTH columns, ending with \"...\" if ELIDE is true."
-  (let ((room (if elide (- width 3) width)))
+  (let ((room (max 0 (if elide (- width 3) width))))
     (let loop ((end (min (string-length text) room)))
       (if (> (string-width (substring text 0 end)) room)
           (loop (- end 1))

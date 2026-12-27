@@ -41,7 +41,7 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 
 | 番号 | 事前の状態 | 操作 | 期待する結果 |
 | --- | --- | --- | --- |
-| IT-001 | 初期設定ファイルが正しい | アプリを起動する | `*scratch*` が出る。モードラインは `-:--- *scratch* [1/2]` で、`Lisp Interaction` と出る |
+| IT-001 | 初期設定ファイルが正しい | アプリを `--no-splash` を付けて起動する (以降の項目も同じ) | `*scratch*` が出る。モードラインは `-:--- *scratch* [1/2]` で、`Lisp Interaction` と出る |
 | IT-002 | 同上 | `C-x C-b` | 一覧に `*scratch*` と `*Messages*` が出る |
 | IT-003 | 初期設定ファイルに、存在しないファイルの `load` を書く | アプリを起動する | 画面下に `Error:` が出る。`C-x b` `*Warnings*` RET で、`Error (initialization): An error occurred while loading the init file: …` が出る |
 | IT-004 | `~/.rseditor` が無い | アプリを起動する | エラーなく起動する。`*Warnings*` のバッファは作られない (`C-x C-b` の一覧に無い) |

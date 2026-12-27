@@ -224,3 +224,11 @@ fn test_edit_line_uses_the_kill_ring_and_the_clipboard() {
     assert_eq!(ring.len(), 2);
     assert_eq!(edit_line(&request("RET", None), &mut ring), None);
 }
+
+#[test]
+fn test_git_status_of_a_directory_without_a_repository() {
+    let dir = tempdir().unwrap();
+    let root = dir.path().to_string_lossy().into_owned();
+    let states = tauri::async_runtime::block_on(rseditor::commands::git_status(root));
+    assert!(states.is_empty());
+}

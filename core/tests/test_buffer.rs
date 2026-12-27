@@ -286,6 +286,20 @@ fn test_mark_and_region() {
 }
 
 #[test]
+fn test_line_marks_and_delete_mark_ring() {
+    let mut buffer = Buffer::with_text("m", "a\nb\n");
+    assert!(buffer.toggle_line_mark(3));
+    assert_eq!(buffer.line_marks(), vec![2]);
+    assert!(!buffer.toggle_line_mark(2));
+    assert!(buffer.line_marks().is_empty());
+    for pos in [1, 2, 1, 3] {
+        buffer.push_mark(pos, false);
+    }
+    assert_eq!(buffer.delete_mark_ring(Some(1)), 2);
+    assert_eq!(buffer.delete_mark_ring(None), 1);
+}
+
+#[test]
 fn test_mark_ring() {
     let mut buffer = Buffer::with_text("r", "0123456789");
     // 履歴が空なら, pop-mark は何もしない

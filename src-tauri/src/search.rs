@@ -80,7 +80,9 @@ pub fn parse_status(output: &str, prefix: &str, root: &str) -> BTreeMap<String, 
 
 /// `git -C DIR ARGS...` の標準出力を返します. 失敗は [`None`].
 fn git(dir: &Path, args: &[&str]) -> Option<String> {
+    // 索引のロックを取らない (利用者の git の操作とぶつからないように)
     let output = Command::new("git")
+        .arg("--no-optional-locks")
         .arg("-C")
         .arg(dir)
         .args(args)

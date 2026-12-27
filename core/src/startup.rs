@@ -396,6 +396,16 @@ pub fn load_init<U: Host + LoopUi>(
     failure.or_else(|| custom.map(|error| init_error_text(&error, false)))
 }
 
+/// 初期設定ファイルだけを読みます ([`load_init`] の中身).
+///
+/// # Arguments
+///
+/// * `commands` - コマンドループ.
+/// * `path` - 初期設定ファイル.
+///
+/// # Returns
+///
+/// 失敗の文. 無ければ [`None`].
 fn load_init_file<U: Host + LoopUi>(
     commands: &CommandLoop<U>,
     path: Option<&Path>,

@@ -39,7 +39,8 @@ If #f, settings are not saved.")
   "Return VALUE written so that reading it gives VALUE again, or #f if it cannot be written.
 \"format\" writes #t and #f as Emacs does, so they are written here."
   (cond ((boolean? value) (if value "#t" "#f"))
-        ((string? value) (format "%S" value))
+        ;; a newline is written as \n, so that each setting stays on its line
+        ((string? value) (string-join (split-string (format "%S" value) "\n") "\\n"))
         ((or (number? value) (symbol? value)) (format "%s" value))
         ((null? value) "()")
         ((pair? value)
@@ -58,7 +59,6 @@ If #f, settings are not saved.")
   "Write the saved settings to `custom-file'."
   (unless custom-file (user-error "custom-file is #f, so nothing is saved"))
   (let ((file (expand-file-name custom-file)))
-    (make-directory (file-name-directory file))
     (write-file-string
      file
      (string-append

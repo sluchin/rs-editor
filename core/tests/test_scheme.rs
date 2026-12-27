@@ -1106,6 +1106,8 @@ fn test_documentation() {
 
 #[test]
 fn test_boundp_and_symbol_value() {
+    assert_eq!(eval("(define v 3) (set 'v 4) v"), eval("4"));
+    assert_eq!(eval_err("(set 1 2)"), "set expects a symbol");
     // 手続きも, 変数も名前があれば boundp. 値は symbol-value
     assert_eq!(
         eval("(define v 3) (list (boundp 'v) (boundp 'car) (boundp 'nothing) (symbol-value 'v))"),

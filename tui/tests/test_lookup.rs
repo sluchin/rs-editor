@@ -42,12 +42,17 @@ fn test_find_file_at_point() {
         eval(&fx, "(ffap--parse \"main.c:12:3\")"),
         "(\"main.c\" 12)"
     );
+    text(&fx, "go to http://localhost:8080/a?b=1&c=2.", 10);
+    assert_eq!(
+        eval(&fx, "(ffap--string-at-point)"),
+        "\"http://localhost:8080/a?b=1&c=2\""
+    );
     assert_eq!(eval(&fx, "(ffap--url-p \"https://example.com/\")"), "#t");
 }
 
 #[test]
 fn test_which_function() {
-    let fx = fixture();
+    let mut fx = fixture();
     let dir = tempfile::tempdir().unwrap();
     let file = dir.path().join("a.scm");
     std::fs::write(&file, "(define (foo)\n  1)\n").unwrap();
@@ -55,19 +60,37 @@ fn test_which_function() {
     eval(&fx, "(goto-char (point-max))");
     assert_eq!(eval(&fx, "(which-function)"), "\"foo\"");
     assert_eq!(eval(&fx, "(which-function-mode 1)"), "#t");
+    fx.press("C-l");
+    assert!(
+        fx.screen().iter().any(|line| line.contains("[foo]")),
+        "{:?}",
+        fx.screen()
+    );
+    // 切ると, 別のバッファにいても, 全てのバッファから消える
+    eval(&fx, "(switch-to-buffer \"*scratch*\")");
     assert_eq!(eval(&fx, "(which-function-mode 0)"), "#f");
+    eval(&fx, "(switch-to-buffer \"a.scm\")");
+    fx.press("C-l");
+    assert!(!fx.screen().iter().any(|line| line.contains("[foo]")));
 }
 
 #[test]
 fn test_man_and_apropos() {
     let fx = fixture();
     eval(&fx, "(set! manual-program \"echo\") (man \"printf(3)\")");
-    assert_eq!(eval(&fx, "(buffer-name)"), "\"*Man printf(3)*\"");
-    assert!(fx.text().starts_with("3 printf"), "{}", fx.text());
+    let page = eval(
+        &fx,
+        "(with-current-buffer \"*Man printf(3)*\" (buffer-string))",
+    );
+    assert!(page.starts_with("\"3 printf"), "{page}");
     eval(&fx, "(set! manual-program \"false\")");
     assert!(fx.app.eval("(woman \"ls\")").is_err());
     eval(&fx, "(set! info-program \"echo\") (info-apropos \"x y\")");
-    assert!(fx.text().contains("--apropos=x y"), "{}", fx.text());
+    let found = eval(
+        &fx,
+        "(with-current-buffer \"*info apropos*\" (buffer-string))",
+    );
+    assert!(found.contains("--apropos=x y"), "{found}");
 }
 
 #[test]

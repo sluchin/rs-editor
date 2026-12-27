@@ -59,6 +59,14 @@ impl NcursesScreen {
 
     /// 1 つのキーを, Emacs の書き方にします.
     fn describe(code: WchResult) -> Option<String> {
+        if let WchResult::KeyCode(code) = code {
+            // ファンクションキー. 修飾キーは, 12 ごとに番号が進む (xterm の terminfo)
+            if let Some(n) = (1..=63).find(|&n| code == KEY_F(n)) {
+                let modifiers = ["", "S-", "C-", "C-S-", "M-", "M-S-"];
+                let index = usize::from(n - 1);
+                return Some(format!("{}<f{}>", modifiers[index / 12], index % 12 + 1));
+            }
+        }
         match code {
             WchResult::KeyCode(code) => Some(
                 match code {
@@ -71,8 +79,6 @@ impl NcursesScreen {
                     KEY_NPAGE => "<next>",
                     KEY_PPAGE => "<prior>",
                     KEY_DC => "<delete>",
-                    code if code == KEY_F(3) => "<f3>",
-                    code if code == KEY_F(4) => "<f4>",
                     KEY_BACKSPACE => "DEL",
                     KEY_ENTER => "RET",
                     _ => return Some(String::new()),

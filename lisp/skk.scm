@@ -154,10 +154,20 @@ CH is the letter just typed; it is before point, and the `skk--pending' letters 
       (skk--convert ch))
      (else (set! skk--pending 0)))))
 
+(define (skk--utf-8 path)
+  "Return the contents of the file PATH, or #f if it is not in UTF-8."
+  (condition-case nil (read-file-string path)
+    (error #f)))
+
 (define (skk--read-file file)
-  "Return the contents of FILE (with `~'), or \"\" if there is none."
+  "Return the contents of FILE (with `~'), or \"\" if there is none.
+A file that is not in UTF-8 is read as EUC-JP, the coding of the dictionaries of SKK, with iconv."
   (let ((path (expand-file-name file)))
-    (if (file-exists? path) (read-file-string path) "")))
+    (cond ((not (file-exists? path)) "")
+          ((skk--utf-8 path))
+          (else (cadr (call-shell-command (string-append "iconv -c -f EUC-JP -t UTF-8 "
+                                                         (shell-quote-argument path) " 2>/dev/null")
+                                          #f #f))))))
 
 (define (skk--read-dictionary)
   "Read the large dictionary into `skk--dictionary' (one string, with a newline before each line)."
@@ -174,8 +184,8 @@ TEXT has a newline before each line."
   (let ((found (string-search (string-append "\n" reading " /") text)))
     (and found
          (let* ((from (+ found (string-length reading) 3))
-                (to (string-search "\n" (substring text from (string-length text)))))
-           (substring text from (if to (+ from to) (string-length text)))))))
+                (to (string-search "\n" text from)))
+           (substring text from (or to (string-length text)))))))
 
 (define (skk--words line)
   "Return the candidates of LINE, without annotations, expressions and okurigana blocks."
@@ -248,20 +258,28 @@ TEXT has a newline before each line."
                (loop (quotient number 10000) (cdr groups)
                      (if (equal? part "") result (string-append part (car groups) result)))))))))
 
+(define (skk--number style digits)
+  "Return DIGITS in the STYLE of a candidate (\"0\" to \"3\"), or #f if the style is not supported."
+  (cond ((equal? style "0") digits)
+        ((equal? style "1") (skk--map-chars skk--zenkaku-char digits))
+        ((equal? style "2")
+         (skk--map-chars (lambda (char) (skk--kanji-number char)) digits))
+        ((equal? style "3") (skk--kanji-number digits))
+        (else #f)))
+
 (define (skk--fill-numbers candidate numbers)
-  "Return CANDIDATE with each #0, #1 and #3 replaced by the next of NUMBERS, in that style."
+  "Return CANDIDATE with each #0 to #3 replaced by the next of NUMBERS in that style.
+Return #f if it has another style."
   (let loop ((text candidate) (numbers numbers) (result ""))
-    (let ((found (and (pair? numbers) (string-match "#[013]" text))))
+    (let ((found (string-match "#[0-9]" text)))
       (if (not found)
           (string-append result text)
-          (let ((style (substring text (+ found 1) (+ found 2))))
-            (loop (substring text (+ found 2) (string-length text))
-                  (cdr numbers)
-                  (string-append
-                   result (substring text 0 found)
-                   (cond ((equal? style "1") (skk--map-chars skk--zenkaku-char (car numbers)))
-                         ((equal? style "3") (skk--kanji-number (car numbers)))
-                         (else (car numbers))))))))))
+          (let ((number (and (pair? numbers)
+                             (skk--number (substring text (+ found 1) (+ found 2)) (car numbers)))))
+            (and number
+                 (loop (substring text (+ found 2) (string-length text))
+                       (cdr numbers)
+                       (string-append result (substring text 0 found) number))))))))
 
 (define (skk--candidates-of reading)
   "Return the candidates of READING in the dictionaries, in order.  Digits in READING match #."
@@ -272,34 +290,58 @@ TEXT has a newline before each line."
                (numbers (cadr parts)))
           (if (null? numbers)
               '()
-              (map (lambda (candidate) (skk--fill-numbers candidate numbers))
-                   (skk--lookup (car parts))))))))
+              (filter (lambda (candidate) candidate)
+                      (map (lambda (candidate) (skk--fill-numbers candidate numbers))
+                           (skk--lookup (car parts)))))))))
 
 (define (skk--lines text)
   "Return the non-empty lines of TEXT."
   (filter (lambda (line) (not (equal? line ""))) (split-string text "\n")))
 
+(define (skk--move-first word line)
+  "Return LINE, the candidates of a reading, with WORD first.
+The annotations and the okurigana blocks are kept."
+  (let loop ((tokens (split-string line "/")) (block #f) (first #f) (others '()))
+    (if (null? tokens)
+        (string-append (string-join (cons (or first word) (reverse others)) "/") "/")
+        (let* ((token (car tokens))
+               (rest (cdr tokens))
+               (semi (string-search ";" token)))
+          (cond (block (loop rest (not (equal? token "]")) first (cons token others)))
+                ((equal? token "") (loop rest #f first others))
+                ((string-prefix? "[" token) (loop rest #t first (cons token others)))
+                ((equal? (if semi (substring token 0 semi) token) word)
+                 (loop rest #f (or first token) others))
+                (else (loop rest #f first (cons token others))))))))
+
 (define (skk--learn reading word)
-  "Make WORD the first candidate of READING in the dictionary of the user."
-  (let* ((lines (skk--lines (skk--read-file skk-jisyo)))
-         (prefix (string-append reading " /"))
-         (old (let loop ((rest lines))
-                (cond ((null? rest) #f)
-                      ((string-prefix? prefix (car rest)) (car rest))
-                      (else (loop (cdr rest))))))
-         (others (if old
-                     (filter (lambda (w) (not (equal? w word)))
-                             (skk--words (substring old (string-length prefix) (string-length old))))
-                     '()))
-         (new (string-append prefix (string-join (cons word others) "/") "/")))
-    (unless (equal? old new)
-      (write-file-string (expand-file-name skk-jisyo)
-                         (string-append
-                          (string-join (if old
-                                           (map (lambda (line) (if (equal? line old) new line)) lines)
-                                           (append lines (list new)))
-                                       "\n")
-                          "\n")))))
+  "Make WORD the first candidate of READING in the dictionary of the user.
+A dictionary that is not in UTF-8 is left as it is, and so is a word that the dictionary cannot hold."
+  (let* ((path (expand-file-name skk-jisyo))
+         (text (if (file-exists? path) (skk--utf-8 path) "")))
+    (cond
+     ((not text) (message "%s is not in UTF-8, so nothing is added to it" skk-jisyo))
+     ((string-match-p "[/;\n]" word) #f)
+     (else
+      (let* ((lines (skk--lines text))
+             (prefix (string-append reading " /"))
+             (old (let loop ((rest lines))
+                    (cond ((null? rest) #f)
+                          ((string-prefix? prefix (car rest)) (car rest))
+                          (else (loop (cdr rest))))))
+             (new (string-append prefix
+                                 (skk--move-first word
+                                                  (if old
+                                                      (substring old (string-length prefix) (string-length old))
+                                                      "")))))
+        (unless (equal? old new)
+          (write-file-string path
+                             (string-append
+                              (string-join (if old
+                                               (map (lambda (line) (if (equal? line old) new line)) lines)
+                                               (append lines (list new)))
+                                           "\n")
+                              "\n"))))))))
 
 (define (skk--valid-p)
   "Return true if the state of the conversion still agrees with the buffer."
@@ -318,21 +360,38 @@ TEXT has a newline before each line."
   (set! skk--abbrev #f)
   (set! skk--completions '()))
 
+(define (skk--star)
+  "Return the position of the * before the okurigana that is being typed, or #f."
+  (and skk--okuri-head
+       (eq? skk--phase 'preedit)
+       (let ((found (string-search "*" (buffer-substring skk--start (point)))))
+         (and found (+ skk--start found)))))
+
 (define (skk--commit)
   "Accept the text of the conversion: remove the mark ▽ or ▼, and remember the chosen candidate."
-  (when (skk--valid-p)
-    (when (eq? skk--phase 'convert)
-      (let ((word (list-ref skk--candidates skk--index)))
-        ;; a number is not remembered with its digits
-        (when (null? (cadr (skk--split-numbers skk--reading)))
-          (skk--learn skk--reading word))))
-    (delete-region (- skk--start 1) skk--start))
-  (skk--reset))
+  (if (not (skk--valid-p))
+      (skk--reset)
+      (let ((star (skk--star))
+            (reading skk--reading)
+            ;; a number is not remembered with its digits
+            (word (and (eq? skk--phase 'convert)
+                       (null? (cadr (skk--split-numbers skk--reading)))
+                       (list-ref skk--candidates skk--index))))
+        (when star (delete-region star (+ star 1)))
+        (delete-region (- skk--start 1) skk--start)
+        (skk--reset)
+        (when word (skk--learn reading word)))))
 
 (define (skk--show-candidate)
   "Show the candidate `skk--index' after ▼."
   (skk--replace skk--start (point) (string-append (list-ref skk--candidates skk--index) skk--okuri))
   (message "%s (%s/%s)" skk--reading (+ skk--index 1) (length skk--candidates)))
+
+(define (skk--okuri-letter head)
+  "Return the letter of the dictionaries for an okurigana typed with the letter HEAD (chi is under t)."
+  (cond ((equal? head "c") "t")
+        ((equal? head "f") "h")
+        (else head)))
 
 (define (skk--start-conversion)
   "Look up the reading between ▽ and point, and show the first candidate after ▼."
@@ -340,14 +399,14 @@ TEXT has a newline before each line."
     (when (equal? (buffer-substring (- (point) 1) (point)) "n")
       (skk--replace (- (point) 1) (point) (skk--output "ん")))
     (set! skk--pending 0))
-  (if skk--okuri-head
-      ;; "▽か*く": the reading is "か" and the consonant, the okurigana is "く"
-      (let* ((text (buffer-substring skk--start (point)))
-             (star (string-search "*" text)))
-        (set! skk--okuri (substring text (+ star 1) (string-length text)))
-        (skk--replace (+ skk--start star) (point) "")
-        (set! skk--reading (string-append (substring text 0 star) skk--okuri-head)))
-      (set! skk--reading (buffer-substring skk--start (point))))
+  (let ((star (skk--star)))
+    (if star
+        ;; "▽か*く": the reading is "か" and the consonant, the okurigana is "く"
+        (let ((stem (buffer-substring skk--start star)))
+          (set! skk--okuri (buffer-substring (+ star 1) (point)))
+          (skk--replace star (point) "")
+          (set! skk--reading (string-append stem (skk--okuri-letter skk--okuri-head))))
+        (set! skk--reading (buffer-substring skk--start (point)))))
   (set! skk--candidates (skk--candidates-of skk--reading))
   (if (null? skk--candidates)
       (let ((word (read-string (format "%s " skk--reading))))
@@ -406,7 +465,7 @@ TEXT has a newline before each line."
 
 (define (skk--finish-okurigana)
   "Convert the reading when the kana of the okurigana is complete."
-  (when (and skk--okuri-head (= skk--pending 0)
+  (when (and (skk--star) (= skk--pending 0)
              (not (string-suffix? "*" (buffer-substring skk--start (point))))
              (not (string-suffix? "っ" (buffer-substring skk--start (point)))))
     (skk--start-conversion)))
@@ -417,6 +476,9 @@ TEXT has a newline before each line."
     (let ((ch self-insert-text))
       (when (and (not (eq? skk--phase 'none)) (not (skk--valid-p)))
         (skk--reset))
+      ;; the * was deleted: the reading has no okurigana any more
+      (when (and (eq? skk--phase 'preedit) (not (skk--star)))
+        (set! skk--okuri-head #f))
       (cond
        ((eq? skk--mode 'latin) #f)
        ((eq? skk--mode 'zenkaku) (skk--replace (- (point) 1) (point) (skk--zenkaku-char ch)))
@@ -441,7 +503,7 @@ TEXT has a newline before each line."
           (skk--replace skk--start (point) (skk--katakana reading))
           (skk--commit)))
        ;; a capital letter in the middle of a reading starts the okurigana
-       ((and (eq? skk--phase 'preedit) (not skk--okuri-head) (> (- (point) 1) skk--start)
+       ((and (eq? skk--phase 'preedit) (not skk--okuri-head) (> (- (point) 1 skk--pending) skk--start)
              (regexp-match "^[A-Z]$" ch))
         (skk--start-okurigana ch))
        ((and (eq? skk--phase 'none) (= skk--pending 0) (equal? ch "L"))
@@ -456,8 +518,10 @@ TEXT has a newline before each line."
         (delete-char -1)
         (set! skk--pending 0)
         (skk--start-preedit)
-        (insert (string-downcase ch))
-        (skk--convert (string-downcase ch)))
+        ;; Q starts an empty reading, for one that begins with a number
+        (unless (equal? ch "Q")
+          (insert (string-downcase ch))
+          (skk--convert (string-downcase ch))))
        ((and (eq? skk--phase 'none) (= skk--pending 0) (equal? ch "l"))
         (delete-char -1)
         (skk--set-mode 'latin "SKK: latin"))
@@ -496,7 +560,8 @@ ARGS is ignored."
   #f)
 
 (define (skk--readings prefix)
-  "Return the readings of the dictionary of the user that start with PREFIX."
+  "Return the readings of the dictionary of the user that start with PREFIX.
+Comments, and readings with okurigana or numbers, are left out."
   (let loop ((lines (skk--lines (skk--read-file skk-jisyo))) (found '()))
     (if (null? lines)
         (reverse found)
@@ -504,15 +569,46 @@ ARGS is ignored."
                (space (string-search " " line))
                (reading (if space (substring line 0 space) "")))
           (loop (cdr lines)
-                (if (and (string-prefix? prefix reading) (not (equal? prefix reading)))
+                (if (and (string-prefix? prefix reading)
+                         (not (equal? prefix reading))
+                         (not (string-match-p "\\`;\\|#\\|[^ -~][a-z]\\'" reading)))
                     (cons reading found)
                     found))))))
 
+(define skk--old-keys '()
+  "The commands that the keys of SKK had before: a list of (BUFFER-NAME KEY COMMAND).")
+
+(define (skk--old-key key)
+  "Return the name of the command that KEY had before SKK in the current buffer, or #f."
+  (let loop ((entries skk--old-keys))
+    (cond ((null? entries) #f)
+          ((and (equal? (car (car entries)) (buffer-name)) (equal? (cadr (car entries)) key))
+           (caddr (car entries)))
+          (else (loop (cdr entries))))))
+
+(define (skk--bind-keys on)
+  "Bind the keys of SKK in the current buffer if ON is true, else give them their commands back."
+  (for-each
+   (lambda (binding)
+     (let* ((key (car binding))
+            (command (cadr binding))
+            (now (key-binding key))
+            (bound (equal? now command)))
+       (cond ((and on (not bound))
+              (set! skk--old-keys
+                    (cons (list (buffer-name) key (and (string? now) now))
+                          (filter (lambda (entry)
+                                    (not (and (equal? (car entry) (buffer-name)) (equal? (cadr entry) key))))
+                                  skk--old-keys)))
+              (local-set-key key command))
+             ((and (not on) bound) (local-set-key key (skk--old-key key))))))
+   '(("C-j" "skk-kakutei") ("RET" "skk-return") ("TAB" "skk-tab"))))
+
 (define-command (skk-tab)
   "Complete the reading after ▽ from the dictionary of the user; again, show the next one.
-Without a reading, indent the line."
+Without a reading, run the command that TAB had before `skk-mode'."
   (if (not (and (skk--on) (eq? skk--phase 'preedit) (skk--valid-p)))
-      (indent-for-tab-command)
+      (call-interactively (string->symbol (or (skk--old-key "TAB") "indent-for-tab-command")))
       (begin
         (unless (and (eq? last-command 'skk-tab) (pair? skk--completions))
           (set! skk--completions (skk--readings (buffer-substring skk--start (point)))))
@@ -535,8 +631,7 @@ ARGS is optionally the argument that turns the mode on or off."
   (let ((on (modes--command args 'skk #f "SKK mode")))
     (skk--reset)
     (set! skk--mode 'hiragana)
-    (if on
-        (begin (local-set-key "C-j" 'skk-kakutei) (local-set-key "RET" 'skk-return) (local-set-key "TAB" 'skk-tab)))
+    (skk--bind-keys on)
     on))
 
 (global-set-key "C-\\" 'skk-mode)

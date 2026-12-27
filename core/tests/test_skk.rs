@@ -322,3 +322,61 @@ fn test_skk_zenkaku_and_completion() {
     fresh(&commands);
     eval(&commands, "(skk-tab)");
 }
+
+#[test]
+fn test_skk_edge_cases_of_okurigana_and_the_user_dictionary() {
+    let commands = setup();
+    let dir = tempfile::tempdir().unwrap();
+    let user = dictionaries(&commands, dir.path());
+    std::fs::write(
+        dir.path().join("large"),
+        "まt /待/\nかk /書/\nだい#かい /第#2回/第#9回/\n#がつ /#1月/\n",
+    )
+    .unwrap();
+    std::fs::write(
+        &user,
+        ";; okuri-nasi entries.\nかく /各;おのおの/核/[く/角/]/\n",
+    )
+    .unwrap();
+    eval(&commands, "(skk-mode 1)");
+    for (typed, text) in [
+        // Shift を押したままの 2 文字目は, 送り仮名ではない
+        ("KAku", "▽かく"),
+        ("MaChi", "▼待ち"),
+        ("Dai12kai ", "▼第一二回"),
+        ("Dai12kai  ", "▼第一二回"),
+        ("Q3gatsu ", "▼３月"),
+    ] {
+        fresh(&commands);
+        type_text(&commands, typed);
+        assert_eq!(buffer(&commands), text, "{typed}");
+    }
+    // 送り仮名の途中で確定すると, 印の * も消える
+    fresh(&commands);
+    type_text(&commands, "KaK");
+    assert_eq!(buffer(&commands), "▽か*k");
+    eval(&commands, "(skk-kakutei)");
+    assert_eq!(buffer(&commands), "かk");
+    // * を消したら, 送り仮名の無い読みに戻る
+    fresh(&commands);
+    type_text(&commands, "KaK");
+    eval(&commands, "(delete-char -2) (set! skk--pending 0)");
+    type_text(&commands, "ku");
+    assert_eq!(buffer(&commands), "▽かく");
+    // 注釈と, 送りのブロックは, 残す
+    type_text(&commands, "  ");
+    eval(&commands, "(skk-kakutei)");
+    assert_eq!(buffer(&commands), "核");
+    assert_eq!(
+        std::fs::read_to_string(&user).unwrap(),
+        ";; okuri-nasi entries.\nかく /核/各;おのおの/[く/角/]/\n"
+    );
+    // UTF-8 でない利用者の辞書 (EUC-JP) は, 読めるが書かない
+    let euc = b"\xa4\xab\xa4\xaf /\xb3\xc6/\xb3\xcb/\n";
+    std::fs::write(&user, euc).unwrap();
+    fresh(&commands);
+    type_text(&commands, "Kaku  ");
+    eval(&commands, "(skk-kakutei)");
+    assert_eq!(buffer(&commands), "核");
+    assert_eq!(std::fs::read(&user).unwrap(), euc);
+}

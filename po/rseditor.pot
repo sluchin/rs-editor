@@ -1145,7 +1145,7 @@ msgstr ""
 
 #: lisp/cscope.scm
 msgctxt "function:cscope--line"
-msgid "Return `FILE:LINE:TEXT' for LINE of the output of cscope (file function line text)."
+msgid "Return `FILE:LINE:TEXT' for LINE of the output of cscope (file function line text) run in DIRECTORY."
 msgstr ""
 
 #: lisp/cscope.scm
@@ -7396,7 +7396,7 @@ msgstr ""
 
 #: lisp/lookup.scm
 msgctxt "function:ffap--string-at-point"
-msgid "Return the file name or URL around point, without a trailing period or colon."
+msgid "Return the file name or URL around point, without the punctuation after it."
 msgstr ""
 
 #: lisp/lookup.scm
@@ -7449,8 +7449,15 @@ msgid "Return the name of the definition that point is in, or #f."
 msgstr ""
 
 #: lisp/lookup.scm
+msgctxt "variable:which-function--place"
+msgid "The buffer and the line that `which-function--update' looked at last."
+msgstr ""
+
+#: lisp/lookup.scm
 msgctxt "function:which-function--update"
-msgid "Show the current function in the mode line."
+msgid ""
+"Show the current function in the mode line.\n"
+"The definition is looked for again only when point moves to another line, or is on a definition."
 msgstr ""
 
 #: lisp/lookup.scm
@@ -14032,8 +14039,15 @@ msgid ""
 msgstr ""
 
 #: lisp/skk.scm
+msgctxt "function:skk--utf-8"
+msgid "Return the contents of the file PATH, or #f if it is not in UTF-8."
+msgstr ""
+
+#: lisp/skk.scm
 msgctxt "function:skk--read-file"
-msgid "Return the contents of FILE (with `~'), or \"\" if there is none."
+msgid ""
+"Return the contents of FILE (with `~'), or \"\" if there is none.\n"
+"A file that is not in UTF-8 is read as EUC-JP, the coding of the dictionaries of SKK, with iconv."
 msgstr ""
 
 #: lisp/skk.scm
@@ -14079,8 +14093,15 @@ msgid "Return the number written in DIGITS in kanji, like 百二十三 for 123."
 msgstr ""
 
 #: lisp/skk.scm
+msgctxt "function:skk--number"
+msgid "Return DIGITS in the STYLE of a candidate (\"0\" to \"3\"), or #f if the style is not supported."
+msgstr ""
+
+#: lisp/skk.scm
 msgctxt "function:skk--fill-numbers"
-msgid "Return CANDIDATE with each #0, #1 and #3 replaced by the next of NUMBERS, in that style."
+msgid ""
+"Return CANDIDATE with each #0 to #3 replaced by the next of NUMBERS in that style.\n"
+"Return #f if it has another style."
 msgstr ""
 
 #: lisp/skk.scm
@@ -14094,8 +14115,17 @@ msgid "Return the non-empty lines of TEXT."
 msgstr ""
 
 #: lisp/skk.scm
+msgctxt "function:skk--move-first"
+msgid ""
+"Return LINE, the candidates of a reading, with WORD first.\n"
+"The annotations and the okurigana blocks are kept."
+msgstr ""
+
+#: lisp/skk.scm
 msgctxt "function:skk--learn"
-msgid "Make WORD the first candidate of READING in the dictionary of the user."
+msgid ""
+"Make WORD the first candidate of READING in the dictionary of the user.\n"
+"A dictionary that is not in UTF-8 is left as it is, and so is a word that the dictionary cannot hold."
 msgstr ""
 
 #: lisp/skk.scm
@@ -14109,6 +14139,11 @@ msgid "Forget the conversion that was going on."
 msgstr ""
 
 #: lisp/skk.scm
+msgctxt "function:skk--star"
+msgid "Return the position of the * before the okurigana that is being typed, or #f."
+msgstr ""
+
+#: lisp/skk.scm
 msgctxt "function:skk--commit"
 msgid "Accept the text of the conversion: remove the mark ▽ or ▼, and remember the chosen candidate."
 msgstr ""
@@ -14116,6 +14151,11 @@ msgstr ""
 #: lisp/skk.scm
 msgctxt "function:skk--show-candidate"
 msgid "Show the candidate `skk--index' after ▼."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--okuri-letter"
+msgid "Return the letter of the dictionaries for an okurigana typed with the letter HEAD (chi is under t)."
 msgstr ""
 
 #: lisp/skk.scm
@@ -14170,14 +14210,31 @@ msgstr ""
 
 #: lisp/skk.scm
 msgctxt "function:skk--readings"
-msgid "Return the readings of the dictionary of the user that start with PREFIX."
+msgid ""
+"Return the readings of the dictionary of the user that start with PREFIX.\n"
+"Comments, and readings with okurigana or numbers, are left out."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "variable:skk--old-keys"
+msgid "The commands that the keys of SKK had before: a list of (BUFFER-NAME KEY COMMAND)."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--old-key"
+msgid "Return the name of the command that KEY had before SKK in the current buffer, or #f."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--bind-keys"
+msgid "Bind the keys of SKK in the current buffer if ON is true, else give them their commands back."
 msgstr ""
 
 #: lisp/skk.scm
 msgctxt "function:skk-tab"
 msgid ""
 "Complete the reading after ▽ from the dictionary of the user; again, show the next one.\n"
-"Without a reading, indent the line."
+"Without a reading, run the command that TAB had before `skk-mode'."
 msgstr ""
 
 #: lisp/skk.scm
@@ -19054,6 +19111,10 @@ msgstr ""
 
 #: lisp/simple.scm
 msgid "Repeat throughout line? "
+msgstr ""
+
+#: lisp/skk.scm
+msgid "%s is not in UTF-8, so nothing is added to it"
 msgstr ""
 
 #: lisp/skk.scm

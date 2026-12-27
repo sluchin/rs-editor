@@ -518,6 +518,11 @@ pub fn from_codemirror(keys: &str) -> String {
             }
             // 最後の `-` 自身は, 分けると空の名前になる
             let name = if name.is_empty() { "-" } else { name };
+            // ファンクションキー (`F5` は `<f5>`)
+            if name.len() > 1 && name.starts_with('F') {
+                out.push_str(&format!("<{}>", name.to_lowercase()));
+                return out;
+            }
             out.push_str(match name {
                 "Enter" => "RET",
                 "Backspace" => "DEL",

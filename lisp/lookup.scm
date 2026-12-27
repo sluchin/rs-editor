@@ -4,15 +4,15 @@
 
 ;;; ffap
 
-(define ffap--characters "-a-zA-Z0-9_./~+@#%=:$"
+(define ffap--characters "-a-zA-Z0-9_./~+@#%=:$?&"
   "The characters of a file name or a URL at point, as `skip-chars-forward' takes them.")
 
 (define (ffap--string-at-point)
-  "Return the file name or URL around point, without a trailing period or colon."
+  "Return the file name or URL around point, without the punctuation after it."
   (let* ((start (save-excursion (skip-chars-backward ffap--characters) (point)))
          (end (save-excursion (skip-chars-forward ffap--characters) (point))))
     (let loop ((text (buffer-substring start end)))
-      (if (or (string-suffix? "." text) (string-suffix? ":" text))
+      (if (string-match-p "[.:?&]\\'" text)
           (loop (substring text 0 (- (string-length text) 1)))
           text))))
 
@@ -32,8 +32,11 @@
   "Return the first of ARGS, or read with PROMPT a name that starts as the one at point."
   (if (pair? args)
       (car args)
-      (let ((guess (car (ffap--parse (ffap--string-at-point)))))
-        (read-file-name prompt #f guess))))
+      (let* ((text (ffap--string-at-point))
+             (name (if (ffap--url-p text) text (car (ffap--parse text)))))
+        (cond ((equal? name "") (read-file-name prompt))
+              ((ffap--url-p name) (read-file-name prompt name))
+              (else (read-file-name prompt (expand-file-name name)))))))
 
 (define-command (find-file-at-point . args)
   "Open the file or the URL at point, after asking with it as the default.
@@ -78,10 +81,21 @@ ARGS is optionally the name."
                      ((and (< count which-function-limit) (= (forward-line -1) 0)) (loop (+ count 1)))
                      (else #f))))))))
 
+(define which-function--place #f
+  "The buffer and the line that `which-function--update' looked at last.")
+
 (define (which-function--update)
-  "Show the current function in the mode line."
-  (let ((name (which-function)))
-    (set-mode-line-info (if name (string-append "[" name "]") ""))))
+  "Show the current function in the mode line.
+The definition is looked for again only when point moves to another line, or is on a definition."
+  (let ((place (list (buffer-name) (line-beginning-position)))
+        (expression (imenu--expression)))
+    (unless (and (equal? place which-function--place)
+                 (not (and expression
+                           (string-match-p (car expression)
+                                           (buffer-substring (line-beginning-position) (line-end-position))))))
+      (set! which-function--place place)
+      (let ((name (which-function)))
+        (set-mode-line-info (if name (string-append "[" name "]") ""))))))
 
 (define-command (which-function-mode . args)
   "Toggle Which Function mode: show the name of the current definition in the mode line.
@@ -90,9 +104,12 @@ ARGS is optionally the argument that turns the mode on or off."
   (let* ((mode (simple--mode-arg args))
          (on (if (eq? mode 'toggle) (not which-function-mode--on) (= mode 1))))
     (set! which-function-mode--on on)
+    (set! which-function--place #f)
     (if on
         (begin (add-hook 'post-command-hook 'which-function--update) (which-function--update))
-        (begin (remove-hook 'post-command-hook 'which-function--update) (set-mode-line-info "")))
+        (begin (remove-hook 'post-command-hook 'which-function--update)
+               (for-each (lambda (buffer) (with-current-buffer buffer (set-mode-line-info "")))
+                         (buffer-list))))
     on))
 
 ;;; man

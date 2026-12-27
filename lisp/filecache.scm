@@ -1,6 +1,6 @@
 ;;; filecache.scm --- open files by their names without their directories -*- scheme -*-
 
-;; Emacs の filecache.el に当たるもの. (require 'filecache) で読む.
+;; Emacs の filecache.el に当たるもの. 起動のときに読む (core/src/scheme/loadup.rs).
 
 (define file-cache-alist '()
   "A list of (NAME DIRECTORY ...): the directories in which each file name of the cache is.")
@@ -40,8 +40,7 @@ ARGS is optionally the file."
 (define-command (file-cache-save-to-file)
   "Write the cache to `file-cache-save-file'."
   (let ((file (expand-file-name file-cache-save-file)))
-    (make-directory (file-name-directory file) #t)
-    (write-file-string file (format "%S\n" file-cache-alist))
+    (write-file-string file (if (null? file-cache-alist) "()\n" (format "%S\n" file-cache-alist)))
     (message "Filecache saved")))
 
 (define-command (file-cache-recovery-from-file)

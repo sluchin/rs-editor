@@ -3,6 +3,7 @@ import {
   createPath,
   deletePath,
   getHomeDir,
+  gitStatus,
   highlightCode,
   readImage,
   listDirectory,
@@ -36,6 +37,12 @@ describe('fileOps', () => {
     vi.mocked(tauri.invoke).mockResolvedValueOnce('/proj')
     expect(await projectRoot('/proj/src')).toBe('/proj')
     expect(tauri.invoke).toHaveBeenCalledWith('project_root', { directory: '/proj/src' })
+  })
+
+  it('git の状態を聞くこと', async () => {
+    vi.mocked(tauri.invoke).mockResolvedValueOnce({ '/proj/a': 'modified' })
+    expect(await gitStatus('/proj')).toEqual({ '/proj/a': 'modified' })
+    expect(tauri.invoke).toHaveBeenCalledWith('git_status', { root: '/proj' })
   })
 
   it('コードの色付けと、画像の読み込みを Tauri に頼むこと', async () => {

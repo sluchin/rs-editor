@@ -78,11 +78,11 @@ fn test_parentheses_windows_and_files() {
 fn test_point_undo_and_redo() {
     let mut fx = with_text("abcdefgh", 1);
     fx.press("C-f C-f C-f");
-    fx.press("F7 F7");
+    fx.press("<f7> <f7>");
     assert_eq!(fx.point(), 1);
-    fx.press("S-F7");
+    fx.press("S-<f7>");
     assert_eq!(fx.point(), 2);
-    fx.press("S-F7");
+    fx.press("S-<f7>");
     assert!(fx.app.eval("(point-redo)").is_err());
     let empty = Fixture::new();
     assert!(empty.app.eval("(point-undo)").is_err());
@@ -206,6 +206,15 @@ fn test_file_cache() {
     eval(&fx, "(file-cache-save-to-file)");
     eval(&fx, "(file-cache-clear-cache)");
     assert!(fx.app.eval("(file-cache-find-file \"one.txt\")").is_err());
+    // 空のキャッシュも, 書いて読める
+    let cache = dir.path().join("cache");
+    let saved = std::fs::read_to_string(&cache).unwrap();
+    eval(
+        &fx,
+        "(file-cache-save-to-file) (file-cache-recovery-from-file)",
+    );
+    assert_eq!(eval(&fx, "(length file-cache-alist)"), "0");
+    std::fs::write(&cache, saved).unwrap();
     eval(&fx, "(file-cache-recovery-from-file)");
     assert_eq!(
         eval(&fx, "(length (cdr (assoc \"one.txt\" file-cache-alist)))"),

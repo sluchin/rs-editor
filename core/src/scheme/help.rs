@@ -422,16 +422,6 @@ fn boundp(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, 
 /// # Returns
 ///
 /// 値. 無ければ [`Err`]
-fn set_symbol_value(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
-    // (set SYMBOL VALUE): 一番外側の環境の変数に, 値を入れる
-    let [symbol, value] = fixed::<2>(name, args)?;
-    let Value::Symbol(symbol) = symbol else {
-        return Err("set expects a symbol".to_string().into());
-    };
-    machine.evaluator.global().define(&symbol, value.clone());
-    Ok(value)
-}
-
 fn symbol_value(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
     let [symbol] = fixed::<1>(name, args)?;
     let Value::Symbol(symbol) = symbol else {
@@ -442,6 +432,26 @@ fn symbol_value(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<V
         .global()
         .get(&symbol)
         .ok_or_else(|| Error::void_variable(&symbol))
+}
+
+/// `(set SYMBOL VALUE)`: 一番外側の環境の変数に, 値を入れます.
+///
+/// # Arguments
+///
+/// * `machine` - 評価.
+/// * `name` - 手続きの名前.
+/// * `args` - 引数 (記号と値).
+///
+/// # Returns
+///
+/// 入れた値. 記号でなければ [`Err`]
+fn set_symbol_value(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
+    let [symbol, value] = fixed::<2>(name, args)?;
+    let Value::Symbol(symbol) = symbol else {
+        return Err("set expects a symbol".to_string().into());
+    };
+    machine.evaluator.global().define(&symbol, value.clone());
+    Ok(value)
 }
 
 /// `(message-log)`: `message` で出した文を, 古い順に返します.

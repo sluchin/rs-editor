@@ -1400,8 +1400,8 @@ msgstr "cscope.out のあるディレクトリを返す."
 
 #: lisp/cscope.scm
 msgctxt "function:cscope--line"
-msgid "Return `FILE:LINE:TEXT' for LINE of the output of cscope (file function line text)."
-msgstr "cscope の出力の行 LINE (ファイル 関数 行 本文) を `ファイル:行:本文' にして返す."
+msgid "Return `FILE:LINE:TEXT' for LINE of the output of cscope (file function line text) run in DIRECTORY."
+msgstr "DIRECTORY で動かした cscope の出力の行 LINE (ファイル 関数 行 本文) を `ファイル:行:本文' にして返す."
 
 #: lisp/cscope.scm
 msgctxt "function:cscope--search"
@@ -8590,8 +8590,8 @@ msgstr "ポイントの所のファイル名か URL の文字. `skip-chars-forwa
 
 #: lisp/lookup.scm
 msgctxt "function:ffap--string-at-point"
-msgid "Return the file name or URL around point, without a trailing period or colon."
-msgstr "ポイントの前後のファイル名か URL を, 末尾のピリオドとコロンを除いて返す."
+msgid "Return the file name or URL around point, without the punctuation after it."
+msgstr "ポイントの前後のファイル名か URL を, 後ろの句読点を除いて返す."
 
 #: lisp/lookup.scm
 msgctxt "function:ffap--parse"
@@ -8647,9 +8647,18 @@ msgid "Return the name of the definition that point is in, or #f."
 msgstr "ポイントのある定義の名前を返す. 無ければ #f."
 
 #: lisp/lookup.scm
+msgctxt "variable:which-function--place"
+msgid "The buffer and the line that `which-function--update' looked at last."
+msgstr "`which-function--update' が最後に見たバッファと行."
+
+#: lisp/lookup.scm
 msgctxt "function:which-function--update"
-msgid "Show the current function in the mode line."
-msgstr "今の関数をモードラインに出す."
+msgid ""
+"Show the current function in the mode line.\n"
+"The definition is looked for again only when point moves to another line, or is on a definition."
+msgstr ""
+"今の関数をモードラインに出す.\n"
+"ポイントが別の行へ移ったときと, 定義の行にあるときだけ, 定義を探し直す."
 
 #: lisp/lookup.scm
 msgctxt "function:which-function-mode"
@@ -16610,9 +16619,18 @@ msgstr ""
 "その前にある `skk--pending' 個の文字は, 打ったローマ字."
 
 #: lisp/skk.scm
+msgctxt "function:skk--utf-8"
+msgid "Return the contents of the file PATH, or #f if it is not in UTF-8."
+msgstr "ファイル PATH の中身を返す. UTF-8 でなければ #f."
+
+#: lisp/skk.scm
 msgctxt "function:skk--read-file"
-msgid "Return the contents of FILE (with `~'), or \"\" if there is none."
-msgstr "FILE (`~' を含んでもよい) の中身を返す. 無ければ \"\"."
+msgid ""
+"Return the contents of FILE (with `~'), or \"\" if there is none.\n"
+"A file that is not in UTF-8 is read as EUC-JP, the coding of the dictionaries of SKK, with iconv."
+msgstr ""
+"FILE (`~' を含んでもよい) の中身を返す. 無ければ \"\".\n"
+"UTF-8 でないファイルは, SKK の辞書の文字コードの EUC-JP として iconv で読む."
 
 #: lisp/skk.scm
 msgctxt "function:skk--read-dictionary"
@@ -16659,9 +16677,18 @@ msgid "Return the number written in DIGITS in kanji, like 百二十三 for 123."
 msgstr "DIGITS の数を, 123 なら百二十三のように漢数字で返す."
 
 #: lisp/skk.scm
+msgctxt "function:skk--number"
+msgid "Return DIGITS in the STYLE of a candidate (\"0\" to \"3\"), or #f if the style is not supported."
+msgstr "DIGITS を候補の書き方 STYLE (\"0\" から \"3\") にして返す. 使えない書き方なら #f."
+
+#: lisp/skk.scm
 msgctxt "function:skk--fill-numbers"
-msgid "Return CANDIDATE with each #0, #1 and #3 replaced by the next of NUMBERS, in that style."
-msgstr "CANDIDATE の #0, #1, #3 を, NUMBERS の数を順にその書き方にして置き換える."
+msgid ""
+"Return CANDIDATE with each #0 to #3 replaced by the next of NUMBERS in that style.\n"
+"Return #f if it has another style."
+msgstr ""
+"CANDIDATE の #0 から #3 を, NUMBERS の数を順にその書き方にして置き換える.\n"
+"ほかの書き方があれば #f を返す."
 
 #: lisp/skk.scm
 msgctxt "function:skk--candidates-of"
@@ -16674,9 +16701,22 @@ msgid "Return the non-empty lines of TEXT."
 msgstr "TEXT の空でない行を返す."
 
 #: lisp/skk.scm
+msgctxt "function:skk--move-first"
+msgid ""
+"Return LINE, the candidates of a reading, with WORD first.\n"
+"The annotations and the okurigana blocks are kept."
+msgstr ""
+"読みの候補の並び LINE の先頭に WORD を移して返す.\n"
+"注釈と送りのブロックは残す."
+
+#: lisp/skk.scm
 msgctxt "function:skk--learn"
-msgid "Make WORD the first candidate of READING in the dictionary of the user."
-msgstr "利用者の辞書で, WORD を READING の最初の候補にする."
+msgid ""
+"Make WORD the first candidate of READING in the dictionary of the user.\n"
+"A dictionary that is not in UTF-8 is left as it is, and so is a word that the dictionary cannot hold."
+msgstr ""
+"利用者の辞書で, WORD を READING の最初の候補にする.\n"
+"UTF-8 でない辞書は書き換えない. 辞書に書けない語も足さない."
 
 #: lisp/skk.scm
 msgctxt "function:skk--valid-p"
@@ -16689,6 +16729,11 @@ msgid "Forget the conversion that was going on."
 msgstr "途中の変換を忘れる."
 
 #: lisp/skk.scm
+msgctxt "function:skk--star"
+msgid "Return the position of the * before the okurigana that is being typed, or #f."
+msgstr "打っている送り仮名の前の * の位置を返す. 無ければ #f."
+
+#: lisp/skk.scm
 msgctxt "function:skk--commit"
 msgid "Accept the text of the conversion: remove the mark ▽ or ▼, and remember the chosen candidate."
 msgstr "変換の文字を確定する. 印の ▽ か ▼ を消し, 選んだ候補を覚える."
@@ -16697,6 +16742,11 @@ msgstr "変換の文字を確定する. 印の ▽ か ▼ を消し, 選んだ�
 msgctxt "function:skk--show-candidate"
 msgid "Show the candidate `skk--index' after ▼."
 msgstr "▼ の後に, 候補 `skk--index' を出す."
+
+#: lisp/skk.scm
+msgctxt "function:skk--okuri-letter"
+msgid "Return the letter of the dictionaries for an okurigana typed with the letter HEAD (chi is under t)."
+msgstr "HEAD の文字で打った送り仮名の, 辞書での文字を返す (chi は t にある)."
 
 #: lisp/skk.scm
 msgctxt "function:skk--start-conversion"
@@ -16755,17 +16805,36 @@ msgstr ""
 
 #: lisp/skk.scm
 msgctxt "function:skk--readings"
-msgid "Return the readings of the dictionary of the user that start with PREFIX."
-msgstr "利用者の辞書の読みのうち, PREFIX で始まるものを返す."
+msgid ""
+"Return the readings of the dictionary of the user that start with PREFIX.\n"
+"Comments, and readings with okurigana or numbers, are left out."
+msgstr ""
+"利用者の辞書の読みのうち, PREFIX で始まるものを返す.\n"
+"コメントと, 送り仮名か数のある読みは除く."
+
+#: lisp/skk.scm
+msgctxt "variable:skk--old-keys"
+msgid "The commands that the keys of SKK had before: a list of (BUFFER-NAME KEY COMMAND)."
+msgstr "SKK のキーに, 前に割り当てていたコマンド. (BUFFER-NAME KEY COMMAND) のリスト."
+
+#: lisp/skk.scm
+msgctxt "function:skk--old-key"
+msgid "Return the name of the command that KEY had before SKK in the current buffer, or #f."
+msgstr "今のバッファで, SKK の前に KEY に割り当てていたコマンドの名前を返す. 無ければ #f."
+
+#: lisp/skk.scm
+msgctxt "function:skk--bind-keys"
+msgid "Bind the keys of SKK in the current buffer if ON is true, else give them their commands back."
+msgstr "ON が真なら今のバッファに SKK のキーを割り当て, 偽なら元のコマンドに戻す."
 
 #: lisp/skk.scm
 msgctxt "function:skk-tab"
 msgid ""
 "Complete the reading after ▽ from the dictionary of the user; again, show the next one.\n"
-"Without a reading, indent the line."
+"Without a reading, run the command that TAB had before `skk-mode'."
 msgstr ""
 "▽ の後ろの読みを, 利用者の辞書から補完する. もう一度呼ぶと次を出す.\n"
-"読みが無ければ, 行を字下げする."
+"読みが無ければ, `skk-mode' の前に TAB に割り当てていたコマンドを動かす."
 
 #: lisp/skk.scm
 msgctxt "function:skk-mode"
@@ -22035,6 +22104,10 @@ msgstr ""
 #: lisp/simple.scm
 msgid "Repeat throughout line? "
 msgstr ""
+
+#: lisp/skk.scm
+msgid "%s is not in UTF-8, so nothing is added to it"
+msgstr "%s は UTF-8 でないので, 何も足しません"
 
 #: lisp/skk.scm
 msgid "%s (%s/%s)"

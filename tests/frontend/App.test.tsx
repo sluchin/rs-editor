@@ -852,6 +852,10 @@ describe('App (画面だけの操作)', () => {
     expect(mocked.projectRoot).not.toHaveBeenCalled()
     // フォーカスを移すときも、同じ
     expect((await request('toggle-project-tree', ['focus', '/cfg/root/'])).error).toBeNull()
+    // 保存していないバッファが変わったら、git の状態を読み直す
+    const count = mocked.gitStatus.mock.calls.length
+    sendFrame({ buffers: [buf('*scratch*', { modified: true })] })
+    await vi.waitFor(() => expect(mocked.gitStatus.mock.calls.length).toBeGreaterThan(count))
   })
 
   it('設定の根が空なら、バッファのプロジェクトの根を使うこと', async () => {

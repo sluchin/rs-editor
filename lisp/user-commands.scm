@@ -77,7 +77,7 @@ ARGS is optionally the prefix argument."
 ARGS is optionally the file name."
   (let ((file (if (pair? args)
                   (car args)
-                  (read-file-name "Junk Code (Enter extension): " ""
+                  (read-file-name "Junk Code (Enter extension): "
                                   (format-time-string open-junk-file-format)))))
     (make-directory (file-name-directory (expand-file-name file)))
     (find-file-other-window file)))
@@ -315,8 +315,8 @@ ARGS is optionally the regexp."
 
 (global-set-key "C-x %" 'goto-matching-paren)
 (global-set-key "C-RET" 'cua-set-rectangle-mark)
-(global-set-key "F7" 'point-undo)
-(global-set-key "S-F7" 'point-redo)
+(global-set-key "<f7>" 'point-undo)
+(global-set-key "S-<f7>" 'point-redo)
 
 (provide 'user-commands)
 

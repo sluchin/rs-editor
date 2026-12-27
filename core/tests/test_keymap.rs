@@ -65,6 +65,10 @@ fn test_from_codemirror() {
         ("Ctrl--", "C--"),
         ("Hyper-a", "a"),
         ("Alt-<", "M-<"),
+        ("F5", "<f5>"),
+        ("Ctrl-F12", "C-<f12>"),
+        ("Shift-f", "S-f"),
+        ("F", "F"),
     ] {
         assert_eq!(from_codemirror(cm), emacs, "{cm}");
     }
