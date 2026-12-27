@@ -183,11 +183,9 @@ fn test_skk_conversion() {
     fresh(&commands);
     type_text(&commands, "Kaq");
     assert_eq!(buffer(&commands), "カ");
-    // 大文字は, 読みの途中でも, 小文字として使う
-    fresh(&commands);
-    type_text(&commands, "KaN");
-    assert_eq!(buffer(&commands), "▽かn");
     // 読みの終わりの n は ん になる (辞書に無く, 答えも空なら, そのまま確定する)
+    fresh(&commands);
+    type_text(&commands, "Kan");
     type_text(&commands, " ");
     assert_eq!(buffer(&commands), "かん");
     // 辞書に無い読みは, 聞いて, 登録する
@@ -238,4 +236,89 @@ fn test_skk_return_and_kakutei_without_conversion() {
     fresh(&commands);
     type_text(&commands, "Ka");
     assert_eq!(eval(&commands, "(skk--candidates-of \"か\")"), "()");
+}
+
+#[test]
+fn test_skk_okurigana_and_learning() {
+    let commands = setup();
+    let dir = tempfile::tempdir().unwrap();
+    let user = dictionaries(&commands, dir.path());
+    std::fs::write(
+        dir.path().join("large"),
+        "かk /書/欠/[く/書/]/\nいt /行/言/\nあい /愛/藍/\nだい#かい /第#1回/第#3回/第#0回/\nfile /ファイル/\n",
+    )
+    .unwrap();
+    eval(&commands, "(skk-mode 1)");
+    for (typed, text) in [
+        ("KaKu", "▼書く"),
+        ("KakU", "▼書く"),
+        ("ItTa", "▼行った"),
+        ("Dai123kai ", "▼第１２３回"),
+        ("Dai123kai  ", "▼第百二十三回"),
+        ("Dai10023kai   ", "▼第10023回"),
+        ("/file ", "▼ファイル"),
+    ] {
+        fresh(&commands);
+        type_text(&commands, typed);
+        assert_eq!(buffer(&commands), text, "{typed}");
+    }
+    // 選んだ候補は, 次は先頭に出る
+    fresh(&commands);
+    type_text(&commands, "Ai  ");
+    eval(&commands, "(skk-kakutei)");
+    assert_eq!(buffer(&commands), "藍");
+    fresh(&commands);
+    type_text(&commands, "Ai ");
+    assert_eq!(buffer(&commands), "▼藍");
+    type_text(&commands, " ");
+    eval(&commands, "(skk-kakutei)");
+    let saved = std::fs::read_to_string(&user).unwrap();
+    assert!(saved.contains("あい /愛/藍/\n"), "{saved}");
+    // 辞書に無い送りありの読みは, 聞いて登録し, 送り仮名を付ける
+    fresh(&commands);
+    commands
+        .host()
+        .ui()
+        .answers
+        .lock()
+        .unwrap()
+        .push("読".to_string());
+    type_text(&commands, "YoMu");
+    assert_eq!(buffer(&commands), "読む");
+    fresh(&commands);
+    type_text(&commands, "NoMu");
+    assert_eq!(buffer(&commands), "のむ");
+    // n の後の大文字
+    fresh(&commands);
+    type_text(&commands, "SinDa");
+    assert_eq!(buffer(&commands), "しんだ");
+    assert_eq!(eval(&commands, "(skk--kanji-number \"0\")"), "\"〇\"");
+    assert_eq!(
+        eval(&commands, "(skk--kanji-number \"110000\")"),
+        "\"十一万\""
+    );
+}
+
+#[test]
+fn test_skk_zenkaku_and_completion() {
+    let commands = setup();
+    let dir = tempfile::tempdir().unwrap();
+    dictionaries(&commands, dir.path());
+    eval(&commands, "(skk-mode 1)");
+    fresh(&commands);
+    type_text(&commands, "Labc 1!");
+    assert_eq!(buffer(&commands), "ａｂｃ　１！");
+    eval(&commands, "(skk-kakutei)");
+    type_text(&commands, "a");
+    assert_eq!(buffer(&commands), "ａｂｃ　１！あ");
+    fresh(&commands);
+    type_text(&commands, "Hi");
+    eval(&commands, "(skk-tab)");
+    assert_eq!(buffer(&commands), "▽ひと");
+    fresh(&commands);
+    type_text(&commands, "Nu");
+    eval(&commands, "(skk-tab)");
+    assert_eq!(buffer(&commands), "▽ぬ");
+    fresh(&commands);
+    eval(&commands, "(skk-tab)");
 }
