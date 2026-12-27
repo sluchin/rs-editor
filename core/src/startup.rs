@@ -350,9 +350,8 @@ pub fn load_init<U: Host + LoopUi>(
 ) -> Option<String> {
     // 保存した ibuffer の絞り込みは, 初期設定ファイルより先に読む (初期設定ファイルで上書きできる)
     if path.is_some() {
-        if let Err(error) = commands.eval("(ibuffer--load-saved \"~/.rseditor.d/ibuffer\")") {
-            log::warn!("Failed to load the saved Ibuffer filters: {error}");
-        }
+        // 読めなくても, 起動は続ける
+        let _ = commands.eval("(ibuffer--load-saved \"~/.rseditor.d/ibuffer\")");
     }
     let path = path.filter(|p| p.exists())?;
     log::info!("Loading {}", path.display());
