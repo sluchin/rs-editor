@@ -165,6 +165,7 @@ impl Editor {
                     "column-number",
                     "electric-indent",
                     "show-paren",
+                    "diff-hl",
                 ]
                 .map(str::to_string),
             ),

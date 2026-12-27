@@ -309,3 +309,24 @@ fn test_a_killed_buffer_is_replaced_in_the_other_frames() {
     let frames = FrameBuilder::new().build_all(&mut editor, "");
     assert_eq!(frames[1].1.windows[0].buffer, "b");
 }
+
+#[test]
+fn test_frame_has_the_line_changes_in_utf16() {
+    use rseditor_core::buffer::ChangeKind;
+    let mut editor = Editor::new();
+    let name = editor.current_buffer().name().to_string();
+    let buffer = editor.get_buffer_mut(&name).unwrap();
+    buffer.insert("😀\nb\nc");
+    buffer.set_line_changes(None, &[(2, 2, ChangeKind::Insert)]);
+    let frame = FrameBuilder::new().build(&mut editor, "");
+    let changes = &frame
+        .buffers
+        .iter()
+        .find(|b| b.name == name)
+        .unwrap()
+        .line_changes;
+    assert_eq!(
+        (changes[0].from, changes[0].to, changes[0].kind),
+        (3, 5, "insert")
+    );
+}

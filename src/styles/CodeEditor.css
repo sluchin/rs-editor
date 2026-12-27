@@ -357,6 +357,29 @@
   box-shadow: inset 4px 0 0 #e0a030;
 }
 
+/* 最後のコミットから変わった行 (diff-hl-mode). 目印 (bm-toggle) の影と重ならないように, 背景の画像で出す */
+.code-editor-container .cm-line.cm-diff-insert,
+.code-editor-container .cm-line.cm-diff-change {
+  background-image: linear-gradient(var(--diff-mark), var(--diff-mark));
+  background-repeat: no-repeat;
+  background-size: 3px 100%;
+}
+
+.code-editor-container .cm-line.cm-diff-insert {
+  --diff-mark: #2ea043;
+}
+
+.code-editor-container .cm-line.cm-diff-change {
+  --diff-mark: #0078d4;
+}
+
+/* 消した所は, 次の行の上の端に, 三角で出す */
+.code-editor-container .cm-line.cm-diff-delete {
+  background-image: linear-gradient(to bottom right, #d1242f 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-size: 7px 7px;
+}
+
 /* 行の印 (Emacs の overlay-arrow. `*grep*` の今の行) */
 .code-editor-container .cm-line.cm-overlay-arrow {
   position: relative;

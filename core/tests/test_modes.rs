@@ -146,6 +146,7 @@ fn test_minor_mode_commands_report_modes_to_the_frame() {
         modes(&commands),
         vec![
             "column-number",
+            "diff-hl",
             "electric-indent",
             "line-number",
             "show-paren"
@@ -158,6 +159,7 @@ fn test_minor_mode_commands_report_modes_to_the_frame() {
     assert_eq!(
         modes(&commands),
         vec![
+            "diff-hl",
             "display-line-numbers",
             "electric-indent",
             "hl-line",
@@ -170,7 +172,7 @@ fn test_minor_mode_commands_report_modes_to_the_frame() {
     eval(&commands, "(visual-line-mode 0) (global-visual-line-mode 1) (global-hl-line-mode 1) (global-display-line-numbers-mode 1) (line-number-mode 0) (show-paren-mode 0) (electric-indent-mode 0)");
     assert_eq!(
         modes(&commands),
-        vec!["display-line-numbers", "hl-line", "visual-line"]
+        vec!["diff-hl", "display-line-numbers", "hl-line", "visual-line"]
     );
     assert_eq!(eval(&commands, "(global-minor-mode-p 'hl-line)"), "#t");
 }

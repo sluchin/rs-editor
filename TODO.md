@@ -595,7 +595,7 @@ Emacs 30.2 の `emacs --help` の「Initialization options」と同じことを�
 - [x] 起動の引数を読む仕組み (`core/src/startup.rs` の `parse`。画面のアプリは `commands::startup_options`、ターミナルは `tui/src/main.rs`)。知らない引数は、Emacs と同じく、開くファイルとして扱う (Action options は別の項目)。画面のアプリも引数のファイルを開く。
       引数の値は、`--chdir DIR` と `--chdir=DIR` の両方の書き方を受ける。
 - [x] `--no-init-file`、`-q`: 初期設定ファイル (`~/.rseditor`、`~/.rseditor.d/init.scm`) を読まない。
-- [x] `--quick`、`-Q`: `-q --no-splash` と同じ (`--no-site-file`、`--no-site-lisp` も含む。`--no-x-resources` は、まだ無い機能なので受けない)。
+- [x] `--quick`、`-Q`: `-q --no-splash` と同じ (`--no-site-file`、`--no-site-lisp` も含む)。
 - [x] `--no-site-file`: 全ての利用者の初期設定 (Emacs の `site-start.el`) を読まない。`/usr/local/share/rseditor/site-lisp/site-start.scm` を、初期設定ファイルより先に読む (失敗は `*Warnings*` に出す)。
 - [x] `--no-site-lisp`、`-nsl`: 全ての利用者の Lisp のディレクトリ (`/usr/local/share/rseditor/site-lisp`) を `load-path` に入れない (`site-start.scm` も読まない)。
 - [x] `--init-directory=DIR`: 初期設定ファイルを、`~/.rseditor.d` の代わりに DIR の `init.scm` から探す (`user-emacs-directory` も DIR にする。`load-path` はまだ変えない)。
@@ -780,18 +780,15 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 
 - [ ] `--daemon`、`--bg-daemon[=NAME]`、`--fg-daemon[=NAME]`: 窓を出さずに、後ろで動かす (Emacs の server)。先に、`emacsclient` に当たるもの (動いている rs-editor でファイルを開く) を作る。
 - [ ] `--no-window-system`、`-nw`: 端末の中で動かす。画面が Tauri (WebView) なので、作れるかを調べてから決める。
-- [ ] `--display DISPLAY`、`-d DISPLAY`: 窓を出す X のディスプレイを変える (Tauri に環境変数 `DISPLAY` を渡す)。
+- [x] `--display DISPLAY`、`-d DISPLAY`: ウィンドウを出す X のディスプレイを変える (ターミナルのアプリは、受けて何もしない)。
 - [ ] `--terminal DEVICE`、`-t DEVICE`: 端末の装置を変える (`-nw` を作ってから)。
-- [ ] `--no-x-resources`: X のリソース (`~/.Xresources` の `Emacs.font` など) を読まない。先に、X のリソースを読むかを決める (読まないなら受けて何もしない)。
-- [ ] Emacs の作り方のための引数 (`--dump-file`、`--no-loadup` / `-nl`、`--fingerprint`、`--seccomp`、`--no-build-details`、`--module-assertions`):
-      rs-editor には、当たるもの (Lisp の状態を書き出したファイル、loadup.el, 動的なモジュール) が無い。受けて何もしないか、`--fingerprint` などは版を出すかを決める。
+- [x] `--no-x-resources`: 受けて何もしない (X のリソースは読まない)。
+- [x] Emacs の作り方のための引数。`--no-loadup` / `-nl`、`--no-build-details`、`--module-assertions`、`--dump-file` は、受けて何もしない。`--fingerprint` は版を出して終える。`--seccomp` は受けて、システムコールを制限しないことを `*Warnings*` に出す (バッチモードではエラー)。
 
 順序は次のとおり。
 
-1. `--no-x-resources` と Emacs の作り方のための引数は、受けて何もしない (段階 1 に入る大きさ)。
-2. `--display` は、ウィンドウを作る前に環境変数 `DISPLAY` を設定する。
-3. `--daemon` は、動いているプロセスへファイルを渡すソケットとクライアントを先に作る。
-4. `-nw` と `--terminal` は、`rseditor-tui` を `rseditor` から起動する形で作る。
+1. `--daemon` は、動いているプロセスへファイルを渡すソケットとクライアントを先に作る。
+2. `-nw` と `--terminal` は、`rseditor-tui` を `rseditor` から起動する形で作る。
 
 #### 外のツールと大きなモード
 
@@ -809,14 +806,11 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 #### 作りと画面の拡張
 
 - [x] Scheme のインタプリタを独立させる: クレート `scheme/` (`rseditor-scheme`)。エディタの操作は `Host` の trait に頼む。核につなぐ `editor_host.rs` と `loadup.rs` は `core/src/scheme/` に置く。
-- [ ] エディタの左の余白に、git の差分の印 (hunk) を出す (ツリーの git の色は済み)。
+- [x] エディタの左の余白に、最後のコミットから変わった行の印を出す (`lisp/diff-hl.scm`。GNU ELPA の diff-hl に当たる。画面のアプリだけ)。`C-x v ]` / `C-x v [` で、変わった所へ移る。
 - [ ] AI エージェントとの連携 (案。調べてから決める)。(1) `auto-revert-mode` (済み): エージェントが書き換えたファイルを読み直す。(2) 下のターミナルで `claude` を動かし、リージョン、ファイルのパス、エラーの行をそこへ送るコマンドを足す。(3) rs-editor を MCP サーバにする (`open_file`、`get_buffers`、`get_selection`、`eval`。自分の端末だけに開き、トークンで守る。Claude Code の IDE の仕組みに合わせられるかは未確認)。(4) ACP のクライアントにして、チャットのバッファを持つ。
 - [ ] w3m のように、Web のページをエディタの中で見る機能を、Tauri の webview で作れるか検討する。
 
-順序は次のとおり。
-
-1. 左の余白の差分の印。
-2. AI エージェントとの連携と Web のページの表示は、調査の結果で仕様を決める。
+AI エージェントとの連携と Web のページの表示は、調査の結果で仕様を決める。
 
 ### 待ち
 

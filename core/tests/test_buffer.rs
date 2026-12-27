@@ -519,3 +519,41 @@ fn test_rectangle_spans_follow_the_columns_of_point_and_mark() {
     assert!(!buffer.rectangle_mark());
     assert!(buffer.rectangle_spans().is_empty());
 }
+
+#[test]
+fn test_line_changes_follow_the_text() {
+    use rseditor_core::buffer::{ChangeKind, LineChange};
+    let mut buffer = Buffer::with_text("a", "one\ntwo\nthree\nfour\n");
+    let change = |from, to, kind| LineChange { from, to, kind };
+    assert!(buffer.set_line_changes(
+        Some("k".to_string()),
+        &[(2, 2, ChangeKind::Change), (99, 1, ChangeKind::Delete)]
+    ));
+    let last = 19;
+    assert_eq!(
+        buffer.line_changes(),
+        [
+            change(4, 8, ChangeKind::Change),
+            change(last, last, ChangeKind::Delete)
+        ]
+    );
+    assert_eq!(buffer.line_changes_key(), Some("k"));
+    // 同じ印なら, 変わっていない
+    assert!(!buffer.set_line_changes(
+        None,
+        &[(2, 2, ChangeKind::Change), (99, 1, ChangeKind::Delete)]
+    ));
+    assert_eq!(buffer.line_changes_key(), None);
+    buffer.set_line_changes(Some("k".to_string()), &[(2, 2, ChangeKind::Insert)]);
+    buffer.set_point(0);
+    buffer.insert("0\n");
+    // 印は行に付いて動き, 鍵は無くなる
+    assert_eq!(buffer.line_changes(), [change(6, 10, ChangeKind::Insert)]);
+    assert_eq!(buffer.line_changes_key(), None);
+    buffer.delete_region(0, 6).unwrap();
+    assert_eq!(buffer.line_changes(), [change(0, 4, ChangeKind::Insert)]);
+    for kind in [ChangeKind::Insert, ChangeKind::Change, ChangeKind::Delete] {
+        assert_eq!(ChangeKind::from_name(kind.name()), Some(kind));
+    }
+    assert_eq!(ChangeKind::from_name("other"), None);
+}

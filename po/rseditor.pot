@@ -1621,6 +1621,96 @@ msgctxt "function:desktop--after-init"
 msgid "Restore the desktop after the init file, or turn the mode off if NO-DESKTOP."
 msgstr ""
 
+#: lisp/diff-hl.scm
+msgctxt "variable:diff-hl--git-directories"
+msgid "List of (DIRECTORY GIT-DIRECTORY) for the directories known to be in a Git repository."
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgctxt "variable:diff-hl-updates-per-tick"
+msgid "The largest number of buffers whose marks `diff-hl-tick' computes at a time."
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgctxt "function:diff-hl--git"
+msgid "Run git with WORDS in DIRECTORY without taking its locks.  Return its output, or #f if it fails."
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgctxt "function:diff-hl--git-directory"
+msgid "Return the Git directory of the repository of DIRECTORY, or #f."
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgctxt "function:diff-hl--key"
+msgid "Return a string that changes when FILE, or the last commit recorded in GIT-DIRECTORY, changes."
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgctxt "function:diff-hl--hunk"
+msgid "Return (LINE COUNT KIND) for LINE, the header of a hunk of a diff without context, or #f."
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgctxt "function:diff-hl--changes"
+msgid "Return the list of the changes of FILE since the last commit, each (LINE COUNT KIND)."
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgctxt "function:diff-hl--on-p"
+msgid "Return true if the current buffer visits an existing file and shows the marks."
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgctxt "function:diff-hl--stale-key"
+msgid ""
+"Return the new key of the marks of the current buffer, or #f if its marks are up to date.\n"
+"The marks of a modified buffer are left alone until it is saved."
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgctxt "function:diff-hl-update"
+msgid ""
+"Compute the marks of the changed lines of the current buffer again, if they may have changed.\n"
+"Return a list whose element is true if the marks changed, or #f if there was nothing to do."
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgctxt "function:diff-hl-tick"
+msgid ""
+"Update the marks of the changed lines of the buffers that visit a file.\n"
+"Return the number of the buffers whose marks changed."
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgctxt "function:diff-hl-mode"
+msgid ""
+"Toggle the marks of the lines changed since the last commit in the current buffer.\n"
+"ARGS is optionally the argument that turns the mode on or off."
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgctxt "function:global-diff-hl-mode"
+msgid ""
+"Toggle the marks of the lines changed since the last commit in all buffers.\n"
+"ARGS is optionally the argument that turns the mode on or off."
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgctxt "function:diff-hl--go"
+msgid "Go to the next changed part if FORWARD is true, else to the previous one."
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgctxt "function:diff-hl-next-hunk"
+msgid "Go to the beginning of the next part changed since the last commit."
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgctxt "function:diff-hl-previous-hunk"
+msgid "Go to the beginning of the previous part changed since the last commit."
+msgstr ""
+
 #: lisp/diff-mode.scm
 msgctxt "variable:diff-font-lock-keywords"
 msgid "The regexps of the screen and the faces of a diff."
@@ -16893,6 +16983,18 @@ msgstr ""
 msgid "Save desktop? "
 msgstr ""
 
+#: lisp/diff-hl.scm
+msgid "Diff-Hl mode"
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgid "Global Diff-Hl mode"
+msgstr ""
+
+#: lisp/diff-hl.scm
+msgid "No further hunks found"
+msgstr ""
+
 #: lisp/diff-mode.scm
 msgid "No more differences"
 msgstr ""
@@ -20638,6 +20740,23 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:line-changes"
+msgid ""
+"Return the changed parts recorded by `set-line-changes' in the current buffer.\n"
+"Each element is (BEGIN END KIND): the beginnings of the first and the last changed line, and the kind.\n"
+"\n"
+"(line-changes)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:line-changes-key"
+msgid ""
+"Return the key given to `set-line-changes', or #f if the text of the current buffer changed since then.\n"
+"\n"
+"(line-changes-key)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:line-marks"
 msgid ""
 "Return the positions of the lines marked by `bm-toggle' in the current buffer.\n"
@@ -21182,6 +21301,17 @@ msgid ""
 "Let the read-only text of the current buffer be changed (VALUE true), like binding `inhibit-read-only'.\n"
 "\n"
 "(set-inhibit-read-only VALUE)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:set-line-changes"
+msgid ""
+"Record CHANGES as the parts of the current buffer that differ from the last commit.\n"
+"The screen marks these lines.  Each element is (LINE COUNT KIND), where KIND is insert, change or delete.\n"
+"KEY is a string that `line-changes-key' returns until the text changes, or #f.\n"
+"Return #t if the marks changed.\n"
+"\n"
+"(set-line-changes KEY CHANGES)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

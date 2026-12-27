@@ -10,7 +10,7 @@ use crate::error::Error;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use crate::buffer::{Buffer, UndoEntry};
+use crate::buffer::{Buffer, ChangeKind, UndoEntry};
 use crate::casefiddle::{self, Case};
 use crate::editor::{prefix_numeric_value, Editor, FrameInfo, PrefixArg, GLOBAL_MARK_RING_MAX};
 use crate::files;
@@ -417,6 +417,18 @@ fn frame_info(op: &str, item: &Value) -> Result<FrameInfo, Error> {
         },
         tab: int(op, &fields, 3)?.max(0) as usize,
     })
+}
+
+/// `set-line-changes` の変わった所 1 つ (`(LINE COUNT KIND)`) を読みます.
+fn line_change(op: &str, item: &Value) -> Result<(usize, usize, ChangeKind), Error> {
+    if let Value::List(fields) = item {
+        if let [Value::Number(line), Value::Number(count), Value::Symbol(kind)] = &fields[..] {
+            if let Some(kind) = ChangeKind::from_name(kind) {
+                return Ok((*line as usize, *count as usize, kind));
+            }
+        }
+    }
+    Err(format!("{op}: a change must be (LINE COUNT KIND)").into())
 }
 
 /// 整数を取り出します (小数は切り捨てる).
@@ -1595,6 +1607,35 @@ impl<U: Host> EditorHost<U> {
                 Value::Boolean(b.toggle_line_mark(p))
             }
             "line-marks" => Value::List(b.line_marks().into_iter().map(at).collect()),
+            "line-changes" => Value::List(
+                b.line_changes()
+                    .into_iter()
+                    .map(|change| {
+                        Value::List(
+                            vec![
+                                at(change.from),
+                                at(change.to),
+                                Value::Symbol(change.kind.name().to_string()),
+                            ]
+                            .into(),
+                        )
+                    })
+                    .collect(),
+            ),
+            "line-changes-key" => b
+                .line_changes_key()
+                .map_or(Value::Boolean(false), |key| Value::String(key.to_string())),
+            "set-line-changes" => {
+                let key = text_opt(op, args, 0)?.map(str::to_string);
+                let changes = match &args[1] {
+                    Value::List(items) => items
+                        .iter()
+                        .map(|item| line_change(op, item))
+                        .collect::<Result<Vec<_>, _>>()?,
+                    _ => Vec::new(),
+                };
+                Value::Boolean(b.set_line_changes(key, &changes))
+            }
             "pop-mark" => {
                 b.pop_mark();
                 Value::Nil

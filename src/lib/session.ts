@@ -10,6 +10,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { getCurrentWindow } from '@tauri-apps/api/window'
+import type { LineChange } from './faces'
 
 /** 本文の変更 (UTF-16 の位置). */
 export interface TextChange {
@@ -91,6 +92,8 @@ export interface BufferFrame {
   arrow?: number | null
   /** 目印を付けた行の位置 (`bm-toggle`. UTF-16). */
   line_marks?: number[]
+  /** 最後のコミットから変わった所 (`diff-hl-mode`. 行の始めの位置. UTF-16). */
+  line_changes?: LineChange[]
   /** モードラインに足す文字. */
   mode_line_info?: string
   /** 文字の大きさの段 (0 は元の大きさ. 1 段は 1.2 倍). */

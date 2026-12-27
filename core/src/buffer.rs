@@ -107,6 +107,10 @@ pub struct Buffer {
     mode_line_info: String,
     /// 目印を付けた行の位置 (`bm-toggle`. 行の始めの位置. 本文を書き換えると追う).
     line_marks: Vec<usize>,
+    /// 最後のコミットから変わった所 (`diff-hl-mode`. 本文を書き換えると追う).
+    line_changes: Vec<LineChange>,
+    /// `line_changes` を決めたときの, 本文の版と鍵 (Lisp が, 決め直すかを見る).
+    line_changes_key: Option<(u64, String)>,
     /// 文字の大きさの段 (Emacs の `text-scale-mode-amount`. 0 は元の大きさ).
     text_scale: i32,
     /// バッファだけで入れている副モード (`visual-line`, `overwrite` など).
@@ -188,6 +192,49 @@ type TokenCache = (
     std::sync::Arc<Vec<crate::highlight::Span>>,
 );
 
+/// 最後のコミットからの, 行の変わり方.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChangeKind {
+    /// 足した行.
+    Insert,
+    /// 書き換えた行.
+    Change,
+    /// この行の前の行を消した.
+    Delete,
+}
+
+impl ChangeKind {
+    /// 名前から作ります (知らない名前なら `None`).
+    pub fn from_name(name: &str) -> Option<Self> {
+        match name {
+            "insert" => Some(Self::Insert),
+            "change" => Some(Self::Change),
+            "delete" => Some(Self::Delete),
+            _ => None,
+        }
+    }
+
+    /// 名前 (Lisp の記号と, 画面の CSS のクラスに使う).
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Insert => "insert",
+            Self::Change => "change",
+            Self::Delete => "delete",
+        }
+    }
+}
+
+/// 最後のコミットから変わった所 (`diff-hl-mode`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LineChange {
+    /// 始めの行の位置.
+    pub from: usize,
+    /// 終わりの行の位置 (この行も含む).
+    pub to: usize,
+    /// 変わり方.
+    pub kind: ChangeKind,
+}
+
 /// 強調する正規表現 (Emacs の hi-lock).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Highlight {
@@ -221,6 +268,8 @@ impl Buffer {
             overlay_arrow: None,
             mode_line_info: String::new(),
             line_marks: Vec::new(),
+            line_changes: Vec::new(),
+            line_changes_key: None,
             text_scale: 0,
             minor_modes: BTreeSet::new(),
             mark_ring: Vec::new(),
@@ -450,6 +499,59 @@ impl Buffer {
         }
         self.line_marks.push(self.text.line_to_char(target));
         true
+    }
+
+    /// 最後のコミットから変わった所を決めます. 印が変わったら `true`.
+    ///
+    /// # Arguments
+    ///
+    /// * `key` - 決めたときの状態を表す文字列 ([`Buffer::line_changes_key`] が返す).
+    /// * `changes` - 変わった所 (始めの行 (1 から数える), 行の数, 種類).
+    pub fn set_line_changes(
+        &mut self,
+        key: Option<String>,
+        changes: &[(usize, usize, ChangeKind)],
+    ) -> bool {
+        let before = self.line_changes();
+        let last = self.text.len_lines() - 1;
+        let start = |line: usize| self.text.line_to_char(line.min(last));
+        self.line_changes = changes
+            .iter()
+            .map(|&(line, count, kind)| {
+                let first = line.saturating_sub(1);
+                LineChange {
+                    from: start(first),
+                    to: start(first + count.saturating_sub(1)),
+                    kind,
+                }
+            })
+            .collect();
+        self.line_changes_key = key.map(|key| (self.version(), key));
+        self.line_changes() != before
+    }
+
+    /// 最後のコミットから変わった所 (前からの順. 位置は行の始め).
+    pub fn line_changes(&self) -> Vec<LineChange> {
+        let start = |pos: usize| {
+            let line = self.text.char_to_line(pos.min(self.text.len_chars()));
+            self.text.line_to_char(line)
+        };
+        self.line_changes
+            .iter()
+            .map(|change| LineChange {
+                from: start(change.from),
+                to: start(change.to),
+                kind: change.kind,
+            })
+            .collect()
+    }
+
+    /// 変わった所を決めたときの鍵. 決めたあとで本文を書き換えていれば `None`.
+    pub fn line_changes_key(&self) -> Option<&str> {
+        self.line_changes_key
+            .as_ref()
+            .filter(|(version, _)| *version == self.version())
+            .map(|(_, key)| key.as_str())
     }
 
     /// マークの履歴から, 位置 `pos` を消します (`None` なら全て). 消した数を返す.
@@ -1305,6 +1407,10 @@ impl Buffer {
         self.mark.iter_mut().for_each(shift);
         self.mark_ring.iter_mut().for_each(shift);
         self.line_marks.iter_mut().for_each(shift);
+        for change in &mut self.line_changes {
+            shift(&mut change.from);
+            shift(&mut change.to);
+        }
         self.markers.iter_mut().flatten().for_each(shift);
         for range in self
             .read_only_text
@@ -1367,6 +1473,10 @@ impl Buffer {
         self.mark.iter_mut().for_each(shift);
         self.mark_ring.iter_mut().for_each(shift);
         self.line_marks.iter_mut().for_each(shift);
+        for change in &mut self.line_changes {
+            shift(&mut change.from);
+            shift(&mut change.to);
+        }
         self.markers.iter_mut().flatten().for_each(shift);
         self.previews.retain(|p| p.1 <= from);
         for range in self
@@ -1538,6 +1648,10 @@ impl Buffer {
         self.mark.iter_mut().for_each(&mut f);
         self.mark_ring.iter_mut().for_each(&mut f);
         self.line_marks.iter_mut().for_each(&mut f);
+        for change in &mut self.line_changes {
+            f(&mut change.from);
+            f(&mut change.to);
+        }
         self.markers.iter_mut().flatten().for_each(&mut f);
     }
 

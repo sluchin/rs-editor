@@ -373,6 +373,25 @@ describe('App (描く内容)', () => {
     expect(view.container.querySelector('.cm-line-mark')).toBeNull()
   })
 
+  it('最後のコミットから変わった行に, 種類ごとの印を付けること', async () => {
+    const view = await setup()
+    sendFrame({
+      buffers: [
+        buf('*scratch*', {
+          line_changes: [
+            { from: 0, to: 0, kind: 'change' },
+            // 本文より後ろの位置には付けない
+            { from: 0, to: 100000, kind: 'insert' },
+          ],
+        }),
+      ],
+    })
+    expect(view.container.querySelectorAll('.cm-diff-change')).toHaveLength(1)
+    expect(view.container.querySelector('.cm-diff-insert')).toBeNull()
+    sendFrame({ buffers: [buf('*scratch*', { line_changes: [] })] })
+    expect(view.container.querySelector('.cm-diff-change')).toBeNull()
+  })
+
   it('行の印は, 核が返した位置の行に付け, 消えたら外すこと', async () => {
     const view = await setup()
     sendFrame({ buffers: [buf('*scratch*', { arrow: 0 })] })

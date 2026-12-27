@@ -130,6 +130,8 @@ pub static DOCS: &[(&str, &str)] = &[
     ("kill-new", "Make STRING the latest kill in the kill ring.\n\n(kill-new string)\n\nUnlike Emacs, the argument REPLACE is not supported."),
     ("kill-region", "Kill (\"cut\") text between point and mark.\n\n(kill-region beg end)\n\nUnlike Emacs, the argument REGION is not supported."),
     ("kill-ring-length", "Return the number of entries in the kill ring.\n\n(kill-ring-length)"),
+    ("line-changes", "Return the changed parts recorded by `set-line-changes' in the current buffer.\nEach element is (BEGIN END KIND): the beginnings of the first and the last changed line, and the kind.\n\n(line-changes)"),
+    ("line-changes-key", "Return the key given to `set-line-changes', or #f if the text of the current buffer changed since then.\n\n(line-changes-key)"),
     ("line-marks", "Return the positions of the lines marked by `bm-toggle' in the current buffer.\n\n(line-marks)"),
     ("list-ref", "Return the element of LIST at index K (counting from 0).\n\n(list-ref LIST K)"),
     ("list?", "Return #t if OBJECT is a proper list.\n\n(list? OBJECT)"),
@@ -202,6 +204,7 @@ LAZY true: the text is read-only after the first change of its line (the change 
     ("set-inhibit-read-only", "Let the read-only text of the current buffer be changed (VALUE true), like binding `inhibit-read-only'.
 
 (set-inhibit-read-only VALUE)"),
+    ("set-line-changes", "Record CHANGES as the parts of the current buffer that differ from the last commit.\nThe screen marks these lines.  Each element is (LINE COUNT KIND), where KIND is insert, change or delete.\nKEY is a string that `line-changes-key' returns until the text changes, or #f.\nReturn #t if the marks changed.\n\n(set-line-changes KEY CHANGES)"),
     ("set-major-mode-name", "Set the name of the major mode of the current buffer.\n\n(set-major-mode-name NAME)"),
     ("set-mark-position", "Set the position of the mark to POSITION.\n\n(set-mark-position POSITION)"),
     ("set-match-data", "Set internal data on last search match from elements of LIST.\n\n(set-match-data list)\n\nUnlike Emacs, the argument RESEAT is not supported."),

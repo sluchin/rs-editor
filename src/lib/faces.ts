@@ -143,6 +143,48 @@ export function lineMarkHighlighting(marks: readonly number[]) {
   )
 }
 
+/** 最後のコミットから変わった所 (行の始めの位置. 核が返す. 位置は UTF-16). */
+export interface LineChange {
+  /** 始めの行. */
+  from: number
+  /** 終わりの行 (この行も含む). */
+  to: number
+  /** 変わり方. */
+  kind: 'insert' | 'change' | 'delete'
+}
+
+/** 変わった行の装飾 (変わり方ごと). */
+const changedLines = {
+  insert: Decoration.line({ class: 'cm-diff-insert' }),
+  change: Decoration.line({ class: 'cm-diff-change' }),
+  delete: Decoration.line({ class: 'cm-diff-delete' }),
+}
+
+/**
+ * 最後のコミットから変わった行 (`diff-hl-mode`) に, 左の余白の印を付ける拡張を作ります. 見えている行だけに付けます.
+ *
+ * @param changes - 変わった所 (前からの順).
+ * @returns 拡張. 無ければ空.
+ */
+export function lineChangeHighlighting(changes: readonly LineChange[]) {
+  if (changes.length === 0) return []
+  return EditorView.decorations.of((view) => {
+    const { doc } = view.state
+    const marks: Range<Decoration>[] = []
+    for (const visible of view.visibleRanges) {
+      const end = doc.lineAt(visible.to).number
+      for (const { from, to, kind } of changes) {
+        if (to > doc.length) continue
+        const last = Math.min(doc.lineAt(to).number, end)
+        for (let n = doc.lineAt(Math.max(from, visible.from)).number; n <= last; n++) {
+          marks.push(changedLines[kind].range(doc.line(n).from))
+        }
+      }
+    }
+    return Decoration.set(marks, true)
+  })
+}
+
 /** シンタックスハイライトの字句 (核が返す. 位置は UTF-16). */
 export interface Token {
   /** 始まり. */

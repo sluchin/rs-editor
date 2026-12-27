@@ -4,7 +4,7 @@
 ;; バッファだけのモード (overwrite, auto-fill, visual-line, display-line-numbers, hl-line) は, バッファが覚える
 ;; (`set-buffer-minor-mode`). 全てのバッファのモード (line-number, column-number, electric-pair,
 ;; electric-indent, show-paren と, global-*-mode) は, エディタが覚える (`set-global-minor-mode`).
-;; 初めから入っているのは, line-number, column-number, electric-indent, show-paren (core/src/editor.rs).
+;; 初めから入っているのは, line-number, column-number, electric-indent, show-paren, diff-hl (core/src/editor.rs).
 ;; 画面は, 効いているモードの名前 (`BufferFrame.minor_modes`) を見て描く.
 
 (define (modes--command args name global label)

@@ -733,6 +733,7 @@ function App() {
                     highlights={toHighlights(b.highlights)}
                     arrow={b.arrow}
                     lineMarks={b.line_marks}
+                    lineChanges={b.line_changes}
                     tokens={stableTokens(b.name, b.tokens)}
                     onInput={(input) => {
                       // 問いの間に *Completions* の候補を押したら, 候補を入力に入れるだけにする.

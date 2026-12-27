@@ -299,6 +299,7 @@ Emacs との違いは、次のとおりです。
 | `C-x v G` | vc-ignore | `.gitignore` に足す |
 | `C-x v x` | vc-delete-file | ファイルを削除する |
 | `C-x v d` | vc-dir | 変更のあるファイルの一覧を出す |
+| `C-x v ]` / `C-x v [` | diff-hl-next-hunk / diff-hl-previous-hunk | 最後のコミットから変わった、次 / 前の所へ移る |
 | `C-x 5 2` / `C-x 5 c` | make-frame-command / clone-frame | 新しいフレームを OS の別のウィンドウに作る (ターミナルでは画面を切り替える) / 今の配置を写して作る |
 | `C-x 5 o` | other-frame | 次のフレームに切り替える |
 | `C-x 5 0` / `C-x 5 1` | delete-frame / delete-other-frames | フレームを閉じる / ほかを閉じる |

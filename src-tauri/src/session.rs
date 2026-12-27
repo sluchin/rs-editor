@@ -701,9 +701,9 @@ impl<F: Front> Session<F> {
     }
 
     /// ファイルが外で書き換わっていれば, `auto-revert-mode` のバッファを読み直します (`auto-revert-interval` 秒ごと).
-    /// 読み直したら描きます.
+    /// 最後のコミットから変わった行の印 (`diff-hl-mode`) も付け直します. どちらかが変わったら描きます.
     pub fn auto_revert(&mut self) {
-        let reverted = self.commands.eval("(auto-revert-tick)");
+        let reverted = self.commands.eval("(+ (auto-revert-tick) (diff-hl-tick))");
         if reverted.is_ok_and(|count| count != "0") {
             self.host().ui().send_frame();
         }

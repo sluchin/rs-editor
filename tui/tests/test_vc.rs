@@ -200,3 +200,75 @@ fn test_ediff_revision_and_copying_twice() {
     fx.press("n");
     assert_eq!(fx.app.message(), "No more differences");
 }
+
+#[test]
+fn test_diff_hl_marks_the_lines_changed_since_the_last_commit() {
+    let dir = repository();
+    let file = dir.path().join("a.txt");
+    std::fs::write(&file, "one\nTWO\nthree\nfour\nfive\n").unwrap();
+    let mut fx = Fixture::sized(30, 100, &[]).unwrap();
+    eval(&fx, &format!("(find-file {file:?})"));
+    assert_eq!(eval(&fx, "(diff-hl-tick)"), "1");
+    assert_eq!(eval(&fx, "(line-changes)"), "((5 5 change) (15 20 insert))");
+    // 変わっていなければ, 決め直さない
+    assert_eq!(eval(&fx, "(diff-hl-tick)"), "0");
+    fx.press("C-x v ]");
+    assert_eq!(eval(&fx, "(point)"), "5");
+    fx.press("C-x v ]");
+    assert_eq!(eval(&fx, "(point)"), "15");
+    fx.press("C-x v ]");
+    assert_eq!(fx.app.message(), "No further hunks found");
+    fx.press("C-x v [");
+    assert_eq!(eval(&fx, "(point)"), "5");
+    // 書き換えている間は, 印が行に付いて動く. 保存すると決め直す
+    eval(&fx, "(goto-char 1) (delete-region 1 5)");
+    assert_eq!(eval(&fx, "(diff-hl-tick)"), "0");
+    assert_eq!(eval(&fx, "(line-changes)"), "((1 1 change) (11 16 insert))");
+    eval(&fx, "(save-buffer)");
+    eval(&fx, "(diff-hl-tick)");
+    assert_eq!(eval(&fx, "(line-changes)"), "((1 1 change) (11 16 insert))");
+    // 始めの行を消した所は, 次の行に出す
+    std::fs::write(&file, "two\nthree\n").unwrap();
+    eval(&fx, "(revert-buffer #t #t) (diff-hl-tick)");
+    assert_eq!(eval(&fx, "(line-changes)"), "((1 1 delete))");
+    // コミットすると消える
+    git(dir.path(), &["commit", "-qam", "second"]);
+    assert_eq!(eval(&fx, "(diff-hl-tick)"), "1");
+    assert_eq!(eval(&fx, "(line-changes)"), "()");
+}
+
+#[test]
+fn test_diff_hl_modes_and_files_outside_of_a_repository() {
+    let dir = repository();
+    let file = dir.path().join("a.txt");
+    std::fs::write(&file, "one\n").unwrap();
+    let fx = Fixture::sized(30, 100, &[]).unwrap();
+    eval(
+        &fx,
+        &format!("(find-file {file:?}) (global-diff-hl-mode 0)"),
+    );
+    assert_eq!(eval(&fx, "(line-changes)"), "()");
+    eval(&fx, "(diff-hl-mode 1)");
+    assert_eq!(eval(&fx, "(line-changes)"), "((5 5 delete))");
+    eval(&fx, "(diff-hl-mode 0)");
+    assert_eq!(eval(&fx, "(line-changes)"), "()");
+    eval(&fx, "(global-diff-hl-mode 1)");
+    assert_eq!(eval(&fx, "(length (line-changes))"), "1");
+    // コミットの無いリポジトリと, リポジトリの外では, 印を付けない
+    let empty = tempfile::tempdir().unwrap();
+    git(empty.path(), &["init", "-q"]);
+    let outside = tempfile::tempdir().unwrap();
+    for place in [empty.path(), outside.path()] {
+        let file = place.join("b.txt");
+        std::fs::write(&file, "x\n").unwrap();
+        eval(&fx, &format!("(find-file {file:?}) (diff-hl-tick)"));
+        assert_eq!(eval(&fx, "(line-changes)"), "()");
+        assert_eq!(eval(&fx, "(diff-hl-tick)"), "0");
+    }
+    // 変わった所の書き方の誤り
+    for bad in ["(1 1 other)", "(1 1)", "1"] {
+        let error = fx.app.eval(&format!("(set-line-changes #f '({bad}))"));
+        assert!(error.unwrap_err().contains("(LINE COUNT KIND)"));
+    }
+    assert_eq!(eval(&fx, "(set-line-changes #f #f)"), "#f");
+}

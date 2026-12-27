@@ -72,6 +72,17 @@ pub struct PreviewFrame {
     pub text: String,
 }
 
+/// 最後のコミットから変わった所 (行の始めの位置. UTF-16).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct LineChangeFrame {
+    /// 始めの行.
+    pub from: usize,
+    /// 終わりの行 (この行も含む).
+    pub to: usize,
+    /// 変わり方 (`insert`, `change`, `delete`).
+    pub kind: &'static str,
+}
+
 /// バッファの描く内容.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct BufferFrame {
@@ -95,6 +106,8 @@ pub struct BufferFrame {
     pub arrow: Option<usize>,
     /// 目印を付けた行の位置 (`bm-toggle`. UTF-16 の位置).
     pub line_marks: Vec<usize>,
+    /// 最後のコミットから変わった所 (`diff-hl-mode`).
+    pub line_changes: Vec<LineChangeFrame>,
     /// モードラインに足す文字.
     pub mode_line_info: String,
     /// 文字の大きさの段 (0 は元の大きさ. 1 段は 1.2 倍).
@@ -299,6 +312,15 @@ fn view_frame(
                 .line_marks()
                 .into_iter()
                 .map(|pos| buffer.utf16_position(pos))
+                .collect(),
+            line_changes: buffer
+                .line_changes()
+                .into_iter()
+                .map(|change| LineChangeFrame {
+                    from: buffer.utf16_position(change.from),
+                    to: buffer.utf16_position(change.to),
+                    kind: change.kind.name(),
+                })
                 .collect(),
             text_scale: buffer.text_scale(),
             previews: buffer
