@@ -6,10 +6,11 @@
 
 ## 現状整理
 
-- Phase 1 から Phase 13 までと、Phase 15 の必須の項目は実装した ([x])。Phase 13 は全て完了。Phase 12 は、実装したコマンドの、Emacs 30 と違うところ。
+- 完了した項目は、各 Phase に `[x]` で残す。未実装の項目と実装計画は、末尾の「残りの未実装と実装計画」にまとめる。
+- Phase 12 は、実装したコマンドの、Emacs 30 と違うところ。
 - エディタは CodeMirror 6 (Phase 8)。Phase 1 から Phase 7 の、`<textarea>` と `prefixKeymap.ts`、`emacsKeymap.ts` などの記述は、当時のもの
   (今は `src/components/CodeEditor.tsx` と `src/lib/emacs.ts`)。
-- まだ無い Emacs の標準機能は、Phase 14 に並べた。
+- Phase 14 は、Emacs の標準機能を `emacs -Q` のキーの割り当てと比べた一覧。
 
 ## Phase 1: 既存キーマップの統合と配線
 
@@ -206,7 +207,7 @@
 - [x] `window-list`、`next-window`: Emacs と同じく、選んだウィンドウ (か引数 WINDOW) から巡る順に並べる (`tests/batch/cases/94`)。画面の順は `window-screen-list`。
 - [x] `quit-window`: ウィンドウに前に出していたバッファに戻す (`tests/batch/cases/102`)。`display-buffer` が分けて作ったウィンドウは、消す。Emacs と違い、隠したバッファを `buffer-list` の最後に回すことと、`quit-restore` で元のウィンドウの設定に戻すことは無い。
 - [x] isearch の `M-p`、`M-n`: Emacs (`search-ring-update` が `nil`) と同じく、履歴の文字を、ミニバッファで直させる (`tests/batch/cases/59-isearch-edit`)。
-- [x] ミニバッファの `M-n`: Emacs は、履歴の先で、既定の値 (`C-x C-f` なら今のファイルの名前など) を出す。今は出さない。
+- [x] ミニバッファの `M-n`: Emacs は、履歴の先で、既定の値 (`C-x C-f` なら今のファイルの名前など) を出す。
 - [x] `M-x grep` (意図した違い): Emacs は、grep のコマンドの行 (`grep --color=auto -nH --null -e`) を聞き、外の grep を動かす。今は、正規表現とディレクトリを聞き、      エディタが、ディレクトリの下を深くまで探す (`rgrep` に近い)。正規表現は Rust の regex の書き方。大文字が無ければ、大文字と小文字を区別しない
       (Emacs の `rgrep` の `case-fold-search` と同じ)。`.` で始まるディレクトリ、`node_modules`、`target` と、文字のファイルでないものは、探さない。
       何も打たずに `RET` を押すと、リージョンかカーソルの所の言葉を、文字どおりに探す (`rgrep`、`lgrep`、`zrgrep`、`find-grep` も)。
@@ -216,10 +217,16 @@
 - `M-x grep`: 外の `grep` を動かさず、エディタが正規表現 (Rust の regex の書き方) でディレクトリの下を探す。
 - dired の `B` (dired-do-byte-compile): バイトコンパイラが無いので、Scheme のファイルの構文を調べるだけ。
 - dired の `V` (run-mail)、`C-t` (image-dired): メールと画像のサムネイルの機能が無いので、使えない。
-- `C-x 5 d`: フレームが無いので、`C-x 4 d` と同じ動きをする。
 - dired の `N` (dired-do-man): `man` を同期で動かして `*Man 名前*` に出す。Man のモードは無い。
 - dired の `I` (dired-do-info): マニュアルの全ての節を 1 つのバッファに出し、`n`、`p`、`u` は節の見出しへ動く。
 - `define-syntax`: 衛生的なのはテンプレートが束縛する名前だけで、内側で定義したマクロも全体で使える。
+- `ibuffer` の Emacs と違う点:
+  - モードの派生関係は `lisp/subr.scm` の `derived-mode-parents` の表で持つ (`define-derived-mode` は無いので、利用者が足したモードは表に加える必要がある)。
+  - `emacs-lock-mode` はロックと解除だけで、`exit` `kill` の片方だけのロックと、`emacs-lock-unlockable-modes` による自動の解除は無い。ロックはバッファの名前で覚える。
+  - `W` の終わりのメッセージは、実際の件数を出す (Emacs は 1 件を処理しても `evaluated in 0 buffers`)。
+  - `=` の `*Ibuffer Diff*` は、バッファの中身を一時ファイルを使わずに `diff` の標準入力へ渡すので、先頭のコマンドの行の表示も違う。
+  - `!` `F` で作った一時ファイルは、コマンドの後に消す (Emacs は残す)。
+  - `RET` で、一意に決まる前方一致を補完しない (`j` などのミニバッファの入力)。
 
 ## Phase 13: 初期設定ファイルと howm
 
@@ -273,7 +280,7 @@
 - [x] `C-x TAB` (indent-rigidly): リージョンを、桁の数だけ字下げする。
 - [x] `C-x C-;` (comment-line), `C-x ;` (comment-set-column)。
 - [x] `C-x 8 RET` (insert-char): 文字を番号 (16 進、`#x`、`#o`、`#10r` など) で入れる。
-- [ ] `C-x 8 RET` は、Unicode の名前 (大文字と小文字は問わない) でも入れられる (`char-from-name`。`tests/batch/cases/97`)。名前は補完できる (漢字とハングルの音節の名前は、候補に出ない)。`C-x 8` の表 (`é`、`ö`、`«` など 240 個) は、`tests/batch/cases/114` で全部を比べた。`C-x 8 e` の絵文字は、未実装。割り当ての無いキーは、Emacs と同じく警告音 (ベル) も鳴らす (`tests/batch/cases/115`)。
+- [x] `C-x 8 RET` は、Unicode の名前 (大文字と小文字は問わない) でも入れられる (`char-from-name`。`tests/batch/cases/97`)。名前は補完できる (漢字とハングルの音節の名前は、候補に出ない)。`C-x 8` の表 (`é`、`ö`、`«` など 240 個) は、`tests/batch/cases/114` で全部を比べた。割り当ての無いキーは、Emacs と同じく警告音 (ベル) も鳴らす (`tests/batch/cases/115`)。
 - [x] `read-number`: 既定の値が無いとき、空の入力は聞き直す (Emacs と同じ。`tests/batch/cases/96`)。
 - [x] `C-x =` (what-cursor-position): カーソルの文字と位置を出す。
 - [x] `C-x z` (repeat), `C-x ESC ESC` (repeat-complex-command): 前のコマンドの繰り返し。続けて `z` を押すと、また繰り返す。
@@ -368,14 +375,6 @@
 - [x] `ibuffer` の `* M` `% m` (メジャーモードでの印)、`L` `% L` (ロック。`emacs-lock-mode`)、`/ c` `/ e` (中身と式のフィルター) (`tests/batch/cases/135`)。Mode の列は、メジャーモードの名前を出す。
 - [x] `ibuffer` の `.` (長く表示していないバッファに印。`ibuffer-old-time`)、`/ M` (派生元のモードでの絞り込み。`derived-mode-p`)、`ibuffer-saved-filters` の Emacs の既定値 (`tests/batch/cases/136`)。
 - [x] `ibuffer` の保存した絞り込みと絞り込みグループを、`~/.rseditor.d/ibuffer` に書いて次の起動に残す。`/ M` は、コンマで区切った複数のモードを読む。
-- [ ] `ibuffer` の残り: `P` (印刷が必要)、`ibuffer-formats` の変更 (`` ` `` での切り替えは済み。`tests/batch/cases/129`)。`M-s a C-s` `M-s a C-M-s` `C-t` `H` `C-x 5 RET` は完了。Mode の列は、Emacs のバッチでは空になるため、比べていない。
-- [ ] `ibuffer` の Emacs と違う点:
-  - モードの派生関係は `lisp/subr.scm` の `derived-mode-parents` の表で持つ (`define-derived-mode` は無いので、利用者が足したモードは表に加える必要がある)。
-  - `emacs-lock-mode` はロックと解除だけで、`exit` `kill` の片方だけのロックと、`emacs-lock-unlockable-modes` による自動の解除は無い。ロックはバッファの名前で覚える。
-  - `W` の終わりのメッセージは、実際の件数を出す (Emacs は 1 件を処理しても `evaluated in 0 buffers`)。
-  - `=` の `*Ibuffer Diff*` は、バッファの中身を一時ファイルを使わずに `diff` の標準入力へ渡すので、先頭のコマンドの行の表示も違う。
-  - `!` `F` で作った一時ファイルは、コマンドの後に消す (Emacs は残す)。
-  - `RET` で、一意に決まる前方一致を補完しない (`j` などのミニバッファの入力)。
 - [x] `C-x 4 4` (other-window-prefix) と `C-x 4 1` (same-window-prefix)。次のコマンドが出すバッファ (`switch-to-buffer`、`find-file`、`display-buffer` など) を、新しいウィンドウか選んだウィンドウに出す。
 - [x] `C-x ^` / `C-x {` / `C-x }` / `C-x -` / `C-x +` (enlarge-window, shrink-window-horizontally, enlarge-window-horizontally,
       shrink-window-if-larger-than-buffer, balance-windows): ウィンドウの大きさ。
@@ -397,7 +396,6 @@
 - [x] `C-x C-k ...` (kmacro): マクロの環 (`C-x C-k C-n` / `C-p` / `C-t` / `C-d` / `C-l` / `C-v`)、数え上げ (`C-x C-k C-c` / `C-a` / `C-f`)、キーに割り当てる (`C-x C-k b`)。
 - [x] マクロを直す: `C-x C-k e` (`edit-kbd-macro`)、`C-x C-k RET` (`kmacro-edit-macro`) が `*Edit Macro*` に最後のマクロのキーを文で出し、`C-c C-c` で確定する (名前のあるマクロと、キーの番号の指定は無い。`C-x C-k e` は、前は `kmacro-end-and-call-macro` だったが、Emacs に合わせた。同じ動きは `C-x e`)。
 - [x] マクロを 1 つずつ動かす: `C-x C-k SPC` (`kmacro-step-edit-macro`) が、コマンドごとに聞く (SPC と `y` で実行、`n` で飛ばす、`!` で残りを全部、`q` と `C-g` で止める。Emacs のように、途中で直すことはできない)。
-- [ ] kmacro の残り: `C-u C-x q` の再帰編集 (入れ子のコマンドループが無いので、できない)。
 - [x] `C-x C-k r` (apply-macro-to-region-lines: 行ごとに `C-a`、マクロ、`C-n` を打つ。行が増えたり減ったりするマクロでは、Emacs とずれる)、`C-x q` (kbd-macro-query: マクロの途中で聞く。`y` と SPC で続け、ほかのキーでマクロを止める。Emacs の `n` / DEL (その回だけ飛ばす) は、止める)。
 
 ### ヘルプ
@@ -432,14 +430,12 @@
 
 ### モードとそのほか
 
-- [ ] 自動更新: 新しいリリースをアプリがダウンロードして入れ替える (Tauri の updater プラグイン)。署名の鍵 (`tauri signer generate`) の管理と、リリースのワークフローの変更が必要。Linux の `deb` の入れ替えには管理者の権限が要る。今は通知だけを行う。
 - [x] HTML の表示 (`src/components/MarkdownViewer.tsx` の `iframe`) の中の右クリックでは、WebView の標準のメニューを出さない (`iframe` は `sandbox="allow-same-origin"`。スクリプトは動かない)。
 - [x] `<insert>` (overwrite-mode), `auto-fill-mode`, `display-line-numbers-mode`, `visual-line-mode`, `column-number-mode`, `line-number-mode`, `hl-line-mode` と、`global-*-mode`。バッファごとのモードはバッファが覚え (`set-buffer-minor-mode`)、全体のモードはエディタが覚える (`set-global-minor-mode`)。画面 (Tauri) は、行番号、現在行、折り返し、括弧の強調、モードラインの行と桁を描く。ターミナルは、モードラインの行だけ従う。`visual-line-mode` の、見た目の行での移動 (`C-n` `C-a` など) は無い。
 - [x] `C-x C-+` / `C-x C--` / `C-x C-0` (text-scale-adjust), `C-x C-M-+` (global-text-scale-adjust): 文字の大きさ。端末版は見た目が変わらない。Emacs と違い、モードラインに段は出さず、`text-scale-mode-step` は 1.2 に固定する。
 - [x] `delete-selection-mode` (文字, `RET`, `DEL`, `C-d`, `C-y` が選んだ範囲を置き換える)。
 - [x] `electric-pair-mode` (`(` `[` `{` `"` の対を入れ、閉じる文字は越える。選んだ範囲を囲むことは無い)、`electric-indent-mode` (既定で有効)、`show-paren-mode` (既定で有効) の設定。
 - [x] `prog-mode`。
-- [ ] `shell`, `eshell`, `term`。
 - [x] `compile`、`recompile` (`lisp/compile.scm`)。`*compilation*` (compilation-mode) の中の `RET`、`C-c C-c`、`C-o`、`n`、`p`、`M-n`、`M-p`、
       `TAB`、`S-TAB`、`M-{`、`M-}`、`g`、`q`。`next-error` も、その結果をたどる。違い: コマンドは、終わるまで待つ (Emacs は裏で動かす。
       `kill-compilation` は無い)。見つけるメッセージは、GNU の形 (`FILE:LINE:COL:`) と Python の形 (`File "FILE", line LINE`) だけ。
@@ -451,19 +447,19 @@
   - Emacs との違い: モードラインに枝の名前を出さない。`vc-update-change-log`、`vc-diff-mergebase`、`vc-log-mergebase`、`vc-edit-next-command` は無い。`annotate` に古さの色は無い。
   - `diff-mode` は、色、`n` `p` `N` `P` の移動、`RET` でのソースへの移動だけ。差分の編集は無い。
   - `ediff` は 2 つのバッファの比較 (`ediff-files`、`ediff-buffers`、`ediff-revision`) だけ。3 つの比較、マージ、行の中の差分の強調は無い。
-- [ ] `M-$` (ispell-word), `flyspell-mode`: 綴り。
-- [ ] `C-x *` (calc), `calendar`, `C-x m` (compose-mail), `eww`, `M-s M-w` (eww-search-words)。
 - [x] `C-z` (suspend-frame), `C-x C-z`。画面版はウィンドウを最小化し、端末版は `SIGTSTP` で止まる (Windows の端末版は何もしない)。`suspend-hook` は無い。
 - [x] `C-x $` (set-selective-display): 端末版と画面版で、深く字下げした行を出さない。画面版は `truncate-lines` も反映し、切らない設定なら長い行を折り返す。どちらの設定も、Emacs と違ってバッファごとではなく全体に効く。
 - [x] `C-x 4 a` (add-change-log-entry-other-window)。項目は ChangeLog の先頭に足す。
 - [x] 2 段の表示 (`C-x 6 ...`)。違い: 対応はバッファの名前で覚える。同時のスクロール、`fill-column` の変更、専用のモードラインは無い。
-- [ ] `M-x customize` と、設定の保存 (`custom-file`)。
 - [x] `desktop-save-mode`、`desktop-save`、`desktop-read`、`desktop-remove`、`desktop-clear` (`lisp/desktop.scm`)。開いていたファイルと Dired、位置、選んでいたバッファを `~/.rseditor.d/.rseditor.desktop` に保存する。Emacs と違い、ウィンドウの分け方、マイナーモード、履歴などの変数は保存せず、アイドル時の自動保存とデスクトップの錠は無い。ディレクトリは聞かず、`user-emacs-directory` を使う。
 
 ## dotfiles/.emacs.el の global-map の関数
 
 `~/dotfiles/.emacs.el` で `define-key global-map` にしているキーと関数 (103 個。同じキーを後で付け直したものも、並べた)。
 「状態」は、rs-editor に、同じ働きのコマンドがあるか (キーは、rs-editor では違うことがある)。[x] は有る、[~] は一部、[ ] は無い。行は `.emacs.el` の行の番号。
+
+クリップボード (`select-enable-clipboard`) は、画面のアプリなら kill をクリップボードにも書き、yank でほかのアプリが書いた文字を使う。ターミナルとバッチは、Emacs の端末版と同じく使わない。
+`hippie-expand` (`lisp/hippie-exp.scm`) は、Emacs の既定の `hippie-expand-try-functions-list` の関数を全て持つ。ただし `try-expand-dabbrev-visible` と `try-expand-whole-kill` は無い。ファイルの名前の補完は `completion-ignored-extensions` を使わない。`try-expand-dabbrev-from-kill` は、kill-ring を `yank-pop` で回した後は、回した位置から読む。
 
 ### 編集と移動
 
@@ -499,13 +495,13 @@
 | --- | --- | --- | --- | --- |
 | [ ] | `M-1` | toggle-which-func-mode | 631 | |
 | [ ] | `<f11>` | resize-frame-interactively | 763 | |
-| [ ] | `<f2>` | toggle-debug-on-error | 1262 | |
-| [ ] | `C-^` | global-whitespace-mode | 1403 | |
+| [x] | `<f2>` | toggle-debug-on-error | 1262 | コマンドは有る。`<f2>` は初期設定ファイルで割り当てる |
+| [x] | `C-^` | global-whitespace-mode | 1403 | コマンドは有る。`C-^` は初期設定ファイルで割り当てる |
 | [x] | `C-\` | skk-mode | 1415, 3784 | 先に nil にして、後で skk-mode |
 | [x] | `C-c C-l` | toggle-truncate-lines | 1418 | |
 | [x] | `C-c C-g` | (message nil) | 1421 | エコー領域を消す。`C-g` で消える |
 | [ ] | `<f10>` | other-window-or-split | 1440 | `C-x o` と `C-x 2` は有る |
-| [ ] | `C-c t` | tabbar-mode | 3520 | |
+| [~] | `C-c t` | tabbar-mode | 3520 | タブの行 (`C-x t`) が有る |
 | [ ] | `<f4>` | toggle-auto-complete-mode | 5256 | |
 | [ ] | `<f5>` | toggle-yas-minor-mode | 5401 | |
 | [ ] | `M-2` | se/make-summary-buffer | 5221 | |
@@ -517,7 +513,7 @@
 | --- | --- | --- | --- | --- |
 | [~] | `C-c r` | bookmark-choice | 1063 | `C-x r m` / `C-x r b` は有る |
 | [~] | `C-x C-o` | occur-by-moccur | 1123 | howm の `C-c , o` (howm-occur) は有る。occur, moccur は無い |
-| [ ] | `<f9>` / `<S-f9>` | desktop-recover / desktop-save* | 1346, 1353 | |
+| [~] | `<f9>` / `<S-f9>` | desktop-recover / desktop-save* | 1346, 1353 | `desktop-read` / `desktop-save` は有る |
 | [ ] | `C-x M-l` | find-file-at-point-goto-line | 1398 | |
 | [ ] | `C-x M-f` | find-file-at-point | 1399 | |
 | [ ] | `C-x M-d` | dired-at-point | 1400 | |
@@ -548,7 +544,7 @@
 | [ ] | `C-c w` | sdcv-search-input | 4222 | |
 | [ ] | `C-c i` | sdcv-search-pointer+ | 4224 | |
 | [ ] | `C-c C-h` | hyperspec-lookup | 5458 | |
-| [ ] | `C-c v` | vc-choice | 4873 | |
+| [~] | `C-c v` | vc-choice | 4873 | `C-x v` は有る。選ぶメニューは無い |
 | [ ] | `C-c 2` | navi2ch | 3614 | |
 | [ ] | `C-c e` | evernote-choice | 4659 | |
 | [ ] | `C-c p` | pomodoro-choice | 4089 | |
@@ -594,7 +590,7 @@
 ## Phase 16: 起動の引数 (Emacs の Initial options)
 
 Emacs 30.2 の `emacs --help` の「Initialization options」と同じことを、`rseditor` の起動の引数でできるようにする。
-今は、起動の引数を読んでいない (初期設定ファイルは、必ず `~/.rseditor` か `~/.rseditor.d/init.scm` を読む)。
+引数が無ければ、`~/.rseditor` か `~/.rseditor.d/init.scm` を読む。
 
 - [x] 起動の引数を読む仕組み (`core/src/startup.rs` の `parse`。画面のアプリは `commands::startup_options`、ターミナルは `tui/src/main.rs`)。知らない引数は、Emacs と同じく、開くファイルとして扱う (Action options は別の項目)。画面のアプリも引数のファイルを開く。
       引数の値は、`--chdir DIR` と `--chdir=DIR` の両方の書き方を受ける。
@@ -610,13 +606,6 @@ Emacs 30.2 の `emacs --help` の「Initialization options」と同じことを�
 - [x] `--no-desktop`: 前のバッファ (Emacs の `desktop-save-mode`) を戻さない。
 - [x] `--batch`: 画面を出さずに動かす (`-q` を含む)。Lisp の `message` は標準エラーに出し、終わったら終える。`noninteractive` に当たる変数を足す。
 - [x] `--script FILE`: 画面を出さずに、Scheme のファイルを動かして終える (`--batch -l FILE` に当たる)。`-x` は、`#!/usr/bin/rseditor -x` で使う `-Q --script`。
-- [ ] `--daemon`、`--bg-daemon[=NAME]`、`--fg-daemon[=NAME]`: 窓を出さずに、後ろで動かす (Emacs の server)。先に、`emacsclient` に当たるもの (動いている rs-editor でファイルを開く) を作る。
-- [ ] `--no-window-system`、`-nw`: 端末の中で動かす。画面が Tauri (WebView) なので、作れるかを調べてから決める。
-- [ ] `--display DISPLAY`、`-d DISPLAY`: 窓を出す X のディスプレイを変える (Tauri に環境変数 `DISPLAY` を渡す)。
-- [ ] `--terminal DEVICE`、`-t DEVICE`: 端末の装置を変える (`-nw` を作ってから)。
-- [ ] `--no-x-resources`: X のリソース (`~/.Xresources` の `Emacs.font` など) を読まない。先に、X のリソースを読むかを決める (読まないなら受けて何もしない)。
-- [ ] Emacs の作り方のための引数 (`--dump-file`、`--no-loadup` / `-nl`、`--fingerprint`、`--seccomp`、`--no-build-details`、`--module-assertions`):
-      rs-editor には、当たるもの (Lisp の状態を書き出したファイル、loadup.el, 動的なモジュール) が無い。受けて何もしないか、`--fingerprint` などは版を出すかを決める。
 
 ## Phase 17: TypeScript のコマンドを、Lisp に移す
 
@@ -720,12 +709,10 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 ### Org mode
 
 - [x] org-lint: Org の文書の書き方の誤りを一覧にする (`lisp/org-lint.scm`。`M-x org-lint` で `*Org Lint*` に出し、`RET` でその行に移る)。Phase 20 (Scheme のコードの lint) とは別のもの。行を種類に分けて調べ、`tests/org-lint/run.sh` で Emacs の org-lint の結果と比べる。移したチェッカー: misplaced-heading、duplicate-custom-id、duplicate-name、duplicate-target、duplicate-footnote-definition、orphaned-affiliated-keywords、obsolete-affiliated-keywords、deprecated-export-blocks、missing-language-in-src-block、missing-backend-in-export-block、deprecated-category-setup、special-property-in-properties-drawer、obsolete-properties-drawer、invalid-effort-property、invalid-id-property、undefined-footnote-reference、unreferenced-footnote-definition、invalid-keyword-syntax、invalid-block、misplaced-planning-info、incomplete-drawer、indented-diary-sexp、quote-section、spurious-colons、invalid-custom-id-link、invalid-fuzzy-link、trailing-bracket-after-link、unclosed-brackets-in-link-description、link-to-local-file、file-application、percent-encoding-link-escape、deprecated-header-syntax、non-existent-setupfile-parameter、wrong-include-link-parameter (INCLUDE の `::` の後の検索の部分は確かめない)、obsolete-include-markup、planning-inactive (計 36)。
-- [ ] org-lint の残りのチェッカー 23 個 (`org-lint-unsupported-checkers`): 日時 (`timestamp-syntax` (曜日が言語で変わる)、`mismatched-planning-repeaters`)、項目 (`item-number`)、`invalid-id-link` (org-id)、Babel (`wrong-header-argument`、`wrong-header-value`、`empty-header-argument`、`named-result`、`invalid-babel-call-block`、`suspicious-language-in-src-block`)、引用 (`org-cite`)、書き出しの設定 (`unknown-options-item`、`misspelled-export-option`、`invalid-macro-argument-and-template`)、ほか。構文木 (日時、項目) や、Babel と ox の情報を作ってから。
 - [x] C のシンタックスハイライト (核の Rust で字句に分け、画面 (Tauri) と TUI (ncurses) の両方に色を付ける。設計は `docs/c_highlight_design.md`)。`core/src/highlight/` が本文を字句 (コメント、コメントの区切り、`/** */`、文字列、キーワード、型、定数、プリプロセッサ、数値) に分け、`c-mode` (`.c` と `.h`) のバッファは `Buffer::token_spans` で取れる。Emacs 30 の `c-mode` の font-lock と、`tests/c-highlight/run.sh` (`npm run test:c-highlight`) で比べる。
 - [x] C++ のシンタックスハイライト (`c++-mode`。`.cc` `.cpp` `.hpp` など。キーワードと型の表、生の文字列 `R"x(...)x"`、数値の区切り `1'000`。Emacs 30 の `c++-mode` と、`tests/c-highlight/run.sh` で比べる。`docs/c_highlight_design.md` の段階 2)。
 - [x] C と C++ のハイライトの、宣言の名前 (関数の名前、変数の名前、型の名前、ラベル、`#define` の名前。Emacs の cc-mode の宣言の推測の、よく使う形。`core/src/highlight/decl.rs`。Emacs と `tests/c-highlight/run.sh` で比べる。`docs/c_highlight_design.md` の段階 3)。
 - [x] C++ の宣言の名前の、残りの形 (演算子の関数、`typename T::x`、配列へのポインタと参照、`if` `while` `switch` の条件の中の宣言。ファイルの先頭の型の無い関数の呼び出しは、Emacs も色を付けないので同じ)。`docs/c_highlight_design.md` の 3.3。
-- [ ] シンタックスハイライトの、再解析の効率化 (1.2 MB、3.5 万行の C のファイルの全体の解析が、デバッグビルドで 0.4 秒弱なので、遅くなってから) (今は、本文を書き換えるたびに、全体を読み直す。行ごとの状態を覚えて、変わった行から先だけを読み直す) (同じ文書の段階 4)。
 - [x] Elisp と Scheme の色付けを、画面の CodeMirror の `StreamLanguage` から、核の `core/src/highlight/lisp.rs` に移した (Tauri と TUI の両方に色が付く。`emacs -Q --batch` との比較は `tests/lisp-highlight/`。`src/lib/lispMode.ts` と `elispKeywords.ts` は消した。`docs/c_highlight_design.md` の 3.4)。
 - [x] Rust のシンタックスハイライト (`rust-mode`。`.rs`)。核の `core/src/highlight/rust.rs` が、rust-lang/rust-mode の font-lock (正規表現の並びと、先に付いた色を上書きしない決まり) を移し、Tauri と TUI の両方に色を付ける。コメント、ドキュメントのコメント、入れ子のブロックコメント、文字列、生の文字列、文字とライフタイム、キーワード、組み込みの型、`unsafe`、マクロ、属性、`fn` `struct` `enum` `mod` `use` の次の名前、`?` が、rust-mode と一致する。比較は `tests/rust-highlight/run.sh` (`npm run test:rust-highlight`。`RUST_MODE_DIR` に rust-mode の clone を指定する)。
 - [x] TypeScript のシンタックスハイライト (`typescript-mode`。`.ts` `.tsx` `.mts` `.cts`)。核の `core/src/highlight/typescript.rs` が、emacs-typescript/typescript-mode の font-lock (正規表現と、括弧を読む規則。コメント、文字列、テンプレートリテラルの `${}`、正規表現のリテラル、キーワード、型、定数、`class` `interface` `type` `enum` の名前、`const` の名前、引数、関数の呼び出し、デコレータ、JSDoc) を同じ順で移し、Tauri と TUI の両方に色を付ける。比較は `tests/ts-highlight/run.sh` (`npm run test:ts-highlight`。`TS_MODE_DIR` に typescript-mode の clone を指定する。Emacs の結果は `expected/` に入れてある)。`.js` と `.jsx` は、Emacs が組み込みの `js-mode` (規則が違う) で開くので含めない。
@@ -734,11 +721,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 
 ### 作りと画面
 
-- [ ] Scheme のインタプリタを独立させる: `core/src/scheme/` を、エディタの核 (`Editor`, `Buffer`) に頼らない別のクレートに分け、エディタ無しでも使えるようにする。
-- [ ] プロジェクトのツリーで、git の差分があるファイルに色を付ける (年内か年明けのリリースのあと)。案: Tauri のコマンド `git_status(root)` が `git status --porcelain=v1 -z` を読み (他に `git2` / `gix`)、パスごとの状態 (変更、追加、未追跡、削除、衝突) を返す。フロントエンドは `project-tree-<kind>` の色のクラスに状態のクラスを足す。ディレクトリは、中に変更があれば印を付ける。更新は、ツリーを開いたとき、更新ボタン、保存、ウィンドウに戻ったとき。あとで、エディタの左の余白に差分の印 (hunk) も出せる。
-- [ ] AI エージェントとの連携 (案。調べてから決める)。(1) `auto-revert-mode` (済み): エージェントが書き換えたファイルを読み直す。(2) 下のターミナルで `claude` を動かし、リージョン、ファイルのパス、エラーの行をそこへ送るコマンドを足す。(3) rs-editor を MCP サーバにする (`open_file`、`get_buffers`、`get_selection`、`eval`。自分の端末だけに開き、トークンで守る。Claude Code の IDE の仕組みに合わせられるかは未確認)。(4) ACP のクライアントにして、チャットのバッファを持つ。
-- [ ] 画面 (Tauri) でも `*Messages*` バッファでメッセージの記録を見られるようにするか検討する。ターミナルのアプリは `view-echo-area-messages` (`C-h e`) で見られる。
-- [ ] w3m のように、Web のページをエディタの中で見る機能を、Tauri の webview で作れるか検討する。
+- [x] 画面 (Tauri) でも、`*Messages*` バッファでメッセージの記録を見られる (`src-tauri/src/session.rs`)。
 
 ### バッチモードの Emacs との違い (レビューから)
 
@@ -746,7 +729,6 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 - [x] 引数の数の違いを、`wrong-number-of-arguments` (データは手続きと個数) にする (`Error::wrong_number_of_arguments`。`tests/batch/cases/76-wrong-number`)。手続きごとの手書きのメッセージ (`expects 1 or 2 arguments`) は、種類が `error` のまま。
 - [x] `list-ref` と `regexp-match` の範囲外を、`args-out-of-range` にする (データは対象と位置)。
 - [x] ロックの `lock().unwrap()` を、panic のあとでも続けられるようにする (`core/src/sync.rs` の `LockExt::lock_recover`)。評価の panic で poisoned になったロックで、以後のキーが全て失敗することは無くなった。
-- [ ] `typedoc` が `minimatch` の修正版 (11.0.8 以降) に対応したら更新する (Dependabot のアラート #41、#37 は、許容できるリスクとして閉じた)。`typedoc` 0.28.20 は `minimatch` 10 系の `matchOne` を使うので、`overrides` で 11 系にすると、ドキュメントの生成が失敗する。
 
 ### 完了済み
 
@@ -761,87 +743,112 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 - [x] 下のターミナルのタブ (「+」で足し、「×」で閉じる。タブごとにシェルを 1 つ動かす)。
 - [x] エディタの下のターミナル (rs-pty の疑似端末と xterm.js。「≡」のメニューで出し入れ、`C-x o` で戻る、高さをドラッグで変える、表示と高さを覚える)
 
-## Phase 22: 優先度つきの進め方
+## 残りの未実装と実装計画
 
-各 Phase の未完了 (`- [ ]`) は 100 件ある。下に、優先度ごとにまとめた (この節の項目の数は含まない)。詳しい内容は、各 Phase の項目を見る (ここでは名前だけ)。
-決め方は、(1) 固まる・データを失う・落ちるものを先に、(2) 毎日の編集で Emacs と違って困るもの (`dotfiles/.emacs.el` で使っているキーを含む) を次に、(3) 使う場面が限られるものや、大きな機能を後に、とした。
-各項目の大きさは小 (1 コミット)、中 (数コミット)、大 (Phase 単位) の目安。
+上の Phase に無い `[ ]` は、この節にまとめる。完了した項目は `[x]` にして、該当の Phase へ移す。
+大きさの目安は、小が 1 コミット、中が数コミット、大が Phase 単位。
 
-### P0: 固まる、データを失う、落ちる
+### 進め方
 
-- [x] キーボードマクロを `C-g` で止める。
-- [x] 保存前に、外の書き換えを確かめる。
-- [x] 300 回のキーごとの自動保存。
-- [x] `lock().unwrap()` の panic 対策。
-- [x] `yes-or-no-p` の聞き直し。
-- [x] 編集のときの確かめ (`ask-user-about-supersession-threat`)。
+1. 段階 1 (小): 編集の小さいコマンドと、受けるだけでよい起動の引数。
+2. 段階 2 (中): 設定の保存、ファイルを探すコマンド、ツリーの git の色、綴り。
+3. 段階 3 (大): 後ろで動かす仕組み、端末と外のツール、作りの分割。
+4. 待ちと、実装できないものは、段階に入れない。
 
-### P1: 毎日の編集で、Emacs と違って困るもの (次にやる)
+各項目は、次の順で実装する。
 
-編集の動き (小が多い。まとめて 1 つのまとまりで進める):
+1. `emacs -Q --batch` で、Emacs の動きを確かめる。
+2. Lisp (`lisp/*.scm`) で書き、Lisp で書けない所だけを核 (`core/`) に足す。
+3. 試験を足す (結果を比べられるものは `tests/batch/cases/`、ほかは `core/tests/`、`tui/tests/`、`tests/frontend/`)。
+4. docstring を英語で書き、`po/ja.po` を訳す。画面で確かめる項目は `docs/integration_test.md` に足す。
+5. `npm run check` と `npm run coverage` を通す。
 
-- [x] 負の前置引数 `C--` / `M--` (Phase 14)。
-- [x] 前置引数を、繰り返しでなく、引数として渡す (Phase 12)。多くのコマンドの動きに関わるので、先にやる。中。
-- [x] `M-@`、`C-M-SPC`、`C-M-h` の負の前置引数 (前へ選ぶ) (Phase 12)。小。
-- [x] kill-ring、消した矩形、レジスタを、全てのウィンドウで共通にする (Phase 12)。中。
-- [x] isearch の大文字と小文字 (`case-fold-search`)、`M-c` / `M-r` / `M-e` (Phase 14「検索・置換」)。小〜中。
-- [x] `M-n` の既定の値 (ミニバッファと isearch) と、`M-r` / `M-s` の履歴の検索 (Phase 12, 14)。小。
-- [x] `C-q` の細かい違い (前置きのキー、`C-q RET`、Meta 付き) (Phase 12)。小。
-- [x] 使えない (disabled) コマンドの確かめ: `C-x C-u`、`C-x C-l`、`C-x C-n` (Phase 12)。小。
-- [x] `C-n` / `C-p` が、表示の桁 (タブと全角の幅) を保つ (Phase 12)。中。
-- [x] 単語の文字を Emacs の構文表に合わせる (`M-f`、`M-b`) (Phase 12)。小〜中。
-- [x] `M-q` を、docstring の中と、リージョンの全ての段落でも使えるようにする (Phase 12)。小〜中。
-- [x] マークを置く違い: `C-M-a` / `C-M-e`、`C-x i`、`C-x r y`、`C-x r i` (Phase 12)。小。
+### 段階 1: 小さいもの
 
-足りないコマンド (Phase 14 と dotfiles の表から。よく使うものを先に):
+- [ ] `C-x 8 e` の絵文字 (emoji)。絵文字の名前の表を核に持ち、`C-x 8 e e` を名前の補完にする。
+- [ ] `ibuffer` の残り: `P` (印刷が必要)、`ibuffer-formats` の変更 (`` ` `` での切り替えは済み。`tests/batch/cases/129`)。`M-s a C-s` `M-s a C-M-s` `C-t` `H` `C-x 5 RET` は完了。Mode の列は、Emacs のバッチでは空になるため、比べていない。
+  - `ibuffer-formats` は、列の並びを変数にして `lisp/ibuffer.scm` の描画を作り直す。`P` は `lpr` に渡す。
+- [ ] `.emacs.el` の表の編集のコマンド: `mark-symbol`、`mark-string`、`mark-word*`、`delete-mark-ring`、`comment-or-uncomment-region`、`C-<return>` (cua-set-rectangle-mark)、括弧の対へ移る `C-x %`、`other-window-or-split`、`open-junk-file`。`lisp/simple.scm` に足す。
+- [ ] 位置の履歴: `point-undo` / `point-redo`、`goto-last-change`。コマンドループでポイントと変更の位置を覚える。
+- [ ] 目印: `bm-toggle` / `bm-previous` / `bm-next`。行の印は overlay で出す。
+- [ ] occur の別名 (`occur-by-moccur`)、`bookmark-choice`、`file-cache-choice`、`calendar-datetime-choice`、`org-choice`、`vc-choice`。選ぶメニューは `completing-read` で作る。
 
-- [x] キー割り当てだけが残るもの (コマンドは有る): `C-S-DEL` (kill-whole-line)、`C-x f` (set-fill-column)、`C-x =` (what-cursor-position)、`C-x 8 RET` (insert-char)、`C-?` (undo-redo)、`M-g c` / `M-g TAB`、`C-x n g`、`C-x x t`、`C-M-S-v` / `C-M-S-l`、`C-x C-@` (pop-global-mark)。小。
-- [x] コマンドごと足すもの: `C-x z` (repeat)、`C-x ESC ESC`、`C-u C-SPC` (mark-ring)。小。
-- [x] キーの無いコマンドのうち `untabify`、`tabify` (Phase 14「削除・編集」)。小。
-- [x] クリップボードのキー: `<C-insert>`、`S-DEL`、`<S-insert>` と、`hippie-expand` (`C-;`)、`backward-delete-char-untabify` (dotfiles の表)。小。クリップボード (`select-enable-clipboard`) は、画面のアプリは、kill をクリップボードにも書き、yank はほかのアプリが書いた文字を使う。ターミナルとバッチは、Emacs の端末と同じく、使わない。`hippie-expand` (`lisp/hippie-exp.scm`) は、Emacs の既定の `hippie-expand-try-functions-list` の関数を全て持つ。違い: `try-expand-dabbrev-visible` と `try-expand-whole-kill` は無い。ファイルの名前の補完は `completion-ignored-extensions` を使わない。`try-expand-dabbrev-from-kill` は、kill-ring を `yank-pop` で回した後は、回した位置から読む。
-- [x] ファイル・バッファ: ターミナルのアプリの 30 秒の自動保存、同名のファイルのバッファの名前を分ける (`uniquify`。dired のバッファは分けない)、`rename-visited-file`、`append-to-file`。小〜中。
-- [x] dired の中のキー (`RET`、`^`、`g`、`m`、`u`、`d`、`x`、`C`、`R`、`D`、`+`) と、ディレクトリを開いたら dired にする (Phase 12, 14)。
-      一覧は読み込み専用で、前置引数、`t`、`* /`、`% m`、`~`、`#`、`k`、`w`、`o`、`C-o`、`v`、`j`、`<`、`>`、`M-}` も使える。
-      `key-binding` は、バッファのキー (`local-set-key`) を先に引く。
-- [x] Buffer Menu の中のキー (`d`、`s`、`x`、`u`、`~`) (Phase 14)。小。
-- [x] Lisp の作業: `C-M-x` (eval-defun)、`eval-buffer`、`eval-region`、`load-file`、`*scratch*` の `C-j`、`check-parens` (Phase 14「Lisp」)。小〜中。
-- [x] 外のツール: `compile`、`recompile`、`C-x p ...` (project) (Phase 14「モードとそのほか」)。中。
-- [x] ウィンドウ: `C-x 4 4`、`C-x w ...` の残り (`toggle-window-dedicated`、`winner-mode`、`windmove`) (Phase 14)。小〜中。
-- [x] `next-error` で `compile` と `occur` の結果も使う、`multi-occur` (Phase 14)。中。
-- [x] 置換: query-replace の `^`、`,`、`E`、`C-r` / `C-w`、`\,(...)`、`\#`、リージョンの中だけ (Phase 14)。中。
+### 段階 2: 中くらいのもの
 
-### P2: 便利だが、なくても困らない (P1 のあとに、よく使うものから)
+- [ ] `find-file-at-point`、`find-file-at-point-goto-line`、`dired-at-point` (ffap)。カーソルの所の文字列からファイル名と行番号を読む。
+- [ ] `which-function-mode`。`imenu` の定義の一覧から今の定義を探し、モードラインに出す。
+- [ ] `man` / `woman`、`info-lookup-symbol`、`info-apropos`、`hyperspec-lookup`。`man` は dired の `N` の処理を共通にする。
+- [ ] cscope (12 個のキー)。`cscope -dL` の出力を `*xref*` に出す。
+- [ ] 始めの画面 (`inhibit-startup-screen` で消せる)。`--no-splash` の相手になる。
+- [ ] skk-mode の残り: 送り仮名、全角英数、略語、補完、数値変換、学習。`lisp/skk.scm` に、送り仮名、学習の順で足す。
+- [ ] `M-x customize` と、設定の保存 (`custom-file`)。
+- [ ] 自動更新: 新しいリリースをアプリがダウンロードして入れ替える (Tauri の updater プラグイン)。署名の鍵 (`tauri signer generate`) の管理と、リリースのワークフローの変更が必要。Linux の `deb` の入れ替えには管理者の権限が要る。今は通知だけを行う。
+  - `customize` は、まず `customize-set-variable` と `customize-save-variable` で `custom-file` に書く。画面の設定の一覧は、そのあとで作る。
+  - 自動更新は、署名の鍵の置き場所を決めてから、`release.yml` と Tauri の updater を足す。
+- [ ] org-lint の残りのチェッカー 23 個 (`org-lint-unsupported-checkers`): 日時 (`timestamp-syntax` (曜日が言語で変わる)、`mismatched-planning-repeaters`)、項目 (`item-number`)、`invalid-id-link` (org-id)、Babel (`wrong-header-argument`、`wrong-header-value`、`empty-header-argument`、`named-result`、`invalid-babel-call-block`、`suspicious-language-in-src-block`)、引用 (`org-cite`)、書き出しの設定 (`unknown-options-item`、`misspelled-export-option`、`invalid-macro-argument-and-template`)、ほか。構文木 (日時、項目) や、Babel と ox の情報を作ってから。
+- [ ] シンタックスハイライトの、再解析の効率化 (1.2 MB、3.5 万行の C のファイルの全体の解析が、デバッグビルドで 0.4 秒弱なので、遅くなってから) (今は、本文を書き換えるたびに、全体を読み直す。行ごとの状態を覚えて、変わった行から先だけを読み直す) (同じ文書の段階 4)。
+  - org-lint は、構文木の要らないチェッカーから移し、`tests/org-lint/run.sh` で比べる。
+  - 再解析は、行ごとの状態を覚える。測って遅くなってから行う。
+- [ ] プロジェクトのツリーの git の色 (下の「作りと画面の拡張」の項目のうち、単独で進められるもの)。
 
-- [x] ヘルプ: `C-h m` / `a` / `d` と、`*Help*` の中のキーは完了。`C-h t` も完了。`*Help*` のリンクの色付けとクリックも完了 (Phase 14, 18)。
-- [x] 起動の引数: `--no-init-file` / `-q`、`--quick` / `-Q`、`--chdir`、`--init-directory`、`--no-splash` は完了。`--debug-init` の、止まった所の表示も完了。ターミナルも、初期設定ファイルを読む。`debug-on-error` も完了。`--no-site-file`、`--no-site-lisp`、`--user` も完了。`--no-desktop` も完了。
-- [x] エラーの違い: `wrong-number-of-arguments`、`args-out-of-range` (Phase 21)。小。
-- [x] grep: `rgrep` / `lgrep` / `zrgrep` / `find-grep`、`*grep*` の中のキー、探しながら出すこと、`C-g` で止めることは完了 (Phase 12, 14, 15)。
-- [x] ツリー (サイドバー): 今のファイルまで開くこと、キーで動かすこと、幅を変えること、ファイルの作成・名前の変更・削除、読み直し、根を選ぶコマンド、起動のときの復元、幅を覚えること (Phase 15)。
-- [x] `C-x SPC` (rectangle-mark-mode)、`bookmark-delete` / `bookmark-rename`、`C-x C-k x` (kmacro-to-register) は完了。rectangle-mark-mode の矩形の強調、`C-y` / `C-o` / `C-t` / `C-x C-x` も完了 (Phase 14)。
-- [x] 候補の一覧で選ぶ、補完のスタイル (Phase 14)。
-- [x] キーボードマクロ: `C-x C-k ...` (環、数え上げ、キーへの割り当て)、`C-x C-k r`、`C-x q` は完了。直すこと (edit-kbd-macro) と、1 つずつ動かすことも完了。`C-u C-x q` は、残り (Phase 14)。
-- [x] `imenu` (`M-g i`)、`eldoc-mode`、`ielm`、`eval-defun` などの評価 (Phase 14)。
-- [x] モード: `auto-fill-mode`、`visual-line-mode`、`display-line-numbers-mode`、`hl-line-mode`、`electric-pair-mode`、`delete-selection-mode`、`overwrite-mode` は完了。`prog-mode` を足して、メジャーモードの切り替え (`M-x` の `*-mode`) も完了 (Phase 14)。
-- [x] Scheme の整形 (`scmfmt`) と lint (Phase 19, 20)。
-- [x] 日本語入力 (skk-mode)、Markdown (markdown-mode)、paredit (Phase 21)。skk-mode は、送り仮名などの残りがある。
-- [x] ヘルプの多言語化の続き (Rust の組み込みの docstring を 1 か所に、`*Help*` の元の文を見るボタン) (Phase 18)。
-- [x] Phase 17 の続き (`save-buffers-kill-terminal` など、Emacs で Lisp のコマンドを Lisp に移す)。画面のコマンドは全て移した。
+### 段階 3: 大きいもの
 
-### P3: 使う場面が限られる、または大きい (後回し)
+#### 起動の引数
 
-- [ ] 綴り (`ispell`、`flyspell`)、`calc`、`calendar`、メール、`eww` / w3m、`shell`、`eshell`、`term` (Phase 14, 21)。大。外のツールで足りる。
-- [ ] フレームを OS の別ウィンドウで開くこと、`customize` (Phase 14。ファイルの錠、`recover-session`、`desktop-save-mode` は完了)。中〜大。
-- [ ] 起動の引数のうち、画面や作り方に関わるもの: `--daemon`、`-nw`、`--display`、`--terminal`、`--no-x-resources`、`--dump-file` など (Phase 16)。先の機能 (server、`-nw`) を決めてから。
-- [ ] Scheme のインタプリタを、独立したクレートにする (Phase 21)。大。
-- [ ] 画面 (Tauri) の `*Messages*`、Web のページを見る機能 (Phase 21)。調べてから決める。
-- [ ] `typedoc` が `minimatch` の修正版に対応したら更新する (Phase 21)。待つ。
+- [ ] `--daemon`、`--bg-daemon[=NAME]`、`--fg-daemon[=NAME]`: 窓を出さずに、後ろで動かす (Emacs の server)。先に、`emacsclient` に当たるもの (動いている rs-editor でファイルを開く) を作る。
+- [ ] `--no-window-system`、`-nw`: 端末の中で動かす。画面が Tauri (WebView) なので、作れるかを調べてから決める。
+- [ ] `--display DISPLAY`、`-d DISPLAY`: 窓を出す X のディスプレイを変える (Tauri に環境変数 `DISPLAY` を渡す)。
+- [ ] `--terminal DEVICE`、`-t DEVICE`: 端末の装置を変える (`-nw` を作ってから)。
+- [ ] `--no-x-resources`: X のリソース (`~/.Xresources` の `Emacs.font` など) を読まない。先に、X のリソースを読むかを決める (読まないなら受けて何もしない)。
+- [ ] Emacs の作り方のための引数 (`--dump-file`、`--no-loadup` / `-nl`、`--fingerprint`、`--seccomp`、`--no-build-details`、`--module-assertions`):
+      rs-editor には、当たるもの (Lisp の状態を書き出したファイル、loadup.el, 動的なモジュール) が無い。受けて何もしないか、`--fingerprint` などは版を出すかを決める。
 
-### 整理 (進める前に直す)
+順序は次のとおり。
 
-- Phase 16 の `--batch` と `--script FILE` は、実装済み (`tui/src/batch.rs`、`tests/batch/` の `cli-script`)。Phase 14 の完了項目は、`fboundp` とキーの割り当てで確かめて、チェックを付けてある。Phase 12 の「Emacs と違うところ」は、動きを一つずつ確かめていない。
-- 同じ内容が、Phase 12 と Phase 14 の両方にある項目 (`M-n` の既定の値、`C-x C-n` など) は、片方に寄せる。
-- この節の項目は、チェックボックスで進み具合を示す。項目を完了したら、各 Phase の項目と、この節の項目を、同じ変更で `[x]` にする (消さない)。この節の項目は、全て完了してから最後にまとめて削除する。この節の項目は未完了の数 (上の件数) には数えない。
+1. `--no-x-resources` と Emacs の作り方のための引数は、受けて何もしない (段階 1 に入る大きさ)。
+2. `--display` は、ウィンドウを作る前に環境変数 `DISPLAY` を設定する。
+3. `--daemon` は、動いているプロセスへファイルを渡すソケットとクライアントを先に作る。
+4. `-nw` と `--terminal` は、`rseditor-tui` を `rseditor` から起動する形で作る。
 
-## 実装順序の目安
+#### 外のツールと大きなモード
 
-Phase 1 から Phase 12 は完了。これからは、上の「Phase 22: 優先度つきの進め方」の順 (P0 から P3) で進める。
+- [ ] `shell`, `eshell`, `term`。
+- [ ] `M-$` (ispell-word), `flyspell-mode`: 綴り。
+- [ ] `C-x *` (calc), `calendar`, `C-x m` (compose-mail), `eww`, `M-s M-w` (eww-search-words)。
+- [ ] フレームを OS の別ウィンドウで開く。`Session` を、ウィンドウごとの描画に分ける。
+
+順序は次のとおり。
+
+1. 綴り: `aspell -a` を動かして `ispell-word` を作り、次に `flyspell-mode` を足す。
+2. `shell`: 下のターミナル (`rs-pty` と xterm.js) を開くコマンドにする。バッファに出力を取り込む `eshell` と `term` は、そのあと。
+3. `calendar`、`calc`、`compose-mail`、`eww`: それぞれ独立した Phase にする。
+
+#### 作りと画面の拡張
+
+- [ ] Scheme のインタプリタを独立させる: `core/src/scheme/` を、エディタの核 (`Editor`, `Buffer`) に頼らない別のクレートに分け、エディタ無しでも使えるようにする。
+- [ ] プロジェクトのツリーで、git の差分があるファイルに色を付ける (年内か年明けのリリースのあと)。案: Tauri のコマンド `git_status(root)` が `git status --porcelain=v1 -z` を読み (他に `git2` / `gix`)、パスごとの状態 (変更、追加、未追跡、削除、衝突) を返す。フロントエンドは `project-tree-<kind>` の色のクラスに状態のクラスを足す。ディレクトリは、中に変更があれば印を付ける。更新は、ツリーを開いたとき、更新ボタン、保存、ウィンドウに戻ったとき。あとで、エディタの左の余白に差分の印 (hunk) も出せる。
+- [ ] AI エージェントとの連携 (案。調べてから決める)。(1) `auto-revert-mode` (済み): エージェントが書き換えたファイルを読み直す。(2) 下のターミナルで `claude` を動かし、リージョン、ファイルのパス、エラーの行をそこへ送るコマンドを足す。(3) rs-editor を MCP サーバにする (`open_file`、`get_buffers`、`get_selection`、`eval`。自分の端末だけに開き、トークンで守る。Claude Code の IDE の仕組みに合わせられるかは未確認)。(4) ACP のクライアントにして、チャットのバッファを持つ。
+- [ ] w3m のように、Web のページをエディタの中で見る機能を、Tauri の webview で作れるか検討する。
+
+順序は次のとおり。
+
+1. ツリーの git の色。
+2. Scheme のインタプリタの分割。`Host` の trait をクレートの境界にする。
+3. AI エージェントとの連携と Web のページの表示は、調査の結果で仕様を決める。
+
+### 待ち
+
+- [ ] `typedoc` が `minimatch` の修正版 (11.0.8 以降) に対応したら更新する (Dependabot のアラート #41、#37 は、許容できるリスクとして閉じた)。`typedoc` 0.28.20 は `minimatch` 10 系の `matchOne` を使うので、`overrides` で 11 系にすると、ドキュメントの生成が失敗する。
+- [ ] `ncurses` の Dependabot のアラート #22 (中。初期化していないメモリが読める)。修正版のある版が出たら `tui/Cargo.toml` を更新する。
+
+### 実装できないもの
+
+- [ ] kmacro の残り: `C-u C-x q` の再帰編集 (入れ子のコマンドループが無いので、できない)。
+
+### 予定を決めていない、外部のパッケージの機能
+
+`.emacs.el` の表の次の関数は、Emacs の外部のパッケージのもの。
+
+- anything、helm、direx、speedbar、yasnippet、auto-complete
+- w3m、iman、navi2ch、evernote、sdcv、pomodoro
+- `default-browser-or-vlc-choice`、`resize-frame-interactively`、`se/make-summary-buffer`
