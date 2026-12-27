@@ -9,7 +9,8 @@ use rseditor_core::scheme::editor_host::EditorHost;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
 use rseditor_core::startup::{
-    apply_options, choose_init_file, home_of, load_site_start, parse, Options, SITE_LISP_DIR,
+    apply_options, choose_init_file, home_of, load_site_start, parse, start_directory, Options,
+    SITE_LISP_DIR,
 };
 
 /// 偽の画面 (何も頼まない).
@@ -329,4 +330,70 @@ fn test_language_with_os_falls_back_to_the_os_language() {
         Some("en".to_string())
     );
     assert_eq!(language_with_os(none, None), None);
+}
+
+#[test]
+fn test_parse_display_and_fingerprint() {
+    for list in [&["--display", ":1"][..], &["-d", ":1"], &["--display=:1"]] {
+        let options = parse(&args(list)).unwrap();
+        assert_eq!(options.display.as_deref(), Some(":1"), "{list:?}");
+        assert!(options.files.is_empty());
+    }
+    assert!(parse(&args(&["-d"])).is_err());
+    assert!(parse(&args(&["--fingerprint"])).unwrap().fingerprint);
+}
+
+#[test]
+fn test_parse_accepts_the_arguments_about_how_emacs_is_built() {
+    let ignored = [
+        "--no-x-resources",
+        "-nl",
+        "--no-loadup",
+        "--no-build-details",
+        "--module-assertions",
+        "--dump-file=x.pdmp",
+        "--dump-file",
+        "y.pdmp",
+    ];
+    assert_eq!(parse(&args(&ignored)).unwrap(), Options::default());
+    assert!(parse(&args(&["--dump-file"])).is_err());
+    // 守りの働きをしない `--seccomp` は, 知らせる
+    for list in [&["--seccomp", "f"][..], &["--seccomp=f"]] {
+        let options = parse(&args(list)).unwrap();
+        assert!(options.seccomp && options.files.is_empty());
+        let commands = setup();
+        apply_options(&commands, &options);
+        let warnings = commands
+            .eval("(with-current-buffer \"*Warnings*\" (buffer-string))")
+            .unwrap();
+        assert!(
+            warnings.contains("--seccomp is not supported"),
+            "{warnings}"
+        );
+    }
+    assert!(parse(&args(&["--seccomp"])).is_err());
+}
+
+#[test]
+fn test_start_directory_is_where_the_editor_was_started() {
+    let path = |text: &str| Some(std::path::PathBuf::from(text));
+    let options = Options::default();
+    assert_eq!(start_directory(&options, path("/work")), path("/work"));
+    assert_eq!(start_directory(&options, path("/")), None);
+    let chdir = |dir: &str| Options {
+        chdir: Some(dir.to_string()),
+        ..Options::default()
+    };
+    assert_eq!(
+        start_directory(&chdir("sub"), path("/work")),
+        path("/work/sub")
+    );
+    assert_eq!(start_directory(&chdir("/x"), path("/work")), path("/x"));
+    let commands = setup();
+    apply_options(&commands, &options);
+    let here = std::env::current_dir().unwrap().join("a.txt");
+    assert_eq!(
+        commands.eval("(expand-file-name \"a.txt\")").unwrap(),
+        format!("{here:?}")
+    );
 }

@@ -23,6 +23,7 @@ use rseditor_core::keymap::{Keymap, Lookup};
 use rseditor_core::scheme::editor_host::EditorHost;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
+use rseditor_core::startup::{IGNORED, IGNORED_WITH_VALUE};
 use rseditor_core::sync::LockExt;
 
 /// 捕まえなかったエラーで終わるときの終了コード (Emacs と同じ).
@@ -359,7 +360,11 @@ fn parse(args: &[String]) -> Result<Vec<Step>, String> {
                 .ok_or_else(|| format!("Option `{option}' requires an argument"))
         };
         match arg.as_str() {
-            "--batch" | "-batch" => {}
+            "--batch" | "-batch" | "-q" | "--no-init-file" | "-Q" | "--quick" => {}
+            name if IGNORED.contains(&name) => {}
+            name if IGNORED_WITH_VALUE.contains(&name) => {
+                value(arg)?;
+            }
             "-l" | "--load" | "--script" => steps.push(Step::Load(value(arg)?)),
             "--eval" | "-eval" | "--execute" | "-execute" => steps.push(Step::Eval(value(arg)?)),
             "-f" | "--funcall" | "-funcall" => {

@@ -24,6 +24,10 @@ fn main() {
             std::process::exit(1);
         }
     };
+    if options.fingerprint {
+        println!("{}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
     if let Some(dir) = &options.chdir {
         if let Err(error) = std::env::set_current_dir(dir) {
             eprintln!("rseditor-tui: {dir}: {error}");

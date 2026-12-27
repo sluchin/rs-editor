@@ -248,14 +248,49 @@ pub fn prefer_x11_with(
     use_x11
 }
 
+/// 起動の引数 `--display` のディスプレイにウィンドウを出すよう, 環境変数を設定します.
+///
+/// X のディスプレイの名前なので, `GDK_BACKEND` の指定が無ければ `x11` にします (Wayland に出さない).
+///
+/// # Arguments
+///
+/// * `display` - ディスプレイの名前 (`:1` など).
+/// * `env` - 環境変数を読む関数.
+/// * `set_env` - 環境変数を設定する関数 (名前, 値).
+///
+/// # Returns
+///
+/// `GDK_BACKEND` を設定したら `true`.
+#[cfg(target_os = "linux")]
+pub fn use_display_with(
+    display: &str,
+    env: &dyn Fn(&str) -> Option<String>,
+    set_env: &mut dyn FnMut(&str, &str),
+) -> bool {
+    set_env("DISPLAY", display);
+    let unset = env("GDK_BACKEND").is_none_or(|backend| backend.is_empty());
+    if unset {
+        set_env("GDK_BACKEND", "x11");
+    }
+    unset
+}
+
 /// Linux の Wayland の環境では, アプリを XWayland (X11) で動かすよう, 環境変数を設定します.
 ///
 /// GTK を初期化する前 (他のスレッドを作る前) に, 一度だけ呼びます.
+///
+/// # Arguments
+///
+/// * `display` - 起動の引数 `--display` のディスプレイ (無ければ [`None`]).
 // 実際のプロセスの環境変数を書き換えるため, カバレッジの対象外にする (処理は prefer_x11_with で検証する).
 #[cfg(target_os = "linux")]
 #[cfg(not(tarpaulin_include))]
-pub fn prefer_x11() {
-    let forced = prefer_x11_with(&env_var, &mut |name, value| std::env::set_var(name, value));
+pub fn prefer_x11(display: Option<&str>) {
+    let set = &mut |name: &str, value: &str| std::env::set_var(name, value);
+    let forced = match display {
+        Some(display) => use_display_with(display, &env_var, set),
+        None => prefer_x11_with(&env_var, set),
+    };
     FORCED_X11.store(forced, Ordering::Relaxed);
 }
 

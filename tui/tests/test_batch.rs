@@ -526,3 +526,20 @@ fn test_substitute_command_keys_uses_the_keymap() {
     );
     assert_eq!((status, out.as_str(), err.as_str()), (0, "C-f", ""));
 }
+
+#[test]
+fn test_startup_arguments_that_do_nothing_in_batch_mode() {
+    let (code, out, _) = batch(
+        &[
+            "-Q",
+            "--batch",
+            "--no-x-resources",
+            "--dump-file",
+            "x",
+            "--eval",
+            "(princ 1)",
+        ],
+        "",
+    );
+    assert_eq!((code, out.as_str()), (0, "1"));
+}

@@ -2,6 +2,8 @@
 //!
 //! `-q` (`--no-init-file`), `-Q` (`--quick`), `--no-splash`, `--debug-init`, `--chdir DIR`,
 //! `--init-directory DIR`, `--no-site-file`, `--no-site-lisp` (`-nsl`), `--user USER` (`-u USER`) を読みます. 値は `--chdir DIR` と `--chdir=DIR` の両方の書き方を受けます.
+//! `--display DISPLAY` (`-d DISPLAY`) は画面のアプリが使い, `--fingerprint` は版を出して終えます.
+//! Emacs の作り方のための引数 ([`IGNORED`], [`IGNORED_WITH_VALUE`]) は, 受けて何もしません.
 //! 知らない引数は, Emacs と同じく, 開くファイルとして扱います.
 
 use std::path::{Path, PathBuf};
@@ -31,8 +33,35 @@ pub struct Options {
     pub no_site_lisp: bool,
     /// ほかの利用者の初期設定ファイルを読む (`--user`, `-u`. 空の名前は, 今の利用者).
     pub user: Option<String>,
+    /// ウィンドウを出す X のディスプレイ (`--display`, `-d`).
+    pub display: Option<String>,
+    /// 版を出して終える (`--fingerprint`).
+    pub fingerprint: bool,
+    /// `--seccomp` があった (守りの働きをしないことを知らせる).
+    pub seccomp: bool,
     /// 開くファイル (引数の順).
     pub files: Vec<String>,
+}
+
+/// 受けて何もしない引数. 当たるもの (X のリソース, `loadup.el`, 動的なモジュール) が rs-editor に無い.
+pub const IGNORED: &[&str] = &[
+    "--no-x-resources",
+    "-no-x-resources",
+    "--no-loadup",
+    "-no-loadup",
+    "-nl",
+    "--no-build-details",
+    "-no-build-details",
+    "--module-assertions",
+    "-module-assertions",
+];
+
+/// 値と一緒に受けて, 何もしない引数 (Lisp の状態を書き出したファイルは, rs-editor に無い).
+pub const IGNORED_WITH_VALUE: &[&str] = &["--dump-file", "-dump-file"];
+
+/// `--名前=値` の書き方の引数の値を返します.
+fn attached<'a>(arg: &'a str, name: &str) -> Option<&'a str> {
+    arg.strip_prefix(name)?.strip_prefix('=')
 }
 
 /// 起動の引数を読みます.
@@ -66,8 +95,23 @@ pub fn parse(args: &[String]) -> Result<Options, String> {
             "--init-directory" | "-init-directory" => {
                 options.init_directory = Some(value(arg, rest.next())?);
             }
+            "--display" | "-display" | "-d" => options.display = Some(value(arg, rest.next())?),
+            "--fingerprint" | "-fingerprint" => options.fingerprint = true,
+            "--seccomp" | "-seccomp" => {
+                value(arg, rest.next())?;
+                options.seccomp = true;
+            }
+            name if IGNORED.contains(&name) => {}
+            name if IGNORED_WITH_VALUE.contains(&name) => {
+                value(arg, rest.next())?;
+            }
             other => {
-                if let Some(dir) = other.strip_prefix("--chdir=") {
+                if let Some(display) = attached(other, "--display") {
+                    options.display = Some(display.to_string());
+                } else if attached(other, "--seccomp").is_some() {
+                    options.seccomp = true;
+                } else if attached(other, "--dump-file").is_some() {
+                } else if let Some(dir) = other.strip_prefix("--chdir=") {
                     options.chdir = Some(dir.to_string());
                 } else if let Some(dir) = other.strip_prefix("--init-directory=") {
                     options.init_directory = Some(dir.to_string());
@@ -266,6 +310,24 @@ pub fn choose_init_file(options: &Options, default: Option<PathBuf>) -> Option<P
     }
 }
 
+/// 始めのディレクトリ (相対の名前のファイルを探す所) を決めます.
+///
+/// # Arguments
+///
+/// * `options` - 起動の引数.
+/// * `current` - 起動したディレクトリ (分からなければ [`None`]).
+///
+/// # Returns
+///
+/// `--chdir` のディレクトリ (相対なら, 起動したディレクトリから). 無ければ, 起動したディレクトリ.
+/// `/` から起動したとき (macOS の Finder など) は [`None`] (ホームディレクトリを使う).
+pub fn start_directory(options: &Options, current: Option<PathBuf>) -> Option<PathBuf> {
+    match &options.chdir {
+        Some(dir) => Some(current.unwrap_or_default().join(dir)),
+        None => current.filter(|dir| dir.parent().is_some()),
+    }
+}
+
 /// 起動の引数を当てます: 始めのディレクトリ (`--chdir`), `user-emacs-directory` (`--init-directory`),
 /// `init-file-debug` (`--debug-init`), `load-path` の `site-lisp` と `site-start.scm` (`--no-site-lisp`, `--no-site-file`). 初期設定ファイルを読む前に呼びます.
 ///
@@ -275,10 +337,8 @@ pub fn choose_init_file(options: &Options, default: Option<PathBuf>) -> Option<P
 /// * `options` - 起動の引数.
 pub fn apply_options<U: Host + LoopUi>(commands: &CommandLoop<U>, options: &Options) {
     let global = commands.evaluator().global();
-    if let Some(dir) = &options.chdir {
-        commands
-            .evaluator()
-            .set_default_directory(PathBuf::from(dir));
+    if let Some(dir) = start_directory(options, std::env::current_dir().ok()) {
+        commands.evaluator().set_default_directory(dir);
     }
     if let Some(dir) = &options.init_directory {
         let dir = if dir.ends_with('/') {
@@ -289,6 +349,11 @@ pub fn apply_options<U: Host + LoopUi>(commands: &CommandLoop<U>, options: &Opti
         global.define("user-emacs-directory", Value::String(dir));
     }
     global.define("init-file-debug", Value::Boolean(options.debug_init));
+    if options.seccomp {
+        let _ = commands.eval(
+            "(display-warning 'initialization \"The option --seccomp is not supported: system calls are not filtered\" 'warning)",
+        );
+    }
     if !options.no_site_lisp {
         if let Some(Value::List(dirs)) = global.get("load-path") {
             let mut path: Vec<Value> = dirs.iter().cloned().collect();

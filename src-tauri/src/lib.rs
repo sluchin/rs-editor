@@ -42,10 +42,17 @@ fn prepare_exit(app: tauri::AppHandle) {
 /// Tauri の起動に失敗したとき.
 #[cfg(not(tarpaulin_include))]
 pub fn run() {
+    // 引数の誤りは, ログを始めたあとの `commands::startup_options` が知らせる
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let options = rseditor_core::startup::parse(&args).unwrap_or_default();
+    if options.fingerprint {
+        println!("{}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
     // Wayland では, ウィンドウの位置を扱えない. 位置を記憶できるよう, XWayland (X11) で動かす.
     // GTK の初期化の前 (スレッドを作る前) に設定する.
     #[cfg(target_os = "linux")]
-    window_state::prefer_x11();
+    window_state::prefer_x11(options.display.as_deref());
     logging::init_logging();
     log::info!("Started rseditor {}", env!("CARGO_PKG_VERSION"));
     tauri::Builder::default()

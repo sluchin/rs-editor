@@ -257,6 +257,26 @@ fn test_prefer_x11_with_conditions() {
     ));
 }
 
+#[cfg(target_os = "linux")]
+#[test]
+fn test_use_display_with_opens_the_window_on_the_display() {
+    let mut set = Vec::new();
+    assert!(use_display_with(
+        ":7",
+        &fake_env(&[("GDK_BACKEND", "")]),
+        &mut |name, value| set.push(format!("{name}={value}")),
+    ));
+    assert_eq!(set, ["DISPLAY=:7", "GDK_BACKEND=x11"]);
+    // 利用者が GDK_BACKEND を指定していれば, 変えない.
+    let mut set = Vec::new();
+    assert!(!use_display_with(
+        ":7",
+        &fake_env(&[("GDK_BACKEND", "wayland")]),
+        &mut |name, value| set.push(format!("{name}={value}")),
+    ));
+    assert_eq!(set, ["DISPLAY=:7"]);
+}
+
 #[test]
 fn test_the_shell_does_not_inherit_the_x11_setting_of_the_app() {
     // アプリが x11 にしたときだけ, シェルには, GTK の既定の順を渡す
