@@ -145,7 +145,7 @@ describe('行の編集', () => {
     const input = view.container.querySelector('input') as HTMLInputElement
     let answer: (reply: unknown) => void = () => undefined
     vi.mocked(invoke).mockImplementationOnce(
-      () => new Promise((resolve) => (answer = resolve)) as Promise<never>,
+      () => new Promise<never>((resolve) => (answer = resolve as (reply: unknown) => void)),
     )
     fireEvent.keyDown(input, { key: 'k', ctrlKey: true })
     fireEvent.keyDown(input, { key: 'x' })
