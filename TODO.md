@@ -453,7 +453,7 @@
 - [x] `C-z` (suspend-frame), `C-x C-z`。画面版はウィンドウを最小化し、端末版は `SIGTSTP` で止まる (Windows の端末版は何もしない)。`suspend-hook` は無い。
 - [x] `C-x $` (set-selective-display): 端末版と画面版で、深く字下げした行を出さない。画面版は `truncate-lines` も反映し、切らない設定なら長い行を折り返す。どちらの設定も、Emacs と違ってバッファごとではなく全体に効く。
 - [x] `C-x 4 a` (add-change-log-entry-other-window)。項目は ChangeLog の先頭に足す。
-- [ ] 2 段の表示 (`C-x 6 ...`)。
+- [x] 2 段の表示 (`C-x 6 ...`)。違い: 対応はバッファの名前で覚える。同時のスクロール、`fill-column` の変更、専用のモードラインは無い。
 - [ ] `M-x customize` と、設定の保存 (`custom-file`)。
 - [x] `desktop-save-mode`、`desktop-save`、`desktop-read`、`desktop-remove`、`desktop-clear` (`lisp/desktop.scm`)。開いていたファイルと Dired、位置、選んでいたバッファを `~/.rseditor.d/.rseditor.desktop` に保存する。Emacs と違い、ウィンドウの分け方、マイナーモード、履歴などの変数は保存せず、アイドル時の自動保存とデスクトップの錠は無い。ディレクトリは聞かず、`user-emacs-directory` を使う。
 
@@ -827,7 +827,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 ### P3: 使う場面が限られる、または大きい (後回し)
 
 - [ ] バージョン管理 (`C-x v ...`)、`diff`、`ediff`、綴り (`ispell`、`flyspell`)、`calc`、`calendar`、メール、`eww` / w3m、`shell`、`eshell`、`term` (Phase 14, 21)。大。外のツールで足りる。
-- [ ] フレーム (`C-x 5 ...`)。タブ (`C-x t ...`) は画面 (Tauri) で完了。残り: 2 段の表示 (`C-x 6 ...`)、`customize` (Phase 14。ファイルの錠、`recover-session`、`desktop-save-mode` は完了)。中〜大。
+- [ ] フレーム (`C-x 5 ...`)。タブ (`C-x t ...`) は画面 (Tauri) で完了。残り: `customize` (Phase 14。ファイルの錠、`recover-session`、`desktop-save-mode` は完了)。中〜大。
 - [ ] 起動の引数のうち、画面や作り方に関わるもの: `--daemon`、`-nw`、`--display`、`--terminal`、`--no-x-resources`、`--dump-file` など (Phase 16)。先の機能 (server、`-nw`) を決めてから。
 - [ ] Scheme のインタプリタを、独立したクレートにする (Phase 21)。大。
 - [ ] 画面 (Tauri) の `*Messages*`、Web のページを見る機能 (Phase 21)。調べてから決める。

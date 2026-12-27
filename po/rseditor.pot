@@ -13464,6 +13464,96 @@ msgid ""
 "ARGS is optionally the argument used instead of the prefix argument."
 msgstr ""
 
+#: lisp/two-column.scm
+msgctxt "variable:2C-window-width"
+msgid "The width of the first column."
+msgstr ""
+
+#: lisp/two-column.scm
+msgctxt "variable:2C-separator"
+msgid "A string inserted between the two columns when merging.  `2C-split' sets it."
+msgstr ""
+
+#: lisp/two-column.scm
+msgctxt "variable:2C--pairs"
+msgid "A list of (BUFFER OTHER) for the associated buffers."
+msgstr ""
+
+#: lisp/two-column.scm
+msgctxt "function:2C--newlines"
+msgid "Return a string of COUNT newlines."
+msgstr ""
+
+#: lisp/two-column.scm
+msgctxt "function:2C--other-of"
+msgid "Return the buffer associated with the buffer NAME, or #f."
+msgstr ""
+
+#: lisp/two-column.scm
+msgctxt "function:2C--other"
+msgid "Return the buffer associated with the current one, or signal an error."
+msgstr ""
+
+#: lisp/two-column.scm
+msgctxt "function:2C--forget"
+msgid "Remove the associations of the buffer NAME."
+msgstr ""
+
+#: lisp/two-column.scm
+msgctxt "function:2C--associate"
+msgid "Associate the buffers ONE and OTHER."
+msgstr ""
+
+#: lisp/two-column.scm
+msgctxt "function:2C-two-columns"
+msgid ""
+"Split the selected window side by side to edit two columns.\n"
+"The first time, a new buffer is associated with the current one.\n"
+"ARGS is optionally the buffer to associate."
+msgstr ""
+
+#: lisp/two-column.scm
+msgctxt "function:2C-associate-buffer"
+msgid ""
+"Associate another buffer with the current one and show the two columns.\n"
+"ARGS is optionally the buffer."
+msgstr ""
+
+#: lisp/two-column.scm
+msgctxt "function:2C-associated-buffer"
+msgid "Switch to the associated buffer at the same line."
+msgstr ""
+
+#: lisp/two-column.scm
+msgctxt "function:2C-dissociate"
+msgid "Turn off two-column editing.  The associated buffer is killed if it is empty."
+msgstr ""
+
+#: lisp/two-column.scm
+msgctxt "function:2C--preceding"
+msgid "Return the COUNT characters before point, or #f if there are not so many on the line."
+msgstr ""
+
+#: lisp/two-column.scm
+msgctxt "function:2C-split"
+msgid ""
+"Split a two-column text at point into two buffers.\n"
+"Only the lines that have the same ARG characters before the column of point are split.\n"
+"ARGS is optionally ARG (default 1)."
+msgstr ""
+
+#: lisp/two-column.scm
+msgctxt "function:2C-merge"
+msgid "Merge the associated buffer into the current one, at the column `2C-window-width'."
+msgstr ""
+
+#: lisp/two-column.scm
+msgctxt "function:2C-newline"
+msgid ""
+"Insert newlines in both columns at the same line.\n"
+"ARGS is optionally the number of newlines."
+msgstr ""
+
 #: lisp/uniquify.scm
 msgctxt "variable:uniquify-buffer-name-style"
 msgid ""
@@ -17012,6 +17102,18 @@ msgstr ""
 
 #: lisp/tutorial.scm
 msgid "Language: "
+msgstr ""
+
+#: lisp/two-column.scm
+msgid "You must first set two-column minor mode"
+msgstr ""
+
+#: lisp/two-column.scm
+msgid "Associate buffer: "
+msgstr ""
+
+#: lisp/two-column.scm
+msgid "Not enough characters before point"
 msgstr ""
 
 #: lisp/uniquify.scm

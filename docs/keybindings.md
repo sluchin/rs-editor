@@ -283,6 +283,13 @@ Emacs との違いは、次のとおりです。
 | `C-x t t` | other-tab-prefix | 次のコマンドのバッファを新しいタブに出す |
 | `C-x t p` | project-other-tab-command | 次のプロジェクトのコマンドのバッファを新しいタブに出す |
 | `C-x 4 a` | add-change-log-entry-other-window | 別のウィンドウの ChangeLog に項目を足す |
+| `C-x 6 2` | 2C-two-columns | 左右に分けて 2 段で編集する |
+| `C-x 6 b` | 2C-associate-buffer | 別のバッファを 2 段目にする |
+| `C-x 6 s` | 2C-split | ポイントの桁で 2 つのバッファに分ける |
+| `C-x 6 o` | 2C-associated-buffer | もう一方のバッファの同じ行へ移る |
+| `C-x 6 RET` | 2C-newline | 両方の同じ行に改行を入れる |
+| `C-x 6 1` | 2C-merge | 2 段目を今のバッファにまとめる |
+| `C-x 6 d` | 2C-dissociate | 2 段の対応を解く |
 | `C-x 8 RET` | insert-char | 文字を Unicode の名前か番号で入れる |
 | `C-x t M` | tab-move-to | 前置引数の位置へ動かす (負なら後ろから数える) |
 | `C-x t N` | tab-new-to | 前置引数の位置に新しいタブを作る |

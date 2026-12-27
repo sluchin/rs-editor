@@ -16079,6 +16079,106 @@ msgstr ""
 "チュートリアルのバッファがすでにあれば、続きができるように、そのバッファを選ぶ。\n"
 "ARGS は省略でき, 前置引数の代わりの値を渡す."
 
+#: lisp/two-column.scm
+msgctxt "variable:2C-window-width"
+msgid "The width of the first column."
+msgstr "1 段目の幅."
+
+#: lisp/two-column.scm
+msgctxt "variable:2C-separator"
+msgid "A string inserted between the two columns when merging.  `2C-split' sets it."
+msgstr "2 つの段をまとめるときに間に入れる文字列. `2C-split' が決める."
+
+#: lisp/two-column.scm
+msgctxt "variable:2C--pairs"
+msgid "A list of (BUFFER OTHER) for the associated buffers."
+msgstr "対応するバッファの (BUFFER OTHER) のリスト."
+
+#: lisp/two-column.scm
+msgctxt "function:2C--newlines"
+msgid "Return a string of COUNT newlines."
+msgstr "COUNT 個の改行の文字列を返す."
+
+#: lisp/two-column.scm
+msgctxt "function:2C--other-of"
+msgid "Return the buffer associated with the buffer NAME, or #f."
+msgstr "バッファ NAME に対応するバッファを返す. 無ければ #f."
+
+#: lisp/two-column.scm
+msgctxt "function:2C--other"
+msgid "Return the buffer associated with the current one, or signal an error."
+msgstr "今のバッファに対応するバッファを返す. 無ければエラー."
+
+#: lisp/two-column.scm
+msgctxt "function:2C--forget"
+msgid "Remove the associations of the buffer NAME."
+msgstr "バッファ NAME の対応を消す."
+
+#: lisp/two-column.scm
+msgctxt "function:2C--associate"
+msgid "Associate the buffers ONE and OTHER."
+msgstr "バッファ ONE と OTHER を対応させる."
+
+#: lisp/two-column.scm
+msgctxt "function:2C-two-columns"
+msgid ""
+"Split the selected window side by side to edit two columns.\n"
+"The first time, a new buffer is associated with the current one.\n"
+"ARGS is optionally the buffer to associate."
+msgstr ""
+"選んでいるウィンドウを左右に分けて, 2 段を編集する.\n"
+"初めは, 新しいバッファを今のバッファに対応させる.\n"
+"ARGS は, 省略できる, 対応させるバッファ."
+
+#: lisp/two-column.scm
+msgctxt "function:2C-associate-buffer"
+msgid ""
+"Associate another buffer with the current one and show the two columns.\n"
+"ARGS is optionally the buffer."
+msgstr ""
+"別のバッファを今のバッファに対応させて, 2 段を出す.\n"
+"ARGS は, 省略できる, バッファ."
+
+#: lisp/two-column.scm
+msgctxt "function:2C-associated-buffer"
+msgid "Switch to the associated buffer at the same line."
+msgstr "対応するバッファの同じ行へ移る."
+
+#: lisp/two-column.scm
+msgctxt "function:2C-dissociate"
+msgid "Turn off two-column editing.  The associated buffer is killed if it is empty."
+msgstr "2 段の編集をやめる. 対応するバッファが空なら消す."
+
+#: lisp/two-column.scm
+msgctxt "function:2C--preceding"
+msgid "Return the COUNT characters before point, or #f if there are not so many on the line."
+msgstr "ポイントの前の COUNT 文字を返す. 行にそれだけ無ければ #f."
+
+#: lisp/two-column.scm
+msgctxt "function:2C-split"
+msgid ""
+"Split a two-column text at point into two buffers.\n"
+"Only the lines that have the same ARG characters before the column of point are split.\n"
+"ARGS is optionally ARG (default 1)."
+msgstr ""
+"ポイントの所で, 2 段の文章を 2 つのバッファに分ける.\n"
+"ポイントの桁の前に同じ ARG 文字がある行だけを分ける.\n"
+"ARGS は, 省略できる ARG (既定は 1)."
+
+#: lisp/two-column.scm
+msgctxt "function:2C-merge"
+msgid "Merge the associated buffer into the current one, at the column `2C-window-width'."
+msgstr "対応するバッファを, `2C-window-width' の桁で今のバッファにまとめる."
+
+#: lisp/two-column.scm
+msgctxt "function:2C-newline"
+msgid ""
+"Insert newlines in both columns at the same line.\n"
+"ARGS is optionally the number of newlines."
+msgstr ""
+"両方の段の同じ行に改行を入れる.\n"
+"ARGS は, 省略できる, 改行の数."
+
 #: lisp/uniquify.scm
 msgctxt "variable:uniquify-buffer-name-style"
 msgid ""
@@ -19905,6 +20005,18 @@ msgstr "別のタブの Dired (ディレクトリ): "
 #: lisp/tutorial.scm
 msgid "Language: "
 msgstr "言語: "
+
+#: lisp/two-column.scm
+msgid "You must first set two-column minor mode"
+msgstr ""
+
+#: lisp/two-column.scm
+msgid "Associate buffer: "
+msgstr "対応させるバッファ: "
+
+#: lisp/two-column.scm
+msgid "Not enough characters before point"
+msgstr ""
 
 #: lisp/uniquify.scm
 msgid "Bad value for uniquify-buffer-name-style: %s"

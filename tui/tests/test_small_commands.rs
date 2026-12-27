@@ -273,3 +273,33 @@ fn test_ibuffer_filters_several_derived_modes() {
         );
     }
 }
+
+#[test]
+fn test_two_columns() {
+    let mut fx = Fixture::sized(12, 80, &[]).unwrap();
+    eval(&fx, "(insert \"one   | uno\\ntwo\\nthree | tres\\n\") (goto-char (point-min)) (move-to-column 8)");
+    eval(&fx, "(2C-split 2)");
+    let left = |fx: &Fixture| eval(fx, "(with-current-buffer \"*scratch*\" (buffer-string))");
+    let right = |fx: &Fixture| eval(fx, "(with-current-buffer \"2C/*scratch*\" (buffer-string))");
+    assert_eq!(left(&fx), "\"one\\ntwo\\nthree\\n\"");
+    assert_eq!(right(&fx), "\"uno\\n\\ntres\\n\"");
+    fx.press("C-x 6 o");
+    assert_eq!(eval(&fx, "(buffer-name)"), "\"2C/*scratch*\"");
+    fx.press("C-x 6 o C-x 6 RET");
+    assert!(right(&fx).starts_with("\"uno\\n"), "{}", right(&fx));
+    fx.press("C-x 6 1");
+    assert!(left(&fx).contains("| uno"), "{}", left(&fx));
+    fx.press("C-x 6 d");
+    fx.press("C-x 6 1");
+    assert!(
+        fx.app.message().contains("two-column"),
+        "{}",
+        fx.app.message()
+    );
+    // 空の 2 段目は, 対応を解くと消える
+    eval(&fx, "(delete-other-windows) (switch-to-buffer \"solo\")");
+    fx.press("C-x 6 2 C-x 6 d");
+    assert_eq!(eval(&fx, "(if (get-buffer \"2C/solo\") 1 0)"), "0");
+    fx.feed("s o l o RET");
+    fx.press("C-x 6 b");
+}
