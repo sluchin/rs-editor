@@ -5,8 +5,6 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use rseditor_core::scheme::evaluator::Evaluator;
-
 mod common;
 use common::FakeEditor;
 
@@ -33,7 +31,7 @@ fn test_scheme_test_files() {
     let lisp = Path::new(env!("CARGO_MANIFEST_DIR")).join("../lisp");
     for file in files {
         // ファイルごとに, 新しい評価器とエディタで
-        let ev = Evaluator::new();
+        let ev = rseditor_core::scheme::loadup::evaluator();
         let editor = FakeEditor::new();
         let code = format!(
             "(set! load-path (cons {:?} load-path)) (load {:?}) (ert-run-tests-batch-and-exit)",

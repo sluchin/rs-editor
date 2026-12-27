@@ -26,7 +26,10 @@ impl Host for Ui {
 }
 
 fn setup() -> (Evaluator, EditorHost<Ui>) {
-    (Evaluator::new(), EditorHost::new(Editor::new(), Ui))
+    (
+        rseditor_core::scheme::loadup::evaluator(),
+        EditorHost::new(Editor::new(), Ui),
+    )
 }
 
 #[test]
@@ -159,7 +162,7 @@ fn test_the_commands_of_the_builtins() {
     let path = |name: &str| dir.path().join(name).to_str().unwrap().to_string();
     let (a, b) = (path("a.txt"), path("b.txt"));
     fs::write(&a, "a\n").unwrap();
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let run = |answers: Vec<&'static str>, code: &str, command: &str| {
         let host = EditorHost::new(Editor::new(), Answers(std::sync::Mutex::new(answers)));
         ev.eval_with(code, &host).unwrap();
@@ -233,7 +236,7 @@ fn test_copy_file() {
     let a = dir.path().join("a");
     let b = dir.path().join("b");
     fs::write(&a, "a").unwrap();
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let (a, b) = (a.to_str().unwrap(), b.to_str().unwrap());
     ev.eval(&format!("(copy-file {a:?} {b:?})")).unwrap();
     assert_eq!(fs::read_to_string(b).unwrap(), "a");

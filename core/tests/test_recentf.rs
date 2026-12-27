@@ -35,7 +35,7 @@ impl Fixture {
     /// 一覧の保存先を一時ディレクトリにした, 評価器とエディタ. `a` `b` `c` のファイルを作る.
     fn new() -> Self {
         let fixture = Fixture {
-            ev: Evaluator::new(),
+            ev: rseditor_core::scheme::loadup::evaluator(),
             host: EditorHost::new(Editor::new(), Ui::default()),
             dir: tempfile::tempdir().unwrap(),
         };

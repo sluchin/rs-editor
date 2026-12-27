@@ -20,7 +20,7 @@ fn setup(name: &str) -> (Evaluator, EditorHost<NoUi>, std::path::PathBuf) {
     let dir = std::env::temp_dir().join(format!("rseditor-bookmark-{name}"));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let host = EditorHost::new(Editor::new(), NoUi);
     ev.eval_with(include_str!("../../lisp/simple.scm"), &host)
         .unwrap();

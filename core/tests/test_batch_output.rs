@@ -29,7 +29,7 @@ impl Host for Ui {
 fn setup() -> (Evaluator, EditorHost<Ui>, Arc<Mutex<Vec<String>>>) {
     let messages = Arc::new(Mutex::new(Vec::new()));
     let host = EditorHost::new(Editor::new(), Ui(messages.clone()));
-    (Evaluator::new(), host, messages)
+    (rseditor_core::scheme::loadup::evaluator(), host, messages)
 }
 
 #[test]
@@ -118,7 +118,7 @@ fn test_write_region_is_silent_in_batch_mode() {
 #[test]
 fn test_default_directory_is_the_base_of_relative_names() {
     let dir = tempfile::tempdir().unwrap();
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let home = dirs::home_dir().unwrap();
     assert_eq!(
         ev.eval("(expand-file-name \"x\")").unwrap(),
@@ -177,7 +177,7 @@ fn test_find_file_noselect_of_a_directory_is_a_dired_buffer() {
 #[test]
 fn test_set_marker_and_format_s() {
     let (ev, host, _) = setup();
-    ev.load_editor_files(&host).unwrap();
+    rseditor_core::scheme::loadup::load_editor_files(&ev, &host).unwrap();
     let eval = |code: &str| {
         let out = ev.eval_with(code, &host).unwrap();
         out.lines().last().unwrap_or("").to_string()

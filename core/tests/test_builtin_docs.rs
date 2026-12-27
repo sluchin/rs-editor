@@ -2,7 +2,6 @@
 
 use rseditor_core::scheme::builtin_docs;
 use rseditor_core::scheme::emacs_docs;
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::registry::registry;
 
 #[test]
@@ -43,7 +42,7 @@ fn test_hand_written_docstring_wins_over_emacs() {
 
 #[test]
 fn test_documentation_of_a_builtin_is_translated() {
-    let evaluator = Evaluator::new();
+    let evaluator = rseditor_core::scheme::loadup::evaluator();
     // 最後の式の値 (前の式の値は, 行ごとに並ぶ)
     let last = |code: &str| {
         let out = evaluator.eval(code).unwrap();

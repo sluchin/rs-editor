@@ -12,7 +12,7 @@ use common::FakeEditor;
 ///
 /// 評価器と, 偽のエディタ.
 fn setup() -> (Evaluator, FakeEditor) {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     ev.eval("(set! help-language \"en\")").unwrap();
     (ev, FakeEditor::new())
 }
@@ -413,7 +413,7 @@ mod help_keys {
 
     /// `*Help*` のキーを試す評価器.
     fn setup() -> (Evaluator, EditorHost<Quiet>) {
-        let ev = Evaluator::new();
+        let ev = rseditor_core::scheme::loadup::evaluator();
         let host = EditorHost::new(Editor::new(), Quiet);
         for source in [
             include_str!("../../lisp/simple.scm"),

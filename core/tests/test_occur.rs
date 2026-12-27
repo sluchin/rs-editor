@@ -5,7 +5,6 @@ use std::sync::Mutex;
 
 use rseditor_core::editor::Editor;
 use rseditor_core::scheme::editor_host::EditorHost;
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
 use serde_json::{json, Value as Json};
@@ -38,7 +37,7 @@ type Case = (String, String, Option<i64>, Option<String>, Option<String>);
 fn test_against_emacs() {
     let table: Vec<Case> = serde_json::from_str(include_str!("occur.json")).unwrap();
     assert!(table.len() > 100);
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let host = EditorHost::new(Editor::new(), FakeUi::default());
     ev.eval_with(include_str!("../../lisp/simple.scm"), &host)
         .unwrap();

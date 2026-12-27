@@ -47,7 +47,7 @@ fn run(code: &str) -> Result<String, String> {
 /// 評価器とホスト.
 fn setup() -> (Evaluator, EditorHost<FakeUi>) {
     (
-        Evaluator::new(),
+        rseditor_core::scheme::loadup::evaluator(),
         EditorHost::new(Editor::new(), FakeUi::default()),
     )
 }

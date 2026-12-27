@@ -1,12 +1,12 @@
 //! エディタの操作の手続き (`forward-char`, `re-search-forward`, `mark`, `split-window` など).
 //!
-//! 引数の数と型を確かめて, [`Host`](crate::scheme::host::Host) に頼みます. 位置は Emacs と同じく 1 から数えます.
-//! 手続きの動きは, [`EditorHost`](crate::scheme::editor_host::EditorHost) にあります.
+//! 引数の数と型を確かめて, [`Host`](crate::host::Host) に頼みます. 位置は Emacs と同じく 1 から数えます.
+//! 手続きの動きは, `Host` を実装する側 (エディタの核の `EditorHost`) にあります.
 
 use crate::error::Error;
-use crate::scheme::evaluator::Machine;
-use crate::scheme::registry::Registry;
-use crate::scheme::value::Value;
+use crate::evaluator::Machine;
+use crate::registry::Registry;
+use crate::value::Value;
 
 /// 引数の種類.
 #[derive(Clone, Copy, PartialEq, Eq)]

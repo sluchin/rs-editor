@@ -13,12 +13,12 @@ use chrono::{Local, NaiveDate, NaiveDateTime, TimeZone};
 use regex::Regex;
 
 use crate::atomic::write_atomic;
+use crate::builtins::{fixed, index, number, string};
+use crate::evaluator::Machine;
+use crate::parser::Parser;
 use crate::register;
-use crate::scheme::builtins::{fixed, index, number, string};
-use crate::scheme::evaluator::Machine;
-use crate::scheme::parser::Parser;
-use crate::scheme::registry::Registry;
-use crate::scheme::value::Value;
+use crate::registry::Registry;
+use crate::value::Value;
 
 /// URL を開くプログラムの既定 (Lisp の `browse-url-generic-program` の始めの値).
 pub const DEFAULT_BROWSER: &str = if cfg!(target_os = "macos") {

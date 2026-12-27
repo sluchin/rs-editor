@@ -9,7 +9,6 @@ use std::sync::Mutex;
 
 use rseditor_core::editor::Editor;
 use rseditor_core::scheme::editor_host::EditorHost;
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
 use tempfile::tempdir;
@@ -72,7 +71,7 @@ impl Host for Ui {
 
 /// 式を評価して, 最後の行と, 出したメッセージを返す (失敗は `error: 理由`).
 fn eval_with(answers: &[&str], code: &str) -> (String, Vec<String>) {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let host = EditorHost::new(Editor::new(), Ui::default());
     host.ui()
         .answers

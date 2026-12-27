@@ -104,7 +104,7 @@ fn run(ev: &Evaluator, host: &EditorHost<FakeUi>, row: &Row, pos: usize) -> Json
 fn test_against_emacs() {
     let table: Vec<Row> = serde_json::from_str(include_str!("replace.json")).unwrap();
     assert!(table.len() > 100);
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let host = EditorHost::new(Editor::new(), FakeUi::default());
     ev.eval_with(include_str!("../../lisp/simple.scm"), &host)
         .unwrap();

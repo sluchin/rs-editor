@@ -15,7 +15,7 @@ use common::FakeEditor;
 /// 評価器と, 偽のエディタ.
 fn setup() -> (Evaluator, FakeEditor) {
     let lisp = Path::new(env!("CARGO_MANIFEST_DIR")).join("../lisp");
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     ev.eval_with(
         &format!(

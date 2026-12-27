@@ -22537,99 +22537,99 @@ msgstr "apropos の一致がありません: %s"
 msgid " (default %s)"
 msgstr " (既定 %s)"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Quit"
 msgstr "中断しました"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Args out of range"
 msgstr "引数が範囲の外です"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Arithmetic error"
 msgstr "算術のエラー"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Arithmetic overflow error"
 msgstr "算術のあふれ"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Beginning of buffer"
 msgstr "バッファの先頭です"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "End of buffer"
 msgstr "バッファの末尾です"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Buffer is read-only"
 msgstr "バッファは読み取り専用です"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Text is read-only"
 msgstr "文字は読み取り専用です"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Invalid function"
 msgstr "関数が正しくありません"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Invalid read syntax"
 msgstr "読み取りの構文が正しくありません"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Invalid regexp"
 msgstr "正規表現が正しくありません"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "No catch for tag"
 msgstr "タグに対応する catch がありません"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Scan error"
 msgstr "走査のエラー"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Search failed"
 msgstr "検索に失敗しました"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "End of file during parsing"
 msgstr "解析の途中でファイルが終わりました"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "File error"
 msgstr "ファイルのエラー"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "File is missing"
 msgstr "ファイルがありません"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Cannot set file date"
 msgstr "ファイルの日時を設定できません"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Wrong type argument"
 msgstr "引数の型が正しくありません"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Wrong number of arguments"
 msgstr "引数の数が正しくありません"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Symbol's value as variable is void"
 msgstr "記号の変数としての値が、空です"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Symbol's function definition is void"
 msgstr "記号の関数の定義が、空です"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Attempt to set a constant symbol"
 msgstr "定数の記号に、値を設定しようとしました"
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Assertion failed"
 msgstr "表明に失敗しました"
 
@@ -22681,10 +22681,6 @@ msgstr "検索の範囲が正しくありません (ポイントの反対側で�
 msgid "Invalid use of ‘\\’ in replacement text"
 msgstr "置換の文字列で、‘\\’ の使い方が正しくありません"
 
-#: core/src/scheme/builtins.rs
-msgid "Unknown procedure: %s"
-msgstr "知らない手続きです: %s"
-
 #: core/src/scheme/editor_host.rs
 msgid "Cannot resolve conflict in batch mode"
 msgstr "バッチモードでは、衝突を解決できません"
@@ -22701,94 +22697,6 @@ msgstr "グローバルのマークがありません"
 msgid "Buffer %s is modified"
 msgstr "バッファ %s は変更されています"
 
-#: core/src/scheme/ert.rs
-msgid "Invalid test selector: %s"
-msgstr ""
-
-#: core/src/scheme/evaluator.rs
-msgid "The evaluator crashed"
-msgstr "評価器が異常終了しました"
-
-#: core/src/scheme/evaluator.rs
-msgid "Too deep recursion"
-msgstr "再帰が深すぎます"
-
-#: core/src/scheme/evaluator.rs
-msgid "Invalid parameter list"
-msgstr "引数のリストが正しくありません"
-
-#: core/src/scheme/evaluator.rs
-msgid "Undefined command: %s"
-msgstr "定義されていないコマンドです: %s"
-
-#: core/src/scheme/evaluator.rs
-msgid "Not a procedure: %s"
-msgstr "手続きではありません: %s"
-
-#: core/src/scheme/help.rs
-msgid "Invalid function: %s"
-msgstr "関数が正しくありません: %s"
-
-#: core/src/scheme/host.rs
-msgid "No editor is attached (%s)"
-msgstr "エディタが接続されていません (%s)"
-
-#: core/src/scheme/host.rs
-msgid "The editor did not answer (%s)"
-msgstr "エディタが答えませんでした (%s)"
-
-#: core/src/scheme/keys.rs
-msgid "Invalid key: %s"
-msgstr "キーが正しくありません: %s"
-
-#: core/src/scheme/macros.rs
-msgid "... must follow a pattern variable that repeats"
-msgstr "... は, 繰り返すパターン変数の後に書きます"
-
-#: core/src/scheme/macros.rs
-msgid "The pattern variables repeat a different number of times"
-msgstr "パターン変数の繰り返しの回数が違います"
-
-#: core/src/scheme/macros.rs
-msgid "No syntax-rules pattern matches the use of %s"
-msgstr "%s の使い方に当てはまる syntax-rules のパターンがありません"
-
-#: core/src/scheme/macros.rs
-msgid "Missing ... after the pattern variable %s"
-msgstr "パターン変数 %s の後に ... がありません"
-
-#: core/src/scheme/parser.rs
-msgid "Too deeply nested"
-msgstr "入れ子が深すぎます"
-
-#: core/src/scheme/parser.rs
-msgid "Unclosed list"
-msgstr "リストが閉じていません"
-
-#: core/src/scheme/parser.rs
-msgid "Invalid escape sequence"
-msgstr "エスケープの並びが正しくありません"
-
-#: core/src/scheme/parser.rs
-msgid "Unclosed string"
-msgstr "文字列が閉じていません"
-
-#: core/src/scheme/parser.rs
-msgid "Invalid boolean"
-msgstr "真偽の値が正しくありません"
-
-#: core/src/scheme/parser.rs
-msgid "Unexpected character: %s"
-msgstr "予期しない文字です: %s"
-
-#: core/src/scheme/system.rs
-msgid "Required feature was not provided: %s"
-msgstr "必要な機能が提供されていません: %s"
-
-#: core/src/scheme/system.rs
-msgid "Invalid listing switches: %s"
-msgstr ""
-
 #: core/src/search.rs
 msgid "Invalid character class name: %s"
 msgstr "文字クラスの名前が正しくありません: %s"
@@ -22801,7 +22709,99 @@ msgstr "ISO C の文字クラスが正しくありません: %s"
 msgid "At top level"
 msgstr "最上位です"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtins.rs
+msgid "Unknown procedure: %s"
+msgstr "知らない手続きです: %s"
+
+#: scheme/src/ert.rs
+msgid "Invalid test selector: %s"
+msgstr ""
+
+#: scheme/src/evaluator.rs
+msgid "The evaluator crashed"
+msgstr "評価器が異常終了しました"
+
+#: scheme/src/evaluator.rs
+msgid "Too deep recursion"
+msgstr "再帰が深すぎます"
+
+#: scheme/src/evaluator.rs
+msgid "Invalid parameter list"
+msgstr "引数のリストが正しくありません"
+
+#: scheme/src/evaluator.rs
+msgid "Undefined command: %s"
+msgstr "定義されていないコマンドです: %s"
+
+#: scheme/src/evaluator.rs
+msgid "Not a procedure: %s"
+msgstr "手続きではありません: %s"
+
+#: scheme/src/help.rs
+msgid "Invalid function: %s"
+msgstr "関数が正しくありません: %s"
+
+#: scheme/src/host.rs
+msgid "No editor is attached (%s)"
+msgstr "エディタが接続されていません (%s)"
+
+#: scheme/src/host.rs
+msgid "The editor did not answer (%s)"
+msgstr "エディタが答えませんでした (%s)"
+
+#: scheme/src/keys.rs
+msgid "Invalid key: %s"
+msgstr "キーが正しくありません: %s"
+
+#: scheme/src/macros.rs
+msgid "... must follow a pattern variable that repeats"
+msgstr "... は, 繰り返すパターン変数の後に書きます"
+
+#: scheme/src/macros.rs
+msgid "The pattern variables repeat a different number of times"
+msgstr "パターン変数の繰り返しの回数が違います"
+
+#: scheme/src/macros.rs
+msgid "No syntax-rules pattern matches the use of %s"
+msgstr "%s の使い方に当てはまる syntax-rules のパターンがありません"
+
+#: scheme/src/macros.rs
+msgid "Missing ... after the pattern variable %s"
+msgstr "パターン変数 %s の後に ... がありません"
+
+#: scheme/src/parser.rs
+msgid "Too deeply nested"
+msgstr "入れ子が深すぎます"
+
+#: scheme/src/parser.rs
+msgid "Unclosed list"
+msgstr "リストが閉じていません"
+
+#: scheme/src/parser.rs
+msgid "Invalid escape sequence"
+msgstr "エスケープの並びが正しくありません"
+
+#: scheme/src/parser.rs
+msgid "Unclosed string"
+msgstr "文字列が閉じていません"
+
+#: scheme/src/parser.rs
+msgid "Invalid boolean"
+msgstr "真偽の値が正しくありません"
+
+#: scheme/src/parser.rs
+msgid "Unexpected character: %s"
+msgstr "予期しない文字です: %s"
+
+#: scheme/src/system.rs
+msgid "Required feature was not provided: %s"
+msgstr "必要な機能が提供されていません: %s"
+
+#: scheme/src/system.rs
+msgid "Invalid listing switches: %s"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:activate-mark"
 msgid ""
 "Activate the mark.\n"
@@ -22816,7 +22816,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 NO-TMM は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:add-name-to-file"
 msgid ""
 "Give FILE the additional name NEWNAME, as a hard link.\n"
@@ -22827,7 +22827,7 @@ msgstr ""
 "FILE に, 別の名前 NEWNAME を付ける (ハードリンク).\n"
 "NEWNAME が既にあれば, OK-IF-ALREADY-EXISTS が #f でない限り, `file-already-exists' のエラーにする."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:all-key-bindings"
 msgid ""
 "Return all the key bindings of the editor.\n"
@@ -22838,7 +22838,7 @@ msgstr ""
 "\n"
 "(all-key-bindings)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:assoc"
 msgid ""
 "Return non-nil if KEY is equal to the car of an element of ALIST.\n"
@@ -22853,7 +22853,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 TESTFN は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:barf-if-buffer-read-only"
 msgid ""
 "Signal a `buffer-read-only' error if the current buffer is read-only.\n"
@@ -22868,7 +22868,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 POSITION は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:beginning-of-defun-position"
 msgid ""
 "Return the position that `beginning-of-defun' moves to from POSITION.\n"
@@ -22879,7 +22879,7 @@ msgstr ""
 "\n"
 "(beginning-of-defun-position POSITION &optional ARG)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:boolean?"
 msgid ""
 "Return #t if OBJECT is a boolean (#t or #f).\n"
@@ -22890,7 +22890,7 @@ msgstr ""
 "\n"
 "(boolean? OBJECT)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-default-directory"
 msgid ""
 "Return the directory of the current buffer, with a trailing slash, or #f.\n"
@@ -22903,7 +22903,7 @@ msgstr ""
 "\n"
 "(buffer-default-directory)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-display-time-internal"
 msgid ""
 "Return when the current buffer was last shown in a window, in seconds since the epoch, or #f.\n"
@@ -22914,7 +22914,7 @@ msgstr ""
 "\n"
 "(buffer-display-time-internal)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-list"
 msgid ""
 "Return a list of all live buffers.\n"
@@ -22929,7 +22929,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 FRAME は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-list-by-creation"
 msgid ""
 "Return the names of all buffers, in the order they were created.\n"
@@ -22942,7 +22942,7 @@ msgstr ""
 "\n"
 "(buffer-list-by-creation)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-minor-mode-p"
 msgid ""
 "Return #t if the minor mode NAME (a symbol such as `overwrite') is on in the current buffer.\n"
@@ -22953,7 +22953,7 @@ msgstr ""
 "\n"
 "(buffer-minor-mode-p NAME)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-read-only"
 msgid ""
 "Return #t if the current buffer is read-only.\n"
@@ -22964,7 +22964,7 @@ msgstr ""
 "\n"
 "(buffer-read-only)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-size"
 msgid ""
 "Return the number of characters in the current buffer.\n"
@@ -22979,7 +22979,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 BUFFER は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-undo-list"
 msgid ""
 "Return the undo list of the current buffer.\n"
@@ -22990,7 +22990,7 @@ msgstr ""
 "\n"
 "(buffer-undo-list)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:bury-buffer-internal"
 msgid ""
 "Put the buffer NAME at the end of the list of buffers (`buffer-list') so that it is the last to be chosen.\n"
@@ -23001,7 +23001,7 @@ msgstr ""
 "\n"
 "(bury-buffer-internal NAME)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:call-shell-command"
 msgid ""
 "Run COMMAND in a shell and return its output.\n"
@@ -23012,7 +23012,7 @@ msgstr ""
 "\n"
 "(call-shell-command COMMAND)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:casify-region"
 msgid ""
 "Convert the text between START and END according to MODE (upcase, downcase or capitalize).\n"
@@ -23023,7 +23023,7 @@ msgstr ""
 "\n"
 "(casify-region MODE START END)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:char-from-name"
 msgid ""
 "Return the character whose Unicode name is NAME, or #f.\n"
@@ -23036,7 +23036,7 @@ msgstr ""
 "\n"
 "(char-from-name NAME [IGNORE-CASE])"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:command-execute"
 msgid ""
 "Execute CMD as an editor command.\n"
@@ -23051,7 +23051,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 SPECIAL は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:commandp"
 msgid ""
 "Non-nil if FUNCTION makes provisions for interactive calling.\n"
@@ -23066,7 +23066,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 FOR-CALL-INTERACTIVELY は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:comment-dwim-op"
 msgid ""
 "Internal helper of `comment-dwim'.\n"
@@ -23077,7 +23077,7 @@ msgstr ""
 "\n"
 "(comment-dwim-op MARK COLUMN INDENT-TABS-MODE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:comment-region-op"
 msgid ""
 "Internal helper of `comment-region'.\n"
@@ -23088,7 +23088,7 @@ msgstr ""
 "\n"
 "(comment-region-op FROM TO INDENT-TABS-MODE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:current-prefix-arg"
 msgid ""
 "Return the prefix argument of the current command.\n"
@@ -23099,7 +23099,7 @@ msgstr ""
 "\n"
 "(current-prefix-arg)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:current-window-configuration"
 msgid ""
 "Return an object representing the current window configuration of FRAME.\n"
@@ -23114,7 +23114,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 FRAME は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:deactivate-mark"
 msgid ""
 "Deactivate the mark.\n"
@@ -23129,7 +23129,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 FORCE は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:deactivate-mark-requested"
 msgid ""
 "Return #t if a command asked to deactivate the mark.\n"
@@ -23140,7 +23140,7 @@ msgstr ""
 "\n"
 "(deactivate-mark-requested)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:delete-directory"
 msgid ""
 "Delete the directory named DIRECTORY.  Does not follow symlinks.\n"
@@ -23155,7 +23155,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 TRASH は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:delete-file"
 msgid ""
 "Delete file named FILENAME.  If it is a symlink, remove the symlink.\n"
@@ -23170,7 +23170,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 TRASH は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:delete-mark-ring-position"
 msgid ""
 "Delete the positions equal to POSITION from the mark ring, or all of them if it is #f.  Return the number deleted.\n"
@@ -23181,7 +23181,7 @@ msgstr ""
 "\n"
 "(delete-mark-ring-position POSITION)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:directory-files"
 msgid ""
 "Return a list of names of files in DIRECTORY.\n"
@@ -23196,7 +23196,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 NOSORT, COUNT は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:directory-files-recursively"
 msgid ""
 "Return list of all files under directory DIR whose names match REGEXP.\n"
@@ -23211,7 +23211,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 FOLLOW-SYMLINKS は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:directory-listing"
 msgid ""
 "Return the listing of the directory DIRECTORY, made by `ls'.\n"
@@ -23224,7 +23224,7 @@ msgstr ""
 "\n"
 "(directory-listing DIRECTORY [SWITCHES])"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:editor-command-names"
 msgid ""
 "Return the names of the commands defined by the screen (front end).\n"
@@ -23235,7 +23235,7 @@ msgstr ""
 "\n"
 "(editor-command-names)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:emoji-names"
 msgid ""
 "Return the list of (NAME EMOJI) of the emoji characters.\n"
@@ -23246,7 +23246,7 @@ msgstr ""
 "\n"
 "(emoji-names)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:end-of-defun-position"
 msgid ""
 "Return the position that `end-of-defun' moves to from POSITION.\n"
@@ -23257,7 +23257,7 @@ msgstr ""
 "\n"
 "(end-of-defun-position POSITION ARG SCAN-ERRORS)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:eq?"
 msgid ""
 "Return #t if A and B are the same object (numbers and symbols by value).\n"
@@ -23268,7 +23268,7 @@ msgstr ""
 "\n"
 "(eq? A B)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:equal?"
 msgid ""
 "Return #t if A and B have the same structure and contents.\n"
@@ -23279,7 +23279,7 @@ msgstr ""
 "\n"
 "(equal? A B)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:eqv?"
 msgid ""
 "Return #t if A and B are equivalent as primitive values.\n"
@@ -23290,7 +23290,7 @@ msgstr ""
 "\n"
 "(eqv? A B)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:ert-delete-all-tests"
 msgid ""
 "Delete all the tests defined by `ert-deftest'.\n"
@@ -23301,7 +23301,7 @@ msgstr ""
 "\n"
 "(ert-delete-all-tests)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:ert-delete-test"
 msgid ""
 "Delete the test named NAME.\n"
@@ -23312,7 +23312,7 @@ msgstr ""
 "\n"
 "(ert-delete-test NAME)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:ert-fail"
 msgid ""
 "Make the running test fail with DATA.\n"
@@ -23323,7 +23323,7 @@ msgstr ""
 "\n"
 "(ert-fail DATA)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:ert-skip"
 msgid ""
 "Skip the running test.\n"
@@ -23334,7 +23334,7 @@ msgstr ""
 "\n"
 "(ert-skip DATA)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:ert-test-boundp"
 msgid ""
 "Return #t if a test named NAME is defined.\n"
@@ -23345,7 +23345,7 @@ msgstr ""
 "\n"
 "(ert-test-boundp NAME)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:eval"
 msgid ""
 "Evaluate FORM and return its value.\n"
@@ -23360,7 +23360,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 LEXICAL は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:even?"
 msgid ""
 "Return #t if the integer N is even.\n"
@@ -23371,7 +23371,7 @@ msgstr ""
 "\n"
 "(even? N)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:execute-kbd-macro"
 msgid ""
 "Execute MACRO as a sequence of events.\n"
@@ -23386,7 +23386,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 LOOPFUNC は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:executing-kbd-macro-p"
 msgid ""
 "Return #t while a keyboard macro is being executed.\n"
@@ -23397,7 +23397,7 @@ msgstr ""
 "\n"
 "(executing-kbd-macro-p)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:featurep"
 msgid ""
 "Return t if FEATURE is present in this Emacs.\n"
@@ -23412,7 +23412,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 SUBFEATURE は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:file-chase-links"
 msgid ""
 "Follow the symbolic links from FILENAME and return the first name that is not a link.\n"
@@ -23420,7 +23420,7 @@ msgid ""
 "(file-chase-links FILENAME)"
 msgstr "FILENAME からシンボリックリンクをたどり, リンクでない最初の名前を返す."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:file-directory?"
 msgid ""
 "Return #t if FILENAME names a directory.\n"
@@ -23431,7 +23431,7 @@ msgstr ""
 "\n"
 "(file-directory? FILENAME)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:file-exists?"
 msgid ""
 "Return #t if the file FILENAME exists.\n"
@@ -23442,7 +23442,7 @@ msgstr ""
 "\n"
 "(file-exists? FILENAME)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:file-local-mode"
 msgid ""
 "Return the major mode that the file name of the current buffer selects.\n"
@@ -23453,7 +23453,7 @@ msgstr ""
 "\n"
 "(file-local-mode)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:file-locked-p"
 msgid ""
 "Return who holds the lock of FILENAME: #t for this editor, a string naming the other\n"
@@ -23466,7 +23466,7 @@ msgstr ""
 "\n"
 "(file-locked-p FILENAME)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:file-modification-time"
 msgid ""
 "Return the modification time of FILENAME, in seconds since the epoch.\n"
@@ -23477,7 +23477,7 @@ msgstr ""
 "\n"
 "(file-modification-time FILENAME)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:files--buffer-backed-up-p"
 msgid ""
 "Return #t if the current buffer was already backed up.\n"
@@ -23488,7 +23488,7 @@ msgstr ""
 "\n"
 "(files--buffer-backed-up-p)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:files--set-auto-save-list"
 msgid ""
 "Record the files with auto save files in a session list whose name starts with PREFIX.\n"
@@ -23501,7 +23501,7 @@ msgstr ""
 "\n"
 "(files--set-auto-save-list PREFIX)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:files--set-buffer-backed-up"
 msgid ""
 "Record that the current buffer was backed up.\n"
@@ -23512,7 +23512,7 @@ msgstr ""
 "\n"
 "(files--set-buffer-backed-up VALUE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:files--set-buffer-file-name"
 msgid ""
 "Set the file name of the current buffer to FILENAME.\n"
@@ -23523,7 +23523,7 @@ msgstr ""
 "\n"
 "(files--set-buffer-file-name FILENAME)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:files--set-buffer-text"
 msgid ""
 "Replace the text of the current buffer with TEXT.\n"
@@ -23534,7 +23534,7 @@ msgstr ""
 "\n"
 "(files--set-buffer-text TEXT MODIFIED)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:fill-paragraph-op"
 msgid ""
 "Internal helper of `fill-paragraph'.\n"
@@ -23545,7 +23545,7 @@ msgstr ""
 "\n"
 "(fill-paragraph-op FILL-COLUMN FILL-PREFIX INDENT-TABS-MODE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:fill-text-op"
 msgid ""
 "Internal helper of `fill-region'.\n"
@@ -23556,7 +23556,7 @@ msgstr ""
 "\n"
 "(fill-text-op START END FILL-COLUMN FILL-PREFIX INDENT-TABS-MODE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:filter"
 msgid ""
 "Return the elements of LIST for which PROCEDURE returns true.\n"
@@ -23567,7 +23567,7 @@ msgstr ""
 "\n"
 "(filter PROCEDURE LIST)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:for-each"
 msgid ""
 "Call PROCEDURE on each element of LIST, for effect.\n"
@@ -23578,7 +23578,7 @@ msgstr ""
 "\n"
 "(for-each PROCEDURE LIST)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:format-time-string"
 msgid ""
 "Use FORMAT-STRING to format the time value TIME.\n"
@@ -23593,7 +23593,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 ZONE は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:forward-paragraph-position"
 msgid ""
 "Return the position that `forward-paragraph' moves to from POSITION by N paragraphs.\n"
@@ -23604,7 +23604,7 @@ msgstr ""
 "\n"
 "(forward-paragraph-position POSITION N)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:forward-sentence-position"
 msgid ""
 "Return the position that `forward-sentence' moves to from POSITION by N sentences.\n"
@@ -23615,7 +23615,7 @@ msgstr ""
 "\n"
 "(forward-sentence-position POSITION N)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:forward-word-position"
 msgid ""
 "Return the position that `forward-word' moves to from POSITION by N words.\n"
@@ -23626,7 +23626,7 @@ msgstr ""
 "\n"
 "(forward-word-position POSITION N)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:frame--set-text-scale"
 msgid ""
 "Scale all the text of the screen by AMOUNT steps of 5 percent.\n"
@@ -23637,7 +23637,7 @@ msgstr ""
 "\n"
 "(frame--set-text-scale amount)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:frame--suspend"
 msgid ""
 "Suspend the editor on a terminal, or minimize the window of the screen.\n"
@@ -23648,7 +23648,7 @@ msgstr ""
 "\n"
 "(frame--suspend)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:generate-new-buffer"
 msgid ""
 "Create and return a buffer with a name based on NAME.\n"
@@ -23663,7 +23663,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 INHIBIT-BUFFER-HOOKS は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:get-buffer-create"
 msgid ""
 "Return the buffer specified by BUFFER-OR-NAME, creating a new one if needed.\n"
@@ -23678,7 +23678,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 INHIBIT-BUFFER-HOOKS は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:get-free-disk-space"
 msgid ""
 "Return the amount of free space on directory DIR's file system, like \"1.5 GiB\", or #f if it is not known.\n"
@@ -23689,7 +23689,7 @@ msgstr ""
 "\n"
 "(get-free-disk-space dir)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:get-text-property"
 msgid ""
 "Return true if the character at POSITION has the `read-only' or `invisible' property (any other PROP gives #f).\n"
@@ -23700,7 +23700,7 @@ msgstr ""
 "\n"
 "(get-text-property POSITION PROP)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:getenv"
 msgid ""
 "Get the value of environment variable VARIABLE.\n"
@@ -23715,7 +23715,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 FRAME は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:global-mark-pop"
 msgid ""
 "Pop the global mark ring and return the entry.\n"
@@ -23726,7 +23726,7 @@ msgstr ""
 "\n"
 "(global-mark-pop)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:global-minor-mode-p"
 msgid ""
 "Return #t if the minor mode NAME is on in all buffers (`line-number', `column-number', `hl-line' and so on).\n"
@@ -23737,7 +23737,7 @@ msgstr ""
 "\n"
 "(global-minor-mode-p NAME)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:grep-files"
 msgid ""
 "Search the files under DIRECTORY and return the matching lines.\n"
@@ -23748,7 +23748,7 @@ msgstr ""
 "\n"
 "(grep-files DIRECTORY)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:gui-selection-value"
 msgid ""
 "Return the text of the system clipboard.\n"
@@ -23759,7 +23759,7 @@ msgstr ""
 "\n"
 "(gui-selection-value)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:help-function-arglist"
 msgid ""
 "Return a formal argument list for the function DEF.\n"
@@ -23774,7 +23774,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 PRESERVE-NAMES は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:highlighted-regexps"
 msgid ""
 "Return the regular expressions highlighted by `hi-lock'.\n"
@@ -23785,7 +23785,7 @@ msgstr ""
 "\n"
 "(highlighted-regexps)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:indent-for-tab-op"
 msgid ""
 "Internal helper of `indent-for-tab-command'.\n"
@@ -23796,7 +23796,7 @@ msgstr ""
 "\n"
 "(indent-for-tab-op INDENT-TABS-MODE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:indent-region-op"
 msgid ""
 "Internal helper of `indent-region'.\n"
@@ -23807,7 +23807,7 @@ msgstr ""
 "\n"
 "(indent-region-op START END INDENT-TABS-MODE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:indent-sexp-op"
 msgid ""
 "Internal helper of `indent-sexp'.\n"
@@ -23818,7 +23818,7 @@ msgstr ""
 "\n"
 "(indent-sexp-op INDENT-TABS-MODE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:insert-file-contents"
 msgid ""
 "Insert contents of file FILENAME after point.\n"
@@ -23833,7 +23833,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 BEG, END, REPLACE は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:integer?"
 msgid ""
 "Return #t if OBJECT is an integer.\n"
@@ -23844,7 +23844,7 @@ msgstr ""
 "\n"
 "(integer? OBJECT)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:invisible-p"
 msgid ""
 "Return true if the character at POSITION is invisible (it has the `invisible' text property, or was hidden by `outline-flag-region').\n"
@@ -23852,7 +23852,7 @@ msgid ""
 "(invisible-p POSITION)"
 msgstr "POSITION の文字が見えないなら真を返す (`invisible' のテキストプロパティを持つか, `outline-flag-region' で隠した)."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:kbd-macro--ask"
 msgid ""
 "Ask whether the keyboard macro being executed goes on, reading a key from the keyboard (not from the macro).\n"
@@ -23865,7 +23865,7 @@ msgstr ""
 "\n"
 "(kbd-macro--ask PROMPT)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:kbd-macro-defining-p"
 msgid ""
 "Return #t while a keyboard macro is being defined.\n"
@@ -23876,7 +23876,7 @@ msgstr ""
 "\n"
 "(kbd-macro-defining-p)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:kbd-macro-last"
 msgid ""
 "Return the keys of the last keyboard macro.\n"
@@ -23887,7 +23887,7 @@ msgstr ""
 "\n"
 "(kbd-macro-last)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:key-binding"
 msgid ""
 "Return the binding for command KEY in current keymaps.\n"
@@ -23902,7 +23902,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 POSITION は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:kill-ring-length"
 msgid ""
 "Return the number of entries in the kill ring.\n"
@@ -23913,7 +23913,7 @@ msgstr ""
 "\n"
 "(kill-ring-length)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:line-marks"
 msgid ""
 "Return the positions of the lines marked by `bm-toggle' in the current buffer.\n"
@@ -23924,7 +23924,7 @@ msgstr ""
 "\n"
 "(line-marks)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:list-ref"
 msgid ""
 "Return the element of LIST at index K (counting from 0).\n"
@@ -23935,7 +23935,7 @@ msgstr ""
 "\n"
 "(list-ref LIST K)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:list?"
 msgid ""
 "Return #t if OBJECT is a proper list.\n"
@@ -23946,7 +23946,7 @@ msgstr ""
 "\n"
 "(list? OBJECT)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:local-key-binding"
 msgid ""
 "Return the name of the command bound to KEY in the local keys of the current buffer, or #f.\n"
@@ -23957,7 +23957,7 @@ msgstr ""
 "\n"
 "(local-key-binding KEY)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:local-key-commands"
 msgid ""
 "Return the names of the commands bound in the local keys of the current buffer.\n"
@@ -23968,7 +23968,7 @@ msgstr ""
 "\n"
 "(local-key-commands)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:looking-at"
 msgid ""
 "Return t if text after point matches regular expression REGEXP.\n"
@@ -23983,7 +23983,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 INHIBIT-MODIFY は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:major-mode-name"
 msgid ""
 "Return the name of the major mode of the current buffer.\n"
@@ -23994,7 +23994,7 @@ msgstr ""
 "\n"
 "(major-mode-name)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:make-directory"
 msgid ""
 "Create the directory DIR and optionally any nonexistent parent dirs.\n"
@@ -24009,7 +24009,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 PARENTS は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:make-temp-file"
 msgid ""
 "Create a temporary file.\n"
@@ -24024,7 +24024,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 SUFFIX, TEXT は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:map"
 msgid ""
 "Apply PROCEDURE to each element of LIST and return the list of results.\n"
@@ -24035,7 +24035,7 @@ msgstr ""
 "\n"
 "(map PROCEDURE LIST)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:mapatoms"
 msgid ""
 "Call FUNCTION on every symbol in OBARRAY.\n"
@@ -24050,7 +24050,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 OBARRAY は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:mark"
 msgid ""
 "Return this buffer's mark value as integer, or nil if never set.\n"
@@ -24065,7 +24065,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 FORCE は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:mark-defun-range"
 msgid ""
 "Return the range that `mark-defun' marks.\n"
@@ -24076,7 +24076,7 @@ msgstr ""
 "\n"
 "(mark-defun-range POSITION EXTEND ARG)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:marker-release"
 msgid ""
 "Release the marker MARKER so that it is no longer updated.\n"
@@ -24087,7 +24087,7 @@ msgstr ""
 "\n"
 "(marker-release MARKER)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:marker-set"
 msgid ""
 "Point the marker MARKER at POSITION.\n"
@@ -24098,7 +24098,7 @@ msgstr ""
 "\n"
 "(marker-set MARKER POSITION)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:match-data"
 msgid ""
 "Return a list of positions that record text matched by the last search.\n"
@@ -24113,7 +24113,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 INTEGERS, REUSE, RESEAT は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:message-log"
 msgid ""
 "Return the text of the `*Messages*' log.\n"
@@ -24124,7 +24124,7 @@ msgstr ""
 "\n"
 "(message-log)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:modulo"
 msgid ""
 "Return the remainder of N1 divided by N2, with the sign of N2.\n"
@@ -24135,7 +24135,7 @@ msgstr ""
 "\n"
 "(modulo N1 N2)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:newline-and-indent-op"
 msgid ""
 "Internal helper of `newline'.  Insert a newline and indent the new line, like `electric-indent-mode'.\n"
@@ -24146,7 +24146,7 @@ msgstr ""
 "\n"
 "(newline-and-indent-op INDENT-TABS-MODE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:null?"
 msgid ""
 "Return #t if OBJECT is the empty list.\n"
@@ -24157,7 +24157,7 @@ msgstr ""
 "\n"
 "(null? OBJECT)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:number->string"
 msgid ""
 "Return the decimal representation of the number N as a string.\n"
@@ -24168,7 +24168,7 @@ msgstr ""
 "\n"
 "(number->string N)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:number?"
 msgid ""
 "Return #t if OBJECT is a number.\n"
@@ -24179,7 +24179,7 @@ msgstr ""
 "\n"
 "(number? OBJECT)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:odd?"
 msgid ""
 "Return #t if the integer N is odd.\n"
@@ -24190,7 +24190,7 @@ msgstr ""
 "\n"
 "(odd? N)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:outline-flag-region"
 msgid ""
 "Hide (FLAG true) or show (FLAG false) the text between FROM and TO.\n"
@@ -24201,7 +24201,7 @@ msgstr ""
 "\n"
 "(outline-flag-region FROM TO FLAG)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:outline-invisible-p"
 msgid ""
 "Return #t if the text at POSITION is hidden by outline mode.\n"
@@ -24212,7 +24212,7 @@ msgstr ""
 "\n"
 "(outline-invisible-p POSITION)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:overlay-arrow-position"
 msgid ""
 "Return the position of the line marked with `=>' in the current buffer, or #f.\n"
@@ -24223,7 +24223,7 @@ msgstr ""
 "\n"
 "(overlay-arrow-position)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:pair?"
 msgid ""
 "Return #t if OBJECT is a pair (a cons cell).\n"
@@ -24234,7 +24234,7 @@ msgstr ""
 "\n"
 "(pair? OBJECT)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:plain-newline-and-indent-op"
 msgid ""
 "Internal helper of `newline-and-indent'.  Delete the horizontal space before point, insert a newline and indent the new line only.\n"
@@ -24245,7 +24245,7 @@ msgstr ""
 "\n"
 "(plain-newline-and-indent-op INDENT-TABS-MODE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:prin1"
 msgid ""
 "Output the printed representation of OBJECT, any Lisp object.\n"
@@ -24260,7 +24260,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 OVERRIDES は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:princ"
 msgid ""
 "Output the printed representation of OBJECT, any Lisp object.\n"
@@ -24275,7 +24275,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 PRINTCHARFUN は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:print"
 msgid ""
 "Output the printed representation of OBJECT, with newlines around it.\n"
@@ -24290,7 +24290,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 PRINTCHARFUN は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:procedure?"
 msgid ""
 "Return #t if OBJECT is a procedure.\n"
@@ -24301,7 +24301,7 @@ msgstr ""
 "\n"
 "(procedure? OBJECT)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:provide"
 msgid ""
 "Announce that FEATURE is a feature of the current Emacs.\n"
@@ -24316,7 +24316,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 SUBFEATURES は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:put-read-only-text"
 msgid ""
 "Make the text from START to END read-only, like (put-text-property START END 'read-only t), with the stickiness of the text properties.\n"
@@ -24331,7 +24331,7 @@ msgstr ""
 "\n"
 "(put-read-only-text START END [FRONT-STICKY [REAR-NONSTICKY [LAZY]]])"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:put-text-property"
 msgid ""
 "Set the `read-only' property of the text from START to END to VALUE (the other properties are not supported).\n"
@@ -24342,7 +24342,7 @@ msgstr ""
 "\n"
 "(put-text-property START END PROP VALUE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:quit-requested-p"
 msgid ""
 "Return #t if the user asked to quit (`C-g') while Lisp code was running.\n"
@@ -24353,7 +24353,7 @@ msgstr ""
 "\n"
 "(quit-requested-p)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:quotient"
 msgid ""
 "Return the integer quotient of N1 divided by N2, truncated toward zero.\n"
@@ -24364,7 +24364,7 @@ msgstr ""
 "\n"
 "(quotient N1 N2)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:read-file-string"
 msgid ""
 "Return the contents of the file FILENAME as a string.\n"
@@ -24375,7 +24375,7 @@ msgstr ""
 "\n"
 "(read-file-string FILENAME)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:recent-keys"
 msgid ""
 "Return vector of last few events, not counting those from keyboard macros.\n"
@@ -24390,7 +24390,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 INCLUDE-CMDS は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:recenter"
 msgid ""
 "Center point in selected window and maybe redisplay frame.\n"
@@ -24405,7 +24405,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 REDISPLAY は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:rectangle-mark-p"
 msgid ""
 "Return #t if the region is a rectangle (`rectangle-mark-mode').\n"
@@ -24416,7 +24416,7 @@ msgstr ""
 "\n"
 "(rectangle-mark-p)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:redisplay"
 msgid ""
 "Perform redisplay.\n"
@@ -24431,7 +24431,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 FORCE は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:regexp-match"
 msgid ""
 "Match the regular expression REGEXP against STRING and return the matched strings, or #f.\n"
@@ -24442,7 +24442,7 @@ msgstr ""
 "\n"
 "(regexp-match REGEXP STRING)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:regexp-match-positions"
 msgid ""
 "Like `regexp-match', but return the start and end positions.\n"
@@ -24453,7 +24453,7 @@ msgstr ""
 "\n"
 "(regexp-match-positions REGEXP STRING)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:remainder"
 msgid ""
 "Return the remainder of N1 divided by N2, with the sign of N1.\n"
@@ -24464,7 +24464,7 @@ msgstr ""
 "\n"
 "(remainder N1 N2)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:remove-hook"
 msgid ""
 "Remove FUNCTION from HOOK's functions.\n"
@@ -24479,7 +24479,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 LOCAL は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:remove-text-properties"
 msgid ""
 "Remove the `read-only' property of the text from START to END, when PROPS (a list like (read-only nil)) names it.\n"
@@ -24490,7 +24490,7 @@ msgstr ""
 "\n"
 "(remove-text-properties START END PROPS)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:restriction-restore"
 msgid ""
 "Restore the narrowing saved by `restriction-save'.\n"
@@ -24501,7 +24501,7 @@ msgstr ""
 "\n"
 "(restriction-restore)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:restriction-save"
 msgid ""
 "Save the narrowing of the current buffer.\n"
@@ -24512,7 +24512,7 @@ msgstr ""
 "\n"
 "(restriction-save)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:rust-grep"
 msgid ""
 "Return the lines of FILES that match the regular expression PATTERN.\n"
@@ -24523,7 +24523,7 @@ msgstr ""
 "\n"
 "(rust-grep PATTERN FILES)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:rust-regexp-quote"
 msgid ""
 "Return a regexp, in the syntax of Rust's regex (of `regexp-match' and `rust-grep'), that matches STRING literally.\n"
@@ -24534,7 +24534,7 @@ msgstr ""
 "\n"
 "(rust-regexp-quote STRING)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:rust-zgrep"
 msgid ""
 "Like `rust-grep', but expand .gz files before searching.\n"
@@ -24545,7 +24545,7 @@ msgstr ""
 "\n"
 "(rust-zgrep PATTERN FILES)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:scan-error-reason"
 msgid ""
 "Return the message of the scan error ERROR.\n"
@@ -24556,7 +24556,7 @@ msgstr ""
 "\n"
 "(scan-error-reason ERROR)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:select-window"
 msgid ""
 "Select WINDOW which must be a live window.\n"
@@ -24571,7 +24571,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 NORECORD は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set"
 msgid ""
 "Set the value of the variable SYMBOL to VALUE, and return VALUE.\n"
@@ -24582,7 +24582,7 @@ msgstr ""
 "\n"
 "(set SYMBOL VALUE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-buffer-directory"
 msgid ""
 "Set the default directory of the current buffer.\n"
@@ -24593,7 +24593,7 @@ msgstr ""
 "\n"
 "(set-buffer-directory DIRECTORY)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-buffer-minor-mode"
 msgid ""
 "Turn the minor mode NAME on (VALUE true) or off (VALUE false) in the current buffer only.\n"
@@ -24606,7 +24606,7 @@ msgstr ""
 "\n"
 "(set-buffer-minor-mode NAME VALUE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-buffer-read-only"
 msgid ""
 "Make the current buffer read-only (VALUE true) or writable (VALUE false).\n"
@@ -24617,7 +24617,7 @@ msgstr ""
 "\n"
 "(set-buffer-read-only VALUE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-buffer-undo-list"
 msgid ""
 "Set the undo list of the current buffer to LIST.\n"
@@ -24628,7 +24628,7 @@ msgstr ""
 "\n"
 "(set-buffer-undo-list LIST)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-current-prefix-arg"
 msgid ""
 "Set the prefix argument of the current command to ARG.\n"
@@ -24639,7 +24639,7 @@ msgstr ""
 "\n"
 "(set-current-prefix-arg ARG)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-deactivate-mark"
 msgid ""
 "Ask (VALUE true) or cancel (VALUE false) the deactivation of the mark after the command.\n"
@@ -24650,7 +24650,7 @@ msgstr ""
 "\n"
 "(set-deactivate-mark VALUE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-frame-font"
 msgid ""
 "Set the default font to FONT.\n"
@@ -24665,7 +24665,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 INHIBIT-CUSTOMIZE は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-global-minor-mode"
 msgid ""
 "Turn the minor mode NAME on (VALUE true) or off (VALUE false) in all buffers.\n"
@@ -24676,7 +24676,7 @@ msgstr ""
 "\n"
 "(set-global-minor-mode NAME VALUE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-inhibit-read-only"
 msgid ""
 "Let the read-only text of the current buffer be changed (VALUE true), like binding `inhibit-read-only'.\n"
@@ -24687,7 +24687,7 @@ msgstr ""
 "\n"
 "(set-inhibit-read-only VALUE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-major-mode-name"
 msgid ""
 "Set the name of the major mode of the current buffer.\n"
@@ -24698,7 +24698,7 @@ msgstr ""
 "\n"
 "(set-major-mode-name NAME)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-mark-position"
 msgid ""
 "Set the position of the mark to POSITION.\n"
@@ -24709,7 +24709,7 @@ msgstr ""
 "\n"
 "(set-mark-position POSITION)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-match-data"
 msgid ""
 "Set internal data on last search match from elements of LIST.\n"
@@ -24724,7 +24724,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 RESEAT は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-mode-line-info"
 msgid ""
 "Show TEXT in the mode line of the current buffer, after the mode.\n"
@@ -24735,7 +24735,7 @@ msgstr ""
 "\n"
 "(set-mode-line-info TEXT)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-overlay-arrow"
 msgid ""
 "Mark the line at POSITION with `=>' in the current buffer, or remove the mark with #f.\n"
@@ -24746,7 +24746,7 @@ msgstr ""
 "\n"
 "(set-overlay-arrow POSITION)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-preview-overlays"
 msgid ""
 "Show each (FROM TO STRING) of OVERLAYS in the current buffer: STRING in place of the text from FROM to TO, without changing the buffer.\n"
@@ -24757,7 +24757,7 @@ msgstr ""
 "\n"
 "(set-preview-overlays overlays)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-rectangle-mark"
 msgid ""
 "Treat the region as a rectangle (VALUE true) or as ordinary text (VALUE false).\n"
@@ -24768,7 +24768,7 @@ msgstr ""
 "\n"
 "(set-rectangle-mark VALUE)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-syntax-dialect"
 msgid ""
 "Set the syntax dialect (elisp, scheme or fundamental) of the current buffer.\n"
@@ -24779,7 +24779,7 @@ msgstr ""
 "\n"
 "(set-syntax-dialect DIALECT)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-tab-bar"
 msgid ""
 "Set the names and the current one of the tabs shown by the screen.\n"
@@ -24790,7 +24790,7 @@ msgstr ""
 "\n"
 "(set-tab-bar NAMES CURRENT)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-visited-file-modtime"
 msgid ""
 "Update buffer's recorded modification time from the visited file's time.\n"
@@ -24805,7 +24805,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 TIME-FLAG は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-window-buffer"
 msgid ""
 "Make WINDOW display BUFFER-OR-NAME.\n"
@@ -24820,7 +24820,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 KEEP-MARGINS は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-window-configuration"
 msgid ""
 "Set the configuration of windows and buffers as specified by CONFIGURATION.\n"
@@ -24835,7 +24835,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 DONT-SET-FRAME, DONT-SET-MINIWINDOW は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-window-hscroll"
 msgid ""
 "Scroll WINDOW to the left by COLUMNS columns (0 shows the whole line again).\n"
@@ -24846,7 +24846,7 @@ msgstr ""
 "\n"
 "(set-window-hscroll WINDOW COLUMNS)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:split-root-window"
 msgid ""
 "Split the root window of the frame in two.\n"
@@ -24857,7 +24857,7 @@ msgstr ""
 "\n"
 "(split-root-window DIRECTION)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:split-string"
 msgid ""
 "Split STRING into substrings bounded by matches for SEPARATORS.\n"
@@ -24872,7 +24872,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 OMIT-NULLS, TRIM は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:split-window"
 msgid ""
 "Make a new window adjacent to WINDOW.\n"
@@ -24887,7 +24887,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 SIZE, SIDE, PIXELWISE は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string->number"
 msgid ""
 "Return the number STRING denotes, or #f if it is not a number.\n"
@@ -24898,7 +24898,7 @@ msgstr ""
 "\n"
 "(string->number STRING)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string->symbol"
 msgid ""
 "Return the symbol whose name is STRING.\n"
@@ -24909,7 +24909,7 @@ msgstr ""
 "\n"
 "(string->symbol STRING)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string->utf8"
 msgid ""
 "Return the UTF-8 bytes of STRING as a list of integers.\n"
@@ -24920,7 +24920,7 @@ msgstr ""
 "\n"
 "(string->utf8 STRING)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-append"
 msgid ""
 "Return the concatenation of the STRINGS.\n"
@@ -24931,7 +24931,7 @@ msgstr ""
 "\n"
 "(string-append &rest STRINGS)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-downcase"
 msgid ""
 "Return STRING converted to lower case.\n"
@@ -24942,7 +24942,7 @@ msgstr ""
 "\n"
 "(string-downcase STRING)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-length"
 msgid ""
 "Return the number of characters in STRING.\n"
@@ -24953,7 +24953,7 @@ msgstr ""
 "\n"
 "(string-length STRING)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-match--op"
 msgid ""
 "Internal helper of `string-match'.\n"
@@ -24964,7 +24964,7 @@ msgstr ""
 "\n"
 "(string-match--op REGEXP STRING START)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-prefix?"
 msgid ""
 "Return #t if STRING begins with PREFIX.\n"
@@ -24975,7 +24975,7 @@ msgstr ""
 "\n"
 "(string-prefix? PREFIX STRING)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-suffix?"
 msgid ""
 "Return #t if STRING ends with SUFFIX.\n"
@@ -24986,7 +24986,7 @@ msgstr ""
 "\n"
 "(string-suffix? SUFFIX STRING)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-trim"
 msgid ""
 "Trim STRING of leading and trailing strings matching TRIM-LEFT and TRIM-RIGHT.\n"
@@ -25001,7 +25001,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 TRIM-LEFT, TRIM-RIGHT は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-upcase"
 msgid ""
 "Return STRING converted to upper case.\n"
@@ -25012,7 +25012,7 @@ msgstr ""
 "\n"
 "(string-upcase STRING)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-width"
 msgid ""
 "Return width of STRING in columns when displayed in the current buffer.\n"
@@ -25027,7 +25027,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 FROM, TO は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string<?"
 msgid ""
 "Return #t if the string A sorts before B.\n"
@@ -25038,7 +25038,7 @@ msgstr ""
 "\n"
 "(string<? A B)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string=?"
 msgid ""
 "Return #t if the strings are equal.\n"
@@ -25049,7 +25049,7 @@ msgstr ""
 "\n"
 "(string=? A B)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string?"
 msgid ""
 "Return #t if OBJECT is a string.\n"
@@ -25060,7 +25060,7 @@ msgstr ""
 "\n"
 "(string? OBJECT)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:substitute-command-keys"
 msgid ""
 "Replace the key descriptions in STRING, as in documentation strings.\n"
@@ -25073,7 +25073,7 @@ msgstr ""
 "\\\\[COMMAND] は, COMMAND を動かすキーになる. キーが無ければ \"M-x COMMAND\" になる.\n"
 "\\\\<MAP> は取り除き, \\\\= は次の 1 文字をそのまま残す."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:symbol->string"
 msgid ""
 "Return the name of SYMBOL as a string.\n"
@@ -25084,7 +25084,7 @@ msgstr ""
 "\n"
 "(symbol->string SYMBOL)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:symbol?"
 msgid ""
 "Return #t if OBJECT is a symbol.\n"
@@ -25095,7 +25095,7 @@ msgstr ""
 "\n"
 "(symbol? OBJECT)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:syntax-class-at"
 msgid ""
 "Return the syntax class of the character at POSITION.\n"
@@ -25106,7 +25106,7 @@ msgstr ""
 "\n"
 "(syntax-class-at POSITION)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:syntax-dialect"
 msgid ""
 "Return the syntax dialect of the current buffer.\n"
@@ -25117,7 +25117,7 @@ msgstr ""
 "\n"
 "(syntax-dialect)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:terpri"
 msgid ""
 "Output a newline to stream PRINTCHARFUN.\n"
@@ -25132,7 +25132,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 ENSURE は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:text-scale--amount"
 msgid ""
 "Return the number of steps by which the text of the current buffer is scaled.\n"
@@ -25143,7 +25143,7 @@ msgstr ""
 "\n"
 "(text-scale--amount)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:text-scale--set"
 msgid ""
 "Scale the text of the current buffer by AMOUNT steps.\n"
@@ -25154,7 +25154,7 @@ msgstr ""
 "\n"
 "(text-scale--set amount)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:toggle-line-mark"
 msgid ""
 "Mark the line of POSITION, or remove its mark.  Return #t if it is now marked.\n"
@@ -25165,7 +25165,7 @@ msgstr ""
 "\n"
 "(toggle-line-mark POSITION)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:toggle-project-tree"
 msgid ""
 "Show or hide the project tree of the screen.\n"
@@ -25180,7 +25180,7 @@ msgstr ""
 "\n"
 "(toggle-project-tree [mode [directory]])"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:token-spans"
 msgid ""
 "Return the syntax highlighting spans of the current buffer.\n"
@@ -25191,7 +25191,7 @@ msgstr ""
 "\n"
 "(token-spans)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:translate-message"
 msgid ""
 "Return STRING translated into the language of `message-language'.\n"
@@ -25204,7 +25204,7 @@ msgstr ""
 "\n"
 "(translate-message STRING)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:unicode-character-names"
 msgid ""
 "Return the names of the Unicode characters, in lower case.\n"
@@ -25217,7 +25217,7 @@ msgstr ""
 "\n"
 "(unicode-character-names)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:up-list-position"
 msgid ""
 "Return the position that `up-list' moves to from POSITION by N levels.\n"
@@ -25228,7 +25228,7 @@ msgstr ""
 "\n"
 "(up-list-position POSITION N)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:verify-visited-file-modtime"
 msgid ""
 "Return t if last mod time of BUF's visited file matches what BUF records.\n"
@@ -25243,7 +25243,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 BUF は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:where-is-internal"
 msgid ""
 "Return list of keys that invoke DEFINITION.\n"
@@ -25258,7 +25258,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 NO-REMAP は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-balance"
 msgid ""
 "Make all the windows of the frame the same size.\n"
@@ -25269,7 +25269,7 @@ msgstr ""
 "\n"
 "(window-balance)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-body-height"
 msgid ""
 "Return the height of WINDOW's text area.\n"
@@ -25284,7 +25284,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 WINDOW, PIXELWISE は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-display-created-p"
 msgid ""
 "Return #t if `display-buffer' split WINDOW off and it still shows that buffer.\n"
@@ -25297,7 +25297,7 @@ msgstr ""
 "\n"
 "(window-display-created-p WINDOW)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-edges"
 msgid ""
 "Return a list of the edge distances of WINDOW.\n"
@@ -25312,7 +25312,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 BODY, ABSOLUTE, PIXELWISE は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-forget-prev-buffer"
 msgid ""
 "Remove the buffer NAME from the buffers WINDOW showed before.\n"
@@ -25323,7 +25323,7 @@ msgstr ""
 "\n"
 "(window-forget-prev-buffer WINDOW NAME)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-hscroll"
 msgid ""
 "Return how many columns WINDOW is scrolled to the left (0 if it is not scrolled).\n"
@@ -25334,7 +25334,7 @@ msgstr ""
 "\n"
 "(window-hscroll WINDOW)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-next-buffers"
 msgid ""
 "Return the names of the buffers WINDOW can go forward to with `next-buffer', nearest first.\n"
@@ -25345,7 +25345,7 @@ msgstr ""
 "\n"
 "(window-next-buffers WINDOW)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-prev-buffers"
 msgid ""
 "Return the names of the buffers WINDOW showed before, newest first.\n"
@@ -25356,7 +25356,7 @@ msgstr ""
 "\n"
 "(window-prev-buffers WINDOW)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-resize"
 msgid ""
 "Resize WINDOW vertically by DELTA lines.\n"
@@ -25371,7 +25371,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 IGNORE, PIXELWISE は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-screen-list"
 msgid ""
 "Return the list of the windows in the order of the screen, from the top and left.\n"
@@ -25382,7 +25382,7 @@ msgstr ""
 "ウィンドウの一覧を, 画面の順 (上と左から) で返す.\n"
 "`window-list' の内部の助け."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-show-history-buffer"
 msgid ""
 "Show the buffer NAME in WINDOW from its history, without changing the order of `buffer-list'.\n"
@@ -25395,7 +25395,7 @@ msgstr ""
 "\n"
 "(window-show-history-buffer WINDOW NAME FORWARD)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-total-height"
 msgid ""
 "Return the height of window WINDOW in lines.\n"
@@ -25410,7 +25410,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 ROUND は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-total-width"
 msgid ""
 "Return the total width of window WINDOW in columns.\n"
@@ -25425,7 +25425,7 @@ msgstr ""
 "\n"
 "Emacs と違い, 引数 ROUND は使えない."
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:write-file-string"
 msgid ""
 "Write STRING to the file FILENAME.\n"
@@ -25436,7 +25436,7 @@ msgstr ""
 "\n"
 "(write-file-string FILENAME STRING)"
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:zero?"
 msgid ""
 "Return #t if the number N is zero.\n"
@@ -25447,17 +25447,17 @@ msgstr ""
 "\n"
 "(zero? N)"
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:*"
 msgid "Return product of any number of arguments, which are numbers or markers."
 msgstr "任意の個数の引数 (数かマーカー) の積を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:+"
 msgid "Return sum of any number of arguments, which are numbers or markers."
 msgstr "任意の個数の引数 (数かマーカー) の和を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:-"
 msgid ""
 "Negate number or subtract numbers or markers and return the result.\n"
@@ -25467,7 +25467,7 @@ msgstr ""
 "数かマーカーを引いて, 結果を返す.\n"
 "引数が 1 つなら, 符号を変える. 2 つ以上なら, 最初の引数から残りを全て引く."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:/"
 msgid ""
 "Divide number by divisors and return the result.\n"
@@ -25480,37 +25480,37 @@ msgstr ""
 "引数が 1 つなら, 1 をその引数で割る.\n"
 "引数は, 数かマーカー."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:<"
 msgid "Return t if each arg (a number or marker), is less than the next arg."
 msgstr "各引数 (数かマーカー) が, 次の引数より小さければ t を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:<="
 msgid "Return t if each arg (a number or marker) is less than or equal to the next."
 msgstr "各引数 (数かマーカー) が, 次の引数以下なら t を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:="
 msgid "Return t if args, all numbers or markers, are equal."
 msgstr "引数 (全て数かマーカー) が全て等しければ t を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:>"
 msgid "Return t if each arg (a number or marker) is greater than the next arg."
 msgstr "各引数 (数かマーカー) が, 次の引数より大きければ t を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:>="
 msgid "Return t if each arg (a number or marker) is greater than or equal to the next."
 msgstr "各引数 (数かマーカー) が, 次の引数以上なら t を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:abs"
 msgid "Return the absolute value of ARG."
 msgstr "ARG の絶対値を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:add-hook"
 msgid ""
 "Add to the value of HOOK the function FUNCTION.\n"
@@ -25556,7 +25556,7 @@ msgstr ""
 "\n"
 "FUNCTION は, 正しい関数ならなんでもよいが, ラムダ式でなく関数の記号を使うのを勧める. 記号を使えば, 関数を編集しても, 関数が再び加わらない. ラムダ式を使うと, `add-hook' と `remove-hook' を実行するときの性能にも悪い影響があることがある."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:append"
 msgid ""
 "Concatenate all the arguments and make the result a list.\n"
@@ -25579,7 +25579,7 @@ msgstr ""
 "\n"
 "例外として, 最後以外の引数が全て nil で, 最後の引数がリストでなければ, 返す値は, リストでなく, その最後の引数そのもの."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:apply"
 msgid ""
 "Call FUNCTION with our remaining args, using our last arg as list of args.\n"
@@ -25593,7 +25593,7 @@ msgstr ""
 "引数が 1 つなら, その最初の要素を, 残りの要素を引数にして呼ぶ.\n"
 "たとえば, (apply \\='+ 1 2 \\='(3 4)) は 10 を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:backward-prefix-chars"
 msgid ""
 "Move point backward over any number of chars with prefix syntax.\n"
@@ -25603,7 +25603,7 @@ msgstr ""
 "前置の構文を持つ文字の上を, いくつでも, ポイントを後ろへ動かす.\n"
 "式の前置の構文クラス (\\=') の文字と, 前置の構文フラグ (p) を持つ文字を含む."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:bobp"
 msgid ""
 "Return t if point is at the beginning of the buffer.\n"
@@ -25612,12 +25612,12 @@ msgstr ""
 "ポイントがバッファの先頭なら t を返す.\n"
 "バッファがナローイングされていれば, ナローイングした部分の先頭."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:bolp"
 msgid "Return t if point is at the beginning of a line."
 msgstr "ポイントが行頭なら t を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:boundp"
 msgid ""
 "Return t if SYMBOL's value is not void.\n"
@@ -25627,7 +25627,7 @@ msgstr ""
 "SYMBOL の値が void でなければ t を返す.\n"
 "`lexical-binding' が有効なとき, これは, 字句の範囲の外の, 大域の値を指す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:browse-url"
 msgid ""
 "Open URL using a configurable method.\n"
@@ -25663,7 +25663,7 @@ msgstr ""
 "\n"
 "ARGS を省くと, 既定では `browse-url-new-window-flag' を ARGS として渡す. 対話的には, 前置引数を ARGS として渡す. `browse-url-new-window-flag' が nil でなければ, 前置引数を反転する."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:buffer-file-name"
 msgid ""
 "Return name of file BUFFER is visiting, or nil if none.\n"
@@ -25672,7 +25672,7 @@ msgstr ""
 "BUFFER が訪れているファイルの名前を返す. 無ければ nil を返す.\n"
 "引数が無いか nil なら, 今のバッファを使う."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:buffer-modified-p"
 msgid ""
 "Return non-nil if BUFFER was modified since its file was last read or saved.\n"
@@ -25686,7 +25686,7 @@ msgstr ""
 "\n"
 "変更の後に BUFFER を自動保存していれば, 記号 `autosaved' を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:buffer-name"
 msgid ""
 "Return the name of BUFFER, as a string.\n"
@@ -25697,12 +25697,12 @@ msgstr ""
 "BUFFER の既定は今のバッファ.\n"
 "BUFFER が殺されていれば nil を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:buffer-narrowed-p"
 msgid "Return non-nil if the current buffer is narrowed."
 msgstr "今のバッファがナローイングされていれば, nil でない値を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:buffer-string"
 msgid ""
 "Return the contents of the current buffer as a string.\n"
@@ -25719,7 +25719,7 @@ msgstr ""
 "この関数は, バッファのその部分のテキストプロパティを, 結果の文字列に写す.\n"
 "テキストプロパティが要らなければ, `buffer-substring-no-properties' を使う."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:buffer-substring"
 msgid ""
 "Return the contents of part of the current buffer as a string.\n"
@@ -25738,22 +25738,22 @@ msgstr ""
 "この関数は, バッファのその部分のテキストプロパティを, 結果の文字列に写す.\n"
 "テキストプロパティが要らなければ, `buffer-substring-no-properties' を使う."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:caar"
 msgid "Return the car of the car of X."
 msgstr "X の car の car を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:caddr"
 msgid "Return the `car' of the `cdr' of the `cdr' of X."
 msgstr "X の cdr の cdr の `car' を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:cadr"
 msgid "Return the car of the cdr of X."
 msgstr "X の cdr の car を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:car"
 msgid ""
 "Return the car of LIST.  If LIST is nil, return nil.\n"
@@ -25767,17 +25767,17 @@ msgstr ""
 "\n"
 "car, cdr, cons, リストなど, 基本の Lisp の考え方は, Info の `(elisp)Cons Cells' を参照."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:cdar"
 msgid "Return the cdr of the car of X."
 msgstr "X の car の cdr を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:cddr"
 msgid "Return the cdr of the cdr of X."
 msgstr "X の cdr の cdr を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:cdr"
 msgid ""
 "Return the cdr of LIST.  If LIST is nil, return nil.\n"
@@ -25791,7 +25791,7 @@ msgstr ""
 "\n"
 "cdr, car, cons, リストなど, 基本の Lisp の考え方は, Info の `(elisp)Cons Cells' を参照."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:char-after"
 msgid ""
 "Return character in current buffer at position POS.\n"
@@ -25802,7 +25802,7 @@ msgstr ""
 "POS は整数かマーカーで, 既定はポイント.\n"
 "POS が範囲の外なら nil を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:char-before"
 msgid ""
 "Return character in current buffer preceding position POS.\n"
@@ -25813,7 +25813,7 @@ msgstr ""
 "POS は整数かマーカーで, 既定はポイント.\n"
 "POS が範囲の外なら nil を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:char-syntax"
 msgid ""
 "Return the syntax code of CHARACTER, described by a character.\n"
@@ -25833,12 +25833,12 @@ msgstr ""
 "\n"
 "バッファの中の文字の構文を知りたいなら, この関数は, たぶん正しくない. `syntax-table' のテキストプロパティを考えに入れられないため. 代わりに `syntax-after' を使うこと."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:char-to-string"
 msgid "Convert arg CHAR to a string containing that character."
 msgstr "引数 CHAR を, その文字だけの文字列にして返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:completing-read"
 msgid ""
 "Read a string in the minibuffer, with completion.\n"
@@ -25940,17 +25940,17 @@ msgstr ""
 "\n"
 "`completing-read-function' も参照."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:cons"
 msgid "Create a new cons, give it CAR and CDR as components, and return it."
 msgstr "新しい cons を作り, CAR と CDR を要素に入れて返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:current-buffer"
 msgid "Return the current buffer as a Lisp object."
 msgstr "今のバッファを, Lisp のオブジェクトで返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:current-column"
 msgid ""
 "Return the horizontal position of point.  Beginning of line is column 0.\n"
@@ -25974,7 +25974,7 @@ msgstr ""
 "行が見えるか (`selective-display' が t のとき) は関係ない. ただし `selective-display' が t のとき, ^M は行末として扱う.\n"
 "`invisible' プロパティを持つ文字列は, `buffer-invisibility-spec' で省略記号に置き換えると指定していなければ, 幅 0 とする."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:current-time"
 msgid ""
 "Return the current time, as the number of seconds since 1970-01-01 00:00:00.\n"
@@ -25994,7 +25994,7 @@ msgstr ""
 "\n"
 "`current-time-list' の値にかかわらず, 特定の形の時刻が欲しいときは `time-convert' を使う."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:date-to-time"
 msgid ""
 "Parse a string DATE that represents a date-time and return a time value.\n"
@@ -26005,7 +26005,7 @@ msgstr ""
 "DATE は, `parse-time-string' が読める形のどれか.\n"
 "DATE にタイムゾーンが無ければ, GMT とする."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:define-error"
 msgid ""
 "Define NAME as a new error signal.\n"
@@ -26018,7 +26018,7 @@ msgstr ""
 "MESSAGE は, このエラーが, `condition-case' に捕まらずにシグナルされたとき, エコーエリアに出す文字列.\n"
 "PARENT は, 継承するシグナルか, そのリスト. 既定は `error'."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:delete-region"
 msgid ""
 "Delete the text between START and END.\n"
@@ -26029,7 +26029,7 @@ msgstr ""
 "対話的に呼ぶと, ポイントとマークの間のリージョンを消す.\n"
 "このコマンドは, キルリングを変えずに, バッファの文字列を消す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:ding"
 msgid ""
 "Beep, or flash the screen.\n"
@@ -26039,7 +26039,7 @@ msgstr ""
 "ベルを鳴らすか, 画面を光らせる.\n"
 "引数が無いときは, 実行中のキーボードマクロも終わらせる."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:documentation"
 msgid ""
 "Return the documentation string of FUNCTION.\n"
@@ -26049,7 +26049,7 @@ msgstr ""
 "FUNCTION のドキュメントの文字列を返す.\n"
 "2 つ目の引数 RAW が nil でなければ, `substitute-command-keys' を通さない."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:documentation-property"
 msgid ""
 "Return the documentation string that is SYMBOL's PROP property.\n"
@@ -26065,7 +26065,7 @@ msgstr ""
 "\n"
 "`get' と違い, `etc/DOC' ファイルに入れた文字列を参照でき, 文字列でないドキュメントのプロパティを評価する."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:eobp"
 msgid ""
 "Return t if point is at the end of the buffer.\n"
@@ -26074,7 +26074,7 @@ msgstr ""
 "ポイントがバッファの終わりなら t を返す.\n"
 "バッファがナローイングされていれば, ナローイングした部分の終わり."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:eolp"
 msgid ""
 "Return t if point is at the end of a line.\n"
@@ -26083,12 +26083,12 @@ msgstr ""
 "ポイントが行末なら t を返す.\n"
 "「行末」には, ポイントがバッファの終わりにある場合も入る."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:eq"
 msgid "Return t if the two args are the same Lisp object."
 msgstr "2 つの引数が同じ Lisp のオブジェクトなら t を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:equal"
 msgid ""
 "Return t if two Lisp objects have similar structure and contents.\n"
@@ -26107,7 +26107,7 @@ msgstr ""
 "(等しくしたければ `=' を使う.)\n"
 "記号は, 完全に一致しなければならない."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:error"
 msgid ""
 "Signal an error, making a message by passing ARGS to `format-message'.\n"
@@ -26138,7 +26138,7 @@ msgstr ""
 "\n"
 "表示するエラーメッセージの見かけを変えるには, 変数 `command-error-function' を使える."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:error-message-string"
 msgid ""
 "Convert an error value (ERROR-SYMBOL . DATA) to an error message.\n"
@@ -26148,7 +26148,7 @@ msgstr ""
 "エラーの値 (ERROR-SYMBOL . DATA) を, エラーのメッセージにする.\n"
 "メッセージの作り方は, Info の `(elisp)Definition of signal' を参照."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:ert-run-tests-batch"
 msgid ""
 "Run the tests specified by SELECTOR, printing results to the terminal.\n"
@@ -26168,7 +26168,7 @@ msgstr ""
 "\n"
 "stats のオブジェクトを返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:ert-run-tests-batch-and-exit"
 msgid ""
 "Like `ert-run-tests-batch', but exits Emacs when done.\n"
@@ -26183,7 +26183,7 @@ msgstr ""
 "終了のステータスは, 全ての結果が期待どおりなら 0, 期待と違う結果があれば 1,\n"
 "テストの外のエラー (SELECTOR が正しくない, テストを動かす部分のバグなど) を見つけたら 2."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:expand-file-name"
 msgid ""
 "Convert filename NAME to absolute, and canonicalize it.\n"
@@ -26234,12 +26234,12 @@ msgstr ""
 "\n"
 "技術的な理由で, この関数は, ルートのディレクトリでは, 正しいが直感に合わない結果を返すことがある. たとえば, (expand-file-name \"..\" \"/\") は \"/..\" を返す. このため, ファイルシステムの木をたどるには, (expand-file-name \"..\" dirname) でなく, (directory-file-name (file-name-directory dirname)) を使うこと. 注意: この例の DIRNAME は, ルートのディレクトリでない限り, スラッシュで終わらせないこと."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:fboundp"
 msgid "Return t if SYMBOL's function definition is not nil."
 msgstr "SYMBOL の関数の定義が nil でなければ t を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:file-newer-than-file-p"
 msgid ""
 "Return t if file FILE1 is newer than file FILE2.\n"
@@ -26251,7 +26251,7 @@ msgstr ""
 "FILE1 が無ければ nil を返し, FILE2 が無ければ t を返す.\n"
 "どちらもあれば, 最後の更新の時刻を比べる."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:format"
 msgid ""
 "Format a string out of a format-string and arguments.\n"
@@ -26363,7 +26363,7 @@ msgstr ""
 "\n"
 "テキストプロパティがあれば, 書式の文字列から, 作った文字列に写す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:forward-comment"
 msgid ""
 "Move forward across up to COUNT comments.  If COUNT is negative, move backward.\n"
@@ -26377,7 +26377,7 @@ msgstr ""
 "ポイントは, 走査が止まった所に置く.\n"
 "期待どおり COUNT 個のコメントがあり, その間が空白だけなら t を返す. そうでなければ nil を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:forward-line"
 msgid ""
 "Move N lines forward (backward if N is negative).\n"
@@ -26406,7 +26406,7 @@ msgstr ""
 "\n"
 "例外: N が正のとき, バッファの終わり (または見える部分の終わり) の空でない行は, (返す値の上では) 1 行動いたと数える. つまり, 次の行が無くて, その行頭へ行けなくても, この関数はポイントをその行の終わりへ動かし, 1 行越えたと数える."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:generate-new-buffer-name"
 msgid ""
 "Return a string that is the name of no existing buffer based on NAME.\n"
@@ -26427,7 +26427,7 @@ msgstr ""
 "\n"
 "NAME が空白で始まる (普通はユーザーに見えないバッファ) とき, そのバッファがすでにあれば, 使われていないバッファを速く見つけるため, 先に乱数を NAME の終わりに足す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:get-buffer"
 msgid ""
 "Return the buffer named BUFFER-OR-NAME.\n"
@@ -26439,7 +26439,7 @@ msgstr ""
 "BUFFER-OR-NAME は, 文字列かバッファ. 文字列で, その名前のバッファが無ければ nil を返す.\n"
 "BUFFER-OR-NAME がバッファなら, そのまま返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:global-set-key"
 msgid ""
 "Give KEY a global binding as COMMAND.\n"
@@ -26464,7 +26464,7 @@ msgstr ""
 "\n"
 "KEY が今のバッファでローカルに割り当てられていると, そのローカルの割り当てが, この関数で付けたグローバルの割り当てを隠し続ける."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:gui-set-selection"
 msgid ""
 "Make an X selection of type TYPE and value DATA.\n"
@@ -26509,7 +26509,7 @@ msgstr ""
 "\n"
 "MS-Windows では, Emacs が設定した第一選択と第二選択は, ほかのプログラムから使えないので注意."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:insert"
 msgid ""
 "Insert the arguments, either strings or characters, at point.\n"
@@ -26536,7 +26536,7 @@ msgstr ""
 "\n"
 "バイナリのデータを扱うとき, ユニバイトの文字列をマルチバイトのバッファに入れても, 元のバイトを保つ必要があることがある. その場合は, 文字列に, 符号化方式 `no-conversion' で `decode-coding-string' を使い, 結果を入れる."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:insert-before-markers"
 msgid ""
 "Insert strings or characters at point, relocating markers after the text.\n"
@@ -26559,7 +26559,7 @@ msgstr ""
 "\n"
 "入れる位置でオーバーレイが始まっていれば, 入れた文字列はオーバーレイの外になる. 空でないオーバーレイが入れる位置で終わっていれば, 入れた文字列はそのオーバーレイの中になる."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:insert-for-yank"
 msgid ""
 "Insert STRING at point for the `yank' command.\n"
@@ -26576,7 +26576,7 @@ msgstr ""
 "\n"
 "また, 文字列を `yank-transform-functions' に通す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:length"
 msgid ""
 "Return the length of vector, list or string SEQUENCE.\n"
@@ -26598,7 +26598,7 @@ msgstr ""
 "\n"
 "リストの長さを (小さい) 数と比べるために求めるなら, `length<', `length>', `length=' の方が速いことがある."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:line-beginning-position"
 msgid ""
 "Return the position of the first character in the current line/field.\n"
@@ -26622,7 +26622,7 @@ msgstr ""
 "\n"
 "この関数はポイントを動かさない."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:line-end-position"
 msgid ""
 "Return the position of the last character in the current line/field.\n"
@@ -26650,7 +26650,7 @@ msgstr ""
 "\n"
 "この関数はポイントを動かさない."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:list"
 msgid ""
 "Return a newly created list with specified arguments as elements.\n"
@@ -26659,7 +26659,7 @@ msgstr ""
 "指定した引数を要素にした, 新しいリストを返す.\n"
 "引数は, 0 個を含め, いくつでもよい."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:load"
 msgid ""
 "Execute a file of Lisp code named FILE.\n"
@@ -26728,7 +26728,7 @@ msgstr ""
 "\n"
 "ファイルがあって, 正しく読み込めれば t を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:local-set-key"
 msgid ""
 "Give KEY a local binding as COMMAND.\n"
@@ -26752,12 +26752,12 @@ msgstr ""
 "\n"
 "割り当ては, 今のバッファのローカルのマップに入る. 多くの場合, このマップは, 同じメジャーモードの他のバッファと共有する."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:marker-position"
 msgid "Return the position of MARKER, or nil if it points nowhere."
 msgstr "MARKER の位置を返す. どこも指していなければ nil を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:match-beginning"
 msgid ""
 "Return position of start of text matched by last search.\n"
@@ -26777,7 +26777,7 @@ msgstr ""
 "\n"
 "最後の検索が失敗したときの返す値は決まっていない."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:match-end"
 msgid ""
 "Return position of end of text matched by last search.\n"
@@ -26797,7 +26797,7 @@ msgstr ""
 "\n"
 "最後の検索が失敗したときの返す値は決まっていない."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:match-string"
 msgid ""
 "Return the string of text matched by the previous search or regexp operation.\n"
@@ -26828,7 +26828,7 @@ msgstr ""
 "\n"
 "Emacs の多くの関数が合致のデータを変えるので, この関数は, 正規表現を検索した関数の「すぐ近く」で呼ぶこと. 特に, 対話的に `M-: (looking-at \"[0-9]\") RET' に続けて `M-: (match-string 0) RET' を実行しても, ほとんど意味がない. Emacs のコマンドループが合致のデータを変えることがあるため."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:match-substitute-replacement"
 msgid ""
 "Return REPLACEMENT as it will be inserted by `replace-match'.\n"
@@ -26841,7 +26841,7 @@ msgstr ""
 "つまり, `\\&' や `\\N' の形の後方参照を全て, 最後の検索で合った文字列に置き換える.\n"
 "省ける引数 FIXEDCASE, LITERAL, STRING, SUBEXP の意味は, `replace-match' と同じ."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:max"
 msgid ""
 "Return largest of all the arguments (which must be numbers or markers).\n"
@@ -26850,7 +26850,7 @@ msgstr ""
 "全ての引数 (数かマーカー) のうち, 最大のものを返す.\n"
 "値は常に数で, マーカーは数に直す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:member"
 msgid ""
 "Return non-nil if ELT is an element of LIST.  Comparison done with `equal'.\n"
@@ -26859,7 +26859,7 @@ msgstr ""
 "ELT が LIST の要素なら, nil でない値を返す. 比べるのは `equal'.\n"
 "値は, car が ELT になる LIST の残り (末尾)."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:message"
 msgid ""
 "Display a message at the bottom of the screen.\n"
@@ -26895,7 +26895,7 @@ msgstr ""
 "\n"
 "最初の引数が nil か空の文字列なら, 今あるメッセージを消す. これでミニバッファの内容が見える. `current-message' も参照."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:min"
 msgid ""
 "Return smallest of all the arguments (which must be numbers or markers).\n"
@@ -26904,7 +26904,7 @@ msgstr ""
 "全ての引数 (数かマーカー) のうち, 最小のものを返す.\n"
 "値は常に数で, マーカーは数に直す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:move-to-window-line"
 msgid ""
 "Position point relative to window.\n"
@@ -26924,17 +26924,17 @@ msgstr ""
 "\n"
 "値は, ウィンドウの上から数えた, 動いた先の画面の行."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:not"
 msgid "Return t if OBJECT is nil, and return nil otherwise."
 msgstr "OBJECT が nil なら t を返し, そうでなければ nil を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:null"
 msgid "Return t if OBJECT is nil, and return nil otherwise."
 msgstr "OBJECT が nil なら t を返し, そうでなければ nil を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:point"
 msgid ""
 "Return value of point, as an integer.\n"
@@ -26943,12 +26943,12 @@ msgstr ""
 "ポイントの値を整数で返す.\n"
 "バッファの先頭の位置は (point-min)."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:point-marker"
 msgid "Return value of point, as a marker object."
 msgstr "ポイントの値を, マーカーのオブジェクトで返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:point-max"
 msgid ""
 "Return the maximum permissible value of point in the current buffer.\n"
@@ -26958,7 +26958,7 @@ msgstr ""
 "今のバッファで, ポイントが取れる最大の値を返す.\n"
 "これは (1+ (buffer-size)). ナローイングが効いていれば, それより小さい."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:point-min"
 msgid ""
 "Return the minimum permissible value of point in the current buffer.\n"
@@ -26967,7 +26967,7 @@ msgstr ""
 "今のバッファで, ポイントが取れる最小の値を返す.\n"
 "ナローイングが無ければ 1."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:pop-mark"
 msgid ""
 "Pop off mark ring into the buffer's actual mark.\n"
@@ -26976,7 +26976,7 @@ msgstr ""
 "マークリングから取り出して, そのバッファの本当のマークにする.\n"
 "ポイントは動かさない. マークリングが空なら何もしない."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:prefix-numeric-value"
 msgid ""
 "Return numeric meaning of raw prefix argument RAW.\n"
@@ -26987,7 +26987,7 @@ msgstr ""
 "生の前置引数は, `(interactive \"P\")' で得るもの.\n"
 "数としての意味は, `(interactive \"p\")' で得るもの."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:primitive-undo"
 msgid ""
 "Undo N records from the front of the list LIST.\n"
@@ -26996,7 +26996,7 @@ msgstr ""
 "リスト LIST の前から N 個の記録を元に戻す.\n"
 "リストの残りを返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:push-mark"
 msgid ""
 "Set mark at LOCATION (point, by default) and push old mark on mark ring.\n"
@@ -27017,7 +27017,7 @@ msgstr ""
 "\n"
 "Transient Mark モードでは, 省ける 3 つ目の引数 ACTIVATE が nil でなければ, マークを有効にする."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:random"
 msgid ""
 "Return a pseudo-random integer.\n"
@@ -27037,7 +27037,7 @@ msgstr ""
 "\n"
 "詳しくは, Info の `(elisp)Random Numbers' を参照."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:re-search-backward"
 msgid ""
 "Search backward from point for regular expression REGEXP.\n"
@@ -27057,7 +27057,7 @@ msgstr ""
 "後ろへ探すと, 思ったより短く合うことがある. REGEXP は, 前向きに照合するため.\n"
 "詳しくは, Info の `(elisp) re-search-backward' を参照."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:re-search-forward"
 msgid ""
 "Search forward from point for regular expression REGEXP.\n"
@@ -27096,7 +27096,7 @@ msgstr ""
 "\n"
 "関数 `match-beginning', `match-end', `match-string', `replace-match' も参照."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:read"
 msgid ""
 "Read one Lisp expression as text from STREAM, return as Lisp object.\n"
@@ -27120,7 +27120,7 @@ msgstr ""
 " 文字列 (先頭から文字を取る)\n"
 " t (ミニバッファで 1 行読んで使う. バッチモードでは標準入力から読む)."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:read-file-name"
 msgid ""
 "Read a file name, prompting with PROMPT and completing in directory DIR.\n"
@@ -27213,7 +27213,7 @@ msgstr ""
 "\n"
 "`read-file-name-completion-ignore-case' と `read-file-name-function' も参照."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:read-key"
 msgid ""
 "Read a key from the keyboard, return the event thus read.\n"
@@ -27248,7 +27248,7 @@ msgstr ""
 "\n"
 "省ける引数 DISABLE-FALLBACKS が nil でなければ, 普通 `read-key-sequence' が行う, 割り当てが無いときの代わりの動き (マウスのボタンを押した事象を捨てるなど) を全て無効にする. `read-key' は, `read-key-sequence' を呼ぶ間, 一時的に全ての割り当てを外すので, たいていはこうしたいはず. nil か省いたときに無効にするのは, 最後の事象を小文字にする代わりの動きだけ."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:read-string"
 msgid ""
 "Read and return a string from the minibuffer, prompting with PROMPT.\n"
@@ -27288,12 +27288,12 @@ msgstr ""
 "\n"
 "5 つ目の引数 INHERIT-INPUT-METHOD が nil でなければ, ミニバッファは, 今の入力メソッドと, `enable-multibyte-characters' の設定を引き継ぐ."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:regexp-quote"
 msgid "Return a regexp string which matches exactly STRING and nothing else."
 msgstr "STRING だけに厳密に合う, 正規表現の文字列を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:region-active-p"
 msgid ""
 "Return t if Transient Mark mode is enabled and the mark is active.\n"
@@ -27308,17 +27308,17 @@ msgstr ""
 "Transient Mark モードが有効なとき, コマンドの中には, リージョンを特別に扱うものがある.\n"
 "普通, そのようなコマンドは, この関数でなく `use-region-p' を使う. `use-region-p' は, `use-empty-active-region' の値も調べるため."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:region-beginning"
 msgid "Return the integer value of point or mark, whichever is smaller."
 msgstr "ポイントとマークのうち, 小さい方の整数の値を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:region-end"
 msgid "Return the integer value of point or mark, whichever is larger."
 msgstr "ポイントとマークのうち, 大きい方の整数の値を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:rename-file"
 msgid ""
 "Rename FILE as NEWNAME.  Both args must be strings.\n"
@@ -27340,7 +27340,7 @@ msgstr ""
 "ファイル NEWNAME がすでにあると, 省ける 3 つ目の引数 OK-IF-ALREADY-EXISTS が nil でない限り, `file-already-exists' のエラーにする.\n"
 "3 つ目の引数が整数なら, NEWNAME がすでにあるときに確認を求める. M-x で対話的に使うと, こうなる."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:replace-match"
 msgid ""
 "Replace text matched by last search with NEWTEXT.\n"
@@ -27401,7 +27401,7 @@ msgstr ""
 "省ける 5 つ目の引数 SUBEXP は部分式を指定する. 合った文字列全体でなく, その部分式だけを NEWTEXT で置き換える. これは, 漠然とした意味で, NEWTEXT の中の `\\N' を使うことの逆. `\\N' は部分式 N を NEWTEXT に写すが, N を SUBEXP に使うと, 部分式 N の所に NEWTEXT を入れる.\n"
 "正規表現だけが区別された部分式を持つので, これは, 正規表現の検索や照合の後でだけ役に立つ."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:require"
 msgid ""
 "If FEATURE is not already loaded, load it from FILENAME.\n"
@@ -27435,7 +27435,7 @@ msgstr ""
 "\n"
 "`load' が FILENAME の読み込みの始めと終わりに出す, 普通のメッセージは出さない."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:reverse"
 msgid ""
 "Return the reversed copy of list, vector, or string SEQ.\n"
@@ -27444,7 +27444,7 @@ msgstr ""
 "リスト, ベクタ, 文字列 SEQ を逆にした写しを返す.\n"
 "よく使うのは `nreverse' の方."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:run-hook-with-args"
 msgid ""
 "Run HOOK with the specified arguments ARGS.\n"
@@ -27463,7 +27463,7 @@ msgstr ""
 "フック変数を `make-local-variable' でバッファローカルにしないこと.\n"
 "代わりに `add-hook' で, LOCAL に t を指定する."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:run-hooks"
 msgid ""
 "Run each hook in HOOKS.\n"
@@ -27492,7 +27492,7 @@ msgstr ""
 "フック変数を `make-local-variable' でバッファローカルにしないこと.\n"
 "代わりに `add-hook' で, LOCAL に t を指定する."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:scan-lists"
 msgid ""
 "Scan from character number FROM by COUNT lists.\n"
@@ -27526,7 +27526,7 @@ msgstr ""
 "\n"
 "COUNT 個のリストを越える前に, バッファの見える部分の先頭か終わりに着いたら, その位置の深さが 0 なら nil を返し, 0 でなければエラーにする."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:scan-sexps"
 msgid ""
 "Scan from character number FROM by COUNT balanced expressions.\n"
@@ -27549,7 +27549,7 @@ msgstr ""
 "バッファの (見える部分の) 先頭か終わりに, 括弧のまとまりの途中で着いたら, エラーにする.\n"
 "まとまりの間で, COUNT を使い切る前に先頭か終わりに着いたら, nil を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:search-backward"
 msgid ""
 "Search backward from point for STRING.\n"
@@ -27583,7 +27583,7 @@ msgstr ""
 "\n"
 "関数 `match-beginning', `match-end', `replace-match' も参照."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:search-forward"
 msgid ""
 "Search forward from point for STRING.\n"
@@ -27617,7 +27617,7 @@ msgstr ""
 "\n"
 "関数 `match-beginning', `match-end', `replace-match' も参照."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:selected-window"
 msgid ""
 "Return the selected window.\n"
@@ -27631,7 +27631,7 @@ msgstr ""
 "\n"
 "`old-selected-window' と `minibuffer-selected-window' も参照."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:set-background-color"
 msgid ""
 "Set the background color of the selected frame to COLOR-NAME.\n"
@@ -27642,7 +27642,7 @@ msgstr ""
 "対話的に呼ぶと, 使う色の名前を聞く.\n"
 "フレームの今の背景色は, `frame-parameters' で得る."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:set-buffer"
 msgid ""
 "Make buffer BUFFER-OR-NAME current for editing operations.\n"
@@ -27660,7 +27660,7 @@ msgstr ""
 "続けてバッファを替えるには, `switch-to-buffer' か `pop-to-buffer' を使う.\n"
 "返す値は, カレントにしたバッファ."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:set-buffer-modified-p"
 msgid ""
 "Mark current buffer as modified or unmodified according to FLAG.\n"
@@ -27676,7 +27676,7 @@ msgstr ""
 "さらに, この関数は, 今のバッファを出しているウィンドウのモード行を, 必ず再表示させる.\n"
 "`buffer-file-name' と `buffer-file-truename' が両方 nil でなければ, 引数が nil かどうかで, バッファが訪れているファイルのロックと解除もする."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:set-face-attribute"
 msgid ""
 "Set attributes of FACE on FRAME from ARGS.\n"
@@ -27969,7 +27969,7 @@ msgstr ""
 "\n"
 "昔との互換のため, キーワード `:bold' と `:italic' で, それぞれ太さと傾きを指定できる. この使い方は古いとされる. この 2 つのキーワードの VALUE は, t か nil でなければならない. `:bold' の値 t は, `:weight' を `bold' にするのと同じ. `:italic' の値 t は, `:slant' を `italic' にするのと同じ. ただし, フェイスの指定に `:weight' があれば `:bold' は無視し, `:slant' があれば `:italic' は無視する."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:set-foreground-color"
 msgid ""
 "Set the foreground color of the selected frame to COLOR-NAME.\n"
@@ -27980,7 +27980,7 @@ msgstr ""
 "対話的に呼ぶと, 使う色の名前を聞く.\n"
 "フレームの今の前景色は, `frame-parameters' で得る."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:set-mark"
 msgid ""
 "Set this buffer's mark to POS.  Don't use this function!\n"
@@ -28011,7 +28011,7 @@ msgstr ""
 "\n"
 "   (let ((beg (point))) (forward-line 1) (delete-region beg (point)))."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:set-window-dedicated-p"
 msgid ""
 "Mark WINDOW as dedicated according to FLAG.\n"
@@ -28039,7 +28039,7 @@ msgstr ""
 "\n"
 "特別な場合として, FLAG が t なら, WINDOW をバッファに「強く」専用にする. `set-window-buffer' などの関数は, そのウィンドウがバッファに強く専用でない限り, ウィンドウに出すバッファを変えられる. `set-window-buffer' がウィンドウに別のバッファを出すときは, そのウィンドウが専用でなくなることも確かめる."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:signal"
 msgid ""
 "Signal an error.  Args are ERROR-SYMBOL and associated DATA.\n"
@@ -28074,7 +28074,7 @@ msgstr ""
 "シグナルが扱われると, DATA がハンドラに渡される.\n"
 "`condition-case' も参照."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:skip-chars-backward"
 msgid ""
 "Move point backward, stopping after a char not in STRING, or at pos LIM.\n"
@@ -28085,7 +28085,7 @@ msgstr ""
 "詳しくは `skip-chars-forward' を参照.\n"
 "動いた距離を返す (0 か負の数)."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:skip-chars-forward"
 msgid ""
 "Move point forward, stopping before a char not in STRING, or at pos LIM.\n"
@@ -28106,7 +28106,7 @@ msgstr ""
 "\n"
 "動いた距離を返す (0 か正の数)."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:skip-syntax-backward"
 msgid ""
 "Move point backward across chars in specified syntax classes.\n"
@@ -28122,7 +28122,7 @@ msgstr ""
 "SYNTAX が ^ で始まるなら, 構文が SYNTAX に無い文字を飛ばす.\n"
 "この関数は, 0 か負の数を返す. その絶対値が, 動いた距離."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:skip-syntax-forward"
 msgid ""
 "Move point forward across chars in specified syntax classes.\n"
@@ -28137,7 +28137,7 @@ msgstr ""
 "SYNTAX が ^ で始まるなら, 構文が SYNTAX に無い文字を飛ばす.\n"
 "この関数は, 動いた距離を返す (0 か正の数)."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:sort"
 msgid ""
 "Sort SEQ, stably, and return the sorted sequence.\n"
@@ -28178,7 +28178,7 @@ msgstr ""
 "\n"
 "互換のため, 呼び方 (sort SEQ LESSP) も使える. この場合, 並べ替えは常にその場で行う."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:string-join"
 msgid ""
 "Join all STRINGS using SEPARATOR.\n"
@@ -28188,7 +28188,7 @@ msgstr ""
 "STRINGS を全て, SEPARATOR でつないで返す.\n"
 "省ける引数 SEPARATOR は, 文字列, ベクタ, 文字のリストのどれか. nil は空の文字列."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:string-search"
 msgid ""
 "Search for the string NEEDLE in the string HAYSTACK.\n"
@@ -28209,12 +28209,12 @@ msgstr ""
 "\n"
 "大文字と小文字は常に区別し, テキストプロパティは無視する."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:string-to-char"
 msgid "Return the first character in STRING."
 msgstr "STRING の最初の文字を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:string="
 msgid ""
 "Return t if two strings have identical contents.\n"
@@ -28229,7 +28229,7 @@ msgstr ""
 "\n"
 "`string-equal-ignore-case' も参照."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:substring"
 msgid ""
 "Return a new string whose contents are a substring of STRING.\n"
@@ -28254,7 +28254,7 @@ msgstr ""
 "\n"
 "引数が 1 つなら, STRING を (あればプロパティも) 写すだけ."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:symbol-file"
 msgid ""
 "Return the name of the file that defined SYMBOL.\n"
@@ -28289,7 +28289,7 @@ msgstr ""
 "\n"
 "この関数は, Lisp のファイルで定義した記号にだけ働く. C のファイルで定義した記号には, 代わりに `help-C-file-name' を使う."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:symbol-value"
 msgid ""
 "Return SYMBOL's value.  Error if that is void.\n"
@@ -28299,7 +28299,7 @@ msgstr ""
 "SYMBOL の値を返す. 値が void ならエラー.\n"
 "`lexical-binding' が有効なとき, これは, 字句の範囲の外の, 大域の値を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:syntax-ppss"
 msgid ""
 "Parse-Partial-Sexp State at POS, defaulting to point.\n"
@@ -28321,7 +28321,7 @@ msgstr ""
 "\n"
 "`before-change-functions' を一時的に let で束縛している間にこの関数を呼ぶ場合や, フックを動かさずにバッファを変えた場合は, `syntax-ppss-flush-cache' を明示的に呼ぶ必要がある."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:undo-boundary"
 msgid ""
 "Mark a boundary between units of undo.\n"
@@ -28332,7 +28332,7 @@ msgstr ""
 "undo のコマンドは, ここで止まる.\n"
 "もう一度 undo のコマンドを使うと, 1 つ前の境目まで戻る."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:use-region-p"
 msgid ""
 "Return t if the region is active and it is appropriate to act on it.\n"
@@ -28366,7 +28366,7 @@ msgstr ""
 "\n"
 "`interactive' の指定を書くときに便利な, `use-region-beginning' と `use-region-end' も参照."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:user-error"
 msgid ""
 "Signal a user error, making a message by passing ARGS to `format-message'.\n"
@@ -28395,7 +28395,7 @@ msgstr ""
 "\n"
 "表示するエラーメッセージの見かけを変えるには, 変数 `command-error-function' を使える."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:window-buffer"
 msgid ""
 "Return the buffer displayed in window WINDOW.\n"
@@ -28406,7 +28406,7 @@ msgstr ""
 "WINDOW を省くか nil にすると, 選んでいるウィンドウ.\n"
 "内部のウィンドウと, 削除したウィンドウでは nil を返す."
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:window-dedicated-p"
 msgid ""
 "Return non-nil when WINDOW is dedicated to its buffer.\n"

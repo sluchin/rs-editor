@@ -21,7 +21,6 @@ use rseditor_core::command_loop::{read_key_name, CommandLoop, LoopUi};
 use rseditor_core::editor::Editor;
 use rseditor_core::keymap::{Keymap, Lookup};
 use rseditor_core::scheme::editor_host::EditorHost;
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
 use rseditor_core::sync::LockExt;
@@ -435,7 +434,7 @@ pub fn run(args: &[String], io: Io) -> i32 {
         let _ = out.write_all(text.as_bytes());
         let _ = out.flush();
     }));
-    let evaluator = Evaluator::new();
+    let evaluator = rseditor_core::scheme::loadup::evaluator();
     // 相対パスは, 起動したディレクトリから (Emacs の default-directory)
     if let Ok(dir) = std::env::current_dir() {
         evaluator.set_default_directory(dir);

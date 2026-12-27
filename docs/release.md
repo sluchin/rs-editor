@@ -44,7 +44,7 @@
 
 ## リリースの手順
 
-1. `package.json`、`src-tauri/tauri.conf.json`、各クレートの `Cargo.toml` の版を上げて、`main` に push する。
+1. `package.json`、`src-tauri/tauri.conf.json`、各クレートの `Cargo.toml` の版を上げて、`main` に push する (`scheme/Cargo.toml` の版は、`rseditor-version` になる)。
 2. タグ `vX.Y.Z` を push する。
 3. Actions の Release のページで、`release` への実行を承認する。
 4. できた下書きのリリースに `latest.json` があり、`platforms` に Linux、Windows、macOS がそろっていることを確かめる。

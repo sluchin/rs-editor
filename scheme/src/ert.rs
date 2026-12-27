@@ -11,14 +11,14 @@
 use crate::error::Error;
 use std::time::Instant;
 
+use crate::builtins::fixed;
+use crate::env::Env;
+use crate::evaluator::{handles, make_lambda, Machine};
+use crate::parser::Parser;
 use crate::register;
-use crate::scheme::builtins::fixed;
-use crate::scheme::env::Env;
-use crate::scheme::evaluator::{handles, make_lambda, Machine};
-use crate::scheme::parser::Parser;
-use crate::scheme::registry::Registry;
-use crate::scheme::system;
-use crate::scheme::value::Value;
+use crate::registry::Registry;
+use crate::system;
+use crate::value::Value;
 
 /// 評価器を作るときに評価する, Scheme で書いたコマンド (`M-x ert`).
 pub const PRELUDE: &str = r#"

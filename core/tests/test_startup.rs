@@ -6,7 +6,6 @@ use rseditor_core::command_loop::{CommandLoop, LoopUi};
 use rseditor_core::editor::Editor;
 use rseditor_core::keymap::Keymap;
 use rseditor_core::scheme::editor_host::EditorHost;
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
 use rseditor_core::startup::{
@@ -33,7 +32,7 @@ impl LoopUi for Ui {
 fn setup() -> CommandLoop<Ui> {
     CommandLoop::new(
         EditorHost::new(Editor::new(), Ui),
-        Evaluator::new(),
+        rseditor_core::scheme::loadup::evaluator(),
         Arc::new(Mutex::new(Keymap::default())),
     )
     .unwrap()

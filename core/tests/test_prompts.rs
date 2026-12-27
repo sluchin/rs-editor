@@ -4,7 +4,6 @@ use std::sync::Mutex;
 
 use rseditor_core::editor::Editor;
 use rseditor_core::scheme::editor_host::EditorHost;
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
 
@@ -40,7 +39,7 @@ impl Host for Ui {
 
 /// 言語を決めて式を評価し, 出た問いを返す.
 fn prompts(language: &str, code: &str) -> Vec<(String, String)> {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let host = EditorHost::new(Editor::new(), Ui::default());
     ev.eval_with(&format!("(set! message-language \"{language}\")"), &host)
         .unwrap();
@@ -99,7 +98,7 @@ fn test_y_or_n_p_and_yes_or_no_p_translate_the_prompt_and_the_suffix() {
 
 #[test]
 fn test_read_number_translates_the_prompt_and_the_default() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let host = EditorHost::new(Editor::new(), Ui::default());
     ev.eval_with(include_str!("../../lisp/simple.scm"), &host)
         .unwrap();
@@ -118,7 +117,7 @@ fn test_read_number_translates_the_prompt_and_the_default() {
 
 #[test]
 fn test_translate_message() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let host = EditorHost::new(Editor::new(), Ui::default());
     let eval = |code: &str| ev.eval_with(code, &host);
     // 言語が "en" のとき (既定) は, そのまま

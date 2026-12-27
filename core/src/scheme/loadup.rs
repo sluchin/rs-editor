@@ -1,5 +1,9 @@
 //! 起動のときに読む Lisp (Emacs の loadup.el に当たる). ビルドのときに埋め込み, 評価器を作るときに, この順で評価します.
 
+use crate::error::Error;
+use crate::scheme::evaluator::Evaluator;
+use crate::scheme::host::Host;
+
 /// 読むファイル (`lisp/` からのパスと, 中身).
 pub const FILES: &[(&str, &str)] = &[
     ("lisp/subr.scm", include_str!("../../../lisp/subr.scm")),
@@ -55,7 +59,7 @@ pub const FILES: &[(&str, &str)] = &[
 ];
 
 /// エディタの基本のコマンド (Emacs の `simple.el` などに当たる). 画面とターミナルのアプリが, コマンドループを作るときに,
-/// この順で読む ([`crate::scheme::evaluator::Evaluator::load_editor_files`]). 評価器だけを使うテストでは読まない.
+/// この順で読む ([`load_editor_files`]). 評価器だけを使うテストでは読まない.
 pub const EDITOR_FILES: &[(&str, &str)] = &[
     ("lisp/simple.scm", include_str!("../../../lisp/simple.scm")),
     (
@@ -156,3 +160,26 @@ pub const EDITOR_FILES: &[(&str, &str)] = &[
         include_str!("../../../lisp/startup-screen.scm"),
     ),
 ];
+
+/// 起動のときに読む Lisp ([`FILES`]) を読んだ評価器を作ります.
+///
+/// # Returns
+///
+/// 評価器.
+pub fn evaluator() -> Evaluator {
+    Evaluator::with_files(FILES)
+}
+
+/// エディタの基本のコマンド ([`EDITOR_FILES`]) を読みます.
+///
+/// # Arguments
+///
+/// * `evaluator` - 評価器.
+/// * `host` - エディタ.
+///
+/// # Errors
+///
+/// 読めないとき.
+pub fn load_editor_files(evaluator: &Evaluator, host: &dyn Host) -> Result<(), Error> {
+    evaluator.load_files(EDITOR_FILES, host)
+}

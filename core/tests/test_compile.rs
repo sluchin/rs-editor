@@ -5,7 +5,6 @@ use std::sync::Mutex;
 
 use rseditor_core::editor::Editor;
 use rseditor_core::scheme::editor_host::EditorHost;
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
 use tempfile::tempdir;
@@ -64,7 +63,7 @@ fn project() -> (tempfile::TempDir, String) {
 
 /// 式を順に評価して, 最後の式の結果の最後の行と, 出したメッセージを返す (失敗は `error: 理由`).
 fn run(codes: &[&str]) -> (String, Vec<String>) {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let host = EditorHost::new(Editor::new(), Ui::default());
     for source in [
         include_str!("../../lisp/simple.scm"),
@@ -325,7 +324,7 @@ fn test_grep_again_runs_the_last_search() {
 /// 1 回に探すファイルを 1 つにして, 描き直しの回数と, 中断の様子を調べる.
 fn run_batched(quit_after: usize, code: &str) -> (String, usize) {
     let (_dir, path) = project();
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let ui = Ui::default();
     *ui.quit_after.lock().unwrap() = quit_after;
     let host = EditorHost::new(Editor::new(), ui);
@@ -409,7 +408,7 @@ fn test_the_current_hit_is_marked_in_the_results() {
 
 #[test]
 fn test_grep_offers_the_text_at_point_as_the_default_regexp() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let mut editor = Editor::new();
     // `?` は, Scheme では言葉の一部
     editor

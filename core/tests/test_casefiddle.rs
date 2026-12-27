@@ -5,7 +5,6 @@ use rseditor_core::buffer::Buffer;
 use rseditor_core::casefiddle::{convert, Case};
 use rseditor_core::editor::Editor;
 use rseditor_core::scheme::editor_host::EditorHost;
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
 
@@ -80,7 +79,7 @@ fn test_replace_region_keeps_positions() {
 #[test]
 fn test_casify_region_op() {
     let host = EditorHost::new(Editor::new(), FakeUi);
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     host.editor().current_buffer_mut().load("hello world");
     let value = ev
         .eval_with("(casify-region \"capitalize\" 1 12)", &host)

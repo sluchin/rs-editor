@@ -186,8 +186,7 @@ fn test_open_input_file() {
 
 #[test]
 fn test_evaluator_keeps_the_failing_forms_while_init_file_debug_is_true() {
-    use rseditor_core::scheme::evaluator::Evaluator;
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     // 普通は, 跡を残さない
     let error = ev.eval("(car 1)").unwrap_err();
     assert!(error.trace().is_empty());

@@ -5,14 +5,11 @@
 //! エディタの状態 ([`editor`]. バッファの一覧, ウィンドウ, 前置引数), キーの割り当て ([`keymap`]) と
 //! コマンドループ ([`command_loop`]. キーを引いてコマンドを動かす. 画面とターミナルで共通) を受け持ちます.
 
-pub mod atomic;
 pub mod buffer;
 pub mod casefiddle;
 pub mod command_loop;
 pub mod comment;
 pub mod editor;
-pub mod error;
-pub mod filelock;
 pub mod files;
 pub mod fill;
 pub mod frame;
@@ -32,7 +29,8 @@ pub mod scmlint;
 pub mod search;
 pub mod sexp;
 pub mod startup;
-pub mod sync;
 pub mod syntax;
 pub mod window;
 pub mod word;
+
+pub use rseditor_scheme::{atomic, error, filelock, sync};

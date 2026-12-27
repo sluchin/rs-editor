@@ -3,7 +3,6 @@
 use rseditor_core::buffer::Buffer;
 use rseditor_core::editor::Editor;
 use rseditor_core::scheme::editor_host::EditorHost;
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
 
@@ -72,7 +71,7 @@ fn eval_with(core_folding: bool, code: &str) -> Result<String, String> {
     let mut editor = Editor::new();
     editor.core_folding = core_folding;
     let host = EditorHost::new(editor, Ui);
-    Evaluator::new()
+    rseditor_core::scheme::loadup::evaluator()
         .eval_with(code, &host)
         .map(|out| out.lines().last().unwrap_or("").to_string())
         .map_err(|e| e.to_string())

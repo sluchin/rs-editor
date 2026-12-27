@@ -5,7 +5,6 @@ use std::sync::Mutex;
 use rseditor_core::buffer::Buffer;
 use rseditor_core::editor::Editor;
 use rseditor_core::scheme::editor_host::EditorHost;
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
 use rseditor_core::search::Pattern;
@@ -25,7 +24,7 @@ impl Host for Quiet {
 
 /// 本文を入れたバッファで式を評価して, 最後の行を返す (失敗は `error: 理由`).
 fn eval(text: &str, code: &str) -> String {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let host = EditorHost::new(Editor::new(), Quiet);
     ev.eval_with(include_str!("../../lisp/simple.scm"), &host)
         .unwrap();
@@ -408,7 +407,7 @@ fn test_save_restriction_without_the_buffer() {
         calls: Mutex::new(Vec::new()),
         gone: true,
     };
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     assert_eq!(ev.eval_with("(save-restriction 5)", &host).unwrap(), "5");
     assert!(!host
         .calls
@@ -521,7 +520,7 @@ impl Host for Recording {
 #[test]
 fn test_what_cursor_position_shows_the_accessible_range() {
     // 期待値は, `emacs -Q --batch` の結果
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let ui = Recording::default();
     let host = EditorHost::new(Editor::new(), ui);
     ev.eval_with(include_str!("../../lisp/simple.scm"), &host)

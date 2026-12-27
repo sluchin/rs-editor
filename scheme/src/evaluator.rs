@@ -12,21 +12,20 @@ use std::sync::{Arc, Mutex, MutexGuard};
 
 use serde::{Deserialize, Serialize};
 
-use crate::scheme::builtins;
-use crate::scheme::env::Env;
-use crate::scheme::ert::{self, ErtTest};
-use crate::scheme::hooks;
-use crate::scheme::host::{Host, NoHost};
-use crate::scheme::loadup;
-use crate::scheme::macros::Macro;
+use crate::builtins;
+use crate::env::Env;
+use crate::ert::{self, ErtTest};
+use crate::hooks;
+use crate::host::{Host, NoHost};
+use crate::macros::Macro;
 
 /// `message` の記録の行数の上限.
 const MESSAGE_LOG_MAX: usize = 1000;
-use crate::scheme::parser::Parser;
-use crate::scheme::registry::registry;
-use crate::scheme::system;
-use crate::scheme::value::{Lambda, Value};
+use crate::parser::Parser;
+use crate::registry::registry;
 use crate::sync::LockExt;
+use crate::system;
+use crate::value::{Lambda, Value};
 
 /// 評価の入れ子の深さの上限.
 pub const MAX_DEPTH: usize = 10_000;
@@ -90,8 +89,25 @@ impl Evaluator {
     ///
     /// # Returns
     ///
-    /// 評価器.
+    /// 評価器 (組み込みの手続きと ERT だけを持つ).
     pub fn new() -> Self {
+        Self::with_files(&[])
+    }
+
+    /// 起動のときに読む Lisp を読んだ評価器を作ります.
+    ///
+    /// # Arguments
+    ///
+    /// * `files` - ファイルの名前と中身 (この順に読む. 名前は `symbol-file` が返す).
+    ///
+    /// # Returns
+    ///
+    /// 評価器.
+    ///
+    /// # Panics
+    ///
+    /// `files` を読めないか, 評価できないとき.
+    pub fn with_files(files: &[(&str, &str)]) -> Self {
         let global = Env::new();
         for name in registry().names() {
             global.define(name, Value::Function(name.to_string()));
@@ -158,7 +174,7 @@ impl Evaluator {
                 .expect("the ERT prelude evaluates");
         }
         // 起動のときに読む Lisp (find-file などのコマンド)
-        for (file, code) in loadup::FILES {
+        for (file, code) in files {
             machine.load_files.push(file.to_string());
             for expr in Parser::new(code)
                 .parse()
@@ -208,17 +224,18 @@ impl Evaluator {
         })
     }
 
-    /// エディタの基本のコマンド ([`loadup::EDITOR_FILES`]) を読みます (定義したファイルも覚える).
+    /// Lisp のファイルを順に読みます (定義したファイルも覚える).
     ///
     /// # Arguments
     ///
+    /// * `files` - ファイルの名前と中身.
     /// * `host` - エディタ.
     ///
     /// # Errors
     ///
     /// 読めないとき.
-    pub fn load_editor_files(&self, host: &dyn Host) -> Result<(), Error> {
-        for (file, code) in loadup::EDITOR_FILES {
+    pub fn load_files(&self, files: &[(&str, &str)], host: &dyn Host) -> Result<(), Error> {
+        for (file, code) in files {
             self.run(host, |machine| {
                 machine.load_files.push(file.to_string());
                 let result = Parser::new(code)

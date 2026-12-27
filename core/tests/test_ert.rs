@@ -43,7 +43,7 @@ fn report(ev: &Evaluator, code: &str) -> String {
 
 #[test]
 fn test_passing_and_failing_tests() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     ev.eval(
         r#"
 (ert-deftest ok-test ()
@@ -160,7 +160,7 @@ Ran 13 tests, 3 results as expected, 8 unexpected, 2 skipped (T sec)
 
 #[test]
 fn test_errors() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     for (code, error) in [
         (
             "(ert-deftest t1 (x) 1)",
@@ -236,7 +236,7 @@ fn test_errors() {
 
 #[test]
 fn test_unwind_protect() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     assert_eq!(
         ev.eval("(define log '()) (unwind-protect (+ 1 2) (set! log (cons 'a log)) (set! log (cons 'b log))) log")
             .unwrap(),
@@ -258,7 +258,7 @@ fn test_unwind_protect() {
 
 #[test]
 fn test_temp_files() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let dir = ev
         .eval("(make-temp-file \"ert-dir-\" #t)")
         .unwrap()
@@ -332,7 +332,7 @@ impl Host for Recorder {
 
 #[test]
 fn test_ert_command() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     // M-x ert は, 始めからあるコマンド
     assert!(ev.commands().contains(&"ert".to_string()));
     ev.eval("(ert-deftest a-test () (should #t)) (ert-deftest b-test () (should #t))")
@@ -377,7 +377,7 @@ fn test_ert_command() {
 
 #[test]
 fn test_body_starting_with_a_symbol() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     ev.eval(
         r#"
 (define x 1)

@@ -6,9 +6,9 @@
 use std::fmt;
 use std::ops::Deref;
 
-use crate::scheme::builtins::print_string;
-use crate::scheme::po;
-use crate::scheme::value::Value;
+use crate::builtins::print_string;
+use crate::po;
+use crate::value::Value;
 
 /// Lisp のエラー.
 ///

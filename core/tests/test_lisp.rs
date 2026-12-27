@@ -148,7 +148,7 @@ fn test_against_emacs() {
     assert!(table.len() > 1000);
     // 手順を何本かのスレッドに分けて動かす (手順ごとに独立しているので, 本数だけ速くなる)
     let setup = || {
-        let ev = Evaluator::new();
+        let ev = rseditor_core::scheme::loadup::evaluator();
         let host = EditorHost::new(Editor::new(), FakeUi::default());
         ev.eval_with(include_str!("../../lisp/simple.scm"), &host)
             .unwrap();

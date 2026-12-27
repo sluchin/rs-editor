@@ -18,7 +18,7 @@ use common::{FakeBuffer, FakeEditor};
 fn setup() -> (Evaluator, FakeEditor, TempDir) {
     let dir = tempdir().unwrap();
     let org = Path::new(env!("CARGO_MANIFEST_DIR")).join("../lisp/org.scm");
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     ev.eval_with(
         &format!(

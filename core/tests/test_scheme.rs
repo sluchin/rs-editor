@@ -2,7 +2,7 @@
 
 use std::sync::Mutex;
 
-use rseditor_core::scheme::evaluator::{Evaluator, KeyBinding, MAX_DEPTH};
+use rseditor_core::scheme::evaluator::{KeyBinding, MAX_DEPTH};
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::parser::Parser;
 use rseditor_core::scheme::value::Value;
@@ -17,7 +17,9 @@ use rseditor_core::scheme::value::Value;
 ///
 /// 結果 (失敗したら panic する).
 fn eval(code: &str) -> String {
-    Evaluator::new().eval(code).unwrap()
+    rseditor_core::scheme::loadup::evaluator()
+        .eval(code)
+        .unwrap()
 }
 
 /// 評価して失敗の内容を返す.
@@ -30,7 +32,10 @@ fn eval(code: &str) -> String {
 ///
 /// 失敗の内容 (成功したら panic する).
 fn eval_err(code: &str) -> String {
-    Evaluator::new().eval(code).unwrap_err().to_string()
+    rseditor_core::scheme::loadup::evaluator()
+        .eval(code)
+        .unwrap_err()
+        .to_string()
 }
 
 /// 偽のエディタ. 本文とカーソル (1 から数える) を持ち, 呼ばれた操作を覚える.
@@ -164,7 +169,7 @@ fn test_error_kinds_of_arity_and_range() {
 
 #[test]
 fn test_define_lambda_and_closures() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     assert_eq!(ev.eval("(define (square x) (* x x))").unwrap(), "square");
     assert_eq!(ev.eval("(square 7)").unwrap(), "49");
     assert_eq!(ev.eval("square").unwrap(), "#<procedure:square>");
@@ -199,7 +204,7 @@ fn test_define_lambda_and_closures() {
 #[test]
 fn test_releases_the_environments_after_evaluation() {
     // 名前付き let, letrec, 内側の define は, 環境と手続きの輪を作る. 評価のあとに放す
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let code = "(let loop ((i 0)) (if (< i 100) (loop (+ i 1)) i))
                 (letrec ((even? (lambda (n) (if (= n 0) #t (odd? (- n 1)))))
                          (odd? (lambda (n) (if (= n 0) #f (even? (- n 1))))))
@@ -390,7 +395,7 @@ fn test_string_procedures() {
 
 #[test]
 fn test_editor_procedures_use_the_host() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new("hello");
     let run = |code: &str| ev.eval_with(code, &editor);
     assert_eq!(run("(point) (point-min) (point-max)").unwrap(), "1\n1\n6");
@@ -427,7 +432,7 @@ fn test_editor_procedures_use_the_host() {
 
 #[test]
 fn test_define_command_and_global_set_key() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new("");
     assert_eq!(
         ev.eval("(define-command (say-hi) (insert \"hi\"))")
@@ -1126,7 +1131,7 @@ fn test_boundp_and_symbol_value() {
 
 #[test]
 fn test_string_escapes() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     assert_eq!(
         ev.eval("(string-length \"a\\r\\n\\t\\\"\\\\\")").unwrap(),
         "6"
@@ -1193,7 +1198,11 @@ fn test_condition_case() {
 
 #[test]
 fn test_format_prints_nil_and_t_like_emacs() {
-    let eval = |code: &str| Evaluator::new().eval(code).unwrap();
+    let eval = |code: &str| {
+        rseditor_core::scheme::loadup::evaluator()
+            .eval(code)
+            .unwrap()
+    };
     // format と princ は Emacs の書き方: 偽と空のリストは nil, 真は t. 入れ子の文字列は, %s で引用符なし
     assert_eq!(eval("(format \"%S %S %S\" #f #t '())"), "\"nil t nil\"");
     assert_eq!(
@@ -1217,7 +1226,7 @@ fn test_format_prints_nil_and_t_like_emacs() {
 
 #[test]
 fn test_project_tree_default_root_comes_from_the_variable() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     // 決めていなければ、空 (画面が、バッファのプロジェクトの根を調べる)
     assert_eq!(ev.eval("(project-tree--default-root)").unwrap(), "\"\"");
     ev.eval("(set! project-tree-default-root \"/work/src\")")
@@ -1233,7 +1242,7 @@ fn test_project_tree_default_root_comes_from_the_variable() {
 
 #[test]
 fn test_project_tree_set_root_expands_the_directory() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new("");
     ev.eval_with("(project-tree-set-root \"/work/./src\")", &editor)
         .unwrap();
@@ -1264,7 +1273,7 @@ fn test_project_tree_set_root_expands_the_directory() {
 
 #[test]
 fn test_toggle_project_tree_normalizes_the_arguments() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new("");
     let last = |code: &str| {
         ev.eval_with(code, &editor).unwrap();
@@ -1325,9 +1334,9 @@ fn test_toggle_project_tree_normalizes_the_arguments() {
 
 #[test]
 fn test_project_default_root_decides_the_project_and_the_tree_root() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new("");
-    ev.load_editor_files(&editor).unwrap();
+    rseditor_core::scheme::loadup::load_editor_files(&ev, &editor).unwrap();
     let eval = |code: &str| ev.eval_with(code, &editor);
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().to_string_lossy().into_owned();

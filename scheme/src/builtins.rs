@@ -3,13 +3,13 @@
 //! エディタの位置は, Emacs と同じく 1 から数えます (`point-min` は 1).
 
 use crate::error::Error;
+use crate::evaluator::{KeyBinding, Machine};
+use crate::keys;
+use crate::parser::Parser;
+use crate::po;
 use crate::register;
-use crate::scheme::evaluator::{KeyBinding, Machine};
-use crate::scheme::keys;
-use crate::scheme::parser::Parser;
-use crate::scheme::po;
-use crate::scheme::registry::{registry, Registry};
-use crate::scheme::value::Value;
+use crate::registry::{registry, Registry};
+use crate::value::Value;
 
 /// 組み込みの手続き (数, 真偽, リスト, 文字列, エディタの操作) を登録します.
 ///

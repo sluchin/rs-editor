@@ -11,8 +11,8 @@ use std::time::{Duration, Instant};
 
 use serde::Serialize;
 
-use crate::scheme::value::Value;
 use crate::sync::LockExt;
+use crate::value::Value;
 
 /// ミニバッファの入力 (`read-string`) を待つ長さ (人が入力するので長くする).
 pub const READ_TIMEOUT: Duration = Duration::from_secs(60 * 60);

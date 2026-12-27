@@ -4,7 +4,6 @@ use std::fs;
 use std::os::unix::fs::{symlink, MetadataExt};
 use std::path::Path;
 
-use rseditor_core::scheme::evaluator::Evaluator;
 use tempfile::tempdir;
 
 /// パスを, Scheme の文字列にする.
@@ -21,7 +20,7 @@ fn test_add_name_to_file() {
     let dir = tempdir().unwrap();
     let (file, other) = (dir.path().join("a"), dir.path().join("b"));
     fs::write(&file, "text").unwrap();
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let add = format!("(add-name-to-file {} {}", lisp(&file), lisp(&other));
     ev.eval(&format!("{add})")).unwrap();
     assert_eq!(inode(&file), inode(&other));
@@ -48,7 +47,7 @@ fn test_file_chase_links() {
     let dir = tempdir().unwrap();
     let link = dir.path().join("link");
     symlink("real", &link).unwrap();
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     assert_eq!(
         ev.eval(&format!("(file-chase-links {})", lisp(&link)))
             .unwrap(),

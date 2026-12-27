@@ -9,7 +9,6 @@ use rseditor_core::editor::Editor;
 use rseditor_core::files;
 use rseditor_core::keymap::Keymap;
 use rseditor_core::scheme::editor_host::EditorHost;
-use rseditor_core::scheme::evaluator::Evaluator;
 
 use crate::render::{render_with, Display};
 use crate::screen::Screen;
@@ -55,7 +54,7 @@ impl App {
         }));
         let ui = UiHost::new(state.clone(), editor.clone(), keymap.clone());
         let host = EditorHost::shared(editor, ui);
-        let commands = CommandLoop::new(host, Evaluator::new(), keymap)?;
+        let commands = CommandLoop::new(host, rseditor_core::scheme::loadup::evaluator(), keymap)?;
         let app = App { commands, state };
         // ツリーは, サイドバーが無いので, ウィンドウに出す
         app.eval("(set! project-tree-in-window #t)")?;

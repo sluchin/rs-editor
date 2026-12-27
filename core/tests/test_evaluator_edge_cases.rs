@@ -1,6 +1,5 @@
 //! Scheme の評価器, パーサ, 値の表示の, 境界の場合のテスト.
 
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::parser::Parser;
 use rseditor_core::scheme::value::Value;
 
@@ -14,7 +13,9 @@ use rseditor_core::scheme::value::Value;
 ///
 /// 結果 (失敗したら panic する).
 fn eval(code: &str) -> String {
-    Evaluator::new().eval(code).unwrap()
+    rseditor_core::scheme::loadup::evaluator()
+        .eval(code)
+        .unwrap()
 }
 
 /// 評価して失敗の内容を返す.
@@ -27,7 +28,10 @@ fn eval(code: &str) -> String {
 ///
 /// 失敗の内容 (成功したら panic する).
 fn eval_err(code: &str) -> String {
-    Evaluator::new().eval(code).unwrap_err().to_string()
+    rseditor_core::scheme::loadup::evaluator()
+        .eval(code)
+        .unwrap_err()
+        .to_string()
 }
 
 /// 読み込んで式を返す.

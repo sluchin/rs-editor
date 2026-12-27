@@ -17,7 +17,7 @@ use common::FakeEditor;
 fn setup() -> (Evaluator, FakeEditor, TempDir) {
     let dir = tempdir().unwrap();
     let howm = Path::new(env!("CARGO_MANIFEST_DIR")).join("../lisp/howm.scm");
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     ev.eval_with(
         &format!(

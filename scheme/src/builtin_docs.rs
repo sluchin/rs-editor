@@ -2,7 +2,7 @@
 //!
 //! Emacs と同じ名前で動きが同じものは, `tools/emacs-commands/builtin_docs.py` が作る `emacs_docs.rs` に置きます.
 
-use crate::scheme::emacs_docs;
+use crate::emacs_docs;
 
 /// 組み込みの手続きの docstring を返します (この表が先で, 次に Emacs の docstring).
 ///

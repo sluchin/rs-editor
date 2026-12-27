@@ -65,7 +65,7 @@ Lisp のコマンド (`lisp/simple.scm` など) は、このコマンドルー�
 ### 4.3 消すもの (TypeScript)
 
 `src/lib/emacs.ts` のコマンド、`killRing.ts`、`text.ts`、`sexp.ts`、`paragraph.ts`、`syntax.ts`、`bracketMatch.ts`、`rectangle.ts`、`fill.ts`、`lispIndent.ts`、`history.ts` の isearch の部分、
-`useBuffers.ts`、`useSearch.ts`、`useFiles.ts` の自動保存とバックアップ (Rust に移す)、`useLisp.ts` の大部分、`src/lib/lisp.ts` の `performEditorRequest` の本文の操作、`core/src/scheme/mirror.rs`。
+`useBuffers.ts`、`useSearch.ts`、`useFiles.ts` の自動保存とバックアップ (Rust に移す)、`useLisp.ts` の大部分、`src/lib/lisp.ts` の `performEditorRequest` の本文の操作、`scheme/src/mirror.rs`。
 それぞれの単体試験 (`tests/frontend/lib/*.test.ts` など) も消すか、Rust の試験 (`core/tests/`) に移す。
 Emacs の結果と全ての位置で比べている試験 (`tests/frontend/lib/motion.json` など) は、すでに Rust の試験 (`core/tests/test_motion.rs` など) にある。
 
@@ -95,7 +95,7 @@ Emacs の結果と全ての位置で比べている試験 (`tests/frontend/lib/m
 
 ### 5.5 ファイル
 
-- 読み書きは、Emacs と同じく、組み込み (Rust の核) の `insert-file-contents`、`write-region` で行う。原子的な書き込み (`core/src/atomic.rs`) を使う。ファイルを開くこと (`find-file-noselect`)、保存すること (`basic-save-buffer`)、バックアップ (`backup-buffer`) は Lisp (`lisp/files.scm`)。
+- 読み書きは、Emacs と同じく、組み込み (Rust の核) の `insert-file-contents`、`write-region` で行う。原子的な書き込み (`scheme/src/atomic.rs`) を使う。ファイルを開くこと (`find-file-noselect`)、保存すること (`basic-save-buffer`)、バックアップ (`backup-buffer`) は Lisp (`lisp/files.scm`)。
 - 自動保存 (`#名前#`) は、Emacs の `do-auto-save` と同じく Rust の組み込み。バックアップ (`名前~`) は、Emacs の `backup-buffer` と同じく Lisp。
 
 ## 6. 進め方

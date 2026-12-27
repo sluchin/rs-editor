@@ -1,14 +1,14 @@
 //! 変数の環境 (名前と値の組. 外側の環境をたどる).
 //!
-//! 名前付き `let`, `letrec`, 内側の `define` は, 環境と手続き ([`Lambda`](crate::scheme::value::Lambda))
+//! 名前付き `let`, `letrec`, 内側の `define` は, 環境と手続き ([`Lambda`](crate::value::Lambda))
 //! が互いを指す輪を作り, 参照の数では放せません. そのため, 一番外側の環境は, その下に作った環境を覚え
 //! ([`Registry`]), 評価を終えるたびに, 一番外側からたどれない環境の変数を消して, 輪を切ります ([`Env::collect`]).
 
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, Weak};
 
-use crate::scheme::value::Value;
 use crate::sync::LockExt;
+use crate::value::Value;
 
 /// 環境. 複製しても同じ環境を指します.
 #[derive(Clone, Default)]

@@ -3,7 +3,6 @@
 
 use rseditor_core::editor::Editor;
 use rseditor_core::scheme::editor_host::EditorHost;
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
 use serde_json::{json, Value as Json};
@@ -29,7 +28,7 @@ fn test_against_emacs() {
     assert!(table.len() >= 7);
     let mut failures = Vec::new();
     for (name, text, point, steps, expected) in &table {
-        let ev = Evaluator::new();
+        let ev = rseditor_core::scheme::loadup::evaluator();
         let host = EditorHost::new(Editor::new(), FakeUi);
         ev.eval_with(include_str!("../../lisp/simple.scm"), &host)
             .unwrap();

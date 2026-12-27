@@ -5,7 +5,6 @@ use std::path::Path;
 use std::sync::Mutex;
 
 use rseditor_core::scheme::builtins::parse_font;
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::system::expand_file_name;
 use rseditor_core::scheme::value::Value;
@@ -24,7 +23,9 @@ use common::FakeEditor;
 ///
 /// 結果 (失敗したら panic する).
 fn eval(code: &str) -> String {
-    Evaluator::new().eval(code).unwrap()
+    rseditor_core::scheme::loadup::evaluator()
+        .eval(code)
+        .unwrap()
 }
 
 /// 評価して失敗の内容を返す.
@@ -37,7 +38,10 @@ fn eval(code: &str) -> String {
 ///
 /// 失敗の内容 (成功したら panic する).
 fn eval_err(code: &str) -> String {
-    Evaluator::new().eval(code).unwrap_err().to_string()
+    rseditor_core::scheme::loadup::evaluator()
+        .eval(code)
+        .unwrap_err()
+        .to_string()
 }
 
 /// 文字列を, Scheme の文字列の書き方にする.
@@ -117,7 +121,7 @@ impl Host for Recorder {
 fn test_files() {
     let dir = tempdir().unwrap();
     let file = dir.path().join("a/b/note.txt");
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     // 親のディレクトリも作って書く
     let code = format!(
         "(write-file-string {} \"hello\nworld\n\") (read-file-string {}) (file-exists? {}) (file-directory? {}) (file-directory? {})",
@@ -273,7 +277,7 @@ fn test_load() {
     )
     .unwrap();
     fs::write(dir.path().join("lib/sub.sl"), "(define sub 2)").unwrap();
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     assert_eq!(
         ev.eval(&format!(
             "(load {}) after",
@@ -332,7 +336,7 @@ fn test_load_path_and_require() {
     fs::write(lisp.join("sub/inner.scm"), "(define inner 'yes)").unwrap();
     fs::write(lisp.join("plain"), "(define plain 1)").unwrap();
     fs::write(lisp.join("silent.scm"), "(define silent 1)").unwrap();
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     // 始めの load-path は, ~/.rseditor.d/lisp と ~/.rseditor.d
     assert_eq!(
         ev.eval("load-path").unwrap(),
@@ -386,7 +390,7 @@ fn test_load_path_and_require() {
 
 #[test]
 fn test_time() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     assert_eq!(ev.eval("(> (current-time) 1700000000)").unwrap(), "#t");
     let today = chrono::Local::now().format("%Y-%m-%d").to_string();
     assert_eq!(
@@ -428,7 +432,7 @@ fn test_time() {
 
 #[test]
 fn test_random() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     for _ in 0..20 {
         let n: f64 = ev.eval("(random 3)").unwrap().parse().unwrap();
         assert!((0.0..3.0).contains(&n) && n.fract() == 0.0);
@@ -660,7 +664,7 @@ fn test_keywords_evaluate_to_themselves() {
 
 #[test]
 fn test_editor_settings() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = Recorder::new(Value::String("/home/a.txt".to_string()));
     let code = "(set-background-color \"black\") (set-foreground-color \"white\") (set-frame-font \"DejaVu Sans Mono-14\") (set-frame-font \"Monospace\") (set-face-attribute 'default #f :family \"Noto\" :height 120 :foreground \"gray\" :background \"#000\") (set-face-attribute 'default #f :foreground \"red\") (set-face-attribute 'default #f :height 100) (local-set-key \"C-c a\" 'foo) (find-file \"~/x.txt\") (switch-to-buffer \"*howm*\") (buffer-file-name) (set-buffer-modified-p #f) (read-string \"Search: \") (read-string \"Search: \" \"init\")";
     assert_eq!(
@@ -766,7 +770,7 @@ fn test_editor_settings() {
 
 #[test]
 fn test_buffer_operations() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = Recorder::new(Value::String("b".to_string()));
     let code = "(buffer-list) (buffer-modified-p) (buffer-modified-p \"b\") (kill-buffer \"b\") (buffer-file-name \"b\") (kill-new \"k\") (completing-read \"P: \" '(\"a\" \"b\")) (completing-read \"P: \" '() #f #f \"i\") (display-buffer \"b\") (display-buffer \"b\" 3) (find-file-noselect \"~/y\") (highlight-regexp \"a+\") (unhighlight-regexp \"a+\") (unhighlight-regexp #t)";
     assert_eq!(
@@ -886,7 +890,7 @@ fn test_parse_font() {
 
 #[test]
 fn test_read_with_defaults() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     *editor.answers.lock().unwrap() = ["", "x", "", "c", "zz", "", "q", "b", "alpha"]
         .map(String::from)
@@ -947,7 +951,7 @@ fn test_read_with_defaults() {
 
 #[test]
 fn test_hooks() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     // エディタが実行するフックは, 始めは空
     assert_eq!(
         ev.eval("(list find-file-hook after-save-hook)").unwrap(),
@@ -1002,7 +1006,7 @@ fn test_hooks() {
 
 #[test]
 fn test_org_editor_operations() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = Recorder::new(Value::Number(4.0));
     let code = "(highlight-regexp \"a\" 'org-level-1) (highlight-regexp \"b\" \"org-todo\" 1) (highlight-regexp \"c\" #f #f) (outline-flag-region 1 5 #t) (outline-flag-region 1 5 '()) (outline-invisible-p) (outline-invisible-p 2) (string-width \"a\\t日本\")";
     assert_eq!(
@@ -1067,7 +1071,7 @@ fn test_org_editor_operations() {
 
 #[test]
 fn test_browse_url() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     assert_eq!(
         ev.eval("(define browse-url-generic-program \"true\") (browse-url \"http://example.com\")")
             .unwrap(),
@@ -1094,14 +1098,16 @@ fn test_browse_url() {
         ["open", "explorer", "xdg-open"].contains(&rseditor_core::scheme::system::DEFAULT_BROWSER)
     );
     assert_eq!(
-        Evaluator::new().eval("browse-url-generic-program").unwrap(),
+        rseditor_core::scheme::loadup::evaluator()
+            .eval("browse-url-generic-program")
+            .unwrap(),
         format!("{:?}", rseditor_core::scheme::system::DEFAULT_BROWSER)
     );
 }
 
 #[test]
 fn test_read_file_name() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     // 入れた名前を返す. DIR を渡すと, 入力の始めにする
     let editor = Recorder::new(Value::String("~/a.txt".to_string()));
     assert_eq!(
@@ -1161,7 +1167,7 @@ fn test_read_file_name() {
 
 #[test]
 fn test_read_string_passes_the_history_variable_and_position() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = Recorder::new(Value::String("x".to_string()));
     // 文字列のリストを持つ変数なら, その中身. (名前 位置) なら, 始めの位置も
     ev.eval_with(
@@ -1188,7 +1194,7 @@ fn test_read_string_passes_the_history_variable_and_position() {
 
 #[test]
 fn test_call_shell_command() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     // 出力と終了コード. エラーの出力も混ざる
     assert_eq!(
         ev.eval("(call-shell-command \"echo out; echo err 1>&2; exit 3\" #f #f)")

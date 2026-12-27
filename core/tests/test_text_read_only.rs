@@ -162,7 +162,7 @@ fn eval(code: &str) -> Result<String, String> {
         }
     }
     let host = EditorHost::new(Editor::new(), Ui);
-    Evaluator::new()
+    rseditor_core::scheme::loadup::evaluator()
         .eval_with(code, &host)
         .map(|out| out.lines().last().unwrap_or("").to_string())
         .map_err(|e| e.to_string())
@@ -245,7 +245,7 @@ fn test_default_directory_follows_the_buffer() {
     let path = dir.path().canonicalize().unwrap();
     std::fs::write(path.join("f.txt"), "x").unwrap();
     let host = EditorHost::new(Editor::new(), Ui);
-    let evaluator = Evaluator::new();
+    let evaluator = rseditor_core::scheme::loadup::evaluator();
     let last = |code: &str, evaluator: &Evaluator| {
         evaluator
             .eval_with(code, &host)

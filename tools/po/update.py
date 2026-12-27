@@ -3,10 +3,10 @@
 
 使い方: update.py [--check]
 
-- core/src/scheme/builtin_docs.rs と emacs_docs.rs (組み込みの手続き (Rust) の docstring の表) の docstring も集める。
+- scheme/src/builtin_docs.rs と emacs_docs.rs (組み込みの手続き (Rust) の docstring の表) の docstring も集める。
 - lisp/*.scm の `define` と `define-command` の docstring を集める
   (関数は, 引数の後の文字列 (本体が文字列だけなら, docstring でない). 変数は, `(define name value "doc")` の 3 つ目)。
-- Rust が出す, 利用者向けの文も集める: `core/src/error.rs` の種類の説明 (`End of buffer` など) と, `core/src/` の静的な `Err("...")` と `Error::plain("...")` (Scheme の手続きの使い方の誤り (`expects` を含む文) と, 値を埋め込む文は除く)。
+- Rust が出す, 利用者向けの文も集める: `scheme/src/error.rs` の種類の説明 (`End of buffer` など) と, `core/src/` と `scheme/src/` の静的な `Err("...")` と `Error::plain("...")` (Scheme の手続きの使い方の誤り (`expects` を含む文) と, 値を埋め込む文は除く)。
 - lisp/*.scm の `(message "..." ...)`, `(error "..." ...)`, `(user-error "..." ...)` の書式と, `(read-string "...")`, `(read-file-name "...")`, `(completing-read "...")`, `(read-key "...")`, `(read-number "...")`, `(y-or-n-p "...")`, `(yes-or-no-p "...")`, `(translate-message "...")` の問い (文字列のリテラル) も集める。
 - docstring の msgctxt は `function:名前` か `variable:名前`, msgid は docstring (英語)。メッセージの msgctxt は無く, msgid は書式 (英語)。
 - 各言語の PO は, 同じ msgctxt の翻訳を残す。docstring が変わった翻訳は, `#, fuzzy` の印を付け,
@@ -117,9 +117,9 @@ def rust_messages():
     """Rust が出す利用者向けの文の [(ファイル, msgid)] (種類の説明, 静的な失敗の文. 重複を除く)."""
     found = []
     seen = set()
-    error_rs = ROOT / 'core' / 'src' / 'error.rs'
+    error_rs = ROOT / 'scheme' / 'src' / 'error.rs'
     texts = [(error_rs, m) for m in RUST_KIND.findall(error_rs.read_text())]
-    for path in sorted((ROOT / 'core' / 'src').rglob('*.rs')):
+    for path in sorted((ROOT / 'core' / 'src').rglob('*.rs')) + sorted((ROOT / 'scheme' / 'src').rglob('*.rs')):
         if path.name in ('builtin_docs.rs', 'emacs_docs.rs'):
             continue
         source = path.read_text()
@@ -289,7 +289,7 @@ def pot_entries():
     # Lisp で定義し直した名前は, Lisp の docstring が表の docstring に勝つ (評価器の環境で, 後の定義が前の定義を隠す)
     defined = {e['ctxt'] for e in entries}
     for name in ('builtin_docs.rs', 'emacs_docs.rs'):
-        path = ROOT / 'core' / 'src' / 'scheme' / name
+        path = ROOT / 'scheme' / 'src' / name
         for ctxt, msgid in rust_docstrings(path):
             if ctxt not in defined:
                 entries.append({'comments': [f'#: {path.relative_to(ROOT)}'], 'flags': set(),

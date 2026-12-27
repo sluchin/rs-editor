@@ -14,8 +14,8 @@ rs-editor の Lisp の関数と変数の docstring は英語で書き、翻訳�
 | `po/rseditor.pot` | 全ての docstring の一覧 (テンプレート)。`tools/po/update.py` が作る生成物なので、手で直さない |
 | `po/ja.po` | 日本語の翻訳。`msgstr` を手で書く |
 | `tools/po/update.py` | `lisp/*.scm` から docstring を集めて、POT を作り、各言語の PO に混ぜる (gettext の `xgettext` と `msgmerge` に当たる) |
-| `core/build.rs` | `po/*.po` を、ビルドのときに `.mo` (gettext のバイナリ形式) に変える。翻訳の無い項目と、`fuzzy` の項目は入れない。`msgfmt` は要らない (純 Rust の `polib` を使う) |
-| `core/src/scheme/po.rs` | エディタが翻訳を引く所。`.mo` を埋め込み (`include_bytes!`)、`gettext` の crate で読む |
+| `scheme/build.rs` | `po/*.po` を、ビルドのときに `.mo` (gettext のバイナリ形式) に変える。翻訳の無い項目と、`fuzzy` の項目は入れない。`msgfmt` は要らない (純 Rust の `polib` を使う) |
+| `scheme/src/po.rs` | エディタが翻訳を引く所。`.mo` を埋め込み (`include_bytes!`)、`gettext` の crate で読む |
 
 PO の 1 つの項目は次の形です。
 
@@ -107,8 +107,8 @@ npm run check       # po:check (作り直し忘れ) を含む
 - 訳した書式に、`%s` や `%d` を、元と同じ順序と個数で入れる (位置を指定する `%1$s` は使えない)。
 - 実行のときは、`message`、`error`、`user-error` が、最初の引数を、変数 `message-language` の言語で引き直してから、`format` に渡す。訳が無ければ、英語のまま出す。
 - `message-language` の既定は `"en"`。ミニバッファとエコー領域に出す文を、Emacs と同じ英語のままにするため、アプリも起動のときに変えない。日本語で出すときは、初期設定ファイルに `(set! message-language "ja")` と書く。
-- Rust が出す失敗は、コマンドが失敗してエコー領域に出すとき (`CommandLoop::finish`) に、`message-language` の言語で訳す。`tools/po/update.py` は、`core/src/error.rs` の種類の説明 (`End of buffer` など) と、`core/src/` の静的な `Err("...")` と `Error::plain("...")` の文を集める。ただし、先頭が小文字の文 (関数や変数の名前で始まる文) と、`expects` を含む文 (Scheme の手続きの使い方の誤り) は集めない。
-- 値を埋め込んだ後の文 (`No such buffer: foo.txt`) は、`%s` を含む書式の一覧 (`core/build.rs` が、PO から `ja.fmt` として作る) と照らして訳す。`tools/po/update.py` は、`Err(format!("..."))` の `{...}` を `%s` に変えて集める。
+- Rust が出す失敗は、コマンドが失敗してエコー領域に出すとき (`CommandLoop::finish`) に、`message-language` の言語で訳す。`tools/po/update.py` は、`scheme/src/error.rs` の種類の説明 (`End of buffer` など) と、`core/src/` の静的な `Err("...")` と `Error::plain("...")` の文を集める。ただし、先頭が小文字の文 (関数や変数の名前で始まる文) と、`expects` を含む文 (Scheme の手続きの使い方の誤り) は集めない。
+- 値を埋め込んだ後の文 (`No such buffer: foo.txt`) は、`%s` を含む書式の一覧 (`scheme/build.rs` が、PO から `ja.fmt` として作る) と照らして訳す。`tools/po/update.py` は、`Err(format!("..."))` の `{...}` を `%s` に変えて集める。
 - 訳すのは、文全体か、コロンの前の説明だけ (`Wrong type argument: stringp, 3` の `Wrong type argument`)。値を埋め込んだ文の、値の部分は訳さない。
 - 問い (`read-string`、`read-file-name`、`completing-read`、`read-key` のプロンプト) も、同じ表で訳す。`y-or-n-p`、`yes-or-no-p`、`read-number` は、問いの文と、`(y or n)` などの後ろの部分を、別々に訳して組み立てる。
 - Lisp で文を組み立てるときは、手続き `translate-message` で先に訳す。`message`、`error`、`user-error` と問いは、最初の引数を自分で訳すので、使わなくてよい。
@@ -123,7 +123,7 @@ npm run check       # po:check (作り直し忘れ) を含む
 
 1. `po/rseditor.pot` を `po/fr.po` に写す。始めの `#` の行 (説明) をフランス語の訳のものに書き換え、ヘッダの `msgstr` に `"Language: fr\n"` の行を足す (`po/ja.po` のヘッダと同じ形)。
 2. `npm run po:update` を実行する (`po/*.po` は全て作り直す)。
-3. `core/build.rs` の `LANGUAGES` に `"fr"` を、`core/src/scheme/po.rs` の `LANGUAGES` に `("fr", include_bytes!(concat!(env!("OUT_DIR"), "/fr.mo")))` を足す。
+3. `scheme/build.rs` の `LANGUAGES` に `"fr"` を、`scheme/src/po.rs` の `LANGUAGES` に `("fr", include_bytes!(concat!(env!("OUT_DIR"), "/fr.mo")))` を足す。
 4. `msgstr` を訳し、上の「4. 確かめる」をする。
 
 ## どの言語を出すか

@@ -417,7 +417,7 @@ impl Host for NoUi {
 
 /// 基本のコマンドを読んだ評価器とエディタ.
 fn setup(text: &str) -> (Evaluator, EditorHost<NoUi>) {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let host = EditorHost::new(Editor::new(), NoUi);
     ev.eval_with(include_str!("../../lisp/simple.scm"), &host)
         .unwrap();

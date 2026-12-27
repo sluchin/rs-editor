@@ -15,7 +15,7 @@ fn error(evaluator: &Evaluator, code: &str) -> String {
 
 #[test]
 fn test_patterns_and_templates() {
-    let e = Evaluator::new();
+    let e = rseditor_core::scheme::loadup::evaluator();
     e.eval("(define-syntax my-or (syntax-rules () ((_) #f) ((_ a) a) ((_ a b ...) (let ((t a)) (if t t (my-or b ...))))))")
         .unwrap();
     assert_eq!(last(&e, "(my-or)"), "#f");
@@ -46,7 +46,7 @@ fn test_patterns_and_templates() {
 
 #[test]
 fn test_macro_errors() {
-    let e = Evaluator::new();
+    let e = rseditor_core::scheme::loadup::evaluator();
     for code in [
         "(define-syntax m 1)",
         "(define-syntax m (rules () ((_) 1)))",
@@ -78,7 +78,7 @@ fn test_macro_errors() {
 
 #[test]
 fn test_macro_help() {
-    let e = Evaluator::new();
+    let e = rseditor_core::scheme::loadup::evaluator();
     e.eval(
         "(set! help-language \"en\") (define-syntax m (syntax-rules () ((_) 1)) \"Return one.\")",
     )
@@ -100,7 +100,7 @@ fn test_macro_help() {
 
 #[test]
 fn test_macro_from_a_file_and_partial_repetitions() {
-    let e = Evaluator::new();
+    let e = rseditor_core::scheme::loadup::evaluator();
     let dir = tempfile::tempdir().unwrap();
     let file = dir.path().join("m.scm");
     std::fs::write(&file, "(define-syntax m (syntax-rules () ((_) 1)))").unwrap();

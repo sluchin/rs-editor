@@ -164,7 +164,7 @@ impl Host for NoMarkers {
 
 #[test]
 fn save_excursion_keeps_the_position_without_markers() {
-    let ev = rseditor_core::scheme::evaluator::Evaluator::default();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let host = NoMarkers::default();
     assert_eq!(
         ev.eval_with("(save-excursion (goto-char 1) 7)", &host),

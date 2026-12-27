@@ -1,4 +1,4 @@
-//! ロックの補助 (`core/src/sync.rs`) のテスト.
+//! ロックの補助 (`scheme/src/sync.rs`) のテスト.
 
 use std::sync::{Arc, Mutex};
 

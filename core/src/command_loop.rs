@@ -101,7 +101,7 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         evaluator: Evaluator,
         keymap: Arc<Mutex<Keymap>>,
     ) -> Result<Self, Error> {
-        evaluator.load_editor_files(&host)?;
+        crate::scheme::loadup::load_editor_files(&evaluator, &host)?;
         Ok(CommandLoop {
             host,
             evaluator,

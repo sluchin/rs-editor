@@ -89,7 +89,7 @@ fn test_against_emacs() {
     assert!(table.len() > 100);
     // 手順を何本かのスレッドに分けて動かす (手順ごとに独立しているので, 本数だけ速くなる)
     let setup = || {
-        let ev = Evaluator::new();
+        let ev = rseditor_core::scheme::loadup::evaluator();
         let host = EditorHost::new(Editor::new(), FakeUi::default());
         ev.eval_with(include_str!("../../lisp/simple.scm"), &host)
             .unwrap();
@@ -164,7 +164,7 @@ fn thing_at_point(
     pos: usize,
     keys: &[&str],
 ) -> (usize, Option<String>) {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let host = EditorHost::new(Editor::new(), FakeUi::default());
     for source in [
         include_str!("../../lisp/simple.scm"),
@@ -214,7 +214,7 @@ const SPY: &str = r#"
 
 /// 本文の頭から `keys` で探し, キーごとの (問い, 強調, カーソル) と, 終わった後の強調を返す.
 fn spy(setup: &str, text: &str, keys: &[&str]) -> String {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let host = EditorHost::new(Editor::new(), FakeUi::default());
     for source in [
         include_str!("../../lisp/simple.scm"),

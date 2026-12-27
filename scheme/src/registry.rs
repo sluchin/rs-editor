@@ -6,15 +6,15 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
+use crate::builtins;
+use crate::editor_ops;
 use crate::error::Error;
-use crate::scheme::builtins;
-use crate::scheme::editor_ops;
-use crate::scheme::ert;
-use crate::scheme::evaluator::Machine;
-use crate::scheme::help;
-use crate::scheme::hooks;
-use crate::scheme::system;
-use crate::scheme::value::Value;
+use crate::ert;
+use crate::evaluator::Machine;
+use crate::help;
+use crate::hooks;
+use crate::system;
+use crate::value::Value;
 
 /// 組み込みの手続きの関数の型. 評価と, 呼ばれた名前と, 引数を受け取ります.
 /// 1 つの関数を複数の名前で使えるように, 名前も渡します (失敗の内容に使う).

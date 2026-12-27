@@ -104,7 +104,7 @@
 - [x] Scheme の処理系に、言語の核を足す: `define`、`lambda`、`let` (名前付きも), `let*`、`letrec`、`if` / `cond` / `case`、`and` / `or` / `when` / `unless`、比較、文字列とリストの操作。
       定義は、アプリが持ち続ける処理系 (`Evaluator`) の環境に覚える。末尾の呼び出しは深さを使わない。
 - [x] Lisp からエディタを操作する関数を用意する: `point`、`point-min`、`point-max`、`goto-char`、`insert`、`delete-region`、`buffer-string`、`buffer-substring`、`buffer-name`、`message`。
-      評価は Rust で行い、エディタの操作は、画面に頼んで返事を待つ (`core/src/scheme/host.rs` と `src/lib/lisp.ts`)。
+      評価は Rust で行い、エディタの操作は、画面に頼んで返事を待つ (`scheme/src/host.rs` と `src/lib/lisp.ts`)。
 - [x] Lisp から、既にあるコマンドを名前で呼べるようにする (`call-interactively`、`command-execute`)。
 - [x] Lisp で定義した関数を、コマンドとして登録する (`define-command`。`M-x` から呼べる)。
 - [x] キーの割り当てを Lisp から変える (`global-set-key`)。
@@ -345,7 +345,7 @@
 - [x] 保存するときに、ファイルが外で書き換わっていないか確かめる (`verify-visited-file-modtime`、`set-visited-file-modtime`。Emacs の「X has changed since visited or saved.  Save anyway?」)。
 - [x] 外で書き換わったファイルのバッファを、初めて書き換えるときに確かめる (`ask-user-about-supersession-threat`。「X changed on disk; really edit the buffer? (y, n, r or C-h)」。書き換えの入口 `ensure_writable` が `file-supersession-threat` のエラーを返し、`EditorHost` が聞いてやり直す)。
 - [x] ファイルの錠 (`.#名前`。`create-lockfiles`): 初めて書き換えるときに作り、保存、書き換えの取り消し (`set-buffer-modified-p`)、読み直し、バッファを消すとき、終了で消す。
-      ほかのプロセスの錠があれば `(s, q, p, ?)` を聞く (`core/src/filelock.rs`、`tests/batch/cases/140`)。錠は Unix だけ。Emacs と違い、`lock-file-name-transforms` と `lock-file`、`unlock-file` は無く、`C-/` で書き換える前に戻しても、錠は保存するまで残る。
+      ほかのプロセスの錠があれば `(s, q, p, ?)` を聞く (`scheme/src/filelock.rs`、`tests/batch/cases/140`)。錠は Unix だけ。Emacs と違い、`lock-file-name-transforms` と `lock-file`、`unlock-file` は無く、`C-/` で書き換える前に戻しても、錠は保存するまで残る。
 - [x] `recover-session` (前のセッションの自動保存から、まとめて読み直す) と `recover-file`。一覧は `~/.rseditor.d/auto-save-list/.saves-PID-HOST~` で、正常に終えると消える。
       Emacs と違い、ファイルを訪れていないバッファは自動保存しないので、一覧に無い。一覧の dired に、説明の行は足さない。
 - [x] `recentf-mode`、`recentf-open`、`recentf-open-files` (最近のファイル。`lisp/recentf.scm`。一覧は `~/.rseditor.d/recentf`)。Emacs と違い、`kill-emacs-hook` が無いので一覧は変わるたびに書き、`recentf-exclude` などの設定と、メニューの「Open Recent」は無い。
@@ -600,7 +600,7 @@ Emacs 30.2 の `emacs --help` の「Initialization options」と同じことを�
 - [x] `--no-site-lisp`、`-nsl`: 全ての利用者の Lisp のディレクトリ (`/usr/local/share/rseditor/site-lisp`) を `load-path` に入れない (`site-start.scm` も読まない)。
 - [x] `--init-directory=DIR`: 初期設定ファイルを、`~/.rseditor.d` の代わりに DIR の `init.scm` から探す (`user-emacs-directory` も DIR にする。`load-path` はまだ変えない)。
 - [x] `--user USER`、`-u USER`: ほかの利用者の初期設定ファイル (`~USER/.rseditor` など。ホームは `/etc/passwd` から探す) を読む。名前が空なら、今の利用者。
-- [x] `--debug-init`: 初期設定ファイルの失敗で、`*Warnings*` に `Backtrace:` と、失敗した式 (内側から外側へ、最大 30 個、長い式は 200 文字で切る) を出す。変数 `init-file-debug` が `#t` のとき、評価器がエラーに式を足す (`core/src/error.rs` の `trace`)。画面 (Tauri) もターミナルも、同じ処理 (`core/src/startup.rs` の `apply_options` と `load_init`) で、初期設定ファイルを読む (ターミナルは、失敗をエコー領域に出す)。変数 `debug-on-error` (コマンド `toggle-debug-on-error`) が真のとき、失敗したコマンドの式を `*Backtrace*` に出す。
+- [x] `--debug-init`: 初期設定ファイルの失敗で、`*Warnings*` に `Backtrace:` と、失敗した式 (内側から外側へ、最大 30 個、長い式は 200 文字で切る) を出す。変数 `init-file-debug` が `#t` のとき、評価器がエラーに式を足す (`scheme/src/error.rs` の `trace`)。画面 (Tauri) もターミナルも、同じ処理 (`core/src/startup.rs` の `apply_options` と `load_init`) で、初期設定ファイルを読む (ターミナルは、失敗をエコー領域に出す)。変数 `debug-on-error` (コマンド `toggle-debug-on-error`) が真のとき、失敗したコマンドの式を `*Backtrace*` に出す。
 - [x] `--chdir DIR`: 始めのディレクトリ (`default-directory`) を DIR にする。
 - [x] `--no-splash`: 受ける (始めの画面がまだ無いので何も変わらない)。始めの画面 (Emacs の `*GNU Emacs*`) を出さない。先に、始めの画面 (`inhibit-startup-screen` で消せる) を作る。
 - [x] `--no-desktop`: 前のバッファ (Emacs の `desktop-save-mode`) を戻さない。
@@ -639,12 +639,12 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 
 - [x] `define`、`define-command` の docstring (引数の後の文字列。本体が文字列だけなら、docstring でなく値) を覚える。
       `(documentation 'name)` と、変数の docstring (Emacs の `defvar` の 3 つ目。 `documentation-property`) も。
-- [x] `define-syntax` (`syntax-rules`) と、その docstring (`(define-syntax 名前 (syntax-rules ...) "説明")`。`core/src/scheme/macros.rs`)。
+- [x] `define-syntax` (`syntax-rules`) と、その docstring (`(define-syntax 名前 (syntax-rules ...) "説明")`。`scheme/src/macros.rs`)。
 - [x] 組み込みの関数 (Rust) の docstring を、1 か所に書く。Emacs と違って使えない省略できる引数がある手続きは、`builtin_docs.rs` に受け付ける引数を書いた (Emacs の C の `doc: /* ... */` と DOC ファイルに当たる)。
       画面のコマンド (TypeScript) は、核に移した (`docs/core_migration.md`) ので、コマンドは全て Lisp の docstring を持つ。
       残るのは、Rust の組み込みの手続き (`car`、`insert`、`forward-char` など)。`C-h f` で調べると、`Not documented.` と出る。
       次の順で直す。
-  1. 組み込みの手続きの docstring (英語) を、1 つの表 `core/src/scheme/builtin_docs.rs` (名前 → 文) に置く。
+  1. 組み込みの手続きの docstring (英語) を、1 つの表 `scheme/src/builtin_docs.rs` (名前 → 文) に置く。
      Emacs にある関数は、Emacs の docstring を `emacs -Q --batch` で書き出して作る (`tools/emacs-commands/` に足す)。rs-editor で動きが違うものは、違いを 1 行足す。
   2. Lisp の `documentation` が、Lisp の docstring が無ければ、表の文を返す。`lisp/help-fns.scm` の `Not documented.` は、本当に docstring の無いものだけになる。
   3. `tools/po/update.py` が表も集め (`msgctxt` は `function:名前`)、`po/ja.po` に訳を足す。表の文も、Lisp の docstring と同じく `help-language` の訳で出る。
@@ -652,7 +652,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 - [x] `C-h f` (describe-function. `lisp/help-fns.scm`): `*Help*` を、ほかのウィンドウに出す。定義したファイル (`symbol-file`)、割り当てたキー (`where-is-internal`),
       引数の形 (`help-function-arglist`。`(find-file &rest ARGS)`), docstring (無ければ `Not documented.`)。
       候補は、Lisp と Rust の関数 (`mapatoms`、`fboundp`)。
-- [x] `C-h v` / `C-h o` / `C-h x`。`*Help*` のリンクと `q`、docstring の `\\[command]` の置き換え (`substitute-command-keys`。`lisp/help-fns.scm`、`core/src/scheme/help.rs`)。
+- [x] `C-h v` / `C-h o` / `C-h x`。`*Help*` のリンクと `q`、docstring の `\\[command]` の置き換え (`substitute-command-keys`。`lisp/help-fns.scm`、`scheme/src/help.rs`)。
       Emacs と違い、`\\<map>` は取るだけで、グローバルのキーを出す。引数の形は `&rest ARGS` のまま (Lisp の手続きに、省ける引数が無い)。
 - [x] `lisp/howm.scm` の `;;` の説明を、docstring (英語) に書き直す (元の日本語は、`po/ja.po` の翻訳にした)。
 - [x] `lisp/org.scm` の `;;` の説明を、docstring (英語) に書き直す (訳は `po/ja.po`)。
@@ -665,7 +665,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
     元の docstring が変わった翻訳は、`fuzzy` の印と、前の msgid (`#|`) を付ける。fuzzy の翻訳は出さず英語を出す。
     `npm run po:check` (`npm run check` で動く) で、作り直していない PO を見つける。
   - [x] Rust の組み込みの docstring も集める (上の「1 か所に書く」の後)。
-  - [x] Rust で PO のファイルを読み (`core/src/scheme/po.rs`。ビルドのときに埋め込む)、名前と元の文から翻訳を引く。
+  - [x] Rust で PO のファイルを読み (`scheme/src/po.rs`。ビルドのときに埋め込む)、名前と元の文から翻訳を引く。
     Lisp の `documentation` と `documentation-property` が、翻訳を返す (2 つ目 (3 つ目) の引数 RAW が真なら、元の英語)。
   - [x] 出す言語は、変数 `help-language` (既定は `LANG` から。 `"en"` なら元の文) で選ぶ。
   - [x] `*Help*` で `e` (`help-toggle-original`) を押すと、元の文 (英語) と訳した文を切り替える (`describe-function`、`describe-variable`、`describe-command`、`describe-symbol`。履歴をたどった後は、元を作れないので切り替えられない)。
@@ -728,11 +728,11 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 - [x] キーボードマクロを `C-g` で止める: `execute-kbd-macro` の回数 0 (と負の数) は、失敗するまで繰り返す。繰り返している間に `C-g` を押すと、止める (画面のアプリは、`session_input` が `C-g` を旗で知らせる。ターミナルのアプリは、`Screen::interrupted` で待たずに確かめる)。
 - [x] 引数の数の違いを、`wrong-number-of-arguments` (データは手続きと個数) にする (`Error::wrong_number_of_arguments`。`tests/batch/cases/76-wrong-number`)。手続きごとの手書きのメッセージ (`expects 1 or 2 arguments`) は、種類が `error` のまま。
 - [x] `list-ref` と `regexp-match` の範囲外を、`args-out-of-range` にする (データは対象と位置)。
-- [x] ロックの `lock().unwrap()` を、panic のあとでも続けられるようにする (`core/src/sync.rs` の `LockExt::lock_recover`)。評価の panic で poisoned になったロックで、以後のキーが全て失敗することは無くなった。
+- [x] ロックの `lock().unwrap()` を、panic のあとでも続けられるようにする (`scheme/src/sync.rs` の `LockExt::lock_recover`)。評価の panic で poisoned になったロックで、以後のキーが全て失敗することは無くなった。
 
 ### 完了済み
 
-- [x] エラーを、種類とデータを持つ型にする (`core/src/error.rs`)。`signal`、`define-error`、`user-error`、`condition-case` が受ける条件 (`error-conditions`)。`(error "End of buffer")` などが、文の書き出しで種類を変えない。
+- [x] エラーを、種類とデータを持つ型にする (`scheme/src/error.rs`)。`signal`、`define-error`、`user-error`、`condition-case` が受ける条件 (`error-conditions`)。`(error "End of buffer")` などが、文の書き出しで種類を変えない。
 - [x] `string-match` の結果を、バッファごとでなく 1 つにする。`string-match` の負の START を、文字列の終わりから数える。
 - [x] ERT (Emacs Lisp のテストの仕組み) と同じことを Scheme でできるようにする (`ert-deftest`, `should`, `should-not`)。
 - [x] Org mode (`lisp/org.scm`)。
@@ -808,16 +808,15 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 
 #### 作りと画面の拡張
 
-- [ ] Scheme のインタプリタを独立させる: `core/src/scheme/` を、エディタの核 (`Editor`, `Buffer`) に頼らない別のクレートに分け、エディタ無しでも使えるようにする。
-- [ ] プロジェクトのツリーで、git の差分があるファイルに色を付ける (年内か年明けのリリースのあと)。案: Tauri のコマンド `git_status(root)` が `git status --porcelain=v1 -z` を読み (他に `git2` / `gix`)、パスごとの状態 (変更、追加、未追跡、削除、衝突) を返す。フロントエンドは `project-tree-<kind>` の色のクラスに状態のクラスを足す。ディレクトリは、中に変更があれば印を付ける。更新は、ツリーを開いたとき、更新ボタン、保存、ウィンドウに戻ったとき。あとで、エディタの左の余白に差分の印 (hunk) も出せる。
+- [x] Scheme のインタプリタを独立させる: クレート `scheme/` (`rseditor-scheme`)。エディタの操作は `Host` の trait に頼む。核につなぐ `editor_host.rs` と `loadup.rs` は `core/src/scheme/` に置く。
+- [ ] エディタの左の余白に、git の差分の印 (hunk) を出す (ツリーの git の色は済み)。
 - [ ] AI エージェントとの連携 (案。調べてから決める)。(1) `auto-revert-mode` (済み): エージェントが書き換えたファイルを読み直す。(2) 下のターミナルで `claude` を動かし、リージョン、ファイルのパス、エラーの行をそこへ送るコマンドを足す。(3) rs-editor を MCP サーバにする (`open_file`、`get_buffers`、`get_selection`、`eval`。自分の端末だけに開き、トークンで守る。Claude Code の IDE の仕組みに合わせられるかは未確認)。(4) ACP のクライアントにして、チャットのバッファを持つ。
 - [ ] w3m のように、Web のページをエディタの中で見る機能を、Tauri の webview で作れるか検討する。
 
 順序は次のとおり。
 
-1. ツリーの git の色。
-2. Scheme のインタプリタの分割。`Host` の trait をクレートの境界にする。
-3. AI エージェントとの連携と Web のページの表示は、調査の結果で仕様を決める。
+1. 左の余白の差分の印。
+2. AI エージェントとの連携と Web のページの表示は、調査の結果で仕様を決める。
 
 ### 待ち
 

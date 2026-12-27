@@ -4,13 +4,13 @@
 //! ファイルを開いたとき (`find-file-hook`) と, 保存したとき (`after-save-hook`) は,
 //! `lisp/files.scm` の `find-file-noselect` と `basic-save-buffer` が, そのバッファで, フックを実行します ([`EDITOR_HOOKS`]).
 
+use crate::builtins::fixed;
+use crate::env::Env;
 use crate::error::Error;
+use crate::evaluator::Machine;
 use crate::register;
-use crate::scheme::builtins::fixed;
-use crate::scheme::env::Env;
-use crate::scheme::evaluator::Machine;
-use crate::scheme::registry::Registry;
-use crate::scheme::value::Value;
+use crate::registry::Registry;
+use crate::value::Value;
 
 /// エディタが実行するフック (評価器は, 始めに空のリストで定義する).
 pub const EDITOR_HOOKS: &[&str] = &["find-file-hook", "after-save-hook"];

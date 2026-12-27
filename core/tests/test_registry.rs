@@ -1,10 +1,10 @@
 //! 組み込みの手続きの登録表 (`registry.rs`) のテスト.
 
 use rseditor_core::error::Error;
-use rseditor_core::register;
-use rseditor_core::scheme::evaluator::{Evaluator, Machine};
+use rseditor_core::scheme::evaluator::Machine;
 use rseditor_core::scheme::registry::{registry, Registry};
 use rseditor_core::scheme::value::Value;
+use rseditor_scheme::register;
 
 /// 何もしない手続き.
 fn nothing(_machine: &mut Machine, _name: &str, _args: Vec<Value>) -> Result<Value, Error> {
@@ -68,7 +68,7 @@ fn test_registry_has_the_migrated_procedures_and_defines_them() {
         assert!(names.contains(&name), "{name} is not registered");
     }
     // 評価器は, 表の手続きを定義し, 呼べる
-    let evaluator = Evaluator::new();
+    let evaluator = rseditor_core::scheme::loadup::evaluator();
     let output = evaluator
         .eval(
             "(define n 0) (define h '()) (define inc (lambda () (set! n (+ n 1)))) \

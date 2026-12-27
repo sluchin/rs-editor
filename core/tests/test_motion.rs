@@ -22,7 +22,7 @@ impl Host for FakeUi {
 
 /// 基本の編集のコマンドを読んだ, 評価器とホスト.
 fn setup() -> (Evaluator, EditorHost<FakeUi>) {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let host = EditorHost::new(Editor::new(), FakeUi);
     ev.eval_with(include_str!("../../lisp/simple.scm"), &host)
         .unwrap();

@@ -3,7 +3,6 @@
 
 use std::fs;
 
-use rseditor_core::scheme::evaluator::Evaluator;
 use tempfile::tempdir;
 
 mod common;
@@ -57,7 +56,7 @@ fn visit(editor: &FakeEditor, path: &str, text: &str, modified: bool) {
 
 #[test]
 fn test_y_or_n_p_and_yes_or_no_p() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     // y と SPC は真, n と DEL は偽. ほかのキーは, 聞き直す
     for (keys, result) in [
@@ -102,7 +101,7 @@ fn test_y_or_n_p_and_yes_or_no_p() {
 
 #[test]
 fn test_read_key_and_write_buffer_arguments() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     answer(&editor, &["q"]);
     assert_eq!(ev.eval_with("(read-key)", &editor).unwrap(), "\"q\"");
@@ -147,7 +146,7 @@ fn test_read_key_and_write_buffer_arguments() {
 
 #[test]
 fn test_file_name_directory() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     assert_eq!(
         ev.eval("(list (file-name-directory \"/a/b.txt\") (file-name-directory \"/a/\") (file-name-directory \"b.txt\"))")
             .unwrap(),
@@ -157,7 +156,7 @@ fn test_file_name_directory() {
 
 #[test]
 fn test_switch_to_buffer() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     // バッファが 1 つなら既定は無い. 空の入力は, 何もしない
     answer(&editor, &[""]);
@@ -189,7 +188,7 @@ fn test_switch_to_buffer() {
 fn test_save_buffer() {
     let dir = tempdir().unwrap();
     let path = dir.path().join("a.txt").to_string_lossy().to_string();
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     // 書き換えていなければ, 書かない
     visit(&editor, &path, "old", false);
@@ -229,7 +228,7 @@ fn test_save_buffer_asks_when_the_file_changed_on_disk() {
     let dir = tempdir().unwrap();
     let path = dir.path().join("a.txt").to_string_lossy().to_string();
     fs::write(&path, "disk\n").unwrap();
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     visit(&editor, &path, "new", true);
     *editor.file_changed.lock().unwrap() = true;
@@ -262,7 +261,7 @@ fn test_write_file() {
     let dir = tempdir().unwrap();
     let path = dir.path().join("a.txt").to_string_lossy().to_string();
     let other = dir.path().join("b.txt").to_string_lossy().to_string();
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     visit(&editor, &path, "text", false);
     // 新しいファイルと, 今のファイルは, 聞かずに書く
@@ -285,7 +284,7 @@ fn test_insert_file() {
     let dir = tempdir().unwrap();
     let path = dir.path().join("in.txt");
     fs::write(&path, "inserted").unwrap();
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     editor.with_buffer(|b| {
         b.text = "ab".chars().collect();
@@ -313,7 +312,7 @@ fn test_find_alternate_file() {
     let path = dir.path().join("a.txt").to_string_lossy().to_string();
     let other = dir.path().join("b.txt").to_string_lossy().to_string();
     fs::write(&other, "other").unwrap();
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     // 書き換えたファイルのバッファは, 捨ててよいか聞く. 入力の始めは, 今のファイル
     visit(&editor, &path, "edited", true);
@@ -347,7 +346,7 @@ fn test_save_some_buffers() {
         .iter()
         .map(|n| dir.path().join(n).to_string_lossy().to_string())
         .collect();
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     // 書き換えたファイルのバッファが無ければ, 知らせる
     ev.run_command("save-some-buffers", &editor).unwrap();
@@ -411,7 +410,7 @@ fn test_save_some_buffers() {
 
 #[test]
 fn test_file_name_nondirectory_and_auto_save_file_name() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     assert_eq!(
         ev.eval("(list (file-name-nondirectory \"/a/b.txt\") (file-name-nondirectory \"/a/\") (file-name-nondirectory \"b.txt\"))")
@@ -437,7 +436,7 @@ fn test_file_name_nondirectory_and_auto_save_file_name() {
 
 #[test]
 fn test_file_newer_than_file_p() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let dir = tempdir().unwrap();
     let old = dir.path().join("old").to_str().unwrap().to_string();
     let new = dir.path().join("new").to_str().unwrap().to_string();
@@ -462,7 +461,7 @@ fn test_file_newer_than_file_p() {
 
 #[test]
 fn test_set_buffer_text_and_revert_dired_arguments() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     assert_eq!(
         ev.eval_with("(files--set-buffer-text \"a\")", &editor)
@@ -476,7 +475,7 @@ fn test_set_buffer_text_and_revert_dired_arguments() {
 
 #[test]
 fn test_revert_buffer() {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let editor = FakeEditor::new();
     let dir = tempdir().unwrap();
     let path = dir.path().join("a.txt").to_str().unwrap().to_string();

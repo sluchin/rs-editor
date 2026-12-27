@@ -16,7 +16,6 @@ use crate::editor::{prefix_numeric_value, Editor, PrefixArg, GLOBAL_MARK_RING_MA
 use crate::files;
 use crate::indent::{self, Config as IndentConfig, Plan};
 use crate::paragraph::{forward_paragraph, forward_sentence};
-use crate::scheme::builtins;
 use crate::scheme::host::Host;
 use crate::scheme::value::Value;
 use crate::search::{CharSet, Pattern};
@@ -390,7 +389,7 @@ fn at_opt(pos: Option<usize>) -> Value {
 fn number(_op: &str, args: &[Value], i: usize) -> Result<f64, Error> {
     match args.get(i) {
         Some(Value::Number(n)) => Ok(*n),
-        other => Err(builtins::wrong_type(
+        other => Err(Error::wrong_type(
             "integer-or-marker-p",
             other.unwrap_or(&Value::Nil),
         )),
@@ -460,10 +459,7 @@ fn pos_opt(op: &str, args: &[Value], i: usize) -> Result<Option<usize>, Error> {
 fn text<'a>(_op: &str, args: &'a [Value], i: usize) -> Result<&'a str, Error> {
     match args.get(i) {
         Some(Value::String(s)) => Ok(s),
-        other => Err(builtins::wrong_type(
-            "stringp",
-            other.unwrap_or(&Value::Nil),
-        )),
+        other => Err(Error::wrong_type("stringp", other.unwrap_or(&Value::Nil))),
     }
 }
 

@@ -2,8 +2,8 @@
 """組み込みの手続き (Rust) のうち, Emacs に同じ名前があるものの docstring を, Emacs から書き出す.
 
 使い方: tools/emacs-commands/builtin_docs.py
-  core/src/scheme/*.rs の `register!` に書いた名前を集め, `emacs -Q --batch` で docstring を引き,
-  core/src/scheme/emacs_docs.rs に書く (名前の順). Emacs に無い名前は, 手で書く core/src/scheme/builtin_docs.rs に置く.
+  scheme/src/*.rs の `register!` に書いた名前を集め, `emacs -Q --batch` で docstring を引き,
+  scheme/src/emacs_docs.rs に書く (名前の順). Emacs に無い名前は, 手で書く scheme/src/builtin_docs.rs に置く.
 """
 import json
 import os
@@ -13,7 +13,7 @@ import sys
 import tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-SCHEME = os.path.join(ROOT, 'core', 'src', 'scheme')
+SCHEME = os.path.join(ROOT, 'scheme', 'src')
 
 ELISP = r'''
 (require 'json)

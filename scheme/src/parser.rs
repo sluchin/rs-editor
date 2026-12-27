@@ -1,7 +1,7 @@
 //! Scheme のコードの文字列を, 値 ([`Value`]) の並びに読み込むパーサ.
 
-use crate::scheme::evaluator::MAX_DEPTH;
-use crate::scheme::value::Value;
+use crate::evaluator::MAX_DEPTH;
+use crate::value::Value;
 
 /// 記号に使える, 英数字のほかの文字 (`.` だけの記号は, 引数のリストの `(a . rest)` に使う).
 const SYMBOL_CHARS: &str = "+-*/<>=!?_.:&%$~^";

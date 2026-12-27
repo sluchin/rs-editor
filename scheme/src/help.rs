@@ -5,15 +5,15 @@
 
 use std::sync::Arc;
 
+use crate::builtin_docs;
+use crate::builtins::fixed;
 use crate::error::Error;
+use crate::evaluator::Machine;
+use crate::macros::Macro;
+use crate::po;
 use crate::register;
-use crate::scheme::builtin_docs;
-use crate::scheme::builtins::fixed;
-use crate::scheme::evaluator::Machine;
-use crate::scheme::macros::Macro;
-use crate::scheme::po;
-use crate::scheme::registry::Registry;
-use crate::scheme::value::Value;
+use crate::registry::Registry;
+use crate::value::Value;
 
 /// 手続きか, 手続きの名前の記号から, 手続きと, その名前を返します.
 ///

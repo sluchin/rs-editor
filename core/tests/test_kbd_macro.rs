@@ -6,7 +6,6 @@ use std::sync::Mutex;
 use rseditor_core::editor::Editor;
 use rseditor_core::kbd_macro::KbdMacro;
 use rseditor_core::scheme::editor_host::EditorHost;
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
 
@@ -61,7 +60,7 @@ impl Host for FakeUi {
 #[test]
 fn test_kbd_macro_operations() {
     let host = EditorHost::new(Editor::new(), FakeUi::default());
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let run = |code: &str| ev.eval_with(code, &host);
     assert_eq!(run("(kbd-macro-defining-p)").unwrap(), "#f");
     assert_eq!(run("(kbd-macro-last)").unwrap(), "()");

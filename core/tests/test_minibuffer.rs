@@ -4,7 +4,6 @@
 
 use rseditor_core::editor::Editor;
 use rseditor_core::scheme::editor_host::EditorHost;
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
 use std::sync::Mutex;
@@ -29,7 +28,7 @@ impl Host for Messages {
 
 /// 式を評価して, 最後の行を返す (失敗は `error: 理由`).
 fn eval(code: &str) -> String {
-    let ev = Evaluator::new();
+    let ev = rseditor_core::scheme::loadup::evaluator();
     let host = EditorHost::new(Editor::new(), Messages::default());
     for source in [
         include_str!("../../lisp/simple.scm"),

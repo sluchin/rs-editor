@@ -6,7 +6,7 @@ use std::mem::MaybeUninit;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-use crate::scheme::env::Env;
+use crate::env::Env;
 
 /// Scheme の値.
 #[derive(Debug, Clone)]

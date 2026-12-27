@@ -3,7 +3,7 @@
 //! 翻訳のファイルは, `tools/po/update.py` が作る `po/rseditor.pot` から作ります.
 //! docstring の `msgctxt` は `function:名前` か `variable:名前`, `msgid` は英語の docstring, `msgstr` は翻訳です.
 //! メッセージ (`message`, `error`, `user-error` の書式) は, `msgctxt` が無く, `msgid` が英語の書式です.
-//! `po/*.po` は, ビルドのとき (`core/build.rs`) に `.mo` に変えて埋め込み, ここで `gettext` の crate で読みます.
+//! `po/*.po` は, ビルドのとき (`scheme/build.rs`) に `.mo` に変えて埋め込み, ここで `gettext` の crate で読みます.
 //! 翻訳の無いものと, `fuzzy` (元の docstring が変わった) の翻訳は, `.mo` に入らないので, 使いません.
 
 use std::collections::HashMap;
@@ -11,11 +11,11 @@ use std::sync::OnceLock;
 
 use gettext::Catalog;
 
-/// 言語と, その `.mo` のファイルの中身. `core/build.rs` の `LANGUAGES` と同じ並びにする.
+/// 言語と, その `.mo` のファイルの中身. `scheme/build.rs` の `LANGUAGES` と同じ並びにする.
 pub const LANGUAGES: &[(&str, &[u8])] =
     &[("ja", include_bytes!(concat!(env!("OUT_DIR"), "/ja.mo")))];
 
-/// 言語と, 値を埋め込む文の一覧 (`core/build.rs` の `write_templates`). `LANGUAGES` と同じ並びにする.
+/// 言語と, 値を埋め込む文の一覧 (`scheme/build.rs` の `write_templates`). `LANGUAGES` と同じ並びにする.
 const TEMPLATES: &[(&str, &str)] = &[("ja", include_str!(concat!(env!("OUT_DIR"), "/ja.fmt")))];
 
 /// `.mo` のファイルを読んで, 翻訳の表を作ります.

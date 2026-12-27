@@ -17,7 +17,6 @@ use rseditor_core::editor::Editor;
 use rseditor_core::frame::{Frame, FrameBuilder};
 use rseditor_core::keymap::{buffer_keymap, lookup_in, Keymap, Lookup};
 use rseditor_core::scheme::editor_host::EditorHost;
-use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
 use rseditor_core::startup::Options;
@@ -585,7 +584,7 @@ impl<F: Front> Session<F> {
             state: Mutex::new(State::default()),
         };
         let host = EditorHost::shared(editor, ui);
-        let commands = CommandLoop::new(host, Evaluator::new(), keymap)?;
+        let commands = CommandLoop::new(host, rseditor_core::scheme::loadup::evaluator(), keymap)?;
         Ok(Session { commands })
     }
 

@@ -19543,99 +19543,99 @@ msgstr ""
 msgid " (default %s)"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Quit"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Args out of range"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Arithmetic error"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Arithmetic overflow error"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Beginning of buffer"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "End of buffer"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Buffer is read-only"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Text is read-only"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Invalid function"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Invalid read syntax"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Invalid regexp"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "No catch for tag"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Scan error"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Search failed"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "End of file during parsing"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "File error"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "File is missing"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Cannot set file date"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Wrong type argument"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Wrong number of arguments"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Symbol's value as variable is void"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Symbol's function definition is void"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Attempt to set a constant symbol"
 msgstr ""
 
-#: core/src/error.rs
+#: scheme/src/error.rs
 msgid "Assertion failed"
 msgstr ""
 
@@ -19687,10 +19687,6 @@ msgstr ""
 msgid "Invalid use of ‘\\’ in replacement text"
 msgstr ""
 
-#: core/src/scheme/builtins.rs
-msgid "Unknown procedure: %s"
-msgstr ""
-
 #: core/src/scheme/editor_host.rs
 msgid "Cannot resolve conflict in batch mode"
 msgstr ""
@@ -19707,94 +19703,6 @@ msgstr ""
 msgid "Buffer %s is modified"
 msgstr ""
 
-#: core/src/scheme/ert.rs
-msgid "Invalid test selector: %s"
-msgstr ""
-
-#: core/src/scheme/evaluator.rs
-msgid "The evaluator crashed"
-msgstr ""
-
-#: core/src/scheme/evaluator.rs
-msgid "Too deep recursion"
-msgstr ""
-
-#: core/src/scheme/evaluator.rs
-msgid "Invalid parameter list"
-msgstr ""
-
-#: core/src/scheme/evaluator.rs
-msgid "Undefined command: %s"
-msgstr ""
-
-#: core/src/scheme/evaluator.rs
-msgid "Not a procedure: %s"
-msgstr ""
-
-#: core/src/scheme/help.rs
-msgid "Invalid function: %s"
-msgstr ""
-
-#: core/src/scheme/host.rs
-msgid "No editor is attached (%s)"
-msgstr ""
-
-#: core/src/scheme/host.rs
-msgid "The editor did not answer (%s)"
-msgstr ""
-
-#: core/src/scheme/keys.rs
-msgid "Invalid key: %s"
-msgstr ""
-
-#: core/src/scheme/macros.rs
-msgid "... must follow a pattern variable that repeats"
-msgstr ""
-
-#: core/src/scheme/macros.rs
-msgid "The pattern variables repeat a different number of times"
-msgstr ""
-
-#: core/src/scheme/macros.rs
-msgid "No syntax-rules pattern matches the use of %s"
-msgstr ""
-
-#: core/src/scheme/macros.rs
-msgid "Missing ... after the pattern variable %s"
-msgstr ""
-
-#: core/src/scheme/parser.rs
-msgid "Too deeply nested"
-msgstr ""
-
-#: core/src/scheme/parser.rs
-msgid "Unclosed list"
-msgstr ""
-
-#: core/src/scheme/parser.rs
-msgid "Invalid escape sequence"
-msgstr ""
-
-#: core/src/scheme/parser.rs
-msgid "Unclosed string"
-msgstr ""
-
-#: core/src/scheme/parser.rs
-msgid "Invalid boolean"
-msgstr ""
-
-#: core/src/scheme/parser.rs
-msgid "Unexpected character: %s"
-msgstr ""
-
-#: core/src/scheme/system.rs
-msgid "Required feature was not provided: %s"
-msgstr ""
-
-#: core/src/scheme/system.rs
-msgid "Invalid listing switches: %s"
-msgstr ""
-
 #: core/src/search.rs
 msgid "Invalid character class name: %s"
 msgstr ""
@@ -19807,7 +19715,99 @@ msgstr ""
 msgid "At top level"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtins.rs
+msgid "Unknown procedure: %s"
+msgstr ""
+
+#: scheme/src/ert.rs
+msgid "Invalid test selector: %s"
+msgstr ""
+
+#: scheme/src/evaluator.rs
+msgid "The evaluator crashed"
+msgstr ""
+
+#: scheme/src/evaluator.rs
+msgid "Too deep recursion"
+msgstr ""
+
+#: scheme/src/evaluator.rs
+msgid "Invalid parameter list"
+msgstr ""
+
+#: scheme/src/evaluator.rs
+msgid "Undefined command: %s"
+msgstr ""
+
+#: scheme/src/evaluator.rs
+msgid "Not a procedure: %s"
+msgstr ""
+
+#: scheme/src/help.rs
+msgid "Invalid function: %s"
+msgstr ""
+
+#: scheme/src/host.rs
+msgid "No editor is attached (%s)"
+msgstr ""
+
+#: scheme/src/host.rs
+msgid "The editor did not answer (%s)"
+msgstr ""
+
+#: scheme/src/keys.rs
+msgid "Invalid key: %s"
+msgstr ""
+
+#: scheme/src/macros.rs
+msgid "... must follow a pattern variable that repeats"
+msgstr ""
+
+#: scheme/src/macros.rs
+msgid "The pattern variables repeat a different number of times"
+msgstr ""
+
+#: scheme/src/macros.rs
+msgid "No syntax-rules pattern matches the use of %s"
+msgstr ""
+
+#: scheme/src/macros.rs
+msgid "Missing ... after the pattern variable %s"
+msgstr ""
+
+#: scheme/src/parser.rs
+msgid "Too deeply nested"
+msgstr ""
+
+#: scheme/src/parser.rs
+msgid "Unclosed list"
+msgstr ""
+
+#: scheme/src/parser.rs
+msgid "Invalid escape sequence"
+msgstr ""
+
+#: scheme/src/parser.rs
+msgid "Unclosed string"
+msgstr ""
+
+#: scheme/src/parser.rs
+msgid "Invalid boolean"
+msgstr ""
+
+#: scheme/src/parser.rs
+msgid "Unexpected character: %s"
+msgstr ""
+
+#: scheme/src/system.rs
+msgid "Required feature was not provided: %s"
+msgstr ""
+
+#: scheme/src/system.rs
+msgid "Invalid listing switches: %s"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:activate-mark"
 msgid ""
 "Activate the mark.\n"
@@ -19817,7 +19817,7 @@ msgid ""
 "Unlike Emacs, the argument NO-TMM is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:add-name-to-file"
 msgid ""
 "Give FILE the additional name NEWNAME, as a hard link.\n"
@@ -19826,7 +19826,7 @@ msgid ""
 "(add-name-to-file FILE NEWNAME &optional OK-IF-ALREADY-EXISTS)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:all-key-bindings"
 msgid ""
 "Return all the key bindings of the editor.\n"
@@ -19834,7 +19834,7 @@ msgid ""
 "(all-key-bindings)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:assoc"
 msgid ""
 "Return non-nil if KEY is equal to the car of an element of ALIST.\n"
@@ -19844,7 +19844,7 @@ msgid ""
 "Unlike Emacs, the argument TESTFN is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:barf-if-buffer-read-only"
 msgid ""
 "Signal a `buffer-read-only' error if the current buffer is read-only.\n"
@@ -19854,7 +19854,7 @@ msgid ""
 "Unlike Emacs, the argument POSITION is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:beginning-of-defun-position"
 msgid ""
 "Return the position that `beginning-of-defun' moves to from POSITION.\n"
@@ -19862,7 +19862,7 @@ msgid ""
 "(beginning-of-defun-position POSITION &optional ARG)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:boolean?"
 msgid ""
 "Return #t if OBJECT is a boolean (#t or #f).\n"
@@ -19870,7 +19870,7 @@ msgid ""
 "(boolean? OBJECT)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-default-directory"
 msgid ""
 "Return the directory of the current buffer, with a trailing slash, or #f.\n"
@@ -19879,7 +19879,7 @@ msgid ""
 "(buffer-default-directory)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-display-time-internal"
 msgid ""
 "Return when the current buffer was last shown in a window, in seconds since the epoch, or #f.\n"
@@ -19887,7 +19887,7 @@ msgid ""
 "(buffer-display-time-internal)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-list"
 msgid ""
 "Return a list of all live buffers.\n"
@@ -19897,7 +19897,7 @@ msgid ""
 "Unlike Emacs, the argument FRAME is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-list-by-creation"
 msgid ""
 "Return the names of all buffers, in the order they were created.\n"
@@ -19906,7 +19906,7 @@ msgid ""
 "(buffer-list-by-creation)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-minor-mode-p"
 msgid ""
 "Return #t if the minor mode NAME (a symbol such as `overwrite') is on in the current buffer.\n"
@@ -19914,7 +19914,7 @@ msgid ""
 "(buffer-minor-mode-p NAME)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-read-only"
 msgid ""
 "Return #t if the current buffer is read-only.\n"
@@ -19922,7 +19922,7 @@ msgid ""
 "(buffer-read-only)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-size"
 msgid ""
 "Return the number of characters in the current buffer.\n"
@@ -19932,7 +19932,7 @@ msgid ""
 "Unlike Emacs, the argument BUFFER is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-undo-list"
 msgid ""
 "Return the undo list of the current buffer.\n"
@@ -19940,7 +19940,7 @@ msgid ""
 "(buffer-undo-list)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:bury-buffer-internal"
 msgid ""
 "Put the buffer NAME at the end of the list of buffers (`buffer-list') so that it is the last to be chosen.\n"
@@ -19948,7 +19948,7 @@ msgid ""
 "(bury-buffer-internal NAME)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:call-shell-command"
 msgid ""
 "Run COMMAND in a shell and return its output.\n"
@@ -19956,7 +19956,7 @@ msgid ""
 "(call-shell-command COMMAND)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:casify-region"
 msgid ""
 "Convert the text between START and END according to MODE (upcase, downcase or capitalize).\n"
@@ -19964,7 +19964,7 @@ msgid ""
 "(casify-region MODE START END)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:char-from-name"
 msgid ""
 "Return the character whose Unicode name is NAME, or #f.\n"
@@ -19973,7 +19973,7 @@ msgid ""
 "(char-from-name NAME [IGNORE-CASE])"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:command-execute"
 msgid ""
 "Execute CMD as an editor command.\n"
@@ -19983,7 +19983,7 @@ msgid ""
 "Unlike Emacs, the argument SPECIAL is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:commandp"
 msgid ""
 "Non-nil if FUNCTION makes provisions for interactive calling.\n"
@@ -19993,7 +19993,7 @@ msgid ""
 "Unlike Emacs, the argument FOR-CALL-INTERACTIVELY is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:comment-dwim-op"
 msgid ""
 "Internal helper of `comment-dwim'.\n"
@@ -20001,7 +20001,7 @@ msgid ""
 "(comment-dwim-op MARK COLUMN INDENT-TABS-MODE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:comment-region-op"
 msgid ""
 "Internal helper of `comment-region'.\n"
@@ -20009,7 +20009,7 @@ msgid ""
 "(comment-region-op FROM TO INDENT-TABS-MODE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:current-prefix-arg"
 msgid ""
 "Return the prefix argument of the current command.\n"
@@ -20017,7 +20017,7 @@ msgid ""
 "(current-prefix-arg)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:current-window-configuration"
 msgid ""
 "Return an object representing the current window configuration of FRAME.\n"
@@ -20027,7 +20027,7 @@ msgid ""
 "Unlike Emacs, the argument FRAME is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:deactivate-mark"
 msgid ""
 "Deactivate the mark.\n"
@@ -20037,7 +20037,7 @@ msgid ""
 "Unlike Emacs, the argument FORCE is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:deactivate-mark-requested"
 msgid ""
 "Return #t if a command asked to deactivate the mark.\n"
@@ -20045,7 +20045,7 @@ msgid ""
 "(deactivate-mark-requested)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:delete-directory"
 msgid ""
 "Delete the directory named DIRECTORY.  Does not follow symlinks.\n"
@@ -20055,7 +20055,7 @@ msgid ""
 "Unlike Emacs, the argument TRASH is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:delete-file"
 msgid ""
 "Delete file named FILENAME.  If it is a symlink, remove the symlink.\n"
@@ -20065,7 +20065,7 @@ msgid ""
 "Unlike Emacs, the argument TRASH is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:delete-mark-ring-position"
 msgid ""
 "Delete the positions equal to POSITION from the mark ring, or all of them if it is #f.  Return the number deleted.\n"
@@ -20073,7 +20073,7 @@ msgid ""
 "(delete-mark-ring-position POSITION)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:directory-files"
 msgid ""
 "Return a list of names of files in DIRECTORY.\n"
@@ -20083,7 +20083,7 @@ msgid ""
 "Unlike Emacs, the arguments NOSORT, COUNT are not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:directory-files-recursively"
 msgid ""
 "Return list of all files under directory DIR whose names match REGEXP.\n"
@@ -20093,7 +20093,7 @@ msgid ""
 "Unlike Emacs, the argument FOLLOW-SYMLINKS is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:directory-listing"
 msgid ""
 "Return the listing of the directory DIRECTORY, made by `ls'.\n"
@@ -20102,7 +20102,7 @@ msgid ""
 "(directory-listing DIRECTORY [SWITCHES])"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:editor-command-names"
 msgid ""
 "Return the names of the commands defined by the screen (front end).\n"
@@ -20110,7 +20110,7 @@ msgid ""
 "(editor-command-names)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:emoji-names"
 msgid ""
 "Return the list of (NAME EMOJI) of the emoji characters.\n"
@@ -20118,7 +20118,7 @@ msgid ""
 "(emoji-names)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:end-of-defun-position"
 msgid ""
 "Return the position that `end-of-defun' moves to from POSITION.\n"
@@ -20126,7 +20126,7 @@ msgid ""
 "(end-of-defun-position POSITION ARG SCAN-ERRORS)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:eq?"
 msgid ""
 "Return #t if A and B are the same object (numbers and symbols by value).\n"
@@ -20134,7 +20134,7 @@ msgid ""
 "(eq? A B)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:equal?"
 msgid ""
 "Return #t if A and B have the same structure and contents.\n"
@@ -20142,7 +20142,7 @@ msgid ""
 "(equal? A B)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:eqv?"
 msgid ""
 "Return #t if A and B are equivalent as primitive values.\n"
@@ -20150,7 +20150,7 @@ msgid ""
 "(eqv? A B)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:ert-delete-all-tests"
 msgid ""
 "Delete all the tests defined by `ert-deftest'.\n"
@@ -20158,7 +20158,7 @@ msgid ""
 "(ert-delete-all-tests)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:ert-delete-test"
 msgid ""
 "Delete the test named NAME.\n"
@@ -20166,7 +20166,7 @@ msgid ""
 "(ert-delete-test NAME)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:ert-fail"
 msgid ""
 "Make the running test fail with DATA.\n"
@@ -20174,7 +20174,7 @@ msgid ""
 "(ert-fail DATA)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:ert-skip"
 msgid ""
 "Skip the running test.\n"
@@ -20182,7 +20182,7 @@ msgid ""
 "(ert-skip DATA)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:ert-test-boundp"
 msgid ""
 "Return #t if a test named NAME is defined.\n"
@@ -20190,7 +20190,7 @@ msgid ""
 "(ert-test-boundp NAME)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:eval"
 msgid ""
 "Evaluate FORM and return its value.\n"
@@ -20200,7 +20200,7 @@ msgid ""
 "Unlike Emacs, the argument LEXICAL is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:even?"
 msgid ""
 "Return #t if the integer N is even.\n"
@@ -20208,7 +20208,7 @@ msgid ""
 "(even? N)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:execute-kbd-macro"
 msgid ""
 "Execute MACRO as a sequence of events.\n"
@@ -20218,7 +20218,7 @@ msgid ""
 "Unlike Emacs, the argument LOOPFUNC is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:executing-kbd-macro-p"
 msgid ""
 "Return #t while a keyboard macro is being executed.\n"
@@ -20226,7 +20226,7 @@ msgid ""
 "(executing-kbd-macro-p)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:featurep"
 msgid ""
 "Return t if FEATURE is present in this Emacs.\n"
@@ -20236,7 +20236,7 @@ msgid ""
 "Unlike Emacs, the argument SUBFEATURE is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:file-chase-links"
 msgid ""
 "Follow the symbolic links from FILENAME and return the first name that is not a link.\n"
@@ -20244,7 +20244,7 @@ msgid ""
 "(file-chase-links FILENAME)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:file-directory?"
 msgid ""
 "Return #t if FILENAME names a directory.\n"
@@ -20252,7 +20252,7 @@ msgid ""
 "(file-directory? FILENAME)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:file-exists?"
 msgid ""
 "Return #t if the file FILENAME exists.\n"
@@ -20260,7 +20260,7 @@ msgid ""
 "(file-exists? FILENAME)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:file-local-mode"
 msgid ""
 "Return the major mode that the file name of the current buffer selects.\n"
@@ -20268,7 +20268,7 @@ msgid ""
 "(file-local-mode)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:file-locked-p"
 msgid ""
 "Return who holds the lock of FILENAME: #t for this editor, a string naming the other\n"
@@ -20277,7 +20277,7 @@ msgid ""
 "(file-locked-p FILENAME)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:file-modification-time"
 msgid ""
 "Return the modification time of FILENAME, in seconds since the epoch.\n"
@@ -20285,7 +20285,7 @@ msgid ""
 "(file-modification-time FILENAME)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:files--buffer-backed-up-p"
 msgid ""
 "Return #t if the current buffer was already backed up.\n"
@@ -20293,7 +20293,7 @@ msgid ""
 "(files--buffer-backed-up-p)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:files--set-auto-save-list"
 msgid ""
 "Record the files with auto save files in a session list whose name starts with PREFIX.\n"
@@ -20302,7 +20302,7 @@ msgid ""
 "(files--set-auto-save-list PREFIX)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:files--set-buffer-backed-up"
 msgid ""
 "Record that the current buffer was backed up.\n"
@@ -20310,7 +20310,7 @@ msgid ""
 "(files--set-buffer-backed-up VALUE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:files--set-buffer-file-name"
 msgid ""
 "Set the file name of the current buffer to FILENAME.\n"
@@ -20318,7 +20318,7 @@ msgid ""
 "(files--set-buffer-file-name FILENAME)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:files--set-buffer-text"
 msgid ""
 "Replace the text of the current buffer with TEXT.\n"
@@ -20326,7 +20326,7 @@ msgid ""
 "(files--set-buffer-text TEXT MODIFIED)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:fill-paragraph-op"
 msgid ""
 "Internal helper of `fill-paragraph'.\n"
@@ -20334,7 +20334,7 @@ msgid ""
 "(fill-paragraph-op FILL-COLUMN FILL-PREFIX INDENT-TABS-MODE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:fill-text-op"
 msgid ""
 "Internal helper of `fill-region'.\n"
@@ -20342,7 +20342,7 @@ msgid ""
 "(fill-text-op START END FILL-COLUMN FILL-PREFIX INDENT-TABS-MODE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:filter"
 msgid ""
 "Return the elements of LIST for which PROCEDURE returns true.\n"
@@ -20350,7 +20350,7 @@ msgid ""
 "(filter PROCEDURE LIST)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:for-each"
 msgid ""
 "Call PROCEDURE on each element of LIST, for effect.\n"
@@ -20358,7 +20358,7 @@ msgid ""
 "(for-each PROCEDURE LIST)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:format-time-string"
 msgid ""
 "Use FORMAT-STRING to format the time value TIME.\n"
@@ -20368,7 +20368,7 @@ msgid ""
 "Unlike Emacs, the argument ZONE is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:forward-paragraph-position"
 msgid ""
 "Return the position that `forward-paragraph' moves to from POSITION by N paragraphs.\n"
@@ -20376,7 +20376,7 @@ msgid ""
 "(forward-paragraph-position POSITION N)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:forward-sentence-position"
 msgid ""
 "Return the position that `forward-sentence' moves to from POSITION by N sentences.\n"
@@ -20384,7 +20384,7 @@ msgid ""
 "(forward-sentence-position POSITION N)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:forward-word-position"
 msgid ""
 "Return the position that `forward-word' moves to from POSITION by N words.\n"
@@ -20392,7 +20392,7 @@ msgid ""
 "(forward-word-position POSITION N)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:frame--set-text-scale"
 msgid ""
 "Scale all the text of the screen by AMOUNT steps of 5 percent.\n"
@@ -20400,7 +20400,7 @@ msgid ""
 "(frame--set-text-scale amount)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:frame--suspend"
 msgid ""
 "Suspend the editor on a terminal, or minimize the window of the screen.\n"
@@ -20408,7 +20408,7 @@ msgid ""
 "(frame--suspend)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:generate-new-buffer"
 msgid ""
 "Create and return a buffer with a name based on NAME.\n"
@@ -20418,7 +20418,7 @@ msgid ""
 "Unlike Emacs, the argument INHIBIT-BUFFER-HOOKS is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:get-buffer-create"
 msgid ""
 "Return the buffer specified by BUFFER-OR-NAME, creating a new one if needed.\n"
@@ -20428,7 +20428,7 @@ msgid ""
 "Unlike Emacs, the argument INHIBIT-BUFFER-HOOKS is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:get-free-disk-space"
 msgid ""
 "Return the amount of free space on directory DIR's file system, like \"1.5 GiB\", or #f if it is not known.\n"
@@ -20436,7 +20436,7 @@ msgid ""
 "(get-free-disk-space dir)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:get-text-property"
 msgid ""
 "Return true if the character at POSITION has the `read-only' or `invisible' property (any other PROP gives #f).\n"
@@ -20444,7 +20444,7 @@ msgid ""
 "(get-text-property POSITION PROP)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:getenv"
 msgid ""
 "Get the value of environment variable VARIABLE.\n"
@@ -20454,7 +20454,7 @@ msgid ""
 "Unlike Emacs, the argument FRAME is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:global-mark-pop"
 msgid ""
 "Pop the global mark ring and return the entry.\n"
@@ -20462,7 +20462,7 @@ msgid ""
 "(global-mark-pop)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:global-minor-mode-p"
 msgid ""
 "Return #t if the minor mode NAME is on in all buffers (`line-number', `column-number', `hl-line' and so on).\n"
@@ -20470,7 +20470,7 @@ msgid ""
 "(global-minor-mode-p NAME)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:grep-files"
 msgid ""
 "Search the files under DIRECTORY and return the matching lines.\n"
@@ -20478,7 +20478,7 @@ msgid ""
 "(grep-files DIRECTORY)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:gui-selection-value"
 msgid ""
 "Return the text of the system clipboard.\n"
@@ -20486,7 +20486,7 @@ msgid ""
 "(gui-selection-value)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:help-function-arglist"
 msgid ""
 "Return a formal argument list for the function DEF.\n"
@@ -20496,7 +20496,7 @@ msgid ""
 "Unlike Emacs, the argument PRESERVE-NAMES is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:highlighted-regexps"
 msgid ""
 "Return the regular expressions highlighted by `hi-lock'.\n"
@@ -20504,7 +20504,7 @@ msgid ""
 "(highlighted-regexps)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:indent-for-tab-op"
 msgid ""
 "Internal helper of `indent-for-tab-command'.\n"
@@ -20512,7 +20512,7 @@ msgid ""
 "(indent-for-tab-op INDENT-TABS-MODE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:indent-region-op"
 msgid ""
 "Internal helper of `indent-region'.\n"
@@ -20520,7 +20520,7 @@ msgid ""
 "(indent-region-op START END INDENT-TABS-MODE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:indent-sexp-op"
 msgid ""
 "Internal helper of `indent-sexp'.\n"
@@ -20528,7 +20528,7 @@ msgid ""
 "(indent-sexp-op INDENT-TABS-MODE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:insert-file-contents"
 msgid ""
 "Insert contents of file FILENAME after point.\n"
@@ -20538,7 +20538,7 @@ msgid ""
 "Unlike Emacs, the arguments BEG, END, REPLACE are not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:integer?"
 msgid ""
 "Return #t if OBJECT is an integer.\n"
@@ -20546,7 +20546,7 @@ msgid ""
 "(integer? OBJECT)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:invisible-p"
 msgid ""
 "Return true if the character at POSITION is invisible (it has the `invisible' text property, or was hidden by `outline-flag-region').\n"
@@ -20554,7 +20554,7 @@ msgid ""
 "(invisible-p POSITION)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:kbd-macro--ask"
 msgid ""
 "Ask whether the keyboard macro being executed goes on, reading a key from the keyboard (not from the macro).\n"
@@ -20563,7 +20563,7 @@ msgid ""
 "(kbd-macro--ask PROMPT)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:kbd-macro-defining-p"
 msgid ""
 "Return #t while a keyboard macro is being defined.\n"
@@ -20571,7 +20571,7 @@ msgid ""
 "(kbd-macro-defining-p)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:kbd-macro-last"
 msgid ""
 "Return the keys of the last keyboard macro.\n"
@@ -20579,7 +20579,7 @@ msgid ""
 "(kbd-macro-last)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:key-binding"
 msgid ""
 "Return the binding for command KEY in current keymaps.\n"
@@ -20589,7 +20589,7 @@ msgid ""
 "Unlike Emacs, the argument POSITION is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:kill-ring-length"
 msgid ""
 "Return the number of entries in the kill ring.\n"
@@ -20597,7 +20597,7 @@ msgid ""
 "(kill-ring-length)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:line-marks"
 msgid ""
 "Return the positions of the lines marked by `bm-toggle' in the current buffer.\n"
@@ -20605,7 +20605,7 @@ msgid ""
 "(line-marks)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:list-ref"
 msgid ""
 "Return the element of LIST at index K (counting from 0).\n"
@@ -20613,7 +20613,7 @@ msgid ""
 "(list-ref LIST K)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:list?"
 msgid ""
 "Return #t if OBJECT is a proper list.\n"
@@ -20621,7 +20621,7 @@ msgid ""
 "(list? OBJECT)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:local-key-binding"
 msgid ""
 "Return the name of the command bound to KEY in the local keys of the current buffer, or #f.\n"
@@ -20629,7 +20629,7 @@ msgid ""
 "(local-key-binding KEY)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:local-key-commands"
 msgid ""
 "Return the names of the commands bound in the local keys of the current buffer.\n"
@@ -20637,7 +20637,7 @@ msgid ""
 "(local-key-commands)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:looking-at"
 msgid ""
 "Return t if text after point matches regular expression REGEXP.\n"
@@ -20647,7 +20647,7 @@ msgid ""
 "Unlike Emacs, the argument INHIBIT-MODIFY is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:major-mode-name"
 msgid ""
 "Return the name of the major mode of the current buffer.\n"
@@ -20655,7 +20655,7 @@ msgid ""
 "(major-mode-name)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:make-directory"
 msgid ""
 "Create the directory DIR and optionally any nonexistent parent dirs.\n"
@@ -20665,7 +20665,7 @@ msgid ""
 "Unlike Emacs, the argument PARENTS is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:make-temp-file"
 msgid ""
 "Create a temporary file.\n"
@@ -20675,7 +20675,7 @@ msgid ""
 "Unlike Emacs, the arguments SUFFIX, TEXT are not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:map"
 msgid ""
 "Apply PROCEDURE to each element of LIST and return the list of results.\n"
@@ -20683,7 +20683,7 @@ msgid ""
 "(map PROCEDURE LIST)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:mapatoms"
 msgid ""
 "Call FUNCTION on every symbol in OBARRAY.\n"
@@ -20693,7 +20693,7 @@ msgid ""
 "Unlike Emacs, the argument OBARRAY is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:mark"
 msgid ""
 "Return this buffer's mark value as integer, or nil if never set.\n"
@@ -20703,7 +20703,7 @@ msgid ""
 "Unlike Emacs, the argument FORCE is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:mark-defun-range"
 msgid ""
 "Return the range that `mark-defun' marks.\n"
@@ -20711,7 +20711,7 @@ msgid ""
 "(mark-defun-range POSITION EXTEND ARG)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:marker-release"
 msgid ""
 "Release the marker MARKER so that it is no longer updated.\n"
@@ -20719,7 +20719,7 @@ msgid ""
 "(marker-release MARKER)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:marker-set"
 msgid ""
 "Point the marker MARKER at POSITION.\n"
@@ -20727,7 +20727,7 @@ msgid ""
 "(marker-set MARKER POSITION)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:match-data"
 msgid ""
 "Return a list of positions that record text matched by the last search.\n"
@@ -20737,7 +20737,7 @@ msgid ""
 "Unlike Emacs, the arguments INTEGERS, REUSE, RESEAT are not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:message-log"
 msgid ""
 "Return the text of the `*Messages*' log.\n"
@@ -20745,7 +20745,7 @@ msgid ""
 "(message-log)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:modulo"
 msgid ""
 "Return the remainder of N1 divided by N2, with the sign of N2.\n"
@@ -20753,7 +20753,7 @@ msgid ""
 "(modulo N1 N2)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:newline-and-indent-op"
 msgid ""
 "Internal helper of `newline'.  Insert a newline and indent the new line, like `electric-indent-mode'.\n"
@@ -20761,7 +20761,7 @@ msgid ""
 "(newline-and-indent-op INDENT-TABS-MODE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:null?"
 msgid ""
 "Return #t if OBJECT is the empty list.\n"
@@ -20769,7 +20769,7 @@ msgid ""
 "(null? OBJECT)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:number->string"
 msgid ""
 "Return the decimal representation of the number N as a string.\n"
@@ -20777,7 +20777,7 @@ msgid ""
 "(number->string N)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:number?"
 msgid ""
 "Return #t if OBJECT is a number.\n"
@@ -20785,7 +20785,7 @@ msgid ""
 "(number? OBJECT)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:odd?"
 msgid ""
 "Return #t if the integer N is odd.\n"
@@ -20793,7 +20793,7 @@ msgid ""
 "(odd? N)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:outline-flag-region"
 msgid ""
 "Hide (FLAG true) or show (FLAG false) the text between FROM and TO.\n"
@@ -20801,7 +20801,7 @@ msgid ""
 "(outline-flag-region FROM TO FLAG)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:outline-invisible-p"
 msgid ""
 "Return #t if the text at POSITION is hidden by outline mode.\n"
@@ -20809,7 +20809,7 @@ msgid ""
 "(outline-invisible-p POSITION)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:overlay-arrow-position"
 msgid ""
 "Return the position of the line marked with `=>' in the current buffer, or #f.\n"
@@ -20817,7 +20817,7 @@ msgid ""
 "(overlay-arrow-position)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:pair?"
 msgid ""
 "Return #t if OBJECT is a pair (a cons cell).\n"
@@ -20825,7 +20825,7 @@ msgid ""
 "(pair? OBJECT)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:plain-newline-and-indent-op"
 msgid ""
 "Internal helper of `newline-and-indent'.  Delete the horizontal space before point, insert a newline and indent the new line only.\n"
@@ -20833,7 +20833,7 @@ msgid ""
 "(plain-newline-and-indent-op INDENT-TABS-MODE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:prin1"
 msgid ""
 "Output the printed representation of OBJECT, any Lisp object.\n"
@@ -20843,7 +20843,7 @@ msgid ""
 "Unlike Emacs, the argument OVERRIDES is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:princ"
 msgid ""
 "Output the printed representation of OBJECT, any Lisp object.\n"
@@ -20853,7 +20853,7 @@ msgid ""
 "Unlike Emacs, the argument PRINTCHARFUN is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:print"
 msgid ""
 "Output the printed representation of OBJECT, with newlines around it.\n"
@@ -20863,7 +20863,7 @@ msgid ""
 "Unlike Emacs, the argument PRINTCHARFUN is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:procedure?"
 msgid ""
 "Return #t if OBJECT is a procedure.\n"
@@ -20871,7 +20871,7 @@ msgid ""
 "(procedure? OBJECT)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:provide"
 msgid ""
 "Announce that FEATURE is a feature of the current Emacs.\n"
@@ -20881,7 +20881,7 @@ msgid ""
 "Unlike Emacs, the argument SUBFEATURES is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:put-read-only-text"
 msgid ""
 "Make the text from START to END read-only, like (put-text-property START END 'read-only t), with the stickiness of the text properties.\n"
@@ -20891,7 +20891,7 @@ msgid ""
 "(put-read-only-text START END [FRONT-STICKY [REAR-NONSTICKY [LAZY]]])"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:put-text-property"
 msgid ""
 "Set the `read-only' property of the text from START to END to VALUE (the other properties are not supported).\n"
@@ -20899,7 +20899,7 @@ msgid ""
 "(put-text-property START END PROP VALUE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:quit-requested-p"
 msgid ""
 "Return #t if the user asked to quit (`C-g') while Lisp code was running.\n"
@@ -20907,7 +20907,7 @@ msgid ""
 "(quit-requested-p)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:quotient"
 msgid ""
 "Return the integer quotient of N1 divided by N2, truncated toward zero.\n"
@@ -20915,7 +20915,7 @@ msgid ""
 "(quotient N1 N2)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:read-file-string"
 msgid ""
 "Return the contents of the file FILENAME as a string.\n"
@@ -20923,7 +20923,7 @@ msgid ""
 "(read-file-string FILENAME)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:recent-keys"
 msgid ""
 "Return vector of last few events, not counting those from keyboard macros.\n"
@@ -20933,7 +20933,7 @@ msgid ""
 "Unlike Emacs, the argument INCLUDE-CMDS is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:recenter"
 msgid ""
 "Center point in selected window and maybe redisplay frame.\n"
@@ -20943,7 +20943,7 @@ msgid ""
 "Unlike Emacs, the argument REDISPLAY is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:rectangle-mark-p"
 msgid ""
 "Return #t if the region is a rectangle (`rectangle-mark-mode').\n"
@@ -20951,7 +20951,7 @@ msgid ""
 "(rectangle-mark-p)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:redisplay"
 msgid ""
 "Perform redisplay.\n"
@@ -20961,7 +20961,7 @@ msgid ""
 "Unlike Emacs, the argument FORCE is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:regexp-match"
 msgid ""
 "Match the regular expression REGEXP against STRING and return the matched strings, or #f.\n"
@@ -20969,7 +20969,7 @@ msgid ""
 "(regexp-match REGEXP STRING)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:regexp-match-positions"
 msgid ""
 "Like `regexp-match', but return the start and end positions.\n"
@@ -20977,7 +20977,7 @@ msgid ""
 "(regexp-match-positions REGEXP STRING)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:remainder"
 msgid ""
 "Return the remainder of N1 divided by N2, with the sign of N1.\n"
@@ -20985,7 +20985,7 @@ msgid ""
 "(remainder N1 N2)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:remove-hook"
 msgid ""
 "Remove FUNCTION from HOOK's functions.\n"
@@ -20995,7 +20995,7 @@ msgid ""
 "Unlike Emacs, the argument LOCAL is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:remove-text-properties"
 msgid ""
 "Remove the `read-only' property of the text from START to END, when PROPS (a list like (read-only nil)) names it.\n"
@@ -21003,7 +21003,7 @@ msgid ""
 "(remove-text-properties START END PROPS)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:restriction-restore"
 msgid ""
 "Restore the narrowing saved by `restriction-save'.\n"
@@ -21011,7 +21011,7 @@ msgid ""
 "(restriction-restore)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:restriction-save"
 msgid ""
 "Save the narrowing of the current buffer.\n"
@@ -21019,7 +21019,7 @@ msgid ""
 "(restriction-save)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:rust-grep"
 msgid ""
 "Return the lines of FILES that match the regular expression PATTERN.\n"
@@ -21027,7 +21027,7 @@ msgid ""
 "(rust-grep PATTERN FILES)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:rust-regexp-quote"
 msgid ""
 "Return a regexp, in the syntax of Rust's regex (of `regexp-match' and `rust-grep'), that matches STRING literally.\n"
@@ -21035,7 +21035,7 @@ msgid ""
 "(rust-regexp-quote STRING)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:rust-zgrep"
 msgid ""
 "Like `rust-grep', but expand .gz files before searching.\n"
@@ -21043,7 +21043,7 @@ msgid ""
 "(rust-zgrep PATTERN FILES)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:scan-error-reason"
 msgid ""
 "Return the message of the scan error ERROR.\n"
@@ -21051,7 +21051,7 @@ msgid ""
 "(scan-error-reason ERROR)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:select-window"
 msgid ""
 "Select WINDOW which must be a live window.\n"
@@ -21061,7 +21061,7 @@ msgid ""
 "Unlike Emacs, the argument NORECORD is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set"
 msgid ""
 "Set the value of the variable SYMBOL to VALUE, and return VALUE.\n"
@@ -21069,7 +21069,7 @@ msgid ""
 "(set SYMBOL VALUE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-buffer-directory"
 msgid ""
 "Set the default directory of the current buffer.\n"
@@ -21077,7 +21077,7 @@ msgid ""
 "(set-buffer-directory DIRECTORY)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-buffer-minor-mode"
 msgid ""
 "Turn the minor mode NAME on (VALUE true) or off (VALUE false) in the current buffer only.\n"
@@ -21086,7 +21086,7 @@ msgid ""
 "(set-buffer-minor-mode NAME VALUE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-buffer-read-only"
 msgid ""
 "Make the current buffer read-only (VALUE true) or writable (VALUE false).\n"
@@ -21094,7 +21094,7 @@ msgid ""
 "(set-buffer-read-only VALUE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-buffer-undo-list"
 msgid ""
 "Set the undo list of the current buffer to LIST.\n"
@@ -21102,7 +21102,7 @@ msgid ""
 "(set-buffer-undo-list LIST)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-current-prefix-arg"
 msgid ""
 "Set the prefix argument of the current command to ARG.\n"
@@ -21110,7 +21110,7 @@ msgid ""
 "(set-current-prefix-arg ARG)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-deactivate-mark"
 msgid ""
 "Ask (VALUE true) or cancel (VALUE false) the deactivation of the mark after the command.\n"
@@ -21118,7 +21118,7 @@ msgid ""
 "(set-deactivate-mark VALUE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-frame-font"
 msgid ""
 "Set the default font to FONT.\n"
@@ -21128,7 +21128,7 @@ msgid ""
 "Unlike Emacs, the argument INHIBIT-CUSTOMIZE is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-global-minor-mode"
 msgid ""
 "Turn the minor mode NAME on (VALUE true) or off (VALUE false) in all buffers.\n"
@@ -21136,7 +21136,7 @@ msgid ""
 "(set-global-minor-mode NAME VALUE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-inhibit-read-only"
 msgid ""
 "Let the read-only text of the current buffer be changed (VALUE true), like binding `inhibit-read-only'.\n"
@@ -21144,7 +21144,7 @@ msgid ""
 "(set-inhibit-read-only VALUE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-major-mode-name"
 msgid ""
 "Set the name of the major mode of the current buffer.\n"
@@ -21152,7 +21152,7 @@ msgid ""
 "(set-major-mode-name NAME)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-mark-position"
 msgid ""
 "Set the position of the mark to POSITION.\n"
@@ -21160,7 +21160,7 @@ msgid ""
 "(set-mark-position POSITION)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-match-data"
 msgid ""
 "Set internal data on last search match from elements of LIST.\n"
@@ -21170,7 +21170,7 @@ msgid ""
 "Unlike Emacs, the argument RESEAT is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-mode-line-info"
 msgid ""
 "Show TEXT in the mode line of the current buffer, after the mode.\n"
@@ -21178,7 +21178,7 @@ msgid ""
 "(set-mode-line-info TEXT)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-overlay-arrow"
 msgid ""
 "Mark the line at POSITION with `=>' in the current buffer, or remove the mark with #f.\n"
@@ -21186,7 +21186,7 @@ msgid ""
 "(set-overlay-arrow POSITION)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-preview-overlays"
 msgid ""
 "Show each (FROM TO STRING) of OVERLAYS in the current buffer: STRING in place of the text from FROM to TO, without changing the buffer.\n"
@@ -21194,7 +21194,7 @@ msgid ""
 "(set-preview-overlays overlays)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-rectangle-mark"
 msgid ""
 "Treat the region as a rectangle (VALUE true) or as ordinary text (VALUE false).\n"
@@ -21202,7 +21202,7 @@ msgid ""
 "(set-rectangle-mark VALUE)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-syntax-dialect"
 msgid ""
 "Set the syntax dialect (elisp, scheme or fundamental) of the current buffer.\n"
@@ -21210,7 +21210,7 @@ msgid ""
 "(set-syntax-dialect DIALECT)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-tab-bar"
 msgid ""
 "Set the names and the current one of the tabs shown by the screen.\n"
@@ -21218,7 +21218,7 @@ msgid ""
 "(set-tab-bar NAMES CURRENT)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-visited-file-modtime"
 msgid ""
 "Update buffer's recorded modification time from the visited file's time.\n"
@@ -21228,7 +21228,7 @@ msgid ""
 "Unlike Emacs, the argument TIME-FLAG is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-window-buffer"
 msgid ""
 "Make WINDOW display BUFFER-OR-NAME.\n"
@@ -21238,7 +21238,7 @@ msgid ""
 "Unlike Emacs, the argument KEEP-MARGINS is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-window-configuration"
 msgid ""
 "Set the configuration of windows and buffers as specified by CONFIGURATION.\n"
@@ -21248,7 +21248,7 @@ msgid ""
 "Unlike Emacs, the arguments DONT-SET-FRAME, DONT-SET-MINIWINDOW are not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-window-hscroll"
 msgid ""
 "Scroll WINDOW to the left by COLUMNS columns (0 shows the whole line again).\n"
@@ -21256,7 +21256,7 @@ msgid ""
 "(set-window-hscroll WINDOW COLUMNS)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:split-root-window"
 msgid ""
 "Split the root window of the frame in two.\n"
@@ -21264,7 +21264,7 @@ msgid ""
 "(split-root-window DIRECTION)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:split-string"
 msgid ""
 "Split STRING into substrings bounded by matches for SEPARATORS.\n"
@@ -21274,7 +21274,7 @@ msgid ""
 "Unlike Emacs, the arguments OMIT-NULLS, TRIM are not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:split-window"
 msgid ""
 "Make a new window adjacent to WINDOW.\n"
@@ -21284,7 +21284,7 @@ msgid ""
 "Unlike Emacs, the arguments SIZE, SIDE, PIXELWISE are not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string->number"
 msgid ""
 "Return the number STRING denotes, or #f if it is not a number.\n"
@@ -21292,7 +21292,7 @@ msgid ""
 "(string->number STRING)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string->symbol"
 msgid ""
 "Return the symbol whose name is STRING.\n"
@@ -21300,7 +21300,7 @@ msgid ""
 "(string->symbol STRING)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string->utf8"
 msgid ""
 "Return the UTF-8 bytes of STRING as a list of integers.\n"
@@ -21308,7 +21308,7 @@ msgid ""
 "(string->utf8 STRING)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-append"
 msgid ""
 "Return the concatenation of the STRINGS.\n"
@@ -21316,7 +21316,7 @@ msgid ""
 "(string-append &rest STRINGS)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-downcase"
 msgid ""
 "Return STRING converted to lower case.\n"
@@ -21324,7 +21324,7 @@ msgid ""
 "(string-downcase STRING)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-length"
 msgid ""
 "Return the number of characters in STRING.\n"
@@ -21332,7 +21332,7 @@ msgid ""
 "(string-length STRING)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-match--op"
 msgid ""
 "Internal helper of `string-match'.\n"
@@ -21340,7 +21340,7 @@ msgid ""
 "(string-match--op REGEXP STRING START)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-prefix?"
 msgid ""
 "Return #t if STRING begins with PREFIX.\n"
@@ -21348,7 +21348,7 @@ msgid ""
 "(string-prefix? PREFIX STRING)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-suffix?"
 msgid ""
 "Return #t if STRING ends with SUFFIX.\n"
@@ -21356,7 +21356,7 @@ msgid ""
 "(string-suffix? SUFFIX STRING)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-trim"
 msgid ""
 "Trim STRING of leading and trailing strings matching TRIM-LEFT and TRIM-RIGHT.\n"
@@ -21366,7 +21366,7 @@ msgid ""
 "Unlike Emacs, the arguments TRIM-LEFT, TRIM-RIGHT are not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-upcase"
 msgid ""
 "Return STRING converted to upper case.\n"
@@ -21374,7 +21374,7 @@ msgid ""
 "(string-upcase STRING)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string-width"
 msgid ""
 "Return width of STRING in columns when displayed in the current buffer.\n"
@@ -21384,7 +21384,7 @@ msgid ""
 "Unlike Emacs, the arguments FROM, TO are not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string<?"
 msgid ""
 "Return #t if the string A sorts before B.\n"
@@ -21392,7 +21392,7 @@ msgid ""
 "(string<? A B)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string=?"
 msgid ""
 "Return #t if the strings are equal.\n"
@@ -21400,7 +21400,7 @@ msgid ""
 "(string=? A B)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:string?"
 msgid ""
 "Return #t if OBJECT is a string.\n"
@@ -21408,7 +21408,7 @@ msgid ""
 "(string? OBJECT)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:substitute-command-keys"
 msgid ""
 "Replace the key descriptions in STRING, as in documentation strings.\n"
@@ -21418,7 +21418,7 @@ msgid ""
 "(substitute-command-keys string)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:symbol->string"
 msgid ""
 "Return the name of SYMBOL as a string.\n"
@@ -21426,7 +21426,7 @@ msgid ""
 "(symbol->string SYMBOL)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:symbol?"
 msgid ""
 "Return #t if OBJECT is a symbol.\n"
@@ -21434,7 +21434,7 @@ msgid ""
 "(symbol? OBJECT)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:syntax-class-at"
 msgid ""
 "Return the syntax class of the character at POSITION.\n"
@@ -21442,7 +21442,7 @@ msgid ""
 "(syntax-class-at POSITION)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:syntax-dialect"
 msgid ""
 "Return the syntax dialect of the current buffer.\n"
@@ -21450,7 +21450,7 @@ msgid ""
 "(syntax-dialect)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:terpri"
 msgid ""
 "Output a newline to stream PRINTCHARFUN.\n"
@@ -21460,7 +21460,7 @@ msgid ""
 "Unlike Emacs, the argument ENSURE is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:text-scale--amount"
 msgid ""
 "Return the number of steps by which the text of the current buffer is scaled.\n"
@@ -21468,7 +21468,7 @@ msgid ""
 "(text-scale--amount)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:text-scale--set"
 msgid ""
 "Scale the text of the current buffer by AMOUNT steps.\n"
@@ -21476,7 +21476,7 @@ msgid ""
 "(text-scale--set amount)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:toggle-line-mark"
 msgid ""
 "Mark the line of POSITION, or remove its mark.  Return #t if it is now marked.\n"
@@ -21484,7 +21484,7 @@ msgid ""
 "(toggle-line-mark POSITION)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:toggle-project-tree"
 msgid ""
 "Show or hide the project tree of the screen.\n"
@@ -21494,7 +21494,7 @@ msgid ""
 "(toggle-project-tree [mode [directory]])"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:token-spans"
 msgid ""
 "Return the syntax highlighting spans of the current buffer.\n"
@@ -21502,7 +21502,7 @@ msgid ""
 "(token-spans)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:translate-message"
 msgid ""
 "Return STRING translated into the language of `message-language'.\n"
@@ -21511,7 +21511,7 @@ msgid ""
 "(translate-message STRING)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:unicode-character-names"
 msgid ""
 "Return the names of the Unicode characters, in lower case.\n"
@@ -21520,7 +21520,7 @@ msgid ""
 "(unicode-character-names)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:up-list-position"
 msgid ""
 "Return the position that `up-list' moves to from POSITION by N levels.\n"
@@ -21528,7 +21528,7 @@ msgid ""
 "(up-list-position POSITION N)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:verify-visited-file-modtime"
 msgid ""
 "Return t if last mod time of BUF's visited file matches what BUF records.\n"
@@ -21538,7 +21538,7 @@ msgid ""
 "Unlike Emacs, the argument BUF is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:where-is-internal"
 msgid ""
 "Return list of keys that invoke DEFINITION.\n"
@@ -21548,7 +21548,7 @@ msgid ""
 "Unlike Emacs, the argument NO-REMAP is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-balance"
 msgid ""
 "Make all the windows of the frame the same size.\n"
@@ -21556,7 +21556,7 @@ msgid ""
 "(window-balance)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-body-height"
 msgid ""
 "Return the height of WINDOW's text area.\n"
@@ -21566,7 +21566,7 @@ msgid ""
 "Unlike Emacs, the arguments WINDOW, PIXELWISE are not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-display-created-p"
 msgid ""
 "Return #t if `display-buffer' split WINDOW off and it still shows that buffer.\n"
@@ -21575,7 +21575,7 @@ msgid ""
 "(window-display-created-p WINDOW)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-edges"
 msgid ""
 "Return a list of the edge distances of WINDOW.\n"
@@ -21585,7 +21585,7 @@ msgid ""
 "Unlike Emacs, the arguments BODY, ABSOLUTE, PIXELWISE are not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-forget-prev-buffer"
 msgid ""
 "Remove the buffer NAME from the buffers WINDOW showed before.\n"
@@ -21593,7 +21593,7 @@ msgid ""
 "(window-forget-prev-buffer WINDOW NAME)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-hscroll"
 msgid ""
 "Return how many columns WINDOW is scrolled to the left (0 if it is not scrolled).\n"
@@ -21601,7 +21601,7 @@ msgid ""
 "(window-hscroll WINDOW)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-next-buffers"
 msgid ""
 "Return the names of the buffers WINDOW can go forward to with `next-buffer', nearest first.\n"
@@ -21609,7 +21609,7 @@ msgid ""
 "(window-next-buffers WINDOW)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-prev-buffers"
 msgid ""
 "Return the names of the buffers WINDOW showed before, newest first.\n"
@@ -21617,7 +21617,7 @@ msgid ""
 "(window-prev-buffers WINDOW)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-resize"
 msgid ""
 "Resize WINDOW vertically by DELTA lines.\n"
@@ -21627,7 +21627,7 @@ msgid ""
 "Unlike Emacs, the arguments IGNORE, PIXELWISE are not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-screen-list"
 msgid ""
 "Return the list of the windows in the order of the screen, from the top and left.\n"
@@ -21636,7 +21636,7 @@ msgid ""
 "(window-screen-list)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-show-history-buffer"
 msgid ""
 "Show the buffer NAME in WINDOW from its history, without changing the order of `buffer-list'.\n"
@@ -21645,7 +21645,7 @@ msgid ""
 "(window-show-history-buffer WINDOW NAME FORWARD)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-total-height"
 msgid ""
 "Return the height of window WINDOW in lines.\n"
@@ -21655,7 +21655,7 @@ msgid ""
 "Unlike Emacs, the argument ROUND is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:window-total-width"
 msgid ""
 "Return the total width of window WINDOW in columns.\n"
@@ -21665,7 +21665,7 @@ msgid ""
 "Unlike Emacs, the argument ROUND is not supported."
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:write-file-string"
 msgid ""
 "Write STRING to the file FILENAME.\n"
@@ -21673,7 +21673,7 @@ msgid ""
 "(write-file-string FILENAME STRING)"
 msgstr ""
 
-#: core/src/scheme/builtin_docs.rs
+#: scheme/src/builtin_docs.rs
 msgctxt "function:zero?"
 msgid ""
 "Return #t if the number N is zero.\n"
@@ -21681,17 +21681,17 @@ msgid ""
 "(zero? N)"
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:*"
 msgid "Return product of any number of arguments, which are numbers or markers."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:+"
 msgid "Return sum of any number of arguments, which are numbers or markers."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:-"
 msgid ""
 "Negate number or subtract numbers or markers and return the result.\n"
@@ -21699,7 +21699,7 @@ msgid ""
 "subtracts all but the first from the first."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:/"
 msgid ""
 "Divide number by divisors and return the result.\n"
@@ -21708,37 +21708,37 @@ msgid ""
 "The arguments must be numbers or markers."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:<"
 msgid "Return t if each arg (a number or marker), is less than the next arg."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:<="
 msgid "Return t if each arg (a number or marker) is less than or equal to the next."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:="
 msgid "Return t if args, all numbers or markers, are equal."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:>"
 msgid "Return t if each arg (a number or marker) is greater than the next arg."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:>="
 msgid "Return t if each arg (a number or marker) is greater than or equal to the next."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:abs"
 msgid "Return the absolute value of ARG."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:add-hook"
 msgid ""
 "Add to the value of HOOK the function FUNCTION.\n"
@@ -21772,7 +21772,7 @@ msgid ""
 "performance impact when running `add-hook' and `remove-hook'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:append"
 msgid ""
 "Concatenate all the arguments and make the result a list.\n"
@@ -21788,7 +21788,7 @@ msgid ""
 "unaltered, not a list."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:apply"
 msgid ""
 "Call FUNCTION with our remaining args, using our last arg as list of args.\n"
@@ -21798,7 +21798,7 @@ msgid ""
 "Thus, (apply \\='+ 1 2 \\='(3 4)) returns 10."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:backward-prefix-chars"
 msgid ""
 "Move point backward over any number of chars with prefix syntax.\n"
@@ -21806,19 +21806,19 @@ msgid ""
 "the prefix syntax flag (p)."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:bobp"
 msgid ""
 "Return t if point is at the beginning of the buffer.\n"
 "If the buffer is narrowed, this means the beginning of the narrowed part."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:bolp"
 msgid "Return t if point is at the beginning of a line."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:boundp"
 msgid ""
 "Return t if SYMBOL's value is not void.\n"
@@ -21826,7 +21826,7 @@ msgid ""
 "global value outside of any lexical scope."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:browse-url"
 msgid ""
 "Open URL using a configurable method.\n"
@@ -21852,14 +21852,14 @@ msgid ""
 "invert the prefix arg instead."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:buffer-file-name"
 msgid ""
 "Return name of file BUFFER is visiting, or nil if none.\n"
 "No argument or nil as argument means use the current buffer."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:buffer-modified-p"
 msgid ""
 "Return non-nil if BUFFER was modified since its file was last read or saved.\n"
@@ -21869,7 +21869,7 @@ msgid ""
 "returns the symbol `autosaved'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:buffer-name"
 msgid ""
 "Return the name of BUFFER, as a string.\n"
@@ -21877,12 +21877,12 @@ msgid ""
 "Return nil if BUFFER has been killed."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:buffer-narrowed-p"
 msgid "Return non-nil if the current buffer is narrowed."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:buffer-string"
 msgid ""
 "Return the contents of the current buffer as a string.\n"
@@ -21894,7 +21894,7 @@ msgid ""
 "use `buffer-substring-no-properties' instead."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:buffer-substring"
 msgid ""
 "Return the contents of part of the current buffer as a string.\n"
@@ -21907,22 +21907,22 @@ msgid ""
 "use `buffer-substring-no-properties' instead."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:caar"
 msgid "Return the car of the car of X."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:caddr"
 msgid "Return the `car' of the `cdr' of the `cdr' of X."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:cadr"
 msgid "Return the car of the cdr of X."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:car"
 msgid ""
 "Return the car of LIST.  If LIST is nil, return nil.\n"
@@ -21932,17 +21932,17 @@ msgid ""
 "Lisp concepts such as car, cdr, cons cell and list."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:cdar"
 msgid "Return the cdr of the car of X."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:cddr"
 msgid "Return the cdr of the cdr of X."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:cdr"
 msgid ""
 "Return the cdr of LIST.  If LIST is nil, return nil.\n"
@@ -21952,7 +21952,7 @@ msgid ""
 "Lisp concepts such as cdr, car, cons cell and list."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:char-after"
 msgid ""
 "Return character in current buffer at position POS.\n"
@@ -21960,7 +21960,7 @@ msgid ""
 "If POS is out of range, the value is nil."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:char-before"
 msgid ""
 "Return character in current buffer preceding position POS.\n"
@@ -21968,7 +21968,7 @@ msgid ""
 "If POS is out of range, the value is nil."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:char-syntax"
 msgid ""
 "Return the syntax code of CHARACTER, described by a character.\n"
@@ -21983,12 +21983,12 @@ msgid ""
 "`syntax-after' instead."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:char-to-string"
 msgid "Convert arg CHAR to a string containing that character."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:completing-read"
 msgid ""
 "Read a string in the minibuffer, with completion.\n"
@@ -22060,17 +22060,17 @@ msgid ""
 "See also `completing-read-function'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:cons"
 msgid "Create a new cons, give it CAR and CDR as components, and return it."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:current-buffer"
 msgid "Return the current buffer as a Lisp object."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:current-column"
 msgid ""
 "Return the horizontal position of point.  Beginning of line is column 0.\n"
@@ -22088,7 +22088,7 @@ msgid ""
 "`buffer-invisibility-spec' specifies that it is replaced by an ellipsis."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:current-time"
 msgid ""
 "Return the current time, as the number of seconds since 1970-01-01 00:00:00.\n"
@@ -22103,7 +22103,7 @@ msgid ""
 "regardless of the value of `current-time-list'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:date-to-time"
 msgid ""
 "Parse a string DATE that represents a date-time and return a time value.\n"
@@ -22111,7 +22111,7 @@ msgid ""
 "If DATE lacks timezone information, GMT is assumed."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:define-error"
 msgid ""
 "Define NAME as a new error signal.\n"
@@ -22121,7 +22121,7 @@ msgid ""
 "Defaults to `error'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:delete-region"
 msgid ""
 "Delete the text between START and END.\n"
@@ -22129,7 +22129,7 @@ msgid ""
 "This command deletes buffer text without modifying the kill ring."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:ding"
 msgid ""
 "Beep, or flash the screen.\n"
@@ -22137,7 +22137,7 @@ msgid ""
 "terminate any keyboard macro currently executing."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:documentation"
 msgid ""
 "Return the documentation string of FUNCTION.\n"
@@ -22145,7 +22145,7 @@ msgid ""
 "string is passed through `substitute-command-keys'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:documentation-property"
 msgid ""
 "Return the documentation string that is SYMBOL's PROP property.\n"
@@ -22157,26 +22157,26 @@ msgid ""
 "aren't strings."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:eobp"
 msgid ""
 "Return t if point is at the end of the buffer.\n"
 "If the buffer is narrowed, this means the end of the narrowed part."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:eolp"
 msgid ""
 "Return t if point is at the end of a line.\n"
 "`End of a line' includes point being at the end of the buffer."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:eq"
 msgid "Return t if the two args are the same Lisp object."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:equal"
 msgid ""
 "Return t if two Lisp objects have similar structure and contents.\n"
@@ -22188,7 +22188,7 @@ msgid ""
 "Symbols must match exactly."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:error"
 msgid ""
 "Signal an error, making a message by passing ARGS to `format-message'.\n"
@@ -22209,7 +22209,7 @@ msgid ""
 "the `command-error-function' variable."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:error-message-string"
 msgid ""
 "Convert an error value (ERROR-SYMBOL . DATA) to an error message.\n"
@@ -22217,7 +22217,7 @@ msgid ""
 "error message is constructed."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:ert-run-tests-batch"
 msgid ""
 "Run the tests specified by SELECTOR, printing results to the terminal.\n"
@@ -22230,7 +22230,7 @@ msgid ""
 "Returns the stats object."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:ert-run-tests-batch-and-exit"
 msgid ""
 "Like `ert-run-tests-batch', but exits Emacs when done.\n"
@@ -22241,7 +22241,7 @@ msgid ""
 "the tests)."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:expand-file-name"
 msgid ""
 "Convert filename NAME to absolute, and canonicalize it.\n"
@@ -22277,12 +22277,12 @@ msgid ""
 "the root directory."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:fboundp"
 msgid "Return t if SYMBOL's function definition is not nil."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:file-newer-than-file-p"
 msgid ""
 "Return t if file FILE1 is newer than file FILE2.\n"
@@ -22291,7 +22291,7 @@ msgid ""
 "For existing files, this compares their last-modified times."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:format"
 msgid ""
 "Format a string out of a format-string and arguments.\n"
@@ -22364,7 +22364,7 @@ msgid ""
 "produced text."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:forward-comment"
 msgid ""
 "Move forward across up to COUNT comments.  If COUNT is negative, move backward.\n"
@@ -22374,7 +22374,7 @@ msgid ""
 "between them, return t; otherwise return nil."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:forward-line"
 msgid ""
 "Move N lines forward (backward if N is negative).\n"
@@ -22395,7 +22395,7 @@ msgid ""
 "go to its beginning."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:generate-new-buffer-name"
 msgid ""
 "Return a string that is the name of no existing buffer based on NAME.\n"
@@ -22410,7 +22410,7 @@ msgid ""
 "is first appended to NAME, to speed up finding a non-existent buffer."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:get-buffer"
 msgid ""
 "Return the buffer named BUFFER-OR-NAME.\n"
@@ -22419,7 +22419,7 @@ msgid ""
 "BUFFER-OR-NAME is a buffer, return it as given."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:global-set-key"
 msgid ""
 "Give KEY a global binding as COMMAND.\n"
@@ -22437,7 +22437,7 @@ msgid ""
 "that you make with this function."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:gui-set-selection"
 msgid ""
 "Make an X selection of type TYPE and value DATA.\n"
@@ -22470,7 +22470,7 @@ msgid ""
 "are not available to other programs."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:insert"
 msgid ""
 "Insert the arguments, either strings or characters, at point.\n"
@@ -22489,7 +22489,7 @@ msgid ""
 "`no-conversion' coding system to the string and insert the result."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:insert-before-markers"
 msgid ""
 "Insert strings or characters at point, relocating markers after the text.\n"
@@ -22505,7 +22505,7 @@ msgid ""
 "point, the inserted text falls inside that overlay."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:insert-for-yank"
 msgid ""
 "Insert STRING at point for the `yank' command.\n"
@@ -22517,7 +22517,7 @@ msgid ""
 "It also runs the string through `yank-transform-functions'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:length"
 msgid ""
 "Return the length of vector, list or string SEQUENCE.\n"
@@ -22532,7 +22532,7 @@ msgid ""
 "efficient."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:line-beginning-position"
 msgid ""
 "Return the position of the first character in the current line/field.\n"
@@ -22548,7 +22548,7 @@ msgid ""
 "This function does not move point."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:line-end-position"
 msgid ""
 "Return the position of the last character in the current line/field.\n"
@@ -22566,14 +22566,14 @@ msgid ""
 "This function does not move point."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:list"
 msgid ""
 "Return a newly created list with specified arguments as elements.\n"
 "Allows any number of arguments, including zero."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:load"
 msgid ""
 "Execute a file of Lisp code named FILE.\n"
@@ -22622,7 +22622,7 @@ msgid ""
 "Return t if the file exists and loads successfully."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:local-set-key"
 msgid ""
 "Give KEY a local binding as COMMAND.\n"
@@ -22639,12 +22639,12 @@ msgid ""
 "cases is shared with all other buffers in the same major mode."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:marker-position"
 msgid "Return the position of MARKER, or nil if it points nowhere."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:match-beginning"
 msgid ""
 "Return position of start of text matched by last search.\n"
@@ -22658,7 +22658,7 @@ msgid ""
 "Return value is undefined if the last search failed."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:match-end"
 msgid ""
 "Return position of end of text matched by last search.\n"
@@ -22672,7 +22672,7 @@ msgid ""
 "Return value is undefined if the last search failed."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:match-string"
 msgid ""
 "Return the string of text matched by the previous search or regexp operation.\n"
@@ -22695,7 +22695,7 @@ msgid ""
 "may modify the match data."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:match-substitute-replacement"
 msgid ""
 "Return REPLACEMENT as it will be inserted by `replace-match'.\n"
@@ -22705,21 +22705,21 @@ msgid ""
 "meaning as for `replace-match'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:max"
 msgid ""
 "Return largest of all the arguments (which must be numbers or markers).\n"
 "The value is always a number; markers are converted to numbers."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:member"
 msgid ""
 "Return non-nil if ELT is an element of LIST.  Comparison done with `equal'.\n"
 "The value is actually the tail of LIST whose car is ELT."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:message"
 msgid ""
 "Display a message at the bottom of the screen.\n"
@@ -22744,14 +22744,14 @@ msgid ""
 "also `current-message'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:min"
 msgid ""
 "Return smallest of all the arguments (which must be numbers or markers).\n"
 "The value is always a number; markers are converted to numbers."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:move-to-window-line"
 msgid ""
 "Position point relative to window.\n"
@@ -22765,29 +22765,29 @@ msgid ""
 "from the top of the window."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:not"
 msgid "Return t if OBJECT is nil, and return nil otherwise."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:null"
 msgid "Return t if OBJECT is nil, and return nil otherwise."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:point"
 msgid ""
 "Return value of point, as an integer.\n"
 "Beginning of buffer is position (point-min)."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:point-marker"
 msgid "Return value of point, as a marker object."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:point-max"
 msgid ""
 "Return the maximum permissible value of point in the current buffer.\n"
@@ -22795,21 +22795,21 @@ msgid ""
 "is in effect, in which case it is less."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:point-min"
 msgid ""
 "Return the minimum permissible value of point in the current buffer.\n"
 "This is 1, unless narrowing (a buffer restriction) is in effect."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:pop-mark"
 msgid ""
 "Pop off mark ring into the buffer's actual mark.\n"
 "Does not set point.  Does nothing if mark ring is empty."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:prefix-numeric-value"
 msgid ""
 "Return numeric meaning of raw prefix argument RAW.\n"
@@ -22817,14 +22817,14 @@ msgid ""
 "Its numeric meaning is what you would get from `(interactive \"p\")'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:primitive-undo"
 msgid ""
 "Undo N records from the front of the list LIST.\n"
 "Return what remains of the list."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:push-mark"
 msgid ""
 "Set mark at LOCATION (point, by default) and push old mark on mark ring.\n"
@@ -22838,7 +22838,7 @@ msgid ""
 "In Transient Mark mode, activate mark if optional third arg ACTIVATE non-nil."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:random"
 msgid ""
 "Return a pseudo-random integer.\n"
@@ -22851,7 +22851,7 @@ msgid ""
 "See Info node `(elisp)Random Numbers' for more details."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:re-search-backward"
 msgid ""
 "Search backward from point for regular expression REGEXP.\n"
@@ -22865,7 +22865,7 @@ msgid ""
 "anchor `(elisp) re-search-backward' for details."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:re-search-forward"
 msgid ""
 "Search forward from point for regular expression REGEXP.\n"
@@ -22894,7 +22894,7 @@ msgid ""
 "and `replace-match'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:read"
 msgid ""
 "Read one Lisp expression as text from STREAM, return as Lisp object.\n"
@@ -22909,7 +22909,7 @@ msgid ""
 "    standard input in batch mode)."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:read-file-name"
 msgid ""
 "Read a file name, prompting with PROMPT and completing in directory DIR.\n"
@@ -22976,7 +22976,7 @@ msgid ""
 "and `read-file-name-function'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:read-key"
 msgid ""
 "Read a key from the keyboard, return the event thus read.\n"
@@ -23002,7 +23002,7 @@ msgid ""
 "only unbound fallback disabled is downcasing of the last event."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:read-string"
 msgid ""
 "Read and return a string from the minibuffer, prompting with PROMPT.\n"
@@ -23029,12 +23029,12 @@ msgid ""
 "`enable-multibyte-characters'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:regexp-quote"
 msgid "Return a regexp string which matches exactly STRING and nothing else."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:region-active-p"
 msgid ""
 "Return t if Transient Mark mode is enabled and the mark is active.\n"
@@ -23045,17 +23045,17 @@ msgid ""
 "also checks the value of `use-empty-active-region'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:region-beginning"
 msgid "Return the integer value of point or mark, whichever is smaller."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:region-end"
 msgid "Return the integer value of point or mark, whichever is larger."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:rename-file"
 msgid ""
 "Rename FILE as NEWNAME.  Both args must be strings.\n"
@@ -23070,7 +23070,7 @@ msgid ""
 "This is what happens in interactive use with M-x."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:replace-match"
 msgid ""
 "Replace text matched by last search with NEWTEXT.\n"
@@ -23112,7 +23112,7 @@ msgid ""
 "since only regular expressions have distinguished subexpressions."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:require"
 msgid ""
 "If FEATURE is not already loaded, load it from FILENAME.\n"
@@ -23136,14 +23136,14 @@ msgid ""
 "FILENAME are suppressed."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:reverse"
 msgid ""
 "Return the reversed copy of list, vector, or string SEQ.\n"
 "See also the function `nreverse', which is used more often."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:run-hook-with-args"
 msgid ""
 "Run HOOK with the specified arguments ARGS.\n"
@@ -23156,7 +23156,7 @@ msgid ""
 "Instead, use `add-hook' and specify t for the LOCAL argument."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:run-hooks"
 msgid ""
 "Run each hook in HOOKS.\n"
@@ -23174,7 +23174,7 @@ msgid ""
 "Instead, use `add-hook' and specify t for the LOCAL argument."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:scan-lists"
 msgid ""
 "Scan from character number FROM by COUNT lists.\n"
@@ -23197,7 +23197,7 @@ msgid ""
 "that point is zero, and signal an error if the depth is nonzero."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:scan-sexps"
 msgid ""
 "Scan from character number FROM by COUNT balanced expressions.\n"
@@ -23212,7 +23212,7 @@ msgid ""
 "but before count is used up, nil is returned."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:search-backward"
 msgid ""
 "Search backward from point for STRING.\n"
@@ -23236,7 +23236,7 @@ msgid ""
 "See also the functions `match-beginning', `match-end' and `replace-match'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:search-forward"
 msgid ""
 "Search forward from point for STRING.\n"
@@ -23260,7 +23260,7 @@ msgid ""
 "See also the functions `match-beginning', `match-end' and `replace-match'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:selected-window"
 msgid ""
 "Return the selected window.\n"
@@ -23270,7 +23270,7 @@ msgid ""
 "Also see `old-selected-window' and `minibuffer-selected-window'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:set-background-color"
 msgid ""
 "Set the background color of the selected frame to COLOR-NAME.\n"
@@ -23278,7 +23278,7 @@ msgid ""
 "To get the frame's current background color, use `frame-parameters'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:set-buffer"
 msgid ""
 "Make buffer BUFFER-OR-NAME current for editing operations.\n"
@@ -23290,7 +23290,7 @@ msgid ""
 "The return value is the buffer made current."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:set-buffer-modified-p"
 msgid ""
 "Mark current buffer as modified or unmodified according to FLAG.\n"
@@ -23302,7 +23302,7 @@ msgid ""
 "and `buffer-file-truename' are non-nil."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:set-face-attribute"
 msgid ""
 "Set attributes of FACE on FRAME from ARGS.\n"
@@ -23492,7 +23492,7 @@ msgid ""
 "is specified, `:italic' is ignored."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:set-foreground-color"
 msgid ""
 "Set the foreground color of the selected frame to COLOR-NAME.\n"
@@ -23500,7 +23500,7 @@ msgid ""
 "To get the frame's current foreground color, use `frame-parameters'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:set-mark"
 msgid ""
 "Set this buffer's mark to POS.  Don't use this function!\n"
@@ -23520,7 +23520,7 @@ msgid ""
 "   (let ((beg (point))) (forward-line 1) (delete-region beg (point)))."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:set-window-dedicated-p"
 msgid ""
 "Mark WINDOW as dedicated according to FLAG.\n"
@@ -23542,7 +23542,7 @@ msgid ""
 "window, it also makes sure that the window is no more dedicated."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:signal"
 msgid ""
 "Signal an error.  Args are ERROR-SYMBOL and associated DATA.\n"
@@ -23564,7 +23564,7 @@ msgid ""
 "See also the function `condition-case'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:skip-chars-backward"
 msgid ""
 "Move point backward, stopping after a char not in STRING, or at pos LIM.\n"
@@ -23572,7 +23572,7 @@ msgid ""
 "Returns the distance traveled, either zero or negative."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:skip-chars-forward"
 msgid ""
 "Move point forward, stopping before a char not in STRING, or at pos LIM.\n"
@@ -23586,7 +23586,7 @@ msgid ""
 "Returns the distance traveled, either zero or positive."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:skip-syntax-backward"
 msgid ""
 "Move point backward across chars in specified syntax classes.\n"
@@ -23597,7 +23597,7 @@ msgid ""
 "of this is the distance traveled."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:skip-syntax-forward"
 msgid ""
 "Move point forward across chars in specified syntax classes.\n"
@@ -23607,7 +23607,7 @@ msgid ""
 "This function returns the distance traveled, either zero or positive."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:sort"
 msgid ""
 "Sort SEQ, stably, and return the sorted sequence.\n"
@@ -23635,7 +23635,7 @@ msgid ""
 "in this case, sorting is always done in-place."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:string-join"
 msgid ""
 "Join all STRINGS using SEPARATOR.\n"
@@ -23643,7 +23643,7 @@ msgid ""
 "characters; nil stands for the empty string."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:string-search"
 msgid ""
 "Search for the string NEEDLE in the string HAYSTACK.\n"
@@ -23657,12 +23657,12 @@ msgid ""
 "Case is always significant and text properties are ignored."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:string-to-char"
 msgid "Return the first character in STRING."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:string="
 msgid ""
 "Return t if two strings have identical contents.\n"
@@ -23672,7 +23672,7 @@ msgid ""
 "See also `string-equal-ignore-case'."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:substring"
 msgid ""
 "Return a new string whose contents are a substring of STRING.\n"
@@ -23689,7 +23689,7 @@ msgid ""
 "With one argument, just copy STRING (with properties, if any)."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:symbol-file"
 msgid ""
 "Return the name of the file that defined SYMBOL.\n"
@@ -23716,7 +23716,7 @@ msgid ""
 "instead."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:symbol-value"
 msgid ""
 "Return SYMBOL's value.  Error if that is void.\n"
@@ -23724,7 +23724,7 @@ msgid ""
 "global value outside of any lexical scope."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:syntax-ppss"
 msgid ""
 "Parse-Partial-Sexp State at POS, defaulting to point.\n"
@@ -23740,7 +23740,7 @@ msgid ""
 "running the hook."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:undo-boundary"
 msgid ""
 "Mark a boundary between units of undo.\n"
@@ -23748,7 +23748,7 @@ msgid ""
 "but another undo command will undo to the previous boundary."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:use-region-p"
 msgid ""
 "Return t if the region is active and it is appropriate to act on it.\n"
@@ -23772,7 +23772,7 @@ msgid ""
 "specs."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:user-error"
 msgid ""
 "Signal a user error, making a message by passing ARGS to `format-message'.\n"
@@ -23792,7 +23792,7 @@ msgid ""
 "the `command-error-function' variable."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:window-buffer"
 msgid ""
 "Return the buffer displayed in window WINDOW.\n"
@@ -23800,7 +23800,7 @@ msgid ""
 "Return nil for an internal window or a deleted window."
 msgstr ""
 
-#: core/src/scheme/emacs_docs.rs
+#: scheme/src/emacs_docs.rs
 msgctxt "function:window-dedicated-p"
 msgid ""
 "Return non-nil when WINDOW is dedicated to its buffer.\n"

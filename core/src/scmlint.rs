@@ -7,8 +7,6 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::scheme::evaluator::Evaluator;
-
 /// 式の木 (行の番号つき).
 #[derive(Debug, Clone)]
 enum Node {
@@ -707,7 +705,7 @@ fn top_level_names(form: &Node) -> Vec<(String, usize)> {
 
 /// 複数のファイル (名前と本文) を検査して, 指摘 (ファイル, 行, 文) を, ファイルと行の順で返します.
 pub fn lint(files: &[(String, String)]) -> Vec<Finding> {
-    let evaluator = Evaluator::new();
+    let evaluator = crate::scheme::loadup::evaluator();
     let mut known: HashSet<String> = evaluator.global().names().into_iter().collect();
     known.extend(SPECIAL.iter().map(|s| s.to_string()));
     // 実行のときに, 核が定義する変数
