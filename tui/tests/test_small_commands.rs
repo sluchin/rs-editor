@@ -234,3 +234,42 @@ fn test_project_tree_on_the_terminal() {
     );
     assert!(tree(&fx).contains("  a.txt"), "{}", tree(&fx));
 }
+
+#[test]
+fn test_ibuffer_saved_filters_persist() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("ibuffer");
+    let load = format!("(ibuffer--load-saved {:?})", file);
+    let fx = Fixture::new();
+    eval(&fx, &load);
+    eval(
+        &fx,
+        "(set! ibuffer-saved-filters '((\"mine\" (\"name\" \"a\\\\.b\"))))",
+    );
+    eval(&fx, "(ibuffer--write-saved)");
+    let other = Fixture::new();
+    eval(&other, &load);
+    assert_eq!(
+        eval(&other, "ibuffer-saved-filters"),
+        "((\"mine\" (\"name\" \"a\\\\.b\")))"
+    );
+    eval(&other, "(ibuffer-delete-saved-filters \"mine\")");
+    assert!(std::fs::read_to_string(&file)
+        .unwrap()
+        .starts_with("(set! ibuffer-saved-filters '())"));
+}
+
+#[test]
+fn test_ibuffer_filters_several_derived_modes() {
+    let fx = Fixture::new();
+    eval(&fx, "(get-buffer-create \"x.txt\")");
+    for (modes, want) in [("text-mode", "#f"), ("text-mode, fundamental-mode", "#t")] {
+        assert_eq!(
+            eval(
+                &fx,
+                &format!("(ibuffer--filter-match-p (list \"derived-mode\" {modes:?}) \"x.txt\")")
+            ),
+            want
+        );
+    }
+}

@@ -367,10 +367,10 @@
 - [x] `ibuffer` の `=` (ファイルとの違い)、`v` `C-x v` (見る)、`E` `W` (評価)、`|` `X` `N` `!` `F` (シェルのコマンド)、`C-x C-f` `C-x 4 RET` `M-s a C-o` `h` (`tests/batch/cases/134`)。
 - [x] `ibuffer` の `* M` `% m` (メジャーモードでの印)、`L` `% L` (ロック。`emacs-lock-mode`)、`/ c` `/ e` (中身と式のフィルター) (`tests/batch/cases/135`)。Mode の列は、メジャーモードの名前を出す。
 - [x] `ibuffer` の `.` (長く表示していないバッファに印。`ibuffer-old-time`)、`/ M` (派生元のモードでの絞り込み。`derived-mode-p`)、`ibuffer-saved-filters` の Emacs の既定値 (`tests/batch/cases/136`)。
-- [ ] `ibuffer` の残り: 保存の永続化、`H` `C-x 5 RET` (フレームが必要)、`P` (印刷が必要)、`M-s a C-s` `M-s a C-M-s` (複数バッファの isearch)、`C-t`、`ibuffer-formats` の変更 (`` ` `` での切り替えは済み。`tests/batch/cases/129`)。Mode の列は、Emacs のバッチでは空になるため、比べていない。
+- [x] `ibuffer` の保存した絞り込みと絞り込みグループを、`~/.rseditor.d/ibuffer` に書いて次の起動に残す。`/ M` は、コンマで区切った複数のモードを読む。
+- [ ] `ibuffer` の残り: `H` `C-x 5 RET` (フレームが必要)、`P` (印刷が必要)、`M-s a C-s` `M-s a C-M-s` (複数バッファの isearch)、`C-t`、`ibuffer-formats` の変更 (`` ` `` での切り替えは済み。`tests/batch/cases/129`)。Mode の列は、Emacs のバッチでは空になるため、比べていない。
 - [ ] `ibuffer` の Emacs と違う点:
   - モードの派生関係は `lisp/subr.scm` の `derived-mode-parents` の表で持つ (`define-derived-mode` は無いので、利用者が足したモードは表に加える必要がある)。
-  - `/ M` は 1 つのモードだけを読む (Emacs はコンマで区切って複数を読む)。
   - `emacs-lock-mode` はロックと解除だけで、`exit` `kill` の片方だけのロックと、`emacs-lock-unlockable-modes` による自動の解除は無い。ロックはバッファの名前で覚える。
   - `W` の終わりのメッセージは、実際の件数を出す (Emacs は 1 件を処理しても `evaluated in 0 buffers`)。
   - `=` の `*Ibuffer Diff*` は `diff-mode` にならない (色が付かず、差分の箇所への移動も無い)。バッファの中身は一時ファイルを使わずに `diff` の標準入力へ渡すので、先頭のコマンドの行の表示も違う。

@@ -5197,6 +5197,26 @@ msgid "Alist from a name to the list of filters saved under it."
 msgstr ""
 
 #: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-save-file"
+msgid "The file that keeps the saved filters and filter groups between sessions, or #f not to keep them."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--load-saved"
+msgid "Keep the saved filters and groups in FILE from now on, and read it if it exists."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--literal"
+msgid "Return the expression that reads back as the list VALUE."
+msgstr ""
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--write-saved"
+msgid "Write the saved filters and filter groups to `ibuffer-save-file'."
+msgstr ""
+
+#: lisp/ibuffer.scm
 msgctxt "variable:ibuffer-old-time"
 msgid "Hours after which a buffer that was not shown counts as old."
 msgstr ""
@@ -5624,6 +5644,7 @@ msgstr ""
 msgctxt "function:ibuffer-filter-by-derived-mode"
 msgid ""
 "Add a filter that keeps the buffers whose major mode is, or derives from, MODE.\n"
+"Several modes may be given, separated by commas.\n"
 "ARGS is optionally the mode name."
 msgstr ""
 

@@ -6114,6 +6114,26 @@ msgid "Alist from a name to the list of filters saved under it."
 msgstr "保存した名前から, フィルターの一覧への対応 (alist)."
 
 #: lisp/ibuffer.scm
+msgctxt "variable:ibuffer-save-file"
+msgid "The file that keeps the saved filters and filter groups between sessions, or #f not to keep them."
+msgstr "保存した絞り込みと絞り込みグループを, 次のセッションに残すファイル. #f なら残さない."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--load-saved"
+msgid "Keep the saved filters and groups in FILE from now on, and read it if it exists."
+msgstr "以後, 保存した絞り込みとグループを FILE に残し, ファイルがあれば読む."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--literal"
+msgid "Return the expression that reads back as the list VALUE."
+msgstr "読み戻すとリスト VALUE になる式を返す."
+
+#: lisp/ibuffer.scm
+msgctxt "function:ibuffer--write-saved"
+msgid "Write the saved filters and filter groups to `ibuffer-save-file'."
+msgstr "保存した絞り込みと絞り込みグループを `ibuffer-save-file' に書く."
+
+#: lisp/ibuffer.scm
 msgctxt "variable:ibuffer-old-time"
 msgid "Hours after which a buffer that was not shown counts as old."
 msgstr "表示していないバッファを古いとみなすまでの時間 (時間単位)."
@@ -6605,10 +6625,12 @@ msgstr ""
 msgctxt "function:ibuffer-filter-by-derived-mode"
 msgid ""
 "Add a filter that keeps the buffers whose major mode is, or derives from, MODE.\n"
+"Several modes may be given, separated by commas.\n"
 "ARGS is optionally the mode name."
 msgstr ""
-"メジャーモードが MODE か, MODE から派生したバッファを残すフィルターを足す.\n"
-"ARGS は省略でき, モードの名前を渡す."
+"メジャーモードが MODE か, その派生のバッファを残す絞り込みを足す.\n"
+"コンマで区切って複数のモードを指定できる.\n"
+"ARGS は, 省略できる, モードの名前."
 
 #: lisp/ibuffer.scm
 msgctxt "function:ibuffer-filter-by-modified"

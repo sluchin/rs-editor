@@ -33,8 +33,8 @@
 (define ibuffer--filters '())
 
 ;; The saved filters and the saved sets of filter groups: an alist from a name to a list of filters
-;; (all of them have to match), or to a list of groups as `ibuffer--groups'.  They last as long as
-;; the editor runs, and the init file may set them.
+;; (all of them have to match), or to a list of groups as `ibuffer--groups'.  The commands that save
+;; and delete them write `ibuffer-save-file', which is read at startup before the init file.
 (define ibuffer-saved-filters
   '(("programming" ("or" ("derived-mode" "prog-mode") ("mode" "ess-mode") ("mode" "compilation-mode")))
     ("text document" ("derived-mode" "text-mode") ("not" ("starred-name")))
@@ -46,6 +46,28 @@
     ("gnus" ("or" ("mode" "message-mode") ("mode" "mail-mode") ("mode" "gnus-group-mode")
              ("mode" "gnus-summary-mode") ("mode" "gnus-article-mode"))))
   "Alist from a name to the list of filters saved under it.")
+
+(define ibuffer-save-file #f
+  "The file that keeps the saved filters and filter groups between sessions, or #f not to keep them.")
+
+(define (ibuffer--load-saved file)
+  "Keep the saved filters and groups in FILE from now on, and read it if it exists."
+  (set! ibuffer-save-file file)
+  (when (file-exists? file)
+    (load file)))
+
+(define (ibuffer--literal value)
+  "Return the expression that reads back as the list VALUE."
+  (if (null? value) "'()" (format "'%S" value)))
+
+(define (ibuffer--write-saved)
+  "Write the saved filters and filter groups to `ibuffer-save-file'."
+  (when ibuffer-save-file
+    (write-file-string
+     ibuffer-save-file
+     (format "(set! ibuffer-saved-filters %s)\n(set! ibuffer-saved-filter-groups %s)\n"
+             (ibuffer--literal ibuffer-saved-filters)
+             (ibuffer--literal ibuffer-saved-filter-groups)))))
 
 (define ibuffer-old-time 72
   "Hours after which a buffer that was not shown counts as old.")
@@ -102,7 +124,10 @@
           ((equal? type "predicate") (and (with-current-buffer name (eval (read value))) #t))
           ((equal? type "mode") (equal? (with-current-buffer name major-mode) (string->symbol value)))
           ((equal? type "derived-mode")
-           (and (with-current-buffer name (derived-mode-p (string->symbol value))) #t))
+           (let loop ((modes (split-string value ",")))
+             (and (pair? modes)
+                  (or (and (with-current-buffer name (derived-mode-p (string->symbol (string-trim (car modes))))) #t)
+                      (loop (cdr modes))))))
           ((equal? type "modified") (buffer-modified-p name))
           ((equal? type "visiting-file") (and file #t))
           ((equal? type "starred-name") (equal? (substring name 0 1) "*"))
@@ -1059,6 +1084,7 @@ ARGS is optionally the expression."
 
 (define-command (ibuffer-filter-by-derived-mode . args)
   "Add a filter that keeps the buffers whose major mode is, or derives from, MODE.
+Several modes may be given, separated by commas.
 ARGS is optionally the mode name."
   (let ((mode (if (pair? args) (car args) (read-string "Filter by derived mode: "))))
     (ibuffer--push-filter (list "derived-mode" mode) (list "derived mode" mode))))
@@ -1222,14 +1248,16 @@ ARGS is optionally the name."
 ARGS is optionally the name."
   (when (null? ibuffer--filters) (error "No filters currently in effect"))
   (let ((name (if (pair? args) (car args) (read-string "Save current filters as: "))))
-    (set! ibuffer-saved-filters (ibuffer--alist-store name ibuffer--filters ibuffer-saved-filters)))
+    (set! ibuffer-saved-filters (ibuffer--alist-store name ibuffer--filters ibuffer-saved-filters))
+    (ibuffer--write-saved))
   #f)
 
 (define-command (ibuffer-delete-saved-filters . args)
   "Delete the saved filters of a name.
 ARGS is optionally the name of the saved filters."
   (let ((name (ibuffer--read-saved args "Delete saved filters: " ibuffer-saved-filters (lambda () (error "No saved filters")))))
-    (set! ibuffer-saved-filters (ibuffer--alist-remove name ibuffer-saved-filters)))
+    (set! ibuffer-saved-filters (ibuffer--alist-remove name ibuffer-saved-filters))
+    (ibuffer--write-saved))
   (ibuffer--redisplay-filtered))
 
 (define-command (ibuffer-add-saved-filters . args)
@@ -1252,7 +1280,8 @@ ARGS is optionally the name."
   (when (null? ibuffer--groups) (error "No filter groups active"))
   (let ((name (if (pair? args) (car args) (read-string "Save current filter groups as: "))))
     (set! ibuffer-saved-filter-groups
-          (ibuffer--alist-store name ibuffer--groups ibuffer-saved-filter-groups)))
+          (ibuffer--alist-store name ibuffer--groups ibuffer-saved-filter-groups))
+    (ibuffer--write-saved))
   #f)
 
 (define-command (ibuffer-delete-saved-filter-groups . args)
@@ -1260,7 +1289,8 @@ ARGS is optionally the name."
 ARGS is optionally the name of the saved filters."
   (let ((name (ibuffer--read-saved args "Delete saved filter group: " ibuffer-saved-filter-groups
                                    (lambda () (error "No saved filter groups")))))
-    (set! ibuffer-saved-filter-groups (ibuffer--alist-remove name ibuffer-saved-filter-groups)))
+    (set! ibuffer-saved-filter-groups (ibuffer--alist-remove name ibuffer-saved-filter-groups))
+    (ibuffer--write-saved))
   (ibuffer--redisplay-filtered))
 
 (define-command (ibuffer-switch-to-saved-filter-groups . args)
