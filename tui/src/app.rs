@@ -90,6 +90,11 @@ impl App {
         }
     }
 
+    /// ファイルを指定せずに起動したら, 始めの画面を出す.
+    pub fn show_startup_screen(&self, options: &rseditor_core::startup::Options) {
+        rseditor_core::startup::show_startup_screen(&self.commands, options);
+    }
+
     /// このセッションの自動保存のファイルの一覧を書き始める (`recover-session` が読む).
     pub fn start_auto_save_list(&self) {
         let _ = self.commands.eval("(files--start-auto-save-list)");

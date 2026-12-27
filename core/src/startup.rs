@@ -299,6 +299,20 @@ pub fn apply_options<U: Host + LoopUi>(commands: &CommandLoop<U>, options: &Opti
     load_site_start(commands, options, Path::new(SITE_LISP_DIR));
 }
 
+/// ファイルを指定せずに起動したら, 始めの画面を出します (`--no-splash`, `-Q` では出さない).
+///
+/// # Arguments
+///
+/// * `commands` - コマンドループ.
+/// * `options` - 起動の引数.
+pub fn show_startup_screen<U: Host + LoopUi>(commands: &CommandLoop<U>, options: &Options) {
+    if !options.no_splash && options.files.is_empty() {
+        // 出せなくても, 起動は続ける
+        let _ = commands.eval("(startup--show-screen)");
+        commands.sync_lisp_keys();
+    }
+}
+
 /// 初期設定ファイルのあとで, 前のセッションのバッファを戻します (`desktop-save-mode`).
 /// `--no-desktop` では戻さず, モードも切ります. 失敗はエコー領域に出します.
 ///

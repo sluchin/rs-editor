@@ -795,6 +795,9 @@ pub fn run<F: Front>(
     }
     session.send_project_root();
     session.open_files(&startup.files);
+    if records {
+        rseditor_core::startup::show_startup_screen(&session.commands, startup);
+    }
     session.host().ui().send_frame();
     // 入力が無い間は, `IDLE_TICK` ごとに, ファイルの書き換わりを見る. 入力が止まった時間が `auto_save_timeout` になったら, 自動保存する
     let tick = auto_save_timeout.min(rseditor_core::files::IDLE_TICK);

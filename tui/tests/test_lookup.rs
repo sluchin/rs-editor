@@ -118,3 +118,24 @@ fn test_cscope() {
     );
     eval(&fx, "(cscope-pop-mark) (cscope-unset-initial-directory)");
 }
+
+#[test]
+fn test_startup_screen() {
+    let fx = fixture();
+    let options = rseditor_core::startup::Options {
+        no_splash: true,
+        ..Default::default()
+    };
+    fx.app.show_startup_screen(&options);
+    assert_eq!(eval(&fx, "(buffer-name)"), "\"*scratch*\"");
+    fx.app
+        .show_startup_screen(&rseditor_core::startup::Options::default());
+    assert_eq!(eval(&fx, "(buffer-name)"), "\"*rseditor*\"");
+    eval(
+        &fx,
+        "(switch-to-buffer \"*scratch*\") (set! inhibit-startup-screen #t)",
+    );
+    fx.app
+        .show_startup_screen(&rseditor_core::startup::Options::default());
+    assert_eq!(eval(&fx, "(buffer-name)"), "\"*scratch*\"");
+}
