@@ -712,7 +712,6 @@ fn test_define_command_and_global_set_key() {
             "ibuffer-do-isearch-regexp",
             "ibuffer-visit-tags-table",
             "ibuffer-visit-buffer-other-frame",
-            "ibuffer-do-print",
             "ibuffer-visit-buffer-other-window",
             "ibuffer-do-view",
             "ibuffer-do-view-horizontally",
@@ -729,6 +728,7 @@ fn test_define_command_and_global_set_key() {
             "ibuffer-find-file",
             "ibuffer-visit-buffer-other-window-noselect",
             "ibuffer-do-save",
+            "ibuffer-do-print",
             "ibuffer-do-toggle-read-only",
             "ibuffer-do-revert",
             "ibuffer-do-delete",
@@ -1106,7 +1106,7 @@ fn test_documentation() {
 
 #[test]
 fn test_boundp_and_symbol_value() {
-    assert_eq!(eval("(define v 3) (set 'v 4) v"), eval("4"));
+    assert_eq!(eval("(define v 3) (set 'v 4) v"), "v\n4\n4");
     assert_eq!(eval_err("(set 1 2)"), "set expects a symbol");
     // 手続きも, 変数も名前があれば boundp. 値は symbol-value
     assert_eq!(

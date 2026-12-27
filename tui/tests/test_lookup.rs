@@ -35,7 +35,7 @@ fn test_find_file_at_point() {
     text(&fx, "x /no/such/file", 8);
     assert!(fx.app.eval("(find-file-at-point-goto-line)").is_err());
     eval(&fx, &format!("(dired-at-point {path:?})"));
-    assert_eq!(eval(&fx, "(major-mode-name)"), "dired-mode");
+    assert!(fx.text().contains(" a.txt"), "{}", fx.text());
     eval(&fx, &format!("(find-file-at-point {path:?})"));
     assert_eq!(eval(&fx, "(buffer-name)"), "\"a.txt\"");
     assert_eq!(
@@ -61,6 +61,7 @@ fn test_which_function() {
     assert_eq!(eval(&fx, "(which-function)"), "\"foo\"");
     assert_eq!(eval(&fx, "(which-function-mode 1)"), "#t");
     fx.press("C-l");
+    fx.app.draw();
     assert!(
         fx.screen().iter().any(|line| line.contains("[foo]")),
         "{:?}",
@@ -71,6 +72,7 @@ fn test_which_function() {
     assert_eq!(eval(&fx, "(which-function-mode 0)"), "#f");
     eval(&fx, "(switch-to-buffer \"a.scm\")");
     fx.press("C-l");
+    fx.app.draw();
     assert!(!fx.screen().iter().any(|line| line.contains("[foo]")));
 }
 

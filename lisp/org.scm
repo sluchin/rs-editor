@@ -2935,12 +2935,15 @@ ANNOTATION is the link to the original location, and FILE is its file."
             (loop (substring rest end) (string-append before value)
                   (or cursor (and (equal? code "?") (string-length before)))))))))
 
-(define-command (org-capture)
-  "Select a template and write in *Capture*."
+(define-command (org-capture . args)
+  "Select a template and write in *Capture*.
+ARGS is optionally the prefix argument, which is ignored, and the keys of the template."
   (let* ((templates (org-capture-templates-list))
-         (answer (completing-read "Select a capture template: "
-                                  (map (lambda (t) (string-append (car t) " " (cadr t))) templates)
-                                  #f #f))
+         (answer (if (and (pair? args) (pair? (cdr args)))
+                     (cadr args)
+                     (completing-read "Select a capture template: "
+                                      (map (lambda (t) (string-append (car t) " " (cadr t))) templates)
+                                      #f #f)))
          (key (car (split-string (string-append answer " "))))
          (template (or (assoc key templates) (error "No capture template referred to by \"%s\" keys" key)))
          (link (and (buffer-file-name) (org-store-link)))

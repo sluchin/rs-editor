@@ -214,7 +214,7 @@
   "The formats of the lines of Ibuffer, switched with `ibuffer-switch-format'.
 Each is a list of strings, which are shown as they are, and columns.  A column is one of the symbols
 mark, modified, read-only, locked, name, size, mode, filename and filename-and-process, or a list
-\(COLUMN MIN MAX ALIGN ELIDE): it is padded to MIN characters and cut to MAX (-1 means never),
+(COLUMN MIN MAX ALIGN ELIDE): it is padded to MIN characters and cut to MAX (-1 means never),
 ALIGN is :left or :right, and :elide ends a cut text with \"...\".")
 
 (define ibuffer--format 0

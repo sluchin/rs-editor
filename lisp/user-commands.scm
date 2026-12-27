@@ -60,7 +60,13 @@ ARGS is optionally the prefix argument."
   (let ((n (simple--arg args)))
     (cond ((and (not (bobp)) (equal? (char-syntax (char-before)) ")")) (backward-list n))
           ((and (not (eobp)) (equal? (char-syntax (char-after)) "(")) (forward-list n))
-          (else (self-insert-command n)))))
+          (else
+           (let ((key (format "%s" last-command-event)))
+             (when (= (string-length key) 1)
+               (let loop ((n n))
+                 (when (> n 0)
+                   (insert key)
+                   (loop (- n 1))))))))))
 
 (define-command (other-window-or-split)
   "Select the next window, splitting the only window first."
@@ -280,7 +286,7 @@ ARGS is optionally the file name."
                                   (string-append org-directory "/code-reading.org")
                                   "Code Reading")
                             "* %U\n%a\n%i%?\n")))
-          (org-capture))
+          (org-capture #f "r"))
       (set! org-capture-templates templates))))
 
 (define-command (org-find-file-feed)

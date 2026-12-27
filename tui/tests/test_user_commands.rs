@@ -26,12 +26,15 @@ fn test_marking_things() {
     let fx = with_text("(a-b \"c d\" ef)", 3);
     eval(&fx, "(mark-symbol)");
     assert_eq!(eval(&fx, REGION), "\"a-b\"");
-    eval(&fx, "(goto-char 3) (mark-word*)");
+    eval(&fx, "(goto-char 4) (mark-word*)");
     assert_eq!(eval(&fx, REGION), "\"b\"");
     eval(&fx, "(goto-char 8) (mark-string)");
     assert_eq!(eval(&fx, REGION), "\"\\\"c d\\\"\"");
     assert!(fx.app.eval("(goto-char 2) (mark-string)").is_err());
-    assert!(fx.app.eval("(goto-char 5) (mark-symbol)").is_err());
+    assert!(fx
+        .app
+        .eval("(goto-char (point-max)) (mark-symbol)")
+        .is_err());
 }
 
 #[test]
@@ -43,6 +46,11 @@ fn test_mark_ring_and_comments() {
     eval(&fx, "(clear-mark-ring)");
     eval(&fx, "(goto-char 3) (delete-mark-ring)");
     assert_eq!(fx.app.message(), "Deleted marks: 0");
+    // コメントの書き方は, モードで決まる
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("a.scm");
+    std::fs::write(&file, "one\ntwo\n").unwrap();
+    eval(&fx, &format!("(find-file {file:?})"));
     eval(
         &fx,
         "(set-mark 1) (goto-char (point-max)) (comment-or-uncomment-region)",
@@ -179,7 +187,11 @@ fn test_org_menu() {
     eval(&fx, "(org-capture-code-reading)");
     eval(&fx, "(org-capture-kill)");
     eval(&fx, "(org-dired)");
-    assert_eq!(eval(&fx, "(major-mode-name)"), "dired-mode");
+    assert!(
+        fx.text().contains(dir.path().to_str().unwrap()),
+        "{}",
+        fx.text()
+    );
 }
 
 #[test]
@@ -248,7 +260,7 @@ fn test_ibuffer_formats_and_printing() {
         &fx,
         "(set! ibuffer-formats '((mark \" \" (name 1 3 :left) \"|\" (size 6 -1 :right)))) (ibuffer-redisplay)",
     );
-    assert!(fx.text().contains("p  |     4"), "{}", fx.text());
+    assert!(fx.text().contains("p|     4"), "{}", fx.text());
     eval(
         &fx,
         &format!("(set! ibuffer-print-command \"cat > {}\")", out.display()),

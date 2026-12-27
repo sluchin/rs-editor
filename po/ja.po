@@ -11548,8 +11548,12 @@ msgstr ""
 
 #: lisp/org.scm
 msgctxt "function:org-capture"
-msgid "Select a template and write in *Capture*."
-msgstr "C-c c: テンプレートを選び, *Capture* で書く."
+msgid ""
+"Select a template and write in *Capture*.\n"
+"ARGS is optionally the prefix argument, which is ignored, and the keys of the template."
+msgstr ""
+"テンプレートを選んで, *Capture* に書く.\n"
+"ARGS は, 省略できる, 前置引数 (使わない) とテンプレートのキー."
 
 #: lisp/org.scm
 msgctxt "function:org-capture-place"

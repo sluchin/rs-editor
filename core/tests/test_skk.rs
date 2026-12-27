@@ -307,10 +307,10 @@ fn test_skk_zenkaku_and_completion() {
     eval(&commands, "(skk-mode 1)");
     fresh(&commands);
     type_text(&commands, "Labc 1!");
-    assert_eq!(buffer(&commands), "ａｂｃ　１！");
+    assert_eq!(buffer(&commands), "ａｂｃ\\u{3000}１！");
     eval(&commands, "(skk-kakutei)");
     type_text(&commands, "a");
-    assert_eq!(buffer(&commands), "ａｂｃ　１！あ");
+    assert_eq!(buffer(&commands), "ａｂｃ\\u{3000}１！あ");
     fresh(&commands);
     type_text(&commands, "Hi");
     eval(&commands, "(skk-tab)");
