@@ -61,9 +61,10 @@ impl NcursesScreen {
     fn describe(code: WchResult) -> Option<String> {
         if let WchResult::KeyCode(code) = code {
             // ファンクションキー. 修飾キーは, 12 ごとに番号が進む (xterm の terminfo)
-            if let Some(n) = (1..=63).find(|&n| code == KEY_F(n)) {
+            // (`KEY_F` は 16 以上を受けると落ちるので, 番号を差で求める)
+            if let Some(n) = (1..=63).find(|&n| code == KEY_F0 + n) {
                 let modifiers = ["", "S-", "C-", "C-S-", "M-", "M-S-"];
-                let index = usize::from(n - 1);
+                let index = (n - 1) as usize;
                 return Some(format!("{}<f{}>", modifiers[index / 12], index % 12 + 1));
             }
         }
@@ -174,9 +175,17 @@ impl Screen for NcursesScreen {
         // 端末を元の状態に戻してから, ジョブを止める. `fg` で続きから動く
         def_prog_mode();
         endwin();
-        // SAFETY: シグナルを送るだけで, メモリは触らない
+        // ncurses の SIGTSTP の処理は, スレッドが 1 つのときしか確かに止まらない (評価は別のスレッドで動く).
+        // 自分は無視して同じグループのほかのプロセスを止めてから, 既定の動きに戻して, このスレッドに送る
+        // SAFETY: `old` は `sigaction` が書いてから読む. ほかはシグナルを送るだけで, メモリは触らない
         unsafe {
+            let mut old = std::mem::zeroed::<libc::sigaction>();
+            libc::sigaction(libc::SIGTSTP, std::ptr::null(), &mut old);
+            libc::signal(libc::SIGTSTP, libc::SIG_IGN);
             libc::kill(0, libc::SIGTSTP);
+            libc::signal(libc::SIGTSTP, libc::SIG_DFL);
+            libc::raise(libc::SIGTSTP);
+            libc::sigaction(libc::SIGTSTP, &old, std::ptr::null_mut());
         }
         reset_prog_mode();
         refresh();
