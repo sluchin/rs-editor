@@ -16,6 +16,8 @@ dirs = "7.0"
 regex = "1"
 ropey = { version = "1", default-features = false }
 fancy-regex = "0.14"
+vte = "0.15.0"
+unicode-width = "0.2.3"
 
 [dev-dependencies]
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

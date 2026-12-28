@@ -3968,9 +3968,68 @@ msgid "The lines that were entered in Eshell, the newest first."
 msgstr "Eshell に打った行。新しい順。"
 
 #: lisp/eshell.scm
+msgctxt "variable:eshell-history-size"
+msgid "How many lines of the Eshell history are saved."
+msgstr "Eshell の履歴を保存する行数."
+
+#: lisp/eshell.scm
+msgctxt "variable:eshell-history-file-name"
+msgid "File that keeps the Eshell history, relative to `user-emacs-directory'; #f means not to save it."
+msgstr "Eshell の履歴を保存するファイル (`user-emacs-directory' からの相対). #f なら保存しない."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--char"
+msgid "Return the character of STRING at I as a string, or \"\" past the end."
+msgstr "STRING の I の位置の文字を文字列で返す. 末尾より後ろなら \"\"."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--closing"
+msgid "Return the position of CLOSE that matches the OPEN at I in LINE, skipping quoted text."
+msgstr "LINE の I の位置の OPEN に対応する CLOSE の位置を返す. 引用された文字列は飛ばす."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--variable-end"
+msgid "Return the end of the variable name that starts at I in LINE."
+msgstr "LINE の I から始まる変数の名前の終わりを返す。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--dollar"
+msgid ""
+"Read the expansion at the `$' at I in LINE.  Return (PART NEXT).\n"
+"QUOTED is #t inside double quotes."
+msgstr ""
+"LINE の I の位置の `$' の展開を読む. (PART NEXT) を返す.\n"
+"QUOTED は二重引用符の中では #t."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--operator"
+msgid "Return the operator at I in LINE, or #f.  WORD-START is #t where a word may start."
+msgstr "LINE の I の位置の演算子を返す. 無ければ #f. 単語が始まる位置では WORD-START が #t."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--read-quoted"
+msgid "Read the double quoted text whose quote is at I in LINE.  Return (PARTS NEXT)."
+msgstr "LINE の I の位置の引用符で始まる, 二重引用符の文字列を読む. (PARTS NEXT) を返す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--read-word"
+msgid "Read the word that starts at I in LINE.  Return (PARTS NEXT)."
+msgstr "LINE の I の位置から始まる単語を読む. (PARTS NEXT) を返す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--tokens"
+msgid "Split LINE into tokens: (op NAME), (block TEXT), (buffer NAME) and (word PARTS TEXT)."
+msgstr "LINE を字句に分ける: (op NAME), (block TEXT), (buffer NAME), (word PARTS TEXT)."
+
+#: lisp/eshell.scm
 msgctxt "function:eshell--input-mark"
 msgid "Return the marker where the input of the current buffer starts."
 msgstr "今のバッファの、入力が始まるマーカーを返す。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--in"
+msgid "Call THUNK in the buffer NAME, unless it has been killed."
+msgstr "バッファ NAME で THUNK を呼ぶ. 消されていれば呼ばない."
 
 #: lisp/eshell.scm
 msgctxt "function:eshell--directory"
@@ -3993,19 +4052,90 @@ msgid "Insert TEXT at the end of the buffer, and start the input after it."
 msgstr "TEXT をバッファの終わりに挿入して、その後ろから入力を始める。"
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--split"
-msgid "Split LINE at the first SEPARATOR outside quotes.  Return (BEFORE AFTER), or #f."
-msgstr "LINE を、引用符の外の最初の SEPARATOR で分ける。(前 後) か #f を返す。"
+msgctxt "function:eshell--write"
+msgid "Write TEXT to the destination of CONTEXT: a procedure, or the Eshell buffer."
+msgstr "TEXT を CONTEXT の出力先 (手続きか, Eshell のバッファ) に書く."
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--variable-end"
-msgid "Return the end of the variable name that starts at I in LINE."
-msgstr "LINE の I から始まる変数の名前の終わりを返す。"
+msgctxt "function:eshell--error"
+msgid "Show the error message TEXT in the Eshell buffer of CONTEXT."
+msgstr "エラーのメッセージ TEXT を, CONTEXT の Eshell のバッファに出す."
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--words"
-msgid "Split LINE into words, removing quotes and expanding variables and a leading ~."
-msgstr "LINE を語に分け、引用符を外し、変数と先頭の ~ を展開する。"
+msgctxt "function:eshell--each"
+msgid "Call FUNCTION with each of ITEMS and a procedure that goes on, then call DONE."
+msgstr "ITEMS の各要素と先へ進む手続きで FUNCTION を呼び, 最後に DONE を呼ぶ."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--map"
+msgid "Call DONE with the values that FUNCTION passes to its continuation for each of ITEMS."
+msgstr "FUNCTION が ITEMS の各要素について継続に渡した値の一覧で, DONE を呼ぶ."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--lookup"
+msgid ""
+"Return the value of the variable NAME.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+"変数 NAME の値を返す.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--string"
+msgid "Return VALUE as the text that stands for it in a command line."
+msgstr "コマンドの行で VALUE を表す文字列を返す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--escape"
+msgid "Return TEXT with the characters that mean something in a file name pattern escaped."
+msgstr "ファイル名のパターンで意味のある文字をエスケープした TEXT を返す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--part-value"
+msgid ""
+"Call DONE with the value of the expansion PART.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+"展開 PART の値で DONE を呼ぶ.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--expand-word"
+msgid ""
+"Call DONE with the list of the words that TOKEN expands to.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+"TOKEN を展開した単語の一覧で DONE を呼ぶ.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--expand"
+msgid ""
+"Call DONE with the words that the word TOKENS expand to.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+"単語の字句 TOKENS を展開した単語で DONE を呼ぶ.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--glob-regexp"
+msgid "Return the regexp for the file name pattern COMPONENT, or #f if it has no wildcard."
+msgstr "ファイル名のパターン COMPONENT の正規表現を返す. ワイルドカードが無ければ #f."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--entries"
+msgid "Return the names in DIRECTORY that match REGEXP; names starting with a dot only if HIDDEN."
+msgstr "DIRECTORY の中の REGEXP に合う名前を返す. . で始まる名前は HIDDEN のときだけ."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--tree"
+msgid "Return PREFIX and the prefixes of all the directories below it, relative to BASE."
+msgstr "BASE からの相対で, PREFIX とその下の全ディレクトリの接頭辞を返す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--glob"
+msgid "Return the file names that match PATTERN, relative to the current directory."
+msgstr "現在のディレクトリからの相対で, PATTERN に合うファイル名を返す."
 
 #: lisp/eshell.scm
 msgctxt "function:eshell--executable"
@@ -4018,44 +4148,268 @@ msgid "Return the Lisp function or command named NAME, or #f."
 msgstr "NAME という名前の Lisp の関数かコマンドか、#f を返す。"
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--external?"
-msgid "Non-nil if LINE is run by the system shell."
-msgstr "LINE をシステムのシェルで実行するなら非 nil。"
+msgctxt "function:eshell--message"
+msgid "Return the message of the error E."
+msgstr "エラー E のメッセージを返す."
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--cd"
-msgid "Change the directory as `cd' with ARGUMENTS does.  Return #f if it failed."
-msgstr "`cd' と同じように、ARGUMENTS でディレクトリを変える。失敗したら #f を返す。"
+msgctxt "function:eshell--line"
+msgid ""
+"Run the commands of LINE, then call DONE.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+"LINE のコマンドを実行して, DONE を呼ぶ.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す."
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--builtin"
-msgid "Run the built-in command NAME with ARGUMENTS."
-msgstr "組み込みのコマンド NAME を ARGUMENTS で実行する。"
+msgctxt "function:eshell--split-tokens"
+msgid "Split TOKENS at OPERATORS into a list of (OPERATOR-BEFORE TOKENS)."
+msgstr "TOKENS を OPERATORS で分けて, (前の演算子 字句) の一覧にする."
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--print"
-msgid "Show the VALUE of a Lisp expression; strings as they are, and nothing for no value."
-msgstr "Lisp の式の値 VALUE を出す。文字列はそのまま、値が無ければ何も出さない。"
+msgctxt "function:eshell--literal"
+msgid "Return the text of the word TOKEN if it has no quoting or expansion, else #f."
+msgstr "引用も展開も無ければ単語 TOKEN の文字列を, あれば #f を返す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--redirections"
+msgid "Split the TOKENS of a command into (WORDS REDIRECTIONS)."
+msgstr "コマンドの TOKENS を (WORDS REDIRECTIONS) に分ける."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--targets"
+msgid ""
+"Expand the targets of REDIRECTIONS: a file name or (buffer NAME).\n"
+"CONTEXT says where the command runs and writes.\n"
+"DONE is called at the end."
+msgstr ""
+"REDIRECTIONS の行き先を展開する: ファイル名か (buffer NAME).\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す.\n"
+"DONE は最後に呼ぶ."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--command-kind"
+msgid ""
+"Return how the command NAME, written as TOKEN, is run.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+"TOKEN と書かれたコマンド NAME の実行のしかたを返す.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--stage"
+msgid ""
+"Expand the TOKENS of one command of a pipeline, and call DONE with it.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+"パイプの 1 つのコマンドの TOKENS を展開して, DONE を呼ぶ.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--pipeline"
+msgid ""
+"Run the commands of TOKENS, connected by `|', then call DONE.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+"`|' でつないだ TOKENS のコマンドを実行して, DONE を呼ぶ.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--visual"
+msgid ""
+"Run `man' or `diff' of two files in its own buffer, if STAGES is only that; else return #f.\n"
+"CONTEXT says where the command runs and writes.\n"
+"DONE is called at the end."
+msgstr ""
+"STAGES が `man' か 2 つのファイルの `diff' だけなら専用のバッファで実行し, そうでなければ #f を返す.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す.\n"
+"DONE は最後に呼ぶ."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--output-redirection"
+msgid "Return the last of REDIRECTIONS that says where the standard output goes, or #f."
+msgstr "REDIRECTIONS のうち, 標準出力の行き先を決める最後のものを返す. 無ければ #f."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--deliver"
+msgid ""
+"Write TEXT to the target of REDIRECTION.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+"TEXT を REDIRECTION の行き先に書く.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--stages"
+msgid ""
+"Run STAGES, giving INPUT (a string or #f) to the first one.\n"
+"CONTEXT says where the command runs and writes.\n"
+"DONE is called at the end."
+msgstr ""
+"STAGES を実行する. 最初のコマンドには INPUT (文字列か #f) を渡す.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す.\n"
+"DONE は最後に呼ぶ."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--script"
+msgid ""
+"Return the script of the system shell that runs the external commands STAGES.\n"
+"CONTEXT says where the command runs and writes.\n"
+"INPUT-FILE is the file of the input, or #f.\n"
+"OUTPUT-FILE is the file for the output, or #f."
+msgstr ""
+"外部のコマンド STAGES を実行する, システムのシェルのスクリプトを返す.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す.\n"
+"INPUT-FILE は入力のファイルか #f.\n"
+"OUTPUT-FILE は出力のファイルか #f."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--external"
+msgid ""
+"Run the external commands STAGES with INPUT, then the commands REST of the pipeline.\n"
+"CONTEXT says where the command runs and writes.\n"
+"DONE is called at the end."
+msgstr ""
+"外部のコマンド STAGES を INPUT で実行してから, パイプの残りのコマンド REST を実行する.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す.\n"
+"DONE は最後に呼ぶ."
 
 #: lisp/eshell.scm
 msgctxt "function:eshell--lisp"
-msgid "Call THUNK and show its value or its error, in the Eshell buffer it was called from."
-msgstr "THUNK を呼び、値かエラーを、呼んだ Eshell のバッファに出す。"
+msgid ""
+"Call THUNK, show its value or its error, then call DONE.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+"THUNK を呼び, 値かエラーを出して, DONE を呼ぶ.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す."
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--start-external"
-msgid "Run LINE with the system shell, putting its output into the buffer."
-msgstr "LINE をシステムのシェルで実行し、出力をバッファに入れる。"
+msgctxt "function:eshell--internal"
+msgid ""
+"Run the command STAGE that is not an external one, then call DONE.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+"外部のコマンドではないコマンド STAGE を実行して, DONE を呼ぶ.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す."
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--run"
-msgid "Run the commands of LINE, then show the prompt unless an external command is running."
-msgstr "LINE のコマンドを実行し、外部のコマンドが動いていなければプロンプトを出す。"
+msgctxt "function:eshell--in-or-else"
+msgid "Call THUNK in the buffer NAME, or DONE if the buffer has been killed."
+msgstr "バッファ NAME で THUNK を呼ぶ. 消されていれば DONE を呼ぶ."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--condition"
+msgid ""
+"Call DONE with #t if the condition TOKEN, a {command} or a Lisp form, holds.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+"条件 TOKEN ({コマンド} か Lisp の式) が成り立てば, #t で DONE を呼ぶ.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--repeat"
+msgid "Call ITERATION with a procedure that repeats it, and one that ends the loop by calling DONE."
+msgstr "繰り返す手続きと, DONE を呼んで終える手続きを渡して, ITERATION を呼ぶ."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--run-control"
+msgid ""
+"Run `for', `if', `unless', `while' or `until', whose tokens are WORDS.\n"
+"CONTEXT says where the command runs and writes.\n"
+"DONE is called at the end.\n"
+"NAME is the command."
+msgstr ""
+"字句が WORDS の `for', `if', `unless', `while', `until' を実行する.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す.\n"
+"DONE は最後に呼ぶ.\n"
+"NAME はコマンド."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--cd"
+msgid ""
+"Change the directory as `cd' with ARGUMENTS does.  Return the exit status.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+"ARGUMENTS の `cd' のとおりにディレクトリを移る. 終了コードを返す.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--describe"
+msgid "Return what the command NAME runs, or #f."
+msgstr "コマンド NAME が何を実行するかを返す. 無ければ #f."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--source"
+msgid ""
+"Run the lines of the file that is the first of ARGUMENTS, with the rest as arguments.\n"
+"CONTEXT says where the command runs and writes.\n"
+"DONE is called at the end."
+msgstr ""
+"ARGUMENTS の先頭のファイルの行を, 残りを引数にして実行する.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す.\n"
+"DONE は最後に呼ぶ."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--clear"
+msgid ""
+"Scroll the output away, leaving it above the window.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+"出力を上に送り, ウィンドウの上に残す.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--clear-scrollback"
+msgid "Delete everything before the current line."
+msgstr "現在の行より前をすべて消す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--builtin"
+msgid ""
+"Run the built-in command NAME with ARGUMENTS, then call DONE.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+"組み込みのコマンド NAME を ARGUMENTS で実行して, DONE を呼ぶ.\n"
+"CONTEXT はコマンドを実行する場所と出力先を表す."
+
+#: lisp/eshell.scm
+msgctxt "variable:eshell-aliases-file-name"
+msgid "File that keeps the Eshell aliases, relative to `user-emacs-directory'; #f means not to save them."
+msgstr "Eshell の別名を保存するファイル (`user-emacs-directory' からの相対). #f なら保存しない."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--save"
+msgid "Write LINES to FILE in `user-emacs-directory', unless FILE is #f."
+msgstr "FILE が #f でなければ, LINES を `user-emacs-directory' の FILE に書く."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--saved"
+msgid "Return the lines of FILE in `user-emacs-directory'."
+msgstr "`user-emacs-directory' の FILE の行を返す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--load"
+msgid "Read the saved history and aliases, once."
+msgstr "保存した履歴と別名を, 1 度だけ読む."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--event"
+msgid "Return the history line that the event NAME (the text after `!') stands for, or #f."
+msgstr "事象 NAME (`!' のあとの文字列) が表す履歴の行を返す. 無ければ #f."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--expand-history"
+msgid "Return LINE with the history events replaced."
+msgstr "履歴の事象を置き換えた LINE を返す."
 
 #: lisp/eshell.scm
 msgctxt "function:eshell--insert-output"
-msgid "Insert OUTPUT of the running command before the input; EXITED means that it has finished."
-msgstr "実行中のコマンドの出力 OUTPUT を入力の前に挿入する。EXITED は終了したこと。"
+msgid ""
+"Insert OUTPUT of the running command before the input.\n"
+"EXITED means that it has finished, with the exit status STATUS."
+msgstr ""
+"実行中のコマンドの OUTPUT を入力の前に入れる.\n"
+"EXITED は終了したこと, STATUS はその終了コードを表す."
 
 #: lisp/eshell.scm
 msgctxt "function:eshell-send-input"
@@ -4067,6 +4421,11 @@ msgstr ""
 "プロンプトの後ろの入力を実行するか、実行中のコマンドに送る。\n"
 "前の行では、その行をプロンプトを除いてもう一度実行する。\n"
 "ARGS は使わない。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--submit"
+msgid "Run the line INPUT that was entered at the prompt."
+msgstr "プロンプトで入力された行 INPUT を実行する."
 
 #: lisp/eshell.scm
 msgctxt "function:eshell-previous-input"
@@ -4087,6 +4446,35 @@ msgstr ""
 "ARGS は使わない。"
 
 #: lisp/eshell.scm
+msgctxt "function:eshell--search-history"
+msgid ""
+"Replace the input with the next history line that matches, going by STEP.\n"
+"ARGS is optionally the regexp.\n"
+"PROMPT asks for the regexp."
+msgstr ""
+"STEP の向きで次に合う履歴の行に, 入力を置き換える.\n"
+"ARGS は省略可能な正規表現.\n"
+"PROMPT は正規表現を尋ねる文字列."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-previous-matching-input"
+msgid ""
+"Replace the input with the previous line of the history that matches a regexp.\n"
+"ARGS is optionally the regexp."
+msgstr ""
+"入力を, 正規表現に合う前の履歴の行に置き換える.\n"
+"ARGS は省略可能な正規表現."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-next-matching-input"
+msgid ""
+"Replace the input with the next line of the history that matches a regexp.\n"
+"ARGS is optionally the regexp."
+msgstr ""
+"入力を, 正規表現に合う次の履歴の行に置き換える.\n"
+"ARGS は省略可能な正規表現."
+
+#: lisp/eshell.scm
 msgctxt "function:eshell-beginning-of-line"
 msgid ""
 "Move to the beginning of the line, or to the start of the input if point is in it.\n"
@@ -4103,6 +4491,90 @@ msgid ""
 msgstr ""
 "プロンプトの後ろの入力をキルする。\n"
 "ARGS は使わない。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--prompt-line?"
+msgid "Non-nil if the current line starts with a prompt."
+msgstr "現在の行がプロンプトで始まれば, 非 nil."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--move-prompt"
+msgid "Go to the input of the next prompt line in the direction STEP, if there is one."
+msgstr "STEP の向きにある次のプロンプトの行の入力へ, あれば移る."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-previous-prompt"
+msgid ""
+"Move to the previous prompt.\n"
+"ARGS is ignored."
+msgstr ""
+"前のプロンプトに移る.\n"
+"ARGS は使わない."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-next-prompt"
+msgid ""
+"Move to the next prompt.\n"
+"ARGS is ignored."
+msgstr ""
+"次のプロンプトに移る.\n"
+"ARGS は使わない."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-show-output"
+msgid ""
+"Move to the start of the output of the last command.\n"
+"ARGS is ignored."
+msgstr ""
+"直前のコマンドの出力の始めに移る.\n"
+"ARGS は使わない."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-delete-output"
+msgid ""
+"Delete the output of the last command.\n"
+"ARGS is ignored."
+msgstr ""
+"直前のコマンドの出力を消す.\n"
+"ARGS は使わない."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-clear-scrollback"
+msgid ""
+"Delete the text before the prompt.\n"
+"ARGS is ignored."
+msgstr ""
+"プロンプトより前の文字を消す.\n"
+"ARGS は使わない."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--word-start"
+msgid "Return the position where the word before point starts."
+msgstr "ポイントの前の単語が始まる位置を返す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--quote-name"
+msgid "Return the file NAME with the special characters escaped."
+msgstr "特殊な文字をエスケープしたファイル名 NAME を返す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--file-candidates"
+msgid "Return the file names that may complete WORD."
+msgstr "WORD を補完できるファイル名を返す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--candidates"
+msgid "Return the candidates that complete WORD, which starts at START."
+msgstr "START から始まる WORD の補完の候補を返す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-complete"
+msgid ""
+"Complete the command name, variable or file name before point.\n"
+"ARGS is ignored."
+msgstr ""
+"ポイントの前のコマンド名, 変数名, ファイル名を補完する.\n"
+"ARGS は使わない."
 
 #: lisp/eshell.scm
 msgctxt "function:eshell--buffer-name"
@@ -14133,8 +14605,12 @@ msgstr ""
 
 #: lisp/shell.scm
 msgctxt "function:shell--insert-output"
-msgid "Insert OUTPUT of the shell at MARK, before the input; EXITED means that the shell has finished."
-msgstr "シェルの出力 OUTPUT を、入力の前の MARK に入れる。EXITED は、シェルが終了したこと。"
+msgid ""
+"Insert OUTPUT of the shell at MARK, before the input; EXITED means that the shell has finished.\n"
+"IGNORED is the exit status."
+msgstr ""
+"シェルの OUTPUT を, MARK の位置の入力の前に入れる. EXITED はシェルが終了したことを表す.\n"
+"IGNORED は終了コード."
 
 #: lisp/shell.scm
 msgctxt "function:shell-tick"
@@ -18447,6 +18923,133 @@ msgctxt "function:tab-bar-move-tab-to"
 msgid "Move the tab FROM (from 1) to the place TO (from 1), keeping the current tab current."
 msgstr "タブ FROM (1 から) を, 場所 TO (1 から) へ動かす. 選んでいるタブは, 選んだままにする."
 
+#: lisp/term.scm
+msgctxt "variable:explicit-term-file-name"
+msgid "The program that `term' offers to run.  #f means the shell of the SHELL environment variable."
+msgstr "`term' が起動するプログラムの候補。#f なら環境変数 SHELL のシェル。"
+
+#: lisp/term.scm
+msgctxt "variable:term-input-history"
+msgid "The lines that were sent in line mode, the newest first."
+msgstr "line mode で送った行。新しい順。"
+
+#: lisp/term.scm
+msgctxt "function:term--window"
+msgid "Return the size of the selected window, as (LINES COLUMNS)."
+msgstr "選択中のウィンドウの大きさを (行数 桁数) で返す。"
+
+#: lisp/term.scm
+msgctxt "function:term--show"
+msgid "Put the line at the position TOP at the top of the window.  #f for TOP does nothing."
+msgstr "位置 TOP の行をウィンドウの一番上にする。TOP が #f なら何もしない。"
+
+#: lisp/term.scm
+msgctxt "function:term--fit"
+msgid "Make the terminal of the current buffer as large as the selected window."
+msgstr "現在のバッファの端末を、選択中のウィンドウの大きさにする。"
+
+#: lisp/term.scm
+msgctxt "function:term--insert-output"
+msgid ""
+"Show OUTPUT of the program of the terminal; EXITED means that it has finished.\n"
+"IGNORED is the exit status."
+msgstr ""
+"端末のプログラムの出力 OUTPUT を表示する。EXITED はプログラムが終了したことを示す。\n"
+"IGNORED は終了コード。"
+
+#: lisp/term.scm
+msgctxt "function:term--send"
+msgid "Send STRING to the program of the current terminal."
+msgstr "現在の端末のプログラムに STRING を送る。"
+
+#: lisp/term.scm
+msgctxt "function:term-line-mode"
+msgid ""
+"Switch to line mode: edit the line in the buffer, and send it with RET.\n"
+"ARGS is ignored."
+msgstr ""
+"line mode にする。行をバッファで編集し、RET で送る。\n"
+"ARGS は無視する。"
+
+#: lisp/term.scm
+msgctxt "function:term-char-mode"
+msgid ""
+"Switch to char mode: send each key to the program, except for M-x, M-: and the C-c prefix.\n"
+"The input that was not sent in line mode is sent.  ARGS is ignored."
+msgstr ""
+"char mode にする。M-x, M-:, C-c で始まるキー以外は、そのままプログラムに送る。\n"
+"line mode で送っていない入力は送る。ARGS は無視する。"
+
+#: lisp/term.scm
+msgctxt "function:term-send-input"
+msgid ""
+"Send the line that was typed in line mode to the program.\n"
+"ARGS is ignored."
+msgstr ""
+"line mode で入力した行をプログラムに送る。\n"
+"ARGS は無視する。"
+
+#: lisp/term.scm
+msgctxt "function:term--replace-input"
+msgid "Replace the input of line mode with TEXT."
+msgstr "line mode の入力を TEXT に置き換える。"
+
+#: lisp/term.scm
+msgctxt "function:term-previous-input"
+msgid ""
+"Replace the input with the previous line of the history.\n"
+"ARGS is ignored."
+msgstr ""
+"入力を履歴の前の行に置き換える。\n"
+"ARGS は無視する。"
+
+#: lisp/term.scm
+msgctxt "function:term-next-input"
+msgid ""
+"Replace the input with the next line of the history.\n"
+"ARGS is ignored."
+msgstr ""
+"入力を履歴の次の行に置き換える。\n"
+"ARGS は無視する。"
+
+#: lisp/term.scm
+msgctxt "function:term-interrupt-subjob"
+msgid ""
+"Interrupt the program that the terminal is running (send C-c).\n"
+"ARGS is ignored."
+msgstr ""
+"端末で動いているプログラムを中断する (C-c を送る)。\n"
+"ARGS は無視する。"
+
+#: lisp/term.scm
+msgctxt "function:term-send-eof"
+msgid ""
+"Send an end of file (C-d) to the program of the terminal.\n"
+"ARGS is ignored."
+msgstr ""
+"端末のプログラムにファイルの終わり (C-d) を送る。\n"
+"ARGS は無視する。"
+
+#: lisp/term.scm
+msgctxt "function:term--running-p"
+msgid "Return true if the program of the current terminal is running."
+msgstr "現在の端末のプログラムが動いていれば真を返す。"
+
+#: lisp/term.scm
+msgctxt "function:term"
+msgid ""
+"Run a program in a terminal emulator, in the buffer *terminal*.\n"
+"Keys are sent to the program (char mode).  M-x and M-: stay commands of the editor, and\n"
+"C-c is the prefix: C-c C-c sends C-c, C-c C-j switches to line mode, C-c C-k back to\n"
+"char mode, and C-c followed by another key works as C-x followed by it.\n"
+"ARGS is optionally the program to run."
+msgstr ""
+"端末エミュレータでプログラムを実行する。バッファは *terminal*。\n"
+"キーはプログラムに送る (char mode)。M-x と M-: はエディタのコマンドのままで、\n"
+"C-c がプレフィックスになる。C-c C-c は C-c を送り、C-c C-j は line mode、C-c C-k は\n"
+"char mode にする。C-c に続けてほかのキーを押すと、C-x に続けて押したのと同じになる。\n"
+"ARGS は省略できる、実行するプログラム。"
+
 #: lisp/tutorial.scm
 msgctxt "function:tutorial--read-language"
 msgid "Read the language of the tutorial in the minibuffer; return \"en\" or \"ja\"."
@@ -21461,8 +22064,40 @@ msgid "No recent emoji"
 msgstr "最近の絵文字はありません"
 
 #: lisp/eshell.scm
+msgid "Unterminated \""
+msgstr "\" が閉じていません"
+
+#: lisp/eshell.scm
+msgid "Unterminated '"
+msgstr "' が閉じていません"
+
+#: lisp/eshell.scm
 msgid "Current buffer is not an Eshell buffer"
 msgstr "今のバッファは Eshell のバッファではありません"
+
+#: lisp/eshell.scm
+msgid "Missing redirection target"
+msgstr "リダイレクトの行き先がありません"
+
+#: lisp/eshell.scm
+msgid "Unexpected buffer"
+msgstr "ここにはバッファを書けません"
+
+#: lisp/eshell.scm
+msgid "Only the output can go to a buffer"
+msgstr "バッファに送れるのは出力だけです"
+
+#: lisp/eshell.scm
+msgid "A condition is {command} or (lisp)"
+msgstr "条件は {コマンド} か (式) です"
+
+#: lisp/eshell.scm
+msgid "Not found"
+msgstr "見つかりません"
+
+#: lisp/eshell.scm
+msgid "No more prompts"
+msgstr "これ以上のプロンプトはありません"
 
 #: lisp/etags.scm
 msgid "Visit tags table (default TAGS): "
@@ -23383,6 +24018,14 @@ msgstr "別のタブで読み取り専用で開くファイル: "
 #: lisp/tab-bar.scm
 msgid "Dired in other tab (directory): "
 msgstr "別のタブの Dired (ディレクトリ): "
+
+#: lisp/term.scm
+msgid "Line mode"
+msgstr "Line mode"
+
+#: lisp/term.scm
+msgid "Char mode"
+msgstr "Char mode"
 
 #: lisp/tutorial.scm
 msgid "Language: "
@@ -26233,11 +26876,11 @@ msgstr ""
 #: scheme/src/builtin_docs.rs
 msgctxt "function:shell--read"
 msgid ""
-"Take the pending output of the shells, as a list of (BUFFER MARKER OUTPUT EXITED).\n"
+"Take the pending output of the shells, as a list of (BUFFER MARKER OUTPUT EXITED STATUS).\n"
 "\n"
 "(shell--read)"
 msgstr ""
-"溜まったシェルの出力を、(BUFFER MARKER OUTPUT EXITED) のリストで取り出す。\n"
+"シェルのまだ入れていない出力を, (BUFFER MARKER OUTPUT EXITED STATUS) の一覧として取り出す.\n"
 "\n"
 "(shell--read)"
 
@@ -26262,6 +26905,80 @@ msgstr ""
 "今のバッファのシェルの出力を入れる位置のマーカーを MARKER にする。\n"
 "\n"
 "(shell--set-mark marker)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--line-mode"
+msgid ""
+"Turn line mode of the terminal of the current buffer on if FLAG is true, else off.\n"
+"Return the input that was not sent.\n"
+"\n"
+"(term--line-mode FLAG)"
+msgstr ""
+"FLAG が真なら現在のバッファの端末を line mode にし、偽なら解除する。\n"
+"送っていない入力を返す。\n"
+"\n"
+"(term--line-mode FLAG)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--output"
+msgid ""
+"Interpret STRING as output to the terminal of the current buffer and redisplay it.\n"
+"Return the position where the screen starts if a full screen program runs, else #f.\n"
+"\n"
+"(term--output STRING)"
+msgstr ""
+"STRING を現在のバッファの端末への出力として解釈し、表示し直す。\n"
+"全画面のプログラムが動いていれば画面の始まりの位置を、そうでなければ #f を返す。\n"
+"\n"
+"(term--output STRING)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--resize"
+msgid ""
+"Make the terminal of the current buffer ROWS lines by COLUMNS columns.\n"
+"Return like `term--output', or #f if the size is the same.\n"
+"\n"
+"(term--resize ROWS COLUMNS)"
+msgstr ""
+"現在のバッファの端末を ROWS 行 COLUMNS 桁にする。\n"
+"`term--output' と同じ値を返す。大きさが変わらなければ #f。\n"
+"\n"
+"(term--resize ROWS COLUMNS)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--start"
+msgid ""
+"Run PROGRAM (the shell of SHELL if empty) in DIRECTORY in a terminal of ROWS lines by\n"
+"COLUMNS columns, shown in the current buffer.\n"
+"\n"
+"(term--start DIRECTORY PROGRAM ROWS COLUMNS)"
+msgstr ""
+"DIRECTORY で PROGRAM (空なら SHELL のシェル) を ROWS 行 COLUMNS 桁の端末で実行し、\n"
+"現在のバッファに表示する。\n"
+"\n"
+"(term--start DIRECTORY PROGRAM ROWS COLUMNS)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--take-input"
+msgid ""
+"Delete the input of line mode of the current terminal and return it.\n"
+"\n"
+"(term--take-input)"
+msgstr ""
+"現在の端末の line mode の入力を削除して返す。\n"
+"\n"
+"(term--take-input)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--window-size"
+msgid ""
+"Return the size of the text area of the selected window, as (LINES COLUMNS).\n"
+"\n"
+"(term--window-size)"
+msgstr ""
+"選択中のウィンドウの本文の大きさを (行数 桁数) で返す。\n"
+"\n"
+"(term--window-size)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:shell--start"

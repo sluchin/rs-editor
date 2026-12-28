@@ -94,10 +94,10 @@ impl Buffer {
             indent_tabs: vars.indent_tabs_mode.unwrap_or(true),
             tab_width: vars.tab_width.unwrap_or(8),
         };
-        // shell と eshell のバッファも, `cd` に合わせたディレクトリを持つ
+        // shell, eshell, term のバッファも, ディレクトリを持つ
         let shell = matches!(
             self.mode_name.as_deref(),
-            Some("shell-mode" | "eshell-mode")
+            Some("shell-mode" | "eshell-mode" | "term-mode")
         );
         if self.directory().is_some() && !shell {
             return ModeInfo {
@@ -132,6 +132,7 @@ impl Buffer {
         let name = match mode {
             "shell-mode" => "Shell",
             "eshell-mode" => "EShell",
+            "term-mode" => "Term",
             "lisp-interaction-mode" => "Lisp Interaction",
             "lisp-data-mode" => "Lisp-Data",
             "emacs-lisp-mode" if vars.lexical_binding == Some(true) => "ELisp/l",

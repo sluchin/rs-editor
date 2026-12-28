@@ -594,6 +594,15 @@ impl Host for UiHost {
                 let state = self.state();
                 Ok(Value::Number(body_height(&editor, &state) as f64))
             }
+            "term--window-size" => {
+                let editor = self.editor.lock_recover();
+                let state = self.state();
+                let rows = body_height(&editor, &state);
+                let columns = body_width(&editor, &state);
+                Ok(Value::List(
+                    vec![Value::Number(rows as f64), Value::Number(columns as f64)].into(),
+                ))
+            }
             "move-to-window-line" => {
                 let mut editor = self.editor.lock_recover();
                 let state = self.state();
@@ -720,6 +729,20 @@ impl LoopUi for UiHost {
 }
 
 /// 選んでいる窓の, 本文の行の数 (モードラインは含まない).
+/// 選んでいるウィンドウの本文の桁数 (最後の 1 桁は, 右の区切りと折り返しの印に空ける).
+fn body_width(editor: &Editor, state: &UiState) -> usize {
+    let columns = state.screen.size().1;
+    let width = editor
+        .layout()
+        .rects(rseditor_core::window::FULL)
+        .into_iter()
+        .find(|r| r.id == editor.selected_window())
+        .map_or(columns, |r| {
+            (r.width / 100.0 * columns as f64).round() as usize
+        });
+    width.saturating_sub(1)
+}
+
 fn body_height(editor: &Editor, state: &UiState) -> usize {
     let size = state.screen.size().0;
     let rows = size.saturating_sub(1 + crate::render::tab_rows(editor, size));

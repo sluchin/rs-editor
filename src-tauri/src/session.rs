@@ -140,6 +140,11 @@ pub enum Input {
         /// ウィンドウごとの行の数.
         heights: Vec<(usize, usize)>,
     },
+    /// ウィンドウの本文の桁数 (`M-x term` の端末の幅. ウィンドウの番号と桁数).
+    Widths {
+        /// ウィンドウごとの桁数.
+        widths: Vec<(usize, usize)>,
+    },
     /// 描く内容を, 本文の全体から送り直す (画面を読み直したとき).
     Redraw,
     /// OS のウィンドウを選んだ (そのフレームを選ぶ).
@@ -190,6 +195,8 @@ struct State {
     macro_suspended: bool,
     /// フレームの名前ごとの, ウィンドウの見えている行の数.
     heights: HashMap<String, Vec<(usize, usize)>>,
+    /// フレームの名前ごとの, ウィンドウの本文の桁数.
+    widths: HashMap<String, Vec<(usize, usize)>>,
     /// 選んでいないフレームに, 前に送った描く内容 (同じなら送らない).
     others: HashMap<String, Frame>,
     /// 長い行を切るか (Lisp の `truncate-lines`).
@@ -277,6 +284,19 @@ impl<F: Front> SessionUi<F> {
             .get(&frame)
             .and_then(|heights| heights.iter().find(|(w, _)| *w == selected))
             .map_or(20, |(_, h)| *h)
+    }
+
+    /// 選んでいるウィンドウの本文の桁数 (知らなければ 80).
+    fn body_width(&self) -> usize {
+        let (frame, selected) = {
+            let editor = self.editor.lock_recover();
+            (editor.selected_frame(), editor.selected_window())
+        };
+        self.state()
+            .widths
+            .get(&frame)
+            .and_then(|widths| widths.iter().find(|(w, _)| *w == selected))
+            .map_or(80, |(_, w)| *w)
     }
 
     /// 選んでいるウィンドウの, 上から `row` 行目 (負なら下から. 省くと真ん中) の行の始めへ動きます.
@@ -549,6 +569,13 @@ impl<F: Front> Host for SessionUi<F> {
             }
             "quit-requested-p" => Ok(Value::Boolean(self.front.interrupted())),
             "window-body-height" => Ok(Value::Number(self.body_height() as f64)),
+            "term--window-size" => Ok(Value::List(
+                vec![
+                    Value::Number(self.body_height() as f64),
+                    Value::Number(self.body_width() as f64),
+                ]
+                .into(),
+            )),
             "move-to-window-line" => self.move_to_window_line(args.first()),
             "where-is-internal" => Ok(strings(
                 self.keymap.lock_recover().keys_for(&text(&args, 0)),
@@ -775,6 +802,10 @@ impl<F: Front> Session<F> {
                 let frame = self.host().editor().selected_frame();
                 self.host().ui().state().heights.insert(frame, heights);
             }
+            Input::Widths { widths } => {
+                let frame = self.host().editor().selected_frame();
+                self.host().ui().state().widths.insert(frame, widths);
+            }
             Input::Redraw => {
                 let mut state = self.host().ui().state();
                 state.frames.reset();
@@ -805,6 +836,10 @@ impl<F: Front> Session<F> {
             Input::Resize { heights } => {
                 let mut state = self.host().ui().state();
                 state.heights.insert(frame.to_string(), heights);
+            }
+            Input::Widths { widths } => {
+                let mut state = self.host().ui().state();
+                state.widths.insert(frame.to_string(), widths);
             }
             Input::Redraw => {
                 let mut state = self.host().ui().state();

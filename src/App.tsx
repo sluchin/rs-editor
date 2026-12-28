@@ -233,6 +233,7 @@ function App() {
   const views = useRef(new Map<number, WindowHandle>())
   const home = useRef('/')
   const heights = useRef('')
+  const widths = useRef('')
   const exitConfirmed = useRef(false)
 
   const buffer = (name: string): BufferFrame | undefined =>
@@ -507,6 +508,15 @@ function App() {
     if (list.length > 0 && key !== heights.current) {
       heights.current = key
       void sendInput({ kind: 'resize', heights: list })
+    }
+    const columns: [number, number][] = [...views.current].map(([id, view]) => [
+      id,
+      view.bodyWidth(),
+    ])
+    const columnsKey = JSON.stringify(columns)
+    if (columns.length > 0 && columnsKey !== widths.current) {
+      widths.current = columnsKey
+      void sendInput({ kind: 'widths', widths: columns })
     }
   })
 

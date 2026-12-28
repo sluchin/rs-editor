@@ -1312,6 +1312,18 @@ fn test_every_frame_has_its_window_heights() {
     assert_eq!(session.eval("(window-body-height)").unwrap(), "22");
     from_frame(&mut session, "F1", Input::Focus);
     assert_eq!(session.eval("(window-body-height)").unwrap(), "11");
+    // 端末の大きさは, 行の数と桁の数
+    assert_eq!(session.eval("(term--window-size)").unwrap(), "(11 80)");
+    let widths = |width| Input::Widths {
+        widths: vec![(window, width)],
+    };
+    from_frame(&mut session, "F1", widths(70));
+    from_frame(&mut session, "F2", widths(90));
+    assert_eq!(session.eval("(term--window-size)").unwrap(), "(11 70)");
+    from_frame(&mut session, "F2", Input::Focus);
+    assert_eq!(session.eval("(term--window-size)").unwrap(), "(22 90)");
+    session.handle(widths(60));
+    assert_eq!(session.eval("(term--window-size)").unwrap(), "(22 60)");
 }
 
 #[cfg(unix)]
@@ -1362,4 +1374,53 @@ fn test_requests_to_the_server_are_drawn_and_a_daemon_hides_its_last_window() {
     let requests = front.requests.lock().unwrap();
     let count = |op: &str| requests.iter().filter(|r| *r == op).count();
     assert_eq!((count("frame--set-visible"), count("kill-emacs")), (2, 0));
+}
+
+#[cfg(unix)]
+#[test]
+fn test_term_takes_composed_text_and_answers_the_program() {
+    let (mut session, _front) = setup();
+    let wait = |session: &mut Session<FakeFront>, end: &str| {
+        for _ in 0..500 {
+            session.eval("(shell-tick)").unwrap();
+            if text(session).contains(end) {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        panic!("no {end:?} in {:?}", text(session));
+    };
+    session.eval("(term \"/bin/cat\")").unwrap();
+    // 文字をまとめて入れても (IME, 貼り付け), プログラムに送る
+    session.handle(Input::Text {
+        text: "日本語".to_string(),
+    });
+    key(&mut session, "RET");
+    wait(&mut session, "日本語\n日本語");
+    // 端末で表せないキーは, エディタのキーとして扱う
+    key(&mut session, "<f13>");
+    // 名前を変えても, 消しても, 端末はバッファについていく
+    session.eval("(rename-buffer \"renamed\")").unwrap();
+    session.handle(Input::Text {
+        text: "again\n".to_string(),
+    });
+    wait(&mut session, "again");
+    session.eval("(kill-buffer \"renamed\")").unwrap();
+    assert_eq!(session.eval("(term--resize 5 5)").unwrap(), "#f");
+
+    // 端末への問い合わせには, 端末が答える
+    session.eval("(term \"/bin/sh\")").unwrap();
+    session.handle(Input::Text {
+        text: "stty -icanon -echo; printf '\\033[6n'; head -c 4 | od -c\n".to_string(),
+    });
+    wait(&mut session, "0000000 033   [");
+    session.eval("(kill-buffer \"*terminal*\")").unwrap();
+
+    // プログラムを省くと, シェルを動かす
+    session.eval("(term \"\")").unwrap();
+    session.handle(Input::Text {
+        text: "echo ok-$((1+2))\n".to_string(),
+    });
+    wait(&mut session, "ok-3");
+    session.eval("(kill-buffer \"*terminal*\")").unwrap();
 }

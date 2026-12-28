@@ -789,16 +789,15 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 #### 外のツールと大きなモード
 
 - [x] `M-x shell`: Emacs と同じく、`*shell*` バッファでシェルを動かす (`lisp/shell.scm`、`core/src/process.rs`)。端末の画面を使うプログラム (`vim`、`top`) は下のターミナルで動かす。色の表示、Tab の補完 (シェル側)、`M-&` などの非同期のシェルコマンドは無い。
-- [x] `M-x eshell`: `*eshell*` バッファで動くシェル (`lisp/eshell.scm`)。組み込みは `cd` `pwd` `exit` `clear` `history` `which` で、Lisp の式と関数も実行する。違い: 外部のコマンドの行は `/bin/sh` に渡すので、パイプ、リダイレクト、ワイルドカードは sh の文法。`>>> #<buffer>`、`${...}`、`$(lisp)`、`alias`、`export`、Tab の補完は無い。`cd` 以外の組み込みは、パイプと `&&` につなげない。`clear` は前の出力を消す。
-- [ ] `term`。
+- [x] `M-x eshell`: `*eshell*` バッファで動くシェル (`lisp/eshell.scm`)。行を自分で解析し、組み込みのコマンド、Lisp の式と関数、パイプ、リダイレクト (バッファを含む)、`;` `&&` `||`、`for` `if` `unless` `while` `until`、`$VAR` `$?` `$_` `$1` `${...}` `$(...)`、グロブ (`**/` を含む)、別名、環境変数、履歴の展開と検索と保存、Tab の補完を使える。違い: TRAMP の遠隔のパスは無い。画面を使うコマンド (`top` など) は `M-x term` で動かす (eshell の中では動かない)。`&` のバックグラウンド実行、グロブの述語と修飾子、`ls` `cp` などの Lisp 版の組み込みは無い (外部のコマンドを使う)。行の編集を分ける `if` などの条件は `{コマンド}` か `(式)`。外部のコマンドは 1 つのバッファで 1 行ずつ動く。
+- [x] `M-x term`: `*terminal*` バッファの端末エミュレータ (`lisp/term.scm`、`core/src/term.rs`)。`vim` や `top` などの全画面のプログラムが動く。char mode と line mode を `C-c C-k` / `C-c C-j` で切り替える。違い: 色は前景の 8 色 (256 色は先頭の 16 色だけ)、太字、反転だけで、背景色と下線は出ない。マウスはプログラムに送らない。`ansi-term`、`serial-term`、`term` の中のディレクトリの追従は無い。
 - [x] 綴り: `M-$` (ispell-word)、`ispell`、`ispell-region`、`ispell-buffer`、`ispell-change-dictionary`、`flyspell-mode`、`flyspell-prog-mode` (`lisp/ispell.scm`。`aspell`、`ispell`、`hunspell` のどれかを使う)。`flyspell-mode` は、入力が 1 秒止まるたびに新しい語を確かめる (Emacs は語を打ち終えるたび)。
 - [ ] `C-x *` (calc), `calendar`, `C-x m` (compose-mail), `eww`, `M-s M-w` (eww-search-words)。
 - [x] フレームを OS の別ウィンドウで開く (画面のアプリ。ターミナルは 1 度に 1 つのフレームを出す)。
 
 順序は次のとおり。
 
-1. `term`。
-2. `calendar`、`calc`、`compose-mail`、`eww`: それぞれ独立した Phase にする。
+1. `calendar`、`calc`、`compose-mail`、`eww`: それぞれ独立した Phase にする。
 
 #### 作りと画面の拡張
 

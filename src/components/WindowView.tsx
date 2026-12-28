@@ -317,7 +317,10 @@ export default function WindowView({
       },
       bodyWidth: () => {
         const v = current()
-        return Math.max(1, Math.floor(v.scrollDOM.clientWidth / v.defaultCharacterWidth))
+        const gutters = v.dom.querySelector('.cm-gutters')?.clientWidth ?? 0
+        const width = v.scrollDOM.clientWidth - gutters
+        // 1 桁は, 行の余白に空ける
+        return Math.max(1, Math.floor(width / v.defaultCharacterWidth) - 1)
       },
       foldRegion: (from, to, hide) => {
         const v = current()

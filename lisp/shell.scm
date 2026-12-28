@@ -123,8 +123,9 @@ ARGS is ignored."
       (delete-char 1))
   #f)
 
-(define (shell--insert-output mark output exited)
-  "Insert OUTPUT of the shell at MARK, before the input; EXITED means that the shell has finished."
+(define (shell--insert-output mark output exited . ignored)
+  "Insert OUTPUT of the shell at MARK, before the input; EXITED means that the shell has finished.
+IGNORED is the exit status."
   (let ((text (if exited (string-append output "\nProcess shell finished\n") output))
         (point (point))
         (start (marker-position mark)))
@@ -140,10 +141,13 @@ ARGS is ignored."
   (let ((pending (shell--read)))
     (for-each (lambda (entry)
                 (with-current-buffer (car entry)
-                  (if (equal? (major-mode-name) 'eshell-mode)
-                      (apply eshell--insert-output (cddr entry))
-                      (apply shell--insert-output (cdr entry)))))
+                  (case (major-mode-name)
+                    ((eshell-mode) (apply eshell--insert-output (cddr entry)))
+                    ((term-mode) (apply term--insert-output (cddr entry)))
+                    (else (apply shell--insert-output (cdr entry))))))
               pending)
+    ;; ウィンドウの大きさが変わっていれば, 端末の大きさを合わせる
+    (when (term--running-p) (term--fit))
     (length pending)))
 
 (define (shell--setup-keys)

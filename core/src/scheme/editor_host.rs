@@ -479,6 +479,11 @@ fn int_or(op: &str, args: &[Value], i: usize, default: i64) -> Result<i64, Error
     }
 }
 
+/// 端末の行数か桁数 (2 以上, 1000 まで).
+fn term_size(op: &str, args: &[Value], index: usize) -> Result<u16, Error> {
+    Ok(int(op, args, index)?.clamp(2, 1000) as u16)
+}
+
 /// 位置の引数 (1 から数える) を, 0 から数える位置にします (1 より小さければ 0).
 fn pos(op: &str, args: &[Value], i: usize) -> Result<usize, Error> {
     number(op, args, i).map(|n| (n as i64 - 1).max(0) as usize)
@@ -1254,6 +1259,68 @@ impl<U: Host> EditorHost<U> {
                 ed.processes.start(&buffer, directory, program, wake)?;
                 return Ok(Some(Value::Nil));
             }
+            "term--start" => {
+                let (directory, program) = (text(op, args, 0)?, text(op, args, 1)?);
+                let size = (term_size(op, args, 2)?, term_size(op, args, 3)?);
+                let wake = ed.server.wake.clone();
+                let name = ed.current_buffer_name().to_string();
+                let mut processes = std::mem::take(&mut ed.processes);
+                let started =
+                    processes.start_term(ed.current_buffer(), directory, program, size, wake);
+                ed.processes = processes;
+                started.map_err(|error| format!("{name}: {error}"))?;
+                return Ok(Some(Value::Nil));
+            }
+            "term--output" | "term--resize" => {
+                let name = ed.current_buffer_name().to_string();
+                let data = if op == "term--output" {
+                    text(op, args, 0)?
+                } else {
+                    let (rows, cols) = (term_size(op, args, 0)?, term_size(op, args, 1)?);
+                    let size = (usize::from(rows), usize::from(cols));
+                    let unchanged = ed
+                        .processes
+                        .term(&name)
+                        .is_some_and(|term| term.lock_recover().terminal.size() == size);
+                    if unchanged {
+                        return Ok(Some(Value::Boolean(false)));
+                    }
+                    ed.processes.resize_term(&name, rows, cols);
+                    ""
+                };
+                let Some(term) = ed.processes.term(&name) else {
+                    return Ok(Some(Value::Boolean(false)));
+                };
+                let mut term = term.lock_recover();
+                term.redisplay(ed.current_buffer_mut(), data);
+                let reply = term.terminal.take_reply();
+                if !reply.is_empty() {
+                    ed.processes.send(&name, &reply);
+                }
+                // 全画面のプログラムの画面は, ウィンドウの上の端に合わせる
+                let top = term.terminal.alternate_screen();
+                let value = if top {
+                    Value::Number(term.start() as f64 + 1.0)
+                } else {
+                    Value::Boolean(false)
+                };
+                return Ok(Some(value));
+            }
+            "term--line-mode" | "term--take-input" => {
+                let name = ed.current_buffer_name().to_string();
+                let term = ed
+                    .processes
+                    .term(&name)
+                    .ok_or_else(|| "Current buffer has no terminal".to_string())?;
+                let mut term = term.lock_recover();
+                let input = if op == "term--line-mode" {
+                    let on = args.first().is_some_and(Value::is_non_nil);
+                    term.set_line_mode(ed.current_buffer_mut(), on)
+                } else {
+                    term.take_input(ed.current_buffer_mut())
+                };
+                return Ok(Some(Value::String(input)));
+            }
             "eshell--start" => {
                 let (directory, line) = (text(op, args, 0)?, text(op, args, 1)?);
                 let buffer = ed.current_buffer_name().to_string();
@@ -1296,6 +1363,9 @@ impl<U: Host> EditorHost<U> {
                         mark.unwrap_or(Value::Boolean(false)),
                         Value::String(output.text),
                         Value::Boolean(output.exited),
+                        output
+                            .status
+                            .map_or(Value::Boolean(false), |s| Value::Number(s.into())),
                     ];
                     Value::List(items.into())
                 });

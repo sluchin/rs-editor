@@ -109,3 +109,40 @@ fn test_run_runs_a_command_line_and_keeps_the_input_mark_of_the_buffer() {
     assert_eq!(state.input_mark("b"), None);
     assert!(state.run("c", directory, "\0", None).is_err());
 }
+
+#[test]
+fn test_run_reports_the_exit_status_of_the_line() {
+    let dir = tempfile::tempdir().unwrap();
+    let directory = dir.path().to_str().unwrap();
+    let mut state = ProcessState::default();
+    for (line, status) in [("true", 0), ("sh -c 'exit 3'", 3), ("exit 5", 5)] {
+        state.run("a", directory, line, None).unwrap();
+        let mut last = None;
+        for _ in 0..500 {
+            last = state.take().pop().filter(|output| output.exited).or(last);
+            if last.is_some() {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert_eq!(
+            last.and_then(|output| output.status),
+            Some(status),
+            "{line}"
+        );
+    }
+}
+
+#[test]
+fn test_filter_reads_the_exit_status() {
+    let mut filter = Filter::default();
+    let mut out = String::new();
+    filter.push(
+        &mut out,
+        "a\x1b]0;a very long window title that is cut off\x07",
+    );
+    assert_eq!(filter.status, None);
+    filter.push(&mut out, "b\x1b]777;sta");
+    filter.push(&mut out, "tus;42\x07");
+    assert_eq!((out.as_str(), filter.status), ("ab", Some(42)));
+}

@@ -3326,8 +3326,65 @@ msgid "The lines that were entered in Eshell, the newest first."
 msgstr ""
 
 #: lisp/eshell.scm
+msgctxt "variable:eshell-history-size"
+msgid "How many lines of the Eshell history are saved."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "variable:eshell-history-file-name"
+msgid "File that keeps the Eshell history, relative to `user-emacs-directory'; #f means not to save it."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--char"
+msgid "Return the character of STRING at I as a string, or \"\" past the end."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--closing"
+msgid "Return the position of CLOSE that matches the OPEN at I in LINE, skipping quoted text."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--variable-end"
+msgid "Return the end of the variable name that starts at I in LINE."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--dollar"
+msgid ""
+"Read the expansion at the `$' at I in LINE.  Return (PART NEXT).\n"
+"QUOTED is #t inside double quotes."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--operator"
+msgid "Return the operator at I in LINE, or #f.  WORD-START is #t where a word may start."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--read-quoted"
+msgid "Read the double quoted text whose quote is at I in LINE.  Return (PARTS NEXT)."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--read-word"
+msgid "Read the word that starts at I in LINE.  Return (PARTS NEXT)."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--tokens"
+msgid "Split LINE into tokens: (op NAME), (block TEXT), (buffer NAME) and (word PARTS TEXT)."
+msgstr ""
+
+#: lisp/eshell.scm
 msgctxt "function:eshell--input-mark"
 msgid "Return the marker where the input of the current buffer starts."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--in"
+msgid "Call THUNK in the buffer NAME, unless it has been killed."
 msgstr ""
 
 #: lisp/eshell.scm
@@ -3351,18 +3408,81 @@ msgid "Insert TEXT at the end of the buffer, and start the input after it."
 msgstr ""
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--split"
-msgid "Split LINE at the first SEPARATOR outside quotes.  Return (BEFORE AFTER), or #f."
+msgctxt "function:eshell--write"
+msgid "Write TEXT to the destination of CONTEXT: a procedure, or the Eshell buffer."
 msgstr ""
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--variable-end"
-msgid "Return the end of the variable name that starts at I in LINE."
+msgctxt "function:eshell--error"
+msgid "Show the error message TEXT in the Eshell buffer of CONTEXT."
 msgstr ""
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--words"
-msgid "Split LINE into words, removing quotes and expanding variables and a leading ~."
+msgctxt "function:eshell--each"
+msgid "Call FUNCTION with each of ITEMS and a procedure that goes on, then call DONE."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--map"
+msgid "Call DONE with the values that FUNCTION passes to its continuation for each of ITEMS."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--lookup"
+msgid ""
+"Return the value of the variable NAME.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--string"
+msgid "Return VALUE as the text that stands for it in a command line."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--escape"
+msgid "Return TEXT with the characters that mean something in a file name pattern escaped."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--part-value"
+msgid ""
+"Call DONE with the value of the expansion PART.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--expand-word"
+msgid ""
+"Call DONE with the list of the words that TOKEN expands to.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--expand"
+msgid ""
+"Call DONE with the words that the word TOKENS expand to.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--glob-regexp"
+msgid "Return the regexp for the file name pattern COMPONENT, or #f if it has no wildcard."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--entries"
+msgid "Return the names in DIRECTORY that match REGEXP; names starting with a dot only if HIDDEN."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--tree"
+msgid "Return PREFIX and the prefixes of all the directories below it, relative to BASE."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--glob"
+msgid "Return the file names that match PATTERN, relative to the current directory."
 msgstr ""
 
 #: lisp/eshell.scm
@@ -3376,43 +3496,220 @@ msgid "Return the Lisp function or command named NAME, or #f."
 msgstr ""
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--external?"
-msgid "Non-nil if LINE is run by the system shell."
+msgctxt "function:eshell--message"
+msgid "Return the message of the error E."
 msgstr ""
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--cd"
-msgid "Change the directory as `cd' with ARGUMENTS does.  Return #f if it failed."
+msgctxt "function:eshell--line"
+msgid ""
+"Run the commands of LINE, then call DONE.\n"
+"CONTEXT says where the command runs and writes."
 msgstr ""
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--builtin"
-msgid "Run the built-in command NAME with ARGUMENTS."
+msgctxt "function:eshell--split-tokens"
+msgid "Split TOKENS at OPERATORS into a list of (OPERATOR-BEFORE TOKENS)."
 msgstr ""
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--print"
-msgid "Show the VALUE of a Lisp expression; strings as they are, and nothing for no value."
+msgctxt "function:eshell--literal"
+msgid "Return the text of the word TOKEN if it has no quoting or expansion, else #f."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--redirections"
+msgid "Split the TOKENS of a command into (WORDS REDIRECTIONS)."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--targets"
+msgid ""
+"Expand the targets of REDIRECTIONS: a file name or (buffer NAME).\n"
+"CONTEXT says where the command runs and writes.\n"
+"DONE is called at the end."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--command-kind"
+msgid ""
+"Return how the command NAME, written as TOKEN, is run.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--stage"
+msgid ""
+"Expand the TOKENS of one command of a pipeline, and call DONE with it.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--pipeline"
+msgid ""
+"Run the commands of TOKENS, connected by `|', then call DONE.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--visual"
+msgid ""
+"Run `man' or `diff' of two files in its own buffer, if STAGES is only that; else return #f.\n"
+"CONTEXT says where the command runs and writes.\n"
+"DONE is called at the end."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--output-redirection"
+msgid "Return the last of REDIRECTIONS that says where the standard output goes, or #f."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--deliver"
+msgid ""
+"Write TEXT to the target of REDIRECTION.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--stages"
+msgid ""
+"Run STAGES, giving INPUT (a string or #f) to the first one.\n"
+"CONTEXT says where the command runs and writes.\n"
+"DONE is called at the end."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--script"
+msgid ""
+"Return the script of the system shell that runs the external commands STAGES.\n"
+"CONTEXT says where the command runs and writes.\n"
+"INPUT-FILE is the file of the input, or #f.\n"
+"OUTPUT-FILE is the file for the output, or #f."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--external"
+msgid ""
+"Run the external commands STAGES with INPUT, then the commands REST of the pipeline.\n"
+"CONTEXT says where the command runs and writes.\n"
+"DONE is called at the end."
 msgstr ""
 
 #: lisp/eshell.scm
 msgctxt "function:eshell--lisp"
-msgid "Call THUNK and show its value or its error, in the Eshell buffer it was called from."
+msgid ""
+"Call THUNK, show its value or its error, then call DONE.\n"
+"CONTEXT says where the command runs and writes."
 msgstr ""
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--start-external"
-msgid "Run LINE with the system shell, putting its output into the buffer."
+msgctxt "function:eshell--internal"
+msgid ""
+"Run the command STAGE that is not an external one, then call DONE.\n"
+"CONTEXT says where the command runs and writes."
 msgstr ""
 
 #: lisp/eshell.scm
-msgctxt "function:eshell--run"
-msgid "Run the commands of LINE, then show the prompt unless an external command is running."
+msgctxt "function:eshell--in-or-else"
+msgid "Call THUNK in the buffer NAME, or DONE if the buffer has been killed."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--condition"
+msgid ""
+"Call DONE with #t if the condition TOKEN, a {command} or a Lisp form, holds.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--repeat"
+msgid "Call ITERATION with a procedure that repeats it, and one that ends the loop by calling DONE."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--run-control"
+msgid ""
+"Run `for', `if', `unless', `while' or `until', whose tokens are WORDS.\n"
+"CONTEXT says where the command runs and writes.\n"
+"DONE is called at the end.\n"
+"NAME is the command."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--cd"
+msgid ""
+"Change the directory as `cd' with ARGUMENTS does.  Return the exit status.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--describe"
+msgid "Return what the command NAME runs, or #f."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--source"
+msgid ""
+"Run the lines of the file that is the first of ARGUMENTS, with the rest as arguments.\n"
+"CONTEXT says where the command runs and writes.\n"
+"DONE is called at the end."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--clear"
+msgid ""
+"Scroll the output away, leaving it above the window.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--clear-scrollback"
+msgid "Delete everything before the current line."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--builtin"
+msgid ""
+"Run the built-in command NAME with ARGUMENTS, then call DONE.\n"
+"CONTEXT says where the command runs and writes."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "variable:eshell-aliases-file-name"
+msgid "File that keeps the Eshell aliases, relative to `user-emacs-directory'; #f means not to save them."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--save"
+msgid "Write LINES to FILE in `user-emacs-directory', unless FILE is #f."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--saved"
+msgid "Return the lines of FILE in `user-emacs-directory'."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--load"
+msgid "Read the saved history and aliases, once."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--event"
+msgid "Return the history line that the event NAME (the text after `!') stands for, or #f."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--expand-history"
+msgid "Return LINE with the history events replaced."
 msgstr ""
 
 #: lisp/eshell.scm
 msgctxt "function:eshell--insert-output"
-msgid "Insert OUTPUT of the running command before the input; EXITED means that it has finished."
+msgid ""
+"Insert OUTPUT of the running command before the input.\n"
+"EXITED means that it has finished, with the exit status STATUS."
 msgstr ""
 
 #: lisp/eshell.scm
@@ -3421,6 +3718,11 @@ msgid ""
 "Run the input after the prompt, or send it to the running command.\n"
 "On an earlier line, enter that line again without its prompt.\n"
 "ARGS is ignored."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--submit"
+msgid "Run the line INPUT that was entered at the prompt."
 msgstr ""
 
 #: lisp/eshell.scm
@@ -3438,6 +3740,28 @@ msgid ""
 msgstr ""
 
 #: lisp/eshell.scm
+msgctxt "function:eshell--search-history"
+msgid ""
+"Replace the input with the next history line that matches, going by STEP.\n"
+"ARGS is optionally the regexp.\n"
+"PROMPT asks for the regexp."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-previous-matching-input"
+msgid ""
+"Replace the input with the previous line of the history that matches a regexp.\n"
+"ARGS is optionally the regexp."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-next-matching-input"
+msgid ""
+"Replace the input with the next line of the history that matches a regexp.\n"
+"ARGS is optionally the regexp."
+msgstr ""
+
+#: lisp/eshell.scm
 msgctxt "function:eshell-beginning-of-line"
 msgid ""
 "Move to the beginning of the line, or to the start of the input if point is in it.\n"
@@ -3448,6 +3772,78 @@ msgstr ""
 msgctxt "function:eshell-kill-input"
 msgid ""
 "Kill the input after the prompt.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--prompt-line?"
+msgid "Non-nil if the current line starts with a prompt."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--move-prompt"
+msgid "Go to the input of the next prompt line in the direction STEP, if there is one."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-previous-prompt"
+msgid ""
+"Move to the previous prompt.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-next-prompt"
+msgid ""
+"Move to the next prompt.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-show-output"
+msgid ""
+"Move to the start of the output of the last command.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-delete-output"
+msgid ""
+"Delete the output of the last command.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-clear-scrollback"
+msgid ""
+"Delete the text before the prompt.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--word-start"
+msgid "Return the position where the word before point starts."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--quote-name"
+msgid "Return the file NAME with the special characters escaped."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--file-candidates"
+msgid "Return the file names that may complete WORD."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--candidates"
+msgid "Return the candidates that complete WORD, which starts at START."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-complete"
+msgid ""
+"Complete the command name, variable or file name before point.\n"
 "ARGS is ignored."
 msgstr ""
 
@@ -12190,7 +12586,9 @@ msgstr ""
 
 #: lisp/shell.scm
 msgctxt "function:shell--insert-output"
-msgid "Insert OUTPUT of the shell at MARK, before the input; EXITED means that the shell has finished."
+msgid ""
+"Insert OUTPUT of the shell at MARK, before the input; EXITED means that the shell has finished.\n"
+"IGNORED is the exit status."
 msgstr ""
 
 #: lisp/shell.scm
@@ -15642,6 +16040,112 @@ msgctxt "function:tab-bar-move-tab-to"
 msgid "Move the tab FROM (from 1) to the place TO (from 1), keeping the current tab current."
 msgstr ""
 
+#: lisp/term.scm
+msgctxt "variable:explicit-term-file-name"
+msgid "The program that `term' offers to run.  #f means the shell of the SHELL environment variable."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "variable:term-input-history"
+msgid "The lines that were sent in line mode, the newest first."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "function:term--window"
+msgid "Return the size of the selected window, as (LINES COLUMNS)."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "function:term--show"
+msgid "Put the line at the position TOP at the top of the window.  #f for TOP does nothing."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "function:term--fit"
+msgid "Make the terminal of the current buffer as large as the selected window."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "function:term--insert-output"
+msgid ""
+"Show OUTPUT of the program of the terminal; EXITED means that it has finished.\n"
+"IGNORED is the exit status."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "function:term--send"
+msgid "Send STRING to the program of the current terminal."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "function:term-line-mode"
+msgid ""
+"Switch to line mode: edit the line in the buffer, and send it with RET.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "function:term-char-mode"
+msgid ""
+"Switch to char mode: send each key to the program, except for M-x, M-: and the C-c prefix.\n"
+"The input that was not sent in line mode is sent.  ARGS is ignored."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "function:term-send-input"
+msgid ""
+"Send the line that was typed in line mode to the program.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "function:term--replace-input"
+msgid "Replace the input of line mode with TEXT."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "function:term-previous-input"
+msgid ""
+"Replace the input with the previous line of the history.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "function:term-next-input"
+msgid ""
+"Replace the input with the next line of the history.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "function:term-interrupt-subjob"
+msgid ""
+"Interrupt the program that the terminal is running (send C-c).\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "function:term-send-eof"
+msgid ""
+"Send an end of file (C-d) to the program of the terminal.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "function:term--running-p"
+msgid "Return true if the program of the current terminal is running."
+msgstr ""
+
+#: lisp/term.scm
+msgctxt "function:term"
+msgid ""
+"Run a program in a terminal emulator, in the buffer *terminal*.\n"
+"Keys are sent to the program (char mode).  M-x and M-: stay commands of the editor, and\n"
+"C-c is the prefix: C-c C-c sends C-c, C-c C-j switches to line mode, C-c C-k back to\n"
+"char mode, and C-c followed by another key works as C-x followed by it.\n"
+"ARGS is optionally the program to run."
+msgstr ""
+
 #: lisp/tutorial.scm
 msgctxt "function:tutorial--read-language"
 msgid "Read the language of the tutorial in the minibuffer; return \"en\" or \"ja\"."
@@ -18347,7 +18851,39 @@ msgid "No recent emoji"
 msgstr ""
 
 #: lisp/eshell.scm
+msgid "Unterminated \""
+msgstr ""
+
+#: lisp/eshell.scm
+msgid "Unterminated '"
+msgstr ""
+
+#: lisp/eshell.scm
 msgid "Current buffer is not an Eshell buffer"
+msgstr ""
+
+#: lisp/eshell.scm
+msgid "Missing redirection target"
+msgstr ""
+
+#: lisp/eshell.scm
+msgid "Unexpected buffer"
+msgstr ""
+
+#: lisp/eshell.scm
+msgid "Only the output can go to a buffer"
+msgstr ""
+
+#: lisp/eshell.scm
+msgid "A condition is {command} or (lisp)"
+msgstr ""
+
+#: lisp/eshell.scm
+msgid "Not found"
+msgstr ""
+
+#: lisp/eshell.scm
+msgid "No more prompts"
 msgstr ""
 
 #: lisp/etags.scm
@@ -20268,6 +20804,14 @@ msgstr ""
 
 #: lisp/tab-bar.scm
 msgid "Dired in other tab (directory): "
+msgstr ""
+
+#: lisp/term.scm
+msgid "Line mode"
+msgstr ""
+
+#: lisp/term.scm
+msgid "Char mode"
 msgstr ""
 
 #: lisp/tutorial.scm
@@ -22468,7 +23012,7 @@ msgstr ""
 #: scheme/src/builtin_docs.rs
 msgctxt "function:shell--read"
 msgid ""
-"Take the pending output of the shells, as a list of (BUFFER MARKER OUTPUT EXITED).\n"
+"Take the pending output of the shells, as a list of (BUFFER MARKER OUTPUT EXITED STATUS).\n"
 "\n"
 "(shell--read)"
 msgstr ""
@@ -22487,6 +23031,58 @@ msgid ""
 "Set the marker where the output of the shell of the current buffer goes to MARKER.\n"
 "\n"
 "(shell--set-mark marker)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--line-mode"
+msgid ""
+"Turn line mode of the terminal of the current buffer on if FLAG is true, else off.\n"
+"Return the input that was not sent.\n"
+"\n"
+"(term--line-mode FLAG)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--output"
+msgid ""
+"Interpret STRING as output to the terminal of the current buffer and redisplay it.\n"
+"Return the position where the screen starts if a full screen program runs, else #f.\n"
+"\n"
+"(term--output STRING)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--resize"
+msgid ""
+"Make the terminal of the current buffer ROWS lines by COLUMNS columns.\n"
+"Return like `term--output', or #f if the size is the same.\n"
+"\n"
+"(term--resize ROWS COLUMNS)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--start"
+msgid ""
+"Run PROGRAM (the shell of SHELL if empty) in DIRECTORY in a terminal of ROWS lines by\n"
+"COLUMNS columns, shown in the current buffer.\n"
+"\n"
+"(term--start DIRECTORY PROGRAM ROWS COLUMNS)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--take-input"
+msgid ""
+"Delete the input of line mode of the current terminal and return it.\n"
+"\n"
+"(term--take-input)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--window-size"
+msgid ""
+"Return the size of the text area of the selected window, as (LINES COLUMNS).\n"
+"\n"
+"(term--window-size)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

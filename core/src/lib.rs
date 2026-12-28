@@ -34,6 +34,7 @@ pub mod sexp;
 pub mod spell;
 pub mod startup;
 pub mod syntax;
+pub mod term;
 pub mod window;
 pub mod word;
 

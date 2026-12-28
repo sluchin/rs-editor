@@ -184,6 +184,8 @@ pub struct Buffer {
     lock_ignored: bool,
     /// 字句の範囲の覚え (本文の版, 言語, 結果). 本文を書き換えると, 版が変わって使わなくなる.
     token_cache: std::cell::RefCell<Option<TokenCache>>,
+    /// 言語の字句の代わりの色 (`M-x term` の端末の色).
+    faces: Option<std::sync::Arc<Vec<crate::highlight::Span>>>,
     /// 誤りの語の範囲の覚え.
     spell_cache: std::cell::RefCell<Option<SpellCache>>,
 }
@@ -315,6 +317,7 @@ impl Buffer {
             lock: std::cell::RefCell::new(None),
             lock_ignored: false,
             token_cache: std::cell::RefCell::new(None),
+            faces: None,
             spell_cache: std::cell::RefCell::new(None),
         }
     }
@@ -679,6 +682,9 @@ impl Buffer {
 
     /// 本文の字句の範囲 (言語が無ければ空). 本文が変わるまでは, 覚えた結果を返す.
     pub fn token_spans(&self) -> std::sync::Arc<Vec<crate::highlight::Span>> {
+        if let Some(faces) = &self.faces {
+            return faces.clone();
+        }
         let Some(language) = self.highlight_language() else {
             return std::sync::Arc::default();
         };
@@ -691,6 +697,17 @@ impl Buffer {
         let spans = std::sync::Arc::new(crate::highlight::tokenize(language, &self.text()));
         *cache = Some((self.version, language, spans.clone()));
         spans
+    }
+
+    /// `from` から後ろの色を, `spans` (位置は `from` から数える) にします. それより前の色は残す.
+    pub fn set_faces(&mut self, from: usize, spans: Vec<crate::highlight::Span>) {
+        let faces = std::sync::Arc::make_mut(self.faces.get_or_insert_with(Default::default));
+        faces.truncate(faces.partition_point(|span| span.end <= from));
+        faces.extend(spans.into_iter().map(|span| crate::highlight::Span {
+            start: span.start + from,
+            end: span.end + from,
+            kind: span.kind,
+        }));
     }
 
     /// 範囲の中の, 綴りを確かめる語 (端にかかる語は除く).

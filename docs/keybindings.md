@@ -743,20 +743,63 @@ M-: でプロンプト"Eval: "を表示
 | `C-c C-u` | shell-kill-input | 入力を消す |
 | `C-d` | shell-delchar-or-send-eof | 次の文字を消す。バッファの終わりでは、ファイルの終わりを送る |
 
-色は表示しません。`vim` や `top` のように端末の画面を使うプログラムは、下のターミナルで動かしてください。
+色は表示しません。`vim` や `top` のように端末の画面を使うプログラムは、`M-x term` か下のターミナルで動かしてください。
 
 ## eshell (`M-x eshell`)
 
-`*eshell*` バッファで、Lisp で書いたシェルを動かします。組み込みのコマンド (`cd`、`cd -`、`pwd`、`exit`、`clear`、`history`、`which`)、`(` で始まる Lisp の式、Lisp の関数とコマンド (`find-file a.txt` など)、外部のコマンドを実行します。外部のコマンドの行は `/bin/sh` に渡します。前置引数を付けると新しいバッファを作り、数の引数は `*eshell*<N>` を開きます。
+`*eshell*` バッファで、Lisp で書いたシェルを動かします。前置引数を付けると新しいバッファを作り、数の引数は `*eshell*<N>` を開きます。行は eshell が解析し、外部のコマンドだけを `/bin/sh` に渡します。
+
+| 書き方 | 説明 |
+| ------ | ------ |
+| `a; b`、`a && b`、`a \|\| b` | 順に実行、成功したら実行、失敗したら実行 |
+| `a \| b` | パイプ。組み込みのコマンドと Lisp の式もつなげる |
+| `> file`、`>> file`、`< file`、`2> file`、`2>&1`、`&> file` | リダイレクト |
+| `> #<buffer 名前>`、`>> #<名前>`、`>>> #<名前>` | 出力をバッファに書く (置き換え、末尾、ポイントの位置) |
+| `$VAR`、`$?`、`$_`、`$1`、`$*` | 変数、終了コード、直前の最後の引数、位置引数 |
+| `${コマンド}`、`$(式)`、`(式)` | コマンドの出力、Lisp の式の値 |
+| `*`、`?`、`[...]`、`**/` | ファイル名のパターン。合わなければそのまま |
+| `for x in 1 2 {echo $x}` | 繰り返し |
+| `if {コマンド} {…} {…}`、`unless`、`while`、`until` | 条件は `{コマンド}` か `(式)` |
+| `!!`、`!$`、`!3`、`!-2`、`!ec` | 履歴の展開 |
+| `*名前` | 別名や組み込みではなく、外部のコマンドを実行する |
+
+組み込みのコマンドは `.` `source` `addpath` `alias` `unalias` `cd` (`cd -`、`cd -2`、`cd =`) `clear` `clear-scrollback` `echo` `exit` `export` `setenv` `unset` `history` `listify` `printnl` `pwd` `which` です。`man` と、2 つのファイルの `diff` は、専用のバッファで開きます。別名は `alias ll 'ls -l $*'` のように定義します。履歴と別名は `user-emacs-directory` の `eshell-history` と `eshell-aliases` に保存します。
 
 | キー | コマンド | 説明 |
 | ------ | --------- | ------ |
 | `RET` | eshell-send-input | 行を実行する。コマンドの実行中は、コマンドに送る。前の行では、その行をもう一度実行する |
+| `TAB` | eshell-complete | コマンド名、変数名、ファイル名を補完する |
 | `M-p` / `M-n` | eshell-previous-input / eshell-next-input | 入力の履歴をたどる |
-| `C-a` | eshell-beginning-of-line | 入力の始め (入力の外では行の始め) に移る |
+| `M-r` / `M-s` | eshell-previous-matching-input / eshell-next-matching-input | 正規表現に合う履歴を、前と後ろに探す |
+| `C-a`、`C-c C-a` | eshell-beginning-of-line | 入力の始め (入力の外では行の始め) に移る |
+| `C-c C-p` / `C-c C-n` | eshell-previous-prompt / eshell-next-prompt | 前と次のプロンプトに移る |
+| `C-c C-r` | eshell-show-output | 直前の出力の始めに移る |
+| `C-c C-o` | eshell-delete-output | 直前の出力を消す |
+| `C-c M-o` | eshell-clear-scrollback | プロンプトより前を消す |
 | `C-c C-c` | shell-interrupt | 実行中のコマンドに割り込む |
 | `C-c C-d` | shell-send-eof | 実行中のコマンドに、ファイルの終わりを送る |
 | `C-c C-u` | eshell-kill-input | 入力を消す |
+
+## term (`M-x term`)
+
+`*terminal*` バッファの端末エミュレータで、プログラムを動かします。起動するプログラムは、聞かれたときに指定します (省くと環境変数 `SHELL`。`explicit-term-file-name` で変える)。プログラムが動いていれば、同じバッファを出します。端末の大きさは、ウィンドウに合わせます。
+
+起動した直後は char mode で、キーをそのままプログラムに送ります。`M-x`、`M-:`、`C-c` で始まるキーはエディタが受け持ちます。
+
+| キー | コマンド | 説明 |
+| :--- | :--- | :--- |
+| `C-c C-c` | term-interrupt-subjob | `C-c` を送る |
+| `C-c C-d` | term-send-eof | ファイルの終わり (`C-d`) を送る |
+| `C-c C-j` | term-line-mode | line mode にする |
+| `C-c C-k` | term-char-mode | char mode に戻る |
+| `C-c` のあとに、ほかのキー | | `C-x` のあとにそのキーを押したのと同じ (`C-c o`、`C-c b`、`C-c k` など) |
+
+line mode では、出力は書き換えられません。末尾の行をバッファで編集して送ります。
+
+| キー | コマンド | 説明 |
+| :--- | :--- | :--- |
+| `RET` | term-send-input | 入力した行を送る |
+| `M-p` / `M-n` | term-previous-input / term-next-input | 入力の履歴をたどる |
 
 ## ターミナル
 

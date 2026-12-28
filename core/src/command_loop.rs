@@ -230,6 +230,9 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         self.evaluator
             .global()
             .define("last-command-event", Value::String(key.to_string()));
+        if self.term_key(key) {
+            return;
+        }
         if let Some(command) = self.transient_command(key) {
             self.execute(&command);
             return;
@@ -268,6 +271,28 @@ impl<U: Host + LoopUi> CommandLoop<U> {
                     }
                 }
             }
+        }
+    }
+
+    /// キーをそのまま送る端末 (`M-x term` の char mode) では, キーをプログラムに送ります.
+    /// `M-x`, `M-:` と, `C-c` で始まるキーはエディタが受け持ち, `C-c k` などは `C-x k` として扱う (Emacs の term-raw-escape-map).
+    fn term_key(&self, key: &str) -> bool {
+        let mut editor = self.host.editor();
+        let buffer = editor.current_buffer_name().to_string();
+        if !editor.processes.term_char_mode(&buffer) {
+            return false;
+        }
+        let mut pending = self.pending.lock_recover();
+        match pending.as_slice() {
+            [] if !matches!(key, "C-c" | "M-x" | "M-:") => editor
+                .processes
+                .term_key(&buffer, key)
+                .is_some_and(|data| editor.processes.send(&buffer, &data)),
+            [prefix] if prefix == "C-c" && !matches!(key, "C-c" | "C-j" | "C-k") => {
+                *pending = vec!["C-x".to_string()];
+                false
+            }
+            _ => false,
         }
     }
 
@@ -335,6 +360,15 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         self.take_prefix();
         let count = prefix_numeric_value(self.host.editor().prefix_arg).max(1);
         let text = text.repeat(count as usize);
+        {
+            // キーをそのまま送る端末には, 文字を送る
+            let mut editor = self.host.editor();
+            let buffer = editor.current_buffer_name().to_string();
+            if editor.processes.term_char_mode(&buffer) {
+                editor.processes.send(&buffer, &text);
+                return;
+            }
+        }
         let globals = self.evaluator.global();
         globals.define("this-command", symbol("self-insert-command"));
         globals.define("last-command-event", Value::String(text.clone()));

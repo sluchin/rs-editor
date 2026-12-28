@@ -149,6 +149,7 @@ export type Input =
   | { kind: 'move-tab'; from: number; to: number }
   | { kind: 'close-tab'; number: number }
   | { kind: 'resize'; heights: [number, number][] }
+  | { kind: 'widths'; widths: [number, number][] }
   | { kind: 'redraw' }
   | { kind: 'focus' }
   | { kind: 'close-window' }

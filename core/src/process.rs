@@ -10,13 +10,18 @@ use rs_pty::pty::PtySession;
 use rs_pty::shell::Shell;
 use rseditor_scheme::sync::LockExt;
 
+use crate::buffer::Buffer;
 use crate::server::Wake;
+use crate::term::TermBuffer;
 
 /// 端末の大きさ (行, 桁).
 const SIZE: (u16, u16) = (24, 80);
 
 /// シェルの終了を知らせるまで待つ時間 (残りの出力を読み切るため).
 const EXIT_DELAY: Duration = Duration::from_millis(50);
+
+/// 終了コードを知らせる OSC の始まり (`command_line` が出す).
+const STATUS_OSC: &str = "777;status;";
 
 /// 制御の並びを読んでいる途中の状態.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -34,6 +39,10 @@ enum Escape {
 #[derive(Debug, Default)]
 pub struct Filter {
     escape: Escape,
+    /// 読んでいる途中の OSC の中身.
+    osc: String,
+    /// コマンドの行の終了コード (`STATUS_OSC` で知らせたもの).
+    pub status: Option<i32>,
 }
 
 impl Filter {
@@ -55,13 +64,27 @@ impl Filter {
                     Escape::None
                 }
                 (Escape::Start, '[') => Escape::Csi,
-                (Escape::Start, ']') => Escape::Osc,
+                (Escape::Start, ']') => {
+                    self.osc.clear();
+                    Escape::Osc
+                }
                 (Escape::Start, '(' | ')') => Escape::Charset,
                 (Escape::Csi, '@'..='~') => Escape::None,
                 (Escape::Csi, _) => Escape::Csi,
-                (Escape::Osc, '\x07') => Escape::None,
+                (Escape::Osc, '\x07') => {
+                    if let Some(status) = self.osc.strip_prefix(STATUS_OSC) {
+                        self.status = status.parse().ok();
+                    }
+                    Escape::None
+                }
                 (Escape::Osc, '\x1b') => Escape::OscEnd,
-                (Escape::Osc, _) => Escape::Osc,
+                (Escape::Osc, c) => {
+                    // 長い OSC (窓の題など) は, 終了コードではない
+                    if self.osc.len() < 32 {
+                        self.osc.push(c);
+                    }
+                    Escape::Osc
+                }
                 (Escape::Start | Escape::OscEnd | Escape::Charset, _) => Escape::None,
             };
         }
@@ -71,6 +94,8 @@ impl Filter {
 /// まだバッファに入れていない出力.
 #[derive(Debug, Default)]
 struct Pending {
+    /// 出力を, 制御の並びを取り除かずに溜めるか (`M-x term`).
+    raw: bool,
     filter: Filter,
     text: String,
     exited: bool,
@@ -109,6 +134,8 @@ pub struct Output {
     pub text: String,
     /// シェルが終了したか.
     pub exited: bool,
+    /// コマンドの行の終了コード (分からなければ `None`).
+    pub status: Option<i32>,
 }
 
 /// 動いているシェル (バッファの名前ごと).
@@ -117,6 +144,8 @@ pub struct ProcessState {
     running: HashMap<String, Process>,
     /// eshell のバッファの, 入力の始まりのマーカー.
     input_marks: HashMap<String, usize>,
+    /// `M-x term` のバッファの, 端末の画面.
+    terms: HashMap<String, Arc<Mutex<TermBuffer>>>,
     /// シェルに足す環境変数.
     pub env: Vec<(String, String)>,
 }
@@ -141,7 +170,9 @@ fn command(program: String) -> (String, Vec<String>) {
 /// コマンドの行を動かすシェルと, その引数.
 #[cfg(unix)]
 fn command_line(line: &str) -> (String, Vec<String>) {
-    let script = format!("stty -echo -onlcr\n{line}");
+    let script = format!(
+        "stty -echo -onlcr\ntrap 'printf \"\\033]{STATUS_OSC}%d\\007\" \"$?\"' EXIT\ntrap 'exit 130' INT\n{line}"
+    );
     ("/bin/sh".to_string(), vec!["-c".to_string(), script])
 }
 
@@ -183,7 +214,77 @@ impl ProcessState {
             program.to_string()
         };
         let (program, args) = command(program);
-        self.spawn(buffer, directory, program, args, wake)
+        self.spawn(buffer, directory, program, args, SIZE, false, wake)
+    }
+
+    /// `buffer` で, `program` を端末で動かします (`M-x term`).
+    ///
+    /// # Errors
+    ///
+    /// 起動できないとき.
+    pub fn start_term(
+        &mut self,
+        buffer: &Buffer,
+        directory: &str,
+        program: &str,
+        (rows, cols): (u16, u16),
+        wake: Option<Wake>,
+    ) -> Result<(), String> {
+        let name = buffer.name();
+        let program = if program.is_empty() {
+            rs_pty::pty::default_shell()
+        } else {
+            program.to_string()
+        };
+        self.spawn(
+            name,
+            directory,
+            program,
+            Vec::new(),
+            (rows, cols),
+            true,
+            wake,
+        )?;
+        let term = TermBuffer::new(buffer, rows.into(), cols.into());
+        self.terms
+            .insert(name.to_string(), Arc::new(Mutex::new(term)));
+        Ok(())
+    }
+
+    /// `buffer` の端末の画面.
+    pub fn term(&self, buffer: &str) -> Option<Arc<Mutex<TermBuffer>>> {
+        self.terms.get(buffer).cloned()
+    }
+
+    /// `buffer` の端末の大きさを変えます.
+    pub fn resize_term(&mut self, buffer: &str, rows: u16, cols: u16) {
+        if let Some(term) = self.terms.get(buffer) {
+            term.lock_recover()
+                .terminal
+                .resize(rows.into(), cols.into());
+        }
+        if let Some(process) = self.running.get(buffer) {
+            // 終了したばかりの端末は, 変えられなくてよい
+            let _ = process.session.0.lock_recover().resize(rows, cols);
+        }
+    }
+
+    /// `buffer` が, キーをそのまま送る端末 (char mode) なら, キー `key` を送る文字列にします.
+    pub fn term_key(&self, buffer: &str, key: &str) -> Option<String> {
+        let term = self.terms.get(buffer)?.lock_recover();
+        if term.line_mode() || !self.running.contains_key(buffer) {
+            return None;
+        }
+        crate::term::encode_key(key, term.terminal.application_cursor())
+    }
+
+    /// `buffer` が, キーをそのまま送る端末 (char mode) か.
+    pub fn term_char_mode(&self, buffer: &str) -> bool {
+        self.running.contains_key(buffer)
+            && self
+                .terms
+                .get(buffer)
+                .is_some_and(|term| !term.lock_recover().line_mode())
     }
 
     /// `buffer` で, コマンドの行を `directory` で動かします (`M-x eshell`). 終わると, `take` が終了を返します.
@@ -199,36 +300,52 @@ impl ProcessState {
         wake: Option<Wake>,
     ) -> Result<(), String> {
         let (program, args) = command_line(line);
-        self.spawn(buffer, directory, program, args, wake)
+        self.spawn(buffer, directory, program, args, SIZE, false, wake)
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn spawn(
         &mut self,
         buffer: &str,
         directory: &str,
         program: String,
         args: Vec<String>,
+        (rows, cols): (u16, u16),
+        raw: bool,
         wake: Option<Wake>,
     ) -> Result<(), String> {
-        let mut env = vec![
-            ("TERM".to_string(), "dumb".to_string()),
-            ("PAGER".to_string(), "cat".to_string()),
-        ];
+        let mut env = if raw {
+            vec![("TERM".to_string(), "xterm".to_string())]
+        } else {
+            vec![
+                ("TERM".to_string(), "dumb".to_string()),
+                ("PAGER".to_string(), "cat".to_string()),
+            ]
+        };
         env.extend(self.env.iter().cloned());
         let shell = Shell { program, args, env };
-        let pending = Arc::new(Mutex::new(Pending::default()));
+        let pending = Arc::new(Mutex::new(Pending {
+            raw,
+            ..Pending::default()
+        }));
         let (output, exit) = (Arc::clone(&pending), Arc::clone(&pending));
         let exit_wake = wake.clone();
         let session = PtySession::spawn(
             &shell,
             Some(Path::new(directory)),
-            SIZE.0,
-            SIZE.1,
+            rows,
+            cols,
             move |data| {
                 let mut pending = output.lock_recover();
                 let empty = pending.text.is_empty();
-                let Pending { filter, text, .. } = &mut *pending;
-                filter.push(text, &data);
+                let Pending {
+                    raw, filter, text, ..
+                } = &mut *pending;
+                if *raw {
+                    text.push_str(&data);
+                } else {
+                    filter.push(text, &data);
+                }
                 // 取り出すまでの間は, 1 回だけ知らせる
                 let first = empty && !text.is_empty();
                 drop(pending);
@@ -310,6 +427,7 @@ impl ProcessState {
                     mark: process.mark,
                     text,
                     exited: pending.exited,
+                    status: pending.filter.status,
                 });
             }
         }
@@ -327,6 +445,9 @@ impl ProcessState {
         if let Some(mark) = self.input_marks.remove(old) {
             self.input_marks.insert(new.to_string(), mark);
         }
+        if let Some(term) = self.terms.remove(old) {
+            self.terms.insert(new.to_string(), term);
+        }
     }
 
     /// `buffer` のシェルを終了させます (バッファを消すとき).
@@ -335,5 +456,6 @@ impl ProcessState {
             process.session.kill();
         }
         self.input_marks.remove(buffer);
+        self.terms.remove(buffer);
     }
 }

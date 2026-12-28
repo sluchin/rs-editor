@@ -16,6 +16,10 @@ fn setup() -> (Fixture, tempfile::TempDir) {
     fx.app
         .eval(&format!("(find-file {:?})", file.to_string_lossy()))
         .unwrap();
+    // 履歴と別名は, 利用者のディレクトリに保存しない
+    fx.app
+        .eval("(begin (set! eshell-history-file-name #f) (set! eshell-aliases-file-name #f))")
+        .unwrap();
     fx.feed("e s h e l l RET");
     fx.press("M-x");
     (fx, dir)
@@ -111,30 +115,15 @@ fn test_eshell_runs_its_commands_and_lisp() {
         "no-such-command: command not found\n"
     );
     assert_eq!(run(&mut fx, "concat a b"), "ab\n");
-    assert_eq!(
-        run(&mut fx, "history"),
-        format!(
-            "{}history\n",
-            run_history(&fx)
-                .strip_suffix("history\n")
-                .unwrap_or_default()
-        )
-    );
-    run(&mut fx, "clear");
+    assert!(run(&mut fx, "history 2").ends_with("concat a b\n23  history 2\n"));
+    run(&mut fx, "clear-scrollback");
     assert_eq!(fx.text(), format!("{root} $ "));
-}
-
-/// 覚えた行 (古い順).
-fn run_history(fx: &Fixture) -> String {
-    let lines = fx
-        .app
-        .eval("(apply concat (map (lambda (l) (concat l \"\\n\")) (reverse eshell-input-history)))")
-        .unwrap();
-    lines
-        .trim_matches('"')
-        .replace("\\n", "\n")
-        .replace("\\\"", "\"")
-        .replace("\\\\", "\\")
+    run(&mut fx, "clear");
+    assert!(
+        fx.text().ends_with(&format!("\n\n{root} $ ")),
+        "{}",
+        fx.text()
+    );
 }
 
 #[test]
@@ -236,4 +225,160 @@ fn test_eshell_sessions_and_exit() {
     );
     fx.app.eval("(switch-to-buffer \"*scratch*\")").unwrap();
     assert!(fx.app.eval("(eshell-send-input)").is_err());
+}
+
+#[test]
+fn test_eshell_expands_redirects_and_loops() {
+    let (mut fx, _dir) = setup();
+    let cases: &[(&str, &str)] = &[
+        ("false || echo no; true && echo yes", "no\nyes\n"),
+        ("sh -c 'exit 3'; echo $?", "3\n"),
+        ("echo ${echo a b} $(+ 1 2) \"$(list 1 2)\"", "a b 3 1 2\n"),
+        (
+            "echo *.txt '*.txt' s?b no*match [a]*",
+            "a.txt *.txt sub no*match a.txt\n",
+        ),
+        ("echo a b | tr a-z A-Z", "A B\n"),
+        ("printnl b a | sort | head -n 1", "a\n"),
+        ("cat a.txt | cat > #<buffer out>; echo done", "done\n"),
+        ("echo more >> #<out>", ""),
+        (
+            "(with-current-buffer \"out\" (buffer-string))",
+            "hello\nmore\n\n",
+        ),
+        ("echo new > #<buffer out>; cat a.txt >>> #<out>", ""),
+        ("echo x > f; echo y >> f; cat f; cat < f", "x\ny\nx\ny\n"),
+        ("cat f > g 2>&1; cat g; echo z > /dev/null", "x\ny\n"),
+        ("for i in 1 2 ${echo 3} {echo n$i}", "n1\nn2\nn3\n"),
+        ("if {test -f f} {echo file} {echo none}", "file\n"),
+        (
+            "unless {test -f f} {echo none}; if (= 1 1) {echo eq}",
+            "eq\n",
+        ),
+        ("touch w; while {test -f w} {rm w; echo once}", "once\n"),
+        ("until {test -f w} {touch w}; echo $_", "w\n"),
+        ("alias hi 'echo hi $1 $*'; hi a b", "hi a a b\n"),
+        ("alias ls 'ls -d $*'; ls sub | cat", "sub\n"),
+        (
+            "which hi; unalias hi ls",
+            "hi is an alias for echo hi $1 $*\n",
+        ),
+        (
+            "export A=1 B=two; A=3 sh -c 'echo $A$B'; unset A; echo \"[$A]\"",
+            "3two\n[]\n",
+        ),
+        ("setenv C c; C=d; sh -c 'echo $C'", "d\n"),
+        ("echo 'echo $1' > s; . s arg; source s", "arg\n\n"),
+        ("+ 1 2", "3\n"),
+        ("listify a b", "(\"a\" \"b\")\n"),
+    ];
+    for (line, output) in cases {
+        assert_eq!(run(&mut fx, line), *output, "{line}");
+    }
+}
+
+#[test]
+fn test_eshell_completes_searches_and_manages_output() {
+    let (mut fx, dir) = setup();
+    type_text(&mut fx, "cat a.");
+    fx.press("TAB");
+    assert_eq!(input(&fx), "cat a.txt ");
+    fx.press("C-c C-u");
+    type_text(&mut fx, "cd su");
+    fx.press("TAB");
+    assert_eq!(input(&fx), "cd sub/");
+    fx.press("C-c C-u");
+    type_text(&mut fx, "clear-scr");
+    fx.press("TAB");
+    assert_eq!(input(&fx), "clear-scrollback ");
+    fx.press("C-c C-u");
+
+    assert_eq!(run(&mut fx, "echo first second"), "first second\n");
+    assert_eq!(run(&mut fx, "!!"), "first second\n");
+    assert_eq!(run(&mut fx, "echo !$"), "second\n");
+    assert_eq!(run(&mut fx, "!echo"), "second\n");
+    assert_eq!(run(&mut fx, "!1"), "first second\n");
+    assert_eq!(run(&mut fx, "!-1"), "first second\n");
+    assert_eq!(run(&mut fx, "!nothing"), "!nothing: event not found\n");
+    assert_eq!(run(&mut fx, "echo '!!' a!"), "!! a!\n");
+
+    fx.app
+        .eval("(eshell-previous-matching-input \"first\")")
+        .unwrap();
+    assert_eq!(input(&fx), "echo first second");
+    fx.app.eval("(eshell-next-matching-input \"a!\")").unwrap();
+    assert_eq!(input(&fx), "echo '!!' a!");
+    fx.press("C-c C-u");
+
+    fx.press("C-c C-p");
+    let line = |fx: &Fixture| {
+        fx.app
+            .eval("(buffer-substring (point) (line-end-position))")
+            .unwrap()
+    };
+    assert_eq!(line(&fx), "\"echo '!!' a!\"");
+    fx.press("C-c C-n");
+    assert_eq!(line(&fx), "\"\"");
+    fx.press("C-c C-r");
+    assert_eq!(line(&fx), "\"!! a!\"");
+    fx.press("C-c C-o");
+    assert!(fx.text().contains("a!\n*** output flushed ***\n"));
+    fx.press("C-c M-o");
+    assert_eq!(fx.text(), format!("{} $ ", dir.path().display()));
+
+    // 出力を取り込む ${} と, パイプの途中の組み込みのコマンド
+    assert_eq!(
+        run(&mut fx, "echo ${cat a.txt}-${printf 'x\\ny'}"),
+        "hello- x y\n"
+    );
+    assert_eq!(run(&mut fx, "cat a.txt | echo ignored | cat"), "ignored\n");
+    assert_eq!(run(&mut fx, "echo ${echo"), "Unterminated {\n");
+    assert_eq!(run(&mut fx, "echo >"), "Missing redirection target\n");
+}
+
+#[test]
+fn test_eshell_saves_the_history_and_the_aliases() {
+    let (mut fx, dir) = setup();
+    let config = dir.path().join("config");
+    fx.app
+        .eval(&format!(
+            "(begin (set! user-emacs-directory {:?}) (set! eshell-history-file-name \"history\") \
+             (set! eshell-aliases-file-name \"aliases\") (set! eshell-history-size 2))",
+            format!("{}/", config.display())
+        ))
+        .unwrap();
+    run(&mut fx, "alias ll 'ls -l $*'");
+    run(&mut fx, "echo one");
+    run(&mut fx, "echo two");
+    let saved = |name: &str| std::fs::read_to_string(config.join(name)).unwrap();
+    assert_eq!(saved("history"), "echo one\necho two\n");
+    assert_eq!(saved("aliases"), "ll ls -l $*\n");
+    fx.app
+        .eval(
+            "(begin (set! eshell-input-history '()) (set! eshell--aliases '()) \
+             (set! eshell--history-loaded #f) (eshell--load))",
+        )
+        .unwrap();
+    assert_eq!(run(&mut fx, "alias"), "alias ll ls -l $*\n");
+    assert_eq!(run(&mut fx, "history 2"), "1  alias\n2  history 2\n");
+}
+
+#[test]
+fn test_eshell_shows_diff_and_man_in_their_own_buffers() {
+    let (mut fx, dir) = setup();
+    std::fs::write(dir.path().join("b.txt"), "bye\n").unwrap();
+    assert_eq!(run(&mut fx, "diff a.txt b.txt"), "");
+    assert_eq!(
+        fx.app
+            .eval("(list (buffer-name) (if (get-buffer \"*Diff*\") #t #f))")
+            .unwrap(),
+        "(\"*eshell*\" #t)"
+    );
+    // `*` を付けた名前, 引数の数が違うもの, パイプは, 外部のコマンドの出力になる
+    assert!(run(&mut fx, "*diff a.txt b.txt").contains("> bye"));
+    assert!(run(&mut fx, "diff -u a.txt b.txt").contains("+bye"));
+    assert!(run(&mut fx, "diff a.txt b.txt | cat").contains("> bye"));
+    assert_eq!(run(&mut fx, "which diff"), "/usr/bin/diff\n".to_string());
+    run(&mut fx, "man ls");
+    assert_eq!(fx.app.eval("(buffer-name)").unwrap(), "\"*eshell*\"");
 }

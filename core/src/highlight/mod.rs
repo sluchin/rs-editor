@@ -55,11 +55,31 @@ pub enum TokenKind {
     DocType,
     /// JSDoc のタグの値 (引数の名前など. `typescript-jsdoc-value`).
     DocValue,
+    /// `M-x term` の端末の飾り (Black).
+    TermBlack,
+    /// `M-x term` の端末の飾り (Red).
+    TermRed,
+    /// `M-x term` の端末の飾り (Green).
+    TermGreen,
+    /// `M-x term` の端末の飾り (Yellow).
+    TermYellow,
+    /// `M-x term` の端末の飾り (Blue).
+    TermBlue,
+    /// `M-x term` の端末の飾り (Magenta).
+    TermMagenta,
+    /// `M-x term` の端末の飾り (Cyan).
+    TermCyan,
+    /// `M-x term` の端末の飾り (White).
+    TermWhite,
+    /// `M-x term` の端末の飾り (Bold).
+    TermBold,
+    /// `M-x term` の端末の飾り (Reverse).
+    TermReverse,
 }
 
 impl TokenKind {
     /// 全ての種類 (番号を付けて使うため).
-    pub const ALL: [TokenKind; 17] = [
+    pub const ALL: [TokenKind; 27] = [
         TokenKind::Comment,
         TokenKind::CommentDelimiter,
         TokenKind::DocComment,
@@ -77,6 +97,16 @@ impl TokenKind {
         TokenKind::DocTag,
         TokenKind::DocType,
         TokenKind::DocValue,
+        TokenKind::TermBlack,
+        TokenKind::TermRed,
+        TokenKind::TermGreen,
+        TokenKind::TermYellow,
+        TokenKind::TermBlue,
+        TokenKind::TermMagenta,
+        TokenKind::TermCyan,
+        TokenKind::TermWhite,
+        TokenKind::TermBold,
+        TokenKind::TermReverse,
     ];
 
     /// 画面に渡す名前 (CSS のクラス名と, Lisp の記号に使う).
@@ -99,6 +129,16 @@ impl TokenKind {
             TokenKind::DocTag => "doc-tag",
             TokenKind::DocType => "doc-type",
             TokenKind::DocValue => "doc-value",
+            TokenKind::TermBlack => "term-black",
+            TokenKind::TermRed => "term-red",
+            TokenKind::TermGreen => "term-green",
+            TokenKind::TermYellow => "term-yellow",
+            TokenKind::TermBlue => "term-blue",
+            TokenKind::TermMagenta => "term-magenta",
+            TokenKind::TermCyan => "term-cyan",
+            TokenKind::TermWhite => "term-white",
+            TokenKind::TermBold => "term-bold",
+            TokenKind::TermReverse => "term-reverse",
         }
     }
 }
