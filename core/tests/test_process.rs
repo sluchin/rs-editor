@@ -91,3 +91,21 @@ fn test_bash_and_zsh_are_started_without_their_line_editors() {
         assert_eq!(finish(&mut state, name), format!("{flags}\n"));
     }
 }
+
+#[test]
+fn test_run_runs_a_command_line_and_keeps_the_input_mark_of_the_buffer() {
+    let dir = tempfile::tempdir().unwrap();
+    let directory = dir.path().to_str().unwrap();
+    let mut state = ProcessState::default();
+    state.set_input_mark("a", 2);
+    state
+        .run("a", directory, "echo one | tr a-z A-Z", None)
+        .unwrap();
+    assert_eq!(finish(&mut state, "a"), "ONE\n");
+    state.rename("a", "b");
+    assert_eq!(state.input_mark("a"), None);
+    assert_eq!(state.input_mark("b"), Some(2));
+    state.kill("b");
+    assert_eq!(state.input_mark("b"), None);
+    assert!(state.run("c", directory, "\0", None).is_err());
+}

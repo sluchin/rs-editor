@@ -1254,6 +1254,24 @@ impl<U: Host> EditorHost<U> {
                 ed.processes.start(&buffer, directory, program, wake)?;
                 return Ok(Some(Value::Nil));
             }
+            "eshell--start" => {
+                let (directory, line) = (text(op, args, 0)?, text(op, args, 1)?);
+                let buffer = ed.current_buffer_name().to_string();
+                let wake = ed.server.wake.clone();
+                ed.processes.run(&buffer, directory, line, wake)?;
+                return Ok(Some(Value::Nil));
+            }
+            "eshell--mark" => {
+                let mark = ed.processes.input_mark(ed.current_buffer_name());
+                let value = mark.map_or(Value::Boolean(false), |m| Value::Number(m as f64));
+                return Ok(Some(value));
+            }
+            "eshell--set-mark" => {
+                let mark = int(op, args, 0)?.max(0) as usize;
+                let buffer = ed.current_buffer_name().to_string();
+                ed.processes.set_input_mark(&buffer, mark);
+                return Ok(Some(Value::Nil));
+            }
             "shell--send" => {
                 let data = text(op, args, 0)?;
                 let buffer = ed.current_buffer_name().to_string();

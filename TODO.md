@@ -789,14 +789,15 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 #### 外のツールと大きなモード
 
 - [x] `M-x shell`: Emacs と同じく、`*shell*` バッファでシェルを動かす (`lisp/shell.scm`、`core/src/process.rs`)。端末の画面を使うプログラム (`vim`、`top`) は下のターミナルで動かす。色の表示、Tab の補完 (シェル側)、`M-&` などの非同期のシェルコマンドは無い。
-- [ ] `eshell`, `term`。
+- [x] `M-x eshell`: `*eshell*` バッファで動くシェル (`lisp/eshell.scm`)。組み込みは `cd` `pwd` `exit` `clear` `history` `which` で、Lisp の式と関数も実行する。違い: 外部のコマンドの行は `/bin/sh` に渡すので、パイプ、リダイレクト、ワイルドカードは sh の文法。`>>> #<buffer>`、`${...}`、`$(lisp)`、`alias`、`export`、Tab の補完は無い。`cd` 以外の組み込みは、パイプと `&&` につなげない。`clear` は前の出力を消す。
+- [ ] `term`。
 - [x] 綴り: `M-$` (ispell-word)、`ispell`、`ispell-region`、`ispell-buffer`、`ispell-change-dictionary`、`flyspell-mode`、`flyspell-prog-mode` (`lisp/ispell.scm`。`aspell`、`ispell`、`hunspell` のどれかを使う)。`flyspell-mode` は、入力が 1 秒止まるたびに新しい語を確かめる (Emacs は語を打ち終えるたび)。
 - [ ] `C-x *` (calc), `calendar`, `C-x m` (compose-mail), `eww`, `M-s M-w` (eww-search-words)。
 - [x] フレームを OS の別ウィンドウで開く (画面のアプリ。ターミナルは 1 度に 1 つのフレームを出す)。
 
 順序は次のとおり。
 
-1. `eshell` と `term`。
+1. `term`。
 2. `calendar`、`calc`、`compose-mail`、`eww`: それぞれ独立した Phase にする。
 
 #### 作りと画面の拡張

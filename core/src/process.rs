@@ -115,6 +115,8 @@ pub struct Output {
 #[derive(Debug, Default, Clone)]
 pub struct ProcessState {
     running: HashMap<String, Process>,
+    /// eshell のバッファの, 入力の始まりのマーカー.
+    input_marks: HashMap<String, usize>,
     /// シェルに足す環境変数.
     pub env: Vec<(String, String)>,
 }
@@ -134,6 +136,19 @@ fn command(program: String) -> (String, Vec<String>) {
     ];
     args.extend(flags.iter().map(|flag| (*flag).to_string()));
     ("/bin/sh".to_string(), args)
+}
+
+/// コマンドの行を動かすシェルと, その引数.
+#[cfg(unix)]
+fn command_line(line: &str) -> (String, Vec<String>) {
+    let script = format!("stty -echo -onlcr\n{line}");
+    ("/bin/sh".to_string(), vec!["-c".to_string(), script])
+}
+
+/// コマンドの行を動かすシェルと, その引数.
+#[cfg(not(unix))]
+fn command_line(line: &str) -> (String, Vec<String>) {
+    ("cmd".to_string(), vec!["/C".to_string(), line.to_string()])
 }
 
 /// 起動するシェルと, その引数.
@@ -168,6 +183,33 @@ impl ProcessState {
             program.to_string()
         };
         let (program, args) = command(program);
+        self.spawn(buffer, directory, program, args, wake)
+    }
+
+    /// `buffer` で, コマンドの行を `directory` で動かします (`M-x eshell`). 終わると, `take` が終了を返します.
+    ///
+    /// # Errors
+    ///
+    /// 起動できないとき.
+    pub fn run(
+        &mut self,
+        buffer: &str,
+        directory: &str,
+        line: &str,
+        wake: Option<Wake>,
+    ) -> Result<(), String> {
+        let (program, args) = command_line(line);
+        self.spawn(buffer, directory, program, args, wake)
+    }
+
+    fn spawn(
+        &mut self,
+        buffer: &str,
+        directory: &str,
+        program: String,
+        args: Vec<String>,
+        wake: Option<Wake>,
+    ) -> Result<(), String> {
         let mut env = vec![
             ("TERM".to_string(), "dumb".to_string()),
             ("PAGER".to_string(), "cat".to_string()),
@@ -237,6 +279,16 @@ impl ProcessState {
         }
     }
 
+    /// eshell の `buffer` の, 入力の始まりのマーカー.
+    pub fn input_mark(&self, buffer: &str) -> Option<usize> {
+        self.input_marks.get(buffer).copied()
+    }
+
+    /// eshell の `buffer` の, 入力の始まりのマーカーを決めます.
+    pub fn set_input_mark(&mut self, buffer: &str, mark: usize) {
+        self.input_marks.insert(buffer.to_string(), mark);
+    }
+
     /// シェルが動いているか.
     pub fn is_running(&self) -> bool {
         !self.running.is_empty()
@@ -272,6 +324,9 @@ impl ProcessState {
         if let Some(process) = self.running.remove(old) {
             self.running.insert(new.to_string(), process);
         }
+        if let Some(mark) = self.input_marks.remove(old) {
+            self.input_marks.insert(new.to_string(), mark);
+        }
     }
 
     /// `buffer` のシェルを終了させます (バッファを消すとき).
@@ -279,5 +334,6 @@ impl ProcessState {
         if let Some(process) = self.running.remove(buffer) {
             process.session.kill();
         }
+        self.input_marks.remove(buffer);
     }
 }

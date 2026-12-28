@@ -123,6 +123,9 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-352 | `M-x shell` | `sleep 100` RET、`C-c C-c`、`M-p`、`C-c C-u` | `C-c C-c` で割り込まれて、プロンプトが出る。`M-p` で前の入力が戻り、`C-c C-u` で消える |
 | IT-353 | `M-x shell` | `sleep 2; seq 40` RET の直後に `C-x 2` `C-x o` `C-x b *scratch*` RET | 選んでいないウィンドウの `*shell*` も、キーを押さなくても出力の終わりまで追いかける |
 | IT-354 | `M-x shell` | `C-c C-d` を押し、もう一度 `M-x shell` | `Process shell finished` と出る。呼び直すと、同じバッファで新しいシェルが起動する |
+| IT-355 | ファイルを開き、`M-x eshell` | `cd ..` RET、`pwd` RET、`ls \| head` RET、`(+ 1 2)` RET を打つ | `*eshell*` バッファが `ディレクトリ $` の形のプロンプトで開く。モード行は `(EShell)`。移った先のディレクトリと一覧が出て、式の値の `3` が出る |
+| IT-356 | `M-x eshell` | `sleep 100` RET、`C-c C-c`、続けて `find-file` とファイル名を打って RET | 割り込まれてプロンプトが出る。ファイルが開く |
+| IT-357 | `M-x eshell` | `cat` RET、`abc` RET、`C-c C-d`、`exit` RET | `abc` が返り、プロンプトが出る。`exit` でバッファが消える |
 | IT-180 | Rust のファイルを開く (`fn` を含む) | `M-g i` を押して、`fn` の名前の途中まで打って Tab、RET | 補完の候補は、ファイルの `fn` `struct` `enum` `trait` `mod` `type` の名前。選ぶと、その行の先頭の文字に移る。元の位置は、`C-u C-SPC` で戻れる |
 | IT-181 | `M-x eldoc-mode` を入れ、`*scratch*` で `(string-join` と打つ | 続けて空白を打つ。`)` で閉じて、外へ出る | 呼び出しの中で、エコー領域に `(string-join ...)` の使い方が出る。外に出ると出ない。`M-x eldoc-mode` で止まる |
 | IT-182 | `M-x ielm` | `(+ 1 2)` RET、`(car 5)` RET、`M-p` | `*ielm*` に出て、プロンプト (`ELISP>`) の後の式が評価されて、値が次の行に出る。失敗は `***` で始まる行に出る。`M-p` で、前の入力が戻る |

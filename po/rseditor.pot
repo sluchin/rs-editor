@@ -3315,6 +3315,156 @@ msgctxt "function:emoji-recent"
 msgid "Insert one of the emoji inserted last."
 msgstr ""
 
+#: lisp/eshell.scm
+msgctxt "variable:eshell-prompt-regexp"
+msgid "Regexp matching the prompt, removed from an old line that is sent again."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "variable:eshell-input-history"
+msgid "The lines that were entered in Eshell, the newest first."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--input-mark"
+msgid "Return the marker where the input of the current buffer starts."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--directory"
+msgid "Return the directory of the current Eshell buffer."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--current-directory"
+msgid "Return the directory of the buffer as an absolute name without the trailing slash."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--abbreviate"
+msgid "Return the directory DIR with the home directory written as ~."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--emit"
+msgid "Insert TEXT at the end of the buffer, and start the input after it."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--split"
+msgid "Split LINE at the first SEPARATOR outside quotes.  Return (BEFORE AFTER), or #f."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--variable-end"
+msgid "Return the end of the variable name that starts at I in LINE."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--words"
+msgid "Split LINE into words, removing quotes and expanding variables and a leading ~."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--executable"
+msgid "Return the file that the command NAME runs, or #f."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--function"
+msgid "Return the Lisp function or command named NAME, or #f."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--external?"
+msgid "Non-nil if LINE is run by the system shell."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--cd"
+msgid "Change the directory as `cd' with ARGUMENTS does.  Return #f if it failed."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--builtin"
+msgid "Run the built-in command NAME with ARGUMENTS."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--print"
+msgid "Show the VALUE of a Lisp expression; strings as they are, and nothing for no value."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--lisp"
+msgid "Call THUNK and show its value or its error, in the Eshell buffer it was called from."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--start-external"
+msgid "Run LINE with the system shell, putting its output into the buffer."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--run"
+msgid "Run the commands of LINE, then show the prompt unless an external command is running."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--insert-output"
+msgid "Insert OUTPUT of the running command before the input; EXITED means that it has finished."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-send-input"
+msgid ""
+"Run the input after the prompt, or send it to the running command.\n"
+"On an earlier line, enter that line again without its prompt.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-previous-input"
+msgid ""
+"Replace the input with the previous line of the history.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-next-input"
+msgid ""
+"Replace the input with the next line of the history.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-beginning-of-line"
+msgid ""
+"Move to the beginning of the line, or to the start of the input if point is in it.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-kill-input"
+msgid ""
+"Kill the input after the prompt.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--buffer-name"
+msgid "Return the name of the Eshell buffer, chosen by ARGS or the prefix argument."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell"
+msgid ""
+"Create or visit the Eshell buffer *eshell*, a shell written in Lisp.\n"
+"It runs its own commands, Lisp expressions and functions, and external commands.\n"
+"With a prefix argument, start a new session; a numeric one chooses *eshell*<N>.\n"
+"ARGS is optionally the buffer name."
+msgstr ""
+
 #: lisp/etags.scm
 msgctxt "variable:tags-file-name"
 msgid "The tags file that `xref-find-definitions' looks in, or #f."
@@ -18196,6 +18346,10 @@ msgstr ""
 msgid "No recent emoji"
 msgstr ""
 
+#: lisp/eshell.scm
+msgid "Current buffer is not an Eshell buffer"
+msgstr ""
+
 #: lisp/etags.scm
 msgid "Visit tags table (default TAGS): "
 msgstr ""
@@ -21113,6 +21267,30 @@ msgid ""
 "Return #t if a test named NAME is defined.\n"
 "\n"
 "(ert-test-boundp NAME)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:eshell--mark"
+msgid ""
+"Return the marker where the input of the current Eshell buffer starts, or #f.\n"
+"\n"
+"(eshell--mark)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:eshell--set-mark"
+msgid ""
+"Set the marker where the input of the current Eshell buffer starts.\n"
+"\n"
+"(eshell--set-mark MARKER)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:eshell--start"
+msgid ""
+"Run COMMAND-LINE with the system shell in DIRECTORY, for the current Eshell buffer.\n"
+"\n"
+"(eshell--start DIRECTORY COMMAND-LINE)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

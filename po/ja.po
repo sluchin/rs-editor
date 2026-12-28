@@ -3957,6 +3957,171 @@ msgctxt "function:emoji-recent"
 msgid "Insert one of the emoji inserted last."
 msgstr "最近入れた絵文字から 1 つを入れる."
 
+#: lisp/eshell.scm
+msgctxt "variable:eshell-prompt-regexp"
+msgid "Regexp matching the prompt, removed from an old line that is sent again."
+msgstr "もう一度送る古い行から取り除く、プロンプトに合う正規表現。"
+
+#: lisp/eshell.scm
+msgctxt "variable:eshell-input-history"
+msgid "The lines that were entered in Eshell, the newest first."
+msgstr "Eshell に打った行。新しい順。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--input-mark"
+msgid "Return the marker where the input of the current buffer starts."
+msgstr "今のバッファの、入力が始まるマーカーを返す。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--directory"
+msgid "Return the directory of the current Eshell buffer."
+msgstr "今の Eshell のバッファのディレクトリを返す。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--current-directory"
+msgid "Return the directory of the buffer as an absolute name without the trailing slash."
+msgstr "バッファのディレクトリを、末尾の / の無い絶対パスで返す。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--abbreviate"
+msgid "Return the directory DIR with the home directory written as ~."
+msgstr "ディレクトリ DIR を、ホームディレクトリを ~ にして返す。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--emit"
+msgid "Insert TEXT at the end of the buffer, and start the input after it."
+msgstr "TEXT をバッファの終わりに挿入して、その後ろから入力を始める。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--split"
+msgid "Split LINE at the first SEPARATOR outside quotes.  Return (BEFORE AFTER), or #f."
+msgstr "LINE を、引用符の外の最初の SEPARATOR で分ける。(前 後) か #f を返す。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--variable-end"
+msgid "Return the end of the variable name that starts at I in LINE."
+msgstr "LINE の I から始まる変数の名前の終わりを返す。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--words"
+msgid "Split LINE into words, removing quotes and expanding variables and a leading ~."
+msgstr "LINE を語に分け、引用符を外し、変数と先頭の ~ を展開する。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--executable"
+msgid "Return the file that the command NAME runs, or #f."
+msgstr "コマンド NAME が実行するファイルか #f を返す。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--function"
+msgid "Return the Lisp function or command named NAME, or #f."
+msgstr "NAME という名前の Lisp の関数かコマンドか、#f を返す。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--external?"
+msgid "Non-nil if LINE is run by the system shell."
+msgstr "LINE をシステムのシェルで実行するなら非 nil。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--cd"
+msgid "Change the directory as `cd' with ARGUMENTS does.  Return #f if it failed."
+msgstr "`cd' と同じように、ARGUMENTS でディレクトリを変える。失敗したら #f を返す。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--builtin"
+msgid "Run the built-in command NAME with ARGUMENTS."
+msgstr "組み込みのコマンド NAME を ARGUMENTS で実行する。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--print"
+msgid "Show the VALUE of a Lisp expression; strings as they are, and nothing for no value."
+msgstr "Lisp の式の値 VALUE を出す。文字列はそのまま、値が無ければ何も出さない。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--lisp"
+msgid "Call THUNK and show its value or its error, in the Eshell buffer it was called from."
+msgstr "THUNK を呼び、値かエラーを、呼んだ Eshell のバッファに出す。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--start-external"
+msgid "Run LINE with the system shell, putting its output into the buffer."
+msgstr "LINE をシステムのシェルで実行し、出力をバッファに入れる。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--run"
+msgid "Run the commands of LINE, then show the prompt unless an external command is running."
+msgstr "LINE のコマンドを実行し、外部のコマンドが動いていなければプロンプトを出す。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--insert-output"
+msgid "Insert OUTPUT of the running command before the input; EXITED means that it has finished."
+msgstr "実行中のコマンドの出力 OUTPUT を入力の前に挿入する。EXITED は終了したこと。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-send-input"
+msgid ""
+"Run the input after the prompt, or send it to the running command.\n"
+"On an earlier line, enter that line again without its prompt.\n"
+"ARGS is ignored."
+msgstr ""
+"プロンプトの後ろの入力を実行するか、実行中のコマンドに送る。\n"
+"前の行では、その行をプロンプトを除いてもう一度実行する。\n"
+"ARGS は使わない。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-previous-input"
+msgid ""
+"Replace the input with the previous line of the history.\n"
+"ARGS is ignored."
+msgstr ""
+"入力を、履歴の 1 つ前の行に置き換える。\n"
+"ARGS は使わない。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-next-input"
+msgid ""
+"Replace the input with the next line of the history.\n"
+"ARGS is ignored."
+msgstr ""
+"入力を、履歴の 1 つ後の行に置き換える。\n"
+"ARGS は使わない。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-beginning-of-line"
+msgid ""
+"Move to the beginning of the line, or to the start of the input if point is in it.\n"
+"ARGS is ignored."
+msgstr ""
+"行の始めに移る。ポイントが入力の中なら、入力の始めに移る。\n"
+"ARGS は使わない。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell-kill-input"
+msgid ""
+"Kill the input after the prompt.\n"
+"ARGS is ignored."
+msgstr ""
+"プロンプトの後ろの入力をキルする。\n"
+"ARGS は使わない。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--buffer-name"
+msgid "Return the name of the Eshell buffer, chosen by ARGS or the prefix argument."
+msgstr "ARGS か前置引数で選んだ、Eshell のバッファの名前を返す。"
+
+#: lisp/eshell.scm
+msgctxt "function:eshell"
+msgid ""
+"Create or visit the Eshell buffer *eshell*, a shell written in Lisp.\n"
+"It runs its own commands, Lisp expressions and functions, and external commands.\n"
+"With a prefix argument, start a new session; a numeric one chooses *eshell*<N>.\n"
+"ARGS is optionally the buffer name."
+msgstr ""
+"Lisp で書いたシェルの Eshell のバッファ *eshell* を作るか、表示する。\n"
+"自分のコマンド、Lisp の式と関数、外部のコマンドを実行する。\n"
+"前置引数があれば新しいセッションを始める。数の引数は *eshell*<N> を選ぶ。\n"
+"ARGS は、省けるバッファの名前。"
+
 #: lisp/etags.scm
 msgctxt "variable:tags-file-name"
 msgid "The tags file that `xref-find-definitions' looks in, or #f."
@@ -21295,6 +21460,10 @@ msgstr "%s という絵文字はありません"
 msgid "No recent emoji"
 msgstr "最近の絵文字はありません"
 
+#: lisp/eshell.scm
+msgid "Current buffer is not an Eshell buffer"
+msgstr "今のバッファは Eshell のバッファではありません"
+
 #: lisp/etags.scm
 msgid "Visit tags table (default TAGS): "
 msgstr "使うタグの表 (既定は TAGS): "
@@ -24374,6 +24543,39 @@ msgstr ""
 "名前が NAME のテストがあれば #t を返す.\n"
 "\n"
 "(ert-test-boundp NAME)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:eshell--mark"
+msgid ""
+"Return the marker where the input of the current Eshell buffer starts, or #f.\n"
+"\n"
+"(eshell--mark)"
+msgstr ""
+"今の Eshell のバッファの、入力が始まるマーカーか #f を返す。\n"
+"\n"
+"(eshell--mark)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:eshell--set-mark"
+msgid ""
+"Set the marker where the input of the current Eshell buffer starts.\n"
+"\n"
+"(eshell--set-mark MARKER)"
+msgstr ""
+"今の Eshell のバッファの、入力が始まるマーカーを決める。\n"
+"\n"
+"(eshell--set-mark MARKER)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:eshell--start"
+msgid ""
+"Run COMMAND-LINE with the system shell in DIRECTORY, for the current Eshell buffer.\n"
+"\n"
+"(eshell--start DIRECTORY COMMAND-LINE)"
+msgstr ""
+"今の Eshell のバッファのために、COMMAND-LINE を DIRECTORY でシステムのシェルに実行させる。\n"
+"\n"
+"(eshell--start DIRECTORY COMMAND-LINE)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:eval"

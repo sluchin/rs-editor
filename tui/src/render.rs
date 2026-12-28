@@ -415,7 +415,7 @@ pub fn render_with(
         let point_visual = visual_line(buffer, point_start);
         let is_selected = rect.id == selected;
         // shell の出力は, 選んでいないウィンドウでも追いかける
-        if is_selected || buffer.mode_info().name == "Shell" {
+        if is_selected || matches!(buffer.mode_info().name.as_str(), "Shell" | "EShell") {
             // カーソルの行が見えるように, 一番上の行を直す
             *top = visual_start(buffer, (*top).min(point_start));
             let (in_line, _) = cursor_cell(&point_visual, wrap_width);

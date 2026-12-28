@@ -140,7 +140,9 @@ ARGS is ignored."
   (let ((pending (shell--read)))
     (for-each (lambda (entry)
                 (with-current-buffer (car entry)
-                  (apply shell--insert-output (cdr entry))))
+                  (if (equal? (major-mode-name) 'eshell-mode)
+                      (apply eshell--insert-output (cddr entry))
+                      (apply shell--insert-output (cdr entry)))))
               pending)
     (length pending)))
 
