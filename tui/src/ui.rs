@@ -39,6 +39,8 @@ pub struct UiState {
     pub macro_loop: Vec<String>,
     /// 今のキーが, キーボードマクロから来たものか.
     pub executing_macro: bool,
+    /// マクロを止めているか (`C-u C-x q` の再帰編集. キーは画面から読み, マクロに覚えない).
+    pub macro_suspended: bool,
     /// 画面から読んだ最近のキー (古いものから. `view-lossage` に使う).
     pub recent_keys: VecDeque<String>,
     /// ミニバッファの入力の履歴 (履歴の名前ごと. 新しい順).
@@ -53,6 +55,9 @@ const RECENT_KEYS_MAX: usize = 300;
 impl UiState {
     /// 打ったことにするキーを 1 つ取ります (繰り返すマクロは, 尽きたら始めから).
     pub fn pop_macro_key(&mut self) -> Option<String> {
+        if self.macro_suspended {
+            return None;
+        }
         // 打ったことにするキーが残っている間は, キーを押したか確かめる (`C-g` で止める. Emacs は `quit`)
         if (!self.macro_keys.is_empty() || !self.macro_loop.is_empty()) && self.screen.interrupted()
         {
@@ -169,7 +174,7 @@ impl UiHost {
     /// キーを読みます. 入力が終わっていたら失敗にする.
     fn read_key(&self) -> Result<String, Error> {
         let (key, from_screen) = next_key(&self.state).ok_or_else(|| Error::bare("quit"))?;
-        if from_screen {
+        if from_screen && !self.state().macro_suspended {
             // 画面から読んだキーは, マクロを覚えているなら覚える
             self.editor.lock_recover().kbd_macro.record(&key);
         }
@@ -546,7 +551,19 @@ impl Host for UiHost {
                 }
                 Ok(Value::Nil)
             }
-            "executing-kbd-macro-p" => Ok(Value::Boolean(self.state().executing_macro)),
+            "executing-kbd-macro-p" => {
+                let state = self.state();
+                Ok(Value::Boolean(
+                    state.executing_macro && !state.macro_suspended,
+                ))
+            }
+            "kbd-macro--suspend" => {
+                let flag = args.first().is_some_and(Value::is_true);
+                Ok(Value::Boolean(std::mem::replace(
+                    &mut self.state().macro_suspended,
+                    flag,
+                )))
+            }
             // マクロの途中で, 続けるか聞く (キーは, マクロからでなく, 画面から読む). `y` と SPC 以外は, マクロを止める
             "kbd-macro--ask" => {
                 self.state().message = String::new();

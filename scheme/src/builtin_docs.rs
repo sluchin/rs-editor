@@ -124,6 +124,7 @@ pub static DOCS: &[(&str, &str)] = &[
     ("integer?", "Return #t if OBJECT is an integer.\n\n(integer? OBJECT)"),
     ("invisible-p", "Return true if the character at POSITION is invisible (it has the `invisible' text property, or was hidden by `outline-flag-region').\n\n(invisible-p POSITION)"),
     ("kbd-macro--ask", "Ask whether the keyboard macro being executed goes on, reading a key from the keyboard (not from the macro).\nReturn #t for `y' or SPC; any other key stops the macro and returns #f.\n\n(kbd-macro--ask PROMPT)"),
+    ("kbd-macro--suspend", "Suspend the keyboard macro while FLAG is true: keys are read from the keyboard, not from the macro\nbeing executed, and they are not recorded in the macro being defined. `executing-kbd-macro-p' returns #f\nmeanwhile. Return the previous FLAG.\n\n(kbd-macro--suspend FLAG)"),
     ("kbd-macro-defining-p", "Return #t while a keyboard macro is being defined.\n\n(kbd-macro-defining-p)"),
     ("kbd-macro-last", "Return the keys of the last keyboard macro.\n\n(kbd-macro-last)"),
     ("key-binding", "Return the binding for command KEY in current keymaps.\n\n(key-binding key [accept-default] [no-remap])\n\nUnlike Emacs, the argument POSITION is not supported."),

@@ -796,6 +796,41 @@ fn test_kbd_macro_query_reads_the_keyboard_and_stops_the_macro() {
 }
 
 #[test]
+fn test_kbd_macro_query_with_prefix_enters_a_recursive_edit() {
+    let (mut session, front) = setup();
+    let answer = |keys: &str| {
+        for key in keys.split(' ') {
+            front
+                .answers
+                .lock()
+                .unwrap()
+                .push_back(Value::String(key.into()));
+        }
+    };
+    session.eval("(erase-buffer)").unwrap();
+    // 覚えている間の C-u C-x q は, 再帰編集に入る. その間のキー (Z) は, マクロに入れない
+    answer("Z C-M-c");
+    key(&mut session, "C-x ( a C-u C-x q b C-x )");
+    assert_eq!(text(&session), "aZb");
+    assert_eq!(
+        session.eval("(kbd-macro-last)").unwrap(),
+        "(\"a\" \"C-u\" \"C-x\" \"q\" \"b\")"
+    );
+    // 動かすと, 再帰編集でキーを画面から読み, C-M-c で続ける. C-] は, マクロを止める
+    answer("Y C-M-c");
+    key(&mut session, "C-x e");
+    answer("W C-]");
+    key(&mut session, "C-x e");
+    assert_eq!(text(&session), "aZbaYbaW");
+    assert_eq!(
+        session
+            .eval("(list (kbd-macro--suspend #t) (executing-kbd-macro-p) (kbd-macro--suspend #f))")
+            .unwrap(),
+        "(#f #f #t)"
+    );
+}
+
+#[test]
 fn test_tabs_are_closed_by_number() {
     let (mut session, front) = setup();
     key(&mut session, "C-x t 2");

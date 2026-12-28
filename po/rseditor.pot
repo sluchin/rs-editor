@@ -7697,12 +7697,23 @@ msgid ""
 msgstr ""
 
 #: lisp/kmacro.scm
+msgctxt "function:kmacro--recursive-edit"
+msgid ""
+"Enter a recursive edit with the keyboard macro suspended.\n"
+"Keys are read from the keyboard, not from the macro being executed, and they are not recorded in\n"
+"the macro being defined."
+msgstr ""
+
+#: lisp/kmacro.scm
 msgctxt "function:kbd-macro-query"
 msgid ""
 "Query user during kbd macro execution.\n"
-"While a keyboard macro is being defined, this only records the key; when the macro runs, it asks\n"
-"whether to go on: `y' or SPC goes on, any other key stops the macro.\n"
-"With a prefix argument while defining, Emacs enters a recursive edit; that is not supported here.\n"
+"With prefix argument, enters recursive edit, reading keyboard\n"
+"commands even within a kbd macro.  You can give different commands\n"
+"each time the macro executes; C-M-c exits the recursive edit and\n"
+"the macro goes on, C-] stops the macro.\n"
+"Without prefix argument, this only records the key while the macro is defined; when the macro\n"
+"runs, it asks whether to go on: `y' or SPC goes on, any other key stops the macro.\n"
 "ARGS is ignored."
 msgstr ""
 
@@ -18845,10 +18856,6 @@ msgid "Bound %s to %s"
 msgstr ""
 
 #: lisp/kmacro.scm
-msgid "A recursive edit is not supported"
-msgstr ""
-
-#: lisp/kmacro.scm
 msgid "Not defining or executing kbd macro"
 msgstr ""
 
@@ -21372,6 +21379,16 @@ msgid ""
 "Return #t for `y' or SPC; any other key stops the macro and returns #f.\n"
 "\n"
 "(kbd-macro--ask PROMPT)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:kbd-macro--suspend"
+msgid ""
+"Suspend the keyboard macro while FLAG is true: keys are read from the keyboard, not from the macro\n"
+"being executed, and they are not recorded in the macro being defined. `executing-kbd-macro-p' returns #f\n"
+"meanwhile. Return the previous FLAG.\n"
+"\n"
+"(kbd-macro--suspend FLAG)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

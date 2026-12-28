@@ -783,6 +783,28 @@ fn test_keyboard_macro_records_the_keys_read_by_commands() {
 }
 
 #[test]
+fn test_kbd_macro_query_with_prefix_enters_a_recursive_edit() {
+    let mut fx = Fixture::new();
+    // 覚えている間の C-u C-x q は, 再帰編集に入る. その間のキー (Z) は, マクロに入れない
+    fx.feed("C-x ( a C-u C-x q Z C-M-c b C-x )");
+    // 動かすと, 再帰編集でキーを画面から読み, C-M-c で続ける. C-] は, マクロを止める
+    fx.feed("C-x e Y C-M-c C-x e W C-]");
+    fx.app.run();
+    assert_eq!(fx.text(), "aZbaYbaW");
+    assert_eq!(
+        fx.app.eval("(kbd-macro-last)").unwrap(),
+        "(\"a\" \"C-u\" \"C-x\" \"q\" \"b\")"
+    );
+    // 再帰編集の間は, マクロを動かしていないことにする
+    assert_eq!(
+        fx.app
+            .eval("(list (kbd-macro--suspend #t) (executing-kbd-macro-p) (kbd-macro--suspend #f))")
+            .unwrap(),
+        "(#f #f #t)"
+    );
+}
+
+#[test]
 fn test_flush_macro_runs_the_queued_keys() {
     let mut fx = Fixture::new();
     fx.feed("C-x ( q C-x )");

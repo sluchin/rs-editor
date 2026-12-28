@@ -13,7 +13,7 @@
 use rseditor_core::error::Error;
 use std::collections::VecDeque;
 use std::io::{BufRead, Write};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 
 use crate::history::{HistoryArgs, Navigator};
@@ -55,6 +55,10 @@ struct BatchUi {
     keys: Mutex<VecDeque<String>>,
     /// キーのコマンドが失敗したか (失敗したら後のキーは捨てる).
     stopped: AtomicBool,
+    /// 動かしているマクロの数 (`execute-kbd-macro` の入れ子).
+    executing: AtomicUsize,
+    /// マクロを止めているか (`C-u C-x q` の再帰編集. キーは標準入力から読む).
+    suspended: AtomicBool,
     /// キーのコマンドが失敗したときの, エラーの文.
     error: Mutex<Option<String>>,
     /// キーを処理するコマンドループ.
@@ -169,6 +173,7 @@ impl BatchUi {
             .global()
             .define("executing-kbd-macro", Value::Boolean(true));
         commands.host().editor().executing_kbd_macro = true;
+        self.executing.fetch_add(1, Ordering::Relaxed);
         // 入れ子のマクロが, 外側の残りのキーを読まないように, 自分のキーが尽きるまで
         let base = self.keys.lock_recover().len();
         let mut round = 0;
@@ -192,6 +197,7 @@ impl BatchUi {
             }
         }
         commands.host().editor().executing_kbd_macro = false;
+        self.executing.fetch_sub(1, Ordering::Relaxed);
         commands
             .evaluator()
             .global()
@@ -248,7 +254,11 @@ impl Host for BatchUi {
                 }
             },
             "read-key" => {
-                let typed = self.keys.lock_recover().pop_front();
+                let typed = if self.suspended.load(Ordering::Relaxed) {
+                    None
+                } else {
+                    self.keys.lock_recover().pop_front()
+                };
                 match typed {
                     Some(key) => Ok(Value::String(read_key_name(&key))),
                     None => {
@@ -261,6 +271,14 @@ impl Host for BatchUi {
             }
             // バッチモードには, 聞く相手が居ないので, 続ける
             "kbd-macro--ask" => Ok(Value::Boolean(true)),
+            "executing-kbd-macro-p" => Ok(Value::Boolean(
+                self.executing.load(Ordering::Relaxed) > 0
+                    && !self.suspended.load(Ordering::Relaxed),
+            )),
+            "kbd-macro--suspend" => {
+                let flag = args.first().is_some_and(Value::is_true);
+                Ok(Value::Boolean(self.suspended.swap(flag, Ordering::Relaxed)))
+            }
             "execute-kbd-macro" => {
                 let count = match args.get(1) {
                     Some(Value::Number(n)) => *n as usize,
@@ -425,6 +443,8 @@ pub fn run(args: &[String], io: Io) -> i32 {
         exit: exit.clone(),
         keys: Mutex::new(VecDeque::new()),
         stopped: AtomicBool::new(false),
+        executing: AtomicUsize::new(0),
+        suspended: AtomicBool::new(false),
         error: Mutex::new(None),
         commands: Mutex::new(Weak::new()),
         failure: failure.clone(),

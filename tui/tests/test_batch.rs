@@ -515,6 +515,17 @@ fn test_kbd_macro_ask_goes_on_in_batch_mode() {
 }
 
 #[test]
+fn test_kbd_macro_suspend_reads_the_standard_input() {
+    // マクロを動かしている間だけ, executing-kbd-macro-p は t. 止めている間は, キーを標準入力から読む
+    let code = concat!(
+        "(begin (define-command (show) (princ (executing-kbd-macro-p))) (local-set-key \"C-c a\" 'show)",
+        " (execute-kbd-macro (kbd \"C-c a\"))",
+        " (princ (list (kbd-macro--suspend #t) (executing-kbd-macro-p) (read-key) (kbd-macro--suspend #f))))",
+    );
+    assert_eq!(out_of(code, "Z\n"), "t(nil nil Z t)");
+}
+
+#[test]
 fn test_substitute_command_keys_uses_the_keymap() {
     let (status, out, err) = batch(
         &[

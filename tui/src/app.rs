@@ -48,6 +48,7 @@ impl App {
             macro_keys: Default::default(),
             macro_loop: Vec::new(),
             executing_macro: false,
+            macro_suspended: false,
             recent_keys: VecDeque::new(),
             histories: BTreeMap::new(),
             history_regexp: String::new(),

@@ -156,17 +156,29 @@ ARGS is optionally the start and the end."
         (execute-kbd-macro keys 1)))
   #f)
 
+(define (kmacro--recursive-edit)
+  "Enter a recursive edit with the keyboard macro suspended.
+Keys are read from the keyboard, not from the macro being executed, and they are not recorded in
+the macro being defined."
+  (let ((before (kbd-macro--suspend #t)))
+    (unwind-protect
+        (recursive-edit)
+      (kbd-macro--suspend before))))
+
 (define-command (kbd-macro-query . args)
   "Query user during kbd macro execution.
-While a keyboard macro is being defined, this only records the key; when the macro runs, it asks
-whether to go on: `y' or SPC goes on, any other key stops the macro.
-With a prefix argument while defining, Emacs enters a recursive edit; that is not supported here.
+With prefix argument, enters recursive edit, reading keyboard
+commands even within a kbd macro.  You can give different commands
+each time the macro executes; C-M-c exits the recursive edit and
+the macro goes on, C-] stops the macro.
+Without prefix argument, this only records the key while the macro is defined; when the macro
+runs, it asks whether to go on: `y' or SPC goes on, any other key stops the macro.
 ARGS is ignored."
-  (cond ((executing-kbd-macro-p)
-         (kbd-macro--ask "Proceed with macro? (y or SPC to go on, anything else stops) "))
-        ((kbd-macro-defining-p)
-         (if (current-prefix-arg) (error "A recursive edit is not supported")))
-        (else (error "Not defining or executing kbd macro")))
+  (cond ((not (or (executing-kbd-macro-p) (kbd-macro-defining-p)))
+         (error "Not defining or executing kbd macro"))
+        ((current-prefix-arg) (kmacro--recursive-edit))
+        ((executing-kbd-macro-p)
+         (kbd-macro--ask "Proceed with macro? (y or SPC to go on, anything else stops) ")))
   #f)
 
 (define kmacro--edit-header

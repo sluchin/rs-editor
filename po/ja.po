@@ -8913,18 +8913,33 @@ msgstr ""
 "ARGS は省略でき, 始まり, 終わりを, この順に渡す."
 
 #: lisp/kmacro.scm
+msgctxt "function:kmacro--recursive-edit"
+msgid ""
+"Enter a recursive edit with the keyboard macro suspended.\n"
+"Keys are read from the keyboard, not from the macro being executed, and they are not recorded in\n"
+"the macro being defined."
+msgstr ""
+"キーボードマクロを止めて, 再帰編集に入る.\n"
+"キーは, 動かしているマクロからでなく, キーボードから読み, 覚えているマクロに入れない."
+
+#: lisp/kmacro.scm
 msgctxt "function:kbd-macro-query"
 msgid ""
 "Query user during kbd macro execution.\n"
-"While a keyboard macro is being defined, this only records the key; when the macro runs, it asks\n"
-"whether to go on: `y' or SPC goes on, any other key stops the macro.\n"
-"With a prefix argument while defining, Emacs enters a recursive edit; that is not supported here.\n"
+"With prefix argument, enters recursive edit, reading keyboard\n"
+"commands even within a kbd macro.  You can give different commands\n"
+"each time the macro executes; C-M-c exits the recursive edit and\n"
+"the macro goes on, C-] stops the macro.\n"
+"Without prefix argument, this only records the key while the macro is defined; when the macro\n"
+"runs, it asks whether to go on: `y' or SPC goes on, any other key stops the macro.\n"
 "ARGS is ignored."
 msgstr ""
 "キーボードマクロの実行中に, 利用者に聞く.\n"
-"マクロを覚えているあいだは, キーを覚えるだけ. 動かしているときは, 続けるか聞く:\n"
-"`y' か SPC なら続け, ほかのキーならマクロを止める.\n"
-"覚えているあいだの前置引数は, Emacs では再帰編集に入るが, ここでは使えない.\n"
+"前置引数があれば, 再帰編集に入り, マクロの中でもキーボードからコマンドを読む.\n"
+"マクロを動かすたびに, 違うコマンドを打てる. C-M-c で再帰編集を抜けてマクロを続け,\n"
+"C-] でマクロを止める.\n"
+"前置引数が無ければ, マクロを覚えているあいだは, キーを覚えるだけ. 動かしているときは,\n"
+"続けるか聞く: `y' か SPC なら続け, ほかのキーならマクロを止める.\n"
 "ARGS は使わない."
 
 #: lisp/kmacro.scm
@@ -21919,10 +21934,6 @@ msgid "Bound %s to %s"
 msgstr "%s を %s に割り当てました"
 
 #: lisp/kmacro.scm
-msgid "A recursive edit is not supported"
-msgstr "再帰編集には対応していません"
-
-#: lisp/kmacro.scm
 msgid "Not defining or executing kbd macro"
 msgstr "キーボードマクロを定義中でも実行中でもありません"
 
@@ -24763,6 +24774,21 @@ msgstr ""
 "`y' か SPC なら #t を返し、ほかのキーならマクロを止めて #f を返します。\n"
 "\n"
 "(kbd-macro--ask PROMPT)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:kbd-macro--suspend"
+msgid ""
+"Suspend the keyboard macro while FLAG is true: keys are read from the keyboard, not from the macro\n"
+"being executed, and they are not recorded in the macro being defined. `executing-kbd-macro-p' returns #f\n"
+"meanwhile. Return the previous FLAG.\n"
+"\n"
+"(kbd-macro--suspend FLAG)"
+msgstr ""
+"FLAG が真のあいだ, キーボードマクロを止める: キーは, 動かしているマクロからでなく,\n"
+"キーボードから読み, 覚えているマクロに入れない. そのあいだ, `executing-kbd-macro-p' は #f を返す.\n"
+"前の FLAG を返す.\n"
+"\n"
+"(kbd-macro--suspend FLAG)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:kbd-macro-defining-p"

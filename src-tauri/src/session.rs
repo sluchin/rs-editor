@@ -186,6 +186,8 @@ struct State {
     macro_loop: Vec<String>,
     /// 今のキーが, キーボードマクロから来たものか.
     executing_macro: bool,
+    /// マクロを止めているか (`C-u C-x q` の再帰編集. キーは画面から読み, マクロに覚えない).
+    macro_suspended: bool,
     /// フレームの名前ごとの, ウィンドウの見えている行の数.
     heights: HashMap<String, Vec<(usize, usize)>>,
     /// 選んでいないフレームに, 前に送った描く内容 (同じなら送らない).
@@ -314,6 +316,9 @@ impl<F: Front> SessionUi<F> {
     /// 打ったことにするキーが残っている間に `C-g` を押したら, マクロを止めて `None` を返します.
     fn pop_macro_key(&self) -> Option<String> {
         let mut state = self.state();
+        if state.macro_suspended {
+            return None;
+        }
         if (!state.macro_keys.is_empty() || !state.macro_loop.is_empty())
             && self.front.interrupted()
         {
@@ -476,7 +481,9 @@ impl<F: Front> Host for SessionUi<F> {
                         self.send_frame();
                         let key = text(&[self.front.request(op, args)?], 0);
                         self.note_key(&key);
-                        self.editor.lock_recover().kbd_macro.record(&key);
+                        if !self.state().macro_suspended {
+                            self.editor.lock_recover().kbd_macro.record(&key);
+                        }
                         key
                     }
                 };
@@ -513,7 +520,18 @@ impl<F: Front> Host for SessionUi<F> {
                 }
                 Ok(Value::Nil)
             }
-            "executing-kbd-macro-p" => Ok(Value::Boolean(self.state().executing_macro)),
+            "executing-kbd-macro-p" => {
+                let state = self.state();
+                let executing = state.executing_macro && !state.macro_suspended;
+                Ok(Value::Boolean(executing))
+            }
+            "kbd-macro--suspend" => {
+                let flag = args.first().is_some_and(Value::is_true);
+                Ok(Value::Boolean(std::mem::replace(
+                    &mut self.state().macro_suspended,
+                    flag,
+                )))
+            }
             // マクロの途中で, 続けるか聞く (キーは, マクロからでなく, 画面から読む). `y` と SPC 以外は, マクロを止める
             "kbd-macro--ask" => {
                 self.send_frame();
