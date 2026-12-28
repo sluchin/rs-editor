@@ -369,6 +369,8 @@ fn test_wdired_changes_the_permissions_when_allowed() {
     let (mut fx, dir) = setup("perms");
     std::fs::set_permissions(dir.join("a.txt"), std::fs::Permissions::from_mode(0o644)).unwrap();
     std::fs::set_permissions(dir.join("b.txt"), std::fs::Permissions::from_mode(0o640)).unwrap();
+    // 作った時の権限は umask で変わるので, 一覧を読み直す
+    fx.app.eval("(revert-buffer)").unwrap();
     fx.app
         .eval("(set! wdired-allow-to-change-permissions #t)")
         .unwrap();

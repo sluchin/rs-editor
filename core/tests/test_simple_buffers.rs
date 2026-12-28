@@ -382,6 +382,11 @@ fn test_shell_quote_argument_and_list_directory() {
     let dir = tempdir().unwrap();
     fs::write(dir.path().join("one.txt"), "1").unwrap();
     fs::write(dir.path().join("two.rs"), "22").unwrap();
+    // 作った時の権限は umask で変わるので, 明示する
+    for file in ["one.txt", "two.rs"] {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(dir.path().join(file), fs::Permissions::from_mode(0o644)).unwrap();
+    }
     let path = fs::canonicalize(dir.path()).unwrap();
     let name = path.display().to_string();
     // 簡単な一覧: 先頭の行は Directory と名前
