@@ -64,13 +64,13 @@ pub fn token_style(kind: TokenKind, colors: i32) -> Option<TokenStyle> {
         TokenKind::VariableName | TokenKind::DocValue => (3, true),
         TokenKind::DocType => (4, false),
         TokenKind::Number | TokenKind::TermReverse => return None,
-        _ => return term_style(kind),
+        _ => return Some(term_style(kind)),
     };
     Some(TokenStyle { color, bold })
 }
 
 /// `M-x term` の端末の色 (ncurses の基本の 8 色の番号).
-fn term_style(kind: TokenKind) -> Option<TokenStyle> {
+fn term_style(kind: TokenKind) -> TokenStyle {
     let color = match kind {
         TokenKind::TermBlack => 0,
         TokenKind::TermRed => 1,
@@ -80,13 +80,13 @@ fn term_style(kind: TokenKind) -> Option<TokenStyle> {
         TokenKind::TermMagenta => 5,
         TokenKind::TermCyan => 6,
         TokenKind::TermWhite => 7,
-        TokenKind::TermBold => -1,
-        _ => return None,
+        // 残りは太字だけ (色は変えない)
+        _ => -1,
     };
-    Some(TokenStyle {
+    TokenStyle {
         color,
         bold: kind == TokenKind::TermBold,
-    })
+    }
 }
 
 /// 256 色の端末の字句の色 (Emacs の顔の色に近い xterm の番号).
@@ -116,7 +116,7 @@ fn rich_style(kind: TokenKind) -> Option<TokenStyle> {
         TokenKind::DocType => (67, false),
         TokenKind::DocValue => (94, false),
         TokenKind::Number | TokenKind::TermReverse => return None,
-        _ => return term_style(kind),
+        _ => return Some(term_style(kind)),
     };
     Some(TokenStyle { color, bold })
 }

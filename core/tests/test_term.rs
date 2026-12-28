@@ -223,3 +223,23 @@ fn test_buffer_shows_the_terminal() {
     assert_eq!(buffer.text(), "$ a\nb\n$ x ");
     assert!(buffer.read_only());
 }
+
+#[test]
+fn test_names_of_the_terminal_faces() {
+    let names: Vec<&str> = TokenKind::ALL[17..].iter().map(|k| k.name()).collect();
+    assert_eq!(
+        names,
+        [
+            "term-black",
+            "term-red",
+            "term-green",
+            "term-yellow",
+            "term-blue",
+            "term-magenta",
+            "term-cyan",
+            "term-white",
+            "term-bold",
+            "term-reverse"
+        ]
+    );
+}

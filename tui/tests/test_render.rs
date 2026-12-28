@@ -465,7 +465,21 @@ fn test_token_styles_and_color_pairs() {
     );
     // 対の番号は, 1 から, 種類ごとに違う
     let pairs: Vec<i16> = TokenKind::ALL.iter().map(|k| token_pair(*k)).collect();
-    assert_eq!(pairs, (1..=17).collect::<Vec<i16>>());
+    assert_eq!(pairs, (1..=27).collect::<Vec<i16>>());
+    // 端末の色は, 基本の 8 色を順に使う. 反転は色を持たない
+    let colors: Vec<_> = TokenKind::ALL[17..25]
+        .iter()
+        .map(|k| token_style(*k, 8).unwrap().color)
+        .collect();
+    assert_eq!(colors, (0..8).collect::<Vec<_>>());
+    assert_eq!(
+        token_style(TokenKind::TermBold, 8),
+        Some(TokenStyle {
+            color: -1,
+            bold: true
+        })
+    );
+    assert_eq!(token_style(TokenKind::TermReverse, 8), None);
 }
 
 #[test]
@@ -479,8 +493,12 @@ fn test_token_styles_in_256_colors() {
         token_style(TokenKind::Keyword, 16),
         token_style(TokenKind::Keyword, 8)
     );
-    // 全ての種類 (数値以外) が, 8 以上の番号の色を持つ
-    for kind in TokenKind::ALL {
+    // 端末の色は, 256 色でも同じ
+    for kind in &TokenKind::ALL[17..] {
+        assert_eq!(token_style(*kind, RICH_COLORS), token_style(*kind, 8));
+    }
+    // ほかの全ての種類 (数値以外) は, 16 以上の番号の色を持つ
+    for kind in TokenKind::ALL.into_iter().take(17) {
         if kind != TokenKind::Number {
             let style = token_style(kind, RICH_COLORS).unwrap();
             assert!(style.color >= 16, "{kind:?}");
@@ -493,12 +511,15 @@ fn test_token_styles_in_256_colors() {
     assert_eq!(color(TokenKind::String), 216);
     assert_eq!(color(TokenKind::DocComment), 216);
     assert_eq!(color(TokenKind::Keyword), 51);
-    // 警告と正規表現のグループだけが太字
+    // 警告と正規表現のグループ (と端末の太字) だけが太字
     for kind in TokenKind::ALL {
         let bold = token_style(kind, RICH_COLORS).is_some_and(|s| s.bold);
         assert_eq!(
             bold,
-            matches!(kind, TokenKind::Warning | TokenKind::RegexpGroup),
+            matches!(
+                kind,
+                TokenKind::Warning | TokenKind::RegexpGroup | TokenKind::TermBold
+            ),
             "{kind:?}"
         );
     }

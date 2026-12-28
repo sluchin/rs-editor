@@ -23034,58 +23034,6 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
-msgctxt "function:term--line-mode"
-msgid ""
-"Turn line mode of the terminal of the current buffer on if FLAG is true, else off.\n"
-"Return the input that was not sent.\n"
-"\n"
-"(term--line-mode FLAG)"
-msgstr ""
-
-#: scheme/src/builtin_docs.rs
-msgctxt "function:term--output"
-msgid ""
-"Interpret STRING as output to the terminal of the current buffer and redisplay it.\n"
-"Return the position where the screen starts if a full screen program runs, else #f.\n"
-"\n"
-"(term--output STRING)"
-msgstr ""
-
-#: scheme/src/builtin_docs.rs
-msgctxt "function:term--resize"
-msgid ""
-"Make the terminal of the current buffer ROWS lines by COLUMNS columns.\n"
-"Return like `term--output', or #f if the size is the same.\n"
-"\n"
-"(term--resize ROWS COLUMNS)"
-msgstr ""
-
-#: scheme/src/builtin_docs.rs
-msgctxt "function:term--start"
-msgid ""
-"Run PROGRAM (the shell of SHELL if empty) in DIRECTORY in a terminal of ROWS lines by\n"
-"COLUMNS columns, shown in the current buffer.\n"
-"\n"
-"(term--start DIRECTORY PROGRAM ROWS COLUMNS)"
-msgstr ""
-
-#: scheme/src/builtin_docs.rs
-msgctxt "function:term--take-input"
-msgid ""
-"Delete the input of line mode of the current terminal and return it.\n"
-"\n"
-"(term--take-input)"
-msgstr ""
-
-#: scheme/src/builtin_docs.rs
-msgctxt "function:term--window-size"
-msgid ""
-"Return the size of the text area of the selected window, as (LINES COLUMNS).\n"
-"\n"
-"(term--window-size)"
-msgstr ""
-
-#: scheme/src/builtin_docs.rs
 msgctxt "function:shell--start"
 msgid ""
 "Start PROGRAM (the shell of SHELL if empty) in DIRECTORY for the current buffer.\n"
@@ -23329,6 +23277,58 @@ msgid ""
 "Return the syntax dialect of the current buffer.\n"
 "\n"
 "(syntax-dialect)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--line-mode"
+msgid ""
+"Turn line mode of the terminal of the current buffer on if FLAG is true, else off.\n"
+"Return the input that was not sent.\n"
+"\n"
+"(term--line-mode FLAG)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--output"
+msgid ""
+"Interpret STRING as output to the terminal of the current buffer and redisplay it.\n"
+"Return the position where the screen starts if a full screen program runs, else #f.\n"
+"\n"
+"(term--output STRING)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--resize"
+msgid ""
+"Make the terminal of the current buffer ROWS lines by COLUMNS columns.\n"
+"Return like `term--output', or #f if the size is the same.\n"
+"\n"
+"(term--resize ROWS COLUMNS)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--start"
+msgid ""
+"Run PROGRAM (the shell of SHELL if empty) in DIRECTORY in a terminal of ROWS lines by\n"
+"COLUMNS columns, shown in the current buffer.\n"
+"\n"
+"(term--start DIRECTORY PROGRAM ROWS COLUMNS)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--take-input"
+msgid ""
+"Delete the input of line mode of the current terminal and return it.\n"
+"\n"
+"(term--take-input)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:term--window-size"
+msgid ""
+"Return the size of the text area of the selected window, as (LINES COLUMNS).\n"
+"\n"
+"(term--window-size)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

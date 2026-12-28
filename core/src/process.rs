@@ -269,12 +269,9 @@ impl ProcessState {
         }
     }
 
-    /// `buffer` が, キーをそのまま送る端末 (char mode) なら, キー `key` を送る文字列にします.
+    /// `buffer` の端末に, キー `key` を送る文字列にします (呼ぶ前に [`Self::term_char_mode`] を確かめる).
     pub fn term_key(&self, buffer: &str, key: &str) -> Option<String> {
         let term = self.terms.get(buffer)?.lock_recover();
-        if term.line_mode() || !self.running.contains_key(buffer) {
-            return None;
-        }
         crate::term::encode_key(key, term.terminal.application_cursor())
     }
 
