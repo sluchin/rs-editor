@@ -35,6 +35,25 @@ fn prepare_exit(app: tauri::AppHandle) {
     rseditor_core::files::delete_session_lists();
 }
 
+/// ウィンドウを出さずに, 端末の中で動かします (`-nw`, `--batch`).
+///
+/// # Returns
+///
+/// プロセスの終了コード.
+#[cfg(not(tarpaulin_include))]
+#[cfg(unix)]
+fn run_in_terminal(args: &[String]) -> i32 {
+    rseditor_tui::run::run("rseditor", args)
+}
+
+/// 端末の画面 (ncurses) は, Windows では使えません.
+#[cfg(not(tarpaulin_include))]
+#[cfg(not(unix))]
+fn run_in_terminal(_args: &[String]) -> i32 {
+    eprintln!("rseditor: -nw, --terminal and --batch are not supported on this system");
+    1
+}
+
 /// アプリケーションを起動します.
 ///
 /// # Panics
@@ -48,9 +67,13 @@ pub fn run() {
         let version = env!("CARGO_PKG_VERSION");
         std::process::exit(rseditor_core::client::run_process(&args[1..], version));
     }
+    if rseditor_core::startup::wants_terminal(&args) {
+        std::process::exit(run_in_terminal(&args));
+    }
     let options = rseditor_core::startup::parse(&args).unwrap_or_default();
-    if options.fingerprint {
-        println!("{}", env!("CARGO_PKG_VERSION"));
+    let version = env!("CARGO_PKG_VERSION");
+    if let Some(text) = rseditor_core::startup::information(&options, "rseditor", version, true) {
+        print!("{text}");
         return;
     }
     if let Some(name) = &options.daemon {

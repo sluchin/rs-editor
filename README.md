@@ -135,6 +135,12 @@ Linux では、`.deb` / `.rpm` / `.AppImage` も `target/release/bundle/` に作
 同じエディタの核 (`core/`) を、ターミナルの ncurses の画面でも動かせます (`tui/`)。ncurses の開発ファイル (`libncurses-dev`) が必要です。
 
 ```bash
+rseditor -nw ファイル...
+```
+
+`rseditor` は `-nw` でも WebKit などのライブラリが要ります。GUI の無い環境では、端末だけの `rseditor-tui` を使います。Windows では、どちらも使えません。`rseditor --batch` で、画面を出さずに Lisp を動かすこともできます (`emacs --batch` に当たる)。
+
+```bash
 cargo run -p rseditor-tui -- ファイル...
 ```
 

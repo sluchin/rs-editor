@@ -16,19 +16,75 @@ pub struct NcursesScreen {
 
 impl NcursesScreen {
     /// ncurses を始めます.
-    pub fn start() -> Self {
+    ///
+    /// # Arguments
+    ///
+    /// * `device` - 使う端末の装置 (`--terminal`). 無ければ, 標準入力と標準出力の端末.
+    ///
+    /// # Errors
+    ///
+    /// 端末でないとき, 装置を開けないとき.
+    pub fn start(device: Option<&str>) -> Result<Self, String> {
         // UTF-8 の文字を使うために, 端末の文字の設定を使う
         let _ = setlocale(LcCategory::all, "");
-        initscr();
+        Self::open(device)?;
         raw();
         noecho();
         keypad(stdscr(), true);
         set_escdelay(25);
         let colors = Self::start_colors();
-        NcursesScreen {
+        Ok(NcursesScreen {
             colors,
             palette: if colors { COLORS() } else { 0 },
+        })
+    }
+
+    /// 端末を開きます.
+    #[cfg(unix)]
+    fn open(device: Option<&str>) -> Result<(), String> {
+        let Some(device) = device else {
+            // SAFETY: ファイル記述子の種類を見るだけで, メモリは触らない
+            if unsafe { libc::isatty(libc::STDIN_FILENO) } == 0 {
+                return Err("standard input is not a tty".to_string());
+            }
+            initscr();
+            return Ok(());
+        };
+        let failed = |error: std::io::Error| format!("{device}: {error}");
+        let path = std::ffi::CString::new(device).map_err(|error| failed(error.into()))?;
+        // 端末でないファイルを書き換えないよう, 開いてから種類を見る. 自分の制御端末にはしない
+        // SAFETY: `path` は NUL で終わる文字列. 開いた記述子は, ncurses が終わりまで使うので閉じない
+        let (input, output) = unsafe {
+            let fd = libc::open(path.as_ptr(), libc::O_RDWR | libc::O_NOCTTY);
+            if fd < 0 {
+                return Err(failed(std::io::Error::last_os_error()));
+            }
+            if libc::isatty(fd) == 0 {
+                libc::close(fd);
+                return Err(format!("{device}: not a tty"));
+            }
+            let input = libc::fdopen(fd, c"r".as_ptr());
+            let output = libc::fdopen(libc::dup(fd), c"w".as_ptr());
+            (input, output)
+        };
+        if input.is_null() || output.is_null() {
+            return Err(failed(std::io::Error::last_os_error()));
         }
+        // 端末の種類は, 環境変数 `TERM` から決まる
+        match newterm(None, output.cast(), input.cast()) {
+            Ok(screen) if !screen.is_null() => Ok(()),
+            _ => Err(format!("{device}: could not initialize the terminal")),
+        }
+    }
+
+    /// 起動した端末だけを使えます.
+    #[cfg(not(unix))]
+    fn open(device: Option<&str>) -> Result<(), String> {
+        if device.is_some() {
+            return Err("--terminal is not supported on this system".to_string());
+        }
+        initscr();
+        Ok(())
     }
 
     /// 字句の種類ごとの色の対を作ります (対の番号は, `token_pair`).

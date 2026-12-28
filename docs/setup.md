@@ -25,7 +25,7 @@ sudo apt-get install -y \
   python3 emacs
 ```
 
-- `libncurses-dev` は、ターミナルのエディタ (`tui/`) に要ります。
+- `libncurses-dev` は、ターミナルのエディタ (`tui/`) と、それを組み込む画面のアプリ (`rseditor -nw`) に要ります。
 - `emacs` は、版が 30 でないと、期待値 (`core/tests/*.json`) を作り直したときに差が出ます。`emacs --version` で確かめます。
 
 ## Rust

@@ -779,13 +779,12 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 #### 起動の引数
 
 - [x] `--daemon`、`--bg-daemon[=NAME]`、`--fg-daemon[=NAME]`: ウィンドウを出さずに、後ろで動かす。動いている rs-editor でファイルを開くには、`rseditor --client ファイル` (Emacs の `emacsclient`) を使う (`core/src/server.rs`、`core/src/client.rs`、`lisp/server.scm`)。Emacs と違い、起動には X か Wayland のディスプレイが要る。クライアントの端末にフレームを出す `-t` は無い。TCP のソケット (`server-use-tcp`) と Windows には対応しない。
-- [ ] `--no-window-system`、`-nw`: 端末の中で動かす。画面が Tauri (WebView) なので、作れるかを調べてから決める。
+- [x] `--no-window-system`、`-nw`: ウィンドウを出さずに、端末の中で動かす。ターミナルのアプリ (`tui/`) を `rseditor` に組み込んで使う。WebKit などのライブラリは `-nw` でも要るので、GUI の無い環境では `rseditor-tui` を使う。Windows では使えない (エラーにする)。
 - [x] `--display DISPLAY`、`-d DISPLAY`: ウィンドウを出す X のディスプレイを変える (ターミナルのアプリは、受けて何もしない)。
-- [ ] `--terminal DEVICE`、`-t DEVICE`: 端末の装置を変える (`-nw` を作ってから)。
+- [x] `--terminal DEVICE`、`-t DEVICE`: 端末の装置を変える (`-nw` も兼ねる)。
+- [x] `--version`: 名前、版、著作権を出して終える。`--help`: 使える引数の一覧を出して終える。
 - [x] `--no-x-resources`: 受けて何もしない (X のリソースは読まない)。
 - [x] Emacs の作り方のための引数。`--no-loadup` / `-nl`、`--no-build-details`、`--module-assertions`、`--dump-file` は、受けて何もしない。`--fingerprint` は版を出して終える。`--seccomp` は受けて、システムコールを制限しないことを `*Warnings*` に出す (バッチモードではエラー)。
-
-`-nw` と `--terminal` は、`rseditor-tui` を `rseditor` から起動する形で作る。
 
 #### 外のツールと大きなモード
 

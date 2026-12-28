@@ -3219,6 +3219,7 @@ dependencies = [
  "log",
  "rs-pty",
  "rseditor-core",
+ "rseditor-tui",
  "serde",
  "serde_json",
  "sys-locale",

@@ -2,7 +2,8 @@
 //!
 //! `-q` (`--no-init-file`), `-Q` (`--quick`), `--no-splash`, `--debug-init`, `--chdir DIR`,
 //! `--init-directory DIR`, `--no-site-file`, `--no-site-lisp` (`-nsl`), `--user USER` (`-u USER`) を読みます. 値は `--chdir DIR` と `--chdir=DIR` の両方の書き方を受けます.
-//! `--display DISPLAY` (`-d DISPLAY`) は画面のアプリが使い, `--fingerprint` は版を出して終えます.
+//! `--display DISPLAY` (`-d DISPLAY`) は画面のアプリが使い, `--help` は使い方を, `--version` と `--fingerprint` は版を出して終えます.
+//! `-nw` (`--no-window-system`) は, ウィンドウを出さずに端末の中で動きます. `--terminal DEVICE` (`-t DEVICE`) は, 使う端末の装置を変えます.
 //! `--daemon` (`--bg-daemon`, `--fg-daemon`) は, 画面のアプリがウィンドウを出さずに動き, 頼みを待ちます ([`crate::server`]).
 //! Emacs の作り方のための引数 ([`IGNORED`], [`IGNORED_WITH_VALUE`]) は, 受けて何もしません.
 //! 知らない引数は, Emacs と同じく, 開くファイルとして扱います.
@@ -37,8 +38,16 @@ pub struct Options {
     pub user: Option<String>,
     /// ウィンドウを出す X のディスプレイ (`--display`, `-d`).
     pub display: Option<String>,
-    /// 版を出して終える (`--fingerprint`).
+    /// ウィンドウを出さずに, 端末の中で動く (`-nw`, `--no-window-system`, `--no-windows`, `--terminal`).
+    pub no_window: bool,
+    /// 使う端末の装置 (`--terminal`, `-t`). 無ければ, 起動した端末.
+    pub terminal: Option<String>,
+    /// 版だけを出して終える (`--fingerprint`).
     pub fingerprint: bool,
+    /// 名前, 版, 著作権を出して終える (`--version`).
+    pub version: bool,
+    /// 使い方を出して終える (`--help`).
+    pub help: bool,
     /// `--seccomp` があった (守りの働きをしないことを知らせる).
     pub seccomp: bool,
     /// 画面を出さずに動き, 頼みを待つサーバーの名前 (`--daemon`, `--bg-daemon`, `--fg-daemon`).
@@ -64,6 +73,15 @@ pub const IGNORED: &[&str] = &[
 
 /// 値と一緒に受けて, 何もしない引数 (Lisp の状態を書き出したファイルは, rs-editor に無い).
 pub const IGNORED_WITH_VALUE: &[&str] = &["--dump-file", "-dump-file"];
+
+/// ウィンドウを出さずに, 端末の中で動く引数.
+pub const NO_WINDOW: &[&str] = &[
+    "-nw",
+    "--no-window-system",
+    "-no-window-system",
+    "--no-windows",
+    "-no-windows",
+];
 
 /// `--名前=値` の書き方の引数の値を返します.
 fn attached<'a>(arg: &'a str, name: &str) -> Option<&'a str> {
@@ -125,6 +143,13 @@ pub fn parse(args: &[String]) -> Result<Options, String> {
             }
             "--display" | "-display" | "-d" => options.display = Some(value(arg, rest.next())?),
             "--fingerprint" | "-fingerprint" => options.fingerprint = true,
+            "--version" | "-version" => options.version = true,
+            "--help" | "-help" => options.help = true,
+            name if NO_WINDOW.contains(&name) => options.no_window = true,
+            "--terminal" | "-terminal" | "-t" => {
+                options.terminal = Some(value(arg, rest.next())?);
+                options.no_window = true;
+            }
             "--seccomp" | "-seccomp" => {
                 value(arg, rest.next())?;
                 options.seccomp = true;
@@ -136,6 +161,9 @@ pub fn parse(args: &[String]) -> Result<Options, String> {
             other => {
                 if let Some(display) = attached(other, "--display") {
                     options.display = Some(display.to_string());
+                } else if let Some(device) = attached(other, "--terminal") {
+                    options.terminal = Some(device.to_string());
+                    options.no_window = true;
                 } else if attached(other, "--seccomp").is_some() {
                     options.seccomp = true;
                 } else if attached(other, "--dump-file").is_some() {
@@ -152,6 +180,122 @@ pub fn parse(args: &[String]) -> Result<Options, String> {
         }
     }
     Ok(options)
+}
+
+/// バッチモードで動くか (`--batch` か `--script` があるか) を返します.
+pub fn is_batch(args: &[String]) -> bool {
+    args.iter()
+        .any(|arg| ["--batch", "-batch", "--script"].contains(&arg.as_str()))
+}
+
+/// 画面のアプリが, ウィンドウを出さずに端末の中で動くかを返します.
+///
+/// # Arguments
+///
+/// * `args` - 引数 (プログラムの名前は含めない).
+///
+/// # Returns
+///
+/// バッチモード ([`is_batch`]) か, `-nw` か `--terminal` があれば真. `--daemon` は端末を使わないので, 偽.
+/// 引数に誤りがあるときは, それを端末に知らせられるよう, `-nw` か `-t` があれば真.
+pub fn wants_terminal(args: &[String]) -> bool {
+    if is_batch(args) {
+        return true;
+    }
+    match parse(args) {
+        Ok(options) => options.no_window && options.daemon.is_none(),
+        Err(_) => args.iter().any(|arg| {
+            NO_WINDOW.contains(&arg.as_str())
+                || ["--terminal", "-terminal", "-t"].contains(&arg.as_str())
+        }),
+    }
+}
+
+/// `--help` の始めの部分.
+const HELP_HEAD: &str = "[OPTION-OR-FILENAME]...
+
+Run rseditor, a text editor like Emacs that is extensible in Scheme.
+
+Initialization options:
+
+--chdir DIR                 change to directory DIR
+--debug-init                show the backtrace of an error in the init file
+--fingerprint               output the version number and exit
+--init-directory DIR        use DIR when looking for the init file
+--no-desktop                do not load a saved desktop
+--no-init-file, -q          do not load the init file
+--no-site-file              do not load site-start.scm
+--no-site-lisp, -nsl        do not add the site-lisp directory to load-path
+--no-splash                 do not display a splash screen on startup
+--quick, -Q                 equivalent to:
+                              -q --no-site-file --no-site-lisp --no-splash
+--terminal, -t DEVICE       use DEVICE for terminal I/O
+--user, -u USER             load the init file of USER instead of your own
+";
+
+/// `--help` の, 画面のアプリだけの部分.
+const HELP_WINDOW: &str = "\
+--daemon, --bg-daemon[=NAME] start a (named) server in the background
+--fg-daemon[=NAME]          start a (named) server in the foreground
+--display, -d DISPLAY       use X server DISPLAY
+--no-window-system, -nw     run in the terminal, without opening a window
+
+Client:
+
+--client [OPTIONS] FILE...  visit FILE in the running rseditor
+                              (see --client --help)
+";
+
+/// `--help` の, バッチモードの部分.
+const HELP_BATCH: &str = "
+Batch mode:
+
+--batch                     do not do interactive display; implies -q
+--eval, --execute EXPR      evaluate the Scheme expression EXPR
+--funcall, -f FUNC          call the function FUNC with no arguments
+--load, -l FILE             load the Scheme FILE
+--script FILE               run FILE as a Scheme script; implies --batch
+";
+
+/// `--help` の終わりの部分.
+const HELP_TAIL: &str = "
+Other options:
+
+FILE                        visit FILE
+--help                      display this help and exit
+--version                   output version information and exit
+";
+
+/// 出して終わるだけの引数 (`--version`, `--help`, `--fingerprint`) の文を作ります.
+///
+/// # Arguments
+///
+/// * `options` - 起動の引数.
+/// * `program` - プログラムの名前.
+/// * `version` - 版.
+/// * `window` - 画面のアプリか (ターミナルのアプリに無い引数も使える).
+///
+/// # Returns
+///
+/// 標準出力に出す文 (改行で終わる). どの引数も無ければ [`None`]. 重なったら, Emacs と同じく `--version` を先にする.
+pub fn information(
+    options: &Options,
+    program: &str,
+    version: &str,
+    window: bool,
+) -> Option<String> {
+    if options.version {
+        return Some(format!(
+            "{program} {version}\nCopyright (C) 2026 Tetsuya Higashi\n"
+        ));
+    }
+    if options.help {
+        let own = if window { HELP_WINDOW } else { "" };
+        return Some(format!(
+            "Usage: {program} {HELP_HEAD}{own}{HELP_BATCH}{HELP_TAIL}"
+        ));
+    }
+    options.fingerprint.then(|| format!("{version}\n"))
 }
 
 /// 起動の引数のファイルを開く Lisp の式を, ファイルごとに作ります.

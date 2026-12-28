@@ -9,8 +9,8 @@ use rseditor_core::scheme::editor_host::EditorHost;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::value::Value;
 use rseditor_core::startup::{
-    apply_options, choose_init_file, home_of, load_site_start, parse, start_directory, Options,
-    SITE_LISP_DIR,
+    apply_options, choose_init_file, home_of, information, load_site_start, parse, start_directory,
+    wants_terminal, Options, SITE_LISP_DIR,
 };
 
 /// 偽の画面 (何も頼まない).
@@ -425,4 +425,113 @@ fn test_start_daemon_logs_a_failure() {
     rseditor_core::startup::start_daemon(&commands, &options);
     let name = commands.evaluator().global().get("server--daemon");
     assert_eq!(name, Some(Value::String("server".to_string())));
+}
+
+#[test]
+fn test_parse_no_window() {
+    for flag in [
+        "-nw",
+        "--no-window-system",
+        "-no-window-system",
+        "--no-windows",
+        "-no-windows",
+    ] {
+        let options = parse(&args(&[flag, "a.txt"])).unwrap();
+        assert!(options.no_window, "{flag}");
+        assert_eq!(options.terminal, None);
+        assert_eq!(options.files, ["a.txt"]);
+    }
+    assert!(!parse(&args(&["a.txt"])).unwrap().no_window);
+}
+
+#[test]
+fn test_parse_terminal_means_no_window() {
+    for list in [
+        &["--terminal", "/dev/pts/1"][..],
+        &["-t", "/dev/pts/1"],
+        &["--terminal=/dev/pts/1"],
+    ] {
+        let options = parse(&args(list)).unwrap();
+        assert_eq!(options.terminal.as_deref(), Some("/dev/pts/1"), "{list:?}");
+        assert!(options.no_window, "{list:?}");
+        assert!(options.files.is_empty(), "{list:?}");
+    }
+    assert!(parse(&args(&["-t"])).is_err());
+}
+
+#[test]
+fn test_wants_terminal() {
+    let wants = |list: &[&str]| wants_terminal(&args(list));
+    assert!(wants(&["-nw", "a.txt"]));
+    assert!(wants(&["-t", "/dev/pts/1"]));
+    assert!(!wants(&["a.txt"]));
+    // バッチモードの引数は, 起動の引数としては誤りでもよい
+    for flag in ["--batch", "-batch", "--script"] {
+        assert!(wants(&[flag, "-l", "a.scm", "-d"]), "{flag}");
+    }
+    // デーモンは, 端末を使わない
+    assert!(!wants(&["-nw", "--daemon"]));
+    // 引数の誤りは, 端末を頼まれたときだけ, 端末に知らせる
+    assert!(wants(&["-nw", "--chdir"]));
+    assert!(wants(&["-t"]));
+    assert!(!wants(&["--chdir"]));
+}
+
+/// `list` で起動したときに, 出して終わる文.
+fn information_of(list: &[&str], window: bool) -> Option<String> {
+    information(&parse(&args(list)).unwrap(), "prog", "1.2.3", window)
+}
+
+#[test]
+fn test_information_version_and_fingerprint() {
+    for flag in ["--version", "-version"] {
+        let text = information_of(&["a.txt", flag, "--help"], true).unwrap();
+        assert!(text.starts_with("prog 1.2.3\nCopyright"), "{flag}");
+        assert!(text.ends_with('\n'), "{flag}");
+    }
+    assert_eq!(
+        information_of(&["--fingerprint"], true).as_deref(),
+        Some("1.2.3\n")
+    );
+    assert_eq!(information_of(&["a.txt"], true), None);
+}
+
+#[test]
+fn test_information_help() {
+    for flag in ["--help", "-help"] {
+        let window = information_of(&[flag], true).unwrap();
+        assert!(window.starts_with("Usage: prog [OPTION-OR-FILENAME]...\n"));
+        assert!(window.contains("--daemon") && window.contains("--client"));
+        assert!(window.contains("--batch"));
+        let terminal = information_of(&[flag], false).unwrap();
+        assert!(terminal.contains("--batch"));
+        assert!(!terminal.contains("--daemon") && !terminal.contains("--client"));
+    }
+}
+
+#[test]
+fn test_help_lists_only_options_that_are_read() {
+    let help = information_of(&["--help"], true).unwrap();
+    let mut count = 0;
+    // バッチモードの引数は, `rseditor_tui::batch` が読む
+    let (start, rest) = help.split_once("\nBatch mode:\n").unwrap();
+    let (_, end) = rest.split_once("\nOther options:\n").unwrap();
+    for line in start
+        .lines()
+        .chain(end.lines())
+        .filter(|line| line.starts_with('-') && !line.starts_with("--client"))
+    {
+        // 説明の前まで (空白 2 つか, 長い名前では 1 つ) の, `-` で始まる語が, 引数の名前
+        let names = line.split("  ").next().unwrap();
+        for name in names
+            .split([' ', ','])
+            .filter(|word| word.starts_with('-'))
+            .map(|word| word.split('[').next().unwrap())
+        {
+            let options = parse(&args(&[name, "value"])).unwrap();
+            assert!(!options.files.contains(&name.to_string()), "{name}");
+            count += 1;
+        }
+    }
+    assert!(count > 20, "{count}");
 }
