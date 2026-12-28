@@ -10,6 +10,7 @@ pub mod search;
 pub mod session;
 pub mod session_log;
 pub mod terminal;
+pub mod updater;
 /// ウィンドウの大きさ・位置・最大化の状態を保存して復元するモジュール.
 pub mod window_state;
 
@@ -22,18 +23,6 @@ use scheme::host::Bridge;
 
 /// 画面の返事を待つ長さ (エディタの操作 1 つごと).
 const EDITOR_TIMEOUT: Duration = Duration::from_secs(5);
-
-/// 更新の入れ替えの前に, 終了のときの後始末をします (Windows の入れ替えは, 終了のイベントを経ずに
-/// アプリを終わらせるため).
-#[cfg(not(tarpaulin_include))]
-#[tauri::command]
-fn prepare_exit(app: tauri::AppHandle) {
-    if let Some(window) = window_state::main_window(&app) {
-        window_state::save(&window);
-    }
-    rseditor_core::filelock::release_all();
-    rseditor_core::files::delete_session_lists();
-}
 
 /// ウィンドウを出さずに, 端末の中で動かします (`-nw`, `--batch`).
 ///
@@ -61,6 +50,8 @@ fn run_in_terminal(_args: &[String]) -> i32 {
 /// Tauri の起動に失敗したとき.
 #[cfg(not(tarpaulin_include))]
 pub fn run() {
+    use tauri::Manager;
+
     // 引数の誤りは, ログを始めたあとの `commands::startup_options` が知らせる
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().is_some_and(|arg| arg == "--client") {
@@ -113,6 +104,7 @@ pub fn run() {
         .manage(front::Inputs::default())
         .manage(rs_pty::pty::PtyState::default())
         .manage(session_log::LogState::default())
+        .manage(updater::PendingUpdate::default())
         .invoke_handler(tauri::generate_handler![
             logging::log_frontend_message,
             commands::editor_reply,
@@ -134,7 +126,7 @@ pub fn run() {
             terminal::stop_terminal,
             terminal::start_terminal_log,
             terminal::stop_terminal_log,
-            prepare_exit
+            updater::download_update
         ])
         .setup(|app| {
             if let Some(window) = window_state::main_window(app) {
@@ -156,6 +148,8 @@ pub fn run() {
             if let tauri::RunEvent::Exit = event {
                 rseditor_core::filelock::release_all();
                 rseditor_core::files::delete_session_lists();
+                // 後始末の後に入れ替える. Windows では, ここでプロセスが終わる.
+                app.state::<updater::PendingUpdate>().install();
             }
             // macOS の Cmd+Q のように, ウィンドウを閉じる操作を経ずに終了する場合も保存する.
             if let tauri::RunEvent::ExitRequested { .. } = event {

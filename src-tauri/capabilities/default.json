@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "Capabilities for the windows of the frames",
   "windows": ["main", "frame-*"],
-  "permissions": ["core:default", { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://github.com/sluchin/rs-editor/releases/*" }] }, "updater:allow-check", "updater:allow-download", "updater:allow-install", "core:window:allow-close", "core:window:allow-destroy", "core:window:allow-minimize"]
+  "permissions": ["core:default", { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://github.com/sluchin/rs-editor/releases/*" }] }, "core:window:allow-close", "core:window:allow-destroy", "core:window:allow-minimize"]
 }
