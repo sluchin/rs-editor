@@ -23,6 +23,7 @@ pub mod kill_ring;
 pub mod line_edit;
 pub mod mode;
 pub mod paragraph;
+pub mod process;
 pub mod replace;
 pub mod scheme;
 pub mod scmfmt;

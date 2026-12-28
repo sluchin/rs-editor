@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::buffer::{Buffer, Groups};
 use crate::kbd_macro::KbdMacro;
 use crate::kill_ring::KillRing;
+use crate::process::ProcessState;
 use crate::server::ServerState;
 use crate::spell::SpellTable;
 use crate::window::{Direction, Layout, FULL};
@@ -90,6 +91,8 @@ pub struct Editor {
     pub spelling: SpellTable,
     /// ほかのプログラムの頼みを受けるサーバー (`server-start`).
     pub server: ServerState,
+    /// `M-x shell` のシェル.
+    pub processes: ProcessState,
     /// フレーム (Lisp の `frame--publish`. 知らせを受けるまでは空で, 始めのフレームだけがある).
     frames: Vec<FrameInfo>,
     /// 選んでいるフレームの位置.
@@ -167,6 +170,7 @@ impl Editor {
             display_created: BTreeMap::new(),
             spelling: SpellTable::default(),
             server: ServerState::default(),
+            processes: ProcessState::default(),
             global_modes: BTreeSet::from(
                 [
                     "line-number",
@@ -332,6 +336,7 @@ impl Editor {
             }
         };
         self.current_buffer_mut().set_name(&new);
+        self.processes.rename(&old, &new);
         self.current = new.clone();
         self.created.iter_mut().for_each(rename);
         self.window_buffers.values_mut().for_each(rename);
@@ -411,6 +416,7 @@ impl Editor {
             .position(|b| b.name() == name)
             .ok_or_else(|| format!("No such buffer: {name}"))?;
         self.buffers.remove(index);
+        self.processes.kill(name);
         self.created.retain(|n| n != name);
         if self.buffers.is_empty() {
             self.buffers.push(Buffer::new(SCRATCH));

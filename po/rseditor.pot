@@ -11936,6 +11936,127 @@ msgctxt "function:server--start-daemon"
 msgid "Start the server of a daemon, whose window is hidden.  Exit if it cannot be started."
 msgstr ""
 
+#: lisp/shell.scm
+msgctxt "variable:explicit-shell-file-name"
+msgid "The shell that `shell' runs.  #f means the shell of the SHELL environment variable."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "variable:shell-prompt-pattern"
+msgid "Regexp matching the prompt, removed from an old line that is sent again."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "variable:shell-input-history"
+msgid "The lines that were sent to shells, the newest first."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell--mark-position"
+msgid "Return the position where the input of the current buffer starts."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell--input"
+msgid "Return the input after the output of the shell."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell--replace-input"
+msgid "Replace the input with TEXT, and move to its end."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell--send-text"
+msgid "Send STRING to the shell of the current buffer."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell--follow-cd"
+msgid "Change the directory of the buffer as the command LINE changes that of the shell."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell--directory"
+msgid "Return the directory of the current *shell* buffer."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell-send-input"
+msgid ""
+"Send the input after the last output to the shell.\n"
+"On an earlier line, send that line again without its prompt.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell-previous-input"
+msgid ""
+"Replace the input with the previous line of the history.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell-next-input"
+msgid ""
+"Replace the input with the next line of the history.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell-beginning-of-line"
+msgid ""
+"Move to the beginning of the line, or to the start of the input if point is in it.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell-kill-input"
+msgid ""
+"Kill the input after the last output.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell-interrupt"
+msgid ""
+"Interrupt the command that the shell is running (send C-c).\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell-send-eof"
+msgid ""
+"Send an end of file (C-d) to the shell.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell-delchar-or-send-eof"
+msgid ""
+"Delete the next character, or send an end of file at the end of the buffer.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell--insert-output"
+msgid "Insert OUTPUT of the shell at MARK, before the input; EXITED means that the shell has finished."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell-tick"
+msgid "Insert the pending output of the shells into their buffers.  Return the number of buffers changed."
+msgstr ""
+
+#: lisp/shell.scm
+msgctxt "function:shell"
+msgid ""
+"Run an inferior shell, with input and output through the buffer *shell*.\n"
+"RET sends the input, M-p and M-n go through the previous inputs, C-c C-c interrupts,\n"
+"and C-c C-d sends an end of file.  With a prefix argument, read the name of the buffer.\n"
+"ARGS is optionally the buffer name."
+msgstr ""
+
 #: lisp/simple.scm
 msgctxt "variable:last-command"
 msgid ""
@@ -19583,6 +19704,10 @@ msgstr ""
 msgid "Unable to start the daemon: %s"
 msgstr ""
 
+#: lisp/shell.scm
+msgid "Current buffer has no process"
+msgstr ""
+
 #: lisp/simple.scm
 msgid "No goal column"
 msgstr ""
@@ -22152,6 +22277,46 @@ msgid ""
 "Scroll WINDOW to the left by COLUMNS columns (0 shows the whole line again).\n"
 "\n"
 "(set-window-hscroll WINDOW COLUMNS)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:shell--mark"
+msgid ""
+"Return the marker where the output of the shell of the current buffer goes, or #f.\n"
+"\n"
+"(shell--mark)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:shell--read"
+msgid ""
+"Take the pending output of the shells, as a list of (BUFFER MARKER OUTPUT EXITED).\n"
+"\n"
+"(shell--read)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:shell--send"
+msgid ""
+"Send STRING to the shell of the current buffer.  Return #f if it has no shell.\n"
+"\n"
+"(shell--send string)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:shell--set-mark"
+msgid ""
+"Set the marker where the output of the shell of the current buffer goes to MARKER.\n"
+"\n"
+"(shell--set-mark marker)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:shell--start"
+msgid ""
+"Start PROGRAM (the shell of SHELL if empty) in DIRECTORY for the current buffer.\n"
+"\n"
+"(shell--start directory program)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

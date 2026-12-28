@@ -339,7 +339,14 @@ impl Front for TauriFront {
     }
 
     fn share_editor(&self, editor: Arc<Mutex<Editor>>) {
-        editor.lock_recover().server.wake = Some(self.wake.clone());
+        let mut shared = editor.lock_recover();
+        shared.server.wake = Some(self.wake.clone());
+        // アプリが XWayland にした設定を, シェルから起動するアプリに引き継がない
+        shared.processes.env =
+            crate::window_state::child_gdk_backend(crate::window_state::forced_x11())
+                .into_iter()
+                .collect();
+        drop(shared);
         *self.editor.lock_recover() = Some(editor);
     }
 }

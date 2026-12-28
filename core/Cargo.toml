@@ -9,6 +9,7 @@ path = "src/lib.rs"
 
 [dependencies]
 rseditor-scheme = { path = "../scheme" }
+rs-pty = { git = "https://github.com/sluchin/rs-pty" }
 serde = { version = "1", features = ["derive"] }
 log = "0.4"
 dirs = "7.0"

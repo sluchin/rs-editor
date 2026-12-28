@@ -1247,6 +1247,42 @@ impl<U: Host> EditorHost<U> {
                 }
                 return Ok(Some(Value::Nil));
             }
+            "shell--start" => {
+                let (directory, program) = (text(op, args, 0)?, text(op, args, 1)?);
+                let buffer = ed.current_buffer_name().to_string();
+                let wake = ed.server.wake.clone();
+                ed.processes.start(&buffer, directory, program, wake)?;
+                return Ok(Some(Value::Nil));
+            }
+            "shell--send" => {
+                let data = text(op, args, 0)?;
+                let buffer = ed.current_buffer_name().to_string();
+                return Ok(Some(Value::Boolean(ed.processes.send(&buffer, data))));
+            }
+            "shell--mark" => {
+                let mark = ed.processes.mark(ed.current_buffer_name());
+                let value = mark.map_or(Value::Boolean(false), |m| Value::Number(m as f64));
+                return Ok(Some(value));
+            }
+            "shell--set-mark" => {
+                let mark = int(op, args, 0)?.max(0) as usize;
+                let buffer = ed.current_buffer_name().to_string();
+                ed.processes.set_mark(&buffer, mark);
+                return Ok(Some(Value::Nil));
+            }
+            "shell--read" => {
+                let taken = ed.processes.take().into_iter().map(|output| {
+                    let mark = output.mark.map(|m| Value::Number(m as f64));
+                    let items = vec![
+                        Value::String(output.buffer),
+                        mark.unwrap_or(Value::Boolean(false)),
+                        Value::String(output.text),
+                        Value::Boolean(output.exited),
+                    ];
+                    Value::List(items.into())
+                });
+                return Ok(Some(Value::List(taken.collect::<Vec<_>>().into())));
+            }
             "spelling-clear" => {
                 ed.spelling.clear();
                 return Ok(Some(Value::Nil));

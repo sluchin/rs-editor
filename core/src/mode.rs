@@ -94,7 +94,8 @@ impl Buffer {
             indent_tabs: vars.indent_tabs_mode.unwrap_or(true),
             tab_width: vars.tab_width.unwrap_or(8),
         };
-        if self.directory().is_some() {
+        // shell のバッファも, `cd` に合わせたディレクトリを持つ
+        if self.directory().is_some() && self.mode_name.as_deref() != Some("shell-mode") {
             return ModeInfo {
                 name: "Dired by name".to_string(),
                 language: None,
@@ -125,6 +126,7 @@ impl Buffer {
             Dialect::Scheme => "scheme-mode",
         });
         let name = match mode {
+            "shell-mode" => "Shell",
             "lisp-interaction-mode" => "Lisp Interaction",
             "lisp-data-mode" => "Lisp-Data",
             "emacs-lisp-mode" if vars.lexical_binding == Some(true) => "ELisp/l",
