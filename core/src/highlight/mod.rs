@@ -185,19 +185,125 @@ pub fn tokenize(language: Language, text: &str) -> Vec<Span> {
         return lisp::tokenize(dialect, text);
     };
     let chars: Vec<char> = text.chars().collect();
+    let (lex_spans, tokens, _) = lex(spec, &chars, 0);
+    // 宣言の名前 (字句だけでは決まらない) は, コードの語と記号の並びから決める
+    let names = decl::declarations(spec, &chars, &tokens);
+    let mut spans: Vec<Span> = lex_spans.into_iter().chain(names).collect();
+    spans.sort_by_key(|span| span.start);
+    spans
+}
+
+/// 増分で再解析するための, 覚えておく結果 (C と C++ だけ. ほかの言語は, まだ全体を読み直します).
+#[derive(Debug, Clone, Default)]
+pub struct Incremental {
+    /// 字句解析器が付けた範囲 (宣言の名前を除く. `tokenize_incremental` が, 宣言の名前と合わせて返す).
+    lex_spans: Vec<Span>,
+    /// コードの字句 (宣言の名前を決める元).
+    tokens: Vec<Tok>,
+    /// 行の始まりの位置のうち, そこから読み直しても同じ結果になる位置 (昇順. 0 を含む).
+    safe_restarts: Vec<usize>,
+    /// 宣言の名前の, 増分で再解析するための状態.
+    decl: decl::Incremental,
+}
+
+impl Incremental {
+    /// `pos` 以前で, 一番後ろの, 安全に再開できる位置.
+    fn restart_before(&self, pos: usize) -> usize {
+        let i = self.safe_restarts.partition_point(|&p| p <= pos);
+        self.safe_restarts[..i].last().copied().unwrap_or(0)
+    }
+}
+
+/// 字句に分けます (増分). 本文の `dirty_from` より手前が前回 (`previous`) と変わっていなければ,
+/// そこまでは前回の結果を使い回し, そこから先だけ読み直します. まだ増分に対応していない言語は, 全体を読み直します.
+///
+/// # Arguments
+///
+/// * `language` - 言語.
+/// * `text` - 本文.
+/// * `dirty_from` - 前回から書き換えた, 一番手前の位置 (文字の位置).
+/// * `previous` - 前回の結果 (同じ言語のときだけ渡す. 使い回せる分は, 中身を動かして使う).
+///
+/// # Returns
+///
+/// 範囲の並び (`tokenize` と同じ) と, 次回のための増分の結果.
+pub fn tokenize_incremental(
+    language: Language,
+    text: &str,
+    dirty_from: usize,
+    previous: Option<Incremental>,
+) -> (Vec<Span>, Incremental) {
+    let Some(spec) = language.spec() else {
+        return (tokenize(language, text), Incremental::default());
+    };
+    let chars: Vec<char> = text.chars().collect();
+    let resume = previous
+        .as_ref()
+        .map_or(0, |inc| inc.restart_before(dirty_from.min(chars.len())));
+    let (new_spans, new_tokens, new_restarts) = lex(spec, &chars, resume);
+    // 前回の結果のうち, 読み直さない手前の部分は, 複製せずに動かして使う (削る分だけ捨てる)
+    let (mut lex_spans, mut tokens, mut safe_restarts, decl_previous) = match previous {
+        Some(inc) => {
+            let Incremental {
+                mut lex_spans,
+                mut tokens,
+                mut safe_restarts,
+                decl,
+            } = inc;
+            lex_spans.truncate(lex_spans.partition_point(|s| s.end <= resume));
+            tokens.truncate(tokens.partition_point(|t| t.end <= resume));
+            // `resume` は, 読み直しでもう一度覚える
+            safe_restarts.truncate(safe_restarts.partition_point(|&p| p < resume));
+            (lex_spans, tokens, safe_restarts, Some(decl))
+        }
+        None => (Vec::new(), Vec::new(), Vec::new(), None),
+    };
+    // 字句が変わっていないと分かっているトークンの位置 (この前は, 前回と同じ字句の並び)
+    let lexer_boundary = tokens.len();
+    lex_spans.extend(new_spans);
+    tokens.extend(new_tokens);
+    safe_restarts.extend(new_restarts);
+    let (names, decl) = decl::declarations_incremental(
+        spec,
+        &chars,
+        &tokens,
+        lexer_boundary,
+        resume,
+        decl_previous,
+    );
+    let mut spans: Vec<Span> = lex_spans.iter().copied().chain(names).collect();
+    spans.sort_by_key(|span| span.start);
+    (
+        spans,
+        Incremental {
+            lex_spans,
+            tokens,
+            safe_restarts,
+            decl,
+        },
+    )
+}
+
+/// `start` から, 字句解析器を走らせます.
+///
+/// # Returns
+///
+/// 字句解析器が付けた範囲, コードの字句, 安全に再開できる行の始まりの位置 (`start` を含む).
+fn lex(
+    spec: &'static LanguageSpec,
+    chars: &[char],
+    start: usize,
+) -> (Vec<Span>, Vec<Tok>, Vec<usize>) {
     let mut lexer = Lexer {
         spec,
-        chars: &chars,
-        pos: 0,
+        chars,
+        pos: start,
         spans: Vec::new(),
         tokens: Vec::new(),
+        safe_restarts: vec![start],
     };
     lexer.run();
-    // 宣言の名前 (字句だけでは決まらない) は, コードの語と記号の並びから決める
-    let names = decl::declarations(lexer.spec, &chars, &lexer.tokens);
-    lexer.spans.extend(names);
-    lexer.spans.sort_by_key(|span| span.start);
-    lexer.spans
+    (lexer.spans, lexer.tokens, lexer.safe_restarts)
 }
 
 /// コードの字句の種類 (宣言の名前を決めるために, 字句解析器が覚える).
@@ -234,6 +340,8 @@ struct Lexer<'a> {
     spans: Vec<Span>,
     /// コードの字句 (宣言の名前を決める元).
     tokens: Vec<Tok>,
+    /// 行の始まりの位置のうち, そこから読み直しても同じ結果になる位置 (昇順. 始まりの位置を含む).
+    safe_restarts: Vec<usize>,
 }
 
 /// 語の文字か (Emacs の `c-symbol`: 英数字, `_`, `$`).
@@ -273,7 +381,7 @@ impl Lexer<'_> {
         // 行の始まりか (空白だけを読んだあとも).
         let mut line_start = true;
         // 今の行の始まりの位置 (指示の色は, 行頭の空白から).
-        let mut line_begin = 0;
+        let mut line_begin = self.pos;
         // プリプロセッサの指示の中か (行の終わりまで. `\` で続く).
         let mut directive: Option<Directive> = None;
         while self.pos < self.chars.len() {
@@ -284,6 +392,8 @@ impl Lexer<'_> {
                 directive = None;
                 line_start = true;
                 line_begin = self.pos;
+                // 指示が続いていなければ (前の行が `\` で終わっていなければ), ここから読み直せる
+                self.safe_restarts.push(line_begin);
                 continue;
             }
             if c == '\\' && next == '\n' {

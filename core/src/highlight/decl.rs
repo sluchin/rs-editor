@@ -10,6 +10,8 @@
 //! コンストラクタとデストラクタ, メソッドの定義 (`void A::f()`), `using 名前 = 型;`, テンプレートの引数と仮引数を読みます.
 //! 演算子の関数 (`operator+`), `typename T::x`, 配列へのポインタと参照 `int (&a)[4]`, `if` `while` `switch` の条件の中の宣言も読みます.
 
+use std::cell::Cell;
+
 use super::{Class, LanguageSpec, Span, Tok, TokenKind};
 
 /// 宣言の前に付く語 (型ではない).
@@ -54,16 +56,79 @@ const AGGREGATES: &[&str] = &["class", "enum", "struct", "union"];
 ///
 /// 名前の範囲 (型の名前, 関数の名前, 変数の名前, ラベル). 並びの順は決まっていない.
 pub(super) fn declarations(spec: &LanguageSpec, chars: &[char], toks: &[Tok]) -> Vec<Span> {
-    let words = toks
-        .iter()
-        .map(|t| {
-            if t.class == Class::Word {
-                chars[t.start..t.end].iter().collect()
-            } else {
-                String::new()
-            }
-        })
-        .collect();
+    declarations_incremental(spec, chars, toks, 0, 0, None).0
+}
+
+/// 増分で再解析するための, 覚えておく結果.
+#[derive(Debug, Clone, Default)]
+pub(super) struct Incremental {
+    /// 見つけた名前.
+    spans: Vec<Span>,
+    /// 字句ごとの語 (語でなければ空. `toks` と同じ並び).
+    words: Vec<String>,
+    /// 一番外側の文の始まりのトークンの位置と, そこまでの判定が読んだ一番奥の位置 (の次) の組 (どちらも昇順).
+    restarts: Vec<(usize, usize)>,
+}
+
+impl Incremental {
+    /// 再開できる位置と, そこまでに読んだ一番奥の位置 (の次) の組のうち, どちらも `idx` 以前で, 一番後ろのもの.
+    ///
+    /// 手前の判定が `idx` より先 (変わったかもしれない字句) を読んでいれば, そこからは再開できない.
+    fn restart_before(&self, idx: usize) -> (usize, usize) {
+        let i = self
+            .restarts
+            .partition_point(|&(r, reach)| r <= idx && reach <= idx);
+        self.restarts[..i].last().copied().unwrap_or((0, 0))
+    }
+}
+
+/// 宣言の名前を, 増分で決めます. `lexer_boundary` (トークンの位置) より前の字句が, 前回 (`previous`) と
+/// 同じなら, 文の始まりまで遡って, そこまでは前回の結果を使い回し, そこから先だけ読み直します.
+///
+/// # Arguments
+///
+/// * `spec` - 言語の表.
+/// * `chars` - 本文.
+/// * `toks` - コードの字句 (字句解析器が読んだもの).
+/// * `lexer_boundary` - 前回から, 字句が変わっていないと分かっている, 一番手前のトークンの位置.
+/// * `lexer_resume` - 前回から, 本文が変わっていないと分かっている, 一番手前の文字の位置
+///   (`lexer_boundary` 以降にトークンが無くても, これより手前の名前は使い回せる).
+/// * `previous` - 前回の結果 (無ければ, 全体を読み直す. 使い回せる分は, 中身を動かして使う).
+///
+/// # Returns
+///
+/// 名前の範囲 (`declarations` と同じ) と, 次回のための増分の結果.
+pub(super) fn declarations_incremental(
+    spec: &LanguageSpec,
+    chars: &[char],
+    toks: &[Tok],
+    lexer_boundary: usize,
+    lexer_resume: usize,
+    previous: Option<Incremental>,
+) -> (Vec<Span>, Incremental) {
+    let (resume, reach) = previous
+        .as_ref()
+        .map_or((0, 0), |p| p.restart_before(lexer_boundary));
+    // 前回の結果のうち, 読み直さない手前の部分は, 複製せずに動かして使う (削る分だけ捨てる)
+    let (mut spans, mut words, mut restarts) = match previous {
+        Some(p) => {
+            let Incremental {
+                spans,
+                mut words,
+                restarts,
+            } = p;
+            words.truncate(resume);
+            (spans, words, restarts)
+        }
+        None => (Vec::new(), Vec::new(), Vec::new()),
+    };
+    words.extend(toks[words.len()..].iter().map(|t| {
+        if t.class == Class::Word {
+            chars[t.start..t.end].iter().collect()
+        } else {
+            String::new()
+        }
+    }));
     let mut parser = Parser {
         spec,
         cpp: spec.is_keyword("namespace"),
@@ -71,9 +136,28 @@ pub(super) fn declarations(spec: &LanguageSpec, chars: &[char], toks: &[Tok]) ->
         toks,
         words,
         out: Vec::new(),
+        restarts: Vec::new(),
+        reach: Cell::new(reach),
     };
-    parser.scan(0, false, false);
-    parser.out
+    parser.scan(resume, false, false, true);
+    // 次のトークンがずっと先でも (間の, コメントになった所などに), 本文が変わっていない保証は無い
+    let boundary = toks
+        .get(resume)
+        .map_or(chars.len(), |t| t.start)
+        .min(lexer_resume);
+    spans.retain(|s| s.end <= boundary);
+    // `resume` は, 読み直しでもう一度覚える
+    restarts.truncate(restarts.partition_point(|&(r, _)| r < resume));
+    spans.extend(parser.out);
+    restarts.extend(parser.restarts);
+    (
+        spans.clone(),
+        Incremental {
+            spans,
+            words: parser.words,
+            restarts,
+        },
+    )
 }
 
 /// 宣言を読む状態.
@@ -90,11 +174,38 @@ struct Parser<'a> {
     words: Vec<String>,
     /// ここまでに見つけた名前.
     out: Vec<Span>,
+    /// 一番外側 (`top_level`) で, 文の始まりを読んだ, トークンの位置と, そこまでに読んだ一番奥の位置 (の次).
+    restarts: Vec<(usize, usize)>,
+    /// ここまでの判定が読んだ, 一番奥のトークンの位置 (の次. 字句の終わりかどうかを見たときは, 字句の数より大きい).
+    reach: Cell<usize>,
 }
 
 impl Parser<'_> {
+    /// 位置 `j` まで読んだことを覚えます (増分の再解析で, 再開できる位置を決めるため).
+    fn touch(&self, j: usize) {
+        self.reach.set(self.reach.get().max(j + 1));
+    }
+
+    /// 位置 `j` が, 字句の終わりより手前か (終わりかどうかも, 読んだことにする).
+    fn more(&self, j: usize) -> bool {
+        self.touch(j);
+        j < self.toks.len()
+    }
+
+    /// 位置 `j` の語 (字句の外は `None`).
+    fn word_at(&self, j: usize) -> Option<&String> {
+        self.touch(j);
+        self.words.get(j)
+    }
+
+    /// 位置 `j` の語 (語でなければ, 字句の外も, 空).
+    fn word(&self, j: usize) -> &str {
+        self.word_at(j).map_or("", String::as_str)
+    }
+
     /// 位置 `j` の記号 (記号でなければ, 字句の外も, `'\0'`).
     fn punct(&self, j: usize) -> char {
+        self.touch(j);
         match self.toks.get(j) {
             Some(t) if t.class == Class::Punct => self.chars[t.start],
             _ => '\0',
@@ -103,35 +214,31 @@ impl Parser<'_> {
 
     /// 位置 `j` が, キーワードでない語 (識別子) か.
     fn is_name(&self, j: usize) -> bool {
-        self.words
-            .get(j)
+        self.word_at(j)
             .is_some_and(|w| !w.is_empty() && !self.spec.is_keyword(w))
     }
 
     /// 位置 `j` が, `list` の語で, この言語のキーワードか.
     fn is_word_in(&self, j: usize, list: &[&str]) -> bool {
-        self.words
-            .get(j)
+        self.word_at(j)
             .is_some_and(|w| list.contains(&w.as_str()) && self.spec.is_keyword(w))
     }
 
     /// 位置 `j` が, 宣言の前に付く語か.
     fn is_specifier(&self, j: usize) -> bool {
-        self.words
-            .get(j)
+        self.word_at(j)
             .is_some_and(|w| SPECIFIERS.contains(&w.as_str()) && self.spec.is_keyword(w))
     }
 
     /// 位置 `j` が, `struct` など名前と本体を持つ型の語か.
     fn is_aggregate(&self, j: usize) -> bool {
-        self.words
-            .get(j)
+        self.word_at(j)
             .is_some_and(|w| AGGREGATES.contains(&w.as_str()) && self.spec.is_keyword(w))
     }
 
     /// 位置 `j` が, キーワードの語か.
     fn is_keyword(&self, j: usize) -> bool {
-        self.words.get(j).is_some_and(|w| self.spec.is_keyword(w))
+        self.word_at(j).is_some_and(|w| self.spec.is_keyword(w))
     }
 
     /// 位置 `j` の字句を, 名前として足します.
@@ -182,6 +289,7 @@ impl Parser<'_> {
                 _ => {}
             }
         }
+        self.touch(self.toks.len());
         None
     }
 
@@ -221,12 +329,13 @@ impl Parser<'_> {
                 _ => {}
             }
         }
+        self.touch(self.toks.len());
         self.toks.len()
     }
 
     /// 位置 `j` から, `stops` のどれかの記号 (括弧の外) か, 対応しない閉じ括弧の位置まで進みます.
     fn skip_expr(&self, mut j: usize, stops: &[char]) -> usize {
-        while j < self.toks.len() {
+        while self.more(j) {
             let c = self.punct(j);
             if stops.contains(&c) || matches!(c, ')' | ']' | '}') {
                 break;
@@ -242,15 +351,23 @@ impl Parser<'_> {
 
     /// 文の始まりから, 本文の終わり (`stop` なら, 対応する `}` の次) まで読みます.
     ///
+    /// # Arguments
+    ///
+    /// * `top_level` - 一番外側の呼び出しか. 真なら, 文の始まり (`depth` が 0 の所) を,
+    ///   増分の再解析で安全に再開できる位置として覚える (`struct` と `class` の本体は, 別の呼び出しなので偽にする).
+    ///
     /// # Returns
     ///
     /// 読み終えた位置.
-    fn scan(&mut self, mut i: usize, stop: bool, in_class: bool) -> usize {
+    fn scan(&mut self, mut i: usize, stop: bool, in_class: bool, top_level: bool) -> usize {
         let mut start = true;
         let mut depth = 0usize;
         let mut case = false;
-        while i < self.toks.len() {
+        while self.more(i) {
             if start {
+                if top_level && depth == 0 && !case {
+                    self.restarts.push((i, self.reach.get()));
+                }
                 if let Some(next) = self.try_decl(i) {
                     i = next;
                     continue;
@@ -285,7 +402,7 @@ impl Parser<'_> {
                     start = case || (i > 0 && self.is_keyword(i - 1));
                     case = false;
                 }
-                _ => match self.words[i].as_str() {
+                _ => match self.word(i) {
                     "goto" if self.is_name(i + 1) => self.name(i + 1, TokenKind::Constant),
                     "else" | "do" => start = true,
                     "namespace" if self.cpp && self.is_name(i + 1) => {
@@ -333,9 +450,9 @@ impl Parser<'_> {
             if !self.is_name(k) {
                 continue;
             }
-            if matches!(self.words[k - 1].as_str(), "typename" | "class") {
+            if matches!(self.word(k - 1), "typename" | "class") {
                 self.name(k, TokenKind::Type);
-            } else if self.spec.is_type(&self.words[k - 1])
+            } else if self.spec.is_type(self.word(k - 1))
                 && matches!(self.punct(k + 1), ',' | '>' | '=')
             {
                 // 型でない仮引数 `int N`
@@ -440,7 +557,7 @@ impl Parser<'_> {
             // `struct node;` や `enum { A } ;` (宣言子の無い宣言)
             return Some(j + 1);
         }
-        if j >= self.toks.len() {
+        if !self.more(j) {
             // 閉じない本体で, 本文が終わった
             return Some(j);
         }
@@ -451,7 +568,7 @@ impl Parser<'_> {
                 ',' => j += 1,
                 ';' => return Some(j + 1),
                 // 本文の終わりで, `;` が無い
-                '\0' if j >= self.toks.len() => return Some(j),
+                '\0' if !self.more(j) => return Some(j),
                 '{' if function => return Some(j),
                 // C++ の `for (auto x : v)`
                 ')' if self.cpp => return Some(j),
@@ -466,7 +583,7 @@ impl Parser<'_> {
     ///
     /// `{` か `;` の位置 (本文の終わりでもよい).
     fn bases(&mut self, mut j: usize) -> usize {
-        while j < self.toks.len() && !matches!(self.punct(j), '{' | ';') {
+        while self.more(j) && !matches!(self.punct(j), '{' | ';') {
             if self.is_name(j) {
                 let last = self.chain_end(j);
                 self.name_chain(j, last, TokenKind::Type);
@@ -488,9 +605,9 @@ impl Parser<'_> {
         let mut seen = false;
         loop {
             if self.is_specifier(j) {
-                typedef |= self.words[j] == "typedef";
+                typedef |= self.word(j) == "typedef";
                 // C++ の `auto x = ...;` は, `auto` が型の代わり
-                seen |= self.words[j] == "auto";
+                seen |= self.word(j) == "auto";
                 j += 1;
             } else if self.cpp && self.is_word_in(j, &["typename"]) && self.is_name(j + 1) {
                 // `typename T::value_type x` の `typename`
@@ -500,19 +617,18 @@ impl Parser<'_> {
             } else if self.is_word_in(j, TYPE_OF) && self.punct(j + 1) == '(' {
                 j = self.skip_balanced(j + 1);
                 seen = true;
-            } else if self.words.get(j).is_some_and(|w| self.spec.is_type(w)) {
+            } else if self.word_at(j).is_some_and(|w| self.spec.is_type(w)) {
                 // Emacs は, `_Complex double z;` の `z` に色を付けない
-                if matches!(self.words[j].as_str(), "_Complex" | "_Imaginary") {
+                if matches!(self.word(j), "_Complex" | "_Imaginary") {
                     return None;
                 }
                 seen = true;
                 j += 1;
             } else if self.is_aggregate(j) {
-                let tag = self.words[j].clone();
+                let tag = self.word(j).to_string();
                 j += 1;
                 // C++ の `enum class E`
-                if self.cpp && tag == "enum" && matches!(self.words[j].as_str(), "class" | "struct")
-                {
+                if self.cpp && tag == "enum" && matches!(self.word(j), "class" | "struct") {
                     j += 1;
                 }
                 let named = self.is_name(j);
@@ -527,7 +643,7 @@ impl Parser<'_> {
                     j = if tag == "enum" {
                         self.enum_body(j + 1)
                     } else {
-                        self.scan(j + 1, true, self.cpp)
+                        self.scan(j + 1, true, self.cpp, false)
                     };
                 } else if !named {
                     return None;
@@ -770,7 +886,7 @@ impl Parser<'_> {
     ///
     /// `}` の次の位置.
     fn enum_body(&mut self, mut j: usize) -> usize {
-        while j < self.toks.len() && self.punct(j) != '}' {
+        while self.more(j) && self.punct(j) != '}' {
             if self.is_name(j) {
                 self.name(j, TokenKind::VariableName);
                 j += 1;

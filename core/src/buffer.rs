@@ -184,6 +184,8 @@ pub struct Buffer {
     lock_ignored: bool,
     /// 字句の範囲の覚え (本文の版, 言語, 結果). 本文を書き換えると, 版が変わって使わなくなる.
     token_cache: std::cell::RefCell<Option<TokenCache>>,
+    /// 字句を読み直すべき, 一番手前の位置 (文字の位置. 読み直した後は, 本文の長さにする).
+    token_dirty_from: std::cell::Cell<usize>,
     /// 言語の字句の代わりの色 (`M-x term` の端末の色).
     faces: Option<std::sync::Arc<Vec<crate::highlight::Span>>>,
     /// 誤りの語の範囲の覚え.
@@ -193,11 +195,12 @@ pub struct Buffer {
 /// 誤りの語の範囲の覚え (本文の版, 語の表を変えた回数, 注釈と文字列だけか, 結果).
 type SpellCache = (u64, u64, bool, std::sync::Arc<Vec<(usize, usize)>>);
 
-/// 字句の範囲の覚え (本文の版, 言語, 結果).
+/// 字句の範囲の覚え (本文の版, 言語, 結果, 増分で再解析するための状態).
 type TokenCache = (
     u64,
     crate::highlight::Language,
     std::sync::Arc<Vec<crate::highlight::Span>>,
+    Option<crate::highlight::Incremental>,
 );
 
 /// 最後のコミットからの, 行の変わり方.
@@ -317,6 +320,7 @@ impl Buffer {
             lock: std::cell::RefCell::new(None),
             lock_ignored: false,
             token_cache: std::cell::RefCell::new(None),
+            token_dirty_from: std::cell::Cell::new(0),
             faces: None,
             spell_cache: std::cell::RefCell::new(None),
         }
@@ -392,6 +396,8 @@ impl Buffer {
     /// 本文の変更を覚えます (書き換える前に呼ぶ. 位置は文字の位置).
     fn note_change(&mut self, from: usize, to: usize, insert: &str) {
         self.version += 1;
+        self.token_dirty_from
+            .set(self.token_dirty_from.get().min(from));
         if self.reloaded {
             return;
         }
@@ -423,6 +429,7 @@ impl Buffer {
     /// 本文を全て読み直したことにします.
     fn note_reload(&mut self) {
         self.version += 1;
+        self.token_dirty_from.set(0);
         self.reloaded = true;
         self.changes.clear();
     }
@@ -689,13 +696,25 @@ impl Buffer {
             return std::sync::Arc::default();
         };
         let mut cache = self.token_cache.borrow_mut();
-        if let Some((version, cached_language, spans)) = cache.as_ref() {
+        if let Some((version, cached_language, spans, _)) = cache.as_ref() {
             if *version == self.version && *cached_language == language {
                 return spans.clone();
             }
         }
-        let spans = std::sync::Arc::new(crate::highlight::tokenize(language, &self.text()));
-        *cache = Some((self.version, language, spans.clone()));
+        // 言語が変わっていなければ, 増分の結果を (複製せずに) 取り出して使い, 書き換えた所から先だけ読み直す
+        let previous = cache
+            .take()
+            .filter(|(_, cached_language, _, _)| *cached_language == language)
+            .and_then(|(_, _, _, incremental)| incremental);
+        let (spans, incremental) = crate::highlight::tokenize_incremental(
+            language,
+            &self.text(),
+            self.token_dirty_from.get(),
+            previous,
+        );
+        let spans = std::sync::Arc::new(spans);
+        *cache = Some((self.version, language, spans.clone(), Some(incremental)));
+        self.token_dirty_from.set(self.text.len_chars());
         spans
     }
 
