@@ -43,9 +43,9 @@ export function isNewer(candidate: string, current: string): boolean {
   return at >= 0 && a[at] > b[at]
 }
 
-/** 最新のリリースのタグ. 前の問い合わせから 1 日たっていなければ, 覚えた値を返す. */
-async function latestTag(now: number): Promise<string> {
-  if (now - Number(localStorage.getItem(CHECKED_AT)) < CHECK_INTERVAL_MS) {
+/** 最新のリリースのタグ. 前の問い合わせから 1 日たっていなければ, 覚えた値を返す (`force` なら, 必ず問い合わせる). */
+async function latestTag(now: number, force: boolean): Promise<string> {
+  if (!force && now - Number(localStorage.getItem(CHECKED_AT)) < CHECK_INTERVAL_MS) {
     return localStorage.getItem(LATEST) ?? ''
   }
   const response = await fetch(`https://api.github.com/repos/${REPOSITORY}/releases/latest`, {
@@ -63,14 +63,16 @@ async function latestTag(now: number): Promise<string> {
  *
  * @param current - いまの版.
  * @param now - いまの時刻 (ミリ秒).
- * @returns 新しいリリース. 無いときや, 閉じた版のときは `null`.
+ * @param force - 1 日 1 回の間隔を無視して問い合わせ, 閉じた版も知らせるか (「≡」のメニューの「更新を確認」).
+ * @returns 新しいリリース. 無いときや (`force` でなければ) 閉じた版のときは `null`.
  */
 export async function findUpdate(
   current: string,
   now: number = Date.now(),
+  force = false,
 ): Promise<Update | null> {
-  const tag = await latestTag(now)
-  if (!isNewer(tag, current) || localStorage.getItem(DISMISSED) === tag) {
+  const tag = await latestTag(now, force)
+  if (!isNewer(tag, current) || (!force && localStorage.getItem(DISMISSED) === tag)) {
     return null
   }
   return { tag, url: `https://github.com/${REPOSITORY}/releases/tag/${tag}` }

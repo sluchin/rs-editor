@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactElement } from 'react'
+import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { getVersion } from '@tauri-apps/api/app'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import log from 'loglevel'
@@ -13,6 +13,8 @@ type Phase = 'idle' | 'downloading' | 'ready' | 'failed'
 export interface UpdateNoticeProps {
   /** 新しいリリースを調べるか (「≡」のメニューの「更新の通知」). */
   enabled: boolean
+  /** 「≡」のメニューの「更新を確認」を選ぶたびに増える番号 (今すぐ調べる頼み). 増えなければ, 何もしない. */
+  checkRequest?: number
 }
 
 /**
@@ -21,10 +23,16 @@ export interface UpdateNoticeProps {
  * @param props - {@link UpdateNoticeProps}.
  * @returns 知らせ. 新しいリリースが無ければ `null`.
  */
-export default function UpdateNotice({ enabled }: UpdateNoticeProps): ReactElement | null {
+export default function UpdateNotice({
+  enabled,
+  checkRequest = 0,
+}: UpdateNoticeProps): ReactElement | null {
   const [update, setUpdate] = useState<Update | null>(null)
   const [installable, setInstallable] = useState(false)
   const [phase, setPhase] = useState<Phase>('idle')
+  // 「更新を確認」で調べて, 新しいリリースが無かったか (一時的に知らせる)
+  const [upToDate, setUpToDate] = useState(false)
+  const requested = useRef(checkRequest)
 
   useEffect(() => {
     if (!enabled) return
@@ -33,10 +41,27 @@ export default function UpdateNotice({ enabled }: UpdateNoticeProps): ReactEleme
       .then(setUpdate)
       // 通信できないときは, 知らせない
       .catch((e) => log.debug('update check failed', e))
+  }, [enabled])
+
+  useEffect(() => {
     canInstall()
       .then(setInstallable)
       .catch((e) => log.debug('bundle type failed', e))
-  }, [enabled])
+  }, [])
+
+  // 1 日 1 回の間隔と, 閉じた版かどうかを無視して, 今すぐ調べ直す
+  useEffect(() => {
+    if (checkRequest === requested.current) return
+    requested.current = checkRequest
+    setUpToDate(false)
+    getVersion()
+      .then((version) => findUpdate(version, Date.now(), true))
+      .then((found) => {
+        setUpdate(found)
+        setUpToDate(found === null)
+      })
+      .catch((e) => log.debug('update check failed', e))
+  }, [checkRequest])
 
   const download = () => {
     setPhase('downloading')
@@ -48,7 +73,18 @@ export default function UpdateNotice({ enabled }: UpdateNoticeProps): ReactEleme
       })
   }
 
-  if (!enabled || update === null) return null
+  if (update === null) {
+    // 「更新を確認」で調べて, 新しいリリースが無かったときだけ, 一時的に知らせる
+    if (!upToDate) return null
+    return (
+      <div role="status" className="update-notice">
+        <span>{t('No updates found')}</span>
+        <button type="button" onClick={() => setUpToDate(false)}>
+          {t('Close')}
+        </button>
+      </div>
+    )
+  }
   return (
     <div role="status" className="update-notice">
       <span>

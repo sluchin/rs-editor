@@ -549,6 +549,8 @@ function App() {
 
   // 新しいリリースを知らせるか (「≡」のメニューで切り替え, 覚える)
   const [updateNoticeOn, setUpdateNoticeOn] = useState(loadUpdateNotice)
+  // 「更新を確認」を選ぶたびに増やし, 今すぐ調べ直す頼みにする
+  const [updateCheckRequest, setUpdateCheckRequest] = useState(0)
 
   // 「≡」のメニュー (ツリーとタブの行の表示は、チェックで出し入れする)
   const menu = (
@@ -573,6 +575,7 @@ function App() {
         saveUpdateNotice(!updateNoticeOn)
         setUpdateNoticeOn(!updateNoticeOn)
       }}
+      onCheckForUpdates={() => setUpdateCheckRequest((n) => n + 1)}
       terminalShown={terminalShown}
       onToggleTerminal={() => {
         if (terminalShown) {
@@ -633,7 +636,7 @@ function App() {
 
   return (
     <div className="app">
-      <UpdateNotice enabled={isMain && updateNoticeOn} />
+      <UpdateNotice enabled={isMain && updateNoticeOn} checkRequest={updateCheckRequest} />
       <div className="main">
         {treeRoot !== null && (
           <ProjectTree

@@ -334,6 +334,13 @@ describe('App (描く内容)', () => {
     expect(localStorage.getItem('update.disabled')).toBe('false')
   })
 
+  it('「≡」のメニューの「更新を確認」を選べること', async () => {
+    const view = await setup()
+    fireEvent.click(view.getByLabelText('メニュー'))
+    fireEvent.click(view.getByText('更新を確認'))
+    expect(view.queryByRole('menu')).toBeNull()
+  })
+
   it('見えている行の数を知らせ, 変わらなければ知らせないこと', async () => {
     await setup()
     await vi.waitFor(() =>

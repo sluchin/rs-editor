@@ -771,6 +771,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 
 - [x] ffap (`find-file-at-point`、`find-file-at-point-goto-line`、`dired-at-point`)、`which-function-mode`、`man` / `woman`、`info-lookup-symbol`、`info-apropos`、`hyperspec-lookup`、cscope、始めの画面、SKK の送り仮名、全角英数、略語、補完、数値変換、学習、`M-x customize` と `custom-file`、プロジェクトのツリーの git の色。
 - [ ] 自動更新 (Tauri の updater プラグイン): アプリとリリースのワークフローは実装済み。署名の鍵も登録済み。残りは、署名付きの版を 2 つ続けて出して、入れ替わることを確かめること (手順は `docs/release.md`)。
+- [x] 「≡」のメニューの「更新を確認」。1 日 1 回の間隔と、閉じた版かどうかを無視して、今すぐ調べ直す。
 - [x] シンタックスハイライトの字句は、変わったときだけ画面に送る。
 - [ ] シンタックスハイライトの、再解析の効率化 (全体の解析が、リリースビルドで 1.5 MB の Rust で約 110 ms なので、遅くなってから) (今は、本文を書き換えるたびに、全体を読み直す。行ごとの状態を覚えて、変わった行から先だけを読み直す) (同じ文書の段階 4)。
   - 再解析は、行ごとの状態を覚える。測って遅くなってから行う。

@@ -9,6 +9,7 @@ function setup(treeShown = false, tabBarShown = true, terminalShown = false) {
   const onToggleTabBar = vi.fn()
   const onToggleTerminal = vi.fn()
   const onToggleUpdateNotice = vi.fn()
+  const onCheckForUpdates = vi.fn()
   const view = render(
     <AppMenu
       panels
@@ -22,6 +23,7 @@ function setup(treeShown = false, tabBarShown = true, terminalShown = false) {
       onToggleTerminal={onToggleTerminal}
       updateNoticeOn
       onToggleUpdateNotice={onToggleUpdateNotice}
+      onCheckForUpdates={onCheckForUpdates}
     />,
   )
   return {
@@ -32,16 +34,18 @@ function setup(treeShown = false, tabBarShown = true, terminalShown = false) {
     onToggleTabBar,
     onToggleTerminal,
     onToggleUpdateNotice,
+    onCheckForUpdates,
   }
 }
 
 describe('AppMenu', () => {
-  it('「≡」を押すと、新しいタブと「rseditor について」のメニューが開くこと', () => {
+  it('「≡」を押すと、新しいタブ、更新を確認、「rseditor について」のメニューが開くこと', () => {
     const { view } = setup()
     expect(view.queryByRole('menu')).toBeNull()
     fireEvent.click(view.getByLabelText('メニュー'))
     expect(view.getAllByRole('menuitem').map((i) => i.textContent)).toEqual([
       '新しいタブ',
+      '更新を確認',
       'rseditor について',
     ])
     expect(view.getByLabelText('メニュー').getAttribute('aria-expanded')).toBe('true')
@@ -122,5 +126,13 @@ describe('AppMenu', () => {
     fireEvent.click(view.getByLabelText('メニュー'))
     fireEvent.click(view.getByText('更新の通知'))
     expect(onToggleUpdateNotice).toHaveBeenCalledOnce()
+  })
+
+  it('更新を確認を選ぶと、処理を呼んで、閉じること', () => {
+    const { view, onCheckForUpdates } = setup()
+    fireEvent.click(view.getByLabelText('メニュー'))
+    fireEvent.click(view.getByText('更新を確認'))
+    expect(onCheckForUpdates).toHaveBeenCalledOnce()
+    expect(view.queryByRole('menu')).toBeNull()
   })
 })

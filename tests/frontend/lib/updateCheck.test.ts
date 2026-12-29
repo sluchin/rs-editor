@@ -74,6 +74,19 @@ describe('findUpdate', () => {
     await expect(findUpdate('0.7.0', NOW)).rejects.toThrow('HTTP 403')
     expect(localStorage.getItem('update.checkedAt')).toBeNull()
   })
+
+  it('force なら, 1 日たっていなくても問い合わせ, 閉じた版も知らせる', async () => {
+    const fetch = release('v0.8.0')
+    vi.stubGlobal('fetch', fetch)
+    await findUpdate('0.7.0', NOW)
+    dismissUpdate('v0.8.0')
+    await expect(findUpdate('0.7.0', NOW + 1)).resolves.toBeNull()
+    await expect(findUpdate('0.7.0', NOW + 1, true)).resolves.toEqual({
+      tag: 'v0.8.0',
+      url: 'https://github.com/sluchin/rs-editor/releases/tag/v0.8.0',
+    })
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
 })
 
 describe('loadUpdateNotice', () => {

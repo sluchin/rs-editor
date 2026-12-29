@@ -30,6 +30,8 @@ interface AppMenuProps {
   updateNoticeOn: boolean
   /** 「更新の通知」を選んだときに呼びます. */
   onToggleUpdateNotice: () => void
+  /** 「更新を確認」を選んだときに呼びます. */
+  onCheckForUpdates: () => void
 }
 
 /** 「〜について」の項目に出す名前. */
@@ -53,6 +55,7 @@ export default function AppMenu({
   onToggleTerminal,
   updateNoticeOn,
   onToggleUpdateNotice,
+  onCheckForUpdates,
 }: AppMenuProps): ReactElement {
   const buttonRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLUListElement>(null)
@@ -156,6 +159,11 @@ export default function AppMenu({
             >
               <span className="app-menu-check">{updateNoticeOn ? '✓' : ''}</span>
               {t('Notify about updates')}
+            </li>
+          )}
+          {panels && (
+            <li role="menuitem" className="app-menu-item" onClick={choose(onCheckForUpdates)}>
+              {t('Check for updates')}
             </li>
           )}
           <li role="menuitem" className="app-menu-item" onClick={choose(onAbout)}>

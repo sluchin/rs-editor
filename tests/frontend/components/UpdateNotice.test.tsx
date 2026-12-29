@@ -94,4 +94,32 @@ describe('UpdateNotice', () => {
     await show(true)
     expect(screen.queryByRole('status')).toBeNull()
   })
+
+  it('「更新を確認」で, 無効でも, 1 日の間隔や閉じた版を無視して調べ, 新しい版を知らせること', async () => {
+    mocks.findUpdate.mockResolvedValue(null)
+    const { rerender } = render(<UpdateNotice enabled={false} checkRequest={0} />)
+    await act(async () => {})
+    expect(screen.queryByRole('status')).toBeNull()
+    mocks.findUpdate.mockResolvedValue(UPDATE)
+    rerender(<UpdateNotice enabled={false} checkRequest={1} />)
+    await act(async () => {})
+    expect(mocks.findUpdate).toHaveBeenCalledWith('0.7.0', expect.any(Number), true)
+    expect(screen.getByRole('status').textContent).toContain('v0.8.0')
+  })
+
+  it('「更新を確認」で, 新しい版が無ければ, 一時的に知らせ, 閉じられること', async () => {
+    mocks.findUpdate.mockResolvedValue(null)
+    const { rerender } = render(<UpdateNotice enabled={true} checkRequest={0} />)
+    await act(async () => {})
+    rerender(<UpdateNotice enabled={true} checkRequest={1} />)
+    await act(async () => {})
+    expect(screen.getByRole('status').textContent).toContain('新しい版はありません')
+    fireEvent.click(screen.getByText('閉じる'))
+    expect(screen.queryByRole('status')).toBeNull()
+    // 番号が変わらなければ, 調べ直さない
+    mocks.findUpdate.mockClear()
+    rerender(<UpdateNotice enabled={true} checkRequest={1} />)
+    await act(async () => {})
+    expect(mocks.findUpdate).not.toHaveBeenCalled()
+  })
 })

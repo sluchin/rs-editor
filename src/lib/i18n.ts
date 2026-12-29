@@ -25,6 +25,8 @@ const JA: Catalog = {
   'Downloading...': 'ダウンロード中...',
   'Open the release page': 'リリースページを開く',
   'Notify about updates': '更新の通知',
+  'Check for updates': '更新を確認',
+  'No updates found': '新しい版はありません',
   'Set as project root': 'プロジェクトルートに設定',
   'Open file': 'ファイルを開く',
   'Open new tab': 'タブを開く',
