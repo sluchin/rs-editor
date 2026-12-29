@@ -44,6 +44,7 @@ golden! {
     test_04_strings_comments_css: Language::Css, "04-strings-comments.css",
     test_05_edges_css: Language::Css, "05-edges.css",
     test_06_variables_css: Language::Css, "06-variables.css",
+    test_07_url_escapes_css: Language::Css, "07-url-escapes.css",
 }
 
 /// 大きな本文でも, 60 秒の内に色付けが終わるか (止まったときに, テストが待ち続けないように, 別のスレッドで動かす).

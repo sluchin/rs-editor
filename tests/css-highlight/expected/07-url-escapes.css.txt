@@ -1,0 +1,12 @@
+1	8	comment
+9	12	comment
+13	37	comment
+38	39	function-name
+42	43	keyword
+49	57	string
+60	61	keyword
+67	75	string
+80	81	function-name
+84	85	keyword
+102	103	keyword
+109	117	string

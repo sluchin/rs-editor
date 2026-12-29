@@ -1,0 +1,4 @@
+/* `url(...)` の中の `\` は, 次の文字を飛ばす */
+a { b: url(x\)y.png); c: url(p\(q.png); }
+d { e: url(f\
+g.png); h: url(i\"j.png); }
