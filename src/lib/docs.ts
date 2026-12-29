@@ -4,6 +4,7 @@
  */
 
 import { ChangeSet, Text } from '@codemirror/state'
+import type { Token } from './faces'
 import type { BufferFrame } from './session'
 
 /** バッファの本文. */
@@ -14,7 +15,12 @@ export interface DocEntry {
   prev: Text
   /** 前の本文からの変更 (全体を受けたときと, 変えていないときは `null`). */
   changes: ChangeSet | null
+  /** 字句 (前と同じなら, 同じ配列). */
+  tokens: readonly Token[]
 }
+
+/** 字句が無いときの配列. */
+const noTokens: readonly Token[] = []
 
 /**
  * 文字列を, CodeMirror の本文にします.
@@ -43,9 +49,11 @@ export class DocStore {
     }
     for (const buffer of buffers) {
       const old = this.entries.get(buffer.name)
+      // 描く前に次の描く内容が届いても失わないよう, 受けたときに覚える
+      const tokens = buffer.tokens ?? old?.tokens ?? noTokens
       if (buffer.text !== null) {
         const doc = toText(buffer.text)
-        this.entries.set(buffer.name, { doc, prev: old?.doc ?? doc, changes: null })
+        this.entries.set(buffer.name, { doc, prev: old?.doc ?? doc, changes: null, tokens })
       } else if (old) {
         let doc = old.doc
         let changes: ChangeSet | null = null
@@ -54,10 +62,10 @@ export class DocStore {
           changes = changes ? changes.compose(set) : set
           doc = set.apply(doc)
         }
-        this.entries.set(buffer.name, { doc, prev: old.doc, changes })
+        this.entries.set(buffer.name, { doc, prev: old.doc, changes, tokens })
       } else {
         // 本文をまだ受けていない (出していない) バッファ
-        this.entries.set(buffer.name, { doc: Text.empty, prev: Text.empty, changes: null })
+        this.entries.set(buffer.name, { doc: Text.empty, prev: Text.empty, changes: null, tokens })
       }
     }
   }
@@ -69,6 +77,13 @@ export class DocStore {
    * @returns 本文. 知らないバッファなら空の本文.
    */
   get(name: string): DocEntry {
-    return this.entries.get(name) ?? { doc: Text.empty, prev: Text.empty, changes: null }
+    return (
+      this.entries.get(name) ?? {
+        doc: Text.empty,
+        prev: Text.empty,
+        changes: null,
+        tokens: noTokens,
+      }
+    )
   }
 }

@@ -59,6 +59,20 @@ describe('DocStore', () => {
     expect(store.get('a').doc.toString()).toBe('')
   })
 
+  it('字句は, 受けたときに覚え, 前と同じなら同じ配列を返し, 消したバッファのものは忘れること', () => {
+    const store = new DocStore()
+    const tokens = [{ from: 0, to: 2, kind: 'comment' }]
+    store.apply([buffer('a', { text: ';;', tokens })])
+    store.apply([buffer('a', { tokens: null })])
+    expect(store.get('a').tokens).toBe(tokens)
+    store.apply([buffer('a', { tokens: [] })])
+    expect(store.get('a').tokens).toEqual([])
+    store.apply([buffer('a', { tokens })])
+    store.apply([])
+    store.apply([buffer('a', { tokens: null })])
+    expect(store.get('a').tokens).toEqual([])
+  })
+
   it('文字列を, 行に分けた本文にすること', () => {
     expect(toText('a\nb').lines).toBe(2)
   })

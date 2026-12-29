@@ -32,7 +32,7 @@ import { getAppInfo } from './lib/appInfo'
 import type { AppInfo } from './lib/appInfo'
 import { COMPLETIONS_BUFFER, candidateAt, completeFileName } from './lib/complete'
 import { type DocEntry, DocStore } from './lib/docs'
-import { highlightFlags, type Highlight, type Token } from './lib/faces'
+import { highlightFlags, type Highlight } from './lib/faces'
 import {
   createPath,
   deletePath,
@@ -81,31 +81,6 @@ interface Question {
 
 /** 色付けの, 前に作ったもの (同じなら, 同じ配列にして引き直さない). */
 const highlightCache = new Map<string, Highlight[]>()
-
-/** バッファごとの, 前の字句 (同じ内容なら同じ配列を返すため). */
-const previousTokens = new Map<string, readonly Token[]>()
-
-/**
- * 字句が前と同じなら, 前の配列を返します (画面の色付けを, 引き直さないため).
- *
- * @param name - バッファの名前.
- * @param tokens - 描く内容の字句.
- * @returns 字句 (同じ内容なら同じ配列).
- */
-function stableTokens(name: string, tokens: readonly Token[]): readonly Token[] {
-  const previous = previousTokens.get(name)
-  if (
-    previous &&
-    previous.length === tokens.length &&
-    previous.every(
-      (t, i) => t.from === tokens[i].from && t.to === tokens[i].to && t.kind === tokens[i].kind,
-    )
-  ) {
-    return previous
-  }
-  previousTokens.set(name, tokens)
-  return tokens
-}
 
 /**
  * 描く内容の色付けを, ウィンドウの色付けにします.
@@ -743,7 +718,7 @@ function App() {
                     arrow={b.arrow}
                     lineMarks={b.line_marks}
                     lineChanges={b.line_changes}
-                    tokens={stableTokens(b.name, b.tokens)}
+                    tokens={entry.tokens}
                     onInput={(input) => {
                       // 問いの間に *Completions* の候補を押したら, 候補を入力に入れるだけにする.
                       // 核に位置を送ると, *Completions* のウィンドウが選ばれ, 答えた後のコマンドが, そのウィンドウで動くため

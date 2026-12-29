@@ -25,7 +25,7 @@ const NONE: Highlight[] = []
  */
 const entryOf = (text: string): DocEntry => {
   const doc = Text.of(text.split('\n'))
-  return { doc, prev: doc, changes: null }
+  return { doc, prev: doc, changes: null, tokens: [] }
 }
 
 /**
@@ -162,7 +162,7 @@ describe('WindowView', () => {
     const first = entryOf('abc')
     const { editor, rerender } = setup({ entry: first })
     const changes = ChangeSet.of({ from: 3, insert: 'd' }, 3)
-    const second: DocEntry = { doc: changes.apply(first.doc), prev: first.doc, changes }
+    const second: DocEntry = { doc: changes.apply(first.doc), prev: first.doc, changes, tokens: [] }
     rerender({ entry: second })
     expect(editor().state.doc).toBe(editor().state.doc)
     expect(editor().state.doc.toString()).toBe('abcd')
@@ -171,7 +171,7 @@ describe('WindowView', () => {
     expect(editor().state.doc.toString()).toBe('xbcd')
     // 同じ本文なら, 何もしない
     const doc = editor().state.doc
-    rerender({ entry: { doc, prev: doc, changes: null } })
+    rerender({ entry: { doc, prev: doc, changes: null, tokens: [] } })
     expect(editor().state.doc).toBe(doc)
   })
 

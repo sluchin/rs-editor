@@ -79,7 +79,7 @@ fn test_frame_sends_the_misspelled_words_as_tokens() {
     let tokens: Vec<_> = frame
         .buffers
         .iter()
-        .flat_map(|b| &b.tokens)
+        .flat_map(|b| b.tokens.iter().flatten())
         .filter(|t| t.kind == "misspelled")
         .map(|t| (t.from, t.to))
         .collect();

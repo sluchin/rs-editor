@@ -3,12 +3,14 @@
 //! コマンドの後に作って, 画面に送ります. 本文は, 前に送ったバッファなら変更だけ (UTF-16 の位置) を,
 //! 初めて送るバッファと, 読み直したバッファは全体を送ります.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
+use std::sync::Arc;
 
 use serde::Serialize;
 
-use crate::buffer::{Changes, Highlight, TextChange};
+use crate::buffer::{Buffer, Changes, Highlight, TextChange};
 use crate::editor::{Editor, WindowConfiguration};
+use crate::highlight::Span;
 use crate::mode::ModeInfo;
 use crate::search::translate_js;
 use crate::syntax::Dialect;
@@ -116,8 +118,8 @@ pub struct BufferFrame {
     pub highlights: Vec<HighlightFrame>,
     /// 表示だけを置き換える範囲 (`string-rectangle` の入力中の結果).
     pub previews: Vec<PreviewFrame>,
-    /// シンタックスハイライトの字句と, 綴りの誤りの語 (`misspelled`). ウィンドウに出しているバッファだけ.
-    pub tokens: Vec<TokenFrame>,
+    /// シンタックスハイライトの字句と, 綴りの誤りの語 (`misspelled`). `None` なら, 前に送ったものと同じ.
+    pub tokens: Option<Vec<TokenFrame>>,
     /// メジャーモードの情報 (モードラインの名前, Lisp の方言, 字下げ).
     pub mode: ModeInfo,
     /// 効いている副モード (`visual-line`, `display-line-numbers`, `hl-line`, `line-number`, `column-number`, `overwrite`, `auto-fill`).
@@ -192,11 +194,30 @@ impl View {
     }
 }
 
-/// 描く内容を作るもの (フレームごとに, 前に本文を送ったバッファを覚える).
+/// 字句の元 (バッファが覚えている結果. 同じものなら, 送り直さない).
+#[derive(Debug, Default)]
+struct Tokens {
+    spans: Arc<Vec<Span>>,
+    misspellings: Arc<Vec<(usize, usize)>>,
+}
+
+impl Tokens {
+    fn same(&self, other: &Tokens) -> bool {
+        fn same<T>(a: &Arc<Vec<T>>, b: &Arc<Vec<T>>) -> bool {
+            Arc::ptr_eq(a, b) || (a.is_empty() && b.is_empty())
+        }
+        same(&self.spans, &other.spans) && same(&self.misspellings, &other.misspellings)
+    }
+}
+
+/// 前に送ったものの覚え (バッファの名前ごと).
+type Sent = HashMap<String, Tokens>;
+
+/// 描く内容を作るもの (フレームごとに, 前に本文と字句を送ったバッファを覚える).
 #[derive(Debug, Default)]
 pub struct FrameBuilder {
-    /// フレームの名前ごとの, 本文を送ったバッファの名前 (送った後の変更は, 全て送ってある).
-    sent: HashMap<String, HashSet<String>>,
+    /// フレームの名前ごとの, 本文を送ったバッファ (送った後の変更は, 全て送ってある) と, 送った字句.
+    sent: HashMap<String, Sent>,
 }
 
 impl FrameBuilder {
@@ -261,7 +282,7 @@ impl FrameBuilder {
         for (i, view) in views.into_iter().enumerate() {
             let sent = self.sent.entry(view.name.clone()).or_default();
             // 消したバッファと, ほかのフレームだけが変更を受け取ったバッファは, 忘れる
-            sent.retain(|name| {
+            sent.retain(|name, _| {
                 names.contains(name)
                     && (view.shows(name)
                         || taken
@@ -281,7 +302,7 @@ fn view_frame(
     editor: &mut Editor,
     view: &View,
     names: &[String],
-    sent: &mut HashSet<String>,
+    sent: &mut Sent,
     taken: &HashMap<String, Option<Vec<TextChange>>>,
     message: &str,
 ) -> Frame {
@@ -296,12 +317,27 @@ fn view_frame(
         };
         let buffer = editor.get_buffer_mut(name).expect("listed buffer");
         let (text, changes) = if view.shows(name) {
-            match (&taken[name], sent.insert(name.clone())) {
+            match (&taken[name], !sent.contains_key(name)) {
                 (Some(changes), false) => (None, changes.clone()),
                 _ => (Some(buffer.text()), Vec::new()),
             }
         } else {
             (None, Vec::new())
+        };
+        let tokens = if view.shows(name) {
+            let now = Tokens {
+                spans: buffer.token_spans(),
+                misspellings,
+            };
+            // 端末の色 (`faces`) は, 本文を書き換えても同じものなので, 本文の変更も見る (UTF-16 の位置が変わる)
+            let unchanged = text.is_none()
+                && changes.is_empty()
+                && sent.get(name).is_some_and(|old| old.same(&now));
+            let frames = (!unchanged).then(|| token_frames(buffer, &now));
+            sent.insert(name.clone(), now);
+            frames
+        } else {
+            None
         };
         buffers.push(BufferFrame {
             name: name.clone(),
@@ -351,25 +387,7 @@ fn view_frame(
                 modes.dedup();
                 modes
             },
-            tokens: if view.shows(name) {
-                buffer
-                    .token_spans()
-                    .iter()
-                    .map(|span| TokenFrame {
-                        from: buffer.utf16_position(span.start),
-                        to: buffer.utf16_position(span.end),
-                        kind: span.kind.name(),
-                    })
-                    // 誤りの語は, ほかの字句と重なってよい字句として送る (`flyspell-mode`)
-                    .chain(misspellings.iter().map(|&(from, to)| TokenFrame {
-                        from: buffer.utf16_position(from),
-                        to: buffer.utf16_position(to),
-                        kind: "misspelled",
-                    }))
-                    .collect()
-            } else {
-                Vec::new()
-            },
+            tokens,
         });
     }
     let windows = view
@@ -424,4 +442,25 @@ fn highlight_frame(h: &Highlight, dialect: Dialect) -> HighlightFrame {
         face: h.face.clone(),
         group: h.group,
     }
+}
+
+/// 画面に送る字句 (位置は UTF-16).
+fn token_frames(buffer: &Buffer, tokens: &Tokens) -> Vec<TokenFrame> {
+    let frame = |from: usize, to: usize, kind| TokenFrame {
+        from: buffer.utf16_position(from),
+        to: buffer.utf16_position(to),
+        kind,
+    };
+    tokens
+        .spans
+        .iter()
+        .map(|span| frame(span.start, span.end, span.kind.name()))
+        // 誤りの語は, ほかの字句と重なってよい字句として送る (`flyspell-mode`)
+        .chain(
+            tokens
+                .misspellings
+                .iter()
+                .map(|&(from, to)| frame(from, to, "misspelled")),
+        )
+        .collect()
 }

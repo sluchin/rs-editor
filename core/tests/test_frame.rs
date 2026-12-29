@@ -3,6 +3,7 @@
 use rseditor_core::buffer::{Buffer, Changes, TextChange};
 use rseditor_core::editor::{Editor, FrameInfo};
 use rseditor_core::frame::{BufferFrame, Frame, FrameBuilder};
+use rseditor_core::highlight::{Span, TokenKind};
 use rseditor_core::window::Direction;
 
 fn change(from: usize, to: usize, insert: &str) -> TextChange {
@@ -154,7 +155,7 @@ fn test_frame_sends_syntax_tokens_for_shown_buffers_in_utf16() {
     b.load("int x;");
     b.set_mode_name("c-mode");
     let frame = frames.build(&mut editor, "");
-    assert!(frame.buffers[1].tokens.is_empty());
+    assert_eq!(frame.buffers[1].tokens, None);
     // 出しているバッファには, UTF-16 の位置で送る (😀 は 2 つ)
     let b = editor.current_buffer_mut();
     b.load("/* 😀 */ int x;");
@@ -163,6 +164,7 @@ fn test_frame_sends_syntax_tokens_for_shown_buffers_in_utf16() {
     let kinds: Vec<(usize, usize, &str)> = frame.buffers[0]
         .tokens
         .iter()
+        .flatten()
         .map(|t| (t.from, t.to, t.kind))
         .collect();
     assert_eq!(
@@ -175,6 +177,15 @@ fn test_frame_sends_syntax_tokens_for_shown_buffers_in_utf16() {
             (13, 14, "variable-name")
         ]
     );
+    // 変わらなければ, 送り直さない. 本文を書き換えるか, 画面を作り直すと, 送る
+    editor.current_buffer_mut().set_point(0);
+    assert_eq!(frames.build(&mut editor, "").buffers[0].tokens, None);
+    editor.current_buffer_mut().insert("int y;\n");
+    let tokens = frames.build(&mut editor, "").buffers[0].tokens.clone();
+    assert_eq!(tokens.map(|t| t.len()), Some(7));
+    frames.reset();
+    let tokens = frames.build(&mut editor, "").buffers[0].tokens.clone();
+    assert_eq!(tokens.map(|t| t.len()), Some(7));
 }
 
 #[test]
@@ -329,4 +340,32 @@ fn test_frame_has_the_line_changes_in_utf16() {
         (changes[0].from, changes[0].to, changes[0].kind),
         (3, 5, "insert")
     );
+}
+
+#[test]
+fn test_frame_resends_the_faces_when_the_text_before_them_changes() {
+    let mut editor = Editor::new();
+    let mut frames = FrameBuilder::new();
+    let b = editor.current_buffer_mut();
+    b.load("ab red");
+    b.set_faces(
+        0,
+        vec![Span {
+            start: 3,
+            end: 6,
+            kind: TokenKind::Comment,
+        }],
+    );
+    let mut places = |editor: &mut Editor| {
+        let tokens = frames.build(editor, "").buffers[0].tokens.clone();
+        tokens.map(|t| t.iter().map(|t| (t.from, t.to)).collect::<Vec<_>>())
+    };
+    assert_eq!(places(&mut editor), Some(vec![(3, 6)]));
+    assert_eq!(places(&mut editor), None);
+    // 文字の数は同じでも, UTF-16 の位置は後ろにずれる
+    let b = editor.current_buffer_mut();
+    b.delete_region(0, 1).unwrap();
+    b.set_point(0);
+    b.insert("😀");
+    assert_eq!(places(&mut editor), Some(vec![(4, 7)]));
 }

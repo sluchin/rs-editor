@@ -98,8 +98,8 @@ export interface BufferFrame {
   mode_line_info?: string
   /** 文字の大きさの段 (0 は元の大きさ. 1 段は 1.2 倍). */
   text_scale?: number
-  /** シンタックスハイライトの字句 (言語があるバッファで, ウィンドウに出しているものだけ). */
-  tokens: TokenFrame[]
+  /** シンタックスハイライトの字句 (ウィンドウに出しているバッファだけ). null なら, 前に送ったものと同じ. */
+  tokens: TokenFrame[] | null
   /** メジャーモードの情報 (核が決める). */
   mode: MajorMode
   /** 効いている副モード (`visual-line`, `display-line-numbers`, `hl-line`, `show-paren`, `line-number`, `column-number` など). */

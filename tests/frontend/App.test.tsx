@@ -403,13 +403,13 @@ describe('App (描く内容)', () => {
     expect(view.container.querySelector('.cm-overlay-arrow')).toBeNull()
   })
 
-  it('核が返した字句を色付けし, 同じ内容なら引き直さないこと', async () => {
+  it('核が返した字句を色付けし, null なら前の字句を残すこと', async () => {
     const view = await setup()
     const tokens = [{ from: 0, to: 2, kind: 'comment-delimiter' }]
     sendFrame({ buffers: [buf('*scratch*', { tokens })] })
     expect(view.container.querySelector('.cm-tok-comment-delimiter')?.textContent).toBe(';;')
-    // 内容が同じなら (長さも中身も), 引き直さない
-    sendFrame({ buffers: [buf('*scratch*', { tokens: tokens.map((t) => ({ ...t })) })] })
+    // null なら, 前の字句のまま
+    sendFrame({ buffers: [buf('*scratch*', { tokens: null })] })
     expect(view.container.querySelector('.cm-tok-comment-delimiter')?.textContent).toBe(';;')
     // 中身が違っても, 長さが同じなら, 引き直す
     sendFrame({ buffers: [buf('*scratch*', { tokens: [{ from: 3, to: 10, kind: 'string' }] })] })
@@ -418,6 +418,15 @@ describe('App (描く内容)', () => {
     // 長さが違えば, 引き直す
     sendFrame({ buffers: [buf('*scratch*', { tokens: [] })] })
     expect(view.container.querySelector('.cm-tok-string')).toBeNull()
+  })
+
+  it('描く前に次の描く内容が届いても, 先の字句を失わないこと', async () => {
+    const view = await setup()
+    act(() => {
+      sendFrame({ buffers: [buf('*scratch*', { tokens: [{ from: 3, to: 10, kind: 'string' }] })] })
+      sendFrame({ buffers: [buf('*scratch*', { tokens: null })] })
+    })
+    expect(view.container.querySelector('.cm-tok-string')?.textContent).toBe('scratch')
   })
 
   it('ウィンドウの外で押したキーも, エディタに送ること', async () => {
@@ -488,116 +497,6 @@ describe('App (問い)', () => {
     expect(inputs()).toContainEqual({ kind: 'key', key: 'a' })
   })
 
-  it('タブの行は、サイドバーではなく、エディタの側にあること', async () => {
-    const view = await setup()
-    expect(view.container.querySelector('.editor-pane > .tab-bar')).not.toBeNull()
-    expect(view.container.querySelector('.app > .tab-bar')).toBeNull()
-  })
-
-  it('タブをドラッグして動かすと、move-tab を送ること', async () => {
-    const view = await setup()
-    sendFrame({ tabs: ['one', 'two'], tab: 0 })
-    const items = [...view.container.querySelectorAll<HTMLElement>('.tab-bar-item')]
-    items.forEach((el, i) => {
-      el.getBoundingClientRect = () => ({ left: i * 100, right: i * 100 + 100 }) as DOMRect
-    })
-    fireEvent.mouseDown(items[0], { button: 0, clientX: 10 })
-    fireEvent.mouseMove(window, { clientX: 150 })
-    fireEvent.mouseUp(window)
-    expect(inputs()).toContainEqual({ kind: 'move-tab', from: 1, to: 2 })
-  })
-
-  it('「≡」のメニューの「新しいタブ」で tab-new を送り、「rseditor について」でダイアログを出して、閉じられること', async () => {
-    const view = await setup()
-    fireEvent.click(view.getByLabelText('メニュー'))
-    fireEvent.click(view.getByText('新しいタブ'))
-    expect(inputs()).toContainEqual({ kind: 'command', name: 'tab-new' })
-    fireEvent.click(view.getByLabelText('メニュー'))
-    fireEvent.click(view.getByText('rseditor について'))
-    const dialog = await vi.waitFor(() => view.getByRole('dialog'))
-    expect(dialog.textContent).toContain('0.1.0')
-    fireEvent.click(view.getByText('閉じる'))
-    expect(view.queryByRole('dialog')).toBeNull()
-    // 名前とバージョンを読めなくても、画面は使える
-    getAppInfo.mockRejectedValue(new Error('x'))
-    fireEvent.click(view.getByLabelText('メニュー'))
-    fireEvent.click(view.getByText('rseditor について'))
-    await act(async () => {})
-    expect(view.queryByRole('dialog')).toBeNull()
-  })
-
-  it('見えている行の数を知らせ, 変わらなければ知らせないこと', async () => {
-    await setup()
-    await vi.waitFor(() =>
-      expect(inputs()).toContainEqual({ kind: 'resize', heights: [[1, expect.any(Number)]] }),
-    )
-    const count = inputs().length
-    sendFrame({ message: 'again' })
-    expect(inputs().length).toBe(count)
-  })
-
-  it('色付けは, 使える正規表現だけにし, 既定の face は下線にすること', async () => {
-    const view = await setup()
-    sendFrame({
-      buffers: [
-        buf('*scratch*', {
-          highlights: [
-            { regexp: 'scratch', face: 'hi-yellow', group: 0 },
-            { regexp: '(;;) ', face: 'org-todo', group: 1 },
-            { regexp: 'x*', face: 'hi-yellow', group: 0 },
-            { regexp: '(', face: 'hi-yellow', group: 0 },
-          ],
-        }),
-      ],
-    })
-    expect(view.container.querySelector('.cm-lisp-highlight')?.textContent).toBe('scratch')
-    expect(view.container.querySelector('.cm-face-org-todo')?.textContent).toBe(';;')
-  })
-
-  it('核が返した字句を色付けし, 同じ内容なら引き直さないこと', async () => {
-    const view = await setup()
-    const tokens = [{ from: 0, to: 2, kind: 'comment-delimiter' }]
-    sendFrame({ buffers: [buf('*scratch*', { tokens })] })
-    expect(view.container.querySelector('.cm-tok-comment-delimiter')?.textContent).toBe(';;')
-    // 内容が同じなら (長さも中身も), 引き直さない
-    sendFrame({ buffers: [buf('*scratch*', { tokens: tokens.map((t) => ({ ...t })) })] })
-    expect(view.container.querySelector('.cm-tok-comment-delimiter')?.textContent).toBe(';;')
-    // 中身が違っても, 長さが同じなら, 引き直す
-    sendFrame({ buffers: [buf('*scratch*', { tokens: [{ from: 3, to: 10, kind: 'string' }] })] })
-    expect(view.container.querySelector('.cm-tok-comment-delimiter')).toBeNull()
-    expect(view.container.querySelector('.cm-tok-string')?.textContent).toBe('scratch')
-    // 長さが違えば, 引き直す
-    sendFrame({ buffers: [buf('*scratch*', { tokens: [] })] })
-    expect(view.container.querySelector('.cm-tok-string')).toBeNull()
-  })
-
-  it('ウィンドウの外で押したキーも, エディタに送ること', async () => {
-    await setup()
-    fireEvent.keyDown(document.body, { key: 'x', ctrlKey: true })
-    expect(inputs()).toContainEqual({ kind: 'key', key: 'C-x' })
-    // 修飾キーだけと, 入力欄の中のキーは送らない
-    const count = inputs().length
-    fireEvent.keyDown(document.body, { key: 'Control' })
-    const field = document.createElement('input')
-    document.body.appendChild(field)
-    fireEvent.keyDown(field, { key: 'a' })
-    field.remove()
-    expect(inputs().length).toBe(count)
-  })
-
-  it('受け始める前に閉じたら, 受けるのをやめること', async () => {
-    let resolve: (f: () => void) => void = () => {}
-    mockedListen.mockReturnValue(new Promise((r) => (resolve = r)))
-    mocked.getHomeDir.mockRejectedValue(new Error('no home'))
-    const view = render(<App />)
-    view.unmount()
-    await act(async () => resolve(unlisten))
-    expect(unlisten).toHaveBeenCalled()
-    expect(inputs()).not.toContainEqual({ kind: 'redraw' })
-  })
-})
-
-describe('App (問い)', () => {
   it('read-string: 入力を返し, 履歴を M-p で出し, C-g でやめること', async () => {
     const view = await setup()
     let id = ask('read-string', ['Name: ', 'init'])
