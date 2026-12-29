@@ -46,8 +46,8 @@ fn rule(pattern: &str, groups: Groups) -> Rule {
     }
 }
 
-/// conf-unix-mode の規則 (`conf-font-lock-keywords`).
-fn unix_rules() -> &'static Vec<Rule> {
+/// conf-unix-mode の, 1 行の中だけで決まる規則 (`conf-font-lock-keywords` の, 行をまたがない分).
+fn unix_line_rules() -> &'static Vec<Rule> {
     static RULES: OnceLock<Vec<Rule>> = OnceLock::new();
     RULES.get_or_init(|| {
         vec![
@@ -61,12 +61,19 @@ fn unix_rules() -> &'static Vec<Rule> {
                     (2, TokenKind::Constant, Fill::Whole),
                 ],
             ),
-            // section { ... } (代入に見えるものがあるので, 最後に)
-            rule(
-                r"(?m)^[ \t]*([^#=:\n]+?)[ \t\n]*\{[^{}]*?$",
-                &[(1, TokenKind::Type, Fill::Over)],
-            ),
         ]
+    })
+}
+
+/// conf-unix-mode の `name { ... }` の規則. `{` の前に, 改行をまたいでもよい空白が続くので,
+/// 名前の行と `{` の行が離れうる (増分の再解析では, まだ本文の全体を読み直す).
+fn unix_brace_rule() -> &'static Rule {
+    static RULE: OnceLock<Rule> = OnceLock::new();
+    RULE.get_or_init(|| {
+        rule(
+            r"(?m)^[ \t]*([^#=:\n]+?)[ \t\n]*\{[^{}]*?$",
+            &[(1, TokenKind::Type, Fill::Over)],
+        )
     })
 }
 
@@ -166,11 +173,20 @@ fn symbol_char(c: char) -> bool {
         )
 }
 
-/// コメントと文字列に色を付けます (構文表による色付け. 二つの種類とも, `#` がコメントで, `"` と `'` が文字列).
-fn syntax(painter: &mut Painter) {
+/// `start` (行の始まりの位置) から, コメントと文字列に色を付けます.
+///
+/// # Returns
+///
+/// 行の始まりの位置のうち, そこから読み直しても同じ結果になる位置 (昇順. `start` を含む).
+/// 文字列は閉じなければ本文の終わりまで続くので, その間の行の始まりは含みません.
+fn syntax_from(painter: &mut Painter, start: usize) -> Vec<usize> {
     let n = painter.chars.len();
-    let mut i = 0;
+    let mut i = start;
+    let mut restarts = vec![start];
     while i < n {
+        if i > start && painter.chars[i - 1] == '\n' {
+            restarts.push(i);
+        }
         match painter.chars[i] {
             '\\' => i += 2,
             '#' => {
@@ -186,14 +202,25 @@ fn syntax(painter: &mut Painter) {
             _ => i += 1,
         }
     }
+    restarts
 }
 
 /// 規則を, 本文の全体へ当てます.
 fn apply(painter: &mut Painter, rule: &Rule, text: &str) {
-    for caps in rule.re.captures_iter(text) {
+    apply_from(painter, rule, text, 0);
+}
+
+/// 規則を, `resume` (文字の位置) より先の本文へ当てます. 1 行の中だけで決まる規則だけに使えます
+/// (`(?m)` の `^` と `$` は, 文字の位置が `resume` からでも, 正しく行の境目に合うため).
+fn apply_from(painter: &mut Painter, rule: &Rule, text: &str, resume: usize) {
+    let byte_start = painter.byte_of[resume];
+    for caps in rule.re.captures_iter(&text[byte_start..]) {
         for &(group, kind, fill) in rule.groups {
             if let Some(m) = caps.get(group) {
-                let (from, to) = (painter.char_of[m.start()], painter.char_of[m.end()]);
+                let (from, to) = (
+                    painter.char_of[byte_start + m.start()],
+                    painter.char_of[byte_start + m.end()],
+                );
                 painter.paint(from, to, Some(kind), fill);
             }
         }
@@ -225,8 +252,8 @@ fn toml_sections(painter: &mut Painter, text: &str) {
     }
 }
 
-/// `false` と `true` に色を付けます (`\_<false\|true\_>`. 選択は `\_<false` と `true\_>`).
-fn toml_booleans(painter: &mut Painter) {
+/// `false` と `true` に色を付けます (`\_<false\|true\_>`. 選択は `\_<false` と `true\_>`). `from` より先だけ.
+fn toml_booleans(painter: &mut Painter, from: usize) {
     let chars = painter.chars.clone();
     let n = chars.len();
     let starts = |i: usize, word: &str| {
@@ -234,7 +261,7 @@ fn toml_booleans(painter: &mut Painter) {
             .enumerate()
             .all(|(k, c)| chars.get(i + k) == Some(&c))
     };
-    let mut i = 0;
+    let mut i = from;
     while i < n {
         let symbol_start = i == 0 || !symbol_char(chars[i - 1]);
         let len = if symbol_start && starts(i, "false") {
@@ -261,19 +288,84 @@ fn toml_booleans(painter: &mut Painter) {
 ///
 /// 範囲の並び (始まりの順. 重ならない. 行をまたがない. 続く同じ種類の範囲は, 1 つにする).
 pub(super) fn tokenize(flavor: Flavor, text: &str) -> Vec<Span> {
-    let mut painter = Painter::new(text);
-    syntax(&mut painter);
-    match flavor {
-        Flavor::Unix => {
-            for rule in unix_rules() {
-                apply(&mut painter, rule, text);
-            }
-        }
-        Flavor::Toml => {
-            toml_sections(&mut painter, text);
-            apply(&mut painter, toml_assignment(), text);
-            toml_booleans(&mut painter);
+    tokenize_incremental(flavor, text, 0, None).0
+}
+
+/// 増分で, 次回のために覚えられる規則 (1 行の中だけで決まり, 行をまたぐ規則の塗り方に左右されない分)
+/// を, `resume` より先だけに当てます.
+///
+/// Unix は, 行をまたぐ規則 (`unix_brace_rule`) が最後に当たるので, 行の中だけの規則は, その塗り方に
+/// 左右されません. TOML は, 行をまたぐ `toml_sections` が先に当たり, `toml_assignment` と
+/// `toml_booleans` の `Fill::Whole` が, その塗り方 (本文の離れた所の書き換えでも変わりうる) に
+/// 左右されるので, 覚えられる規則がありません (`paint_remaining_rules` で, 毎回全体を読み直します).
+fn paint_incremental_rules(flavor: Flavor, painter: &mut Painter, text: &str, resume: usize) {
+    if flavor == Flavor::Unix {
+        for rule in unix_line_rules() {
+            apply_from(painter, rule, text, resume);
         }
     }
-    painter.spans()
+}
+
+/// 行をまたぐ規則 (と, それに塗り方が左右される規則) を, 本文の全体に当てます.
+/// 増分では, 次回のために覚えません (`paint_incremental_rules` の結果の上に, 毎回新しく当て直します).
+fn paint_remaining_rules(flavor: Flavor, painter: &mut Painter, text: &str) {
+    match flavor {
+        Flavor::Unix => apply(painter, unix_brace_rule(), text),
+        Flavor::Toml => {
+            toml_sections(painter, text);
+            apply(painter, toml_assignment(), text);
+            toml_booleans(painter, 0);
+        }
+    }
+}
+
+/// 増分で再解析するための, 覚えておく結果 (`paint_incremental_rules` までの色. 行をまたぐ規則は含みません).
+#[derive(Debug, Clone, Default)]
+pub struct Incremental {
+    /// 文字ごとの種類 (`Painter::kinds` と同じ).
+    kinds: Vec<Option<TokenKind>>,
+    /// 行の始まりの位置のうち, そこから読み直しても同じ結果になる位置 (昇順. 0 を含む).
+    safe_restarts: Vec<usize>,
+}
+
+impl Incremental {
+    /// `pos` 以前で, 一番後ろの, 安全に再開できる位置.
+    fn restart_before(&self, pos: usize) -> usize {
+        let i = self.safe_restarts.partition_point(|&p| p <= pos);
+        self.safe_restarts[..i].last().copied().unwrap_or(0)
+    }
+}
+
+/// 字句に分けます (増分). `tokenize_incremental` (`mod.rs`) と同じ決まりです.
+pub(super) fn tokenize_incremental(
+    flavor: Flavor,
+    text: &str,
+    dirty_from: usize,
+    previous: Option<Incremental>,
+) -> (Vec<Span>, Incremental) {
+    let len = text.chars().count();
+    let resume = previous
+        .as_ref()
+        .map_or(0, |inc| inc.restart_before(dirty_from.min(len)))
+        .min(len);
+    let mut painter = match &previous {
+        Some(inc) => Painter::resumed(text, resume, &inc.kinds),
+        None => Painter::new(text),
+    };
+    let new_restarts = syntax_from(&mut painter, resume);
+    paint_incremental_rules(flavor, &mut painter, text, resume);
+    let mut safe_restarts = match &previous {
+        // `resume` は, 読み直しでもう一度覚える
+        Some(inc) => {
+            inc.safe_restarts[..inc.safe_restarts.partition_point(|&p| p < resume)].to_vec()
+        }
+        None => Vec::new(),
+    };
+    safe_restarts.extend(new_restarts);
+    let stored = Incremental {
+        kinds: painter.kinds.clone(),
+        safe_restarts,
+    };
+    paint_remaining_rules(flavor, &mut painter, text);
+    (painter.spans(), stored)
 }

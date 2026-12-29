@@ -315,7 +315,41 @@ struct Res {
     jsdoc_arg: Regex,
     jsdoc_empty: Regex,
     typedoc_link: Regex,
-    typedoc_literal: fancy_regex::Regex,
+}
+
+/// typedoc の `` (`+).*?\1 `` の一致 (バイトの範囲) を, 前から順に, 重ならないように返します.
+///
+/// 後方参照は fancy-regex でしか書けず, 本文の全体を 1 文字ずつ試すので, 大きな本文ではバックトラックの上限を
+/// 超えて失敗します. そのため, 同じ順に手で探します. 開く `` ` `` の並びは, 長い方から試し (`+` は欲張り),
+/// 閉じるのは, 同じ数の `` ` `` の, 一番近いもの (`.*?` は控えめ) です. `.` は改行に当たらないので, 行をまたぎません.
+fn backquoted(text: &str) -> Vec<(usize, usize)> {
+    let bytes = text.as_bytes();
+    let mut found = Vec::new();
+    let mut start = 0;
+    while start < bytes.len() {
+        if bytes[start] != b'`' {
+            start += 1;
+            continue;
+        }
+        let run = bytes[start..].iter().take_while(|&&b| b == b'`').count();
+        let line_end = bytes[start..]
+            .iter()
+            .position(|&b| b == b'\n')
+            .map_or(bytes.len(), |k| start + k);
+        let close = (1..=run).rev().find_map(|k| {
+            (start + k..=line_end.saturating_sub(k))
+                .find(|&p| bytes[p..p + k].iter().all(|&b| b == b'`'))
+                .map(|p| p + k)
+        });
+        match close {
+            Some(end) => {
+                found.push((start, end));
+                start = end;
+            }
+            None => start += 1,
+        }
+    }
+    found
 }
 
 /// 正規表現の表.
@@ -393,7 +427,6 @@ fn res() -> &'static Res {
                 JSDOC_EMPTY_TAGS.join("|")
             )),
             typedoc_link: re(r"\[\[.*?\]\]"),
-            typedoc_literal: fancy_regex::Regex::new(r"(`+).*?\1").expect("正規表現が正しい"),
             argument_type: re(&format!(
                 r"(?m),$|\(|\)(?:{SPACE}*=>{SPACE}*)?|,{SPACE}*{NAME}\??(?::|\))"
             )),
@@ -454,14 +487,22 @@ impl Ts<'_> {
             .unwrap_or(self.len())
     }
 
-    /// 構文を読んで, コメントと文字列と正規表現のリテラルに, 種類を付けます.
-    fn syntax(&mut self) {
+    /// `start` (行の始まりの位置) から, 構文を読んで, コメントと文字列と正規表現のリテラルに, 種類を付けます.
+    ///
+    /// # Returns
+    ///
+    /// 行の始まりの位置のうち, そこから読み直しても同じ結果になる位置 (昇順. `start` を含む).
+    fn syntax_from(&mut self, start: usize) -> Vec<usize> {
         let n = self.len();
-        let mut i = 0;
-        if self.p.at(0) == '#' && self.p.at(1) == '!' {
+        let mut i = start;
+        let mut restarts = vec![start];
+        if start == 0 && self.p.at(0) == '#' && self.p.at(1) == '!' {
             i = self.mark(0, self.line_end(0), Class::Comment);
         }
         while i < n {
+            if i > start && self.p.chars[i - 1] == '\n' {
+                restarts.push(i);
+            }
             let c = self.p.chars[i];
             i = if c == '/' && self.p.at(i + 1) == '/' {
                 self.mark(i, self.line_end(i), Class::Comment)
@@ -495,6 +536,7 @@ impl Ts<'_> {
                 i + 1
             };
         }
+        restarts
     }
 
     /// `from` から `to` の前までを, 種類 `class` にします.
@@ -1212,17 +1254,77 @@ impl Ts<'_> {
 ///
 /// 範囲の並び (始まりの順. 重ならない. 行をまたがない. 続く同じ種類の範囲は, 1 つにする).
 pub(super) fn tokenize(text: &str) -> Vec<Span> {
-    let p = Painter::new(text);
+    tokenize_incremental(text, 0, None).0
+}
+
+/// 増分で再解析するための, 覚えておく結果 (構文 (コメント, 文字列, 正規表現のリテラル) の分だけ.
+/// 規則は, 改行をまたいで当たりうるので, 覚えずに毎回全体に当て直す).
+#[derive(Debug, Clone, Default)]
+pub struct Incremental {
+    /// 文字ごとの種類 (`Painter::kinds` と同じ).
+    kinds: Vec<Option<TokenKind>>,
+    /// 文字ごとの構文上の種類 (`Ts::class` と同じ).
+    class: Vec<Class>,
+    /// 文字を含む, コメントか文字列の終わり (`Ts::run_end` と同じ).
+    run_end: Vec<usize>,
+    /// 行の始まりの位置のうち, そこから読み直しても同じ結果になる位置 (昇順. 0 を含む).
+    safe_restarts: Vec<usize>,
+}
+
+impl Incremental {
+    /// `pos` 以前で, 一番後ろの, 安全に再開できる位置.
+    fn restart_before(&self, pos: usize) -> usize {
+        let i = self.safe_restarts.partition_point(|&p| p <= pos);
+        self.safe_restarts[..i].last().copied().unwrap_or(0)
+    }
+}
+
+/// 字句に分けます (増分). `tokenize_incremental` (`mod.rs`) と同じ決まりです.
+pub(super) fn tokenize_incremental(
+    text: &str,
+    dirty_from: usize,
+    previous: Option<Incremental>,
+) -> (Vec<Span>, Incremental) {
+    let len = text.chars().count();
+    let resume = previous
+        .as_ref()
+        .map_or(0, |inc| inc.restart_before(dirty_from.min(len)))
+        .min(len);
+    let p = match &previous {
+        Some(inc) => Painter::resumed(text, resume, &inc.kinds),
+        None => Painter::new(text),
+    };
     let n = p.chars.len();
+    let mut class = vec![Class::Code; n];
+    let mut run_end: Vec<usize> = (1..=n).collect();
+    if let Some(inc) = &previous {
+        let m = resume.min(inc.class.len()).min(inc.run_end.len()).min(n);
+        class[..m].copy_from_slice(&inc.class[..m]);
+        run_end[..m].copy_from_slice(&inc.run_end[..m]);
+    }
     let mut ts = Ts {
         text,
         p,
-        class: vec![Class::Code; n],
-        run_end: (1..=n).collect(),
+        class,
+        run_end,
     };
-    ts.syntax();
+    let new_restarts = ts.syntax_from(resume);
+    let mut safe_restarts = match &previous {
+        // `resume` は, 読み直しでもう一度覚える
+        Some(inc) => {
+            inc.safe_restarts[..inc.safe_restarts.partition_point(|&p| p < resume)].to_vec()
+        }
+        None => Vec::new(),
+    };
+    safe_restarts.extend(new_restarts);
+    let stored = Incremental {
+        kinds: ts.p.kinds.clone(),
+        class: ts.class.clone(),
+        run_end: ts.run_end.clone(),
+        safe_restarts,
+    };
     ts.rules();
-    ts.p.spans()
+    (ts.p.spans(), stored)
 }
 
 impl Ts<'_> {
@@ -1354,8 +1456,8 @@ impl Ts<'_> {
                 self.p.paint(from, to, Some(DocValue), Fill::Over);
             }
         }
-        for m in res.typedoc_literal.find_iter(self.text).flatten() {
-            let (from, to) = (self.p.char_of[m.start()], self.p.char_of[m.end()]);
+        for (start, end) in backquoted(self.text) {
+            let (from, to) = (self.p.char_of[start], self.p.char_of[end]);
             if self.in_documentation(to) {
                 self.p.paint(from, to, Some(DocValue), Fill::Over);
             }

@@ -1,6 +1,6 @@
 # C / C++ のシンタックスハイライト 設計方針
 
-状態: 段階 1 (C の字句)、段階 2 (C++)、段階 3 (宣言の名前)、段階 4 (再解析の効率化) を実装済み。
+状態: 段階 1 (C の字句)、段階 2 (C++)、段階 3 (宣言の名前)、段階 4 (再解析の効率化。全ての言語) を実装済み。
 
 ## 1. 目的と範囲
 
@@ -113,6 +113,7 @@ Emacs 30.2 の `c-mode` で、`font-lock-ensure` の結果を確かめた点で�
 - 言語は、構文の方言 (`Buffer::dialect`) で決まります (`emacs-lisp-mode` は Emacs Lisp、`scheme-mode` は Scheme)。`*scratch*` の `lisp-interaction-mode` は、Scheme を評価するので、Scheme です (モード名から決め、コマンドは方言も Scheme にします)。
 - 比べ方: `tests/lisp-highlight/` (`npm run test:lisp-highlight`)。`emacs -Q --batch` で、`scheme-mode` と `emacs-lisp-mode` の `font-lock-ensure` を実行し、`token-spans` と比べます。範囲は行をまたがず、色を付けない文字と改行は含みません。
 - Lisp の色付けは核だけで行います (画面の CodeMirror には、Lisp の字句解析器を置きません)。
+- 再解析の効率化 (段階 4、3.11 と同じ考え方) にも対応します。行ごとに状態 (`State`) を覚えるので、各行の始まりで、その時点の状態を記録しておき (`checkpoints`)、書き換えた所より前で、一番後ろの記録から読み直します (`lisp::Incremental`、`lisp::tokenize_incremental`)。`pending`、`line_depth`、`hidden_arg` は、どの行でも始まりで必ず初期値に戻るので、記録に残す値によらず、正しく再開できます。
 
 ### 3.5 Rust
 
@@ -122,6 +123,7 @@ Emacs 30.2 の `c-mode` で、`font-lock-ensure` の結果を確かめた点で�
 - 種類の対応 (rust-mode の face → 種類): `rust-unsafe` → `Warning`、`font-lock-preprocessor-face` (属性とマクロ) → `Preprocessor`、書式のマクロと `?` → `Builtin`、文字列の中の `{}` → `String`。
 - 比べ方: `tests/rust-highlight/` (`RUST_MODE_DIR=<rust-mode の clone> npm run test:rust-highlight`)。rust-mode は Emacs の組み込みではないので、clone を `-L` で読みます。
 - 扱わない形: rust-mode の `rust-string-interpolation` の斜体 (種類は文字列と同じ)、`rust-ampersand-face` (既定の色)。
+- 再解析の効率化 (段階 4、3.11) は、構文 (コメント、文字列、文字、生の文字列) だけに対応します。規則は、属性 `#[...]` (`]` までの間)、書式のマクロと `write!`・`writeln!` の呼び出し (開き括弧までの間) が、改行をまたいで当たりうるので、増分では毎回、本文の全体に当て直します。行の終わりの `'` は、次の行の始めの文字を見て、文字 (`'\n'`) かどうかを決めます。そのため、再開できる位置ごとに、そこまでに読んで確かめた一番先の位置 (`reach`) も覚えます (HTML (3.10) と同じ)。
 
 ### 3.6 TypeScript
 
@@ -129,9 +131,11 @@ Emacs 30.2 の `c-mode` で、`font-lock-ensure` の結果を確かめた点で�
 - 構文を先に読みます: `//` と `/* */` (入れ子にしない)、`'` `"` `` ` `` の文字列 (行をまたぐ)、正規表現のリテラル `/.../` (`typescript-syntax-propertize` と同じ見分け方: `=([{,:;|&!` と `return` の後ろ、行の始め)、先頭の `#!`。
 - 括弧を読む規則も移しました: `const` `let` `var` の名前 (`{a: b}` と `[a, b]` の分割代入を含む。探すのは行の終わりまで)、`function` とメソッドとアロー関数の引数、ジェネリクス `Foo<T>` の型、`{ class: 1 }` のキーのキーワードの色を消す規則。Emacs が、行の終わりまでしか探さない所は、同じにしています。
 - 種類は、`DocTag` `DocType` `DocValue` を足しました (JSDoc の `@param` `{string}` と名前。typescript-mode の `typescript-jsdoc-tag` `-type` `-value`。色は固定: SlateGray, SteelBlue, gold4)。`/**` のコメントの中だけです。
+- typedoc の `` (`+).*?\1 `` (後方参照) は、正規表現を使わず、同じ順に手で探します (`typescript.rs` の `backquoted`。理由は 3.8 と同じ)。
 - 比べ方: `tests/ts-highlight/` (`TS_MODE_DIR=<typescript-mode の clone> npm run test:ts-highlight`)。Emacs の結果は `tests/ts-highlight/expected/` に入れてあり (`run.sh -u` で書き直す)、`core/tests/test_highlight_typescript.rs` が、Emacs が無くても比べる。
 - 扱わない形: `class` の framework の宣言 (Dojo, ExtJS, Prototype。typescript-mode の `typescript-enabled-frameworks`)。Emacs が `scan-error` で止まる入力 (閉じ括弧だけがあるアロー関数など) は、引数を探すのをやめるだけです。
 - `.js` と `.jsx` は含めません。Emacs は、これらを組み込みの `js-mode` で開き、font-lock の規則が違うためです (`.ts` `.tsx` `.mts` `.cts` だけが `typescript-mode`)。`js-mode` は 3.8 です。
+- 再解析の効率化 (段階 4、3.11) は、構文 (コメント、文字列、正規表現のリテラル) だけに対応します (JavaScript (3.8) と同じ考え方。構文の文字ごとの種類と、コメント・文字列の終わりも、増分の結果として覚える)。括弧を読む規則は、行の終わりまでしか探さないものが多いものの、`{...}` の対応や、ジェネリクスの `<...>` など、改行をまたいで当たりうる形も残るので、増分では毎回、本文の全体に当て直します。
 
 ### 3.7 設定ファイル (conf-unix-mode と conf-toml-mode)
 
@@ -144,6 +148,7 @@ Emacs 30.2 の `c-mode` で、`font-lock-ensure` の結果を確かめた点で�
 - `.toml` と `Cargo.lock` は `conf-toml-mode`、`.gitmodules` と `.gitconfig` は `conf-unix-mode` です。Emacs の `-Q` は、`.gitmodules` と `Cargo.lock` を `fundamental-mode` で開きますが (`.gitconfig` は `conf-mode` で開き、中身から `conf-unix-mode` に決まる)、ここでは色を付けます。
 - 比べ方: `tests/conf-highlight/` (`npm run test:conf-highlight`)。Emacs の結果は `tests/conf-highlight/expected/` に入れてあり (`run.sh -u` で作り直す)、`core/tests/test_highlight_conf.rs` が、Emacs 無しで比べます。
 - 扱わないもの: `conf-mode` が内容から選ぶ、ほかの方言 (`conf-space-mode`、`conf-colon-mode`、`conf-javaprop-mode`、`conf-windows-mode`、`conf-ppd-mode`、`conf-xdefaults-mode`)。
+- 再解析の効率化 (段階 4、3.11) にも対応します。構文 (コメントと文字列) は、行の始まりで安全に再開できる位置を覚え、増分で読み直します (`conf::Incremental`)。1 行の中だけで決まる規則は、`conf-unix-mode` ならそのまま増分にできます。`conf-toml-mode` では覚えられません。`[section]` の規則 (`toml_sections`) が先に当たり、`name = ...` と `false`・`true` の `Fill::Whole` の結果が、その塗り方に左右されるためです (この塗り方は、本文の離れた所の書き換えでも変わりうる)。行をまたぐ規則 (`name {`、`[section]`) と、それに左右される規則は、増分でも毎回、本文の全体を読み直します。
 
 ### 3.8 JavaScript と JSON (js-mode と js-json-mode)
 
@@ -151,17 +156,21 @@ Emacs 30.2 の `c-mode` で、`font-lock-ensure` の結果を確かめた点で�
 - 構文を先に読みます: `//` と `/* */` (`/**` で始まるものはドキュメントのコメント)、`'` `"` `` ` `` の文字列、先頭の `#!` (コメント)、正規表現のリテラル (`js-syntax-propertize` と同じ見分け方: `=([{,:;|&!` と `return` の後ろ、行の始め)。
 - 規則の並び: `#define` などの前処理の指示 (`cpp-font-lock-keywords`)、`import`、`function` の見出し、キーワード、組み込みの型、定数、`.prototype`、`const` `let` `var` の変数名 (分割代入を含む。探すのは行の終わりまで)、`new` と `instanceof` の型、`function` の引数 (後の同じ行の `function` は、行の終わりから先を探す Emacs の動きと同じ)、前の行から続く引数。
 - `js-json-mode` は、同じ規則を使います。違うのは、正規表現のリテラルと `#!` を読まないことだけです (`syntax-propertize-function` が `ignore`)。
+- 正規表現は regex クレートで当てます。Emacs の記号の境目 (`\_<` と `\_>`) は、正規表現の外で確かめます (`js.rs` の `Sym`)。境目の無い正規表現で探し、見つけた後で前と後ろの文字を確かめ、外れたら 1 文字先から探し直します。語の並びは、長い語から並べます (`in` が `instanceof` の頭に当たって外れ、`instanceof` を見逃さないため)。fancy-regex の後読みと先読みで書くと、本文を 1 文字ずつ試すので遅く、大きな本文 (JSON は 9 万文字ほど、JavaScript は 30 万文字ほど) では、バックトラックの上限を超えて止まらなくなります。
 - 比べ方: `tests/js-highlight/` (`npm run test:js-highlight`)。Emacs の結果は `tests/js-highlight/expected/` に入れてあり (`run.sh -u` で作り直す)、`core/tests/test_highlight_js.rs` が、Emacs 無しで比べます。
 - `.js` `.jsx` `.mjs` `.cjs` は `js-mode`、`.json` は `js-json-mode` です (`.jsx` と `.mjs` と `.cjs` は、Emacs の `-Q` では `js-mode` ではありません)。
 - 扱わないもの: JSX、class の framework の宣言 (Dojo、ExtJS など。`js--class-styles`)。
+- 再解析の効率化 (段階 4、3.11) は、構文 (コメント、文字列、正規表現のリテラル) だけに対応します。正規表現のリテラルの判定 (`regex_starts`) は、手前の空白とコメントを飛ばした字句を見ます。そのため、構文の文字ごとの種類 (`class`) と、コメント・文字列の終わり (`run_end`) も、増分の結果として覚えます。規則は、改行をまたいで当たりうる (`#define` の引数、複数行の引数など) ので、増分では毎回、本文の全体に当て直します。
 
 ### 3.9 CSS (css-mode)
 
 - `core/src/highlight/css.rs` が、Emacs 30 の `css-mode.el` の font-lock (`css--font-lock-keywords`) の規則を、同じ順に当てます。大文字と小文字は区別しません (`css-font-lock-defaults` の 3 つ目が `t`)。
 - 構文を先に読みます: `/* */` (コメント)、`"` と `'` の文字列 (行をまたぐ。`\` は次の 1 文字を飛ばす)、`url(...)` (引用符の無い URL は、`(` から `)` までが文字列。`css-syntax-propertize-function`)。
 - 規則の並び: `!important` と `@規則` (builtin)、セレクタ (function-name。`keep` なので、色の付いていない文字にだけ付ける。複数行のセレクタと、疑似クラス・疑似要素を含む)、`--変数` (variable-name)、プロパティ (keyword)、`url(...)` の括弧 (色を消す)。
+- 正規表現は regex クレートで当てます。`--変数` の前の文字 (`[\p{Alphabetic}\p{N}_\-@#.|]` でないこと) は、後読みを使わず、正規表現の外で確かめます (`Css::variables`。理由は 3.8 と同じ)。
 - 比べ方: `tests/css-highlight/` (`npm run test:css-highlight`)。Emacs の結果は `tests/css-highlight/expected/` に入れてあり (`run.sh -u` で作り直す)、`core/tests/test_highlight_css.rs` が、Emacs 無しで比べます。
 - 扱わないもの: `css-fontify-colors` (`#ff0000` などの色を、その色の背景にする)、`-webkit-` などの独自のプロパティの斜体、SCSS と LESS。
+- 再解析の効率化 (段階 4、3.11) は、構文 (コメントと文字列) だけに対応します。規則は、ほとんどが改行をまたいで当たりうる (`!important` の `!` と `important` の間、セレクタの `,` やブレースの前など。正規表現の空白の決まりに改行を含む) ので、増分では毎回、本文の全体に当て直します。`url(` も、`(` と `)` の間の改行を許します。そのため、当たらなかった `url(` も含めて、正規表現が読みうる一番先の位置 (`reach`) を覚えます (HTML (3.10) と同じ)。
 
 ### 3.10 HTML (mhtml-mode)
 
@@ -171,10 +180,13 @@ Emacs 30.2 の `c-mode` で、`font-lock-ensure` の結果を確かめた点で�
 - Emacs は、言語ごとの部分を、行の単位で塗ります (`mhtml--submode-fontify-region`。部分の終わりを、次の行の始めまで広げる)。そのため、開始タグと同じ行の中身と、閉じタグと同じ行の残りは、前の部分の言語で塗ります (`<script>var a = 1;</script>` の 1 行は、全て HTML の規則だけ)。ここも、同じ順に塗ります。
 - 比べ方: `tests/html-highlight/` (`npm run test:html-highlight`)。Emacs の結果は `tests/html-highlight/expected/` に入れてあり (`run.sh -u` で作り直す)、`core/tests/test_highlight_html.rs` が、Emacs 無しで比べます。
 - 扱わないもの: `<h1>` や `<b>` などの中の文字の、太字と斜体と下線 (`sgml-tag-face-alist`。色ではない)、`<script>` の JavaScript の文字列が、閉じタグを越えて続く入力 (Emacs は、その後の引用符の組をずらす)。
+- 再解析の効率化 (段階 4、3.11) は、構文 (コメント、タグの中の文字列、`<script>` と `<style>` の範囲) だけに対応します。コメントと、`<script>`・`<style>` の閉じタグは、ずっと先まで探すことがあります。そのため、再開できる位置ごとに、そこまでに探して確かめた一番先の位置 (`Html::reach`) も覚えます (`decl.rs` の `reach` と同じ考え方)。この位置が書き換えた位置より先なら、そこからは再開しません。再開するときは、再開する位置で覚えた `reach` から続けます (閉じタグの行から再開しても、その閉じタグを確かめたことを失わないため)。タグの深さ (`depth`) も、行の始まりごとに覚えて、正しい深さから再開します。言語ごとの部分への塗り分けと、タグ・属性などの規則は、本文の全体に塗るたびに読み直します。
 
-### 3.11 再解析の効率化 (段階 4。C と C++ だけ)
+### 3.11 再解析の効率化 (段階 4)
 
-C と C++ だけ、本文を書き換えても、変わった所より手前は読み直さない (`core/src/highlight/mod.rs` の `Incremental`、`Buffer::token_spans`)。ほかの言語は、まだ全体を読み直す。
+本文を書き換えても、変わった所より手前は読み直さない (`core/src/highlight/mod.rs` の `Incremental`、`Buffer::token_spans`)。対応済みは C、C++、Scheme、Emacs Lisp、設定ファイル (3.7)、CSS (3.9)、Rust (3.5)、JavaScript と JSON (3.8)、TypeScript (3.6)、HTML (3.10)。全ての言語に対応済み。`Incremental` は言語ごとに形が違う列挙型 (`CState`、`lisp::Incremental`、`conf::Incremental`) で、対応していない言語は `None`。
+
+- `core/src/highlight/paint.rs` の `Painter::resumed` は、正規表現の規則を当てる言語 (3.5 以降) が共通して使う仕組み。新しい本文の `Painter` を作り、`resume` より手前の色だけ、前回の結果からそのまま写す。行をまたぐ規則 (3.7 の TOML の `[section]` など) は、そのままでは増分にできないので、言語ごとに見きわめが要る (3.7 を参照)。
 
 - 字句解析器 (`Lexer::run`) は、プリプロセッサの指示が `\` で続いていない、素の改行の直後を、安全に再開できる行の始まりとして覚える (`safe_restarts`)。ブロックコメントと生の文字列は、1 回の呼び出しで終わりまで読むので、その途中の行は含まれない。
 - 本文を書き換えた、一番手前の文字の位置 (`Buffer::token_dirty_from`。複数回書き換えても、一番手前を覚える) より前で、一番後ろの `safe_restarts` から、字句解析器を読み直す。それより前の字句の範囲とコードの字句 (`Tok`) は、前回の結果から複製せずに動かして使う (削る分だけ捨てる)。
@@ -233,4 +245,4 @@ C と C++ だけ、本文を書き換えても、変わった所より手前は�
 5. 済: `tui/` で、ncurses の色を出す。
 6. 済: C++ (`c++-mode`、キーワードと型の表、生の文字列、数値の区切り) と、比較のケース。
 7. 済: 宣言の名前 (段階 3。`core/src/highlight/decl.rs`、`tests/c-highlight/cases/14-decls.c` と `15-cpp-decls.cpp`)。
-8. 済: 再解析の効率化 (段階 4、3.11)。C と C++ の字句解析器と宣言の名前を、変わった所より手前は読み直さない形にした。ほかの言語 (Rust、TypeScript など) は、全体を読み直す構造のまま (測って、通常のファイルでは気にならない速さ)。
+8. 済: 再解析の効率化 (段階 4、3.11)。全ての言語で、構文 (コメントと文字列など) は、変わった所より手前は読み直さない。C と C++ は、宣言の名前も同じ形にした。正規表現の規則を当てる言語 (Rust 以降) は、規則が改行をまたいで当たりうるものが多いため、規則の当て直しは、まだ全体を読み直す。

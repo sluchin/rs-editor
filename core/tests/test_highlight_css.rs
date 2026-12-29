@@ -43,4 +43,25 @@ golden! {
     test_03_properties_css: Language::Css, "03-properties.css",
     test_04_strings_comments_css: Language::Css, "04-strings-comments.css",
     test_05_edges_css: Language::Css, "05-edges.css",
+    test_06_variables_css: Language::Css, "06-variables.css",
+}
+
+/// 大きな本文でも, 60 秒の内に色付けが終わるか (止まったときに, テストが待ち続けないように, 別のスレッドで動かす).
+fn finishes(language: Language, text: String) -> bool {
+    let (done, wait) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tokenize(language, &text);
+        let _ = done.send(());
+    });
+    wait.recv_timeout(std::time::Duration::from_secs(60))
+        .is_ok()
+}
+
+#[test]
+fn test_a_large_file_does_not_stop() {
+    // `--変数` の前の文字を fancy-regex の後読みで確かめていたときは, この本文 (76 万文字) で止まらなかった
+    let css: String = (0..15000)
+        .map(|i| format!("/* c {i} */\n.a{i} {{ color: red; margin: {i}px; }}\n"))
+        .collect();
+    assert!(finishes(Language::Css, css));
 }

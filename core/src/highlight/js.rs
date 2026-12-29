@@ -12,7 +12,7 @@
 
 use std::sync::OnceLock;
 
-use fancy_regex::{Captures, Regex};
+use regex::{Captures, Match, Regex};
 
 use super::paint::{Fill, Painter};
 use super::{Span, TokenKind};
@@ -31,12 +31,6 @@ const NAME_START: &str = r"[\p{Alphabetic}_$]";
 
 /// 名前 (`js--name-re`).
 const NAME: &str = r"[\p{Alphabetic}_$][\p{Alphabetic}\p{N}_$]*";
-
-/// 記号の前 (`\_<`).
-const SYM_BEGIN: &str = r"(?<![\p{Alphabetic}\p{N}_$])";
-
-/// 記号の後ろ (`\_>`).
-const SYM_END: &str = r"(?![\p{Alphabetic}\p{N}_$])";
 
 /// 空白 (`\s-`. 改行は含まない).
 const SPACE: &str = r"[ \t\x0c]";
@@ -132,9 +126,68 @@ enum Class {
 /// 括弧の番号, 種類, 色の付け方.
 type Group = (usize, TokenKind, Fill);
 
-/// `\_<(a|b|...)\_>`.
-fn symbols(list: &[&str]) -> String {
-    format!("{SYM_BEGIN}({}){SYM_END}", list.join("|"))
+/// 記号の境目 (Emacs の `\_<` と `\_>`) を, 正規表現の外で確かめる正規表現.
+///
+/// 境目を後読みと先読みで書くと, fancy-regex は本文の全体を 1 文字ずつ試すので遅く, 大きな本文では
+/// バックトラックの上限を超えて失敗します. そのため, 境目の無い正規表現で探し, 見つけた後で前と後ろの文字を
+/// 確かめます. 外れたら, 1 文字先から探し直します. 同じ位置からの一致が 1 つに決まる正規表現にだけ使います
+/// (外れた一致の代わりに, 同じ位置からの別の一致を試さないため).
+struct Sym {
+    /// 境目の無い正規表現 (空の文字列には当たらない).
+    re: Regex,
+    /// 一致の前が, 記号の文字でないこと (`\_<`).
+    begin: bool,
+    /// 一致の後ろが, 記号の文字でないこと (`\_>`).
+    end: bool,
+}
+
+impl Sym {
+    /// 正規表現 `pattern` と, 確かめる境目から作ります.
+    fn new(pattern: &str, begin: bool, end: bool) -> Sym {
+        Sym {
+            re: re(pattern),
+            begin,
+            end,
+        }
+    }
+
+    /// 本文 `text` の, バイトの位置 `from` から後ろで, 最初の一致.
+    fn find_at<'t>(&self, text: &'t str, from: usize) -> Option<Match<'t>> {
+        let mut from = from;
+        loop {
+            let m = self.re.find_at(text, from)?;
+            let before = text[..m.start()].chars().next_back();
+            let after = text[m.end()..].chars().next();
+            let outside = |c: Option<char>| !c.is_some_and(is_name_char);
+            if (!self.begin || outside(before)) && (!self.end || outside(after)) {
+                return Some(m);
+            }
+            from = m.start() + text[m.start()..].chars().next().map_or(1, char::len_utf8);
+        }
+    }
+
+    /// 本文の全体の, 重ならない一致.
+    fn find_iter<'t>(&'t self, text: &'t str) -> impl Iterator<Item = Match<'t>> + 't {
+        let mut from = 0;
+        std::iter::from_fn(move || {
+            let m = self.find_at(text, from)?;
+            from = m.end();
+            Some(m)
+        })
+    }
+
+    /// 本文の全体の, 重ならない一致の括弧.
+    fn captures_iter<'t>(&'t self, text: &'t str) -> impl Iterator<Item = Captures<'t>> + 't {
+        self.find_iter(text)
+            .filter_map(move |m| self.re.captures_at(text, m.start()))
+    }
+}
+
+/// `\_<(a|b|...)\_>`. 長い語から並べます (`in` が `instanceof` の頭に当たって外れ, `instanceof` を見逃さないように).
+fn symbols(list: &[&str]) -> Sym {
+    let mut words = list.to_vec();
+    words.sort_by_key(|w| std::cmp::Reverse(w.len()));
+    Sym::new(&format!("({})", words.join("|")), true, true)
 }
 
 /// 正規表現を作ります.
@@ -144,17 +197,17 @@ fn re(pattern: &str) -> Regex {
 
 /// 使う正規表現.
 struct Res {
-    import: Regex,
+    import: Sym,
     heading1: Regex,
-    heading2: Regex,
-    keyword: Regex,
-    basic: Regex,
-    constant: Regex,
-    prototype: Regex,
-    decl: Regex,
-    new: Regex,
-    instanceof: Regex,
-    function: Regex,
+    heading2: Sym,
+    keyword: Sym,
+    basic: Sym,
+    constant: Sym,
+    prototype: Sym,
+    decl: Sym,
+    new: Sym,
+    instanceof: Sym,
+    function: Sym,
     continued: Regex,
     objfield: Regex,
     after_params: Regex,
@@ -173,26 +226,27 @@ fn res() -> &'static Res {
     RES.get_or_init(|| {
         let dotted = format!(r"{NAME}(?:\.{NAME})*");
         Res {
-            import: re(&format!(r"{SYM_BEGIN}import{SYM_END}")),
+            import: symbols(&["import"]),
             heading1: re(&format!(r"(?m)^{SPACE}*function(?:{SPACE}|\*)+({NAME})")),
-            heading2: re(&format!(
-                r"(?m)^{SPACE}*({NAME}){SPACE}*:{SPACE}*function{SYM_END}"
-            )),
-            keyword: re(&symbols(KEYWORDS)),
-            basic: re(&symbols(BASIC_TYPES)),
-            constant: re(&symbols(CONSTANTS)),
-            prototype: re(&format!(r"\.(prototype){SYM_END}")),
-            decl: re(&format!(
-                r"{SYM_BEGIN}(const|var|let){SYM_END}|{SYM_BEGIN}(?:{}){SYM_END}",
-                BASIC_TYPES.join("|")
-            )),
-            new: re(&format!(r"{SYM_BEGIN}new{SYM_END}{SPACE}+({dotted})")),
-            instanceof: re(&format!(
-                r"{SYM_BEGIN}instanceof{SYM_END}{SPACE}+({dotted})"
-            )),
-            function: re(&format!(
-                r"{SYM_BEGIN}function{SYM_END}(?:{SPACE}+{NAME})?{SPACE}*\({SPACE}*{NAME_START}"
-            )),
+            heading2: Sym::new(
+                &format!(r"(?m)^{SPACE}*({NAME}){SPACE}*:{SPACE}*function"),
+                false,
+                true,
+            ),
+            keyword: symbols(KEYWORDS),
+            basic: symbols(BASIC_TYPES),
+            constant: symbols(CONSTANTS),
+            prototype: Sym::new(r"\.(prototype)", false, true),
+            // `\_<\(const\|var\|let\)\_>` と `\_<型\_>` (使うのは, 一致の終わりだけ)
+            decl: symbols(&[&["const", "var", "let"], BASIC_TYPES].concat()),
+            // 次の空白と `(` が `\_>` を満たすので, 後ろの境目は確かめない
+            new: Sym::new(&format!(r"new{SPACE}+({dotted})"), true, false),
+            instanceof: Sym::new(&format!(r"instanceof{SPACE}+({dotted})"), true, false),
+            function: Sym::new(
+                &format!(r"function(?:{SPACE}+{NAME})?{SPACE}*\({SPACE}*{NAME_START}"),
+                true,
+                false,
+            ),
             continued: re(&format!(r"(?m)^{SPACE}*{NAME}{SPACE}*[,)]")),
             objfield: re(&format!(r"^{NAME}:")),
             after_params: re(&format!(r"^{SPACE}*\)")),
@@ -241,14 +295,22 @@ impl Js<'_> {
             .unwrap_or(self.len())
     }
 
-    /// 構文を読んで, コメントと文字列と正規表現のリテラルに, 種類を付けます.
-    fn syntax(&mut self) {
+    /// `start` (行の始まりの位置) から, 構文を読んで, コメントと文字列と正規表現のリテラルに, 種類を付けます.
+    ///
+    /// # Returns
+    ///
+    /// 行の始まりの位置のうち, そこから読み直しても同じ結果になる位置 (昇順. `start` を含む).
+    fn syntax_from(&mut self, start: usize) -> Vec<usize> {
         let n = self.len();
-        let mut i = 0;
-        if self.flavor == Flavor::Js && self.p.at(0) == '#' && self.p.at(1) == '!' {
+        let mut i = start;
+        let mut restarts = vec![start];
+        if start == 0 && self.flavor == Flavor::Js && self.p.at(0) == '#' && self.p.at(1) == '!' {
             i = self.mark(0, self.line_end(0), Class::Comment);
         }
         while i < n {
+            if i > start && self.p.chars[i - 1] == '\n' {
+                restarts.push(i);
+            }
             let c = self.p.chars[i];
             i = if c == '/' && self.p.at(i + 1) == '/' {
                 self.mark(i, self.line_end(i), Class::Comment)
@@ -277,6 +339,7 @@ impl Js<'_> {
                 i + 1
             };
         }
+        restarts
     }
 
     /// `from` から `to` の前までを, 種類 `class` にします (`/**` で始まるコメントは, ドキュメント).
@@ -395,7 +458,7 @@ impl Js<'_> {
     }
 
     /// 正規表現で見つけた範囲 (バイト) を, 文字の範囲にします.
-    fn span_of(&self, m: fancy_regex::Match<'_>) -> (usize, usize) {
+    fn span_of(&self, m: Match<'_>) -> (usize, usize) {
         (self.p.char_of[m.start()], self.p.char_of[m.end()])
     }
 
@@ -411,7 +474,14 @@ impl Js<'_> {
 
     /// 規則 1 つを, 本文の全体に当てます.
     fn apply(&mut self, re: &Regex, groups: &[Group]) {
-        for caps in re.captures_iter(self.text).flatten() {
+        for caps in re.captures_iter(self.text) {
+            self.paint_groups(&caps, groups);
+        }
+    }
+
+    /// 境目を確かめる規則 1 つを, 本文の全体に当てます.
+    fn apply_sym(&mut self, re: &Sym, groups: &[Group]) {
+        for caps in re.captures_iter(self.text) {
             self.paint_groups(&caps, groups);
         }
     }
@@ -541,7 +611,7 @@ impl Js<'_> {
                 let mut pos = self.forward_comment(pos + 1, limit);
                 loop {
                     let rest: String = self.p.chars[pos.min(limit)..limit].iter().collect();
-                    let Ok(Some(m)) = res.objfield.find(&rest) else {
+                    let Some(m) = res.objfield.find(&rest) else {
                         break;
                     };
                     pos += rest[..m.end()].chars().count();
@@ -615,17 +685,17 @@ impl Js<'_> {
         let res = res();
         self.cpp();
         // レベル 1 と 2
-        self.apply(&res.import, &[(0, Keyword, Whole)]);
+        self.apply_sym(&res.import, &[(0, Keyword, Whole)]);
         self.apply(&res.heading1, &[(1, FunctionName, Whole)]);
-        self.apply(&res.heading2, &[(1, FunctionName, Whole)]);
-        self.apply(&res.keyword, &[(1, Keyword, Whole)]);
-        self.apply(&res.basic, &[(0, Type, Whole)]);
-        self.apply(&res.constant, &[(0, Constant, Whole)]);
+        self.apply_sym(&res.heading2, &[(1, FunctionName, Whole)]);
+        self.apply_sym(&res.keyword, &[(1, Keyword, Whole)]);
+        self.apply_sym(&res.basic, &[(0, Type, Whole)]);
+        self.apply_sym(&res.constant, &[(0, Constant, Whole)]);
         // レベル 3
-        self.apply(&res.prototype, &[(1, Constant, Whole)]);
+        self.apply_sym(&res.prototype, &[(1, Constant, Whole)]);
         self.declarations();
-        self.apply(&res.new, &[(1, Type, Whole)]);
-        self.apply(&res.instanceof, &[(1, Type, Whole)]);
+        self.apply_sym(&res.new, &[(1, Type, Whole)]);
+        self.apply_sym(&res.instanceof, &[(1, Type, Whole)]);
         self.parameters();
         self.continued_parameters();
     }
@@ -638,7 +708,7 @@ impl Js<'_> {
         self.apply(&res.cpp_error, &[(1, Warning, Over)]);
         self.apply(&res.cpp_include, &[(1, String, Over)]);
         // 関数のような `#define` の名前と, 引数
-        for caps in res.cpp_define.captures_iter(self.text).flatten() {
+        for caps in res.cpp_define.captures_iter(self.text) {
             self.paint_groups(&caps, &[(1, FunctionName, Over)]);
             let open = self.p.char_of[caps.get(0).unwrap().end()];
             let eol = self.line_end(open);
@@ -646,7 +716,7 @@ impl Js<'_> {
                 .find(|&i| self.p.chars[i] == ')')
                 .map_or(eol, |i| i + 1);
             let region = self.slice(open, close);
-            for arg in res.cpp_macro_arg.captures_iter(&region).flatten() {
+            for arg in res.cpp_macro_arg.captures_iter(&region) {
                 let m = arg.get(1).unwrap();
                 let from = open + region[..m.start()].chars().count();
                 let to = open + region[..m.end()].chars().count();
@@ -654,11 +724,11 @@ impl Js<'_> {
             }
         }
         // `#if` と `#elif` の `defined`
-        for m in res.cpp_if.find_iter(self.text).flatten() {
+        for m in res.cpp_if.find_iter(self.text) {
             let from = self.p.char_of[m.end()];
             let eol = self.line_end(from);
             let region = self.slice(from, eol);
-            for caps in res.cpp_defined.captures_iter(&region).flatten() {
+            for caps in res.cpp_defined.captures_iter(&region) {
                 for (group, kind) in [(1, Builtin), (2, VariableName)] {
                     if let Some(g) = caps.get(group) {
                         let a = from + region[..g.start()].chars().count();
@@ -685,7 +755,6 @@ impl Js<'_> {
         let ends: Vec<usize> = res
             .decl
             .find_iter(self.text)
-            .flatten()
             .map(|m| self.p.char_of[m.end()])
             .collect();
         for end in ends {
@@ -699,7 +768,7 @@ impl Js<'_> {
         // Emacs は, 引数に色を付けた後, 行の終わりから続きを探す
         let mut ends = Vec::new();
         let mut from = 0;
-        while let Ok(Some(m)) = res.function.find_from_pos(self.text, from) {
+        while let Some(m) = res.function.find_at(self.text, from) {
             let end = self.p.char_of[m.end()];
             ends.push(end);
             from = self.p.byte_of[self.line_end(end)];
@@ -718,7 +787,7 @@ impl Js<'_> {
                 pos = name_end;
                 // 名前の後ろの `)` から, 行の終わりまでは, 飛ばす
                 let rest = self.slice(pos, limit);
-                if res.after_params.is_match(&rest).unwrap_or(false) {
+                if res.after_params.is_match(&rest) {
                     break;
                 }
             }
@@ -731,7 +800,6 @@ impl Js<'_> {
         let matches: Vec<(usize, usize)> = res
             .continued
             .find_iter(self.text)
-            .flatten()
             .map(|m| (self.p.char_of[m.start()], self.p.char_of[m.end()]))
             .collect();
         for (start, end) in matches {
@@ -818,16 +886,77 @@ impl Js<'_> {
 ///
 /// 範囲の並び (始まりの順. 重ならない. 行をまたがない. 続く同じ種類の範囲は, 1 つにする).
 pub(super) fn tokenize(flavor: Flavor, text: &str) -> Vec<Span> {
-    let p = Painter::new(text);
+    tokenize_incremental(flavor, text, 0, None).0
+}
+
+/// 増分で再解析するための, 覚えておく結果 (構文 (コメント, 文字列, 正規表現のリテラル) の分だけ.
+/// 規則は, 改行をまたいで当たりうるので, 覚えずに毎回全体に当て直す).
+#[derive(Debug, Clone, Default)]
+pub struct Incremental {
+    /// 文字ごとの種類 (`Painter::kinds` と同じ).
+    kinds: Vec<Option<TokenKind>>,
+    /// 文字ごとの構文上の種類 (`Js::class` と同じ).
+    class: Vec<Class>,
+    /// 文字を含む, コメントか文字列の終わり (`Js::run_end` と同じ).
+    run_end: Vec<usize>,
+    /// 行の始まりの位置のうち, そこから読み直しても同じ結果になる位置 (昇順. 0 を含む).
+    safe_restarts: Vec<usize>,
+}
+
+impl Incremental {
+    /// `pos` 以前で, 一番後ろの, 安全に再開できる位置.
+    fn restart_before(&self, pos: usize) -> usize {
+        let i = self.safe_restarts.partition_point(|&p| p <= pos);
+        self.safe_restarts[..i].last().copied().unwrap_or(0)
+    }
+}
+
+/// 字句に分けます (増分). `tokenize_incremental` (`mod.rs`) と同じ決まりです.
+pub(super) fn tokenize_incremental(
+    flavor: Flavor,
+    text: &str,
+    dirty_from: usize,
+    previous: Option<Incremental>,
+) -> (Vec<Span>, Incremental) {
+    let len = text.chars().count();
+    let resume = previous
+        .as_ref()
+        .map_or(0, |inc| inc.restart_before(dirty_from.min(len)))
+        .min(len);
+    let p = match &previous {
+        Some(inc) => Painter::resumed(text, resume, &inc.kinds),
+        None => Painter::new(text),
+    };
     let n = p.chars.len();
+    let mut class = vec![Class::Code; n];
+    let mut run_end: Vec<usize> = (1..=n).collect();
+    if let Some(inc) = &previous {
+        let m = resume.min(inc.class.len()).min(inc.run_end.len()).min(n);
+        class[..m].copy_from_slice(&inc.class[..m]);
+        run_end[..m].copy_from_slice(&inc.run_end[..m]);
+    }
     let mut js = Js {
         text,
         flavor,
         p,
-        class: vec![Class::Code; n],
-        run_end: (1..=n).collect(),
+        class,
+        run_end,
     };
-    js.syntax();
+    let new_restarts = js.syntax_from(resume);
+    let mut safe_restarts = match &previous {
+        // `resume` は, 読み直しでもう一度覚える
+        Some(inc) => {
+            inc.safe_restarts[..inc.safe_restarts.partition_point(|&p| p < resume)].to_vec()
+        }
+        None => Vec::new(),
+    };
+    safe_restarts.extend(new_restarts);
+    let stored = Incremental {
+        kinds: js.p.kinds.clone(),
+        class: js.class.clone(),
+        run_end: js.run_end.clone(),
+        safe_restarts,
+    };
     js.rules();
-    js.p.spans()
+    (js.p.spans(), stored)
 }

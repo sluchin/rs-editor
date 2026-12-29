@@ -14,7 +14,7 @@
 
 use std::sync::OnceLock;
 
-use fancy_regex::Regex;
+use regex::Regex;
 
 use super::paint::{Fill, Painter};
 use super::{css, js, Span, TokenKind};
@@ -80,6 +80,8 @@ struct Html<'a> {
     p: Painter,
     /// `<script>` と `<style>` の中.
     embedded: Vec<Region>,
+    /// コメントや `<script>` の閉じタグなどを探して, ここまでは読んだという, 一番先の位置.
+    reach: usize,
 }
 
 impl Html<'_> {
@@ -96,22 +98,39 @@ impl Html<'_> {
     }
 
     /// 本文を読んで, コメントと, タグの中の文字列に, 種類を付けます. `<script>` と `<style>` の中を, 控えます.
-    fn syntax(&mut self) {
+    /// `start` (行の始まりの位置) から, `depth` (そこでのタグの深さ) で, 本文を読み直します.
+    /// `reach` は, `start` の時点で, それまでに読んで確かめた一番先の位置です.
+    ///
+    /// # Returns
+    ///
+    /// 行の始まりの位置, そこでの深さ, その時点までに読んだ一番先の位置 (`reach`) の組 (昇順. `start` を含む).
+    /// 深さが要るのは, `<` と `>` の数が対応しない入力でも, 本文の先頭からと同じ深さで, 正しく再開するためです.
+    /// `reach` が要るのは, コメントや `<script>` の閉じタグを, ずっと先まで探すことがあるためです
+    /// (その間の本文が書き換わると, 探す結果も変わりうるので, `reach` より手前の位置からしか再開できません).
+    fn syntax_from(
+        &mut self,
+        start: usize,
+        depth: usize,
+        reach: usize,
+    ) -> Vec<(usize, usize, usize)> {
         let n = self.p.chars.len();
         let res = res();
-        // `<` から対応する `>` までの深さ (タグの中なら 1 以上)
-        let mut depth = 0usize;
-        let mut i = 0;
+        let mut depth = depth;
+        let mut i = start;
+        self.reach = reach;
+        let mut restarts = vec![(start, depth, self.reach)];
         while i < n {
+            if i > start && self.p.chars[i - 1] == '\n' {
+                restarts.push((i, depth, self.reach));
+            }
             let c = self.p.chars[i];
             if c == '<' && self.starts_with(i, "<!--") {
                 // コメント. `<!-->` は閉じない
                 let end = res
                     .comment_end
-                    .find_from_pos(self.text, self.p.byte_of[i + 4])
-                    .ok()
-                    .flatten()
+                    .find_at(self.text, self.p.byte_of[i + 4])
                     .map_or(n, |m| self.p.char_of[m.end()]);
+                self.reach = self.reach.max(end);
                 self.p.kinds[i..end].fill(Some(TokenKind::Comment));
                 i = end;
             } else if c == '<' && matches!(self.p.at(i + 1), '!' | '?') {
@@ -124,6 +143,7 @@ impl Html<'_> {
                 let end = self
                     .find(i + 2, terminator)
                     .map_or(n, |k| k + terminator.chars().count());
+                self.reach = self.reach.max(end);
                 if depth > 0 {
                     self.p.kinds[i..end].fill(Some(TokenKind::String));
                 }
@@ -141,12 +161,14 @@ impl Html<'_> {
                 let end = (i + 1..n)
                     .find(|&k| self.p.chars[k] == c)
                     .map_or(n, |k| k + 1);
+                self.reach = self.reach.max(end);
                 self.p.kinds[i..end].fill(Some(TokenKind::String));
                 i = end;
             } else {
                 i += 1;
             }
         }
+        restarts
     }
 
     /// `i` から始まる `<script ...>` か `<style ...>` を読みます. 開始タグが 1 行で閉じていなければ, 普通の `<` と同じにします.
@@ -181,7 +203,12 @@ impl Html<'_> {
             }
         }
         let end_tag = if script { "</script>" } else { "</style>" };
-        let end = self.find(close + 1, end_tag).unwrap_or(n);
+        let found = self.find(close + 1, end_tag);
+        let end = found.unwrap_or(n);
+        // 閉じタグが見つかったときは, その文字自体を読んで確かめた分も, 読んだことにする
+        self.reach = self
+            .reach
+            .max(found.map_or(n, |k| k + end_tag.chars().count()));
         self.embedded.push(Region {
             start: close + 1,
             end,
@@ -223,13 +250,13 @@ impl Html<'_> {
         let text = &self.text[..self.p.byte_of[to]];
         let start = self.p.byte_of[from];
         let mut pos = start;
-        while let Ok(Some(caps)) = res.declaration.captures_from_pos(text, pos) {
+        while let Some(caps) = res.declaration.captures_at(text, pos) {
             let m = caps.get(1).expect("括弧 1 がある");
             self.paint(m.start(), m.end(), Keyword);
             pos = caps.get(0).expect("全体がある").end();
         }
         pos = start;
-        while let Ok(Some(caps)) = res.tag.captures_from_pos(text, pos) {
+        while let Some(caps) = res.tag.captures_at(text, pos) {
             let first = caps.get(1).expect("括弧 1 がある");
             let kind = if caps.get(2).is_some() {
                 Builtin
@@ -243,7 +270,7 @@ impl Html<'_> {
             pos = caps.get(0).expect("全体がある").end();
         }
         pos = start;
-        while let Ok(Some(caps)) = res.attribute.captures_from_pos(text, pos) {
+        while let Some(caps) = res.attribute.captures_at(text, pos) {
             let first = caps.get(1).expect("括弧 1 がある");
             let kind = if caps.get(2).is_some() {
                 Builtin
@@ -257,7 +284,7 @@ impl Html<'_> {
             pos = caps.get(0).expect("全体がある").end();
         }
         pos = start;
-        while let Ok(Some(m)) = res.entity.find_from_pos(text, pos) {
+        while let Some(m) = res.entity.find_at(text, pos) {
             self.paint(m.start(), m.end(), VariableName);
             pos = m.end();
         }
@@ -354,12 +381,76 @@ impl Html<'_> {
 ///
 /// 範囲の並び (始まりの順. 重ならない. 行をまたがない. 続く同じ種類の範囲は, 1 つにする).
 pub(super) fn tokenize(text: &str) -> Vec<Span> {
+    tokenize_incremental(text, 0, None).0
+}
+
+/// 増分で再解析するための, 覚えておく結果 (構文 (コメント, タグの中の文字列, `<script>` と `<style>` の範囲)
+/// の分だけ. タグや属性などの規則は, 本文の全体に塗るたびに読み直すので, 覚えません).
+#[derive(Debug, Clone, Default)]
+pub struct Incremental {
+    /// 文字ごとの種類 (`Painter::kinds` と同じ. `syntax_from` の直後, 規則を当てる前の状態).
+    kinds: Vec<Option<TokenKind>>,
+    /// `<script>` と `<style>` の範囲 (`Html::embedded` と同じ).
+    embedded: Vec<Region>,
+    /// 行の始まりの位置, そこでの深さ, その時点までの `reach` の組のうち, そこから読み直しても
+    /// 同じ結果になるもの (昇順. 0 を含む).
+    safe_restarts: Vec<(usize, usize, usize)>,
+}
+
+impl Incremental {
+    /// `pos` 以前で, 一番後ろの, 安全に再開できる位置と, そこでの深さと `reach` (`reach` も `pos` 以前であること).
+    fn restart_before(&self, pos: usize) -> (usize, usize, usize) {
+        let i = self
+            .safe_restarts
+            .partition_point(|&(p, _, reach)| p <= pos && reach <= pos);
+        self.safe_restarts[..i].last().copied().unwrap_or((0, 0, 0))
+    }
+}
+
+/// 字句に分けます (増分). `tokenize_incremental` (`mod.rs`) と同じ決まりです.
+pub(super) fn tokenize_incremental(
+    text: &str,
+    dirty_from: usize,
+    previous: Option<Incremental>,
+) -> (Vec<Span>, Incremental) {
+    let len = text.chars().count();
+    let (resume, depth, reach) = previous
+        .as_ref()
+        .map_or((0, 0, 0), |inc| inc.restart_before(dirty_from.min(len)));
+    let p = match &previous {
+        Some(inc) => Painter::resumed(text, resume, &inc.kinds),
+        None => Painter::new(text),
+    };
+    // `reach` が `resume` より手前の範囲だけ, 安全に使い回せる (閉じタグなどを, その先まで探していないこと)
+    let embedded = match &previous {
+        Some(inc) => inc
+            .embedded
+            .iter()
+            .copied()
+            .filter(|r| r.end <= resume)
+            .collect(),
+        None => Vec::new(),
+    };
     let mut html = Html {
         text,
-        p: Painter::new(text),
-        embedded: Vec::new(),
+        p,
+        embedded,
+        reach: 0,
     };
-    html.syntax();
+    let new_restarts = html.syntax_from(resume, depth, reach);
+    let mut safe_restarts = match &previous {
+        // `resume` は, 読み直しでもう一度覚える
+        Some(inc) => {
+            inc.safe_restarts[..inc.safe_restarts.partition_point(|&(p, _, _)| p < resume)].to_vec()
+        }
+        None => Vec::new(),
+    };
+    safe_restarts.extend(new_restarts);
+    let stored = Incremental {
+        kinds: html.p.kinds.clone(),
+        embedded: html.embedded.clone(),
+        safe_restarts,
+    };
     let n = html.p.chars.len();
     // `mhtml--submode-fontify-region`: 言語ごとの部分を, 行の単位で (部分の終わりは, 次の行の始めまで広げる), 順に塗る
     let mut at = 0;
@@ -392,5 +483,5 @@ pub(super) fn tokenize(text: &str) -> Vec<Span> {
         }
         at = end;
     }
-    html.p.spans()
+    (html.p.spans(), stored)
 }

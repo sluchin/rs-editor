@@ -55,7 +55,7 @@ struct Frame {
 }
 
 /// 行をまたいで覚える状態.
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 struct State {
     /// 文字列の途中なら真.
     in_string: bool,
@@ -789,10 +789,26 @@ fn token(stream: &mut Stream, state: &mut State, dialect: Dialect) -> Option<Tok
 /// 範囲の並び (始まりの順. 重ならない. 行をまたがない. 続く同じ種類の範囲は, 1 つにする).
 pub(super) fn tokenize(dialect: Dialect, text: &str) -> Vec<Span> {
     let chars: Vec<char> = text.chars().collect();
-    let mut state = State::default();
+    tokenize_from(dialect, &chars, 0, State::default()).0
+}
+
+/// `start` (行の始まりの位置) から, `initial` の状態で, 字句解析器を走らせます.
+///
+/// # Returns
+///
+/// 字句解析器が付けた範囲と, 行の始まりの位置ごとの, そこでの状態 (`start` を含む. 次の増分の再解析で使う).
+fn tokenize_from(
+    dialect: Dialect,
+    chars: &[char],
+    start: usize,
+    initial: State,
+) -> (Vec<Span>, Vec<(usize, State)>) {
+    let mut state = initial;
     let mut spans: Vec<Span> = Vec::new();
-    let mut offset = 0;
-    for line in chars.split(|c| *c == '\n') {
+    let mut checkpoints = Vec::new();
+    let mut offset = start;
+    for line in chars[start..].split(|c| *c == '\n') {
+        checkpoints.push((offset, state.clone()));
         let mut stream = Stream {
             line,
             pos: 0,
@@ -812,5 +828,56 @@ pub(super) fn tokenize(dialect: Dialect, text: &str) -> Vec<Span> {
         }
         offset += line.len() + 1;
     }
-    spans
+    (spans, checkpoints)
+}
+
+/// 増分で再解析するための, 覚えておく結果 (Scheme と Emacs Lisp).
+#[derive(Debug, Clone, Default)]
+pub struct Incremental {
+    /// 字句解析器が付けた範囲.
+    spans: Vec<Span>,
+    /// 行の始まりの位置ごとの, そこでの状態 (昇順. 0 を含む).
+    checkpoints: Vec<(usize, State)>,
+}
+
+impl Incremental {
+    /// `pos` 以前で, 一番後ろの, 行の始まりの位置とその状態.
+    fn restart_before(&self, pos: usize) -> (usize, State) {
+        let i = self.checkpoints.partition_point(|(p, _)| *p <= pos);
+        self.checkpoints[..i]
+            .last()
+            .cloned()
+            .unwrap_or_else(|| (0, State::default()))
+    }
+}
+
+/// 字句に分けます (増分). `tokenize_incremental` (`mod.rs`) と同じ決まりです.
+pub(super) fn tokenize_incremental(
+    dialect: Dialect,
+    text: &str,
+    dirty_from: usize,
+    previous: Option<Incremental>,
+) -> (Vec<Span>, Incremental) {
+    let chars: Vec<char> = text.chars().collect();
+    let (resume, initial) = previous.as_ref().map_or((0, State::default()), |inc| {
+        inc.restart_before(dirty_from.min(chars.len()))
+    });
+    let (new_spans, new_checkpoints) = tokenize_from(dialect, &chars, resume, initial);
+    // 前回の結果のうち, 読み直さない手前の部分は, 複製せずに動かして使う (削る分だけ捨てる)
+    let (mut spans, mut checkpoints) = match previous {
+        Some(inc) => {
+            let Incremental {
+                mut spans,
+                mut checkpoints,
+            } = inc;
+            spans.truncate(spans.partition_point(|s| s.end <= resume));
+            // `resume` は, 読み直しでもう一度覚える
+            checkpoints.truncate(checkpoints.partition_point(|(p, _)| *p < resume));
+            (spans, checkpoints)
+        }
+        None => (Vec::new(), Vec::new()),
+    };
+    spans.extend(new_spans);
+    checkpoints.extend(new_checkpoints);
+    (spans.clone(), Incremental { spans, checkpoints })
 }

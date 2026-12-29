@@ -45,6 +45,15 @@ impl Painter {
         }
     }
 
+    /// 本文から作ります. `resume` より手前の色は, 前回の結果 (`previous`) をそのまま使います
+    /// (前回より, 本文の `resume` より手前が変わっていないときに使う. 増分の再解析のため).
+    pub(super) fn resumed(text: &str, resume: usize, previous: &[Option<TokenKind>]) -> Painter {
+        let mut painter = Painter::new(text);
+        let n = resume.min(painter.kinds.len()).min(previous.len());
+        painter.kinds[..n].copy_from_slice(&previous[..n]);
+        painter
+    }
+
     /// 文字の位置 `i` (本文の外は `'\0'`).
     pub(super) fn at(&self, i: usize) -> char {
         self.chars.get(i).copied().unwrap_or('\0')

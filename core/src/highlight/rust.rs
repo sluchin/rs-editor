@@ -245,10 +245,22 @@ fn path_regexes() -> &'static (Regex, Regex) {
 
 /// Rust の構文を読む (コメント, 文字列, 文字, 生の文字列).
 impl Painter {
-    /// コメントと文字列と文字を読んで, 種類を決めます (構文表と, `rust-syntax-propertize` に当たる).
-    fn syntax(&mut self) {
-        let mut i = 0;
+    /// `start` (行の始まりの位置) から, コメントと文字列と文字を読んで, 種類を決めます
+    /// (構文表と, `rust-syntax-propertize` に当たる). `reach` は, `start` の時点で,
+    /// それまでに読んで確かめた一番先の位置です.
+    ///
+    /// # Returns
+    ///
+    /// 行の始まりの位置と, その時点までに読んで確かめた一番先の位置の組 (昇順. `start` を含む).
+    /// 行の終わりの `'` は, 次の行の文字を見て, 文字かどうかを決めるので, 読んだ所までを覚えます.
+    fn syntax_from(&mut self, start: usize, reach: usize) -> Vec<(usize, usize)> {
+        let mut i = start;
+        let mut reach = reach;
+        let mut restarts = vec![(start, reach)];
         while i < self.chars.len() {
+            if i > start && self.chars[i - 1] == '\n' {
+                restarts.push((i, reach));
+            }
             let c = self.chars[i];
             i = if c == '/' && self.at(i + 1) == '/' {
                 self.line_comment(i)
@@ -257,13 +269,16 @@ impl Painter {
             } else if c == '"' {
                 self.string(i)
             } else if c == '\'' {
-                self.char_literal(i)
+                let (next, seen) = self.char_literal(i);
+                reach = reach.max(seen);
+                next
             } else if c == 'r' {
                 self.raw_string(i)
             } else {
                 i + 1
             };
         }
+        restarts
     }
 
     /// コメントの始まり `i` が, ドキュメントのコメントか (rust-mode の `/\([*][*!][^*!]\|/[/!][^/!]\)`).
@@ -340,7 +355,11 @@ impl Painter {
     }
 
     /// 文字 `'a'` `'\n'` `'\x41'` `'\u{1F600}'` を読みます (rust-mode の `rust--char-literal-rx`). 文字でなければ (ライフタイム), `'` だけ飛ばす.
-    fn char_literal(&mut self, from: usize) -> usize {
+    ///
+    /// # Returns
+    ///
+    /// 次に読む位置と, 決めるために読んだ一番先の位置 (その文字の次. 文字でないときは, 読みうる一番先).
+    fn char_literal(&mut self, from: usize) -> (usize, usize) {
         let hex = |i: usize| self.at(i).is_ascii_hexdigit();
         let body_end = if self.at(from + 1) == '\\' {
             match self.at(from + 2) {
@@ -357,12 +376,15 @@ impl Painter {
         } else {
             None
         };
+        let seen = body_end
+            .map_or(from + 11, |end| end + 1)
+            .min(self.chars.len());
         match body_end {
             Some(end) if self.at(end) == '\'' => {
                 self.kinds[from..=end].fill(Some(TokenKind::String));
-                end + 1
+                (end + 1, seen)
             }
-            _ => from + 1,
+            _ => (from + 1, seen),
         }
     }
 
@@ -409,14 +431,64 @@ impl Painter {
 ///
 /// 範囲の並び (始まりの順. 重ならない. 行をまたがない. 続く同じ種類の範囲は, 1 つにする).
 pub(super) fn tokenize(text: &str) -> Vec<Span> {
+    tokenize_incremental(text, 0, None).0
+}
+
+/// 増分で再解析するための, 覚えておく結果 (構文 (コメントと文字列) の分だけ. 規則 (`#[...]` の属性,
+/// 書式のマクロの呼び出しなど) は, 行をまたいで当たりうるので, 覚えずに毎回全体に当て直す).
+#[derive(Debug, Clone, Default)]
+pub struct Incremental {
+    /// 文字ごとの種類 (`Painter::kinds` と同じ).
+    kinds: Vec<Option<TokenKind>>,
+    /// 行の始まりの位置と, その時点までに読んで確かめた一番先の位置の組 (昇順. 0 を含む).
+    safe_restarts: Vec<(usize, usize)>,
+}
+
+impl Incremental {
+    /// `pos` 以前で, 一番後ろの, 安全に再開できる位置と, その時点までに読んだ一番先の位置
+    /// (`pos` 以前まで読んだものに限る).
+    fn restart_before(&self, pos: usize) -> (usize, usize) {
+        let i = self
+            .safe_restarts
+            .partition_point(|&(p, reach)| p <= pos && reach <= pos);
+        self.safe_restarts[..i].last().copied().unwrap_or((0, 0))
+    }
+}
+
+/// 字句に分けます (増分). `tokenize_incremental` (`mod.rs`) と同じ決まりです.
+pub(super) fn tokenize_incremental(
+    text: &str,
+    dirty_from: usize,
+    previous: Option<Incremental>,
+) -> (Vec<Span>, Incremental) {
+    let len = text.chars().count();
+    let (resume, reach) = previous
+        .as_ref()
+        .map_or((0, 0), |inc| inc.restart_before(dirty_from.min(len)));
+    let mut painter = match &previous {
+        Some(inc) => Painter::resumed(text, resume, &inc.kinds),
+        None => Painter::new(text),
+    };
+    let new_restarts = painter.syntax_from(resume, reach);
+    let mut safe_restarts = match &previous {
+        // `resume` は, 読み直しでもう一度覚える
+        Some(inc) => {
+            inc.safe_restarts[..inc.safe_restarts.partition_point(|&(p, _)| p < resume)].to_vec()
+        }
+        None => Vec::new(),
+    };
+    safe_restarts.extend(new_restarts);
+    let stored = Incremental {
+        kinds: painter.kinds.clone(),
+        safe_restarts,
+    };
+
     // 正規表現の位置 (バイト) から, 文字の位置へ
     let mut offsets = vec![0; text.len() + 1];
-    let mut painter = Painter::new(text);
     for (n, (byte, c)) in text.char_indices().enumerate() {
         offsets[byte..byte + c.len_utf8()].fill(n);
     }
     offsets[text.len()] = painter.chars.len();
-    painter.syntax();
     let (upper, lower) = path_regexes();
     for (index, rule) in rules().iter().enumerate() {
         for caps in rule.re.captures_iter(text) {
@@ -435,7 +507,7 @@ pub(super) fn tokenize(text: &str) -> Vec<Span> {
             painter.paths(lower, TokenKind::Constant, &offsets, text);
         }
     }
-    painter.spans()
+    (painter.spans(), stored)
 }
 
 /// `Foo::` と `foo::` の規則を当てる位置 (`rules` の中の, 型を推論する束縛の規則の番号).

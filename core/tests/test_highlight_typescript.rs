@@ -72,3 +72,42 @@ fn test_unbalanced_parentheses_before_an_arrow_are_skipped() {
     // Emacs は, この入力で `scan-error` になり, 色付けを止める. ここでは, 引数を探すのをやめるだけ
     assert_eq!(kinds("a) => { };"), expect(&[("=>", "keyword")]));
 }
+
+#[test]
+fn test_typedoc_literals_close_with_the_same_number_of_backquotes() {
+    // `` (`+).*?\1 ``: 開く `` ` `` は長い方から試し, 閉じるのは一番近い同じ数のもの. 行はまたがない
+    let text = "/** ``a`` `b` ```` ` x\n * `y */\n";
+    assert_eq!(
+        kinds(text),
+        expect(&[
+            ("/** ", "comment"),
+            ("``a``", "doc-value"),
+            (" ", "comment"),
+            ("`b`", "doc-value"),
+            (" ", "comment"),
+            ("````", "doc-value"),
+            (" ` x", "comment"),
+            (" * `y */", "comment"),
+        ])
+    );
+}
+
+/// 大きな本文でも, 60 秒の内に色付けが終わるか (止まったときに, テストが待ち続けないように, 別のスレッドで動かす).
+fn finishes(language: Language, text: String) -> bool {
+    let (done, wait) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tokenize(language, &text);
+        let _ = done.send(());
+    });
+    wait.recv_timeout(std::time::Duration::from_secs(60))
+        .is_ok()
+}
+
+#[test]
+fn test_a_large_file_does_not_stop() {
+    // typedoc の `` (`+).*?\1 `` を fancy-regex の後方参照で探していたときは, この本文 (100 万文字) で止まらなかった
+    let ts: String = (0..15000)
+        .map(|i| format!("// c {i}\nfunction f{i}(a) {{ const s = 'x{i}'; return a + {i}; }}\n"))
+        .collect();
+    assert!(finishes(Language::TypeScript, ts));
+}

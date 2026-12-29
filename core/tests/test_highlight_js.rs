@@ -71,6 +71,7 @@ golden! {
     test_12_destructuring_js: Language::JavaScript, "12-destructuring.js",
     test_13_params_edges_js: Language::JavaScript, "13-params-edges.js",
     test_14_more_edges_js: Language::JavaScript, "14-more-edges.js",
+    test_15_boundaries_js: Language::JavaScript, "15-boundaries.js",
     test_01_basic_json: Language::Json, "01-basic.json",
     test_02_package_json: Language::Json, "02-package.json",
     test_03_comments_json: Language::Json, "03-comments.json",
@@ -120,4 +121,29 @@ fn test_fence_names_select_the_languages() {
         assert_eq!(Language::from_fence_name(name), Some(expected), "{name}");
     }
     assert_eq!(Language::from_fence_name("text"), None);
+}
+
+/// 大きな本文でも, 60 秒の内に色付けが終わるか (止まったときに, テストが待ち続けないように, 別のスレッドで動かす).
+fn finishes(language: Language, text: String) -> bool {
+    let (done, wait) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tokenize(language, &text);
+        let _ = done.send(());
+    });
+    wait.recv_timeout(std::time::Duration::from_secs(60))
+        .is_ok()
+}
+
+#[test]
+fn test_large_files_do_not_stop() {
+    // 記号の境目を fancy-regex の後読みで書いていたときは, バックトラックの上限を超えて, 止まらなかった
+    // (JSON は 9 万文字ほど, JavaScript は 30 万文字ほどから)
+    let json: String = (0..5000)
+        .map(|i| format!("  \"k{i}\": [1, 2, \"v{i}\", true],\n"))
+        .collect();
+    assert!(finishes(Language::Json, json));
+    let js: String = (0..6000)
+        .map(|i| format!("// c {i}\nfunction f{i}(a) {{ const s = 'x{i}'; return a + {i}; }}\n"))
+        .collect();
+    assert!(finishes(Language::JavaScript, js));
 }

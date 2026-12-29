@@ -193,10 +193,34 @@ pub fn tokenize(language: Language, text: &str) -> Vec<Span> {
     spans
 }
 
-/// 増分で再解析するための, 覚えておく結果 (C と C++ だけ. ほかの言語は, まだ全体を読み直します).
+/// 増分で再解析するための, 覚えておく結果. 言語ごとに形が違う (まだ対応していない言語は `None`).
 #[derive(Debug, Clone, Default)]
-pub struct Incremental {
-    /// 字句解析器が付けた範囲 (宣言の名前を除く. `tokenize_incremental` が, 宣言の名前と合わせて返す).
+pub enum Incremental {
+    /// まだ増分の再解析に対応していない言語.
+    #[default]
+    None,
+    /// C と C++.
+    C(CState),
+    /// Scheme と Emacs Lisp.
+    Lisp(lisp::Incremental),
+    /// Unix 風の設定ファイルと TOML.
+    Conf(conf::Incremental),
+    /// CSS.
+    Css(css::Incremental),
+    /// Rust.
+    Rust(rust::Incremental),
+    /// JavaScript と JSON.
+    Js(js::Incremental),
+    /// TypeScript.
+    TypeScript(typescript::Incremental),
+    /// HTML.
+    Html(html::Incremental),
+}
+
+/// C と C++ の, 増分で再解析するための, 覚えておく結果.
+#[derive(Debug, Clone, Default)]
+pub struct CState {
+    /// 字句解析器が付けた範囲 (宣言の名前を除く. `tokenize_c_incremental` が, 宣言の名前と合わせて返す).
     lex_spans: Vec<Span>,
     /// コードの字句 (宣言の名前を決める元).
     tokens: Vec<Tok>,
@@ -206,7 +230,7 @@ pub struct Incremental {
     decl: decl::Incremental,
 }
 
-impl Incremental {
+impl CState {
     /// `pos` 以前で, 一番後ろの, 安全に再開できる位置.
     fn restart_before(&self, pos: usize) -> usize {
         let i = self.safe_restarts.partition_point(|&p| p <= pos);
@@ -233,23 +257,111 @@ pub fn tokenize_incremental(
     dirty_from: usize,
     previous: Option<Incremental>,
 ) -> (Vec<Span>, Incremental) {
-    let Some(spec) = language.spec() else {
-        return (tokenize(language, text), Incremental::default());
-    };
+    match language {
+        Language::C | Language::Cpp => {
+            let spec = language.spec().expect("C と C++ には, 字句の表がある");
+            let previous = match previous {
+                Some(Incremental::C(state)) => Some(state),
+                _ => None,
+            };
+            let (spans, state) = tokenize_c_incremental(spec, text, dirty_from, previous);
+            (spans, Incremental::C(state))
+        }
+        Language::Scheme | Language::Elisp => {
+            let dialect = if language == Language::Scheme {
+                lisp::Dialect::Scheme
+            } else {
+                lisp::Dialect::Elisp
+            };
+            let previous = match previous {
+                Some(Incremental::Lisp(state)) => Some(state),
+                _ => None,
+            };
+            let (spans, state) = lisp::tokenize_incremental(dialect, text, dirty_from, previous);
+            (spans, Incremental::Lisp(state))
+        }
+        Language::ConfUnix | Language::ConfToml => {
+            let flavor = if language == Language::ConfUnix {
+                conf::Flavor::Unix
+            } else {
+                conf::Flavor::Toml
+            };
+            let previous = match previous {
+                Some(Incremental::Conf(state)) => Some(state),
+                _ => None,
+            };
+            let (spans, state) = conf::tokenize_incremental(flavor, text, dirty_from, previous);
+            (spans, Incremental::Conf(state))
+        }
+        Language::Css => {
+            let previous = match previous {
+                Some(Incremental::Css(state)) => Some(state),
+                _ => None,
+            };
+            let (spans, state) = css::tokenize_incremental(text, dirty_from, previous);
+            (spans, Incremental::Css(state))
+        }
+        Language::Rust => {
+            let previous = match previous {
+                Some(Incremental::Rust(state)) => Some(state),
+                _ => None,
+            };
+            let (spans, state) = rust::tokenize_incremental(text, dirty_from, previous);
+            (spans, Incremental::Rust(state))
+        }
+        Language::JavaScript | Language::Json => {
+            let flavor = if language == Language::JavaScript {
+                js::Flavor::Js
+            } else {
+                js::Flavor::Json
+            };
+            let previous = match previous {
+                Some(Incremental::Js(state)) => Some(state),
+                _ => None,
+            };
+            let (spans, state) = js::tokenize_incremental(flavor, text, dirty_from, previous);
+            (spans, Incremental::Js(state))
+        }
+        Language::TypeScript => {
+            let previous = match previous {
+                Some(Incremental::TypeScript(state)) => Some(state),
+                _ => None,
+            };
+            let (spans, state) = typescript::tokenize_incremental(text, dirty_from, previous);
+            (spans, Incremental::TypeScript(state))
+        }
+        Language::Html => {
+            let previous = match previous {
+                Some(Incremental::Html(state)) => Some(state),
+                _ => None,
+            };
+            let (spans, state) = html::tokenize_incremental(text, dirty_from, previous);
+            (spans, Incremental::Html(state))
+        }
+    }
+}
+
+/// C と C++ の字句に分けます (増分).
+fn tokenize_c_incremental(
+    spec: &'static LanguageSpec,
+    text: &str,
+    dirty_from: usize,
+    previous: Option<CState>,
+) -> (Vec<Span>, CState) {
     let chars: Vec<char> = text.chars().collect();
     let resume = previous
         .as_ref()
-        .map_or(0, |inc| inc.restart_before(dirty_from.min(chars.len())));
+        .map_or(0, |state| state.restart_before(dirty_from.min(chars.len())));
     let (new_spans, new_tokens, new_restarts) = lex(spec, &chars, resume);
     // 前回の結果のうち, 読み直さない手前の部分は, 複製せずに動かして使う (削る分だけ捨てる)
     let (mut lex_spans, mut tokens, mut safe_restarts, decl_previous) = match previous {
-        Some(inc) => {
-            let Incremental {
+        Some(state) => {
+            let CState {
                 mut lex_spans,
                 mut tokens,
                 mut safe_restarts,
                 decl,
-            } = inc;
+            } = state;
             lex_spans.truncate(lex_spans.partition_point(|s| s.end <= resume));
             tokens.truncate(tokens.partition_point(|t| t.end <= resume));
             // `resume` は, 読み直しでもう一度覚える
@@ -275,7 +387,7 @@ pub fn tokenize_incremental(
     spans.sort_by_key(|span| span.start);
     (
         spans,
-        Incremental {
+        CState {
             lex_spans,
             tokens,
             safe_restarts,
