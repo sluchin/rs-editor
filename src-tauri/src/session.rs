@@ -265,9 +265,16 @@ impl<F: Front> SessionUi<F> {
             let (truncate, selective) = (state.truncate_lines, state.selective_display);
             state.frames.set_display(truncate, selective);
             let mut frames = state.frames.build_all(&mut editor, &message);
+            // フレームには, 選んでいるバッファの設定を載せる
+            let display = rseditor_core::view::Display {
+                truncate_lines: truncate,
+                selective_display: selective,
+                whitespace: false,
+            }
+            .for_buffer(editor.current_buffer());
             for (_, frame) in &mut frames {
-                frame.truncate_lines = state.truncate_lines;
-                frame.selective_display = state.selective_display;
+                frame.truncate_lines = display.truncate_lines;
+                frame.selective_display = display.selective_display;
             }
             (editor.frame_names(), frames)
         };

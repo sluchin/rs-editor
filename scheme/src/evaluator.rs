@@ -78,6 +78,11 @@ pub struct Evaluator {
     error_kinds: Mutex<HashMap<String, (Vec<String>, String)>>,
 }
 
+/// バッファごとの値を持てる表示の設定の名前か.
+fn is_display_setting(name: &str) -> bool {
+    name == "truncate-lines" || name == "selective-display"
+}
+
 impl Default for Evaluator {
     fn default() -> Self {
         Self::new()
@@ -645,10 +650,29 @@ impl<'a> Machine<'a> {
         }
     }
 
+    /// 今のバッファが, 表示の設定 `name` の値を持つか.
+    fn has_local_setting(&self, name: &str) -> bool {
+        // 値が無ければ, 渡した既定がそのまま返る
+        let missing = Value::Symbol("unset".to_string());
+        self.host
+            .call(
+                "buffer-display-setting",
+                vec![Value::Symbol(name.to_string()), missing.clone()],
+            )
+            .is_ok_and(|value| value != missing)
+    }
+
     /// リストでない式の値. 変数 `major-mode` は, 定義が無ければ, 今のバッファの構文の方言から決める (Emacs の名前で).
     fn atom(&self, expr: &Value, env: &Env) -> Result<Value, Error> {
         let value = eval_atom(expr, env);
         match (&value, expr) {
+            // バッファごとの値がある表示の設定は, その値を返す (無ければ, 全体の値)
+            (Ok(global), Value::Symbol(name)) if is_display_setting(name) => {
+                Ok(self
+                    .host
+                    .call("buffer-display-setting", vec![expr.clone(), global.clone()])
+                    .unwrap_or_else(|_| global.clone()))
+            }
             (Err(_), Value::Symbol(name)) if name == "major-mode" => {
                 self.host.call("major-mode-name", vec![])
             }
@@ -657,9 +681,17 @@ impl<'a> Machine<'a> {
             }
             // Emacs の `default-directory`: 今のバッファのディレクトリ (無ければ, 起動したディレクトリ)
             (Err(_), Value::Symbol(name)) if name == "default-directory" => {
+                // Lisp で決めた値は, そのまま返す
+                if let Ok(Value::String(dir)) =
+                    self.host.call("buffer-default-directory", vec![])
+                {
+                    return Ok(Value::String(dir));
+                }
                 let dir = self
-                    .buffer_directory()
-                    .or_else(|| self.evaluator.default_directory.lock_recover().clone())
+                    .evaluator
+                    .default_directory
+                    .lock_recover()
+                    .clone()
                     .or_else(|| std::env::current_dir().ok())
                     .unwrap_or_default();
                 Ok(Value::String(format!(
@@ -948,8 +980,18 @@ impl<'a> Machine<'a> {
             "set!" => match args {
                 [Value::Symbol(name), expr] => {
                     let value = self.eval(expr, env)?;
-                    if !env.set(name, value) {
-                        return Err(Error::void_variable(name));
+                    // このバッファに値がある表示の設定は, その値を変える (Emacs の `setq`)
+                    if is_display_setting(name) && self.has_local_setting(name) {
+                        self.host.call(
+                            "set-buffer-display-setting",
+                            vec![Value::Symbol(name.clone()), value],
+                        )?;
+                    } else if !env.set(name, value.clone()) {
+                        // `default-directory` は, バッファごとの値
+                        if name != "default-directory" {
+                            return Err(Error::void_variable(name));
+                        }
+                        self.host.call("set-default-directory", vec![value])?;
                     }
                     Step::Done(Value::Nil)
                 }

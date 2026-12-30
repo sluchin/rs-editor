@@ -203,7 +203,7 @@
 - [x] wdired: ファイル名の外を読み込み専用にすること (Emacs は `Text is read-only`。`tests/batch/cases/89`)。
 - [x] dired の `$`、`M-$`: 画面版と端末版で隠れる (バッチでは見た目が変わらない)。
 - [x] dired の `l` (dired-do-redisplay): 印を付けた行 (無ければ今の行) だけを読み直す (`tests/batch/cases/88`)。
-- [x] `default-directory`: 今のバッファの値 (dired と、ファイルを訪れたバッファはそのディレクトリ。それ以外は起動したディレクトリ) を読め、相対パスはそこから読む (`tests/batch/cases/101`)。Emacs と違い、`setq` や `cd` で変えることと、バッファごとに別の値を持つこと (ディレクトリを訪れない `*scratch*` など) は無い。
+- [x] `default-directory`: バッファごとの値。dired と、ファイルを訪れたバッファはそのディレクトリ、ほかのバッファは、作ったときのバッファの値を受け継ぐ。`(set! default-directory DIR)` と `M-x cd` で変えられる (`tests/batch/cases/101`、`143`)。Emacs と違い、`let` で一時的に変えることは無い。
 - [x] `window-list`、`next-window`: Emacs と同じく、選んだウィンドウ (か引数 WINDOW) から巡る順に並べる (`tests/batch/cases/94`)。画面の順は `window-screen-list`。
 - [x] `quit-window`: ウィンドウに前に出していたバッファに戻す (`tests/batch/cases/102`)。`display-buffer` が分けて作ったウィンドウは、消す。Emacs と違い、隠したバッファを `buffer-list` の最後に回すことと、`quit-restore` で元のウィンドウの設定に戻すことは無い。
 - [x] isearch の `M-p`、`M-n`: Emacs (`search-ring-update` が `nil`) と同じく、履歴の文字を、ミニバッファで直させる (`tests/batch/cases/59-isearch-edit`)。
@@ -448,7 +448,7 @@
   - `diff-mode` は、色、`n` `p` `N` `P` の移動、`RET` でのソースへの移動だけ。差分の編集は無い。
   - `ediff` は 2 つのバッファの比較 (`ediff-files`、`ediff-buffers`、`ediff-revision`) だけ。3 つの比較、マージ、行の中の差分の強調は無い。
 - [x] `C-z` (suspend-frame), `C-x C-z`。画面版はウィンドウを最小化し、端末版は `SIGTSTP` で止まる (Windows の端末版は何もしない)。`suspend-hook` は無い。
-- [x] `C-x $` (set-selective-display): 端末版と画面版で、深く字下げした行を出さない。画面版は `truncate-lines` も反映し、切らない設定なら長い行を折り返す。コマンドは、Emacs と同じく、そのバッファだけの設定を変える (初期設定ファイルの `(set! truncate-lines #t)` は、全体の既定になる)。Lisp の変数 `truncate-lines`、`selective-display` は既定の値で、バッファの値は `(buffer-display-setting 'truncate-lines truncate-lines)` で読む。
+- [x] `C-x $` (set-selective-display): 端末版と画面版で、深く字下げした行を出さない。画面版は `truncate-lines` も反映し、切らない設定なら長い行を折り返す。コマンドは、Emacs と同じく、そのバッファだけの設定を変える (初期設定ファイルの `(set! truncate-lines #t)` は、全体の既定になる)。Lisp の変数 `truncate-lines`、`selective-display` を読むと、バッファの値があればその値になる。
 - [x] `C-x 4 a` (add-change-log-entry-other-window)。項目は ChangeLog の先頭に足す。
 - [x] 2 段の表示 (`C-x 6 ...`)。違い: 対応はバッファの名前で覚える。同時のスクロール、`fill-column` の変更、専用のモードラインは無い。
 - [x] `desktop-save-mode`、`desktop-save`、`desktop-read`、`desktop-remove`、`desktop-clear` (`lisp/desktop.scm`)。開いていたファイルと Dired、位置、選んでいたバッファを `~/.rseditor.d/.rseditor.desktop` に保存する。Emacs と違い、ウィンドウの分け方、マイナーモード、履歴などの変数は保存せず、アイドル時の自動保存とデスクトップの錠は無い。ディレクトリは聞かず、`user-emacs-directory` を使う。

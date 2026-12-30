@@ -416,6 +416,16 @@ ARGS is ignored."
          (run-hooks 'after-save-hook))
         (else (message "(No changes need to be saved)"))))
 
+(define-command (cd . args)
+  "Make DIR become the current buffer's default directory.
+Interactively, read DIR in the minibuffer.  Return the new `default-directory'.
+ARGS is optionally DIR."
+  (let* ((dir (if (null? args) (read-file-name "Change default directory: " default-directory) (car args)))
+         (full (file-name-as-directory (expand-file-name dir))))
+    (unless (file-directory? full) (error "No such directory: %s" (expand-file-name dir)))
+    (set! default-directory full)
+    full))
+
 (define (files--write-file filename)
   "Write the current buffer into FILENAME, and make the buffer visit it.
 Ask before overwriting an existing file other than the visited one."

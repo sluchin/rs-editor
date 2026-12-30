@@ -500,6 +500,7 @@ fn test_define_command_and_global_set_key() {
             "append-to-file",
             "rename-visited-file",
             "basic-save-buffer",
+            "cd",
             "write-file",
             "save-buffer",
             "diff-buffer-with-file",

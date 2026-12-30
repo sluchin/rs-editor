@@ -151,11 +151,7 @@ DIRNAME is the directory to list."
 
 (define (dired--default-directory)
   "Return the directory to start from: the directory of the Dired buffer or of the visited file, or the home."
-  (let ((entry (assoc (buffer-name) dired--directories))
-        (file (buffer-file-name)))
-    (cond (entry (string-append (cadr entry) "/"))
-          (file (or (file-name-directory file) "~/"))
-          (else "~/"))))
+  (or (buffer-default-directory) "~/"))
 
 (define-command (dired . args)
   "\"Edit\" directory DIRNAME--delete, rename, print, etc. some files in it.

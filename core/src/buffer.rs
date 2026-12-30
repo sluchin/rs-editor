@@ -138,6 +138,10 @@ pub struct Buffer {
     local_keys: Vec<(String, String)>,
     /// dired のディレクトリ (Lisp の `set-buffer-directory`. dired でなければ `None`).
     directory: Option<String>,
+    /// Lisp で決めた `default-directory` (`setq` と `cd`).
+    default_directory: Option<String>,
+    /// 作ったときに, 今のバッファから受け継いだディレクトリ (ファイルも dired も無いときに使う).
+    inherited_directory: Option<String>,
     /// 本文の版 (書き換えるたびに増える).
     version: u64,
     /// 訪れてから, 保存の前のファイルをバックアップ (`名前~`) に残したか.
@@ -395,6 +399,8 @@ impl Buffer {
             read_only: false,
             local_keys: Vec::new(),
             directory: None,
+            default_directory: None,
+            inherited_directory: None,
             version: 0,
             backed_up: false,
             auto_saved_version: 0,
@@ -429,6 +435,35 @@ impl Buffer {
     /// dired のディレクトリを決めます (Lisp の `set-buffer-directory`).
     pub fn set_directory(&mut self, directory: Option<String>) {
         self.directory = directory;
+    }
+
+    /// Emacs の `default-directory`: Lisp で決めた値, dired のディレクトリ, 訪れたファイルのディレクトリ,
+    /// 作ったときに受け継いだ値の順に選びます. どれも無ければ `None`. Lisp で決めた値のほかは, `/` で終わります.
+    pub fn default_directory(&self) -> Option<String> {
+        if let Some(directory) = &self.default_directory {
+            return Some(directory.clone());
+        }
+        let parent = || {
+            self.file()
+                .and_then(|file| std::path::Path::new(file).parent())
+                .map(|parent| parent.to_string_lossy().into_owned())
+                .filter(|parent| !parent.is_empty())
+        };
+        self.directory
+            .clone()
+            .or_else(parent)
+            .map(|dir| format!("{}/", dir.trim_end_matches('/')))
+            .or_else(|| self.inherited_directory.clone())
+    }
+
+    /// Lisp の `default-directory` を決めます.
+    pub fn set_default_directory(&mut self, directory: String) {
+        self.default_directory = Some(directory);
+    }
+
+    /// 作ったバッファに, 作った側のディレクトリを受け継ぎます.
+    pub fn inherit_directory(&mut self, directory: Option<String>) {
+        self.inherited_directory = directory;
     }
 
     /// 本文の版 (書き換えるたびに増える).
@@ -700,6 +735,8 @@ impl Buffer {
 
     /// ファイルのパスを決めます.
     pub fn set_file(&mut self, file: Option<String>) {
+        // ファイルを訪れ直したら, `default-directory` はそのファイルのディレクトリ (Emacs と同じ)
+        self.default_directory = None;
         if self.file != file {
             self.unlock();
         }

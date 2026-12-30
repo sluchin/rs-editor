@@ -1914,7 +1914,7 @@ With a positive argument, truncate; with zero or a negative one, wrap.
 ARGS is optionally the prefix argument."
   (let* ((arg (simple--raw-arg args))
          (on (if (not arg)
-                 (not (buffer-display-setting 'truncate-lines truncate-lines))
+                 (not truncate-lines)
                  (> (prefix-numeric-value arg) 0))))
     (set-buffer-display-setting 'truncate-lines on)
     (message "Truncate long lines %s" (if on "enabled" "disabled"))))

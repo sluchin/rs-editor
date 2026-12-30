@@ -260,11 +260,18 @@ impl Editor {
         self.buffers.iter_mut().find(|b| b.name() == name)
     }
 
+    /// バッファを作ります. `default-directory` は, 今のバッファから受け継ぐ (Emacs と同じ).
+    fn push_new_buffer(&mut self, name: &str) {
+        let mut buffer = Buffer::new(name);
+        buffer.inherit_directory(self.current_buffer().default_directory());
+        self.buffers.push(buffer);
+        self.created.push(name.to_string());
+    }
+
     /// 名前のバッファを返します. 無ければ作ります (Emacs の `get-buffer-create`).
     pub fn get_buffer_create(&mut self, name: &str) -> &mut Buffer {
         if self.get_buffer(name).is_none() {
-            self.buffers.push(Buffer::new(name));
-            self.created.push(name.to_string());
+            self.push_new_buffer(name);
         }
         self.get_buffer_mut(name).unwrap()
     }
@@ -281,8 +288,7 @@ impl Editor {
             candidate = format!("{name}<{n}>");
             n += 1;
         }
-        self.buffers.push(Buffer::new(&candidate));
-        self.created.push(candidate.clone());
+        self.push_new_buffer(&candidate);
         candidate
     }
 
