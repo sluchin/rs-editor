@@ -21145,13 +21145,31 @@ msgid "Return to the mark and pop it, like Emacs's `View-back-to-mark'."
 msgstr "マークへ戻る (Emacs の `View-back-to-mark')."
 
 #: lisp/view.scm
+msgctxt "function:view-scroll-line-forward"
+msgid ""
+"Scroll forward by one line, or by the number of lines of the numeric argument.\n"
+"ARGS is optionally the number."
+msgstr ""
+
+#: lisp/view.scm
+msgctxt "function:view-scroll-line-backward"
+msgid ""
+"Scroll backward by one line, or by the number of lines of the numeric argument.\n"
+"ARGS is optionally the number."
+msgstr ""
+
+#: lisp/view.scm
+#, fuzzy
+#| msgid "Move forward by half a window."
 msgctxt "function:view-scroll-half-page-forward"
-msgid "Move forward by half a window."
+msgid "Scroll forward by half a window."
 msgstr "半画面だけ先へ進む."
 
 #: lisp/view.scm
+#, fuzzy
+#| msgid "Move backward by half a window."
 msgctxt "function:view-scroll-half-page-backward"
-msgid "Move backward by half a window."
+msgid "Scroll backward by half a window."
 msgstr "半画面だけ前へ戻る."
 
 #: lisp/view.scm

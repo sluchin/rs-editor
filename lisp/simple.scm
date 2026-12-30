@@ -1912,9 +1912,12 @@ ARGS is optionally the argument used instead of the prefix argument."
   "Toggle truncating of long lines for the current buffer.
 With a positive argument, truncate; with zero or a negative one, wrap.
 ARGS is optionally the prefix argument."
-  (let ((arg (simple--raw-arg args)))
-    (set! truncate-lines (if (not arg) (not truncate-lines) (> (prefix-numeric-value arg) 0)))
-    (message "Truncate long lines %s" (if truncate-lines "enabled" "disabled"))))
+  (let* ((arg (simple--raw-arg args))
+         (on (if (not arg)
+                 (not (buffer-display-setting 'truncate-lines truncate-lines))
+                 (> (prefix-numeric-value arg) 0))))
+    (set-buffer-display-setting 'truncate-lines on)
+    (message "Truncate long lines %s" (if on "enabled" "disabled"))))
 
 (define-command (toggle-debug-on-error . args)
   "Toggle `debug-on-error'.
@@ -1924,12 +1927,13 @@ ARGS is ignored."
   (message "Debug on Error %s globally" (if debug-on-error "enabled" "disabled")))
 
 (define-command (set-selective-display . args)
-  "Set selective-display to the argument; clear it if there is none.
+  "Set selective-display of the current buffer to the argument; clear it if there is none.
 When it is a number, lines indented by that many columns or more are not displayed.
 ARGS is optionally the prefix argument."
-  (let ((arg (simple--raw-arg args)))
-    (set! selective-display (and arg (prefix-numeric-value arg)))
-    (message "selective-display set to %s." (if selective-display selective-display "nil"))))
+  (let* ((arg (simple--raw-arg args))
+         (value (and arg (prefix-numeric-value arg))))
+    (set-buffer-display-setting 'selective-display value)
+    (message "selective-display set to %s." (if value value "nil"))))
 
 ;;; Undoing
 

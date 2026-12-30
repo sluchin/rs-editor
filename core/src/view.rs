@@ -16,6 +16,28 @@ pub struct Display {
     pub whitespace: bool,
 }
 
+/// バッファだけの出し方の設定 (Emacs のバッファローカルな `truncate-lines` と `selective-display`).
+/// `None` は, 全体の設定のまま.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct LocalDisplay {
+    /// 長い行を切るか.
+    pub truncate_lines: Option<bool>,
+    /// 字下げした行を出さない桁 (`Some(None)` は, このバッファでは全て出す).
+    pub selective_display: Option<Option<usize>>,
+}
+
+impl Display {
+    /// `buffer` を出すときの設定 (バッファだけの設定があれば, そちら).
+    pub fn for_buffer(self, buffer: &Buffer) -> Display {
+        let local = buffer.local_display();
+        Display {
+            truncate_lines: local.truncate_lines.unwrap_or(self.truncate_lines),
+            selective_display: local.selective_display.unwrap_or(self.selective_display),
+            ..self
+        }
+    }
+}
+
 /// 文字を画面のマスにします (タブは桁に合わせて空白に, 制御文字は `^X` に, 幅の広い文字は 2 マスにする).
 ///
 /// # Arguments

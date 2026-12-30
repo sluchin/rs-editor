@@ -759,6 +759,34 @@ impl<U: Host> EditorHost<U> {
                     .set_minor_mode(&mode, args.get(1).is_some_and(Value::is_non_nil));
                 Value::Nil
             }
+            "buffer-display-setting" => {
+                let local = ed.current_buffer().local_display();
+                let found = match name(op, args, 0)? {
+                    "truncate-lines" => local.truncate_lines.map(Value::Boolean),
+                    "selective-display" => local.selective_display.map(|n| match n {
+                        Some(n) => Value::Number(n as f64),
+                        None => Value::Boolean(false),
+                    }),
+                    other => return Err(format!("{op}: unknown setting {other}").into()),
+                };
+                found.unwrap_or_else(|| args.get(1).cloned().unwrap_or(Value::Nil))
+            }
+            "set-buffer-display-setting" => {
+                let mut local = ed.current_buffer().local_display();
+                let value = args.get(1).cloned().unwrap_or(Value::Nil);
+                match name(op, args, 0)? {
+                    "truncate-lines" => local.truncate_lines = Some(value.is_non_nil()),
+                    "selective-display" => {
+                        local.selective_display = Some(match value {
+                            Value::Number(n) if n >= 0.0 => Some(n as usize),
+                            _ => None,
+                        })
+                    }
+                    other => return Err(format!("{op}: unknown setting {other}").into()),
+                }
+                ed.current_buffer_mut().set_local_display(local);
+                Value::Nil
+            }
             "global-minor-mode-p" => Value::Boolean(ed.global_mode(name(op, args, 0)?)),
             "set-global-minor-mode" => {
                 let mode = name(op, args, 0)?.to_string();

@@ -90,6 +90,8 @@ pub struct Buffer {
     text_scale: i32,
     /// バッファだけで入れている副モード (`visual-line`, `overwrite` など).
     minor_modes: BTreeSet<String>,
+    /// このバッファだけの出し方の設定.
+    local_display: crate::view::LocalDisplay,
     /// マークの履歴 (新しいものが先).
     mark_ring: Vec<usize>,
     /// 書き換えたか.
@@ -366,6 +368,7 @@ impl Buffer {
             line_changes_key: None,
             text_scale: 0,
             minor_modes: BTreeSet::new(),
+            local_display: Default::default(),
             mark_ring: Vec::new(),
             modified: false,
             file: None,
@@ -1997,6 +2000,16 @@ impl Buffer {
         } else {
             self.minor_modes.remove(name);
         }
+    }
+
+    /// このバッファだけの出し方の設定.
+    pub fn local_display(&self) -> crate::view::LocalDisplay {
+        self.local_display
+    }
+
+    /// このバッファだけの出し方の設定を変えます.
+    pub fn set_local_display(&mut self, display: crate::view::LocalDisplay) {
+        self.local_display = display;
     }
 
     /// バッファだけで入れている副モードの名前 (名前の順).

@@ -644,3 +644,33 @@ fn test_the_overlay_arrow_covers_the_start_of_its_line() {
     editor.current_buffer_mut().set_overlay_arrow(Some(0));
     assert_eq!(draw(&editor, 1)[0], "a");
 }
+
+#[test]
+fn test_display_settings_are_local_to_the_buffer() {
+    let mut fx = Fixture::sized(8, 20, &[]).unwrap();
+    let long = "x".repeat(30);
+    fx.app
+        .eval(&format!("(insert \"{long}\\n  indented\")"))
+        .unwrap();
+    fx.press("C-x x t");
+    fx.press("C-u 2 C-x $");
+    fx.app.draw();
+    // このバッファは, 長い行を切り, 字下げした行を出さない
+    assert!(!fx.screen()[1].contains("indented"));
+    assert!(fx.screen()[1].trim().is_empty(), "{:?}", fx.screen());
+    // ほかのバッファは, 既定のまま
+    fx.app
+        .eval(&format!(
+            "(switch-to-buffer \"other\") (insert \"{long}\\n  indented\")"
+        ))
+        .unwrap();
+    fx.app.draw();
+    assert!(fx.screen()[1].starts_with('x'), "{:?}", fx.screen());
+    assert!(fx.screen()[2].contains("indented"), "{:?}", fx.screen());
+    assert_eq!(
+        fx.app
+            .eval("(list (buffer-display-setting 'truncate-lines 1) (buffer-display-setting 'selective-display 1))")
+            .unwrap(),
+        "(1 1)"
+    );
+}

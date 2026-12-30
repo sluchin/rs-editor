@@ -136,6 +136,7 @@ pub fn render_with(
         let buffer = editor
             .get_buffer(editor.window_buffer(rect.id).unwrap())
             .unwrap();
+        let display = display.for_buffer(buffer);
         // 切る設定なら, 行は折り返さず, 横にずらした桁 (`window-hscroll`) から出す
         let (wrap_width, left) = if display.truncate_lines {
             (usize::MAX / 2, editor.window_hscroll(rect.id))

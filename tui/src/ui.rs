@@ -157,7 +157,7 @@ impl UiHost {
         editor.set_screen_size(rows, cols);
         let message = state.message.clone();
         let display = state.display;
-        if display.truncate_lines {
+        if display.for_buffer(editor.current_buffer()).truncate_lines {
             editor.auto_hscroll();
         }
         let frame = render_with(
@@ -633,7 +633,8 @@ impl Host for UiHost {
                 let mut editor = self.editor.lock_recover();
                 let mut state = self.state();
                 let height = body_height(&editor, &state);
-                let width = if state.display.truncate_lines {
+                let display = state.display.for_buffer(editor.current_buffer());
+                let width = if display.truncate_lines {
                     usize::MAX / 2
                 } else {
                     body_width(&editor, &state).max(1)
@@ -643,7 +644,7 @@ impl Host for UiHost {
                 let lines = scroll_amount(args.first(), height, op == "scroll-down");
                 let buffer = editor.current_buffer_mut();
                 // まだ描いていなければ, 描くときと同じに, カーソルの行が見えるように直してから動かす
-                let top = place_top(buffer, top, height, width, state.display, true);
+                let top = place_top(buffer, top, height, width, display, true);
                 let top = scrolled_top(buffer, top, height, lines)?;
                 state.tops.insert(window, top);
                 keep_point_visible(buffer, top, height);

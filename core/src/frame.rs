@@ -339,7 +339,8 @@ impl FrameBuilder {
     ) -> Result<(), String> {
         let key = (editor.selected_frame(), editor.selected_window());
         let height = self.screens.heights.get(&key).copied().unwrap_or(20).max(1);
-        let width = if self.screens.display.truncate_lines {
+        let display = self.screens.display.for_buffer(editor.current_buffer());
+        let width = if display.truncate_lines {
             usize::MAX / 2
         } else {
             self.screens.widths.get(&key).copied().unwrap_or(80).max(1)
@@ -347,7 +348,7 @@ impl FrameBuilder {
         let top = self.screens.tops.get(&key).copied().unwrap_or(0);
         let buffer = editor.current_buffer_mut();
         // まだ描いていなければ, 描くときと同じに, カーソルの行が見えるように直してから動かす
-        let top = place_top(buffer, top, height, width, self.screens.display, true);
+        let top = place_top(buffer, top, height, width, display, true);
         let top = scrolled_top(buffer, top, height, scroll_amount(arg, height, down))?;
         self.screens.tops.insert(key, top);
         keep_point_visible(buffer, top, height);
@@ -586,7 +587,7 @@ fn screen_rows(
     let display = Display {
         whitespace: editor.global_mode("whitespace")
             || buffer.minor_modes().iter().any(|m| m == "whitespace"),
-        ..screens.display
+        ..screens.display.for_buffer(buffer)
     };
     // 切る設定なら, 行は折り返さず, 横にずらした桁 (`window-hscroll`) から出す
     let (wrap_width, left) = if display.truncate_lines {
