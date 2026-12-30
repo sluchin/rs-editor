@@ -37,8 +37,8 @@ fn test_highlight_regexp_and_spans() {
     let editor = host.editor();
     let buffer = editor.current_buffer();
     // 大文字が無い正規表現は, 大文字と小文字を区別しない
-    assert_eq!(buffer.highlighted_spans(0), vec![(0, 3), (4, 7)]);
-    assert_eq!(buffer.highlighted_spans(1), vec![(4, 7)]);
+    assert_eq!(buffer.highlighted_spans(0), vec![(0, 3, 0), (4, 7, 0)]);
+    assert_eq!(buffer.highlighted_spans(1), vec![(4, 7, 0)]);
     assert_eq!(buffer.highlights()[0].face, "hi-yellow");
 }
 
@@ -54,7 +54,7 @@ fn test_highlight_group_case_and_removal() {
         let editor = host.editor();
         let buffer = editor.current_buffer();
         // 大文字がある正規表現は, 区別する. 括弧の番号を渡すと, その括弧だけ
-        assert_eq!(buffer.highlighted_spans(0), vec![(0, 3), (8, 9)]);
+        assert_eq!(buffer.highlighted_spans(0), vec![(0, 3, 0), (8, 9, 1)]);
     }
     let regexps = ev.eval_with("(highlighted-regexps)", &host).unwrap();
     assert_eq!(regexps, r#"("Foo" "\\(a\\)b")"#);
@@ -83,8 +83,8 @@ fn test_hi_lock_commands() {
     {
         let editor = host.editor();
         let buffer = editor.current_buffer();
-        assert_eq!(buffer.highlighted_spans(0), vec![(0, 7)]);
-        assert_eq!(buffer.highlighted_spans(1), Vec::<(usize, usize)>::new());
+        assert_eq!(buffer.highlighted_spans(0), vec![(0, 7, 0)]);
+        assert!(buffer.highlighted_spans(1).is_empty());
     }
     ev.eval_with(
         r#"(unhighlight-regexp #t) (goto-char 2) (highlight-symbol-at-point)"#,
@@ -93,13 +93,13 @@ fn test_hi_lock_commands() {
     .unwrap();
     assert_eq!(
         host.editor().current_buffer().highlighted_spans(1),
-        vec![(0, 3)]
+        vec![(0, 3, 0)]
     );
     ev.eval_with(r#"(highlight-lines-matching-regexp "ba")"#, &host)
         .unwrap();
     assert_eq!(
         host.editor().current_buffer().highlighted_spans(1),
-        vec![(0, 3), (0, 12)]
+        vec![(0, 3, 0), (0, 12, 1)]
     );
     // 色は, 順に変わる
     let faces: Vec<String> = host
@@ -130,7 +130,7 @@ fn test_highlight_regexp_in_the_javascript_syntax() {
     let editor = host.editor();
     let buffer = editor.current_buffer();
     assert!(buffer.highlights()[0].js);
-    assert_eq!(buffer.highlighted_spans(0), vec![(0, 1), (4, 5)]);
+    assert_eq!(buffer.highlighted_spans(0), vec![(0, 1, 0), (4, 5, 0)]);
     drop(editor);
     // 誤った正規表現は, この書き方でも失敗にする
     assert!(ev

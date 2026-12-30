@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
-import { isMainWindow, listenFrames, listenRequests, sendInput, utf16Offset } from '@/lib/session'
+import { isMainWindow, listenFrames, listenRequests, sendInput } from '@/lib/session'
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }))
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn() }))
@@ -83,11 +83,5 @@ describe('session', () => {
     current.label = 'frame-F2'
     expect(isMainWindow()).toBe(false)
     current.label = 'main'
-  })
-
-  it('文字の数の位置を, UTF-16 の位置にすること', () => {
-    expect(utf16Offset('a😀b', 2)).toBe(3)
-    expect(utf16Offset('a😀b', 9)).toBe(4)
-    expect(utf16Offset('\ud800x', 1)).toBe(1)
   })
 })

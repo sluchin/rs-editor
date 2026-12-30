@@ -87,3 +87,21 @@ fn test_counts_limits_and_direction() {
     assert_eq!(forward_word(&c, 7, -5, 4, 7), 4);
     assert_eq!(forward_word(&c, 3, 0, 0, c.len()), 3);
 }
+
+#[test]
+fn test_word_bounds_pick_the_word_or_the_run_of_the_same_kind() {
+    use rseditor_core::word::word_bounds;
+    let text: Vec<char> = "foo bar,,  あいカナ".chars().collect();
+    // 単語の中
+    assert_eq!(word_bounds(&text, 1), (0, 3));
+    assert_eq!(word_bounds(&text, 4), (4, 7));
+    // 記号と空白は, 同じ種類が続く所
+    assert_eq!(word_bounds(&text, 7), (7, 9));
+    assert_eq!(word_bounds(&text, 9), (9, 11));
+    assert_eq!(word_bounds(&text, 3), (3, 4));
+    // ひらがなとカタカナの間で, 単語が切れる (Emacs と同じ)
+    assert_eq!(word_bounds(&text, 11), (11, 13));
+    assert_eq!(word_bounds(&text, 14), (13, 15));
+    // 文字の外は, 空の範囲
+    assert_eq!(word_bounds(&text, 15), (15, 15));
+}

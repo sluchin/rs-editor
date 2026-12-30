@@ -54,6 +54,19 @@ impl Painter {
         painter
     }
 
+    /// 本文 `text` (この塗り分けの本文) の `from..to` (文字の位置) だけを, 1 つの本文とみなした塗り分けを作ります.
+    /// 色は写します (規則を, その範囲だけに当てるため. Emacs が, 範囲を決めて font-lock を当てるのと同じ).
+    ///
+    /// # Returns
+    ///
+    /// 範囲の本文と, 塗り分け.
+    pub(super) fn region<'t>(&self, text: &'t str, from: usize, to: usize) -> (&'t str, Painter) {
+        let text = &text[self.byte_of[from]..self.byte_of[to]];
+        let mut painter = Painter::new(text);
+        painter.kinds.copy_from_slice(&self.kinds[from..to]);
+        (text, painter)
+    }
+
     /// 文字の位置 `i` (本文の外は `'\0'`).
     pub(super) fn at(&self, i: usize) -> char {
         self.chars.get(i).copied().unwrap_or('\0')

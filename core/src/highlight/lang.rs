@@ -230,6 +230,15 @@ static CPP: LanguageSpec = LanguageSpec {
 };
 
 impl Language {
+    /// 正規表現の規則を, 見えている範囲だけに当てるか (`tokenize_incremental` の `ranges`). C, C++, Scheme,
+    /// Emacs Lisp は, 字句解析器が速いので, いつも全体に当てる.
+    pub fn colors_by_ranges(self) -> bool {
+        !matches!(
+            self,
+            Language::C | Language::Cpp | Language::Scheme | Language::Elisp
+        )
+    }
+
     /// 言語の字句の表 (Lisp は, 表を使わないので `None`).
     pub fn spec(self) -> Option<&'static LanguageSpec> {
         match self {

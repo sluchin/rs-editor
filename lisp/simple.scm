@@ -91,6 +91,10 @@ the default is the natural number at point, and M-n also offers point.
 ARGS is optionally the position."
   (simple--goto-char (if (pair? args) (car args) (simple--read-natnum "Go to char: "))))
 
+(define shift-select-mode #t
+  "Non-nil means a motion command with a shifted key (S-<right>, C-S-f and so on) starts or extends the region.
+A motion without shift then deactivates a region started this way.")
+
 (define-command (forward-char . args)
   "Move point N characters forward (backward if N is negative).
 N is the prefix argument, or 1.  Signal an error at the end of the buffer.
@@ -309,18 +313,18 @@ ARGS is optionally the line number."
   (simple--goto-line args "Goto line relative: " #t))
 
 (define-command (scroll-up-command . args)
-  "Scroll the text of the window up by almost one window height.
-Signal an error at the end of the buffer.
-ARGS is ignored."
-  (if (eobp) (signal 'end-of-buffer '()))
-  (forward-line (- (window-body-height) 2)))
+  "Scroll the text of the window up ARG lines; or near full screen if no ARG.
+If ARG is `-', scroll downward.  If point would go out of the window, move it into the window.
+Signal an error if the end of the buffer is already shown.
+ARGS is optionally the prefix argument."
+  (scroll-up (simple--raw-arg args)))
 
 (define-command (scroll-down-command . args)
-  "Scroll the text of the window down by almost one window height.
-Signal an error at the beginning of the buffer.
-ARGS is ignored."
-  (if (bobp) (signal 'beginning-of-buffer '()))
-  (forward-line (- 2 (window-body-height))))
+  "Scroll the text of the window down ARG lines; or near full screen if no ARG.
+If ARG is `-', scroll upward.  If point would go out of the window, move it into the window.
+Signal an error if the beginning of the buffer is already shown.
+ARGS is optionally the prefix argument."
+  (scroll-down (simple--raw-arg args)))
 
 (define (make-string length char . multibyte)
   "Return a newly created string of length LENGTH, with CHAR in each element.
@@ -411,10 +415,36 @@ ARGS is optionally the start and the end."
       (center-region (point) end)))
   #f)
 
+(define recenter-positions '(middle top bottom)
+  "The places where successive calls of `recenter-top-bottom' put the line of point.
+Each element is `middle', `top', `bottom', or a number of lines from the top of the window.")
+
+(define simple--recenter-last #f)
+
+(define (simple--recenter-next last)
+  "Return the place in `recenter-positions' after LAST (the first place if LAST is the last or not there)."
+  (let loop ((places recenter-positions))
+    (cond ((null? places) (car recenter-positions))
+          ((not (equal? (car places) last)) (loop (cdr places)))
+          ((pair? (cdr places)) (car (cdr places)))
+          (else (car recenter-positions)))))
+
 (define-command (recenter-top-bottom . args)
-  "Put the line of point in the middle of the window.
-ARGS is ignored."
-  (recenter))
+  "Scroll the window so that the line of point is in the middle, then at the top, then at the bottom.
+Successive calls cycle through the places in `recenter-positions'.
+With a prefix argument ARG, put the line of point on line ARG of the window (negative counts from the bottom).
+ARGS is optionally the prefix argument."
+  (let ((arg (simple--raw-arg args)))
+    (if arg
+        (begin (set! simple--recenter-last #f) (recenter (prefix-numeric-value arg)))
+        (let ((next (if (eq? last-command 'recenter-top-bottom)
+                        (simple--recenter-next simple--recenter-last)
+                        (car recenter-positions))))
+          (set! simple--recenter-last next)
+          (cond ((eq? next 'middle) (recenter))
+                ((eq? next 'top) (recenter 0))
+                ((eq? next 'bottom) (recenter -1))
+                (else (recenter next)))))))
 
 ;;; Inserting and deleting
 

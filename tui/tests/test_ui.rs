@@ -257,11 +257,15 @@ fn test_scrolling() {
         fx.press("RET");
     }
     fx.press("M-<");
-    // 画面の高さ - 2 行ずつ進む
+    // 画面の高さ - 2 行ずつ進む. 窓の外に出たカーソルは, 一番上の行へ動く
     fx.press("C-v");
     assert_eq!(fx.point(), 16);
+    // 戻しても, カーソルが窓の中に残るなら, 動かない (Emacs と同じ)
     fx.press("M-v");
-    assert_eq!(fx.point(), 0);
+    assert_eq!(fx.point(), 16);
+    fx.app.draw();
+    assert_eq!(fx.screen()[0], "l00");
+    fx.press("M-<");
     fx.press("C-v C-l");
     fx.app.draw();
     let screen = fx.screen();
@@ -282,6 +286,10 @@ fn test_scrolling() {
     fx.press("M-<");
     fx.press("<prior>");
     assert_eq!(fx.app.message(), "Beginning of buffer");
+    // 長い行を切る設定でも, 同じ行の数だけ進む
+    fx.press("C-x x t");
+    fx.press("C-v");
+    assert_eq!(fx.point(), 16);
 }
 
 #[test]
@@ -313,4 +321,43 @@ fn test_read_string_kills_and_yanks_with_the_kill_ring() {
     );
     fx.feed("C-y RET");
     assert_eq!(fx.app.eval("(read-string \"Q: \")").unwrap(), "\" two\"");
+}
+
+#[test]
+fn test_recenter_top_bottom_cycles_and_scroll_takes_arguments() {
+    let mut fx = Fixture::sized(8, 20, &[]).unwrap();
+    for i in 0..30 {
+        fx.press(&format!("l {} {}", i / 10, i % 10));
+        fx.press("RET");
+    }
+    fx.press("M-<");
+    fx.app.eval("(forward-line 10)").unwrap();
+    let top = |fx: &mut Fixture| {
+        fx.app.draw();
+        fx.screen()[0].clone()
+    };
+    // C-l: 真ん中, 上, 下の順に置き, また真ん中
+    fx.press("C-l");
+    assert_eq!(top(&mut fx), "l07");
+    fx.press("C-l");
+    assert_eq!(top(&mut fx), "l10");
+    fx.press("C-l");
+    assert_eq!(top(&mut fx), "l05");
+    fx.press("C-l");
+    assert_eq!(top(&mut fx), "l07");
+    // 前置引数があれば, その行に置く. 置き場所の並びに, 行の数も書ける
+    fx.press("C-u 2 C-l");
+    assert_eq!(top(&mut fx), "l08");
+    fx.app.eval("(set! recenter-positions '(1 top))").unwrap();
+    fx.press("C-l");
+    assert_eq!(top(&mut fx), "l09");
+    fx.press("C-l");
+    assert_eq!(top(&mut fx), "l10");
+    // C-v の前置引数は, スクロールする行の数. `-` は逆向き
+    fx.press("C-u 3 C-v");
+    assert_eq!(top(&mut fx), "l13");
+    fx.press("M-- C-v");
+    assert_eq!(top(&mut fx), "l09");
+    fx.press("C-u 2 M-v");
+    assert_eq!(top(&mut fx), "l07");
 }

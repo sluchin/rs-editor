@@ -431,7 +431,7 @@ impl Painter {
 ///
 /// 範囲の並び (始まりの順. 重ならない. 行をまたがない. 続く同じ種類の範囲は, 1 つにする).
 pub(super) fn tokenize(text: &str) -> Vec<Span> {
-    tokenize_incremental(text, 0, None).0
+    tokenize_incremental(text, 0, None, None).0
 }
 
 /// 増分で再解析するための, 覚えておく結果 (構文 (コメントと文字列) の分だけ. 規則 (`#[...]` の属性,
@@ -460,6 +460,7 @@ pub(super) fn tokenize_incremental(
     text: &str,
     dirty_from: usize,
     previous: Option<Incremental>,
+    ranges: Option<&[(usize, usize)]>,
 ) -> (Vec<Span>, Incremental) {
     let len = text.chars().count();
     let (resume, reach) = previous
@@ -482,7 +483,21 @@ pub(super) fn tokenize_incremental(
         kinds: painter.kinds.clone(),
         safe_restarts,
     };
+    match ranges {
+        None => apply_rules(&mut painter, text),
+        Some(ranges) => {
+            for &(from, to) in ranges {
+                let (region, mut sub) = painter.region(text, from, to);
+                apply_rules(&mut sub, region);
+                painter.kinds[from..to].copy_from_slice(&sub.kinds);
+            }
+        }
+    }
+    (painter.spans(), stored)
+}
 
+/// 規則を, 本文 `text` の全体に, rust-mode と同じ順に当てます.
+fn apply_rules(painter: &mut Painter, text: &str) {
     // 正規表現の位置 (バイト) から, 文字の位置へ
     let mut offsets = vec![0; text.len() + 1];
     for (n, (byte, c)) in text.char_indices().enumerate() {
@@ -507,7 +522,6 @@ pub(super) fn tokenize_incremental(
             painter.paths(lower, TokenKind::Constant, &offsets, text);
         }
     }
-    (painter.spans(), stored)
 }
 
 /// `Foo::` と `foo::` の規則を当てる位置 (`rules` の中の, 型を推論する束縛の規則の番号).

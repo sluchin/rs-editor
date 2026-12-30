@@ -5,7 +5,7 @@
 ## 1. 目的と範囲
 
 - C と C++ のソースに、色を付けます。Tauri の画面と ncurses の TUI の**両方**で同じ結果にします。
-- そのため、字句の解析は、核 (`core/`、Rust) に置きます。TypeScript (CodeMirror の `StreamLanguage`) では、TUI で使えないためです。
+- そのため、字句の解析は、核 (`core/`、Rust) に置きます。画面の TypeScript に置くと、TUI で使えないためです。
 - 手本は Emacs 30 の `c-mode` / `c++-mode` の font-lock です。Emacs の既定は `font-lock-maximum-decoration` が `t` (最も詳しい段階) です。
 - 言語ごとの違いは、データ (`LanguageSpec`、3.1) にして、言語を足せる形にします。
 - 範囲外: 字下げ (`c-indent`)、構文木。C と C++ 以外の言語は、3.4 (Lisp)、3.5 (Rust)、3.6 (TypeScript) にあります。
@@ -112,7 +112,7 @@ Emacs 30.2 の `c-mode` で、`font-lock-ensure` の結果を確かめた点で�
 - 種類は、C と同じ `TokenKind` に、`Builtin` (`:key`)、`Warning`、`RegexpGroup` を加えたものです。コメントの区切り (`;`) は、コメントと同じ種類です (色が同じ)。
 - 言語は、構文の方言 (`Buffer::dialect`) で決まります (`emacs-lisp-mode` は Emacs Lisp、`scheme-mode` は Scheme)。`*scratch*` の `lisp-interaction-mode` は、Scheme を評価するので、Scheme です (モード名から決め、コマンドは方言も Scheme にします)。
 - 比べ方: `tests/lisp-highlight/` (`npm run test:lisp-highlight`)。`emacs -Q --batch` で、`scheme-mode` と `emacs-lisp-mode` の `font-lock-ensure` を実行し、`token-spans` と比べます。範囲は行をまたがず、色を付けない文字と改行は含みません。
-- Lisp の色付けは核だけで行います (画面の CodeMirror には、Lisp の字句解析器を置きません)。
+- Lisp の色付けは核だけで行います (画面には、Lisp の字句解析器を置きません)。
 - 再解析の効率化 (段階 4、3.11 と同じ考え方) にも対応します。行ごとに状態 (`State`) を覚えるので、各行の始まりで、その時点の状態を記録しておき (`checkpoints`)、書き換えた所より前で、一番後ろの記録から読み直します (`lisp::Incremental`、`lisp::tokenize_incremental`)。`pending`、`line_depth`、`hidden_arg` は、どの行でも始まりで必ず初期値に戻るので、記録に残す値によらず、正しく再開できます。
 
 ### 3.5 Rust
@@ -198,6 +198,16 @@ Emacs 30.2 の `c-mode` で、`font-lock-ensure` の結果を確かめた点で�
 - 増分の状態 (字句、範囲、行の始まり、語の文字列) は、バッファごとに持ち続ける。大きい本文では、そのぶんメモリを使う (3.5 MB の C で、数十 MB)。
 - 比べ方: `core/tests/test_highlight_incremental.rs`。多くの編集の位置で、増分の結果が全体を読み直した結果と一致することを、疑似乱数による編集も含めて確かめる。
 
+#### 見えている範囲だけに規則を当てる
+
+- 正規表現の規則を当てる言語 (設定ファイル、CSS、Rust、JavaScript と JSON、TypeScript、HTML) は、ウィンドウが見せている範囲だけに規則を当てる (`tokenize_incremental` の `ranges`)。C、C++、Scheme、Emacs Lisp は、速いので、いつも全体に当てる (`Language::colors_by_ranges`)。
+- 見えている範囲は、ウィンドウ (フレームの名前と番号) ごとに、バッファが覚える (`Buffer::show_range`)。画面のアプリと TUI は、描く前に、一番上の行と行の数から知らせる (`core/src/frame.rs` の `screen_rows`、`tui/src/render.rs`)。描く内容を作るとき、今はそのバッファを出していないウィンドウの範囲を忘れる (`Buffer::retain_shown`)。見えている範囲が無いバッファは、全体に当てる。
+- 規則を当てる範囲は、見えている範囲を行の単位に広げ、前後に 20 行 (`RULE_MARGIN_LINES`) を足し、重なるものをまとめる。各言語は、その範囲の本文だけを 1 つの本文とみなして、全体のときと同じ規則の処理を動かす (`Painter::region`)。コメントと文字列の色は、全体を読んだ構文の結果を写しておくので、範囲の前から続くものも正しい。HTML の埋め込みの言語 (`<script>` と `<style>`) は、範囲と重なれば、部分の全体を読む。
+- 範囲の外は、構文の色 (コメントと文字列など) だけになる。ただし、一度規則を当てた範囲の色は覚えておき (`Painted`)、スクロールしても残す。書き換えたときは、それより前の範囲はそのまま、後ろの範囲は長さの差だけずらして残し、書き換えに触れた範囲だけを捨てる。本文を読み直したら、全て捨てる。見えている範囲は、毎回当て直す。Emacs が、一度付けた色を文字と一緒に動かし、見えている所を塗り直すのと同じ形。
+- 色の基準: 見えている範囲の色は、その範囲だけに規則を当てた色。改行をまたいで当たる規則が範囲の端にかかると、全体に当てた色と違うことがある (Emacs と同じ)。前後の 20 行は、これを減らすため。Lisp の `token-spans` は、見えている範囲によらず、全体に当てた結果を返す (`Buffer::token_spans_full`)。
+- 測った結果 (リリースビルド、100 万文字ほどの本文の真ん中に 1 文字を書いたとき、見えている範囲は 3000 文字): JavaScript は 50 ms から 12 ms、TypeScript は 65 ms から 12 ms、CSS は 48 ms から 18 ms、HTML は 36 ms から 9 ms、Rust は 40 ms から 7 ms。残りは、本文の全体に比例する処理 (本文の `String` と文字の表を作る、前回の構文の結果を写す、字句の範囲にする)。
+- 比べ方: `core/tests/test_highlight_ranges.rs` (範囲を全体にすれば全体の結果と同じこと、範囲の外は構文の色だけのこと、1 行で閉じる構文なら範囲の中が全体の結果と同じこと) と、`core/tests/test_buffer_token_ranges.rs` (見えている範囲、塗った範囲のずらし方、Lisp の全体の結果)。
+
 ## 4. 言語とモードの結び付け
 
 - 方言 (`Dialect`) は、Lisp の構文表、字下げ、段落、コメントに使われていて、`Fundamental` でなければ Lisp として扱う箇所が多くあります。そのため、C は方言を増やさず、`text-mode` と同じく、方言は `Fundamental` のままで、`major-mode` の名前 (`Buffer::mode_name`) を `c-mode` にします。`Buffer::highlight_language()` が、この名前から言語を決めます。
@@ -210,9 +220,10 @@ Emacs 30.2 の `c-mode` で、`font-lock-ensure` の結果を確かめた点で�
 
 ### Tauri (画面)
 
-- 核は、描画を作るとき、言語があって、ウィンドウに出しているバッファの字句の全体を、`BufferFrame.tokens` (`{ from, to, kind }` の並び。位置は UTF-16) に入れます。画面は、スクロールの範囲を核に知らせないため、表示している行ではなく、全体を送ります。
-- 画面 (`src/lib/faces.ts` の `tokenHighlighting`) は、種類を CSS のクラス `cm-tok-<種類>` にして、装飾にします。色は `src/styles/CodeEditor.css` で、既存の `--font-lock-*` の変数 (明るい / 暗い) から決めます。本文より先へ出る範囲は飛ばします。
-- 字句が前と同じなら (`src/App.tsx` の `stableTokens`)、同じ配列を渡して色付けを引き直しません。
+- 核は、ウィンドウの見えている行 (`WindowFrame.rows` の `RowFrame`) だけを、描画に入れて送ります。字句は、行の中の範囲と種類 (`tokens`) で入れます。どの行のどの文字かは、TUI と同じく、折り返しと幅の広い文字を考えて決めます (`core/src/view.rs` の `window_rows`)。
+- `highlight-regexp` の強調は `faces` (範囲と face の名前)、綴りの誤りの語は `underline` (範囲) で、字句とは別に送ります。どれも重なってよいためです。
+- 送るのは見えている行だけなので、描画の大きさは、本文の長さによらず、窓の大きさで決まります。画面は、本文も字句の全体も持ちません。
+- 画面 (`src/components/ScreenView.tsx`) は、種類を CSS のクラス `cm-tok-<種類>` にし、色は `src/styles/CodeEditor.css` で、既存の `--font-lock-*` の変数 (明るい / 暗い) から決めます。
 - Scheme と Elisp も同じ仕組みです (3.4)。
 
 ### TUI (ncurses)
@@ -225,7 +236,7 @@ Emacs 30.2 の `c-mode` で、`font-lock-ensure` の結果を確かめた点で�
 
 - 核の字句解析器は、単体テストで、種類ごと、行をまたぐ場合ごとに確かめます (`core/tests/test_highlight_c.rs`)。宣言の名前は `core/tests/test_highlight_decl.rs` です。
 - Emacs との比較は、`tests/c-highlight/cases/` の C のファイルを、Emacs と rs-editor の両方で処理して、範囲と種類を比べます。ケースは、コメントの区切りの全ての形、文字列と文字定数のエスケープ、行の継続、プリプロセッサ、キーワード、型、定数、日本語、改行のない終わり、空のファイルを含みます。
-- Tauri の側は、核の `FrameBuilder` (`core/tests/test_frame.rs`) と、画面 (`tests/frontend/`) を単体テストします。TUI の側は、マスの種類と、種類から色への表を単体テストします (`tui/tests/test_render.rs`)。ncurses の描画そのものは、端末が要るので自動のテストの対象外です。
+- Tauri の側は、核の `FrameBuilder` (`core/tests/test_frame.rs`、`test_frame_rows.rs`、`test_frame_tokens.rs`) と、画面 (`tests/frontend/`) を単体テストします。`test_frame_tokens.rs` は、疑似乱数の編集を続けて、覚えた字句を直しながら作った見えている行が、同じ本文から初めて作った見えている行と同じになることを確かめます。TUI の側は、マスの種類と、種類から色への表を単体テストします (`tui/tests/test_render.rs`)。ncurses の描画そのものは、端末が要るので自動のテストの対象外です。
 - 100% の行カバレッジ (`npm run coverage:be`、`npm run coverage:fe`) を守ります。
 - ja.po: 新しい公開コマンドと変数の docstring を、`npm run po:update` で足して、日本語に訳します。
 
@@ -241,7 +252,7 @@ Emacs 30.2 の `c-mode` で、`font-lock-ensure` の結果を確かめた点で�
 1. 済: `core/src/highlight/` に `TokenKind`、`Span`、`LanguageSpec` と、C の字句解析器。単体テスト。
 2. 済: `c-mode`、`auto-mode-alist`、`(token-spans)`。
 3. 済: `tests/c-highlight/` の Emacs との比較の枠組みと、C のケース。
-4. 済: `frame.rs` と `faces.ts` で、Tauri に出す。
+4. 済: `frame.rs` で、Tauri に出す (見えている行の字句。`ScreenView.tsx` が描く)。
 5. 済: `tui/` で、ncurses の色を出す。
 6. 済: C++ (`c++-mode`、キーワードと型の表、生の文字列、数値の区切り) と、比較のケース。
 7. 済: 宣言の名前 (段階 3。`core/src/highlight/decl.rs`、`tests/c-highlight/cases/14-decls.c` と `15-cpp-decls.cpp`)。

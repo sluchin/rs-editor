@@ -275,7 +275,7 @@ impl Css<'_> {
 ///
 /// 範囲の並び (始まりの順. 重ならない. 行をまたがない. 続く同じ種類の範囲は, 1 つにする).
 pub(super) fn tokenize(text: &str) -> Vec<Span> {
-    tokenize_incremental(text, 0, None).0
+    tokenize_incremental(text, 0, None, None).0
 }
 
 /// 増分で再解析するための, 覚えておく結果 (構文 (コメントと文字列) の分だけ. 規則は, ほとんどが改行をまたいで
@@ -304,6 +304,7 @@ pub(super) fn tokenize_incremental(
     text: &str,
     dirty_from: usize,
     previous: Option<Incremental>,
+    ranges: Option<&[(usize, usize)]>,
 ) -> (Vec<Span>, Incremental) {
     let len = text.chars().count();
     let (resume, reach) = previous
@@ -327,6 +328,16 @@ pub(super) fn tokenize_incremental(
         kinds: css.p.kinds.clone(),
         safe_restarts,
     };
-    css.rules();
+    match ranges {
+        None => css.rules(),
+        Some(ranges) => {
+            for &(from, to) in ranges {
+                let (text, p) = css.p.region(text, from, to);
+                let mut region = Css { text, p };
+                region.rules();
+                css.p.kinds[from..to].copy_from_slice(&region.p.kinds);
+            }
+        }
+    }
     (css.p.spans(), stored)
 }

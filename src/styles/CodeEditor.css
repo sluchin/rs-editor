@@ -1,4 +1,5 @@
-/* エディタ (CodeMirror) の見た目. 色とフォントは, src/index.css の変数を使う */
+/* ウィンドウ (src/components/ScreenView.tsx) の見た目. 色とフォントは, src/index.css の変数を使う.
+   字句 (`cm-tok-*`) と face (`cm-face-*`) のクラスは, 文書のビューアと共通 */
 
 .code-editor-container {
   flex: 1;
@@ -7,55 +8,17 @@
   background: var(--background);
 }
 
-/* エディタ (CodeMirror) */
-.code-editor-container .cm-editor {
-  height: 100%;
-  color: var(--foreground);
-  font-size: calc(var(--font-size) * var(--global-text-scale, 1) * var(--text-scale, 1));
-}
-
-.code-editor-container .cm-editor.cm-focused {
-  outline: none;
-}
-
-.code-editor-container .cm-scroller {
-  font-family: var(--font-family);
-  line-height: 1.5;
-}
-
-.code-editor-container .cm-content {
-  padding: 4px 0;
-}
-
-.code-editor-container .cm-line {
-  padding: 0 8px;
-}
-
-.code-editor-container .cm-selectionBackground,
-.code-editor-container .cm-editor.cm-focused .cm-selectionBackground {
+/* 矩形の領域 (rectangle-mark-mode). リージョンと同じ色 */
+.screen-view .sv-rectangle {
   background: rgba(38, 110, 199, 0.35);
-}
-
-/* 矩形の領域 (rectangle-mark-mode). 領域の選択と同じ色 */
-.code-editor-container .cm-rectangle-region {
-  background: rgba(38, 110, 199, 0.35);
-}
-
-.code-editor-container .cm-cursor {
-  border-left: 2px solid var(--foreground);
-}
-
-/* 制御文字の `^A` (Emacs の escape-glyph の face) */
-.code-editor-container .cm-control-char {
-  color: var(--escape-glyph);
 }
 
 /* 括弧の強調 (Emacs の show-paren-match と show-paren-mismatch の face) */
-.code-editor-container .cm-show-paren-match {
+.screen-view .sv-paren-match {
   background: var(--show-paren-match);
 }
 
-.code-editor-container .cm-show-paren-mismatch {
+.screen-view .sv-paren-mismatch {
   background: purple;
   color: white;
 }
@@ -286,16 +249,17 @@
 }
 
 /* 現在行の強調 (hl-line-mode. Emacs の hl-line の face に近い) */
-.code-editor-container .cm-activeLine {
+.screen-view .sv-line.sv-hl-line {
   background: rgba(128, 128, 128, 0.15);
 }
 
-/* 行番号 (display-line-numbers-mode) */
-.code-editor-container .cm-gutters {
-  background: var(--background);
-  color: var(--foreground);
-  border-right: none;
+/* 行番号 (display-line-numbers-mode). カーソルの行の番号は, 薄くしない (Emacs の line-number-current-line) */
+.screen-view .sv-number {
   opacity: 0.6;
+}
+
+.screen-view .sv-number.sv-number-current {
+  opacity: 1;
 }
 
 /* Markdown mode の face (Lisp の highlight-regexp の face) */
@@ -353,46 +317,46 @@
 }
 
 /* 綴りの誤りの語 (flyspell-mode) */
-.code-editor-container .cm-tok-misspelled {
+.screen-view .sv-underline {
   text-decoration: underline wavy #d1242f;
   text-decoration-skip-ink: none;
 }
 
 /* 目印を付けた行 (bm-toggle) */
-.code-editor-container .cm-line.cm-line-mark {
+.screen-view .sv-line.sv-line-mark {
   box-shadow: inset 4px 0 0 #e0a030;
 }
 
 /* 最後のコミットから変わった行 (diff-hl-mode). 目印 (bm-toggle) の影と重ならないように, 背景の画像で出す */
-.code-editor-container .cm-line.cm-diff-insert,
-.code-editor-container .cm-line.cm-diff-change {
+.screen-view .sv-line.sv-diff-insert,
+.screen-view .sv-line.sv-diff-change {
   background-image: linear-gradient(var(--diff-mark), var(--diff-mark));
   background-repeat: no-repeat;
   background-size: 3px 100%;
 }
 
-.code-editor-container .cm-line.cm-diff-insert {
+.screen-view .sv-line.sv-diff-insert {
   --diff-mark: #2ea043;
 }
 
-.code-editor-container .cm-line.cm-diff-change {
+.screen-view .sv-line.sv-diff-change {
   --diff-mark: #0078d4;
 }
 
 /* 消した所は, 次の行の上の端に, 三角で出す */
-.code-editor-container .cm-line.cm-diff-delete {
+.screen-view .sv-line.sv-diff-delete {
   background-image: linear-gradient(to bottom right, #d1242f 50%, transparent 50%);
   background-repeat: no-repeat;
   background-size: 7px 7px;
 }
 
 /* 行の印 (Emacs の overlay-arrow. `*grep*` の今の行) */
-.code-editor-container .cm-line.cm-overlay-arrow {
+.screen-view .sv-line.sv-overlay-arrow {
   position: relative;
   background: rgba(127, 127, 127, 0.25);
 }
 
-.code-editor-container .cm-line.cm-overlay-arrow::before {
+.screen-view .sv-line.sv-overlay-arrow::before {
   content: '\25b6';
   position: absolute;
   left: 0;
@@ -438,4 +402,87 @@
 .code-editor-container .cm-tok-term-reverse {
   color: Canvas;
   background-color: CanvasText;
+}
+
+/* ウィンドウの本文 */
+.screen-view {
+  position: relative;
+  color: var(--foreground);
+  font-family: var(--font-family);
+  font-size: calc(var(--font-size) * var(--global-text-scale, 1) * var(--text-scale, 1));
+  line-height: 1.5;
+  cursor: text;
+  user-select: none;
+}
+
+.screen-view .sv-lines {
+  padding: 4px 0;
+}
+
+.screen-view .sv-line {
+  padding: 0 8px;
+  white-space: pre;
+}
+
+.screen-view .sv-region {
+  background: rgba(38, 110, 199, 0.35);
+}
+
+/* カーソル: 文字に重ねる四角. 0.5 秒ずつ点滅し, 10 回で止まって点いたままになる (Emacs の blink-cursor-mode) */
+.screen-view .sv-cursor {
+  background: var(--foreground);
+  color: var(--background);
+  animation: sv-blink 1s steps(1, end) 10;
+}
+
+@keyframes sv-blink {
+  50% {
+    background: transparent;
+    color: inherit;
+  }
+}
+
+/* 選んでいない窓のカーソル: 中抜きの四角で, 点滅しない */
+.screen-view .sv-cursor.sv-cursor-inactive {
+  background: transparent;
+  color: inherit;
+  outline: 1px solid var(--foreground);
+  outline-offset: -1px;
+  animation: none;
+}
+
+/* キーと日本語の入力を受ける入力欄. カーソルの所に置き, 変換中の文字は, WebView がこの中に描く.
+   ふだんは中身が空で, 背景も透明なので見えない. 変換中は, 背景で後ろの文字を隠す */
+.screen-view .sv-input {
+  position: absolute;
+  height: 1.5em;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--foreground);
+  caret-color: transparent;
+  font: inherit;
+  line-height: 1.5;
+  white-space: pre;
+  resize: none;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.screen-view .sv-input.sv-composing {
+  background: var(--background);
+}
+
+/* 行末の空白 (whitespace-mode). 端末と同じく, 反転する */
+.screen-view .sv-trailing {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+/* 1 文字の大きさを測る印 (見えない) */
+.screen-view .sv-probe {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
 }

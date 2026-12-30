@@ -282,6 +282,23 @@ struct Js<'a> {
     run_end: Vec<usize>,
 }
 
+impl<'a> Js<'a> {
+    /// 本文の `from..to` (文字の位置. 行の始まりから) だけを, 1 つの本文とみなしたもの (`Painter::region`).
+    fn region(&self, from: usize, to: usize) -> Js<'a> {
+        let (text, p) = self.p.region(self.text, from, to);
+        Js {
+            text,
+            flavor: self.flavor,
+            p,
+            class: self.class[from..to].to_vec(),
+            run_end: self.run_end[from..to]
+                .iter()
+                .map(|&end| end.min(to) - from)
+                .collect(),
+        }
+    }
+}
+
 impl Js<'_> {
     /// 文字数.
     fn len(&self) -> usize {
@@ -886,7 +903,7 @@ impl Js<'_> {
 ///
 /// 範囲の並び (始まりの順. 重ならない. 行をまたがない. 続く同じ種類の範囲は, 1 つにする).
 pub(super) fn tokenize(flavor: Flavor, text: &str) -> Vec<Span> {
-    tokenize_incremental(flavor, text, 0, None).0
+    tokenize_incremental(flavor, text, 0, None, None).0
 }
 
 /// 増分で再解析するための, 覚えておく結果 (構文 (コメント, 文字列, 正規表現のリテラル) の分だけ.
@@ -917,6 +934,7 @@ pub(super) fn tokenize_incremental(
     text: &str,
     dirty_from: usize,
     previous: Option<Incremental>,
+    ranges: Option<&[(usize, usize)]>,
 ) -> (Vec<Span>, Incremental) {
     let len = text.chars().count();
     let resume = previous
@@ -957,6 +975,15 @@ pub(super) fn tokenize_incremental(
         run_end: js.run_end.clone(),
         safe_restarts,
     };
-    js.rules();
+    match ranges {
+        None => js.rules(),
+        Some(ranges) => {
+            for &(from, to) in ranges {
+                let mut region = js.region(from, to);
+                region.rules();
+                js.p.kinds[from..to].copy_from_slice(&region.p.kinds);
+            }
+        }
+    }
     (js.p.spans(), stored)
 }

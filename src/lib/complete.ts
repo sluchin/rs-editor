@@ -2,8 +2,6 @@
  * ミニバッファの補完 (`M-x` のコマンドの名前, `C-x b` のバッファの名前, `C-x C-f` のファイルの名前).
  */
 
-import type { Text } from '@codemirror/state'
-
 /** 補完の結果. */
 export interface Completion {
   /** 補完した入力 (候補に共通する, 先頭の部分まで). */
@@ -79,18 +77,16 @@ export const COMPLETIONS_BUFFER = '*Completions*'
 const COMPLETIONS_HEADER_LINES = 4
 
 /**
- * `*Completions*` の本文の, ある位置の行にある候補を返します.
+ * `*Completions*` の, 見えている行の, ある文字の所にある候補を返します.
  *
- * @param entry - バッファの本文.
- * @param pos - 位置 (UTF-16).
+ * @param row - 見えている行 (バッファの行の番号と, 出す文字).
+ * @param column - 行の中の文字の位置.
  * @returns 候補. 説明の行や、候補の無い所 (空白) なら `null`.
  */
-export function candidateAt(entry: { doc: Text }, pos: number): string | null {
-  const line = entry.doc.lineAt(Math.min(Math.max(pos, 0), entry.doc.length))
-  if (line.number <= COMPLETIONS_HEADER_LINES) return null
+export function candidateAt(row: { line: number; text: string }, column: number): string | null {
+  if (row.line < COMPLETIONS_HEADER_LINES) return null
   // 候補は, 2 つ以上の空白で区切って, 列に並べてある
-  const column = Math.min(Math.max(pos, 0), entry.doc.length) - line.from
-  for (const match of line.text.matchAll(/\S(?:\S| (?! ))*/g)) {
+  for (const match of row.text.matchAll(/\S(?:\S| (?! ))*/g)) {
     if (column >= match.index && column <= match.index + match[0].length) return match[0]
   }
   return null

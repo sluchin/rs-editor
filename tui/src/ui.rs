@@ -20,6 +20,7 @@ pub use rseditor_core::command_loop::{printable, read_key_name};
 use rseditor_core::keymap::{buffer_keymap, lookup_in, Keymap, Lookup};
 use rseditor_core::line_edit::{line_edit, Edited, LastEdit, Line};
 use rseditor_core::sync::LockExt;
+use rseditor_core::view::{keep_point_visible, place_top, scroll_amount, scrolled_top};
 
 /// 画面とその状態.
 pub struct UiState {
@@ -625,6 +626,28 @@ impl Host for UiHost {
                 let current = buffer.line_of_position(buffer.point());
                 buffer.forward_line(line as i64 - current as i64);
                 Ok(Value::Number((line - top.min(line)) as f64))
+            }
+            // ターミナルは, 一番上の行を自分で持つので, 表示をずらせる
+            "window--scrolls-view" => Ok(Value::Boolean(true)),
+            "scroll-up" | "scroll-down" => {
+                let mut editor = self.editor.lock_recover();
+                let mut state = self.state();
+                let height = body_height(&editor, &state);
+                let width = if state.display.truncate_lines {
+                    usize::MAX / 2
+                } else {
+                    body_width(&editor, &state).max(1)
+                };
+                let window = editor.selected_window();
+                let top = state.tops.get(&window).copied().unwrap_or(0);
+                let lines = scroll_amount(args.first(), height, op == "scroll-down");
+                let buffer = editor.current_buffer_mut();
+                // まだ描いていなければ, 描くときと同じに, カーソルの行が見えるように直してから動かす
+                let top = place_top(buffer, top, height, width, state.display, true);
+                let top = scrolled_top(buffer, top, height, lines)?;
+                state.tops.insert(window, top);
+                keep_point_visible(buffer, top, height);
+                Ok(Value::Nil)
             }
             "recenter" => {
                 let editor = self.editor.lock_recover();

@@ -557,3 +557,85 @@ fn test_escape_is_a_meta_prefix() {
     press(&mut commands, "ESC M-y ESC <f5>");
     assert_eq!(message(&commands), "M-<f5> is undefined");
 }
+
+#[test]
+fn test_shifted_motion_keys_start_and_extend_the_region() {
+    let mut commands = setup();
+    commands
+        .host()
+        .editor()
+        .current_buffer_mut()
+        .insert("abcdef");
+    press(&mut commands, "C-a S-<right> S-<right>");
+    let region = |commands: &CommandLoop<Ui>| {
+        let editor = commands.host().editor();
+        let buffer = editor.current_buffer();
+        (buffer.mark_active(), buffer.mark(), buffer.point())
+    };
+    // Shift を外して引き直した移動は, マークを置いて, リージョンを広げる
+    assert_eq!(region(&commands), (true, Some(0), 2));
+    assert!(commands
+        .variable("this-command-keys-shift-translated")
+        .is_true());
+    // Shift の無い移動は, Shift で始めたリージョンを外す
+    press(&mut commands, "<right>");
+    assert_eq!(region(&commands), (false, Some(0), 3));
+    // C-SPC で始めたリージョンは, Shift の無い移動でも外さない
+    press(&mut commands, "C-SPC <right> <right>");
+    assert_eq!(region(&commands), (true, Some(3), 5));
+    // 移動でないコマンドは, 何もしない. 割り当ての無いキーの後も, 次のキーは Shift なしとして扱う
+    press(&mut commands, "C-g C-a S-<f11> <right>");
+    assert!(!commands
+        .variable("this-command-keys-shift-translated")
+        .is_true());
+    // `shift-select-mode` が偽なら, リージョンを作らない
+    commands.eval("(set! shift-select-mode #f)").unwrap();
+    press(&mut commands, "S-<right>");
+    assert!(!region(&commands).0);
+}
+
+#[test]
+fn test_prefix_arguments_are_echoed_like_emacs() {
+    for (keys, shown) in [
+        ("C-u", "C-u-"),
+        ("C-u C-u", "C-u C-u-"),
+        ("C-u C-u C-u", "C-u C-u C-u-"),
+        ("C-u 3", "C-u 3-"),
+        ("C-u 1 2", "C-u 12-"),
+        ("C-u -", "C-u -"),
+        ("M-3", "C-u 3-"),
+    ] {
+        let mut commands = setup();
+        press(&mut commands, keys);
+        assert_eq!(message(&commands), shown, "{keys}");
+    }
+    // Lisp のコマンドが, 数の無いリストを前置引数にしたら, C-u 1 回とする
+    let commands = setup();
+    commands
+        .eval("(define-command (odd-prefix) (set! prefix-arg (list 'x)))")
+        .unwrap();
+    commands.execute("odd-prefix");
+    assert_eq!(message(&commands), "C-u-");
+}
+
+#[test]
+fn test_typed_characters_are_undone_together() {
+    let mut commands = setup();
+    // 続けて入れた文字は, 20 文字ずつまとめて戻す
+    press(&mut commands, &"a ".repeat(26));
+    press(&mut commands, "C-x u");
+    assert_eq!(text(&commands), "a".repeat(20));
+    press(&mut commands, "C-x u");
+    assert_eq!(text(&commands), "");
+    // 別のコマンドの後の `C-x u` は, 戻したことを戻す
+    press(&mut commands, "C-f C-x u");
+    assert_eq!(text(&commands), "a".repeat(20));
+    press(&mut commands, "C-x h C-w");
+    // 消すことも, 続ければまとめる. 間に別のコマンドがあれば, 分ける
+    press(&mut commands, "x y z C-a C-d C-d C-e DEL");
+    assert_eq!(text(&commands), "");
+    press(&mut commands, "C-x u");
+    assert_eq!(text(&commands), "z");
+    press(&mut commands, "C-x u");
+    assert_eq!(text(&commands), "xyz");
+}

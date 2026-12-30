@@ -304,6 +304,8 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("window-body-height", &[], 0),
     ("move-to-window-line", &[Kind::Number], 0),
     ("recenter", &[Kind::Number], 0),
+    ("scroll-up", &[Kind::Any], 0),
+    ("scroll-down", &[Kind::Any], 0),
     ("redisplay", &[], 0),
     ("quit-requested-p", &[], 0),
     ("kill-emacs", &[Kind::Any], 0),

@@ -421,13 +421,7 @@ ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (window--call-in-window
      (window--other-window-for-scrolling)
-     (lambda ()
-       (cond ((not arg) (scroll-up-command))
-             ((eq? arg '-) (scroll-down-command))
-             (else (let ((n (prefix-numeric-value arg)))
-                     (if (> n 0)
-                         (if (eobp) (signal 'end-of-buffer '()) (forward-line n))
-                         (if (bobp) (signal 'beginning-of-buffer '()) (forward-line n))))))))))
+     (lambda () (scroll-up arg)))))
 
 (define-command (scroll-other-window-down . args)
   "Scroll the next window downward ARG lines; or near full screen if no ARG.
@@ -435,13 +429,7 @@ ARGS is optionally the prefix argument."
   (let ((arg (simple--raw-arg args)))
     (window--call-in-window
      (window--other-window-for-scrolling)
-     (lambda ()
-       (cond ((not arg) (scroll-down-command))
-             ((eq? arg '-) (scroll-up-command))
-             (else (let ((n (prefix-numeric-value arg)))
-                     (if (> n 0)
-                         (if (bobp) (signal 'beginning-of-buffer '()) (forward-line (- n)))
-                         (if (eobp) (signal 'end-of-buffer '()) (forward-line (- n)))))))))))
+     (lambda () (scroll-down arg)))))
 
 (define-command (beginning-of-buffer-other-window . args)
   "Move point to the beginning of the buffer in the next window.

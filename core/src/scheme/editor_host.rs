@@ -133,6 +133,9 @@ impl<U: Host> Host for EditorHost<U> {
                     .call("message", vec![Value::String(text.trim_end().to_string())]),
             };
         }
+        if op == "scroll-up" || op == "scroll-down" {
+            return self.scroll(op, args);
+        }
         let outcome = loop {
             let result = {
                 let mut editor = self.editor.lock_recover();
@@ -1375,14 +1378,14 @@ impl<U: Host> EditorHost<U> {
                 ed.spelling.clear();
                 return Ok(Some(Value::Nil));
             }
-            // 隠すこと: 画面が受け持たない (端末) ときは, エディタが受け持つ
-            "outline-flag-region" if ed.core_folding => {
+            // 隠すこと
+            "outline-flag-region" => {
                 let buffer = ed.current_buffer_mut();
                 let (from, to) = (pos(op, args, 0)?, pos(op, args, 1)?);
                 buffer.set_invisible(from, to, args.get(2).is_some_and(Value::is_non_nil), true);
                 return Ok(Some(Value::Nil));
             }
-            "outline-invisible-p" if ed.core_folding => {
+            "outline-invisible-p" => {
                 let at = pos(op, args, 0)?;
                 return Ok(Some(Value::Boolean(ed.current_buffer().invisible_at(at))));
             }
@@ -1804,7 +1807,7 @@ impl<U: Host> EditorHost<U> {
                     .collect(),
             ),
             "token-spans" => Value::List(
-                b.token_spans()
+                b.token_spans_full()
                     .iter()
                     .map(|span| {
                         Value::List(
@@ -2334,4 +2337,33 @@ fn replace_text_inner(b: &mut Buffer, new: &str) {
     let _ = b.delete_region(start, old.len() - end);
     let inserted: String = new[start..new.len() - end].iter().collect();
     let _ = b.insert_at(start, &inserted);
+}
+
+impl<U: Host> EditorHost<U> {
+    /// `scroll-up` と `scroll-down`. 画面が表示をずらせるなら (`window--scrolls-view` が真), 画面に頼む. ずらせない
+    /// 画面 (バッチ, テストの偽物) では, カーソルを行の単位で動かす.
+    fn scroll(&self, op: &str, args: Vec<Value>) -> Result<Value, Error> {
+        if self
+            .ui
+            .call("window--scrolls-view", vec![])
+            .is_ok_and(|v| v.is_true())
+        {
+            return self.ui.call(op, args);
+        }
+        let height = match self.ui.call("window-body-height", vec![]) {
+            Ok(Value::Number(n)) => n as usize,
+            _ => 20,
+        };
+        let lines = crate::view::scroll_amount(args.first(), height, op == "scroll-down");
+        let mut editor = self.editor.lock_recover();
+        let buffer = editor.current_buffer_mut();
+        if lines > 0 && buffer.point() == buffer.zv() {
+            return Err("End of buffer".to_string().into());
+        }
+        if lines < 0 && buffer.point() == buffer.begv() {
+            return Err("Beginning of buffer".to_string().into());
+        }
+        buffer.forward_line(lines);
+        Ok(Value::Nil)
+    }
 }

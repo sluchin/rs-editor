@@ -69,19 +69,20 @@ fn test_buffer_words_and_misspellings() {
 }
 
 #[test]
-fn test_frame_sends_the_misspelled_words_as_tokens() {
+fn test_frame_underlines_the_misspelled_words() {
     let mut editor = Editor::new();
     let buffer = editor.current_buffer_mut();
     buffer.insert("😀 baad");
     buffer.set_minor_mode("flyspell", true);
     editor.spelling.record(["baad".to_string()], false);
-    let frame = FrameBuilder::new().build(&mut editor, "");
-    let tokens: Vec<_> = frame
-        .buffers
-        .iter()
-        .flat_map(|b| b.tokens.iter().flatten())
-        .filter(|t| t.kind == "misspelled")
-        .map(|t| (t.from, t.to))
-        .collect();
-    assert_eq!(tokens, [(3, 7)]);
+    let mut frames = FrameBuilder::new();
+    let words = |frames: &mut FrameBuilder, editor: &mut Editor| {
+        frames.build(editor, "").windows[0].rows[0]
+            .underline
+            .clone()
+    };
+    // 位置は, 見えている行の文字の位置
+    assert_eq!(words(&mut frames, &mut editor), [(2, 6)]);
+    editor.current_buffer_mut().insert_at(0, "a ").unwrap();
+    assert_eq!(words(&mut frames, &mut editor), [(4, 8)]);
 }

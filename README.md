@@ -4,7 +4,7 @@
 
 ## 機能
 
-- 📝 **コードエディタ** - CodeMirror 6 の上で、Emacs のキー操作で Scheme コードを書く (キーの一覧は [keybindings.md](https://github.com/sluchin/rs-editor/blob/main/docs/keybindings.md))
+- 📝 **コードエディタ** - Emacs のキー操作で Scheme コードを書く (キーの一覧は [keybindings.md](https://github.com/sluchin/rs-editor/blob/main/docs/keybindings.md))
 - ⚙️ **Scheme インタプリタ** - Rust ベースの Scheme 処理系:
   - 特別な形: `quote` (`'`)、`if`、`define`、`set!`、`lambda`、`begin`、`let` (名前付きも)、`let*`、`letrec`、`cond`、`case`、`and`、`or`、`when`、`unless`
   - 数: `+`、`-`、`*`、`/`、`=`、`<`、`>`、`<=`、`>=`、`abs`、`min`、`max`、`quotient`、`remainder`、`modulo` など
@@ -29,7 +29,7 @@
 .
 ├── src/                      # React フロントエンド
 │   ├── components/          # ウィンドウ, ミニバッファ, モードライン, プロジェクトのツリー
-│   ├── lib/                 # 核とのやり取り (session.ts), バッファの本文 (docs.ts), キーの名前 (keys.ts), 色分けなど
+│   ├── lib/                 # 核とのやり取り (session.ts), キーの名前 (keys.ts), 補完 (complete.ts) など
 │   ├── styles/              # コンポーネントスタイルシート
 │   ├── lib/theme.ts         # 色とフォント (set-background-color, set-frame-font)
 │   ├── App.tsx              # メインアプリケーション (核の frame を描き, キーを核に送る)
@@ -51,7 +51,7 @@
 │   │       ├── ert.rs       # テスト (Emacs の ERT と同じ書き方)
 │   │       ├── env.rs       # 変数の環境
 │   │       ├── host.rs      # エディタ (画面) に操作を頼む仕組み
-│   │       ├── keys.rs      # キーの書き方の変換 (Emacs → CodeMirror)
+│   │       ├── keys.rs      # キーの書き方の変換 (Emacs の `C-x` → 内部の `Ctrl-x`)
 │   │       ├── value.rs     # 値型定義
 │   │       └── mod.rs       # モジュール定義
 │   └── Cargo.toml           # Rust 依存関係
@@ -128,7 +128,7 @@ Linux では、`.deb` / `.rpm` / `.AppImage` も `target/release/bundle/` に作
 
 ### 画面 (Tauri) とエディタの核
 
-エディタの本体 (バッファ、ウィンドウ、キーの割り当てコマンド) は、Rust の核 (`core/`) と Lisp (`lisp/`) にあります。画面は核が描く内容 (frame) を CodeMirror で出し、キーと文字を核に送るだけです (設計は `docs/core_migration.md`)。ターミナルのアプリ (`tui/`) と同じ核を使うので、キーとコマンドは画面とターミナルで同じです。
+エディタの本体 (バッファ、ウィンドウ、キーの割り当てコマンド) は、Rust の核 (`core/`) と Lisp (`lisp/`) にあります。画面は核が描く内容 (frame。ウィンドウの見えている行) を出し、キーと文字を核に送るだけです (設計は `docs/core_migration.md`)。ターミナルのアプリ (`tui/`) と同じ核を使うので、キーとコマンドは画面とターミナルで同じです。
 
 ### ターミナルで動かす (ncurses)
 
@@ -466,11 +466,11 @@ Tauri アプリ内で **Ctrl+Shift+I** を押すとデベロッパーツール�
 ### フロントエンド (React + TypeScript)
 
 - **App.tsx** - 核の frame を受けて、ウィンドウ、モードライン、ミニバッファを並べる。核に頼まれた画面の操作 (ミニバッファで聞く、`recenter`、色とフォントなど) をする
-- **WindowView.tsx** - ウィンドウ 1 つ (CodeMirror 6。本文を出すだけで、編集は核にキーと文字を送る。IME の確定した文字と、マウスで押した位置も送る)
+- **ScreenView.tsx** - ウィンドウ 1 つ (核が送る見えている行を描くだけで、編集は核にキーと文字を送る。IME の確定した文字と、マウスで押した所も送る)
 - **Minibuffer.tsx** - ミニバッファ (メッセージ、入力と補完、履歴、`read-key` の問い)
 - **ModeLine.tsx** - モードライン (核が作った文を出す)
 - **ProjectTree.tsx** - 左のサイドバーの、プロジェクトのファイルのツリー (`F8`。ディレクトリは開いたときに読む)
-- **lib/session.ts**、**lib/docs.ts** - 核との通信 (入力を送る、frame と頼みを受ける) と、バッファの本文 (変更だけを当てる)
+- **lib/session.ts** - 核との通信 (入力を送る、frame と頼みを受ける)
 - **lib/theme.ts** - 色とフォント (CSS の変数。背景が暗いと `data-background-mode="dark"` にして、暗い背景の色分けを使う)
 
 ### バックエンド (Rust)

@@ -540,7 +540,9 @@ and stops, C-M-v scrolls the other window, and C-h describes the answers."
                              (cond ((equal? key "C-r") (show (lambda () (display-buffer name))))
                                    ((equal? key "d") (show (lambda () (diff-buffer-with-file name))))
                                    ((equal? key "C-h") (show files--save-help))
-                                   ((equal? key "C-M-v") (scroll-other-window)))
+                                   ;; 本文の終わりがもう見えていても, 問いは続ける
+                                   ((equal? key "C-M-v")
+                                    (condition-case e (scroll-other-window) (error #f))))
                              (loop names saved))))))
             (when windows (set-window-configuration windows))
             (when switch-to (switch-to-buffer switch-to)))))))

@@ -196,6 +196,8 @@ LAZY true: the text is read-only after the first change of its line (the change 
     ("rust-regexp-quote", "Return a regexp, in the syntax of Rust's regex (of `regexp-match' and `rust-grep'), that matches STRING literally.\n\n(rust-regexp-quote STRING)"),
     ("rust-zgrep", "Like `rust-grep', but expand .gz files before searching.\n\n(rust-zgrep PATTERN FILES)"),
     ("scan-error-reason", "Return the message of the scan error ERROR.\n\n(scan-error-reason ERROR)"),
+    ("scroll-down", "Scroll text of selected window down ARG lines; or near full screen if no ARG.\nIf ARG is omitted, scroll by the window height minus 2 lines; `-' scrolls up instead.\nIf point would go out of the window, move it to the bottom line of the window.\nSignal an error if the beginning of the buffer is already shown.\n\n(scroll-down [arg])"),
+    ("scroll-up", "Scroll text of selected window up ARG lines; or near full screen if no ARG.\nIf ARG is omitted, scroll by the window height minus 2 lines; `-' scrolls down instead.\nIf point would go out of the window, move it to the top line of the window.\nSignal an error if the end of the buffer is already shown.\n\n(scroll-up [arg])"),
     ("select-window", "Select WINDOW which must be a live window.\n\n(select-window window)\n\nUnlike Emacs, the argument NORECORD is not supported."),
     ("server--close", "Stop the server and disconnect its clients.\n\n(server--close)"),
     ("server--disconnect", "Disconnect the client ID of the server, which makes it exit.\n\n(server--disconnect ID)"),

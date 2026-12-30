@@ -10,17 +10,6 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { getCurrentWindow } from '@tauri-apps/api/window'
-import type { LineChange } from './faces'
-
-/** 本文の変更 (UTF-16 の位置). */
-export interface TextChange {
-  /** 始め. */
-  from: number
-  /** 終わり (消す所の終わり). */
-  to: number
-  /** 入れる文字. */
-  insert: string
-}
 
 /** ウィンドウの描く内容. */
 export interface WindowFrame {
@@ -36,34 +25,50 @@ export interface WindowFrame {
   height: number
   /** 出しているバッファの名前. */
   buffer: string
-  /** カーソル (UTF-16 の位置). */
+  /** カーソル (文字の位置). */
   point: number
-  /** リージョンの端 (マークを使っているときだけ). */
-  mark: number | null
-  /** 矩形の領域 (`rectangle-mark-mode`) の, 行ごとの範囲 (始まり, 終わり. UTF-16 の位置). 矩形でなければ空. */
-  rectangle: [number, number][]
+  /** 見えている行. */
+  rows: RowFrame[]
+  /** カーソルの, 行の番号 (`rows` の中) と, その行の文字の位置. 見えていなければ `null`. */
+  cursor: [number, number] | null
+  /** 一番上の行 (バッファの行の番号. 0 から). */
+  top_line: number
+  /** バッファの行の数 (行番号の幅を決める). */
+  lines: number
+  /** カーソルの行 (1 から数える). */
+  line: number
+  /** カーソルの桁 (行の始めからの文字の数. 0 から数える). */
+  column: number
 }
 
-/** 強調する正規表現 (Lisp の `highlight-regexp`). */
-export interface HighlightFrame {
-  /** 正規表現 (JavaScript の書き方. 行ごとに合わせる). */
-  regexp: string
-  /** face の名前. */
-  face: string
-  /** 色付けする括弧の番号. */
-  group: number
-  /** 大文字と小文字を区別しないか. */
-  fold?: boolean
-}
-
-/** シンタックスハイライトの字句 (種類と範囲). */
-export interface TokenFrame {
-  /** 始まり (UTF-16 の位置). */
-  from: number
-  /** 終わり (UTF-16 の位置. この位置の文字は含まない). */
-  to: number
-  /** 種類の名前 (`comment`, `keyword` など). CSS のクラスは `cm-tok-<名前>`. */
-  kind: string
+/** 窓の, 画面の 1 行 (位置は, 全て `text` の文字の位置). */
+export interface RowFrame {
+  /** バッファの行 (0 から). */
+  line: number
+  /** その行の中の, 折り返した何行目か (0 から). */
+  wrap: number
+  /** 出す文字 (タブは空白に, 制御文字は `^X` にしたもの). */
+  text: string
+  /** 字句 (始め, 終わり, 種類の名前). CSS のクラスは `cm-tok-<名前>`. */
+  tokens: [number, number, string][]
+  /** 強調する正規表現 (`highlight-regexp`) の範囲と, face の名前 (CSS のクラスは `cm-face-<名前>`. 空の名前は下線). */
+  faces: [number, number, string[]][]
+  /** 下線の範囲 (綴りの誤りの語). */
+  underline: [number, number][]
+  /** 行末の空白の印の範囲 (`whitespace-mode`). */
+  trailing: [number, number][]
+  /** リージョンの範囲 (矩形の領域のときは空). */
+  region: [number, number][]
+  /** リージョンが, 行の終わりの改行を含むか. */
+  region_eol: boolean
+  /** 核が決める印の範囲と, 種類 (`rectangle`, `paren-match`, `paren-mismatch`). CSS のクラスは `sv-<種類>`. */
+  marks: [number, number, string][]
+  /** 行の印 `=>` (Emacs の `overlay-arrow`) を, この行の始めに出すか. */
+  arrow: boolean
+  /** 目印 (`bm-toggle`) を付けた行か. */
+  line_mark: boolean
+  /** 最後のコミットから変わった行なら, 変わり方 (`insert`, `change`, `delete`. `diff-hl-mode`). */
+  line_change: 'insert' | 'change' | 'delete' | null
 }
 
 /** バッファの描く内容. */
@@ -72,10 +77,8 @@ export interface BufferFrame {
   name: string
   /** 本文の版. */
   version: number
-  /** 本文の全体 (初めて送るときと, 読み直したとき. ほかは `null`). */
+  /** 本文の全体 (`viewer` の入力で頼んだバッファを, 初めてと, 書き換えた後に送る. ほかは `null`). */
   text: string | null
-  /** 前に送ってからの変更 (順に当てる). */
-  changes: TextChange[]
   /** 書き換えたか. */
   modified: boolean
   /** 読み取り専用か. */
@@ -84,29 +87,17 @@ export interface BufferFrame {
   file: string | null
   /** dired のディレクトリ. */
   directory: string | null
-  /** 強調する正規表現. */
-  highlights: HighlightFrame[]
-  /** 表示だけを置き換える範囲 (`string-rectangle` の入力中の結果). */
-  previews?: { from: number; to: number; text: string }[]
-  /** 行の印 `=>` を出す位置 (UTF-16). */
-  arrow?: number | null
-  /** 目印を付けた行の位置 (`bm-toggle`. UTF-16). */
-  line_marks?: number[]
-  /** 最後のコミットから変わった所 (`diff-hl-mode`. 行の始めの位置. UTF-16). */
-  line_changes?: LineChange[]
   /** モードラインに足す文字. */
   mode_line_info?: string
   /** 文字の大きさの段 (0 は元の大きさ. 1 段は 1.2 倍). */
   text_scale?: number
-  /** シンタックスハイライトの字句 (ウィンドウに出しているバッファだけ). null なら, 前に送ったものと同じ. */
-  tokens: TokenFrame[] | null
   /** メジャーモードの情報 (核が決める). */
   mode: MajorMode
-  /** 効いている副モード (`visual-line`, `display-line-numbers`, `hl-line`, `show-paren`, `line-number`, `column-number` など). */
+  /** 効いている副モード (`display-line-numbers`, `hl-line`, `line-number`, `column-number` など). */
   minor_modes: string[]
 }
 
-/** メジャーモード (バッファの種類). モードラインに出す名前と, 括弧の読み方と字下げを決めます. */
+/** メジャーモード (バッファの種類). */
 export interface MajorMode {
   /** モードラインに出す名前. */
   name: string
@@ -142,7 +133,16 @@ export interface Frame {
 export type Input =
   | { kind: 'key'; key: string }
   | { kind: 'text'; text: string }
-  | { kind: 'point'; window: number; pos: number; anchor: number | null }
+  | { kind: 'viewer'; names: string[] }
+  | {
+      kind: 'click'
+      window: number
+      row: number
+      column: number
+      anchor: [number, number] | null
+      count: number
+    }
+  | { kind: 'scroll'; window: number; lines: number }
   | { kind: 'command'; name: string }
   | { kind: 'find-file'; path: string }
   | { kind: 'select-tab'; number: number }
@@ -215,39 +215,4 @@ export function listenRequests(
     )
   }
   return listen<EditorRequest>('editor-request', answer, { target: getCurrentWindow().label })
-}
-
-/**
- * 文字 (Unicode のコードポイント) の数で数えた位置を, UTF-16 の単位の位置にします.
- *
- * @param text - 本文.
- * @param chars - 文字の数で数えた位置.
- * @returns UTF-16 の単位の位置 (本文の長さを超えない).
- */
-export function utf16Offset(text: string, chars: number): number {
-  let i = 0
-  for (let n = 0; n < chars && i < text.length; n++) {
-    i += isHighSurrogate(text.charCodeAt(i)) && isLowSurrogate(text.charCodeAt(i + 1)) ? 2 : 1
-  }
-  return i
-}
-
-/**
- * サロゲートペアの前の半分かを返します.
- *
- * @param code - UTF-16 の単位.
- * @returns 前の半分なら `true`.
- */
-function isHighSurrogate(code: number): boolean {
-  return code >= 0xd800 && code <= 0xdbff
-}
-
-/**
- * サロゲートペアの後ろの半分かを返します.
- *
- * @param code - UTF-16 の単位.
- * @returns 後ろの半分なら `true`.
- */
-function isLowSurrogate(code: number): boolean {
-  return code >= 0xdc00 && code <= 0xdfff
 }

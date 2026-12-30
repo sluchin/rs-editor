@@ -38,9 +38,7 @@ impl App {
     ///
     /// 基本のコマンドを読めないとき.
     pub fn new(screen: Box<dyn Screen>, files: &[String]) -> Result<Self, Error> {
-        let mut core = Editor::new();
-        core.core_folding = true;
-        let editor = Arc::new(Mutex::new(core));
+        let editor = Arc::new(Mutex::new(Editor::new()));
         let keymap = Arc::new(Mutex::new(Keymap::default()));
         let state = Arc::new(Mutex::new(UiState {
             screen,

@@ -1,5 +1,4 @@
 import { describe, it, expect, vi } from 'vitest'
-import { Text } from '@codemirror/state'
 import { candidateAt, complete, completeFileName, partialMatch } from '@/lib/complete'
 
 describe('complete', () => {
@@ -71,30 +70,18 @@ describe('partial-completion', () => {
 })
 
 describe('candidateAt', () => {
-  const doc = Text.of([
-    'Click or type M-RET',
-    'Type M-<down>',
-    '',
-    '3 possible completions:',
-    'a/        b.txt       my file.txt',
-    'c',
-    '',
-  ])
-  it('押した位置の候補を返し、説明の行と、空白の所では null を返すこと', () => {
-    const line = doc.line(5)
-    expect(candidateAt({ doc }, line.from)).toBe('a/')
-    expect(candidateAt({ doc }, line.from + 2)).toBe('a/')
-    expect(candidateAt({ doc }, line.from + 10)).toBe('b.txt')
+  const row = { line: 4, text: 'a/        b.txt       my file.txt' }
+  it('押した所の候補を返し、説明の行と、空白の所では null を返すこと', () => {
+    expect(candidateAt(row, 0)).toBe('a/')
+    expect(candidateAt(row, 2)).toBe('a/')
+    expect(candidateAt(row, 10)).toBe('b.txt')
     // 空白を 1 つだけ含む名前は、1 つの候補
-    expect(candidateAt({ doc }, line.from + 24)).toBe('my file.txt')
-    // 空白の所は、候補ではない
-    expect(candidateAt({ doc }, line.from + 4)).toBeNull()
-    expect(candidateAt({ doc }, doc.line(6).from)).toBe('c')
-    expect(candidateAt({ doc }, 3)).toBeNull()
-    expect(candidateAt({ doc }, doc.line(4).from)).toBeNull()
-    expect(candidateAt({ doc }, doc.length)).toBeNull()
-    // 範囲の外は、端に寄せる
-    expect(candidateAt({ doc }, -5)).toBeNull()
-    expect(candidateAt({ doc }, 9999)).toBeNull()
+    expect(candidateAt(row, 24)).toBe('my file.txt')
+    // 空白の所と、行の外は、候補ではない
+    expect(candidateAt(row, 4)).toBeNull()
+    expect(candidateAt(row, 99)).toBeNull()
+    expect(candidateAt({ line: 5, text: 'c' }, 0)).toBe('c')
+    // 説明の行 (始めの 4 行)
+    expect(candidateAt({ line: 3, text: '3 possible completions:' }, 0)).toBeNull()
   })
 })

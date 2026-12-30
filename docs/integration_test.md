@@ -1,7 +1,7 @@
 # 結合試験仕様書
 
 rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確かめる試験の仕様です。
-単体試験 (`npm run test`、`cargo test --workspace`) では、画面 (CodeMirror の描画、IME、マウス) と Rust の核をつないだ動きを確かめられないため、この試験で補います。
+単体試験 (`npm run test`、`cargo test --workspace`) では、画面 (描画、IME、マウス) と Rust の核をつないだ動きを確かめられないため、この試験で補います。
 
 ## 1. 目的と範囲
 

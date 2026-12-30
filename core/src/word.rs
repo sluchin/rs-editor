@@ -124,3 +124,29 @@ pub fn forward_word(chars: &[char], pos: usize, n: i64, lo: usize, hi: usize) ->
     }
     at
 }
+
+/// ダブルクリックで選ぶ範囲 (Emacs の `mouse-start-end` の, 語の単位). 文字 `text` の `i` 文字目が単語の文字なら,
+/// その単語. ほかは, 同じ種類 (空白か, それ以外の記号) の文字が続く所. 文字の外 (行の終わり) なら, 空の範囲.
+///
+/// # Returns
+///
+/// 範囲の始めと終わり (`text` の文字の位置).
+pub fn word_bounds(text: &[char], i: usize) -> (usize, usize) {
+    let Some(&c) = text.get(i) else {
+        return (i, i);
+    };
+    if is_word(c) {
+        let end = forward_word(text, i, 1, 0, text.len());
+        return (forward_word(text, end, -1, 0, text.len()), end);
+    }
+    let same = |d: char| !is_word(d) && d.is_whitespace() == c.is_whitespace();
+    let start = text[..i]
+        .iter()
+        .rposition(|&d| !same(d))
+        .map_or(0, |k| k + 1);
+    let end = text[i..]
+        .iter()
+        .position(|&d| !same(d))
+        .map_or(text.len(), |k| i + k);
+    (start, end)
+}

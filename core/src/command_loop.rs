@@ -48,7 +48,61 @@ pub struct CommandLoop<U: Host + LoopUi> {
     keymap: Arc<Mutex<Keymap>>,
     /// 読んでいる途中のキー (`C-x` など).
     pending: Mutex<Vec<String>>,
+    /// 今のキーを, Shift を外して引き直したか (Emacs の `this-command-keys-shift-translated`).
+    shift_translated: std::sync::atomic::AtomicBool,
+    /// Shift の付いた移動で始めたリージョンの, バッファの名前とマークの位置 (Shift の無い移動で外すため).
+    shift_mark: Mutex<Option<(String, usize)>>,
+    /// 元に戻すまとまりを 1 つにまとめている, バッファの名前とコマンドの数 (Emacs の `undo-auto-amalgamate`).
+    amalgamating: Mutex<Option<(String, usize)>>,
 }
+
+/// 続けて動かすと, 元に戻すまとまりを 1 つにまとめるコマンド (Emacs で `undo-auto-amalgamate` を呼ぶもの).
+const AMALGAMATING_COMMANDS: &[&str] =
+    &["self-insert-command", "delete-char", "delete-backward-char"];
+
+/// 1 つにまとめるコマンドの数の上限 (Emacs の `amalgamating-undo-limit`).
+const AMALGAMATING_UNDO_LIMIT: usize = 20;
+
+/// Shift を外して引き直したキーで動かすと, リージョンを始める移動のコマンド
+/// (Emacs で `interactive` に `^` を付けたもの. `shift-select-mode`).
+const SHIFT_SELECT_COMMANDS: &[&str] = &[
+    "forward-char",
+    "backward-char",
+    "right-char",
+    "left-char",
+    "next-line",
+    "previous-line",
+    "next-logical-line",
+    "previous-logical-line",
+    "forward-word",
+    "backward-word",
+    "right-word",
+    "left-word",
+    "move-beginning-of-line",
+    "move-end-of-line",
+    "beginning-of-line",
+    "end-of-line",
+    "beginning-of-visual-line",
+    "end-of-visual-line",
+    "back-to-indentation",
+    "beginning-of-buffer",
+    "end-of-buffer",
+    "forward-sentence",
+    "backward-sentence",
+    "forward-paragraph",
+    "backward-paragraph",
+    "forward-sexp",
+    "backward-sexp",
+    "forward-list",
+    "backward-list",
+    "up-list",
+    "down-list",
+    "backward-up-list",
+    "beginning-of-defun",
+    "end-of-defun",
+    "scroll-up-command",
+    "scroll-down-command",
+];
 
 /// コマンドの名前の記号.
 fn symbol(name: &str) -> Value {
@@ -107,6 +161,9 @@ impl<U: Host + LoopUi> CommandLoop<U> {
             evaluator,
             keymap,
             pending: Mutex::new(Vec::new()),
+            shift_translated: std::sync::atomic::AtomicBool::new(false),
+            shift_mark: Mutex::new(None),
+            amalgamating: Mutex::new(None),
         })
     }
 
@@ -206,7 +263,24 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         let text = match self.variable("prefix-arg") {
             Value::Symbol(_) => "C-u -".to_string(),
             Value::Number(n) => format!("C-u {n}-"),
-            Value::List(items) => format!("C-u {}-", items[0]),
+            // C-u だけなら `C-u-`, C-u C-u なら `C-u C-u-` (4 の累乗は, C-u の数で出す. Emacs と同じ)
+            Value::List(items) => {
+                let first = items.first();
+                let mut n = if let Some(Value::Number(n)) = first {
+                    *n as i64
+                } else {
+                    4
+                };
+                let mut text = "C-u".to_string();
+                while n > 4 && n % 4 == 0 {
+                    text.push_str(" C-u");
+                    n /= 4;
+                }
+                if n != 4 {
+                    text = format!("C-u {n}");
+                }
+                format!("{text}-")
+            }
             _ => return,
         };
         self.say(&text);
@@ -242,6 +316,9 @@ impl<U: Host + LoopUi> CommandLoop<U> {
             return;
         }
         self.pending.lock_recover().push(key.to_string());
+        // Shift を外して引き直したかは, 最後のキーだけで決める
+        self.shift_translated
+            .store(false, std::sync::atomic::Ordering::SeqCst);
         // Lisp で割り当てたキーが先
         self.sync_lisp_keys();
         let lookup = self.lookup_pending();
@@ -257,6 +334,7 @@ impl<U: Host + LoopUi> CommandLoop<U> {
                     "this-command-keys-list",
                     Value::List(keys.into_iter().map(Value::String).collect()),
                 );
+                self.shift_select(&command);
                 self.execute(&command);
             }
             Lookup::Unbound => {
@@ -343,6 +421,8 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         };
         *last = key;
         drop(pending);
+        self.shift_translated
+            .store(true, std::sync::atomic::Ordering::SeqCst);
         self.lookup_pending()
     }
 
@@ -374,6 +454,7 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         globals.define("last-command-event", Value::String(text.clone()));
         globals.define("self-insert-text", Value::String(text.clone()));
         // 入れる前 (delete-selection-mode, overwrite-mode) と, 入れた後 (electric-pair-mode, auto-fill-mode) のフック
+        self.amalgamate("self-insert-command");
         self.run_command_hook("pre-self-insert-hook");
         let outcome = self
             .host
@@ -391,6 +472,75 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         globals.define("universal-argument-mode", Value::Boolean(false));
         // 前置引数は, 前置引数のコマンドが作ったものだけなので, 失敗しない
         let _ = self.host.call("set-current-prefix-arg", vec![arg]);
+    }
+
+    /// Shift の付いた移動で, リージョンを始めるか外します (Emacs の `shift-select-mode` と `handle-shift-selection`).
+    /// Shift を外して引き直したキーで移動のコマンドを動かすなら, Shift で始めたリージョンが無ければ, カーソルの所に
+    /// マークを置いて始める. Shift の無いキーで動かすなら, Shift で始めたリージョンを外す.
+    fn shift_select(&self, command: &str) {
+        let translated = self
+            .shift_translated
+            .swap(false, std::sync::atomic::Ordering::SeqCst);
+        self.evaluator.global().define(
+            "this-command-keys-shift-translated",
+            Value::Boolean(translated),
+        );
+        if !SHIFT_SELECT_COMMANDS.contains(&command)
+            || !self.variable("shift-select-mode").is_true()
+        {
+            return;
+        }
+        let mut editor = self.host.editor();
+        let name = editor.current_buffer_name().to_string();
+        let buffer = editor.current_buffer_mut();
+        let mut shift_mark = self.shift_mark.lock_recover();
+        let ours = |mark: &Option<(String, usize)>| {
+            buffer.mark_active()
+                && mark
+                    .as_ref()
+                    .is_some_and(|(b, m)| *b == name && buffer.mark() == Some(*m))
+        };
+        if translated {
+            if !ours(&shift_mark) {
+                let point = buffer.point();
+                buffer.push_mark(point, true);
+                *shift_mark = Some((name, point));
+            }
+        } else if ours(&shift_mark) {
+            buffer.deactivate_mark();
+            *shift_mark = None;
+        }
+    }
+
+    /// 文字を入れることと消すことを, 続けて同じコマンドで行うなら, 前のまとまりとの区切りを外します
+    /// (Emacs の `undo-auto-amalgamate`). `C-x u` は, 続けて入れた 20 文字までを, 1 度に戻す.
+    fn amalgamate(&self, command: &str) {
+        let mut amalgamating = self.amalgamating.lock_recover();
+        if !AMALGAMATING_COMMANDS.contains(&command) {
+            *amalgamating = None;
+            return;
+        }
+        let mut editor = self.host.editor();
+        let buffer = editor.current_buffer_name().to_string();
+        let same = matches!(self.variable("last-command"), Value::Symbol(last) if last == command);
+        let count = match amalgamating.take() {
+            Some((name, count)) if same && name == buffer && count < AMALGAMATING_UNDO_LIMIT => {
+                editor.current_buffer_mut().amalgamate_undo();
+                count + 1
+            }
+            _ => 1,
+        };
+        *amalgamating = Some((buffer, count));
+    }
+
+    /// 画面のクリックでカーソルを動かしたことを, 前のコマンドとして覚えます (Emacs の `mouse-set-point`).
+    /// クリックの前と後に入れた文字は, 元に戻すまとまりを分ける.
+    pub fn note_click(&self) {
+        *self.amalgamating.lock_recover() = None;
+        self.evaluator
+            .global()
+            .define("last-command", symbol("mouse-set-point"));
+        let _ = self.host.call("undo-boundary", vec![]);
     }
 
     /// コマンドを動かします (キーから, または `M-x` から).
@@ -412,6 +562,7 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         // `point-undo` のための位置の記録 (利用者のフックとは分ける)
         self.run_command_hook("point-undo-record-hook");
         self.run_command_hook("pre-command-hook");
+        self.amalgamate(command);
         let outcome = self.evaluator.run_command(command, &self.host).map(|_| ());
         self.evaluator
             .global()

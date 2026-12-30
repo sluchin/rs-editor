@@ -48,32 +48,6 @@ pub enum UndoEntry {
     Boundary,
 }
 
-/// 本文の変更 (画面に送る. 位置は, 変更する前の本文の UTF-16 の位置).
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
-pub struct TextChange {
-    /// 消す範囲の始め.
-    pub from: usize,
-    /// 消す範囲の終わり.
-    pub to: usize,
-    /// 入れる文字.
-    pub insert: String,
-}
-
-/// 前に取り出してからの本文の変更.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Changes {
-    /// 本文を全て読み直した (変更が多すぎたときも. 画面は本文の全体を使う).
-    Reload,
-    /// 変更の並び (古いものが先).
-    Edits(Vec<TextChange>),
-}
-
-/// 覚えておく変更の数の上限 (超えたら, 全体を読み直したことにする).
-const CHANGES_MAX: usize = 1000;
-
-/// 覚えておく変更の文字の数の上限 (UTF-8 のバイト数).
-const CHANGE_BYTES_MAX: usize = 1 << 20;
-
 /// 書き換えられない文字の範囲 (Emacs のテキストプロパティ `read-only`. 0 から数え, 終わりは含まない).
 #[derive(Debug, Clone, Copy)]
 struct ReadOnlyRange {
@@ -164,12 +138,6 @@ pub struct Buffer {
     directory: Option<String>,
     /// 本文の版 (書き換えるたびに増える).
     version: u64,
-    /// 前に取り出してからの本文の変更.
-    changes: Vec<TextChange>,
-    /// 前に取り出してから, 全体を読み直したか (変更が多すぎたときも).
-    reloaded: bool,
-    /// 覚えている変更の文字の数 (UTF-8 のバイト数).
-    change_bytes: usize,
     /// 訪れてから, 保存の前のファイルをバックアップ (`名前~`) に残したか.
     backed_up: bool,
     /// 最後に自動保存した本文の版.
@@ -186,6 +154,10 @@ pub struct Buffer {
     token_cache: std::cell::RefCell<Option<TokenCache>>,
     /// 字句を読み直すべき, 一番手前の位置 (文字の位置. 読み直した後は, 本文の長さにする).
     token_dirty_from: std::cell::Cell<usize>,
+    /// 前に字句を読んでから書き換えた範囲 (今の本文の, 始まりと終わりの文字の位置) と, 本文の長さの差.
+    token_edit: std::cell::Cell<Option<(usize, usize, isize)>>,
+    /// ウィンドウ (フレームの名前と, ウィンドウの番号) ごとの, 見えている範囲 (文字の位置).
+    shown: std::cell::RefCell<std::collections::HashMap<(String, usize), (usize, usize)>>,
     /// 言語の字句の代わりの色 (`M-x term` の端末の色).
     faces: Option<std::sync::Arc<Vec<crate::highlight::Span>>>,
     /// 誤りの語の範囲の覚え.
@@ -195,13 +167,124 @@ pub struct Buffer {
 /// 誤りの語の範囲の覚え (本文の版, 語の表を変えた回数, 注釈と文字列だけか, 結果).
 type SpellCache = (u64, u64, bool, std::sync::Arc<Vec<(usize, usize)>>);
 
-/// 字句の範囲の覚え (本文の版, 言語, 結果, 増分で再解析するための状態).
-type TokenCache = (
-    u64,
-    crate::highlight::Language,
-    std::sync::Arc<Vec<crate::highlight::Span>>,
-    Option<crate::highlight::Incremental>,
-);
+/// 字句の範囲の覚え.
+#[derive(Debug, Clone)]
+struct TokenCache {
+    /// 本文の版.
+    version: u64,
+    /// 言語.
+    language: crate::highlight::Language,
+    /// 正規表現の規則を当てた範囲 (`None` は, 本文の全体).
+    ranges: Option<Vec<(usize, usize)>>,
+    /// 結果.
+    spans: std::sync::Arc<Vec<crate::highlight::Span>>,
+    /// 増分で再解析するための状態.
+    incremental: crate::highlight::Incremental,
+    /// 規則を当てた範囲と, その色 (範囲を絞ったとき. 始まりの順で, 重ならない). 見えなくなった範囲も,
+    /// 書き換えに合わせてずらして残す (Emacs が, 一度付けた色を文字と一緒に動かすのと同じ).
+    painted: Vec<Painted>,
+}
+
+/// 規則を当てた範囲と, その色.
+#[derive(Debug, Clone)]
+struct Painted {
+    /// 始まり (文字の位置. 行の始まり).
+    from: usize,
+    /// 終わり (文字の位置. 行の始まりか, 本文の終わり).
+    to: usize,
+    /// 範囲の中の字句.
+    spans: Vec<crate::highlight::Span>,
+}
+
+/// 見えている範囲の前と後ろに足して, 規則を当てる行の数 (範囲の端にかかる, 改行をまたぐ規則を減らすため).
+const RULE_MARGIN_LINES: usize = 20;
+
+/// 規則を当てた範囲を, 書き換え (`Buffer::token_edit`. 範囲, 本文の長さの差) に合わせてずらします.
+/// 書き換えより前の範囲は, そのまま. 後ろの範囲は, 長さの差だけずらす. 書き換えに触れた範囲は, 捨てる.
+fn moved_painted(painted: Vec<Painted>, edit: Option<(usize, usize, isize)>) -> Vec<Painted> {
+    let Some((lo, hi, delta)) = edit else {
+        return painted;
+    };
+    let old_hi = hi.saturating_add_signed(-delta);
+    let shift = |pos: usize| pos.saturating_add_signed(delta);
+    painted
+        .into_iter()
+        .filter_map(|p| {
+            if p.to <= lo {
+                Some(p)
+            } else if p.from >= old_hi {
+                Some(Painted {
+                    from: shift(p.from),
+                    to: shift(p.to),
+                    spans: p
+                        .spans
+                        .into_iter()
+                        .map(|span| crate::highlight::Span {
+                            start: shift(span.start),
+                            end: shift(span.end),
+                            kind: span.kind,
+                        })
+                        .collect(),
+                })
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
+/// 規則を `ranges` だけに当てた結果 (`spans`. 範囲の外は構文の色だけ) に, 前に規則を当てた範囲 (`painted`. 今回の
+/// 範囲と重ならないもの) の色を戻します.
+///
+/// # Returns
+///
+/// 字句の範囲と, 規則を当てた範囲 (今回の範囲を足し, 接するものはまとめる).
+fn merge_painted(
+    spans: Vec<crate::highlight::Span>,
+    ranges: &[(usize, usize)],
+    painted: Vec<Painted>,
+) -> (Vec<crate::highlight::Span>, Vec<Painted>) {
+    let kept: Vec<Painted> = painted
+        .into_iter()
+        .filter(|p| !ranges.iter().any(|&(from, to)| p.from < to && from < p.to))
+        .collect();
+    // 字句は行をまたがず, 範囲の端は行の始まりなので, 範囲の中の字句だけを入れ替えられる
+    let mut out = Vec::with_capacity(spans.len());
+    let mut i = 0;
+    for p in &kept {
+        while i < spans.len() && spans[i].start < p.from {
+            out.push(spans[i]);
+            i += 1;
+        }
+        while i < spans.len() && spans[i].start < p.to {
+            i += 1;
+        }
+        out.extend_from_slice(&p.spans);
+    }
+    out.extend_from_slice(&spans[i..]);
+    let fresh = ranges.iter().map(|&(from, to)| {
+        let first = out.partition_point(|span| span.start < from);
+        let last = out.partition_point(|span| span.start < to);
+        Painted {
+            from,
+            to,
+            spans: out[first..last].to_vec(),
+        }
+    });
+    let mut all: Vec<Painted> = kept.into_iter().chain(fresh).collect();
+    all.sort_by_key(|p| p.from);
+    let mut merged: Vec<Painted> = Vec::new();
+    for p in all {
+        match merged.last_mut() {
+            Some(last) if last.to == p.from => {
+                last.to = p.to;
+                last.spans.extend(p.spans);
+            }
+            _ => merged.push(p),
+        }
+    }
+    (out, merged)
+}
 
 /// 最後のコミットからの, 行の変わり方.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -310,9 +393,6 @@ impl Buffer {
             local_keys: Vec::new(),
             directory: None,
             version: 0,
-            changes: Vec::new(),
-            reloaded: true,
-            change_bytes: 0,
             backed_up: false,
             auto_saved_version: 0,
             visited_modtime: None,
@@ -321,6 +401,8 @@ impl Buffer {
             lock_ignored: false,
             token_cache: std::cell::RefCell::new(None),
             token_dirty_from: std::cell::Cell::new(0),
+            token_edit: std::cell::Cell::new(None),
+            shown: std::cell::RefCell::new(std::collections::HashMap::new()),
             faces: None,
             spell_cache: std::cell::RefCell::new(None),
         }
@@ -382,56 +464,35 @@ impl Buffer {
         self.auto_saved_version = version;
     }
 
-    /// 前に取り出してからの本文の変更を取り出します (取り出した後は, 空になる).
-    pub fn take_changes(&mut self) -> Changes {
-        self.change_bytes = 0;
-        let changes = std::mem::take(&mut self.changes);
-        if std::mem::replace(&mut self.reloaded, false) {
-            Changes::Reload
-        } else {
-            Changes::Edits(changes)
-        }
-    }
-
     /// 本文の変更を覚えます (書き換える前に呼ぶ. 位置は文字の位置).
     fn note_change(&mut self, from: usize, to: usize, insert: &str) {
         self.version += 1;
         self.token_dirty_from
             .set(self.token_dirty_from.get().min(from));
-        if self.reloaded {
-            return;
-        }
-        let from16 = self.text.char_to_utf16_cu(from);
-        let to16 = self.text.char_to_utf16_cu(to);
-        self.change_bytes += insert.len();
-        self.changes.push(TextChange {
-            from: from16,
-            to: to16,
-            insert: insert.to_string(),
-        });
-        if self.changes.len() > CHANGES_MAX || self.change_bytes > CHANGE_BYTES_MAX {
-            self.reloaded = true;
-            self.changes.clear();
-        }
-    }
-
-    /// 文字の位置を, UTF-16 の位置にします (画面のエディタの位置).
-    pub fn utf16_position(&self, pos: usize) -> usize {
-        self.text.char_to_utf16_cu(pos.min(self.text.len_chars()))
-    }
-
-    /// UTF-16 の位置を, 文字の位置にします (サロゲートの途中は, その文字の始め).
-    pub fn char_position(&self, pos16: usize) -> usize {
-        self.text
-            .utf16_cu_to_char(pos16.min(self.text.len_utf16_cu()))
+        let inserted = insert.chars().count();
+        let end = from + inserted;
+        let map = |pos: usize| {
+            if pos <= from {
+                pos
+            } else if pos >= to {
+                (pos - (to - from)).saturating_add(inserted)
+            } else {
+                end
+            }
+        };
+        let delta = inserted as isize - (to - from) as isize;
+        self.token_edit.set(Some(match self.token_edit.get() {
+            None => (from, end, delta),
+            Some((lo, hi, old)) => (map(lo).min(from), map(hi).max(end), old + delta),
+        }));
     }
 
     /// 本文を全て読み直したことにします.
     fn note_reload(&mut self) {
         self.version += 1;
         self.token_dirty_from.set(0);
-        self.reloaded = true;
-        self.changes.clear();
+        // 規則を当てた範囲は, 全て捨てる
+        self.token_edit.set(Some((0, usize::MAX, 0)));
     }
 
     /// バッファだけのキー (割り当てた順).
@@ -687,7 +748,11 @@ impl Buffer {
             })
     }
 
-    /// 本文の字句の範囲 (言語が無ければ空). 本文が変わるまでは, 覚えた結果を返す.
+    /// 本文の字句の範囲 (言語が無ければ空). 本文と見えている範囲が変わるまでは, 覚えた結果を返す.
+    ///
+    /// ウィンドウが見えている範囲を知らせていれば (`show_range`), 正規表現の規則を当てる言語は, その範囲 (と前後の
+    /// `RULE_MARGIN_LINES` 行) だけに規則を当てる (`tokenize_incremental` の `ranges`). 前に当てた範囲の色は,
+    /// 書き換えに合わせてずらして残す. 本文の全体の結果が要るときは, `token_spans_full`.
     pub fn token_spans(&self) -> std::sync::Arc<Vec<crate::highlight::Span>> {
         if let Some(faces) = &self.faces {
             return faces.clone();
@@ -695,27 +760,111 @@ impl Buffer {
         let Some(language) = self.highlight_language() else {
             return std::sync::Arc::default();
         };
+        let ranges = self.rule_ranges(language);
         let mut cache = self.token_cache.borrow_mut();
-        if let Some((version, cached_language, spans, _)) = cache.as_ref() {
-            if *version == self.version && *cached_language == language {
-                return spans.clone();
+        if let Some(c) = cache.as_ref() {
+            if c.version == self.version && c.language == language && c.ranges == ranges {
+                return c.spans.clone();
             }
         }
         // 言語が変わっていなければ, 増分の結果を (複製せずに) 取り出して使い, 書き換えた所から先だけ読み直す
-        let previous = cache
-            .take()
-            .filter(|(_, cached_language, _, _)| *cached_language == language)
-            .and_then(|(_, _, _, incremental)| incremental);
+        let previous = cache.take().filter(|c| c.language == language);
+        let edit = self.token_edit.take();
+        let (painted, incremental) = match previous {
+            Some(c) => (moved_painted(c.painted, edit), Some(c.incremental)),
+            None => (Vec::new(), None),
+        };
         let (spans, incremental) = crate::highlight::tokenize_incremental(
             language,
             &self.text(),
             self.token_dirty_from.get(),
-            previous,
+            incremental,
+            ranges.as_deref(),
         );
+        let (spans, painted) = match &ranges {
+            Some(ranges) => merge_painted(spans, ranges, painted),
+            None => (spans, Vec::new()),
+        };
         let spans = std::sync::Arc::new(spans);
-        *cache = Some((self.version, language, spans.clone(), Some(incremental)));
+        *cache = Some(TokenCache {
+            version: self.version,
+            language,
+            ranges,
+            spans: spans.clone(),
+            incremental,
+            painted,
+        });
         self.token_dirty_from.set(self.text.len_chars());
         spans
+    }
+
+    /// 本文の全体に規則を当てた, 字句の範囲 (言語が無ければ空. Lisp の `token-spans`). 見えている範囲によらない.
+    pub fn token_spans_full(&self) -> std::sync::Arc<Vec<crate::highlight::Span>> {
+        match self.highlight_language() {
+            Some(language) if self.faces.is_none() && self.rule_ranges(language).is_some() => {
+                let previous = self
+                    .token_cache
+                    .borrow()
+                    .as_ref()
+                    .filter(|c| c.language == language)
+                    .map(|c| c.incremental.clone());
+                let (spans, _) = crate::highlight::tokenize_incremental(
+                    language,
+                    &self.text(),
+                    self.token_dirty_from.get(),
+                    previous,
+                    None,
+                );
+                std::sync::Arc::new(spans)
+            }
+            _ => self.token_spans(),
+        }
+    }
+
+    /// ウィンドウ (フレームの名前 `frame` と, ウィンドウの番号 `window`) が, 本文の `from..to` (文字の位置) を
+    /// 見せていることを覚えます (正規表現の規則を, 見えている所だけに当てるため).
+    pub fn show_range(&self, frame: &str, window: usize, from: usize, to: usize) {
+        self.shown
+            .borrow_mut()
+            .insert((frame.to_string(), window), (from, to));
+    }
+
+    /// 見えている範囲のうち, `keep` (フレームの名前と, ウィンドウの番号) が真のものだけを残します
+    /// (このバッファを出さなくなったウィンドウの分を忘れるため).
+    pub fn retain_shown(&self, keep: impl Fn(&str, usize) -> bool) {
+        self.shown
+            .borrow_mut()
+            .retain(|(frame, window), _| keep(frame, *window));
+    }
+
+    /// 正規表現の規則を当てる範囲 (見えている範囲を, 行の単位に広げ, 前後に `RULE_MARGIN_LINES` 行を足して,
+    /// 重なるものをまとめたもの). 見えている範囲が無いか, 全体に規則を当てる言語なら `None`.
+    fn rule_ranges(&self, language: crate::highlight::Language) -> Option<Vec<(usize, usize)>> {
+        let shown = self.shown.borrow();
+        if shown.is_empty() || !language.colors_by_ranges() {
+            return None;
+        }
+        let len = self.text.len_chars();
+        let lines = self.text.len_lines();
+        let mut shown: Vec<(usize, usize)> = shown.values().copied().collect();
+        shown.sort();
+        let mut ranges: Vec<(usize, usize)> = Vec::new();
+        for (from, to) in shown {
+            let first = self
+                .text
+                .char_to_line(from.min(len))
+                .saturating_sub(RULE_MARGIN_LINES);
+            let last = self.text.char_to_line(to.min(len)) + RULE_MARGIN_LINES + 1;
+            let range = (
+                self.text.line_to_char(first),
+                self.text.line_to_char(last.min(lines)),
+            );
+            match ranges.last_mut() {
+                Some(prev) if prev.1 >= range.0 => prev.1 = prev.1.max(range.1),
+                _ => ranges.push(range),
+            }
+        }
+        Some(ranges)
     }
 
     /// `from` から後ろの色を, `spans` (位置は `from` から数える) にします. それより前の色は残す.
@@ -1979,6 +2128,13 @@ impl Buffer {
         self.point_at_boundary = Some(self.point);
         if !matches!(self.undo.last(), None | Some(UndoEntry::Boundary)) {
             self.undo.push(UndoEntry::Boundary);
+        }
+    }
+
+    /// 最後の区切りを外して, 次の変更を前のまとまりに入れます (Emacs の `undo-auto-amalgamate`).
+    pub fn amalgamate_undo(&mut self) {
+        if self.undo.last() == Some(&UndoEntry::Boundary) {
+            self.undo.pop();
         }
     }
 

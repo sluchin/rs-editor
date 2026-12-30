@@ -12692,6 +12692,13 @@ msgid ""
 msgstr ""
 
 #: lisp/simple.scm
+msgctxt "variable:shift-select-mode"
+msgid ""
+"Non-nil means a motion command with a shifted key (S-<right>, C-S-f and so on) starts or extends the region.\n"
+"A motion without shift then deactivates a region started this way."
+msgstr ""
+
+#: lisp/simple.scm
 msgctxt "function:forward-char"
 msgid ""
 "Move point N characters forward (backward if N is negative).\n"
@@ -12877,17 +12884,19 @@ msgstr ""
 #: lisp/simple.scm
 msgctxt "function:scroll-up-command"
 msgid ""
-"Scroll the text of the window up by almost one window height.\n"
-"Signal an error at the end of the buffer.\n"
-"ARGS is ignored."
+"Scroll the text of the window up ARG lines; or near full screen if no ARG.\n"
+"If ARG is `-', scroll downward.  If point would go out of the window, move it into the window.\n"
+"Signal an error if the end of the buffer is already shown.\n"
+"ARGS is optionally the prefix argument."
 msgstr ""
 
 #: lisp/simple.scm
 msgctxt "function:scroll-down-command"
 msgid ""
-"Scroll the text of the window down by almost one window height.\n"
-"Signal an error at the beginning of the buffer.\n"
-"ARGS is ignored."
+"Scroll the text of the window down ARG lines; or near full screen if no ARG.\n"
+"If ARG is `-', scroll upward.  If point would go out of the window, move it into the window.\n"
+"Signal an error if the beginning of the buffer is already shown.\n"
+"ARGS is optionally the prefix argument."
 msgstr ""
 
 #: lisp/simple.scm
@@ -12956,10 +12965,24 @@ msgid "Center each nonblank line in the paragraph at or after point."
 msgstr ""
 
 #: lisp/simple.scm
+msgctxt "variable:recenter-positions"
+msgid ""
+"The places where successive calls of `recenter-top-bottom' put the line of point.\n"
+"Each element is `middle', `top', `bottom', or a number of lines from the top of the window."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:simple--recenter-next"
+msgid "Return the place in `recenter-positions' after LAST (the first place if LAST is the last or not there)."
+msgstr ""
+
+#: lisp/simple.scm
 msgctxt "function:recenter-top-bottom"
 msgid ""
-"Put the line of point in the middle of the window.\n"
-"ARGS is ignored."
+"Scroll the window so that the line of point is in the middle, then at the top, then at the bottom.\n"
+"Successive calls cycle through the places in `recenter-positions'.\n"
+"With a prefix argument ARG, put the line of point on line ARG of the window (negative counts from the bottom).\n"
+"ARGS is optionally the prefix argument."
 msgstr ""
 
 #: lisp/simple.scm
@@ -22741,6 +22764,28 @@ msgid ""
 "Return the message of the scan error ERROR.\n"
 "\n"
 "(scan-error-reason ERROR)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:scroll-down"
+msgid ""
+"Scroll text of selected window down ARG lines; or near full screen if no ARG.\n"
+"If ARG is omitted, scroll by the window height minus 2 lines; `-' scrolls up instead.\n"
+"If point would go out of the window, move it to the bottom line of the window.\n"
+"Signal an error if the beginning of the buffer is already shown.\n"
+"\n"
+"(scroll-down [arg])"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:scroll-up"
+msgid ""
+"Scroll text of selected window up ARG lines; or near full screen if no ARG.\n"
+"If ARG is omitted, scroll by the window height minus 2 lines; `-' scrolls down instead.\n"
+"If point would go out of the window, move it to the top line of the window.\n"
+"Signal an error if the end of the buffer is already shown.\n"
+"\n"
+"(scroll-up [arg])"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

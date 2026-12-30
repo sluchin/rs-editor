@@ -23,6 +23,7 @@ pub mod kill_ring;
 pub mod line_edit;
 pub mod mode;
 pub mod paragraph;
+pub mod paren;
 pub mod process;
 pub mod replace;
 pub mod scheme;
@@ -35,6 +36,7 @@ pub mod spell;
 pub mod startup;
 pub mod syntax;
 pub mod term;
+pub mod view;
 pub mod window;
 pub mod word;
 

@@ -93,15 +93,33 @@ pub enum Input {
         /// 文字.
         text: String,
     },
-    /// クリック: ウィンドウを選び, カーソルを動かす. ドラッグで選んだときは, 始めにマークを置く.
-    Point {
+    /// クリック: ウィンドウを選び, 見えている行の `row` 行目の `column` 文字目に, カーソルを動かす.
+    /// ドラッグで選んだときは, 始めた所にマークを置く.
+    Click {
         /// ウィンドウの番号.
         window: usize,
-        /// 位置 (UTF-16).
-        pos: usize,
-        /// ドラッグを始めた位置 (UTF-16. クリックだけなら無し).
+        /// 見えている行の番号 (上から, 0 から).
+        row: usize,
+        /// その行の, 文字の位置.
+        column: usize,
+        /// ドラッグを始めた所 (行の番号と, 文字の位置. クリックだけなら無し).
         #[serde(default)]
-        anchor: Option<usize>,
+        anchor: Option<(usize, usize)>,
+        /// 続けて押した回数 (2 なら語を, 3 なら行を選ぶ. 省けば 1).
+        #[serde(default)]
+        count: usize,
+    },
+    /// ホイール: ウィンドウを `lines` 行スクロールする (正なら下の行へ).
+    Scroll {
+        /// ウィンドウの番号.
+        window: usize,
+        /// 行の数.
+        lines: i64,
+    },
+    /// 本文の全体を送るバッファ (文書のビューアに出すもの. 空ならどれも送らない).
+    Viewer {
+        /// バッファの名前.
+        names: Vec<String>,
     },
     /// コマンドを名前で動かす (`M-x` を経ない. サイドバーやメニューから).
     Command {
@@ -244,6 +262,8 @@ impl<F: Front> SessionUi<F> {
             let mut editor = self.editor.lock_recover();
             let mut state = self.state();
             let message = state.message.clone();
+            let (truncate, selective) = (state.truncate_lines, state.selective_display);
+            state.frames.set_display(truncate, selective);
             let mut frames = state.frames.build_all(&mut editor, &message);
             for (_, frame) in &mut frames {
                 frame.truncate_lines = state.truncate_lines;
@@ -300,18 +320,15 @@ impl<F: Front> SessionUi<F> {
     }
 
     /// 選んでいるウィンドウの, 上から `row` 行目 (負なら下から. 省くと真ん中) の行の始めへ動きます.
-    /// 一番上の行は, 画面に聞きます (`window-top-line`).
     fn move_to_window_line(&self, row: Option<&Value>) -> Result<Value, Error> {
         let height = self.body_height();
-        let window = self.editor.lock_recover().selected_window();
-        self.send_frame();
-        let top = match self
-            .front
-            .request("window-top-line", vec![Value::Number(window as f64)])?
-        {
-            Value::Number(n) if n > 0.0 => n as usize,
-            _ => 0,
+        let (frame, window) = {
+            let editor = self.editor.lock_recover();
+            (editor.selected_frame(), editor.selected_window())
         };
+        // 一番上の行は, 描くときに決める
+        self.send_frame();
+        let top = self.state().frames.top_line(&frame, window);
         let row = match row {
             Some(Value::Number(n)) if *n >= 0.0 => *n as usize,
             Some(Value::Number(n)) => height.saturating_sub((-n) as usize),
@@ -372,12 +389,39 @@ pub fn append_message(editor: &mut Editor, message: &str) {
     buffer.set_read_only(true);
 }
 
-/// ウィンドウを選び, カーソルを動かします (マウスで押した所. `anchor` が違えばそこから選ぶ).
-fn move_point(editor: &mut Editor, window: usize, pos: usize, anchor: Option<usize>) {
+/// クリック (見えている行の `row` 行目の `column` 文字目) で, ウィンドウを選び, カーソルを動かします.
+/// `anchor` (ドラッグを始めた所) があれば, そこにマークを置きます. 続けて 2 回押したら語を, 3 回押したら行を
+/// (改行を含めて), リージョンにします (Emacs の, マウスのダブルクリックとトリプルクリック).
+fn click(
+    editor: &mut Editor,
+    frames: &rseditor_core::frame::FrameBuilder,
+    window: usize,
+    (row, column): (usize, usize),
+    anchor: Option<(usize, usize)>,
+    count: usize,
+) {
+    let frame = editor.selected_frame();
+    let Some(pos) = frames.position_at(&frame, window, row, column) else {
+        return;
+    };
+    let anchor = anchor.and_then(|(row, column)| frames.position_at(&frame, window, row, column));
     if editor.select_window(window).is_ok() {
         let buffer = editor.current_buffer_mut();
-        let pos = buffer.char_position(pos);
-        match anchor.map(|a| buffer.char_position(a)) {
+        if count >= 2 {
+            let line = buffer.line_of_position(pos);
+            let start = buffer.line_start_position(line);
+            let (from, to) = if count == 2 {
+                let text: Vec<char> = buffer.line_text(line).chars().collect();
+                let (from, to) = rseditor_core::word::word_bounds(&text, pos - start);
+                (start + from, start + to)
+            } else {
+                (start, buffer.line_start_position(line + 1))
+            };
+            buffer.push_mark(from, true);
+            buffer.set_point(to);
+            return;
+        }
+        match anchor {
             Some(anchor) if anchor != pos => buffer.push_mark(anchor, true),
             _ => buffer.deactivate_mark(),
         }
@@ -432,8 +476,10 @@ impl<F: Front> SessionUi<F> {
         for input in inputs {
             let code = match input {
                 #[rustfmt::skip]
-                Input::Point { window, pos, anchor } => {
-                    move_point(&mut self.editor.lock_recover(), window, pos, anchor);
+                Input::Click { window, row, column, anchor, count } => {
+                    let mut editor = self.editor.lock_recover();
+                    let frames = &self.state().frames;
+                    click(&mut editor, frames, window, (row, column), anchor, count);
                     continue;
                 }
                 #[rustfmt::skip]
@@ -569,6 +615,26 @@ impl<F: Front> Host for SessionUi<F> {
             }
             "quit-requested-p" => Ok(Value::Boolean(self.front.interrupted())),
             "window-body-height" => Ok(Value::Number(self.body_height() as f64)),
+            // 一番上の行は核が持つので, 表示をずらせる
+            "window--scrolls-view" => Ok(Value::Boolean(true)),
+            "scroll-up" | "scroll-down" => {
+                let mut editor = self.editor.lock_recover();
+                let mut state = self.state();
+                state
+                    .frames
+                    .scroll_selected(&mut editor, args.first(), op == "scroll-down")?;
+                Ok(Value::Nil)
+            }
+            // 一番上の行は核が持つ
+            "recenter" => {
+                let row = match args.first() {
+                    Some(Value::Number(n)) => Some(*n as i64),
+                    _ => None,
+                };
+                let editor = self.editor.lock_recover();
+                self.state().frames.recenter(&editor, row);
+                Ok(Value::Nil)
+            }
             "term--window-size" => Ok(Value::List(
                 vec![
                     Value::Number(self.body_height() as f64),
@@ -758,11 +824,6 @@ impl<F: Front> Session<F> {
         }
     }
 
-    /// ウィンドウを選び, カーソルを動かします (マウスで押した所. `anchor` が違えばそこから選ぶ).
-    fn point(&mut self, window: usize, pos: usize, anchor: Option<usize>) {
-        move_point(&mut self.host().editor(), window, pos, anchor);
-    }
-
     /// 入力を 1 つ処理して描く内容を送ります.
     pub fn handle(&mut self, input: Input) {
         match input {
@@ -775,9 +836,22 @@ impl<F: Front> Session<F> {
                 }
             }
             Input::Text { text } => self.commands.self_insert(&text),
-            // 1 行に書く (行ごとのカバレッジで, パターンの行を数えないように)
+            Input::Viewer { names } => self.host().ui().state().frames.set_text_buffers(&names),
+            Input::Scroll { window, lines } => {
+                let host = self.host();
+                let mut editor = host.editor();
+                host.ui().state().frames.scroll(&mut editor, window, lines);
+            }
             #[rustfmt::skip]
-            Input::Point { window, pos, anchor } => self.point(window, pos, anchor),
+            Input::Click { window, row, column, anchor, count } => {
+                {
+                    let host = self.host();
+                    let mut editor = host.editor();
+                    let frames = &host.ui().state().frames;
+                    click(&mut editor, frames, window, (row, column), anchor, count);
+                }
+                self.commands.note_click();
+            }
             Input::Command { name } => self.commands.execute(&name),
             Input::FindFile { path } => {
                 let code = format!("(find-file {})", Value::String(path));
@@ -800,11 +874,15 @@ impl<F: Front> Session<F> {
             }
             Input::Resize { heights } => {
                 let frame = self.host().editor().selected_frame();
-                self.host().ui().state().heights.insert(frame, heights);
+                let mut state = self.host().ui().state();
+                state.frames.set_heights(&frame, &heights);
+                state.heights.insert(frame, heights);
             }
             Input::Widths { widths } => {
                 let frame = self.host().editor().selected_frame();
-                self.host().ui().state().widths.insert(frame, widths);
+                let mut state = self.host().ui().state();
+                state.frames.set_widths(&frame, &widths);
+                state.widths.insert(frame, widths);
             }
             Input::Redraw => {
                 let mut state = self.host().ui().state();
@@ -835,10 +913,12 @@ impl<F: Front> Session<F> {
             // 選ばずに済ませるもの (開いたばかりのウィンドウと, 大きさの変わったウィンドウが送る)
             Input::Resize { heights } => {
                 let mut state = self.host().ui().state();
+                state.frames.set_heights(frame, &heights);
                 state.heights.insert(frame.to_string(), heights);
             }
             Input::Widths { widths } => {
                 let mut state = self.host().ui().state();
+                state.frames.set_widths(frame, &widths);
                 state.widths.insert(frame.to_string(), widths);
             }
             Input::Redraw => {

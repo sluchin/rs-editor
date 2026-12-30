@@ -449,9 +449,7 @@ pub fn run(args: &[String], io: Io) -> i32 {
         commands: Mutex::new(Weak::new()),
         failure: failure.clone(),
     };
-    let mut editor = Editor::new();
-    editor.core_folding = true;
-    let host = EditorHost::new(editor, ui);
+    let host = EditorHost::new(Editor::new(), ui);
     let writer = out.clone();
     let wrote = need_newline.clone();
     host.set_output(Box::new(move |text| {

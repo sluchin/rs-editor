@@ -4,7 +4,7 @@ import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import App from '@/App'
 import * as fileOps from '@/lib/fileOps'
-import type { BufferFrame, Frame, WindowFrame } from '@/lib/session'
+import type { BufferFrame, Frame, RowFrame, WindowFrame } from '@/lib/session'
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }))
 /** アプリの名前とバージョンを読む関数の偽物. */
@@ -66,6 +66,30 @@ const handlerOf = (name: string) =>
   }) => void
 
 /**
+ * 画面の 1 行を作ります.
+ *
+ * @param text - 文字.
+ * @param fields - 変える項目.
+ * @returns 行.
+ */
+const row = (text: string, fields: Partial<RowFrame> = {}): RowFrame => ({
+  line: 0,
+  wrap: 0,
+  text,
+  tokens: [],
+  faces: [],
+  underline: [],
+  trailing: [],
+  region: [],
+  region_eol: false,
+  marks: [],
+  arrow: false,
+  line_mark: false,
+  line_change: null,
+  ...fields,
+})
+
+/**
  * ウィンドウの描く内容を作ります.
  *
  * @param fields - 変える項目.
@@ -79,8 +103,12 @@ const win = (fields: Partial<WindowFrame> = {}): WindowFrame => ({
   height: 100,
   buffer: '*scratch*',
   point: 0,
-  mark: null,
-  rectangle: [],
+  rows: [row(';; scratch')],
+  cursor: null,
+  top_line: 0,
+  lines: 1,
+  line: 1,
+  column: 0,
   ...fields,
 })
 
@@ -95,13 +123,10 @@ const buf = (name: string, fields: Partial<BufferFrame> = {}): BufferFrame => ({
   name,
   version: 0,
   text: null,
-  changes: [],
   modified: false,
   read_only: false,
   file: null,
   directory: null,
-  highlights: [],
-  tokens: [],
   minor_modes: [],
   mode:
     name === '*scratch*'
@@ -121,7 +146,7 @@ const sendFrame = (frame: Partial<Frame> = {}) =>
       payload: {
         windows: [win()],
         selected: 1,
-        buffers: [buf('*scratch*', { text: ';; scratch' })],
+        buffers: [buf('*scratch*')],
         message: '',
         tabs: [],
         tab: 0,
@@ -208,6 +233,18 @@ async function setup() {
 const minibufferInput = (view: ReturnType<typeof render>) =>
   view.container.querySelector('.minibuffer input') as HTMLInputElement
 
+/**
+ * ウィンドウに出した文字 (行は改行でつなぐ).
+ *
+ * @param view - 出したもの.
+ * @param n - ウィンドウの番号 (左上から, 0 から).
+ * @returns 文字.
+ */
+const shownText = (view: ReturnType<typeof render>, n = 0) =>
+  [...view.container.querySelectorAll('.screen-view')[n].querySelectorAll('.sv-line')]
+    .map((line) => (line.textContent ?? '').replace('\u200b', ''))
+    .join('\n')
+
 beforeEach(() => {
   localStorage.clear()
   // 既定では、ツリーを出さない状態にする (初めての起動の既定は、専用の試験で確かめる)
@@ -228,17 +265,19 @@ beforeEach(() => {
 describe('App (描く内容)', () => {
   it('描く内容を受けて, ウィンドウとモードラインとエコー領域を出すこと', async () => {
     const view = await setup()
-    expect(view.container.querySelector('.cm-content')?.textContent).toBe(';; scratch')
+    expect(shownText(view)).toBe(';; scratch')
     expect(view.container.querySelector('.mode-line')?.textContent).toContain('*scratch*')
     expect(view.container.querySelector('.mode-line')?.textContent).toContain('Lisp Interaction')
     // 変更を当てる. 2 つのウィンドウ, 2 つのバッファ, dired, エコー領域
     sendFrame({
-      windows: [win({ width: 50, point: 3 }), win({ id: 2, left: 50, width: 50, buffer: 'd' })],
+      windows: [
+        win({ width: 50, point: 3, rows: [row('x;; scratch')] }),
+        win({ id: 2, left: 50, width: 50, buffer: 'd', rows: [row('  /tmp:')] }),
+      ],
       selected: 2,
       buffers: [
-        buf('*scratch*', { changes: [{ from: 0, to: 0, insert: 'x' }], modified: true }),
+        buf('*scratch*', { modified: true }),
         buf('d', {
-          text: '  /tmp:',
           directory: '/tmp',
           read_only: true,
           mode: { name: 'Dired by name', language: null, indent_tabs: true, tab_width: 8 },
@@ -251,7 +290,8 @@ describe('App (描く内容)', () => {
     expect(lines[1]).toContain('Dired')
     expect(lines[1]).toContain('%%')
     expect(view.container.querySelector('.window-left-of')).not.toBeNull()
-    expect(view.container.querySelector('.cm-content')?.textContent).toBe('x;; scratch')
+    expect(shownText(view)).toBe('x;; scratch')
+    expect(shownText(view, 1)).toBe('  /tmp:')
     expect(view.container.querySelector('.minibuffer')?.textContent).toBe('hello')
   })
 
@@ -351,89 +391,34 @@ describe('App (描く内容)', () => {
     expect(inputs().length).toBe(count)
   })
 
-  it('色付けは, 使える正規表現だけにし, 既定の face は下線にすること', async () => {
+  it('副モード, 文字の大きさ, カーソルの行と桁を, ウィンドウとモードラインに渡すこと', async () => {
     const view = await setup()
     sendFrame({
+      windows: [win({ line: 3, column: 4 })],
       buffers: [
         buf('*scratch*', {
-          highlights: [
-            { regexp: 'scratch', face: 'hi-yellow', group: 0 },
-            { regexp: '(;;) ', face: 'org-todo', group: 1 },
-            { regexp: 'x*', face: 'hi-yellow', group: 0 },
-            { regexp: '(', face: 'hi-yellow', group: 0 },
-            // 大文字と小文字を区別しない指定と, `u` の印が要る文字のクラス
-            { regexp: 'SCR\\p{L}+', face: 'lazy-highlight', group: 0, fold: true },
-          ],
+          minor_modes: ['display-line-numbers', 'line-number', 'column-number'],
+          text_scale: 1,
         }),
       ],
     })
-    expect(view.container.querySelector('.cm-lisp-highlight')?.textContent).toBe('scratch')
-    expect(view.container.querySelector('.cm-face-org-todo')?.textContent).toBe(';;')
-    expect(view.container.querySelector('.cm-face-lazy-highlight')?.textContent).toBe('scratch')
+    expect(view.container.querySelector('.sv-number')?.textContent).toBe('1 ')
+    const box = view.container.querySelector('.screen-view') as HTMLElement
+    expect(box.style.getPropertyValue('--text-scale')).toBe('1.2')
+    const modeLine = view.container.querySelector('.mode-line')?.textContent
+    expect(modeLine).toContain('L3')
+    expect(modeLine).toContain('C5')
   })
 
-  it('目印を付けた行を, 核が返した位置に出すこと', async () => {
+  it('ウィンドウのキーとクリックを, エディタに送ること', async () => {
     const view = await setup()
-    sendFrame({ buffers: [buf('*scratch*', { line_marks: [0, 100000] })] })
-    expect(view.container.querySelectorAll('.cm-line-mark')).toHaveLength(1)
-    sendFrame({ buffers: [buf('*scratch*', { line_marks: [] })] })
-    expect(view.container.querySelector('.cm-line-mark')).toBeNull()
-  })
-
-  it('最後のコミットから変わった行に, 種類ごとの印を付けること', async () => {
-    const view = await setup()
-    sendFrame({
-      buffers: [
-        buf('*scratch*', {
-          line_changes: [
-            { from: 0, to: 0, kind: 'change' },
-            // 本文より後ろの位置には付けない
-            { from: 0, to: 100000, kind: 'insert' },
-          ],
-        }),
-      ],
+    fireEvent.keyDown(view.container.querySelector('.sv-input') as Element, {
+      key: 'x',
+      ctrlKey: true,
     })
-    expect(view.container.querySelectorAll('.cm-diff-change')).toHaveLength(1)
-    expect(view.container.querySelector('.cm-diff-insert')).toBeNull()
-    sendFrame({ buffers: [buf('*scratch*', { line_changes: [] })] })
-    expect(view.container.querySelector('.cm-diff-change')).toBeNull()
-  })
-
-  it('行の印は, 核が返した位置の行に付け, 消えたら外すこと', async () => {
-    const view = await setup()
-    sendFrame({ buffers: [buf('*scratch*', { arrow: 0 })] })
-    expect(view.container.querySelector('.cm-overlay-arrow')).not.toBeNull()
-    // 本文より後ろの位置には付けない
-    sendFrame({ buffers: [buf('*scratch*', { arrow: 100000 })] })
-    expect(view.container.querySelector('.cm-overlay-arrow')).toBeNull()
-    sendFrame({ buffers: [buf('*scratch*', { arrow: null })] })
-    expect(view.container.querySelector('.cm-overlay-arrow')).toBeNull()
-  })
-
-  it('核が返した字句を色付けし, null なら前の字句を残すこと', async () => {
-    const view = await setup()
-    const tokens = [{ from: 0, to: 2, kind: 'comment-delimiter' }]
-    sendFrame({ buffers: [buf('*scratch*', { tokens })] })
-    expect(view.container.querySelector('.cm-tok-comment-delimiter')?.textContent).toBe(';;')
-    // null なら, 前の字句のまま
-    sendFrame({ buffers: [buf('*scratch*', { tokens: null })] })
-    expect(view.container.querySelector('.cm-tok-comment-delimiter')?.textContent).toBe(';;')
-    // 中身が違っても, 長さが同じなら, 引き直す
-    sendFrame({ buffers: [buf('*scratch*', { tokens: [{ from: 3, to: 10, kind: 'string' }] })] })
-    expect(view.container.querySelector('.cm-tok-comment-delimiter')).toBeNull()
-    expect(view.container.querySelector('.cm-tok-string')?.textContent).toBe('scratch')
-    // 長さが違えば, 引き直す
-    sendFrame({ buffers: [buf('*scratch*', { tokens: [] })] })
-    expect(view.container.querySelector('.cm-tok-string')).toBeNull()
-  })
-
-  it('描く前に次の描く内容が届いても, 先の字句を失わないこと', async () => {
-    const view = await setup()
-    act(() => {
-      sendFrame({ buffers: [buf('*scratch*', { tokens: [{ from: 3, to: 10, kind: 'string' }] })] })
-      sendFrame({ buffers: [buf('*scratch*', { tokens: null })] })
-    })
-    expect(view.container.querySelector('.cm-tok-string')?.textContent).toBe('scratch')
+    expect(inputs()).toContainEqual({ kind: 'key', key: 'C-x' })
+    fireEvent.mouseDown(view.container.querySelector('.screen-view') as Element)
+    expect(inputs()).toContainEqual(expect.objectContaining({ kind: 'click', window: 1, row: 0 }))
   })
 
   it('ウィンドウの外で押したキーも, エディタに送ること', async () => {
@@ -571,7 +556,8 @@ describe('App (問い)', () => {
     const view = await setup()
     await vi.waitFor(() => expect(mocked.getHomeDir).toHaveBeenCalled())
     let id = ask('read-file-name', ['Find file: ', ''])
-    expect(minibufferInput(view).value).toBe('/home/u/')
+    // ホームディレクトリは, Emacs と同じく `~` で出す
+    expect(minibufferInput(view).value).toBe('~/')
     fireEvent.change(minibufferInput(view), { target: { value: '~/a' } })
     await act(async () => {
       fireEvent.keyDown(minibufferInput(view), { key: 'Tab' })
@@ -591,6 +577,16 @@ describe('App (問い)', () => {
     expect(minibufferInput(view).value).toBe('/d/')
     fireEvent.keyDown(minibufferInput(view), { key: 'Escape' })
     await reply(id)
+    for (const [given, shown] of [
+      ['/home/u', '~'],
+      ['/home/u/x/', '~/x/'],
+      ['/home/user2/', '/home/user2/'],
+    ]) {
+      id = ask('read-file-name', ['Find file: ', given])
+      expect(minibufferInput(view).value).toBe(shown)
+      fireEvent.keyDown(minibufferInput(view), { key: 'Escape' })
+      await reply(id)
+    }
     sendFrame({ buffers: [buf('*scratch*', { directory: '/d/' })] })
     id = ask('read-file-name', ['Find file: ', '/given/'])
     expect(minibufferInput(view).value).toBe('/given/')
@@ -625,43 +621,52 @@ describe('App (問い)', () => {
       selected: null,
       width: expect.any(Number),
     })
-    const text =
-      'Click or type M-RET\nType M-<down>\n\n2 possible completions:\nkill-line\nkill-word\n'
-    sendFrame({
-      windows: [
-        win(),
-        win({ id: 2, buffer: '*Completions*', point: text.indexOf('kill-word') + 2 }),
-      ],
-      buffers: [buf('*scratch*', { text: ';; scratch' }), buf('*Completions*', { text })],
-    })
-    const contents = view.container.querySelectorAll('.cm-content')
+    // *Completions* の見えている行
+    const completions = (rows: RowFrame[]) =>
+      sendFrame({
+        windows: [win(), win({ id: 2, buffer: '*Completions*', rows })],
+        buffers: [buf('*scratch*'), buf('*Completions*')],
+      })
+    const box = (n: number) => view.container.querySelectorAll('.screen-view')[n] as Element
+    const clicks = () => inputs().filter((i) => (i as { kind: string }).kind === 'click').length
+    // 押した所の文字 (行の 12 文字目)
+    const pointAt = (n: number) => {
+      const text = box(n).querySelector('[data-col]')?.firstChild as Node
+      document.caretRangeFromPoint = vi.fn(
+        () => ({ startContainer: text, startOffset: 12 }) as unknown as Range,
+      )
+    }
     // 説明の行と、ほかのウィンドウを押しても、入力は変わらない
-    fireEvent.mouseUp(contents[0])
+    completions([row('2 possible completions:', { line: 3 })])
+    pointAt(0)
+    fireEvent.mouseDown(box(0))
     expect(minibufferInput(view).value).toBe('kill-')
-    sendFrame({
-      windows: [win(), win({ id: 2, buffer: '*Completions*', point: 3 })],
-      buffers: [buf('*scratch*', { text: ';; scratch' }), buf('*Completions*', { text })],
-    })
-    fireEvent.mouseUp(view.container.querySelectorAll('.cm-content')[1])
+    pointAt(1)
+    fireEvent.mouseDown(box(1))
     expect(minibufferInput(view).value).toBe('kill-')
-    // 候補の行を押すと、入力に入れる
-    sendFrame({
-      windows: [
-        win(),
-        win({ id: 2, buffer: '*Completions*', point: text.indexOf('kill-word') + 2 }),
-      ],
-      buffers: [buf('*scratch*', { text: ';; scratch' }), buf('*Completions*', { text })],
-    })
-    const points = () => inputs().filter((i) => (i as { kind: string }).kind === 'point').length
-    const before = points()
-    fireEvent.mouseUp(view.container.querySelectorAll('.cm-content')[1])
+    // 候補の所を押すと、入力に入れる. 問いの間は、*Completions* のウィンドウを選ばない (押した所を送らない)
+    completions([row('kill-line  kill-word', { line: 4 })])
+    pointAt(1)
+    const before = clicks()
+    fireEvent.mouseDown(box(1))
     expect(minibufferInput(view).value).toBe('kill-word')
-    // 問いの間は、*Completions* のウィンドウを選ばない (位置を送らない)
-    expect(points()).toBe(before)
+    expect(clicks()).toBe(before)
     fireEvent.keyDown(minibufferInput(view), { key: 'Escape' })
     await reply(id)
-    // 問いが済んだあとは、*Completions* を押しても、何も起きない
-    fireEvent.mouseUp(view.container.querySelectorAll('.cm-content')[1])
+    // 問いが済んだあとは、*Completions* を押すと、押した所を送る
+    fireEvent.mouseDown(box(1))
+    expect(clicks()).toBe(before + 1)
+    Reflect.deleteProperty(document, 'caretRangeFromPoint')
+  })
+
+  it('ウィンドウが無ければ、*Completions* の幅を 80 桁にすること', async () => {
+    const view = await setup()
+    sendFrame({ windows: [] })
+    ask('completing-read', ['M-x ', ['kill-line', 'kill-word'], 'kill'])
+    await act(async () => {
+      fireEvent.keyDown(minibufferInput(view), { key: 'Tab' })
+    })
+    expect(inputs()).toContainEqual(expect.objectContaining({ kind: 'completions', width: 80 }))
   })
 
   it('completing-read と read-key に答えること', async () => {
@@ -685,22 +690,10 @@ describe('App (問い)', () => {
 })
 
 describe('App (画面だけの操作)', () => {
-  it('スクロール, 隠すこと, 一番上の行に答えること', async () => {
+  it('核が受け持つ操作 (隠すこと, recenter) は, 画面に頼まれても知らない頼みにすること', async () => {
     await setup()
-    expect((await request('window-top-line', [1])).value).toBe(0)
-    expect((await request('window-top-line', [9])).value).toBe(0)
-    expect((await request('recenter')).error).toBeNull()
-    expect((await request('recenter', [2])).error).toBeNull()
-    // 位置は 1 から, 文字で数える
-    expect((await request('outline-flag-region', [3, 6, true])).error).toBeNull()
-    expect((await request('outline-invisible-p', [4])).value).toBe(true)
-    expect((await request('outline-flag-region', [6, 3, false])).error).toBeNull()
-    expect((await request('outline-invisible-p', [4])).value).toBe(false)
-    expect((await request('outline-invisible-p', [99])).value).toBe(false)
-    expect((await request('outline-invisible-p', [0])).value).toBe(false)
-    // ウィンドウが無ければ, 失敗
-    sendFrame({ windows: [] })
-    expect((await request('recenter')).error).toBe('No window is selected')
+    expect((await request('recenter')).error).toBe('Unknown editor operation: recenter')
+    expect((await request('outline-flag-region', [1, 2, true])).error).toContain('Unknown')
   })
 
   it('色とフォントを変え, 読めなければ失敗すること', async () => {
@@ -850,40 +843,41 @@ describe('App (画面だけの操作)', () => {
     expect(clipboard.writeText).toHaveBeenCalledTimes(3)
   })
 
-  it('Markdown のタブを右クリックしてビューアを開き、本文の変更に合わせて更新し、閉じられること', async () => {
+  it('Markdown のタブを右クリックしてビューアを開き、核が送る本文に合わせて更新し、閉じられること', async () => {
     const view = await setup()
-    const md = (text: string, extra: Partial<Frame> = {}) =>
+    const md = (text: string | null) =>
       sendFrame({
         tabs: ['a.md'],
         tab: 0,
         windows: [win({ buffer: 'a.md' })],
         buffers: [buf('a.md', { file: '/w/a.md', text })],
-        ...extra,
       })
-    await md('# First')
+    await md(null)
     expect(view.queryByLabelText('文書のビューア')).toBeNull()
     fireEvent.contextMenu(view.getByRole('tab'))
     fireEvent.click(view.getByText('ビューアを開く'))
+    // 本文を頼み, 届くまでは出さない
+    expect(inputs()).toContainEqual({ kind: 'viewer', names: ['a.md'] })
+    expect(view.queryByLabelText('文書のビューア')).toBeNull()
+    await md('# First')
     const viewer = view.getByLabelText('文書のビューア')
     expect(within(viewer).getByRole('heading', { name: 'First' })).toBeTruthy()
     await md('# Second')
     await waitFor(() =>
       expect(within(viewer).getByRole('heading', { name: 'Second' })).toBeTruthy(),
     )
-    // 本文が変わらない frame では、渡し直さない
-    await sendFrame({
-      tabs: ['a.md'],
-      tab: 0,
-      windows: [win({ buffer: 'a.md' })],
-      buffers: [buf('a.md', { file: '/w/a.md' })],
-    })
+    // 本文が届かない frame では、前の本文のまま
+    await md(null)
     expect(within(viewer).getByRole('heading', { name: 'Second' })).toBeTruthy()
     // 見ているバッファが無くなったら、出さない
     await sendFrame()
     expect(view.queryByLabelText('文書のビューア')).toBeNull()
     await md('# Third')
+    expect(view.getByLabelText('文書のビューア')).toBeTruthy()
+    // 閉じたら, 本文を頼むのをやめる
     fireEvent.click(view.getByTitle('ビューアを閉じる'))
     expect(view.queryByLabelText('文書のビューア')).toBeNull()
+    expect(inputs()).toContainEqual({ kind: 'viewer', names: [] })
     await md('# Fourth')
     expect(view.queryByLabelText('文書のビューア')).toBeNull()
   })

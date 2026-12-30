@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { getCurrentWindow } from '@tauri-apps/api/window'
-import WindowView, { type WindowHandle } from './components/WindowView'
+import ScreenView, { type WindowHandle } from './components/ScreenView'
 import ModeLine from './components/ModeLine'
 import Minibuffer, {
   type MinibufferInputState,
@@ -23,7 +23,6 @@ import {
 import TerminalPanel from './components/TerminalPanel'
 import TabBar from './components/TabBar'
 import MarkdownViewer from './components/MarkdownViewer'
-import type { Text } from '@codemirror/state'
 import AppMenu from './components/AppMenu'
 import AboutDialog from './components/AboutDialog'
 import UpdateNotice from './components/UpdateNotice'
@@ -31,8 +30,6 @@ import { loadUpdateNotice, saveUpdateNotice } from './lib/updateCheck'
 import { getAppInfo } from './lib/appInfo'
 import type { AppInfo } from './lib/appInfo'
 import { COMPLETIONS_BUFFER, candidateAt, completeFileName } from './lib/complete'
-import { type DocEntry, DocStore } from './lib/docs'
-import { highlightFlags, type Highlight } from './lib/faces'
 import {
   createPath,
   deletePath,
@@ -48,19 +45,15 @@ import { fileDirectory } from './lib/paths'
 import {
   type BufferFrame,
   type Frame,
-  type HighlightFrame,
   type Input,
+  type RowFrame,
   listenFrames,
   listenRequests,
   sendInput,
   isMainWindow,
-  utf16Offset,
 } from './lib/session'
 import { setBackgroundColor, setFont, setForegroundColor } from './lib/theme'
 import './App.css'
-
-/** 色付けの face が既定 (`hi-yellow`) なら, 下線にする (howm のリンクなど). */
-const DEFAULT_FACE = 'hi-yellow'
 
 /** 始めの描く内容 (エディタから受けるまで). */
 const EMPTY_FRAME: Frame = { windows: [], selected: 0, buffers: [], message: '', tabs: [], tab: 0 }
@@ -79,37 +72,6 @@ interface Question {
   reject: (error: Error) => void
 }
 
-/** 色付けの, 前に作ったもの (同じなら, 同じ配列にして引き直さない). */
-const highlightCache = new Map<string, Highlight[]>()
-
-/**
- * 描く内容の色付けを, ウィンドウの色付けにします.
- *
- * @param highlights - 描く内容の色付け.
- * @returns 色付け (同じ内容なら同じ配列).
- */
-function toHighlights(highlights: readonly HighlightFrame[]): Highlight[] {
-  const key = JSON.stringify(highlights)
-  let cached = highlightCache.get(key)
-  if (!cached) {
-    cached = highlights.flatMap(({ regexp, face, group, fold }) => {
-      // JavaScript で使えない正規表現と, 空の文字に合う正規表現は, 除く
-      try {
-        if (new RegExp(regexp, highlightFlags(regexp, fold)).test('')) return []
-      } catch {
-        return []
-      }
-      const highlight: Highlight = { regexp }
-      if (face !== DEFAULT_FACE) highlight.face = face
-      if (group) highlight.group = group
-      if (fold) highlight.fold = true
-      return [highlight]
-    })
-    highlightCache.set(key, cached)
-  }
-  return cached
-}
-
 /**
  * パスの `~/` を, ホームディレクトリにします (ディレクトリを読むため).
  *
@@ -119,6 +81,20 @@ function toHighlights(highlights: readonly HighlightFrame[]): Highlight[] {
  */
 function expandTilde(dir: string, home: string): string {
   return dir.startsWith('~/') ? home.replace(/\/+$/, '') + dir.slice(1) : dir
+}
+
+/**
+ * パスの始めのホームディレクトリを, `~` にします (Emacs の `abbreviate-file-name`).
+ *
+ * @param path - パス.
+ * @param home - ホームディレクトリ (知らなければ空).
+ * @returns 縮めたパス.
+ */
+function abbreviateHome(path: string, home: string): string {
+  const root = home.replace(/\/+$/, '')
+  if (root === '') return path
+  if (path === root) return '~'
+  return path.startsWith(`${root}/`) ? `~${path.slice(root.length)}` : path
 }
 
 /**
@@ -137,12 +113,7 @@ function stringList(value: unknown): string[] {
 }
 
 function App() {
-  // 描く内容と, 出しているバッファの本文
-  const [{ frame, entries }, setShown] = useState<{
-    frame: Frame
-    entries: Record<string, DocEntry>
-  }>({ frame: EMPTY_FRAME, entries: {} })
-  const docs = useRef(new DocStore())
+  const [frame, setFrame] = useState<Frame>(EMPTY_FRAME)
   const [question, setQuestion] = useState<Question | null>(null)
   const [inputState, setInputState] = useState<MinibufferInputState | null>(null)
   // `*Completions*` のウィンドウで押された候補 (ミニバッファが、入力に入れる)
@@ -157,11 +128,10 @@ function App() {
   }, [isMain, treeRoot])
   // タブの行を出すか (前の状態を、起動のときに戻す)
   const [tabBarVisible, setTabBarVisible] = useState(loadTabBarVisible)
-  // 文書のビューアで見ているバッファの名前と本文 (無ければ null). 本文は, frame が来るたびに読み直す
+  // 文書のビューアで見ているバッファの名前と本文 (無ければ null). 本文は, 核が送ったときに替える
+  // (核は, 頼んだバッファの本文を, 初めてと, 書き換えた後に送る)
   const [viewer, setViewer] = useState<{ name: string; text: string } | null>(null)
   const viewerName = useRef<string | null>(null)
-  // ビューアに渡した本文 (変わらなければ, 渡し直さない)
-  const viewerDoc = useRef<Text | null>(null)
   useEffect(() => {
     saveTabBarVisible(tabBarVisible)
   }, [tabBarVisible])
@@ -251,26 +221,6 @@ function App() {
     })
 
   /**
-   * 選んでいるウィンドウを返します.
-   *
-   * @returns ウィンドウ (無ければ失敗).
-   */
-  const selectedView = (): WindowHandle => {
-    const view = views.current.get(frame.selected)
-    if (!view) throw new Error('No window is selected')
-    return view
-  }
-
-  /**
-   * 1 から数えた文字の位置を, 選んでいるウィンドウの本文の UTF-16 の位置にします.
-   *
-   * @param value - 位置.
-   * @returns UTF-16 の位置.
-   */
-  const viewOffset = (value: unknown): number =>
-    utf16Offset(selectedView().doc().toString(), Math.max(Number(value) - 1, 0))
-
-  /**
    * エディタの頼みに答えます.
    *
    * @param op - 操作.
@@ -309,7 +259,11 @@ function App() {
           {
             mode: 'input',
             prompt: String(args[0]),
-            input: String(args[1] ?? '') || defaultDirectory(selectedBuffer),
+            // Emacs と同じく, ホームディレクトリは `~` で出す
+            input: abbreviateHome(
+              String(args[1] ?? '') || defaultDirectory(selectedBuffer),
+              home.current,
+            ),
             defaults: stringList(args[3]),
             complete: (text) =>
               completeFileName(text, (dir) => listDirectory(expandTilde(dir, home.current))),
@@ -330,20 +284,6 @@ function App() {
       }
       case 'read-key':
         return ask({ mode: 'query', prompt: String(args[0] ?? '') }, '')
-      case 'window-top-line':
-        return views.current.get(Number(args[0]))?.topLine() ?? 0
-      case 'recenter':
-        selectedView().recenter(typeof args[0] === 'number' ? args[0] : null)
-        return null
-      case 'outline-flag-region': {
-        const [a, b] = [viewOffset(args[0]), viewOffset(args[1])]
-        selectedView().foldRegion(Math.min(a, b), Math.max(a, b), args[2] === true)
-        return null
-      }
-      case 'outline-invisible-p': {
-        const pos = viewOffset(args[0])
-        return pos < selectedView().doc().length && selectedView().invisible(pos)
-      }
       case 'set-background-color':
         setBackgroundColor(root, String(args[0]))
         return null
@@ -433,15 +373,10 @@ function App() {
       .catch(() => undefined)
     void Promise.all([
       listenFrames((next) => {
-        docs.current.apply(next.buffers)
-        const shown = next.windows.map((w) => [w.buffer, docs.current.get(w.buffer)])
-        setShown({ frame: next, entries: Object.fromEntries(shown) })
+        setFrame(next)
         const name = viewerName.current
-        const doc = name === null ? null : docs.current.get(name).doc
-        if (name !== null && doc !== viewerDoc.current) {
-          viewerDoc.current = doc
-          setViewer({ name, text: (doc as Text).toString() })
-        }
+        const text = next.buffers.find((b) => b.name === name)?.text
+        if (name !== null && typeof text === 'string') setViewer({ name, text })
       }),
       listenRequests((op, args) => latestPerform.current(op, args)),
     ]).then((unlistens) => {
@@ -671,10 +606,10 @@ function App() {
               trailing={menu}
               onNew={() => send({ kind: 'command', name: 'tab-new' })}
               onOpenViewer={(name) => {
-                const doc = docs.current.get(name).doc
+                // 本文は, 核が次の描く内容で送る
                 viewerName.current = name
-                viewerDoc.current = doc
-                setViewer({ name, text: doc.toString() })
+                setViewer(null)
+                send({ kind: 'viewer', names: [name] })
               }}
               onCopyName={(path) => {
                 navigator.clipboard.writeText(path).catch(() => undefined)
@@ -687,10 +622,7 @@ function App() {
           <div className="windows">
             {frame.windows.map((w) => {
               const b = buffer(w.buffer) as BufferFrame
-              const entry = entries[w.buffer]
               const active = w.id === frame.selected
-              const mode = b.mode
-              const line = entry.doc.lineAt(Math.min(w.point, entry.doc.length))
               return (
                 <div
                   key={w.id}
@@ -702,35 +634,23 @@ function App() {
                     height: `${w.height}%`,
                   }}
                 >
-                  <WindowView
-                    windowId={w.id}
-                    bufferName={w.buffer}
-                    entry={entry}
-                    point={w.point}
-                    mark={w.mark}
-                    rectangle={w.rectangle}
+                  <ScreenView
+                    frame={w}
                     active={active}
                     asking={question !== null}
-                    mode={mode}
                     minorModes={b.minor_modes}
                     textScale={b.text_scale}
-                    previews={b.previews}
-                    truncateLines={frame.truncate_lines}
-                    selectiveDisplay={frame.selective_display}
-                    highlights={toHighlights(b.highlights)}
-                    arrow={b.arrow}
-                    lineMarks={b.line_marks}
-                    lineChanges={b.line_changes}
-                    tokens={entry.tokens}
                     onInput={(input) => {
                       // 問いの間に *Completions* の候補を押したら, 候補を入力に入れるだけにする.
                       // 核に位置を送ると, *Completions* のウィンドウが選ばれ, 答えた後のコマンドが, そのウィンドウで動くため
                       if (
-                        input.kind === 'point' &&
+                        input.kind === 'click' &&
+                        input.anchor === null &&
                         b.name === COMPLETIONS_BUFFER &&
                         inputState !== null
                       ) {
-                        const text = candidateAt(docs.current.get(b.name), input.pos)
+                        // 押した行は, 描いた行の 1 つ
+                        const text = candidateAt(w.rows[input.row] as RowFrame, input.column)
                         if (text !== null) setPicked((last) => ({ text, n: (last?.n ?? 0) + 1 }))
                         return
                       }
@@ -745,8 +665,8 @@ function App() {
                     bufferName={b.name}
                     modified={b.modified}
                     readOnly={b.read_only}
-                    cursor={{ line: line.number, column: w.point - line.from + 1 }}
-                    mode={mode.name}
+                    cursor={{ line: w.line, column: w.column + 1 }}
+                    mode={b.mode.name}
                     info={b.mode_line_info}
                     lineNumber={b.minor_modes.includes('line-number')}
                     columnNumber={b.minor_modes.includes('column-number')}
@@ -768,7 +688,12 @@ function App() {
             onCancel={handleCancel}
             onQueryKey={handleQueryKey}
             onCompletions={(items, selected) =>
-              send({ kind: 'completions', items, selected, width: selectedView().bodyWidth() })
+              send({
+                kind: 'completions',
+                items,
+                selected,
+                width: views.current.get(frame.selected)?.bodyWidth() ?? 80,
+              })
             }
             picked={picked}
           />
@@ -805,8 +730,8 @@ function App() {
             file={(frame.buffers.find((b) => b.name === viewer.name) as BufferFrame).file}
             onClose={() => {
               viewerName.current = null
-              viewerDoc.current = null
               setViewer(null)
+              send({ kind: 'viewer', names: [] })
             }}
           />
         )}

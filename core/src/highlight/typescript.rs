@@ -474,6 +474,22 @@ fn is_name_char(c: char) -> bool {
     c.is_alphanumeric() || c == '_' || c == '$'
 }
 
+impl<'a> Ts<'a> {
+    /// 本文の `from..to` (文字の位置. 行の始まりから) だけを, 1 つの本文とみなしたもの (`Painter::region`).
+    fn region(&self, from: usize, to: usize) -> Ts<'a> {
+        let (text, p) = self.p.region(self.text, from, to);
+        Ts {
+            text,
+            p,
+            class: self.class[from..to].to_vec(),
+            run_end: self.run_end[from..to]
+                .iter()
+                .map(|&end| end.min(to) - from)
+                .collect(),
+        }
+    }
+}
+
 impl Ts<'_> {
     /// 文字数.
     fn len(&self) -> usize {
@@ -1254,7 +1270,7 @@ impl Ts<'_> {
 ///
 /// 範囲の並び (始まりの順. 重ならない. 行をまたがない. 続く同じ種類の範囲は, 1 つにする).
 pub(super) fn tokenize(text: &str) -> Vec<Span> {
-    tokenize_incremental(text, 0, None).0
+    tokenize_incremental(text, 0, None, None).0
 }
 
 /// 増分で再解析するための, 覚えておく結果 (構文 (コメント, 文字列, 正規表現のリテラル) の分だけ.
@@ -1284,6 +1300,7 @@ pub(super) fn tokenize_incremental(
     text: &str,
     dirty_from: usize,
     previous: Option<Incremental>,
+    ranges: Option<&[(usize, usize)]>,
 ) -> (Vec<Span>, Incremental) {
     let len = text.chars().count();
     let resume = previous
@@ -1323,7 +1340,16 @@ pub(super) fn tokenize_incremental(
         run_end: ts.run_end.clone(),
         safe_restarts,
     };
-    ts.rules();
+    match ranges {
+        None => ts.rules(),
+        Some(ranges) => {
+            for &(from, to) in ranges {
+                let mut region = ts.region(from, to);
+                region.rules();
+                ts.p.kinds[from..to].copy_from_slice(&region.p.kinds);
+            }
+        }
+    }
     (ts.p.spans(), stored)
 }
 

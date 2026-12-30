@@ -172,49 +172,6 @@ pub fn translate(pattern: &str, dialect: Dialect) -> Result<String, Error> {
     Ok(out)
 }
 
-/// Emacs の正規表現を, 画面の JavaScript (`u` の印) の書き方にします. 行ごとに合わせる前提です.
-///
-/// # Errors
-///
-/// 正規表現が誤っているとき.
-pub fn translate_js(pattern: &str, dialect: Dialect) -> Result<String, Error> {
-    let rust = translate(pattern, dialect)?
-        .replace("(?m:^)", "^")
-        .replace("(?m:$)", "$")
-        .replace("(?s:.)", r"[\s\S]");
-    let mut out = String::new();
-    let mut in_class = false;
-    let mut chars = rust.chars().peekable();
-    while let Some(c) = chars.next() {
-        match c {
-            // `translate` の結果は, `\\` の後に必ず 1 文字ある
-            '\\' => match chars.next().unwrap_or_default() {
-                'A' => out.push_str(r"(?<![\s\S])"),
-                'z' => out.push_str(r"(?![\s\S])"),
-                // `\x{...}` は `\u{...}`. 2 桁の `\x0c` は, そのまま
-                'x' if chars.peek() == Some(&'{') => out.push_str(r"\u"),
-                // `u` の印では, 記号でない文字の `\` は誤りになる
-                n @ ('#' | '&' | '~') => out.push(n),
-                '-' if !in_class => out.push('-'),
-                n => {
-                    out.push('\\');
-                    out.push(n);
-                }
-            },
-            '[' => {
-                in_class = true;
-                out.push(c);
-            }
-            ']' => {
-                in_class = false;
-                out.push(c);
-            }
-            other => out.push(other),
-        }
-    }
-    Ok(out)
-}
-
 /// 括弧の式 `[...]` を, Rust の書き方にします. `i` は `[` の次の位置.
 ///
 /// # Returns
@@ -355,18 +312,23 @@ impl Pattern {
 }
 
 impl Buffer {
-    /// 強調する範囲 (行の中の文字の位置. 行をまたぐ正規表現は, 行ごとに合う所だけ).
-    pub fn highlighted_spans(&self, line: usize) -> Vec<(usize, usize)> {
+    /// 強調する範囲 (行の中の文字の位置と, 強調の番号 (`highlights` の中). 行をまたぐ正規表現は, 行ごとに合う所だけ).
+    pub fn highlighted_spans(&self, line: usize) -> Vec<(usize, usize, usize)> {
         let text = self.line_text(line);
         let mut spans = Vec::new();
-        for h in self.highlights() {
+        for (i, h) in self.highlights().iter().enumerate() {
             let pattern = if h.js {
                 Pattern::from_rust(&h.regexp, h.fold)
             } else {
                 Pattern::new(&h.regexp, h.fold, self.dialect())
             };
             if let Ok(pattern) = pattern {
-                spans.extend(pattern.spans(&text, h.group));
+                spans.extend(
+                    pattern
+                        .spans(&text, h.group)
+                        .into_iter()
+                        .map(|(from, to)| (from, to, i)),
+                );
             }
         }
         spans

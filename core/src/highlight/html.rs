@@ -381,7 +381,7 @@ impl Html<'_> {
 ///
 /// 範囲の並び (始まりの順. 重ならない. 行をまたがない. 続く同じ種類の範囲は, 1 つにする).
 pub(super) fn tokenize(text: &str) -> Vec<Span> {
-    tokenize_incremental(text, 0, None).0
+    tokenize_incremental(text, 0, None, None).0
 }
 
 /// 増分で再解析するための, 覚えておく結果 (構文 (コメント, タグの中の文字列, `<script>` と `<style>` の範囲)
@@ -412,6 +412,7 @@ pub(super) fn tokenize_incremental(
     text: &str,
     dirty_from: usize,
     previous: Option<Incremental>,
+    ranges: Option<&[(usize, usize)]>,
 ) -> (Vec<Span>, Incremental) {
     let len = text.chars().count();
     let (resume, depth, reach) = previous
@@ -452,6 +453,7 @@ pub(super) fn tokenize_incremental(
         safe_restarts,
     };
     let n = html.p.chars.len();
+    let ranges = ranges.map_or_else(|| vec![(0, n)], <[_]>::to_vec);
     // `mhtml--submode-fontify-region`: 言語ごとの部分を, 行の単位で (部分の終わりは, 次の行の始めまで広げる), 順に塗る
     let mut at = 0;
     while at < n {
@@ -474,11 +476,20 @@ pub(super) fn tokenize_incremental(
                 .find(|&k| html.p.chars[k] == '\n')
                 .map_or(n, |k| k + 1);
         }
+        // 規則は, 範囲 (`ranges`) と重なる所だけに当てる. 埋め込みの言語は, 範囲の前から続くコメントなどを
+        // 正しく読むため, 範囲と重なれば, 部分の全体を読む
+        let overlaps = ranges.iter().map(|&(from, to)| (at.max(from), end.min(to)));
         match inside {
-            Some(region) => html.embedded_spans(region.language, at, end),
+            Some(region) => {
+                if overlaps.clone().any(|(from, to)| from < to) {
+                    html.embedded_spans(region.language, at, end);
+                }
+            }
             None => {
-                html.embedded_syntax(at, end);
-                html.rules(at, end);
+                for (from, to) in overlaps.filter(|(from, to)| from < to) {
+                    html.embedded_syntax(from, to);
+                    html.rules(from, to);
+                }
             }
         }
         at = end;

@@ -7,7 +7,13 @@
   "Non-nil means not to show the startup screen.")
 
 (define startup--screen-text
-  "Welcome to rseditor, an editor that works like Emacs.
+  " ____    ____    _____   ____    ___   _____    ___    ____
+|  _ \\  / ___|  | ____| |  _ \\  |_ _| |_   _|  / _ \\  |  _ \\
+| |_) | \\___ \\  |  _|   | | | |  | |    | |   | | | | | |_) |
+|  _ <   ___) | | |___  | |_| |  | |    | |   | |_| | |  _ <
+|_| \\_\\ |____/  |_____| |____/  |___|   |_|    \\___/  |_| \\_\\
+
+Welcome to rseditor, an editor that works like Emacs.
 
 C-x C-f  Open a file              C-x C-s  Save the buffer
 C-x C-c  Exit                     C-g      Quit the current command

@@ -11,7 +11,7 @@ export default defineConfig({
   resolve: {
     alias: { '@': '/src' },
   },
-  // エディタ (CodeMirror) で, 1 つのファイルが大きくなる (アプリの中から読むので, 分けない)
+  // 文書のビューア (markdown-it) とターミナル (xterm.js) で, 1 つのファイルが大きくなる (アプリの中から読むので, 分けない)
   build: { chunkSizeWarningLimit: 1000 },
   server: {
     port: 5173,

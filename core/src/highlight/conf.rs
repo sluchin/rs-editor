@@ -288,7 +288,7 @@ fn toml_booleans(painter: &mut Painter, from: usize) {
 ///
 /// 範囲の並び (始まりの順. 重ならない. 行をまたがない. 続く同じ種類の範囲は, 1 つにする).
 pub(super) fn tokenize(flavor: Flavor, text: &str) -> Vec<Span> {
-    tokenize_incremental(flavor, text, 0, None).0
+    tokenize_incremental(flavor, text, 0, None, None).0
 }
 
 /// 増分で, 次回のために覚えられる規則 (1 行の中だけで決まり, 行をまたぐ規則の塗り方に左右されない分)
@@ -342,6 +342,7 @@ pub(super) fn tokenize_incremental(
     text: &str,
     dirty_from: usize,
     previous: Option<Incremental>,
+    ranges: Option<&[(usize, usize)]>,
 ) -> (Vec<Span>, Incremental) {
     let len = text.chars().count();
     let resume = previous
@@ -366,6 +367,15 @@ pub(super) fn tokenize_incremental(
         kinds: painter.kinds.clone(),
         safe_restarts,
     };
-    paint_remaining_rules(flavor, &mut painter, text);
+    match ranges {
+        None => paint_remaining_rules(flavor, &mut painter, text),
+        Some(ranges) => {
+            for &(from, to) in ranges {
+                let (region, mut sub) = painter.region(text, from, to);
+                paint_remaining_rules(flavor, &mut sub, region);
+                painter.kinds[from..to].copy_from_slice(&sub.kinds);
+            }
+        }
+    }
     (painter.spans(), stored)
 }

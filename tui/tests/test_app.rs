@@ -137,12 +137,13 @@ fn test_kill_yank_and_undo() {
     assert_eq!(fx.text(), "abc\nxydef");
     fx.press("C-/");
     assert_eq!(fx.text(), "abc\nxy");
-    fx.press("C-/ C-/");
+    // 続けて入れた文字は, まとめて戻る
+    fx.press("C-/");
     assert_eq!(fx.text(), "abc\n");
     assert_eq!(fx.app.message(), "Undo");
     // 別のコマンドを挟むと, 最初から (戻したことも戻せる)
     fx.press("C-a C-/");
-    assert_eq!(fx.text(), "abc\nx");
+    assert_eq!(fx.text(), "abc\nxy");
 }
 
 #[test]
@@ -196,7 +197,7 @@ fn test_prefix_arguments() {
     assert_eq!(fx.point(), 0);
     // 前置引数のあいだに出すもの
     fx.press("C-u");
-    assert_eq!(fx.app.message(), "C-u 4-");
+    assert_eq!(fx.app.message(), "C-u-");
     assert_eq!(fx.app.eval("prefix-arg").unwrap(), "(4)");
     fx.press("-");
     assert_eq!(fx.app.message(), "C-u -");

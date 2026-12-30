@@ -382,7 +382,7 @@ pub fn minibuffer_edit(edit: LineRequest, inputs: State<'_, Inputs>) -> Option<L
 pub fn is_waiting_input(input: &Input) -> bool {
     matches!(
         input,
-        Input::Point { .. }
+        Input::Click { .. }
             | Input::Minibuffer { .. }
             | Input::SelectTab { .. }
             | Input::MoveTab { .. }

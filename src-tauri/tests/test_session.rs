@@ -78,15 +78,6 @@ impl Front for FakeFront {
 
     fn request(&self, op: &str, _args: Vec<Value>) -> Result<Value, rseditor_core::error::Error> {
         self.requests.lock().unwrap().push(op.to_string());
-        if op == "window-top-line" {
-            // 答えを並べていれば, それを返す (画面がまだ描いていないときの 0 など)
-            return Ok(self
-                .answers
-                .lock()
-                .unwrap()
-                .pop_front()
-                .unwrap_or(Value::Number(2.0)));
-        }
         if op.starts_with("read-") || op == "completing-read" {
             return self
                 .answers
@@ -141,39 +132,34 @@ fn test_keys_text_and_frames() {
         text: "日本".to_string(),
     });
     assert_eq!(text(&session), "a日本b");
-    // 前に送った本文の変更だけ
-    let frame = last(&front);
-    assert_eq!(frame.buffers[0].text, None);
-    assert_eq!(frame.buffers[0].changes[0].insert, "日本");
-    // 送り直す
+    // 本文は, 頼まれたバッファだけを送る. 送り直すときも
+    assert_eq!(last(&front).buffers[0].text, None);
+    session.handle(Input::Viewer {
+        names: vec!["*scratch*".to_string()],
+    });
+    assert_eq!(last(&front).buffers[0].text.as_deref(), Some("a日本b"));
+    key(&mut session, "C-f");
+    assert_eq!(last(&front).buffers[0].text, None);
     session.handle(Input::Redraw);
     assert_eq!(last(&front).buffers[0].text.as_deref(), Some("a日本b"));
     // クリックで, カーソルを動かす (知らないウィンドウは, 何もしない)
-    session.handle(Input::Point {
-        window: 1,
-        pos: 1,
-        anchor: None,
-    });
-    assert_eq!(session.host().editor().current_buffer().point(), 1);
-    session.handle(Input::Point {
-        window: 9,
-        pos: 0,
-        anchor: None,
-    });
-    assert_eq!(session.host().editor().current_buffer().point(), 1);
-    // ドラッグで選ぶと, 始めにマークを置く
-    session.handle(Input::Point {
-        window: 1,
-        pos: 3,
-        anchor: Some(1),
-    });
-    assert_eq!(last(&front).windows[0].mark, Some(1));
-    session.handle(Input::Point {
-        window: 1,
-        pos: 1,
-        anchor: Some(1),
-    });
-    assert_eq!(last(&front).windows[0].mark, None);
+    let click = |session: &mut Session<FakeFront>, window, column, anchor| {
+        session.handle(Input::Click {
+            window,
+            row: 0,
+            column,
+            anchor,
+            count: 1,
+        });
+        session.host().editor().current_buffer().point()
+    };
+    assert_eq!(click(&mut session, 1, 1, None), 1);
+    assert_eq!(click(&mut session, 9, 0, None), 1);
+    // ドラッグで選ぶと, 始めにマークを置く. 始めに戻すと, 外す
+    click(&mut session, 1, 3, Some((0, 1)));
+    assert_eq!(last(&front).windows[0].rows[0].region, [(1, 3)]);
+    click(&mut session, 1, 1, Some((0, 1)));
+    assert!(last(&front).windows[0].rows[0].region.is_empty());
     // コマンドを名前で動かす
     session.handle(Input::Command {
         name: "beginning-of-buffer".to_string(),
@@ -389,18 +375,14 @@ fn test_move_to_window_line() {
         heights: vec![(1, 10)],
     });
     let point = |session: &mut Session<FakeFront>| session.eval("(point)").unwrap();
-    // 一番上の行 (画面に聞く. ここでは 2) から数える
+    // 一番上の行 (核が決める. カーソルが最後の行なので, 21 行目) から数える
     assert_eq!(session.eval("(move-to-window-line 0)").unwrap(), "0");
-    assert_eq!(point(&mut session), "15");
+    assert_eq!(point(&mut session), "159");
     assert_eq!(session.eval("(move-to-window-line -1)").unwrap(), "9");
-    assert_eq!(point(&mut session), "79");
+    assert_eq!(point(&mut session), "231");
     session.eval("(move-to-window-line)").unwrap();
-    assert_eq!(point(&mut session), "50");
-    assert!(front
-        .requests
-        .lock()
-        .unwrap()
-        .contains(&"window-top-line".to_string()));
+    assert_eq!(point(&mut session), "199");
+    assert!(front.requests.lock().unwrap().is_empty());
 }
 
 #[test]
@@ -452,7 +434,10 @@ fn test_init_file_and_run() {
     .unwrap();
     let frames = front.frames.lock().unwrap();
     assert_eq!(frames.len(), 2);
-    assert!(frames[1].buffers[0].changes[0].insert == "x");
+    assert!(frames[1].windows[0]
+        .rows
+        .iter()
+        .any(|row| row.text.contains('x')));
     // 前のセッションのバッファを戻せなければ, 知らせる
     let home = tempfile::tempdir().unwrap();
     std::fs::write(home.path().join(".rseditor.desktop"), "(").unwrap();
@@ -882,6 +867,135 @@ fn test_tabs_are_moved_by_number_and_the_current_tab_follows() {
 }
 
 #[test]
+fn test_screen_view_sends_rows_and_handles_clicks_scrolls_and_recenter() {
+    let (mut session, front) = setup();
+    let text: String = (0..100).map(|i| format!("line {i}\n")).collect();
+    {
+        let mut editor = session.host().editor();
+        editor.current_buffer_mut().load(&text);
+    }
+    // 自前の表示を使うと知らせ, 窓の行と桁の数を送ると, 見えている行が届く
+    session.handle(Input::Resize {
+        heights: vec![(1, 10)],
+    });
+    session.handle(Input::Widths {
+        widths: vec![(1, 40)],
+    });
+    let window = |front: &FakeFront| last(front).windows[0].clone();
+    assert_eq!(window(&front).rows.len(), 10);
+    assert_eq!(window(&front).rows[0].text, "line 0");
+    // クリックとドラッグ (知らないウィンドウは, 何もしない)
+    session.handle(Input::Click {
+        window: 1,
+        row: 2,
+        column: 3,
+        anchor: None,
+        count: 1,
+    });
+    assert_eq!(session.host().editor().current_buffer().point(), 17);
+    session.handle(Input::Click {
+        window: 1,
+        row: 3,
+        column: 1,
+        anchor: Some((2, 3)),
+        count: 1,
+    });
+    assert_eq!(window(&front).rows[2].region, [(3, 6)]);
+    session.handle(Input::Click {
+        window: 9,
+        row: 0,
+        column: 0,
+        anchor: None,
+        count: 1,
+    });
+    assert_eq!(session.host().editor().current_buffer().point(), 22);
+    // ダブルクリックで語を, トリプルクリックで行 (改行を含む) を選ぶ
+    let click = |session: &mut rseditor::session::Session<FakeFront>, count| {
+        session.handle(Input::Click {
+            window: 1,
+            row: 4,
+            column: 1,
+            anchor: None,
+            count,
+        });
+        let editor = session.host().editor();
+        let buffer = editor.current_buffer();
+        (buffer.mark(), buffer.point(), buffer.mark_active())
+    };
+    assert_eq!(click(&mut session, 2), (Some(28), 32, true));
+    assert_eq!(click(&mut session, 3), (Some(28), 35, true));
+    // ホイールで下へ. カーソルは, 見えている行へ動く
+    session.handle(Input::Scroll {
+        window: 1,
+        lines: 30,
+    });
+    assert_eq!(window(&front).top_line, 30);
+    // recenter と move-to-window-line は, 核が持つ一番上の行で動く
+    session.eval("(recenter 0)").unwrap();
+    session.handle(Input::Redraw);
+    assert_eq!(window(&front).top_line, 30);
+    session.eval("(recenter)").unwrap();
+    session.handle(Input::Redraw);
+    assert_eq!(window(&front).top_line, 25);
+    session.eval("(move-to-window-line 0)").unwrap();
+    let editor = session.host().editor();
+    let buffer = editor.current_buffer();
+    assert_eq!(buffer.line_of_position(buffer.point()), 25);
+}
+
+#[test]
+fn test_scroll_up_and_down_move_the_view() {
+    let (mut session, front) = setup();
+    let text: String = (0..100).map(|i| format!("line {i}\n")).collect();
+    session.host().editor().current_buffer_mut().load(&text);
+    let line = |session: &rseditor::session::Session<FakeFront>| {
+        let editor = session.host().editor();
+        let buffer = editor.current_buffer();
+        buffer.line_of_position(buffer.point())
+    };
+    session.handle(Input::Resize {
+        heights: vec![(1, 10)],
+    });
+    // 一番上の行を動かし, カーソルは窓の中に入れる. 本文の終わりが見えていれば, エラー
+    session.eval("(scroll-up)").unwrap();
+    session.handle(Input::Redraw);
+    assert_eq!(last(&front).windows[0].top_line, 8);
+    assert_eq!(line(&session), 8);
+    session.eval("(scroll-down 3)").unwrap();
+    session.handle(Input::Redraw);
+    assert_eq!(last(&front).windows[0].top_line, 5);
+    assert_eq!(line(&session), 8);
+    session.eval("(goto-char (point-max))").unwrap();
+    assert!(session.eval("(scroll-up)").is_err());
+}
+
+#[test]
+fn test_viewport_limits_the_rule_colors_to_the_shown_lines() {
+    let (mut session, _front) = setup();
+    let text: String = (0..200).map(|i| format!("const a{i} = 1;\n")).collect();
+    {
+        let mut editor = session.host().editor();
+        let buffer = editor.current_buffer_mut();
+        buffer.load(&text);
+        buffer.set_mode_name("js-mode");
+    }
+    let keywords = |session: &mut rseditor::session::Session<FakeFront>| {
+        let editor = session.host().editor();
+        let spans = editor.current_buffer().token_spans();
+        spans
+            .iter()
+            .filter(|s| s.kind == rseditor_core::highlight::TokenKind::Keyword)
+            .count()
+    };
+    assert_eq!(keywords(&mut session), 200);
+    // 描くと, 見えている行 (と前後の余裕の行) だけに, 規則の色を付ける
+    session.handle(Input::Resize {
+        heights: vec![(1, 10)],
+    });
+    assert!(keywords(&mut session) < 200);
+}
+
+#[test]
 fn test_tabs_and_windows_are_handled_while_the_minibuffer_waits_for_an_answer() {
     let (mut session, front) = setup();
     key(&mut session, "C-x t 2");
@@ -890,10 +1004,12 @@ fn test_tabs_and_windows_are_handled_while_the_minibuffer_waits_for_an_answer() 
     // 答えを待つ間に、タブを選ぶ・動かす・閉じる・作る、ウィンドウを押す、効かない操作 (範囲の外) が届く
     *front.waiting.lock().unwrap() = vec![
         Input::SelectTab { number: 1 },
-        Input::Point {
-            window: 0,
-            pos: 3,
+        Input::Click {
+            window: 9,
+            row: 0,
+            column: 0,
             anchor: None,
+            count: 1,
         },
         Input::MoveTab { from: 1, to: 2 },
         Input::CloseTab { number: 9 },
@@ -1087,7 +1203,7 @@ fn test_completions_input_defaults_the_width_and_the_selection() {
 
 #[test]
 fn test_the_selected_completion_is_highlighted_with_a_javascript_regexp() {
-    let (mut session, front) = setup();
+    let (mut session, _front) = setup();
     session.handle(Input::Redraw);
     let items: Vec<String> = [
         "kill-line",
@@ -1105,14 +1221,10 @@ fn test_the_selected_completion_is_highlighted_with_a_javascript_regexp() {
             selected,
             width: 80,
         });
-        let frame = last(&front);
-        let buffer = frame
-            .buffers
-            .iter()
-            .find(|b| b.name == "*Completions*")
-            .unwrap();
+        let editor = session.host().editor();
+        let buffer = editor.get_buffer("*Completions*").unwrap();
         buffer
-            .highlights
+            .highlights()
             .iter()
             .map(|h| (h.regexp.clone(), h.face.clone(), h.group))
             .collect::<Vec<_>>()
@@ -1160,9 +1272,7 @@ fn test_auto_revert_reads_the_changed_file_and_draws() {
     session.auto_revert();
     let frame = last(&front);
     assert_eq!(frame.message, "Reverting buffer `a.txt'.");
-    let buffer = frame.buffers.iter().find(|b| b.name == "a.txt").unwrap();
-    // 本文は, 変更 (`changes`) か, 全体 (`text`) で送る
-    assert!(format!("{:?} {:?}", buffer.text, buffer.changes).contains("new"));
+    assert_eq!(frame.windows[0].rows[0].text, "new");
     // 変わっていなければ, 描かない (`auto-revert-interval` の間も, 見ない)
     let count = front.frames.lock().unwrap().len();
     session.auto_revert();
@@ -1175,10 +1285,12 @@ fn test_a_click_while_the_minibuffer_waits_moves_point() {
     session.handle(Input::Text {
         text: "hello".to_string(),
     });
-    *front.waiting.lock().unwrap() = vec![Input::Point {
+    *front.waiting.lock().unwrap() = vec![Input::Click {
         window: 1,
-        pos: 2,
+        row: 0,
+        column: 2,
         anchor: None,
+        count: 1,
     }];
     front
         .answers
@@ -1219,13 +1331,14 @@ fn test_string_rectangle_previews_what_is_typed() {
     let before = front.frames.lock().unwrap().len();
     key(&mut session, "C-x r t");
     let frames = front.frames.lock().unwrap()[before..].to_vec();
-    assert!(frames.iter().any(|frame| frame.buffers.iter().any(|b| b
-        .previews
-        .iter()
-        .any(|p| p.text == "X\"\\" && p.to == p.from + 2))));
+    // カーソルの行
+    let row = |frame: &Frame| {
+        let window = &frame.windows[0];
+        window.rows[window.cursor.unwrap().0].text.clone()
+    };
+    assert!(frames.iter().any(|frame| row(frame) == "X\"\\cd"));
     // 答えた後は, 置き換えを残さない
-    let last = last(&front);
-    assert!(last.buffers.iter().all(|b| b.previews.is_empty()));
+    assert_eq!(row(&last(&front)), "XYZcd");
     // 答えた後に届いた入力は, 捨てる
     session.handle(Input::Minibuffer {
         input: "late".to_string(),
@@ -1277,7 +1390,7 @@ fn test_frames_are_windows_of_the_screen() {
     assert!(settled <= count + 1);
     from_frame(&mut session, "F2", Input::Redraw);
     let (_, frame) = front.others.lock().unwrap().last().unwrap().clone();
-    assert!(frame.buffers.iter().any(|b| b.text.is_some()));
+    assert!(!frame.windows[0].rows.is_empty());
 
     // 閉じる. 閉じた後に届いた入力は, 捨てる
     from_frame(&mut session, "F2", Input::CloseWindow);
@@ -1351,8 +1464,8 @@ fn test_requests_to_the_server_are_drawn_and_a_daemon_hides_its_last_window() {
     let shown = |text: &str| {
         for _ in 0..1000 {
             let frames = front.frames.lock().unwrap();
-            let bodies = frames.iter().flat_map(|f| f.buffers.iter());
-            if format!("{:?}", bodies.collect::<Vec<_>>()).contains(text) {
+            let rows = frames.iter().flat_map(|f| f.windows.iter());
+            if format!("{:?}", rows.collect::<Vec<_>>()).contains(text) {
                 return true;
             }
             drop(frames);
@@ -1423,4 +1536,40 @@ fn test_term_takes_composed_text_and_answers_the_program() {
     });
     wait(&mut session, "ok-3");
     session.eval("(kill-buffer \"*terminal*\")").unwrap();
+}
+
+#[test]
+fn test_a_click_splits_the_typed_characters_for_undo() {
+    let (mut session, _front) = setup();
+    session.handle(Input::Resize {
+        heights: vec![(1, 10)],
+    });
+    session.handle(Input::Widths {
+        widths: vec![(1, 40)],
+    });
+    let key = |session: &mut rseditor::session::Session<FakeFront>, key: &str| {
+        session.handle(Input::Key {
+            key: key.to_string(),
+        });
+    };
+    session.eval("(erase-buffer)").unwrap();
+    key(&mut session, "a");
+    key(&mut session, "b");
+    // クリックの前と後に入れた文字は, 別々に戻す
+    session.handle(Input::Click {
+        window: 1,
+        row: 0,
+        column: 0,
+        anchor: None,
+        count: 1,
+    });
+    key(&mut session, "c");
+    key(&mut session, "d");
+    let text = |session: &rseditor::session::Session<FakeFront>| {
+        session.host().editor().current_buffer().text()
+    };
+    assert_eq!(text(&session), "cdab");
+    key(&mut session, "C-x");
+    key(&mut session, "u");
+    assert_eq!(text(&session), "ab");
 }

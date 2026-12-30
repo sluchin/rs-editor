@@ -239,7 +239,7 @@ impl CState {
 }
 
 /// 字句に分けます (増分). 本文の `dirty_from` より手前が前回 (`previous`) と変わっていなければ,
-/// そこまでは前回の結果を使い回し, そこから先だけ読み直します. まだ増分に対応していない言語は, 全体を読み直します.
+/// そこまでは前回の結果を使い回し, そこから先だけ読み直します.
 ///
 /// # Arguments
 ///
@@ -247,6 +247,11 @@ impl CState {
 /// * `text` - 本文.
 /// * `dirty_from` - 前回から書き換えた, 一番手前の位置 (文字の位置).
 /// * `previous` - 前回の結果 (同じ言語のときだけ渡す. 使い回せる分は, 中身を動かして使う).
+/// * `ranges` - 正規表現の規則を当てる範囲 (文字の位置. 行の始まりから行の始まりか本文の終わりまで.
+///   始まりの順で, 重ならない). `None` なら, 本文の全体. 範囲の外は, 構文 (コメントと文字列など) の色だけに
+///   なります. 規則を範囲の本文だけに当てるので, 改行をまたいで当たる規則が範囲の端にかかると,
+///   全体に当てた色と違うことがあります (Emacs が, 範囲を決めて font-lock を当てるのと同じ).
+///   C, C++, Scheme, Emacs Lisp は, 速いので, 範囲によらず全体に当てます.
 ///
 /// # Returns
 ///
@@ -256,6 +261,7 @@ pub fn tokenize_incremental(
     text: &str,
     dirty_from: usize,
     previous: Option<Incremental>,
+    ranges: Option<&[(usize, usize)]>,
 ) -> (Vec<Span>, Incremental) {
     match language {
         Language::C | Language::Cpp => {
@@ -290,7 +296,8 @@ pub fn tokenize_incremental(
                 Some(Incremental::Conf(state)) => Some(state),
                 _ => None,
             };
-            let (spans, state) = conf::tokenize_incremental(flavor, text, dirty_from, previous);
+            let (spans, state) =
+                conf::tokenize_incremental(flavor, text, dirty_from, previous, ranges);
             (spans, Incremental::Conf(state))
         }
         Language::Css => {
@@ -298,7 +305,7 @@ pub fn tokenize_incremental(
                 Some(Incremental::Css(state)) => Some(state),
                 _ => None,
             };
-            let (spans, state) = css::tokenize_incremental(text, dirty_from, previous);
+            let (spans, state) = css::tokenize_incremental(text, dirty_from, previous, ranges);
             (spans, Incremental::Css(state))
         }
         Language::Rust => {
@@ -306,7 +313,7 @@ pub fn tokenize_incremental(
                 Some(Incremental::Rust(state)) => Some(state),
                 _ => None,
             };
-            let (spans, state) = rust::tokenize_incremental(text, dirty_from, previous);
+            let (spans, state) = rust::tokenize_incremental(text, dirty_from, previous, ranges);
             (spans, Incremental::Rust(state))
         }
         Language::JavaScript | Language::Json => {
@@ -319,7 +326,8 @@ pub fn tokenize_incremental(
                 Some(Incremental::Js(state)) => Some(state),
                 _ => None,
             };
-            let (spans, state) = js::tokenize_incremental(flavor, text, dirty_from, previous);
+            let (spans, state) =
+                js::tokenize_incremental(flavor, text, dirty_from, previous, ranges);
             (spans, Incremental::Js(state))
         }
         Language::TypeScript => {
@@ -327,7 +335,8 @@ pub fn tokenize_incremental(
                 Some(Incremental::TypeScript(state)) => Some(state),
                 _ => None,
             };
-            let (spans, state) = typescript::tokenize_incremental(text, dirty_from, previous);
+            let (spans, state) =
+                typescript::tokenize_incremental(text, dirty_from, previous, ranges);
             (spans, Incremental::TypeScript(state))
         }
         Language::Html => {
@@ -335,7 +344,7 @@ pub fn tokenize_incremental(
                 Some(Incremental::Html(state)) => Some(state),
                 _ => None,
             };
-            let (spans, state) = html::tokenize_incremental(text, dirty_from, previous);
+            let (spans, state) = html::tokenize_incremental(text, dirty_from, previous, ranges);
             (spans, Incremental::Html(state))
         }
     }

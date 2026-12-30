@@ -61,16 +61,14 @@ fn test_ranges_merge_split_and_move_with_edits() {
     assert_eq!(b.line_start_position(0), 0);
 }
 
-fn eval_with(core_folding: bool, code: &str) -> Result<String, String> {
+fn eval_with(code: &str) -> Result<String, String> {
     struct Ui;
     impl Host for Ui {
         fn call(&self, op: &str, _args: Vec<Value>) -> Result<Value, rseditor_core::error::Error> {
             Err(format!("ui: {op}").into())
         }
     }
-    let mut editor = Editor::new();
-    editor.core_folding = core_folding;
-    let host = EditorHost::new(editor, Ui);
+    let host = EditorHost::new(Editor::new(), Ui);
     rseditor_core::scheme::loadup::evaluator()
         .eval_with(code, &host)
         .map(|out| out.lines().last().unwrap_or("").to_string())
@@ -85,18 +83,15 @@ fn test_the_text_property_procedures() {
                                    (get-text-property 4 'face)))
                    (remove-text-properties 3 6 '(invisible nil))
                    (list a (invisible-p 4))";
-    assert_eq!(eval_with(true, program).unwrap(), "((#t #f #t #f) #f)");
+    assert_eq!(eval_with(program).unwrap(), "((#t #f #t #f) #f)");
 }
 
 #[test]
-fn test_outline_procedures_are_the_editors_when_the_screen_does_not_fold() {
+fn test_outline_procedures_are_the_editors() {
     let program = "(insert \"abcdefghij\")
                    (outline-flag-region 3 6 #t)
                    (define a (list (outline-invisible-p 4) (outline-invisible-p 7) (outline-invisible-p)))
                    (outline-flag-region 6 3 #f)
                    (list a (outline-invisible-p 4))";
-    assert_eq!(eval_with(true, program).unwrap(), "((#t #f #f) #f)");
-    // 画面が受け持つなら, 画面に頼む (ここでは頼む先が無い)
-    let err = eval_with(false, "(outline-flag-region 1 2 #t)").unwrap_err();
-    assert!(err.contains("ui: outline-flag-region"), "{err}");
+    assert_eq!(eval_with(program).unwrap(), "((#t #f #f) #f)");
 }
