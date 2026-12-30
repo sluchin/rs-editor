@@ -123,3 +123,37 @@ fn test_no_desktop_and_commands() {
         "{message}"
     );
 }
+
+/// ウィンドウの分け方と, それぞれのバッファ.
+const WINDOWS: &str = "(window-state-get)";
+
+#[test]
+fn test_save_and_restore_the_windows() {
+    let home = tempfile::tempdir().unwrap();
+    let work = tempfile::tempdir().unwrap();
+    let one = work.path().join("one.txt");
+    std::fs::write(&one, "first file\n").unwrap();
+
+    let mut fx = Fixture::sized(30, 200, &[one.display().to_string()]).unwrap();
+    use_directory(&mut fx, home.path());
+    fx.press("C-x 2 C-x o C-x 3");
+    fx.app.eval("(switch-to-buffer \"*scratch*\")").unwrap();
+    let before = fx.app.eval(WINDOWS).unwrap();
+    fx.app.eval("(desktop-save user-emacs-directory)").unwrap();
+
+    let mut fx = Fixture::sized(30, 200, &[]).unwrap();
+    use_directory(&mut fx, home.path());
+    fx.app.eval("(desktop-read)").unwrap();
+    assert_eq!(fx.app.eval(WINDOWS).unwrap(), before);
+    // 無いバッファのウィンドウは, 今のバッファを出す
+    fx.app
+        .eval("(window-state-put '(right 0.5 (window \"none\" #f) (window \"*scratch*\" #t)))")
+        .unwrap();
+    assert_eq!(fx.app.eval("(length (window-screen-list))").unwrap(), "2");
+    for invalid in ["1", "'(window)", "'(left 0.5 1 2)"] {
+        assert!(fx
+            .app
+            .eval(&format!("(window-state-put {invalid})"))
+            .is_err());
+    }
+}

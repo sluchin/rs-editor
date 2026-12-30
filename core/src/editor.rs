@@ -699,6 +699,45 @@ impl Editor {
         self.display_created.retain(|window, _| *window == selected);
     }
 
+    /// 次に作るウィンドウの番号を取ります.
+    pub fn new_window_id(&mut self) -> usize {
+        self.next_window += 1;
+        self.next_window - 1
+    }
+
+    /// ウィンドウの分け方を, 保存しておいたもの (`window-state-get`) に替えます.
+    ///
+    /// # Arguments
+    ///
+    /// * `layout` - 分け方 (番号は, `new_window_id` で取ったもの).
+    /// * `buffers` - ウィンドウごとのバッファの名前 (無いバッファは, 今のバッファにする).
+    /// * `selected` - 選ぶウィンドウ.
+    ///
+    /// # Errors
+    ///
+    /// 選ぶウィンドウが, `buffers` に無いとき.
+    pub fn set_layout(
+        &mut self,
+        layout: Layout,
+        mut buffers: BTreeMap<usize, String>,
+        selected: usize,
+    ) -> Result<(), String> {
+        for name in buffers.values_mut() {
+            if self.get_buffer(name).is_none() {
+                *name = self.current.clone();
+            }
+        }
+        self.delete_other_windows();
+        self.layout = layout;
+        self.window_buffers = buffers;
+        self.window_prev.clear();
+        self.window_next.clear();
+        self.window_hscroll.clear();
+        self.display_created.clear();
+        self.dedicated.clear();
+        self.select_window(selected)
+    }
+
     /// 画面の大きさ (行, 桁) を知らせます. 窓の大きさを, 行と桁で数えるのに使う.
     pub fn set_screen_size(&mut self, rows: usize, cols: usize) {
         self.screen = (rows, cols);

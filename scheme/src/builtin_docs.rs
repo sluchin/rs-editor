@@ -318,6 +318,8 @@ LAZY true: the text is read-only after the first change of its line (the change 
     ("window-resize", "Resize WINDOW vertically by DELTA lines.\n\n(window-resize window delta [horizontal])\n\nUnlike Emacs, the arguments IGNORE, PIXELWISE are not supported."),
     ("window-screen-list", "Return the list of the windows in the order of the screen, from the top and left.\nInternal helper of `window-list'.\n\n(window-screen-list)"),
     ("window-show-history-buffer", "Show the buffer NAME in WINDOW from its history, without changing the order of `buffer-list'.\nFORWARD true takes it from the next buffers, otherwise from the previous ones; the buffer shown before goes to the other list.\n\n(window-show-history-buffer WINDOW NAME FORWARD)"),
+    ("window-state-get", "Return how the frame is split into windows, to give to `window-state-put'.\nA window is (window BUFFER-NAME SELECTED), and a split is (below RATIO UPPER LOWER) or\n(right RATIO LEFT RIGHT), where RATIO is the part of the upper or left one.\n\n(window-state-get)"),
+    ("window-state-put", "Split the frame into windows as STATE, a value of `window-state-get', says.\nA window whose buffer no longer exists shows the current buffer.\n\n(window-state-put STATE)"),
     ("window-total-height", "Return the height of window WINDOW in lines.\n\n(window-total-height [window])\n\nUnlike Emacs, the argument ROUND is not supported."),
     ("window-total-width", "Return the total width of window WINDOW in columns.\n\n(window-total-width [window])\n\nUnlike Emacs, the argument ROUND is not supported."),
     ("write-file-string", "Write STRING to the file FILENAME.\n\n(write-file-string FILENAME STRING)"),

@@ -27,7 +27,7 @@ use crate::sexp::{
 use crate::spell::SpellWord;
 use crate::sync::LockExt;
 use crate::syntax::{class_of_designator, syntax_of, Class, Dialect, Source};
-use crate::window::Direction;
+use crate::window::{Direction, Layout};
 use crate::word::forward_word;
 use crate::{comment, fill, replace};
 
@@ -994,6 +994,16 @@ impl<U: Host> EditorHost<U> {
                 Value::Nil
             }
             "current-window-configuration" => Value::Number(ed.save_window_configuration() as f64),
+            "window-state-get" => window_state(ed, ed.layout()),
+            "window-state-put" => {
+                let mut buffers = std::collections::BTreeMap::new();
+                let mut selected = None;
+                let state = args.first().cloned().unwrap_or(Value::Nil);
+                let layout = window_layout(ed, &state, &mut buffers, &mut selected)?;
+                let selected = selected.unwrap_or_else(|| layout.window_ids()[0]);
+                ed.set_layout(layout, buffers, selected)?;
+                Value::Nil
+            }
             "set-window-configuration" => {
                 ed.restore_window_configuration(int(op, args, 0)?.max(0) as usize)?;
                 nil()
@@ -2617,4 +2627,76 @@ fn acp_event(event: acp::Event) -> Value {
     let mut items = vec![Value::String(kind.to_string())];
     items.extend(args);
     Value::List(items.into())
+}
+
+/// ウィンドウの分け方を, Lisp の値にします. ウィンドウは `(window バッファの名前 選んでいるか)`, 分けた所は
+/// `(below|right 割合 上か左 下か右)`.
+fn window_state(ed: &Editor, layout: &Layout) -> Value {
+    let list = |items: Vec<Value>| Value::List(items.into());
+    match layout {
+        Layout::Window(id) => list(vec![
+            Value::Symbol("window".to_string()),
+            Value::String(ed.window_buffer(*id).unwrap_or_default().to_string()),
+            Value::Boolean(*id == ed.selected_window()),
+        ]),
+        Layout::Split {
+            direction,
+            ratio,
+            first,
+            second,
+        } => list(vec![
+            Value::Symbol(
+                match direction {
+                    Direction::Below => "below",
+                    Direction::Right => "right",
+                }
+                .to_string(),
+            ),
+            Value::Number(*ratio),
+            window_state(ed, first),
+            window_state(ed, second),
+        ]),
+    }
+}
+
+/// `window_state` の値から, ウィンドウの分け方を作ります.
+fn window_layout(
+    ed: &mut Editor,
+    state: &Value,
+    buffers: &mut std::collections::BTreeMap<usize, String>,
+    selected: &mut Option<usize>,
+) -> Result<Layout, String> {
+    let invalid = || "Invalid window state".to_string();
+    let Value::List(items) = state else {
+        return Err(invalid());
+    };
+    let items: Vec<Value> = items.iter().cloned().collect();
+    match items.as_slice() {
+        [Value::Symbol(kind), Value::String(name), current] if kind == "window" => {
+            let id = ed.new_window_id();
+            buffers.insert(id, name.to_string());
+            // 保存して読み直すと, 真偽値は記号 `t` と `nil` になる
+            if matches!(current, Value::Boolean(true))
+                || matches!(current, Value::Symbol(s) if s == "t")
+            {
+                *selected = Some(id);
+            }
+            Ok(Layout::Window(id))
+        }
+        [Value::Symbol(kind), Value::Number(ratio), first, second]
+            if kind == "below" || kind == "right" =>
+        {
+            Ok(Layout::Split {
+                direction: if kind == "below" {
+                    Direction::Below
+                } else {
+                    Direction::Right
+                },
+                ratio: ratio.clamp(0.05, 0.95),
+                first: Box::new(window_layout(ed, first, buffers, selected)?),
+                second: Box::new(window_layout(ed, second, buffers, selected)?),
+            })
+        }
+        _ => Err(invalid()),
+    }
 }

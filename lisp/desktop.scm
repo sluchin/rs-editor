@@ -1,7 +1,7 @@
 ;;; desktop.scm --- save the status of the editor between sessions -*- scheme -*-
 
 ;; Emacs の desktop.el に当たるもの (`desktop-save-mode`, `desktop-save`, `desktop-read`, `desktop-clear`, `desktop-remove`).
-;; 保存するのは, ファイルと Dired のバッファ, ポイントの位置, 選んでいたバッファ.
+;; 保存するのは, ファイルと Dired のバッファ, ポイントの位置, 選んでいたバッファ, ウィンドウの分け方.
 ;; 保存する内容は Scheme のデータで, `read` で読む (Emacs のように, 評価はしない).
 
 (define desktop-base-file-name ".rseditor.desktop"
@@ -38,11 +38,24 @@ ARGS is optionally that argument."
          (file (if dired (cadr dired) (buffer-file-name name))))
     (and file (list file (with-current-buffer name (point))))))
 
+(define (desktop--window-map state f)
+  "Return the window state STATE with the buffer name of each window replaced by (F name)."
+  (if (eq? (car state) 'window)
+      (list 'window (f (cadr state)) (caddr state))
+      (list (car state) (cadr state)
+            (desktop--window-map (caddr state) f)
+            (desktop--window-map (list-ref state 3) f))))
+
 (define (desktop--data)
-  "Return what is saved: the current file and the list of (FILE POSITION)."
+  "Return what is saved: the current file, the list of (FILE POSITION) and the windows.
+A window of a buffer visiting a file is saved with the name of the file."
   (let ((current (desktop--entry (buffer-name))))
     (list (and current (car current))
-          (filter (lambda (entry) entry) (map desktop--entry (buffer-list))))))
+          (filter (lambda (entry) entry) (map desktop--entry (buffer-list)))
+          (desktop--window-map (window-state-get)
+                               (lambda (name)
+                                 (let ((entry (desktop--entry name)))
+                                   (if entry (car entry) name)))))))
 
 (define-command (desktop-save . args)
   "Save the state of the editor in a desktop file in directory DIRNAME.
@@ -93,6 +106,8 @@ ARGS is optionally the directory."
         (message "No desktop file.")
         (let* ((data (read (read-file-string file)))
                (current (car data))
+               (windows (if (pair? (cddr data)) (caddr data) #f))
+               (buffers '())
                (restored 0)
                (failed 0)
                (selected #f))
@@ -100,10 +115,17 @@ ARGS is optionally the directory."
                       (let ((buffer (desktop--restore-file entry)))
                         (cond (buffer
                                (set! restored (+ restored 1))
+                               (set! buffers (cons (list (car entry) buffer) buffers))
                                (when (equal? (car entry) current) (set! selected buffer)))
                               (else (set! failed (+ failed 1))))))
                     (cadr data))
           (when selected (switch-to-buffer selected))
+          (when windows
+            (window-state-put
+             (desktop--window-map windows
+                                  (lambda (saved)
+                                    (let ((found (assoc saved buffers)))
+                                      (if found (cadr found) saved))))))
           (set! desktop-dirname dir)
           (desktop--report restored failed)))))
 

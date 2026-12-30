@@ -450,7 +450,7 @@
 - [x] `C-x $` (set-selective-display): 端末版と画面版で、深く字下げした行を出さない。画面版は `truncate-lines` も反映し、切らない設定なら長い行を折り返す。コマンドは、Emacs と同じく、そのバッファだけの設定を変える (初期設定ファイルの `(set! truncate-lines #t)` は、全体の既定になる)。Lisp の変数 `truncate-lines`、`selective-display` を読むと、バッファの値があればその値になる。
 - [x] `C-x 4 a` (add-change-log-entry-other-window)。項目は ChangeLog の先頭に足す。
 - [x] 2 段の表示 (`C-x 6 ...`)。違い: 対応はバッファの名前で覚える。同時のスクロール、`fill-column` の変更、専用のモードラインは無い。
-- [x] `desktop-save-mode`、`desktop-save`、`desktop-read`、`desktop-remove`、`desktop-clear` (`lisp/desktop.scm`)。開いていたファイルと Dired、位置、選んでいたバッファを `~/.rseditor.d/.rseditor.desktop` に保存する。Emacs と違い、ウィンドウの分け方、マイナーモード、履歴などの変数は保存せず、アイドル時の自動保存とデスクトップの錠は無い。ディレクトリは聞かず、`user-emacs-directory` を使う。
+- [x] `desktop-save-mode`、`desktop-save`、`desktop-read`、`desktop-remove`、`desktop-clear` (`lisp/desktop.scm`)。開いていたファイルと Dired、位置、選んでいたバッファ、ウィンドウの分け方を `~/.rseditor.d/.rseditor.desktop` に保存する。Emacs と違い、ほかのフレーム、マイナーモード、履歴などの変数は保存せず、アイドル時の自動保存とデスクトップの錠は無い。ディレクトリは聞かず、`user-emacs-directory` を使う。
 
 ## dotfiles/.emacs.el の global-map の関数
 
