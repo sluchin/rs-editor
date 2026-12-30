@@ -5,6 +5,7 @@
 //! エディタの状態 ([`editor`]. バッファの一覧, ウィンドウ, 前置引数), キーの割り当て ([`keymap`]) と
 //! コマンドループ ([`command_loop`]. キーを引いてコマンドを動かす. 画面とターミナルで共通) を受け持ちます.
 
+pub mod acp;
 pub mod buffer;
 pub mod casefiddle;
 pub mod client;

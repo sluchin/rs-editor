@@ -321,6 +321,10 @@ Emacs との違いは、次のとおりです。
 | `C-x 6 d` | 2C-dissociate | 2 段の対応を解く |
 | `C-x 8 RET` | insert-char | 文字を Unicode の名前か番号で入れる |
 | `C-x 8 e e` / `C-x 8 e r` | emoji-insert / emoji-recent | 絵文字を名前で入れる (後者は最近使ったもの) |
+| `C-x * *` / `C-x * c` | calc | 電卓 (RPN のスタックと、`'` の式の入力) |
+| `C-x * q` | quick-calc | 式を 1 つ計算する |
+| `C-x m` / `C-x 4 m` | compose-mail / compose-mail-other-window | メールを書く (`C-c C-c` で送信、`C-c C-k` で破棄) |
+| `M-s M-w` | eww-search-words | リージョンか入力した語を eww で検索する |
 | `C-x %` | goto-matching-paren | 括弧の対へ移る (括弧が無ければ `%` を入れる) |
 | `C-RET` | cua-set-rectangle-mark | 矩形の選択を始める |
 | `F7` / `S-F7` | point-undo / point-redo | 前のポイントの位置へ戻る、進む |
@@ -800,6 +804,34 @@ line mode では、出力は書き換えられません。末尾の行をバッ�
 | :--- | :--- | :--- |
 | `RET` | term-send-input | 入力した行を送る |
 | `M-p` / `M-n` | term-previous-input / term-next-input | 入力の履歴をたどる |
+
+## エージェント (`M-x agent-shell`)
+
+コーディングエージェントと、バッファ `Claude @ プロジェクト名` でやり取りします。準備と使い方は [エージェントのマニュアル](agent.md) にあります。
+
+| キー | コマンド | 説明 |
+| :--- | :--- | :--- |
+| `RET` | agent-shell-submit | 入力を送る。見出しの上では、中身を開閉する |
+| `C-j` | newline | 入力の中で改行する |
+| `C-c C-c` | agent-shell-interrupt | 確認してから、作業を中断する |
+| `TAB` / `S-TAB` | agent-shell-next-item / agent-shell-previous-item | 次または前のプロンプト、見出し、ボタンに移る |
+| `n` / `p` | 同上 | 入力の外では移動し、入力の中では文字を打つ |
+| `C-TAB` | agent-shell-cycle-session-mode | 次のモードに変える |
+| `C-c C-m` | agent-shell-set-session-mode | モードを選ぶ |
+| `C-c C-v` | agent-shell-set-session-model | モデルを選ぶ |
+| `C-c C-t` | agent-shell-set-session-thought-level | 思考の深さを選ぶ |
+| `C-c C-s` | agent-shell-set-session-config-option | 設定の項目と値を選ぶ |
+
+エージェントが許可を聞くと、枠が出ます。枠の上では、次のキーで答えます。
+
+| キー | 説明 |
+| :--- | :--- |
+| `y` | 今回だけ許可する |
+| `!` | これからも許可する |
+| `C-c C-c` | 断って、作業を中断する |
+| `v` | 差分を `*agent-shell-diff*` に出す (`y` で許可、`C-c C-c` で断る、`q` で閉じる) |
+
+`M-x agent-shell-send-region` は、リージョン (無ければ今の行) を、ファイルと行番号を付けて入力に入れます。
 
 ## ターミナル
 

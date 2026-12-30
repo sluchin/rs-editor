@@ -161,6 +161,20 @@ pub const EDITOR_FILES: &[(&str, &str)] = &[
         include_str!("../../../lisp/user-commands.scm"),
     ),
     ("lisp/emoji.scm", include_str!("../../../lisp/emoji.scm")),
+    ("lisp/calc.scm", include_str!("../../../lisp/calc.scm")),
+    (
+        "lisp/calendar.scm",
+        include_str!("../../../lisp/calendar.scm"),
+    ),
+    (
+        "lisp/message.scm",
+        include_str!("../../../lisp/message.scm"),
+    ),
+    ("lisp/eww.scm", include_str!("../../../lisp/eww.scm")),
+    (
+        "lisp/agent-shell.scm",
+        include_str!("../../../lisp/agent-shell.scm"),
+    ),
     ("lisp/lookup.scm", include_str!("../../../lisp/lookup.scm")),
     ("lisp/cscope.scm", include_str!("../../../lisp/cscope.scm")),
     ("lisp/custom.scm", include_str!("../../../lisp/custom.scm")),

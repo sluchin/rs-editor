@@ -7,6 +7,6 @@ pub mod editor_host;
 pub mod loadup;
 
 pub use rseditor_scheme::{
-    builtin_docs, builtins, editor_ops, emacs_docs, env, ert, evaluator, help, hooks, host, keys,
-    macros, parser, po, registry, system, value,
+    builtin_docs, builtins, editor_ops, emacs_docs, env, ert, evaluator, help, hooks, host, html,
+    keys, macros, parser, po, registry, system, value,
 };

@@ -244,6 +244,377 @@ msgctxt "function:add-change-log-entry-other-window"
 msgid "Add an entry to the change log for the current file and definition, in another window."
 msgstr ""
 
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-anthropic-claude-acp-command"
+msgid "Command that runs the Claude agent, split at spaces; \"gemini --acp\" runs Gemini CLI."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-anthropic-default-session-mode-id"
+msgid "Mode to put a new session into.  The empty string keeps the mode the agent starts in."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-confirm-interrupt"
+msgid "Non-nil means `agent-shell-interrupt' asks before it interrupts."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-show-context-usage-indicator"
+msgid ""
+"How the mode line shows the context usage.\n"
+"`detailed' shows the tokens and the percentage, #t shows a bar, and #f nothing."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-show-cost-indicator"
+msgid "Non-nil means the mode line shows the cost that the agent reports."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-activity-group-expand-by-default"
+msgid ""
+"Whether the groups of tool calls and thoughts start expanded.\n"
+"`latest' expands the group the agent works in and folds it when the agent moves on,\n"
+"#t expands every group, and #f none."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-show-welcome-message"
+msgid "Non-nil means a new shell starts with a welcome message."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--drop-prefix"
+msgid "Return LINES without the leading lines they share with OTHER."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--changed-lines"
+msgid "Return the lines of FROM that are outside the head and the tail shared with OTHER."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--diff-text"
+msgid "Return the text showing DIFF, a list (PATH OLD NEW)."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--permission-buttons"
+msgid "Return the texts of the buttons for OPTIONS, each (KIND NAME), of TOOL."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--header"
+msgid "Return the first line of a FRAGMENT that folds, or #f."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--render"
+msgid "Return the text of FRAGMENT."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--sections"
+msgid "Return (OFFSET FRAGMENT) for each header shown by FRAGMENT, members of a group included."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--tool-call-kind-phrase"
+msgid "Return a phrase such as \"ran 2 commands\" for TOOLS, all of KIND."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--group-title"
+msgid "Return the title of a lone tool call of no particular kind in MEMBERS, or #f."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--group-label"
+msgid "Return a summary of MEMBERS such as \"Thought, ran 2 commands\"."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--header-faces"
+msgid "Return the colors of the header at START of FRAGMENT, and of its plan."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--faces"
+msgid "Return the colors of FRAGMENT, each (START END FACE)."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--refresh"
+msgid "Color the transcript and the prompt, and protect the text before the input."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--replace"
+msgid "Replace LENGTH characters at START with TEXT, keeping point where it was."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--add"
+msgid "Add the fragment ID of KIND before the prompt, shown with EXPANDED and DATA."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--update"
+msgid "Show the fragment ID again with EXPANDED and DATA."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--block"
+msgid "Add TEXT to the transcript as a fragment of its own."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--last-fragment"
+msgid "Return the newest fragment that is not a permission request, or #f."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--current-group"
+msgid "Return the group that the next tool call or thought joins, or #f."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--collapse-open-group"
+msgid "Fold the group that `latest' left expanded."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--find-member"
+msgid "Return (GROUP MEMBER) for the member ID, or #f."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--setup"
+msgid "Make the current buffer a shell for a session in DIRECTORY."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--shell-buffer"
+msgid "Make sure that the shell buffer exists and that its agent runs.  Return its name."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell"
+msgid ""
+"Start or switch to an agent shell.\n"
+"The session starts in the directory of the current buffer."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--send"
+msgid "Put TEXT into the transcript and send it to the agent."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-submit"
+msgid ""
+"Submit the input to the agent, or queue it while the agent is busy.\n"
+"On the header of a block, show or hide its body instead."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-submit-override"
+msgid "Steer the running turn with the input.  No agent supports it yet."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--process-queue"
+msgid "Submit all the pending prompts, merged into one, keeping the input."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-interrupt"
+msgid "Interrupt the running turn.  On a permission request, reject it at once."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--on-box"
+msgid "Call ACTION on a permission request; elsewhere insert the typed character."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-permission-allow"
+msgid "Allow what the agent asks, this time."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-permission-allow-always"
+msgid "Allow what the agent asks, from now on."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-permission-view"
+msgid "Show the changes that the agent asks to make."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-diff-accept-all"
+msgid "Accept the changes shown."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-diff-reject-all"
+msgid "Reject the changes shown and interrupt the agent."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-diff-quit"
+msgid "Close the changes without answering."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--header-at-point"
+msgid "Return (FRAGMENT SECTION) for the header point is on, or #f."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-ui-toggle-fragment"
+msgid "Show or hide the body of the block at point."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--items"
+msgid "Return the positions of the prompts, the block headers and the buttons."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--typing"
+msgid "Return #t and insert the character if n or p was typed at the prompt."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-next-item"
+msgid "Move to the next prompt, block or button."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-previous-item"
+msgid "Move to the previous prompt, block or button."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--config-option-by-category"
+msgid "Return the option of CATEGORY, preferring the one whose id is CATEGORY, or #f."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--current-name"
+msgid "Return the name of the current value of the option of CATEGORY, or #f."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--select-config-options"
+msgid "Return the options that can be selected.  The legacy model list is not one."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--usage-context"
+msgid "Return (USED SIZE PERCENT) of the context in USAGE, or #f without a size."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--usage-bar"
+msgid "Return PERCENT as an 8 cell bar, whose last cell fills only at 100."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--format-cost"
+msgid "Return the cost of USAGE, rounded up to the next cent."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-usage-multiline-format"
+msgid "Return USAGE as a table of the context and the cost."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--update-mode-line"
+msgid "Show the model, the thought level, the session mode and the usage in the mode line."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-show-usage"
+msgid "Show the usage of the session in the echo area."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--set-config-option"
+msgid "Ask the agent to set OPTION to VALUE, then show SUCCESS, or FAILURE and the reason."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--read-choice"
+msgid ""
+"Ask with PROMPT for one of CHOICES and return it.\n"
+"CHOICES is a list of (LABEL . VALUE); the default is the label of CURRENT."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--set-mode"
+msgid "Change the session to the mode ID."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-cycle-session-mode"
+msgid "Change to the next mode of the session."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-set-session-mode"
+msgid ""
+"Change the mode of the session.\n"
+"ARGS is optionally the mode."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--set-option-of-category"
+msgid ""
+"Read a value of the option of CATEGORY with PROMPT and set it.\n"
+"LABELS returns the text of each value in the completion.  SUCCESS and FAILURE are shown after\n"
+"the change, ALREADY when the value is the current one, and MISSING without the option."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-set-session-model"
+msgid "Change the model of the session."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-set-session-thought-level"
+msgid "Change the thought level, or reasoning effort, of the session."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--config-option-value-choices"
+msgid "Return (LABEL VALUE) of OPTION, adding the group to the names that occur twice."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-set-session-config-option"
+msgid "Change one of the config options of the session."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-send-region"
+msgid "Put the region, or else the current line, with its file and line numbers into the agent input."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--handle"
+msgid "Show EVENT of the agent in the current buffer."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-tick"
+msgid "Show what the agent sent.  Return the number of events."
+msgstr ""
+
 #: lisp/autorevert.scm
 msgctxt "variable:auto-revert-interval"
 msgid "Time, in seconds, between the checks of the files that Auto-Revert mode watches."
@@ -682,6 +1053,484 @@ msgstr ""
 #: lisp/buff-menu.scm
 msgctxt "function:Buffer-menu-other-window"
 msgid "Select this line's buffer in another window."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "variable:calc--stack"
+msgid "The values on the Calculator stack, the top first, as strings."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "variable:calc--undo"
+msgid "The stacks to go back to by `calc-undo'."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "variable:calc--redo"
+msgid "The stacks to go forward to by `calc-redo'."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "variable:calc--buffer"
+msgid "The buffer Calc was called from, where `calc-copy-to-buffer' inserts."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "variable:calc--window-height"
+msgid "The total height of the window `calc' splits off."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc--render"
+msgid "Write the stack in *Calculator*, the top at the bottom."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc--commit"
+msgid "Make STACK the stack, remembering the old one for `calc-undo'."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc--unary"
+msgid "Replace the top of the stack with the value of PREFIX, the top and SUFFIX."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc--binary"
+msgid "Replace the two values at the top of the stack with the value of OPERATOR applied to them."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-plus"
+msgid "Add the two values at the top of the stack."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-minus"
+msgid "Subtract the top of the stack from the value below it."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-times"
+msgid "Multiply the two values at the top of the stack."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-divide"
+msgid "Divide the second value of the stack by the top."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-power"
+msgid "Raise the second value of the stack to the power of the top."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-mod"
+msgid "Take the second value of the stack modulo the top."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-idiv"
+msgid "Divide the second value of the stack by the top, rounding down."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-factorial"
+msgid "Replace the top of the stack with its factorial."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-inv"
+msgid "Replace the top of the stack with its reciprocal."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-change-sign"
+msgid "Negate the top of the stack."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-abs"
+msgid "Replace the top of the stack with its absolute value."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-sqrt"
+msgid "Replace the top of the stack with its square root."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-floor"
+msgid "Round the top of the stack down to an integer."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-round"
+msgid "Round the top of the stack to the nearest integer."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-ln"
+msgid "Replace the top of the stack with its natural logarithm."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-exp"
+msgid "Raise e to the power of the top of the stack."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-sin"
+msgid "Replace the top of the stack with its sine (degrees)."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-cos"
+msgid "Replace the top of the stack with its cosine (degrees)."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-tan"
+msgid "Replace the top of the stack with its tangent (degrees)."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-pi"
+msgid "Push pi on the stack."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-enter"
+msgid "Duplicate the top of the stack."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-pop"
+msgid "Remove the top of the stack."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-roll-down"
+msgid "Exchange the two values at the top of the stack."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-roll-up"
+msgid "Move the third value of the stack to the top."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-undo"
+msgid "Undo the last change of the stack."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-redo"
+msgid "Redo the change `calc-undo' took back."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-algebraic-entry"
+msgid "Read an expression such as 2+3*4 and push its value."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc--sign"
+msgid "Toggle the minus sign of TEXT."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-digit-start"
+msgid ""
+"Read a number in the echo area and push it.\n"
+"An operator key ends the number and then runs; _ changes the sign."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-copy-to-buffer"
+msgid "Insert the top of the stack in the buffer Calc was called from."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-quit"
+msgid "Close the Calculator window, keeping the stack."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-help"
+msgid "Show the keys of the Calculator."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc"
+msgid "Open the Calculator, a stack of numbers below the current window; close it if it is selected."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:quick-calc"
+msgid ""
+"Read an expression, show its value and save it in the kill ring.\n"
+"With a prefix argument, insert the value in the current buffer."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "variable:calendar-month-name-array"
+msgid "The names of the months."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "variable:calendar--month"
+msgid "The month shown in the middle of the calendar."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "variable:calendar--year"
+msgid "The year of `calendar--month'."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "variable:calendar--mark"
+msgid "The date marked by `calendar-set-mark', as an absolute day number."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-leap-year-p"
+msgid "Return true if YEAR is a leap year of the Gregorian calendar."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-last-day-of-month"
+msgid "Return the last day of MONTH of YEAR."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-day-number"
+msgid "Return the day of the year of MONTH DAY YEAR, 1 for January 1."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-absolute-from-gregorian"
+msgid "Return the number of days from December 31, 1 BC to MONTH DAY YEAR."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-gregorian-from-absolute"
+msgid "Return (MONTH DAY YEAR) of the absolute day number DATE."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-day-of-week"
+msgid "Return the day of the week of MONTH DAY YEAR, 0 for Sunday."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--shift"
+msgid "Return (MONTH YEAR) N months after MONTH of YEAR."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--month-lines"
+msgid "Return the eight lines (title, day names and six weeks) of MONTH of YEAR, 20 columns wide."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--text"
+msgid "Return the text of the three months around the displayed one."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--offset"
+msgid "Return how many months DATE is after the displayed month."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--goto-date"
+msgid "Put point on DATE, which is in the displayed months."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--redraw"
+msgid "Show the months around MONTH of YEAR with point on DATE."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--visit"
+msgid "Put point on DATE, centering its month if it is not shown."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-cursor-to-date"
+msgid "Return the date under point as an absolute day number, or #f if point is not on a date."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-forward-day"
+msgid ""
+"Move point forward ARG days.\n"
+"ARGS is optionally ARG."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-backward-day"
+msgid ""
+"Move point back ARG days.\n"
+"ARGS is optionally ARG."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-forward-week"
+msgid ""
+"Move point forward ARG weeks.\n"
+"ARGS is optionally ARG."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-backward-week"
+msgid ""
+"Move point back ARG weeks.\n"
+"ARGS is optionally ARG."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-forward-month"
+msgid ""
+"Move point forward ARG months.\n"
+"ARGS is optionally ARG."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-backward-month"
+msgid ""
+"Move point back ARG months.\n"
+"ARGS is optionally ARG."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-forward-year"
+msgid ""
+"Move point forward ARG years.\n"
+"ARGS is optionally ARG."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-backward-year"
+msgid ""
+"Move point back ARG years.\n"
+"ARGS is optionally ARG."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-beginning-of-week"
+msgid "Move point to the Sunday of the week."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-end-of-week"
+msgid "Move point to the Saturday of the week."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--visit-in-month"
+msgid "Move to the day that DAY-OF returns for the month and year at point."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-beginning-of-month"
+msgid "Move point to the first day of the month."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-end-of-month"
+msgid "Move point to the last day of the month."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-beginning-of-year"
+msgid "Move point to January 1 of the year."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-end-of-year"
+msgid "Move point to December 31 of the year."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--scroll"
+msgid "Show the months N months later, keeping the date under point if it is still shown."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-scroll-left"
+msgid ""
+"Scroll the calendar forward by ARG months.\n"
+"ARGS is optionally ARG."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-scroll-right"
+msgid ""
+"Scroll the calendar back by ARG months.\n"
+"ARGS is optionally ARG."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-scroll-left-three-months"
+msgid ""
+"Scroll the calendar forward by ARG times three months.\n"
+"ARGS is optionally ARG."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-scroll-right-three-months"
+msgid ""
+"Scroll the calendar back by ARG times three months.\n"
+"ARGS is optionally ARG."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-goto-today"
+msgid "Move point to today."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--read-month-year"
+msgid "Read a year and a month name, and return (MONTH YEAR)."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-goto-date"
+msgid "Read a date and move point to it."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-other-month"
+msgid "Read a month and a year, and show the calendar around it."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-print-day-of-year"
+msgid "Show the day of the year of the date under point, and the days remaining."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-set-mark"
+msgid "Mark the date under point."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-count-days-region"
+msgid "Show the number of days from the marked date to the date under point, both included."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-exit"
+msgid "Close the calendar window."
+msgstr ""
+
+#: lisp/calendar.scm
+msgctxt "function:calendar"
+msgid "Show a calendar of the previous, current and next month below the current window."
 msgstr ""
 
 #: lisp/compile.scm
@@ -3884,6 +4733,118 @@ msgstr ""
 #: lisp/etags.scm
 msgctxt "function:etags-definition"
 msgid "Return (FILE LINE) of the definition of NAME in `tags-file-name', or #f."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "variable:eww-search-prefix"
+msgid "Prefix URL to search for the words given to `eww'."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "variable:eww-curl-program"
+msgid "The curl program `eww' fetches pages with."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "variable:shr-width"
+msgid "The width `eww' fills text to."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "variable:eww--page"
+msgid "The page shown in *eww*: (URL TITLE TEXT LINKS)."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "variable:eww--back"
+msgid "The pages to go back to by `eww-back-url', each with the point left in it."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "variable:eww--forward"
+msgid "The pages to go forward to by `eww-forward-url', each with the point left in it."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--url"
+msgid "Return the URL for INPUT: a URL, a file name, a host name or words to search for."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--fetch"
+msgid "Return the page of URL: (URL TITLE TEXT LINKS)."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--show"
+msgid "Show PAGE in *eww* with point at POSITION."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--visit"
+msgid "Fetch URL and show it, remembering the current page for `eww-back-url'."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww"
+msgid ""
+"Fetch a URL and render the page; if the input is not a URL, search for it.\n"
+"ARGS is optionally the URL."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww-open-file"
+msgid "Render a file with `eww'."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww-search-words"
+msgid "Search the web for the text in the region, or for words read in the minibuffer."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--link-at-point"
+msgid "Return the link at point, or #f."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww-follow-link"
+msgid "Browse the URL of the link at point."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:shr-next-link"
+msgid "Move to the next link."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:shr-previous-link"
+msgid "Move to the previous link."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww-back-url"
+msgid "Go to the previously displayed page."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww-forward-url"
+msgid "Go to the next displayed page."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww-reload"
+msgid "Fetch the current page again."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww-browse-with-external-browser"
+msgid "Browse the current URL with the external browser."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww-copy-page-url"
+msgid "Copy the URL of the current page into the kill ring."
 msgstr ""
 
 #: lisp/filecache.scm
@@ -8556,6 +9517,80 @@ msgstr ""
 #: lisp/markdown.scm
 msgctxt "function:markdown--find-file-hook"
 msgid "Turn on Markdown mode if the visited file is a Markdown file.  This is called from `find-file-hook'."
+msgstr ""
+
+#: lisp/message.scm
+msgctxt "variable:sendmail-program"
+msgid "The program that sends mail; it reads the recipients from the message (the -t option)."
+msgstr ""
+
+#: lisp/message.scm
+msgctxt "variable:mail-header-separator"
+msgid "The line that separates the headers from the text of a message being composed."
+msgstr ""
+
+#: lisp/message.scm
+msgctxt "function:message--setup"
+msgid "Fill the current buffer with the headers of a new message to TO about SUBJECT."
+msgstr ""
+
+#: lisp/message.scm
+msgctxt "function:compose-mail"
+msgid ""
+"Start composing a mail message.\n"
+"ARGS is optionally the recipient and the subject."
+msgstr ""
+
+#: lisp/message.scm
+msgctxt "function:compose-mail-other-window"
+msgid ""
+"Like `compose-mail', but edit the message in another window.\n"
+"ARGS is optionally the recipient and the subject."
+msgstr ""
+
+#: lisp/message.scm
+msgctxt "function:message--goto-header"
+msgid "Move to the end of the header NAME, adding it to the headers if it is missing."
+msgstr ""
+
+#: lisp/message.scm
+msgctxt "function:message-goto-to"
+msgid "Move to the To header."
+msgstr ""
+
+#: lisp/message.scm
+msgctxt "function:message-goto-subject"
+msgid "Move to the Subject header."
+msgstr ""
+
+#: lisp/message.scm
+msgctxt "function:message-goto-cc"
+msgid "Move to the Cc header."
+msgstr ""
+
+#: lisp/message.scm
+msgctxt "function:message-goto-body"
+msgid "Move to the beginning of the message text."
+msgstr ""
+
+#: lisp/message.scm
+msgctxt "function:message--assemble"
+msgid "Return the message to give `sendmail-program' for the draft TEXT."
+msgstr ""
+
+#: lisp/message.scm
+msgctxt "function:message-send"
+msgid "Send the message in the current buffer with `sendmail-program'."
+msgstr ""
+
+#: lisp/message.scm
+msgctxt "function:message-send-and-exit"
+msgid "Send the message and bury its buffer."
+msgstr ""
+
+#: lisp/message.scm
+msgctxt "function:message-kill-buffer"
+msgid "Kill the buffer of the message, asking first if it was edited."
 msgstr ""
 
 #: lisp/minibuffer.scm
@@ -18089,6 +19124,156 @@ msgid ""
 "ARGS is optionally the function name."
 msgstr ""
 
+#: lisp/agent-shell.scm
+msgid "Not in an agent shell"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "%s"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "No prompt given"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Starting agent, please wait"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "This agent does not support steering"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Interrupt?"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "The agent does not offer %s"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Selected: %s"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "No changes to view"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "No permission is being asked"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "No block here"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Usage not available"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid ""
+"\n"
+"%s\n"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "No active session"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Unknown choice: %s"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Session mode: %s"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Failed to change session mode"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "No session modes available"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Set session mode: "
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Session mode already %s"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Set model: "
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "No session models available"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Session model already %s"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Model: %s"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Failed to change model"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Set thought level: "
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Agent does not advertise a thought level option for this session"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Thought level already %s"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Thought level: %s"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Failed to change thought level"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "No session config options available"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Set session option: "
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Unknown session config option: %s"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Set value: "
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "%s already %s"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Failed to change config option"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "%s: %s"
+msgstr ""
+
 #: lisp/autorevert.scm
 msgid "Auto-Revert mode"
 msgstr ""
@@ -18147,6 +19332,82 @@ msgstr ""
 
 #: lisp/buff-menu.scm
 msgid "Error saving %s"
+msgstr ""
+
+#: lisp/calc.scm
+msgid "Too few elements on stack"
+msgstr ""
+
+#: lisp/calc.scm
+msgid "No further undo information"
+msgstr ""
+
+#: lisp/calc.scm
+msgid "No further redo information"
+msgstr ""
+
+#: lisp/calc.scm
+msgid "Algebraic: "
+msgstr ""
+
+#: lisp/calc.scm
+msgid "%s is undefined"
+msgstr ""
+
+#: lisp/calc.scm
+msgid "No buffer to copy to"
+msgstr ""
+
+#: lisp/calc.scm
+msgid "Copied %s to %s"
+msgstr ""
+
+#: lisp/calc.scm
+msgid "+ - * / ^ %% \\ ! & n A Q F R L E S C T P  RET DEL TAB M-TAB  U D ' y q"
+msgstr ""
+
+#: lisp/calc.scm
+msgid "Welcome to the GNU Emacs Calculator!  Press ? or h for help, q to quit"
+msgstr ""
+
+#: lisp/calc.scm
+msgid "Quick calc: "
+msgstr ""
+
+#: lisp/calc.scm
+msgid "Result: %s =>  %s"
+msgstr ""
+
+#: lisp/calendar.scm
+msgid "Date is out of range"
+msgstr ""
+
+#: lisp/calendar.scm
+msgid "Not on a date!"
+msgstr ""
+
+#: lisp/calendar.scm
+msgid "Out of range"
+msgstr ""
+
+#: lisp/calendar.scm
+msgid "Month name: "
+msgstr ""
+
+#: lisp/calendar.scm
+msgid "%s %d, %d is the %d%s day of the year; %d day%s remaining in the year"
+msgstr ""
+
+#: lisp/calendar.scm
+msgid "Mark set"
+msgstr ""
+
+#: lisp/calendar.scm
+msgid "No mark set in this buffer"
+msgstr ""
+
+#: lisp/calendar.scm
+msgid "Region has %d day%s (inclusive)"
 msgstr ""
 
 #: lisp/compile.scm
@@ -18223,10 +19484,6 @@ msgstr ""
 
 #: lisp/cscope.scm
 msgid "Nothing to search"
-msgstr ""
-
-#: lisp/cscope.scm
-msgid "%s"
 msgstr ""
 
 #: lisp/cscope.scm
@@ -18383,10 +19640,6 @@ msgstr ""
 
 #: lisp/diff-mode.scm
 msgid "Diff new file: "
-msgstr ""
-
-#: lisp/dired-aux.scm
-msgid "%s: %s"
 msgstr ""
 
 #: lisp/dired-aux.scm
@@ -18917,6 +20170,62 @@ msgstr ""
 msgid "File %s does not exist"
 msgstr ""
 
+#: lisp/eww.scm
+msgid "Loading %s..."
+msgstr ""
+
+#: lisp/eww.scm
+msgid "Unsupported content type %s; use & to open %s"
+msgstr ""
+
+#: lisp/eww.scm
+msgid "No page is shown"
+msgstr ""
+
+#: lisp/eww.scm
+msgid "Enter URL or keywords: "
+msgstr ""
+
+#: lisp/eww.scm
+msgid "No URL given"
+msgstr ""
+
+#: lisp/eww.scm
+msgid "Open file: "
+msgstr ""
+
+#: lisp/eww.scm
+msgid "Search words: "
+msgstr ""
+
+#: lisp/eww.scm
+msgid "No link at point"
+msgstr ""
+
+#: lisp/eww.scm
+msgid "Unsupported link: %s"
+msgstr ""
+
+#: lisp/eww.scm
+msgid "No next link"
+msgstr ""
+
+#: lisp/eww.scm
+msgid "No previous link"
+msgstr ""
+
+#: lisp/eww.scm
+msgid "No previous page"
+msgstr ""
+
+#: lisp/eww.scm
+msgid "No next page"
+msgstr ""
+
+#: lisp/eww.scm
+msgid "Copied %s"
+msgstr ""
+
 #: lisp/filecache.scm
 msgid "Add directory: "
 msgstr ""
@@ -19175,10 +20484,6 @@ msgstr ""
 
 #: lisp/help.scm
 msgid "%s runs the command %s (found in global-map)"
-msgstr ""
-
-#: lisp/help.scm
-msgid "%s is undefined"
 msgstr ""
 
 #: lisp/help.scm
@@ -19747,6 +21052,30 @@ msgstr ""
 
 #: lisp/markdown.scm
 msgid "Already at the lowest level"
+msgstr ""
+
+#: lisp/message.scm
+msgid "Unsent message being composed; erase it? "
+msgstr ""
+
+#: lisp/message.scm
+msgid "The header separator line is missing"
+msgstr ""
+
+#: lisp/message.scm
+msgid "No recipient"
+msgstr ""
+
+#: lisp/message.scm
+msgid "Sending failed: %s"
+msgstr ""
+
+#: lisp/message.scm
+msgid "Sending...done"
+msgstr ""
+
+#: lisp/message.scm
+msgid "Message modified; kill anyway? "
 msgstr ""
 
 #: lisp/minibuffer.scm
@@ -20502,10 +21831,6 @@ msgid "Insert buffer: "
 msgstr ""
 
 #: lisp/simple.scm
-msgid "No mark set in this buffer"
-msgstr ""
-
-#: lisp/simple.scm
 msgid "Don’t have two things to transpose"
 msgstr ""
 
@@ -20551,10 +21876,6 @@ msgstr ""
 
 #: lisp/simple.scm
 msgid "No further undo information for region"
-msgstr ""
-
-#: lisp/simple.scm
-msgid "No further undo information"
 msgstr ""
 
 #: lisp/simple.scm
@@ -21277,6 +22598,14 @@ msgstr ""
 msgid "Assertion failed"
 msgstr ""
 
+#: core/src/acp.rs
+msgid "The agent is still working"
+msgstr ""
+
+#: core/src/acp.rs
+msgid "No such mode: %s"
+msgstr ""
+
 #: core/src/client.rs
 msgid "The server is not supported on this system"
 msgstr ""
@@ -21365,6 +22694,14 @@ msgstr ""
 msgid "Unknown procedure: %s"
 msgstr ""
 
+#: scheme/src/calc.rs
+msgid "Unknown function: %s"
+msgstr ""
+
+#: scheme/src/calc.rs
+msgid "Unexpected `%s'"
+msgstr ""
+
 #: scheme/src/ert.rs
 msgid "Invalid test selector: %s"
 msgstr ""
@@ -21451,6 +22788,112 @@ msgstr ""
 
 #: scheme/src/system.rs
 msgid "Invalid listing switches: %s"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--answer"
+msgid ""
+"Answer the permission the agent asks with the option of KIND.\n"
+"\n"
+"(acp--answer kind)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--busy-p"
+msgid ""
+"Return #t while the agent is working on a prompt.\n"
+"\n"
+"(acp--busy-p)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--cancel"
+msgid ""
+"Interrupt the work of the agent.\n"
+"\n"
+"(acp--cancel)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--config-options"
+msgid ""
+"Return the config options of the session, each (ID NAME DESCRIPTION CATEGORY TYPE VALUE VALUES LEGACY).\n"
+"VALUES is a list of (VALUE NAME DESCRIPTION GROUP).\n"
+"\n"
+"(acp--config-options)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--modes"
+msgid ""
+"Return the modes of the session, each (ID NAME DESCRIPTION).\n"
+"\n"
+"(acp--modes)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--prompt"
+msgid ""
+"Send TEXT to the agent as a prompt.\n"
+"\n"
+"(acp--prompt text)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--read"
+msgid ""
+"Take what the agent sent, as a list of events, each a list starting with its type.\n"
+"\n"
+"(acp--read)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--running-p"
+msgid ""
+"Return #t if the agent runs.\n"
+"\n"
+"(acp--running-p)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--set-config-option"
+msgid ""
+"Set the config option ID of the session to VALUE.\n"
+"\n"
+"(acp--set-config-option id value)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--set-mode"
+msgid ""
+"Change the mode of the session to MODE.\n"
+"\n"
+"(acp--set-mode mode)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--start-agent"
+msgid ""
+"Start the agent COMMAND for a session in DIRECTORY, in MODE.\n"
+"\n"
+"(acp--start-agent command directory mode)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--stop"
+msgid ""
+"End the agent.\n"
+"\n"
+"(acp--stop)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--usage"
+msgid ""
+"Return the usage of the session, as (CONTEXT-USED CONTEXT-SIZE COST CURRENCY).\n"
+"A number that the agent did not report is #f.\n"
+"\n"
+"(acp--usage)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
@@ -21592,6 +23035,18 @@ msgid ""
 "Put the buffer NAME at the end of the list of buffers (`buffer-list') so that it is the last to be chosen.\n"
 "\n"
 "(bury-buffer-internal NAME)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:calc-eval"
+msgid ""
+"Evaluate the expression in STRING and return its value as a string.\n"
+"Integers are exact, other numbers have 12 significant digits, and angles are in degrees.\n"
+"The operators are + - * / % \\ ^ and !, with the precedence of Calc (`*' binds tighter than `/').\n"
+"\n"
+"(calc-eval STRING)\n"
+"\n"
+"Unlike Emacs, symbols, fractions, complex numbers, vectors, units and the other arguments are not supported."
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
@@ -22363,6 +23818,14 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:mail-encode-header"
+msgid ""
+"Return STRING as a mail header value, encoded as in RFC 2047 if it is not ASCII.\n"
+"\n"
+"(mail-encode-header STRING)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:major-mode-name"
 msgid ""
 "Return the name of the major mode of the current buffer.\n"
@@ -22935,6 +24398,15 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:set-link-faces"
+msgid ""
+"Color ranges of the current buffer, a list of (START END FACE) in the order of their positions.\n"
+"FACE is the name of a syntax color such as \"comment\" or \"term-red\".  Without it, the range is colored as a link.\n"
+"\n"
+"(set-link-faces RANGES)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-major-mode-name"
 msgid ""
 "Set the name of the major mode of the current buffer.\n"
@@ -23084,6 +24556,15 @@ msgid ""
 "Start PROGRAM (the shell of SHELL if empty) in DIRECTORY for the current buffer.\n"
 "\n"
 "(shell--start directory program)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:shr--render"
+msgid ""
+"Render HTML as text filled to WIDTH, resolving relative links against BASE.\n"
+"Return (TITLE TEXT LINKS), where each link is (START END URL).\n"
+"\n"
+"(shr--render HTML BASE WIDTH)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
@@ -23452,6 +24933,22 @@ msgid ""
 "Return the position that `up-list' moves to from POSITION by N levels.\n"
 "\n"
 "(up-list-position POSITION N)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:url-hexify-string"
+msgid ""
+"Return STRING with the characters that are not safe in a URL written as %XX.\n"
+"\n"
+"(url-hexify-string STRING)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:url-retrieve-internal"
+msgid ""
+"Fetch URL (http, https or file) with the curl PROGRAM and return (URL CONTENT-TYPE BODY).\n"
+"\n"
+"(url-retrieve-internal URL PROGRAM)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

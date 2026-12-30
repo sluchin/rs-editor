@@ -313,6 +313,393 @@ msgctxt "function:add-change-log-entry-other-window"
 msgid "Add an entry to the change log for the current file and definition, in another window."
 msgstr "今のファイルと定義の項目を, 別のウィンドウの変更の記録に足す."
 
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-anthropic-claude-acp-command"
+msgid "Command that runs the Claude agent, split at spaces; \"gemini --acp\" runs Gemini CLI."
+msgstr "Claude のエージェントを動かすコマンド. 空白で分ける. \"gemini --acp\" は Gemini CLI を動かす."
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-anthropic-default-session-mode-id"
+msgid "Mode to put a new session into.  The empty string keeps the mode the agent starts in."
+msgstr "新しいセッションのモード. 空文字列なら, エージェントが始めるときのモードのまま."
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-confirm-interrupt"
+msgid "Non-nil means `agent-shell-interrupt' asks before it interrupts."
+msgstr "非 nil なら, `agent-shell-interrupt' は中断する前に聞く."
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-show-context-usage-indicator"
+msgid ""
+"How the mode line shows the context usage.\n"
+"`detailed' shows the tokens and the percentage, #t shows a bar, and #f nothing."
+msgstr ""
+"モード行にコンテキストの使用量を出す形.\n"
+"`detailed' は使用量と割合, #t は棒を出し, #f は何も出さない."
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-show-cost-indicator"
+msgid "Non-nil means the mode line shows the cost that the agent reports."
+msgstr "non-nil なら, エージェントが知らせた費用をモード行に出す."
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-activity-group-expand-by-default"
+msgid ""
+"Whether the groups of tool calls and thoughts start expanded.\n"
+"`latest' expands the group the agent works in and folds it when the agent moves on,\n"
+"#t expands every group, and #f none."
+msgstr ""
+"ツールと思考のまとまりを、始めから開くかどうか。\n"
+"`latest' はエージェントが作業しているまとまりを開き、次に移ると閉じる。\n"
+"#t はすべて開き、#f は開かない。"
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-show-welcome-message"
+msgid "Non-nil means a new shell starts with a welcome message."
+msgstr "non-nil なら、新しいシェルは始めの案内を出して始まる。"
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--drop-prefix"
+msgid "Return LINES without the leading lines they share with OTHER."
+msgstr "LINES から, OTHER と同じ先頭の行を除いて返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--changed-lines"
+msgid "Return the lines of FROM that are outside the head and the tail shared with OTHER."
+msgstr "FROM の行のうち, OTHER と同じ先頭と末尾を除いたものを返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--diff-text"
+msgid "Return the text showing DIFF, a list (PATH OLD NEW)."
+msgstr "(PATH OLD NEW) の DIFF を表す文章を返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--permission-buttons"
+msgid "Return the texts of the buttons for OPTIONS, each (KIND NAME), of TOOL."
+msgstr "TOOL の OPTIONS (それぞれ (KIND NAME)) のボタンの文字列を返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--header"
+msgid "Return the first line of a FRAGMENT that folds, or #f."
+msgstr "折りたためる FRAGMENT の 1 行目を返す. 無ければ #f."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--render"
+msgid "Return the text of FRAGMENT."
+msgstr "FRAGMENT の文章を返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--sections"
+msgid "Return (OFFSET FRAGMENT) for each header shown by FRAGMENT, members of a group included."
+msgstr "FRAGMENT の出す見出しを (位置 断片) の一覧で返す。まとまりの中の項目も含む。"
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--tool-call-kind-phrase"
+msgid "Return a phrase such as \"ran 2 commands\" for TOOLS, all of KIND."
+msgstr "すべて KIND の TOOLS を表す、\"ran 2 commands\" のような句を返す。"
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--group-title"
+msgid "Return the title of a lone tool call of no particular kind in MEMBERS, or #f."
+msgstr "MEMBERS が種類の無いツール 1 つだけなら、その題名を返す。そうでなければ #f。"
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--group-label"
+msgid "Return a summary of MEMBERS such as \"Thought, ran 2 commands\"."
+msgstr "MEMBERS を表す、\"Thought, ran 2 commands\" のような要約を返す。"
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--header-faces"
+msgid "Return the colors of the header at START of FRAGMENT, and of its plan."
+msgstr "START にある FRAGMENT の見出しと、計画の色を返す。"
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--faces"
+msgid "Return the colors of FRAGMENT, each (START END FACE)."
+msgstr "FRAGMENT の色を (START END FACE) の一覧で返す。"
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--refresh"
+msgid "Color the transcript and the prompt, and protect the text before the input."
+msgstr "記録とプロンプトに色を付け、入力より前の文章を保護する。"
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--replace"
+msgid "Replace LENGTH characters at START with TEXT, keeping point where it was."
+msgstr "START から LENGTH 文字を TEXT に置き換える. ポイントの位置は保つ."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--add"
+msgid "Add the fragment ID of KIND before the prompt, shown with EXPANDED and DATA."
+msgstr "KIND の断片 ID を, EXPANDED と DATA で表示してプロンプトの前に足す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--update"
+msgid "Show the fragment ID again with EXPANDED and DATA."
+msgstr "断片 ID を, EXPANDED と DATA で出し直す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--block"
+msgid "Add TEXT to the transcript as a fragment of its own."
+msgstr "TEXT を, 1 つの断片として記録に足す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--last-fragment"
+msgid "Return the newest fragment that is not a permission request, or #f."
+msgstr "許可を聞く枠を除いて、いちばん新しい断片を返す。無ければ #f。"
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--current-group"
+msgid "Return the group that the next tool call or thought joins, or #f."
+msgstr "次のツールか思考が加わるまとまりを返す。無ければ #f。"
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--collapse-open-group"
+msgid "Fold the group that `latest' left expanded."
+msgstr "`latest' で開いたままのまとまりを閉じる。"
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--find-member"
+msgid "Return (GROUP MEMBER) for the member ID, or #f."
+msgstr "項目 ID の (まとまり 項目) を返す。無ければ #f。"
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--setup"
+msgid "Make the current buffer a shell for a session in DIRECTORY."
+msgstr "今のバッファを, DIRECTORY のセッションのシェルにする."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--shell-buffer"
+msgid "Make sure that the shell buffer exists and that its agent runs.  Return its name."
+msgstr "シェルのバッファがあり, エージェントが動いているようにする. バッファの名前を返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell"
+msgid ""
+"Start or switch to an agent shell.\n"
+"The session starts in the directory of the current buffer."
+msgstr ""
+"エージェントのシェルを始めるか, 切り替える.\n"
+"セッションは, 今のバッファのディレクトリで始める."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--send"
+msgid "Put TEXT into the transcript and send it to the agent."
+msgstr "TEXT を記録に入れて, エージェントに送る."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-submit"
+msgid ""
+"Submit the input to the agent, or queue it while the agent is busy.\n"
+"On the header of a block, show or hide its body instead."
+msgstr ""
+"入力をエージェントに送る. 作業中なら順番を待たせる.\n"
+"ブロックの見出しの上では, 中身を開閉する."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-submit-override"
+msgid "Steer the running turn with the input.  No agent supports it yet."
+msgstr "動いている回を, 入力で軌道修正する. 対応するエージェントはまだ無い."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--process-queue"
+msgid "Submit all the pending prompts, merged into one, keeping the input."
+msgstr "待っている入力をまとめて送る. 入力中の文章は残す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-interrupt"
+msgid "Interrupt the running turn.  On a permission request, reject it at once."
+msgstr "動いている回を中断する. 許可の問いの上では, すぐに断る."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--on-box"
+msgid "Call ACTION on a permission request; elsewhere insert the typed character."
+msgstr "許可の問いの上では ACTION を呼び, ほかでは打った文字を入れる."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-permission-allow"
+msgid "Allow what the agent asks, this time."
+msgstr "エージェントが聞くことを, 今回だけ許可する."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-permission-allow-always"
+msgid "Allow what the agent asks, from now on."
+msgstr "エージェントが聞くことを, これからも許可する."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-permission-view"
+msgid "Show the changes that the agent asks to make."
+msgstr "エージェントが求める変更を表示する."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-diff-accept-all"
+msgid "Accept the changes shown."
+msgstr "表示した変更を受け入れる."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-diff-reject-all"
+msgid "Reject the changes shown and interrupt the agent."
+msgstr "表示した変更を断り, エージェントを中断する."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-diff-quit"
+msgid "Close the changes without answering."
+msgstr "答えずに, 変更の表示を閉じる."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--header-at-point"
+msgid "Return (FRAGMENT SECTION) for the header point is on, or #f."
+msgstr "ポイントのある見出しの (断片 項目) を返す。無ければ #f。"
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-ui-toggle-fragment"
+msgid "Show or hide the body of the block at point."
+msgstr "ポイントのブロックの中身を開閉する."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--items"
+msgid "Return the positions of the prompts, the block headers and the buttons."
+msgstr "プロンプト, ブロックの見出し, ボタンの位置を返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--typing"
+msgid "Return #t and insert the character if n or p was typed at the prompt."
+msgstr "プロンプトで n か p を打ったときは, 文字を入れて #t を返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-next-item"
+msgid "Move to the next prompt, block or button."
+msgstr "次のプロンプト, ブロック, ボタンに移る."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-previous-item"
+msgid "Move to the previous prompt, block or button."
+msgstr "前のプロンプト, ブロック, ボタンに移る."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--config-option-by-category"
+msgid "Return the option of CATEGORY, preferring the one whose id is CATEGORY, or #f."
+msgstr "分類が CATEGORY の項目を返す. id が CATEGORY の項目を優先し, 無ければ #f."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--current-name"
+msgid "Return the name of the current value of the option of CATEGORY, or #f."
+msgstr "分類が CATEGORY の項目の, 今の値の名前を返す. 無ければ #f."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--select-config-options"
+msgid "Return the options that can be selected.  The legacy model list is not one."
+msgstr "選べる項目を返す. 旧形式のモデルの一覧は含まない."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--usage-context"
+msgid "Return (USED SIZE PERCENT) of the context in USAGE, or #f without a size."
+msgstr "USAGE にあるコンテキストの (使用量 大きさ 割合) を返す.大きさが無ければ #f."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--usage-bar"
+msgid "Return PERCENT as an 8 cell bar, whose last cell fills only at 100."
+msgstr "PERCENT を 8 文字の棒にして返す. 最後の 1 文字は 100 で埋まる."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--format-cost"
+msgid "Return the cost of USAGE, rounded up to the next cent."
+msgstr "USAGE の費用を, 1 セント単位に切り上げて返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-usage-multiline-format"
+msgid "Return USAGE as a table of the context and the cost."
+msgstr "USAGE を, コンテキストと費用の表にして返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--update-mode-line"
+msgid "Show the model, the thought level, the session mode and the usage in the mode line."
+msgstr "モデル, 思考の深さ, モード, 使用量をモード行に出す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-show-usage"
+msgid "Show the usage of the session in the echo area."
+msgstr "セッションの使用量をエコー領域に出す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--set-config-option"
+msgid "Ask the agent to set OPTION to VALUE, then show SUCCESS, or FAILURE and the reason."
+msgstr "OPTION を VALUE にするようエージェントに頼む. できれば SUCCESS, 失敗すれば FAILURE と理由を出す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--read-choice"
+msgid ""
+"Ask with PROMPT for one of CHOICES and return it.\n"
+"CHOICES is a list of (LABEL . VALUE); the default is the label of CURRENT."
+msgstr ""
+"PROMPT で CHOICES の 1 つを聞いて返す.\n"
+"CHOICES は (LABEL . VALUE) の一覧.既定は CURRENT のラベル."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--set-mode"
+msgid "Change the session to the mode ID."
+msgstr "セッションのモードを ID にする."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-cycle-session-mode"
+msgid "Change to the next mode of the session."
+msgstr "セッションを次のモードに変える."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-set-session-mode"
+msgid ""
+"Change the mode of the session.\n"
+"ARGS is optionally the mode."
+msgstr ""
+"セッションのモードを変える.\n"
+"ARGS は, 省けるモード."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--set-option-of-category"
+msgid ""
+"Read a value of the option of CATEGORY with PROMPT and set it.\n"
+"LABELS returns the text of each value in the completion.  SUCCESS and FAILURE are shown after\n"
+"the change, ALREADY when the value is the current one, and MISSING without the option."
+msgstr ""
+"CATEGORY の設定の値を PROMPT で読んで設定する.\n"
+"LABELS は補完に出す各値の文字列を返す.SUCCESS と FAILURE は変更の後に, ALREADY は値が今と\n"
+"同じときに, MISSING は設定が無いときに表示する."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-set-session-model"
+msgid "Change the model of the session."
+msgstr "セッションのモデルを変える."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-set-session-thought-level"
+msgid "Change the thought level, or reasoning effort, of the session."
+msgstr "セッションの思考の深さ (推論の強さ) を変える."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--config-option-value-choices"
+msgid "Return (LABEL VALUE) of OPTION, adding the group to the names that occur twice."
+msgstr "OPTION の (表示 値) を返す. 同じ名前が 2 回出るときは, まとまりの名前を付ける."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-set-session-config-option"
+msgid "Change one of the config options of the session."
+msgstr "セッションの設定の項目を 1 つ変える."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-send-region"
+msgid "Put the region, or else the current line, with its file and line numbers into the agent input."
+msgstr "リージョン (無ければ今の行) を, ファイルの名前と行番号を付けて, エージェントの入力に入れる."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--handle"
+msgid "Show EVENT of the agent in the current buffer."
+msgstr "エージェントの EVENT を, 今のバッファに出す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-tick"
+msgid "Show what the agent sent.  Return the number of events."
+msgstr "エージェントが送ったものを出す. 出来事の数を返す."
+
 #: lisp/autorevert.scm
 msgctxt "variable:auto-revert-interval"
 msgid "Time, in seconds, between the checks of the files that Auto-Revert mode watches."
@@ -844,6 +1231,512 @@ msgstr "この行のバッファを, このウィンドウで選ぶ."
 msgctxt "function:Buffer-menu-other-window"
 msgid "Select this line's buffer in another window."
 msgstr "この行のバッファを, 別のウィンドウで選ぶ."
+
+#: lisp/calc.scm
+msgctxt "variable:calc--stack"
+msgid "The values on the Calculator stack, the top first, as strings."
+msgstr "Calculator のスタックの値 (文字列). 先頭が一番上."
+
+#: lisp/calc.scm
+msgctxt "variable:calc--undo"
+msgid "The stacks to go back to by `calc-undo'."
+msgstr "`calc-undo' で戻るスタック."
+
+#: lisp/calc.scm
+msgctxt "variable:calc--redo"
+msgid "The stacks to go forward to by `calc-redo'."
+msgstr "`calc-redo' で進むスタック."
+
+#: lisp/calc.scm
+msgctxt "variable:calc--buffer"
+msgid "The buffer Calc was called from, where `calc-copy-to-buffer' inserts."
+msgstr "Calc を呼んだバッファ. `calc-copy-to-buffer' の挿入先."
+
+#: lisp/calc.scm
+msgctxt "variable:calc--window-height"
+msgid "The total height of the window `calc' splits off."
+msgstr "`calc' が分けて作るウィンドウの高さ (全体)."
+
+#: lisp/calc.scm
+msgctxt "function:calc--render"
+msgid "Write the stack in *Calculator*, the top at the bottom."
+msgstr "スタックを *Calculator* に書く. 一番上の値が下."
+
+#: lisp/calc.scm
+msgctxt "function:calc--commit"
+msgid "Make STACK the stack, remembering the old one for `calc-undo'."
+msgstr "STACK をスタックにし, 前のスタックを `calc-undo' 用に覚える."
+
+#: lisp/calc.scm
+msgctxt "function:calc--unary"
+msgid "Replace the top of the stack with the value of PREFIX, the top and SUFFIX."
+msgstr "スタックの一番上を, PREFIX, その値, SUFFIX をつないだ式の値に置き換える."
+
+#: lisp/calc.scm
+msgctxt "function:calc--binary"
+msgid "Replace the two values at the top of the stack with the value of OPERATOR applied to them."
+msgstr "スタックの上の 2 つの値を, OPERATOR を適用した値に置き換える."
+
+#: lisp/calc.scm
+msgctxt "function:calc-plus"
+msgid "Add the two values at the top of the stack."
+msgstr "スタックの上の 2 つの値を足す."
+
+#: lisp/calc.scm
+msgctxt "function:calc-minus"
+msgid "Subtract the top of the stack from the value below it."
+msgstr "下の値から, スタックの一番上の値を引く."
+
+#: lisp/calc.scm
+msgctxt "function:calc-times"
+msgid "Multiply the two values at the top of the stack."
+msgstr "スタックの上の 2 つの値を掛ける."
+
+#: lisp/calc.scm
+msgctxt "function:calc-divide"
+msgid "Divide the second value of the stack by the top."
+msgstr "スタックの 2 番目の値を, 一番上の値で割る."
+
+#: lisp/calc.scm
+msgctxt "function:calc-power"
+msgid "Raise the second value of the stack to the power of the top."
+msgstr "スタックの 2 番目の値を, 一番上の値で累乗する."
+
+#: lisp/calc.scm
+msgctxt "function:calc-mod"
+msgid "Take the second value of the stack modulo the top."
+msgstr "スタックの 2 番目の値の, 一番上の値を法とした剰余を求める."
+
+#: lisp/calc.scm
+msgctxt "function:calc-idiv"
+msgid "Divide the second value of the stack by the top, rounding down."
+msgstr "スタックの 2 番目の値を一番上の値で割り, 切り捨てる."
+
+#: lisp/calc.scm
+msgctxt "function:calc-factorial"
+msgid "Replace the top of the stack with its factorial."
+msgstr "スタックの一番上を, その階乗に置き換える."
+
+#: lisp/calc.scm
+msgctxt "function:calc-inv"
+msgid "Replace the top of the stack with its reciprocal."
+msgstr "スタックの一番上を, その逆数に置き換える."
+
+#: lisp/calc.scm
+msgctxt "function:calc-change-sign"
+msgid "Negate the top of the stack."
+msgstr "スタックの一番上の符号を変える."
+
+#: lisp/calc.scm
+msgctxt "function:calc-abs"
+msgid "Replace the top of the stack with its absolute value."
+msgstr "スタックの一番上を, その絶対値に置き換える."
+
+#: lisp/calc.scm
+msgctxt "function:calc-sqrt"
+msgid "Replace the top of the stack with its square root."
+msgstr "スタックの一番上を, その平方根に置き換える."
+
+#: lisp/calc.scm
+msgctxt "function:calc-floor"
+msgid "Round the top of the stack down to an integer."
+msgstr "スタックの一番上を, 整数に切り下げる."
+
+#: lisp/calc.scm
+msgctxt "function:calc-round"
+msgid "Round the top of the stack to the nearest integer."
+msgstr "スタックの一番上を, 最も近い整数に丸める."
+
+#: lisp/calc.scm
+msgctxt "function:calc-ln"
+msgid "Replace the top of the stack with its natural logarithm."
+msgstr "スタックの一番上を, その自然対数に置き換える."
+
+#: lisp/calc.scm
+msgctxt "function:calc-exp"
+msgid "Raise e to the power of the top of the stack."
+msgstr "e を, スタックの一番上の値で累乗する."
+
+#: lisp/calc.scm
+msgctxt "function:calc-sin"
+msgid "Replace the top of the stack with its sine (degrees)."
+msgstr "スタックの一番上を, その正弦に置き換える (度)."
+
+#: lisp/calc.scm
+msgctxt "function:calc-cos"
+msgid "Replace the top of the stack with its cosine (degrees)."
+msgstr "スタックの一番上を, その余弦に置き換える (度)."
+
+#: lisp/calc.scm
+msgctxt "function:calc-tan"
+msgid "Replace the top of the stack with its tangent (degrees)."
+msgstr "スタックの一番上を, その正接に置き換える (度)."
+
+#: lisp/calc.scm
+msgctxt "function:calc-pi"
+msgid "Push pi on the stack."
+msgstr "円周率をスタックに積む."
+
+#: lisp/calc.scm
+msgctxt "function:calc-enter"
+msgid "Duplicate the top of the stack."
+msgstr "スタックの一番上を複製する."
+
+#: lisp/calc.scm
+msgctxt "function:calc-pop"
+msgid "Remove the top of the stack."
+msgstr "スタックの一番上を取り除く."
+
+#: lisp/calc.scm
+msgctxt "function:calc-roll-down"
+msgid "Exchange the two values at the top of the stack."
+msgstr "スタックの上の 2 つの値を入れ替える."
+
+#: lisp/calc.scm
+msgctxt "function:calc-roll-up"
+msgid "Move the third value of the stack to the top."
+msgstr "スタックの 3 番目の値を一番上に移す."
+
+#: lisp/calc.scm
+msgctxt "function:calc-undo"
+msgid "Undo the last change of the stack."
+msgstr "スタックの最後の変更を元に戻す."
+
+#: lisp/calc.scm
+msgctxt "function:calc-redo"
+msgid "Redo the change `calc-undo' took back."
+msgstr "`calc-undo' で戻した変更をやり直す."
+
+#: lisp/calc.scm
+msgctxt "function:calc-algebraic-entry"
+msgid "Read an expression such as 2+3*4 and push its value."
+msgstr "2+3*4 のような式を読み, その値を積む."
+
+#: lisp/calc.scm
+msgctxt "function:calc--sign"
+msgid "Toggle the minus sign of TEXT."
+msgstr "TEXT の負号を切り替える."
+
+#: lisp/calc.scm
+msgctxt "function:calc-digit-start"
+msgid ""
+"Read a number in the echo area and push it.\n"
+"An operator key ends the number and then runs; _ changes the sign."
+msgstr ""
+"エコー領域で数を読み, 積む.\n"
+"演算子のキーは, 数を終えてから実行する. _ は符号を変える."
+
+#: lisp/calc.scm
+msgctxt "function:calc-copy-to-buffer"
+msgid "Insert the top of the stack in the buffer Calc was called from."
+msgstr "スタックの一番上を, Calc を呼んだバッファに挿入する."
+
+#: lisp/calc.scm
+msgctxt "function:calc-quit"
+msgid "Close the Calculator window, keeping the stack."
+msgstr "Calculator のウィンドウを閉じる. スタックは残る."
+
+#: lisp/calc.scm
+msgctxt "function:calc-help"
+msgid "Show the keys of the Calculator."
+msgstr "Calculator のキーを表示する."
+
+#: lisp/calc.scm
+msgctxt "function:calc"
+msgid "Open the Calculator, a stack of numbers below the current window; close it if it is selected."
+msgstr "現在のウィンドウの下に, 数のスタックの Calculator を開く. 選択中なら閉じる."
+
+#: lisp/calc.scm
+msgctxt "function:quick-calc"
+msgid ""
+"Read an expression, show its value and save it in the kill ring.\n"
+"With a prefix argument, insert the value in the current buffer."
+msgstr ""
+"式を読み, 値を表示して kill ring に保存する.\n"
+"前置引数があれば, 値を現在のバッファに挿入する."
+
+#: lisp/calendar.scm
+msgctxt "variable:calendar-month-name-array"
+msgid "The names of the months."
+msgstr "月の名前."
+
+#: lisp/calendar.scm
+msgctxt "variable:calendar--month"
+msgid "The month shown in the middle of the calendar."
+msgstr "カレンダーの中央に表示している月."
+
+#: lisp/calendar.scm
+msgctxt "variable:calendar--year"
+msgid "The year of `calendar--month'."
+msgstr "`calendar--month' の年."
+
+#: lisp/calendar.scm
+msgctxt "variable:calendar--mark"
+msgid "The date marked by `calendar-set-mark', as an absolute day number."
+msgstr "`calendar-set-mark' でマークした日付 (通し日数)."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-leap-year-p"
+msgid "Return true if YEAR is a leap year of the Gregorian calendar."
+msgstr "YEAR がグレゴリオ暦の閏年なら真を返す."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-last-day-of-month"
+msgid "Return the last day of MONTH of YEAR."
+msgstr "YEAR 年 MONTH 月の最後の日を返す."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-day-number"
+msgid "Return the day of the year of MONTH DAY YEAR, 1 for January 1."
+msgstr "MONTH DAY YEAR が年の何日目かを返す (1 月 1 日が 1)."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-absolute-from-gregorian"
+msgid "Return the number of days from December 31, 1 BC to MONTH DAY YEAR."
+msgstr "紀元前 1 年 12 月 31 日から MONTH DAY YEAR までの日数を返す."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-gregorian-from-absolute"
+msgid "Return (MONTH DAY YEAR) of the absolute day number DATE."
+msgstr "通し日数 DATE の (MONTH DAY YEAR) を返す."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-day-of-week"
+msgid "Return the day of the week of MONTH DAY YEAR, 0 for Sunday."
+msgstr "MONTH DAY YEAR の曜日を返す (日曜が 0)."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--shift"
+msgid "Return (MONTH YEAR) N months after MONTH of YEAR."
+msgstr "YEAR 年 MONTH 月の N か月後の (MONTH YEAR) を返す."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--month-lines"
+msgid "Return the eight lines (title, day names and six weeks) of MONTH of YEAR, 20 columns wide."
+msgstr "YEAR 年 MONTH 月の 8 行 (見出し, 曜日, 6 週) を, 幅 20 桁で返す."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--text"
+msgid "Return the text of the three months around the displayed one."
+msgstr "表示する月を中央にした 3 か月の文字列を返す."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--offset"
+msgid "Return how many months DATE is after the displayed month."
+msgstr "DATE が表示中の月の何か月後かを返す."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--goto-date"
+msgid "Put point on DATE, which is in the displayed months."
+msgstr "表示している月にある DATE にポイントを置く."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--redraw"
+msgid "Show the months around MONTH of YEAR with point on DATE."
+msgstr "YEAR 年 MONTH 月の前後を表示し, ポイントを DATE に置く."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--visit"
+msgid "Put point on DATE, centering its month if it is not shown."
+msgstr "DATE にポイントを置く. 表示に無ければ, その月を中央にする."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-cursor-to-date"
+msgid "Return the date under point as an absolute day number, or #f if point is not on a date."
+msgstr "ポイントの位置の日付を通し日数で返す. 日付の上でなければ #f."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-forward-day"
+msgid ""
+"Move point forward ARG days.\n"
+"ARGS is optionally ARG."
+msgstr ""
+"ARG 日先に移る.\n"
+"ARGS は, 省略できる ARG."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-backward-day"
+msgid ""
+"Move point back ARG days.\n"
+"ARGS is optionally ARG."
+msgstr ""
+"ARG 日前に移る.\n"
+"ARGS は, 省略できる ARG."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-forward-week"
+msgid ""
+"Move point forward ARG weeks.\n"
+"ARGS is optionally ARG."
+msgstr ""
+"ARG 週先に移る.\n"
+"ARGS は, 省略できる ARG."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-backward-week"
+msgid ""
+"Move point back ARG weeks.\n"
+"ARGS is optionally ARG."
+msgstr ""
+"ARG 週前に移る.\n"
+"ARGS は, 省略できる ARG."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-forward-month"
+msgid ""
+"Move point forward ARG months.\n"
+"ARGS is optionally ARG."
+msgstr ""
+"ARG か月先に移る.\n"
+"ARGS は, 省略できる ARG."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-backward-month"
+msgid ""
+"Move point back ARG months.\n"
+"ARGS is optionally ARG."
+msgstr ""
+"ARG か月前に移る.\n"
+"ARGS は, 省略できる ARG."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-forward-year"
+msgid ""
+"Move point forward ARG years.\n"
+"ARGS is optionally ARG."
+msgstr ""
+"ARG 年先に移る.\n"
+"ARGS は, 省略できる ARG."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-backward-year"
+msgid ""
+"Move point back ARG years.\n"
+"ARGS is optionally ARG."
+msgstr ""
+"ARG 年前に移る.\n"
+"ARGS は, 省略できる ARG."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-beginning-of-week"
+msgid "Move point to the Sunday of the week."
+msgstr "週の日曜日に移る."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-end-of-week"
+msgid "Move point to the Saturday of the week."
+msgstr "週の土曜日に移る."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--visit-in-month"
+msgid "Move to the day that DAY-OF returns for the month and year at point."
+msgstr "ポイントの月と年に DAY-OF を適用して, その日に移る."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-beginning-of-month"
+msgid "Move point to the first day of the month."
+msgstr "月の最初の日に移る."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-end-of-month"
+msgid "Move point to the last day of the month."
+msgstr "月の最後の日に移る."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-beginning-of-year"
+msgid "Move point to January 1 of the year."
+msgstr "その年の 1 月 1 日に移る."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-end-of-year"
+msgid "Move point to December 31 of the year."
+msgstr "その年の 12 月 31 日に移る."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--scroll"
+msgid "Show the months N months later, keeping the date under point if it is still shown."
+msgstr "表示を N か月ずらす. ポイントの日付が表示に残れば, そのままにする."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-scroll-left"
+msgid ""
+"Scroll the calendar forward by ARG months.\n"
+"ARGS is optionally ARG."
+msgstr ""
+"カレンダーを ARG か月先へずらす.\n"
+"ARGS は, 省略できる ARG."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-scroll-right"
+msgid ""
+"Scroll the calendar back by ARG months.\n"
+"ARGS is optionally ARG."
+msgstr ""
+"カレンダーを ARG か月前へずらす.\n"
+"ARGS は, 省略できる ARG."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-scroll-left-three-months"
+msgid ""
+"Scroll the calendar forward by ARG times three months.\n"
+"ARGS is optionally ARG."
+msgstr ""
+"カレンダーを ARG × 3 か月先へずらす.\n"
+"ARGS は, 省略できる ARG."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-scroll-right-three-months"
+msgid ""
+"Scroll the calendar back by ARG times three months.\n"
+"ARGS is optionally ARG."
+msgstr ""
+"カレンダーを ARG × 3 か月前へずらす.\n"
+"ARGS は, 省略できる ARG."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-goto-today"
+msgid "Move point to today."
+msgstr "今日に移る."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar--read-month-year"
+msgid "Read a year and a month name, and return (MONTH YEAR)."
+msgstr "年と月の名前を読み, (MONTH YEAR) を返す."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-goto-date"
+msgid "Read a date and move point to it."
+msgstr "日付を読み, そこに移る."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-other-month"
+msgid "Read a month and a year, and show the calendar around it."
+msgstr "月と年を読み, その前後のカレンダーを表示する."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-print-day-of-year"
+msgid "Show the day of the year of the date under point, and the days remaining."
+msgstr "ポイントの日付が年の何日目かと, 残りの日数を表示する."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-set-mark"
+msgid "Mark the date under point."
+msgstr "ポイントの日付をマークする."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-count-days-region"
+msgid "Show the number of days from the marked date to the date under point, both included."
+msgstr "マークした日付からポイントの日付までの日数 (両端を含む) を表示する."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar-exit"
+msgid "Close the calendar window."
+msgstr "カレンダーのウィンドウを閉じる."
+
+#: lisp/calendar.scm
+msgctxt "function:calendar"
+msgid "Show a calendar of the previous, current and next month below the current window."
+msgstr "現在のウィンドウの下に, 前月, 今月, 翌月のカレンダーを表示する."
 
 #: lisp/compile.scm
 msgctxt "variable:next-error-last-buffer"
@@ -4618,6 +5511,120 @@ msgstr "タグのファイルの行 LINE の (NAME LINE-NUMBER) を返す. 無�
 msgctxt "function:etags-definition"
 msgid "Return (FILE LINE) of the definition of NAME in `tags-file-name', or #f."
 msgstr "`tags-file-name' の中の NAME の定義の (FILE LINE) を返す. 無ければ #f."
+
+#: lisp/eww.scm
+msgctxt "variable:eww-search-prefix"
+msgid "Prefix URL to search for the words given to `eww'."
+msgstr "`eww' に渡した語を検索する URL の前置き。"
+
+#: lisp/eww.scm
+msgctxt "variable:eww-curl-program"
+msgid "The curl program `eww' fetches pages with."
+msgstr "`eww' がページを取るのに使う curl のプログラム。"
+
+#: lisp/eww.scm
+msgctxt "variable:shr-width"
+msgid "The width `eww' fills text to."
+msgstr "`eww' がテキストを詰める幅。"
+
+#: lisp/eww.scm
+msgctxt "variable:eww--page"
+msgid "The page shown in *eww*: (URL TITLE TEXT LINKS)."
+msgstr "*eww* に出しているページ: (URL TITLE TEXT LINKS)。"
+
+#: lisp/eww.scm
+msgctxt "variable:eww--back"
+msgid "The pages to go back to by `eww-back-url', each with the point left in it."
+msgstr "`eww-back-url' で戻るページ。それぞれ、そこを離れたときのポイントを持つ。"
+
+#: lisp/eww.scm
+msgctxt "variable:eww--forward"
+msgid "The pages to go forward to by `eww-forward-url', each with the point left in it."
+msgstr "`eww-forward-url' で進むページ。それぞれ、そこを離れたときのポイントを持つ。"
+
+#: lisp/eww.scm
+msgctxt "function:eww--url"
+msgid "Return the URL for INPUT: a URL, a file name, a host name or words to search for."
+msgstr "INPUT に当たる URL を返す。INPUT は URL、ファイル名、ホスト名、検索する語のどれか。"
+
+#: lisp/eww.scm
+msgctxt "function:eww--fetch"
+msgid "Return the page of URL: (URL TITLE TEXT LINKS)."
+msgstr "URL のページを返す: (URL TITLE TEXT LINKS)。"
+
+#: lisp/eww.scm
+msgctxt "function:eww--show"
+msgid "Show PAGE in *eww* with point at POSITION."
+msgstr "PAGE を *eww* に出し、ポイントを POSITION に置く。"
+
+#: lisp/eww.scm
+msgctxt "function:eww--visit"
+msgid "Fetch URL and show it, remembering the current page for `eww-back-url'."
+msgstr "URL を取って出し、今のページを `eww-back-url' 用に覚える。"
+
+#: lisp/eww.scm
+msgctxt "function:eww"
+msgid ""
+"Fetch a URL and render the page; if the input is not a URL, search for it.\n"
+"ARGS is optionally the URL."
+msgstr ""
+"URL を取ってページを表示する。入力が URL でなければ、検索する。\n"
+"ARGS には URL を渡せる。"
+
+#: lisp/eww.scm
+msgctxt "function:eww-open-file"
+msgid "Render a file with `eww'."
+msgstr "ファイルを `eww' で表示する。"
+
+#: lisp/eww.scm
+msgctxt "function:eww-search-words"
+msgid "Search the web for the text in the region, or for words read in the minibuffer."
+msgstr "リージョンの文字列か、ミニバッファで読んだ語を、ウェブで検索する。"
+
+#: lisp/eww.scm
+msgctxt "function:eww--link-at-point"
+msgid "Return the link at point, or #f."
+msgstr "ポイントのリンクを返す。無ければ #f。"
+
+#: lisp/eww.scm
+msgctxt "function:eww-follow-link"
+msgid "Browse the URL of the link at point."
+msgstr "ポイントのリンクの URL を開く。"
+
+#: lisp/eww.scm
+msgctxt "function:shr-next-link"
+msgid "Move to the next link."
+msgstr "次のリンクへ移る。"
+
+#: lisp/eww.scm
+msgctxt "function:shr-previous-link"
+msgid "Move to the previous link."
+msgstr "前のリンクへ移る。"
+
+#: lisp/eww.scm
+msgctxt "function:eww-back-url"
+msgid "Go to the previously displayed page."
+msgstr "前に表示したページへ戻る。"
+
+#: lisp/eww.scm
+msgctxt "function:eww-forward-url"
+msgid "Go to the next displayed page."
+msgstr "次に表示したページへ進む。"
+
+#: lisp/eww.scm
+msgctxt "function:eww-reload"
+msgid "Fetch the current page again."
+msgstr "今のページを取り直す。"
+
+#: lisp/eww.scm
+msgctxt "function:eww-browse-with-external-browser"
+msgid "Browse the current URL with the external browser."
+msgstr "今の URL を外部のブラウザで開く。"
+
+#: lisp/eww.scm
+msgctxt "function:eww-copy-page-url"
+msgid "Copy the URL of the current page into the kill ring."
+msgstr "今のページの URL をキルリングに入れる。"
 
 #: lisp/filecache.scm
 msgctxt "variable:file-cache-alist"
@@ -9923,6 +10930,84 @@ msgstr ""
 msgctxt "function:markdown--find-file-hook"
 msgid "Turn on Markdown mode if the visited file is a Markdown file.  This is called from `find-file-hook'."
 msgstr "訪れたファイルが Markdown なら, Markdown モードにする. `find-file-hook' から呼ぶ."
+
+#: lisp/message.scm
+msgctxt "variable:sendmail-program"
+msgid "The program that sends mail; it reads the recipients from the message (the -t option)."
+msgstr "メールを送るプログラム。宛先はメッセージから読む (オプション -t)。"
+
+#: lisp/message.scm
+msgctxt "variable:mail-header-separator"
+msgid "The line that separates the headers from the text of a message being composed."
+msgstr "作成中のメッセージの見出しと本文を分ける行。"
+
+#: lisp/message.scm
+msgctxt "function:message--setup"
+msgid "Fill the current buffer with the headers of a new message to TO about SUBJECT."
+msgstr "今のバッファに、TO 宛て、件名 SUBJECT の新しいメッセージの見出しを入れる。"
+
+#: lisp/message.scm
+msgctxt "function:compose-mail"
+msgid ""
+"Start composing a mail message.\n"
+"ARGS is optionally the recipient and the subject."
+msgstr ""
+"メールの作成を始める。\n"
+"ARGS には宛先と件名を渡せる。"
+
+#: lisp/message.scm
+msgctxt "function:compose-mail-other-window"
+msgid ""
+"Like `compose-mail', but edit the message in another window.\n"
+"ARGS is optionally the recipient and the subject."
+msgstr ""
+"`compose-mail' と同じだが、メッセージを別のウィンドウで編集する。\n"
+"ARGS には宛先と件名を渡せる。"
+
+#: lisp/message.scm
+msgctxt "function:message--goto-header"
+msgid "Move to the end of the header NAME, adding it to the headers if it is missing."
+msgstr "見出し NAME の終わりへ移る。見出しが無ければ足す。"
+
+#: lisp/message.scm
+msgctxt "function:message-goto-to"
+msgid "Move to the To header."
+msgstr "To の見出しへ移る。"
+
+#: lisp/message.scm
+msgctxt "function:message-goto-subject"
+msgid "Move to the Subject header."
+msgstr "Subject の見出しへ移る。"
+
+#: lisp/message.scm
+msgctxt "function:message-goto-cc"
+msgid "Move to the Cc header."
+msgstr "Cc の見出しへ移る。"
+
+#: lisp/message.scm
+msgctxt "function:message-goto-body"
+msgid "Move to the beginning of the message text."
+msgstr "本文の始めへ移る。"
+
+#: lisp/message.scm
+msgctxt "function:message--assemble"
+msgid "Return the message to give `sendmail-program' for the draft TEXT."
+msgstr "下書き TEXT から、`sendmail-program' に渡すメッセージを作る。"
+
+#: lisp/message.scm
+msgctxt "function:message-send"
+msgid "Send the message in the current buffer with `sendmail-program'."
+msgstr "今のバッファのメッセージを `sendmail-program' で送る。"
+
+#: lisp/message.scm
+msgctxt "function:message-send-and-exit"
+msgid "Send the message and bury its buffer."
+msgstr "メッセージを送り、バッファを後ろへ回す。"
+
+#: lisp/message.scm
+msgctxt "function:message-kill-buffer"
+msgid "Kill the buffer of the message, asking first if it was edited."
+msgstr "メッセージのバッファを消す。編集していれば、先に聞く。"
 
 #: lisp/minibuffer.scm
 msgctxt "variable:completion-at-point-functions"
@@ -21310,6 +22395,158 @@ msgstr ""
 "対話では, 関数の名前をミニバッファで聞く.\n"
 "ARGS は省略でき, 関数の名前を渡す."
 
+#: lisp/agent-shell.scm
+msgid "Not in an agent shell"
+msgstr "エージェントのシェルではありません"
+
+#: lisp/agent-shell.scm
+msgid "%s"
+msgstr "%s"
+
+#: lisp/agent-shell.scm
+msgid "No prompt given"
+msgstr "プロンプトがありません"
+
+#: lisp/agent-shell.scm
+msgid "Starting agent, please wait"
+msgstr "エージェントを始めています. お待ちください"
+
+#: lisp/agent-shell.scm
+msgid "This agent does not support steering"
+msgstr "このエージェントは軌道修正に対応していません"
+
+#: lisp/agent-shell.scm
+msgid "Interrupt?"
+msgstr "中断しますか?"
+
+#: lisp/agent-shell.scm
+msgid "The agent does not offer %s"
+msgstr "エージェントは %s を出していません"
+
+#: lisp/agent-shell.scm
+msgid "Selected: %s"
+msgstr "選択: %s"
+
+#: lisp/agent-shell.scm
+msgid "No changes to view"
+msgstr "表示する変更がありません"
+
+#: lisp/agent-shell.scm
+msgid "No permission is being asked"
+msgstr "許可は聞かれていません"
+
+#: lisp/agent-shell.scm
+msgid "No block here"
+msgstr "ここにブロックはありません"
+
+#: lisp/agent-shell.scm
+msgid "Usage not available"
+msgstr "使用量の情報がありません"
+
+#: lisp/agent-shell.scm
+msgid ""
+"\n"
+"%s\n"
+msgstr ""
+"\n"
+"%s\n"
+
+#: lisp/agent-shell.scm
+msgid "No active session"
+msgstr "動いているセッションがありません"
+
+#: lisp/agent-shell.scm
+msgid "Unknown choice: %s"
+msgstr "その選択肢はありません: %s"
+
+#: lisp/agent-shell.scm
+msgid "Session mode: %s"
+msgstr "セッションのモード: %s"
+
+#: lisp/agent-shell.scm
+msgid "Failed to change session mode"
+msgstr "セッションのモードを変えられません"
+
+#: lisp/agent-shell.scm
+msgid "No session modes available"
+msgstr "使えるモードがありません"
+
+#: lisp/agent-shell.scm
+msgid "Set session mode: "
+msgstr "セッションのモード: "
+
+#: lisp/agent-shell.scm
+msgid "Session mode already %s"
+msgstr "セッションのモードはすでに %s です"
+
+#: lisp/agent-shell.scm
+msgid "Set model: "
+msgstr "モデル: "
+
+#: lisp/agent-shell.scm
+msgid "No session models available"
+msgstr "選べるモデルがありません"
+
+#: lisp/agent-shell.scm
+msgid "Session model already %s"
+msgstr "モデルはすでに %s です"
+
+#: lisp/agent-shell.scm
+msgid "Model: %s"
+msgstr "モデル: %s"
+
+#: lisp/agent-shell.scm
+msgid "Failed to change model"
+msgstr "モデルを変えられません"
+
+#: lisp/agent-shell.scm
+msgid "Set thought level: "
+msgstr "思考の深さ: "
+
+#: lisp/agent-shell.scm
+msgid "Agent does not advertise a thought level option for this session"
+msgstr "このセッションのエージェントには, 思考の深さの項目がありません"
+
+#: lisp/agent-shell.scm
+msgid "Thought level already %s"
+msgstr "思考の深さはすでに %s です"
+
+#: lisp/agent-shell.scm
+msgid "Thought level: %s"
+msgstr "思考の深さ: %s"
+
+#: lisp/agent-shell.scm
+msgid "Failed to change thought level"
+msgstr "思考の深さを変えられません"
+
+#: lisp/agent-shell.scm
+msgid "No session config options available"
+msgstr "選べる設定の項目がありません"
+
+#: lisp/agent-shell.scm
+msgid "Set session option: "
+msgstr "設定の項目: "
+
+#: lisp/agent-shell.scm
+msgid "Unknown session config option: %s"
+msgstr "その設定の項目はありません: %s"
+
+#: lisp/agent-shell.scm
+msgid "Set value: "
+msgstr "値: "
+
+#: lisp/agent-shell.scm
+msgid "%s already %s"
+msgstr "%s はすでに %s です"
+
+#: lisp/agent-shell.scm
+msgid "Failed to change config option"
+msgstr "設定の項目を変えられません"
+
+#: lisp/agent-shell.scm
+msgid "%s: %s"
+msgstr "%s: %s"
+
 #: lisp/autorevert.scm
 msgid "Auto-Revert mode"
 msgstr "Auto-Revert モード"
@@ -21369,6 +22606,82 @@ msgstr "このバッファは消されました"
 #: lisp/buff-menu.scm
 msgid "Error saving %s"
 msgstr "%s の保存に失敗しました"
+
+#: lisp/calc.scm
+msgid "Too few elements on stack"
+msgstr "スタックの要素が足りません"
+
+#: lisp/calc.scm
+msgid "No further undo information"
+msgstr "これ以上、元に戻す情報がありません"
+
+#: lisp/calc.scm
+msgid "No further redo information"
+msgstr "これ以上やり直す情報はありません"
+
+#: lisp/calc.scm
+msgid "Algebraic: "
+msgstr "式: "
+
+#: lisp/calc.scm
+msgid "%s is undefined"
+msgstr "%s は定義されていません"
+
+#: lisp/calc.scm
+msgid "No buffer to copy to"
+msgstr "コピー先のバッファがありません"
+
+#: lisp/calc.scm
+msgid "Copied %s to %s"
+msgstr "%s を %s にコピーしました"
+
+#: lisp/calc.scm
+msgid "+ - * / ^ %% \\ ! & n A Q F R L E S C T P  RET DEL TAB M-TAB  U D ' y q"
+msgstr ""
+
+#: lisp/calc.scm
+msgid "Welcome to the GNU Emacs Calculator!  Press ? or h for help, q to quit"
+msgstr "GNU Emacs Calculator です. ? か h でヘルプ, q で終了"
+
+#: lisp/calc.scm
+msgid "Quick calc: "
+msgstr "計算: "
+
+#: lisp/calc.scm
+msgid "Result: %s =>  %s"
+msgstr "結果: %s =>  %s"
+
+#: lisp/calendar.scm
+msgid "Date is out of range"
+msgstr "日付が範囲外です"
+
+#: lisp/calendar.scm
+msgid "Not on a date!"
+msgstr "日付の上ではありません"
+
+#: lisp/calendar.scm
+msgid "Out of range"
+msgstr "範囲外です"
+
+#: lisp/calendar.scm
+msgid "Month name: "
+msgstr "月の名前: "
+
+#: lisp/calendar.scm
+msgid "%s %d, %d is the %d%s day of the year; %d day%s remaining in the year"
+msgstr ""
+
+#: lisp/calendar.scm
+msgid "Mark set"
+msgstr "マークしました"
+
+#: lisp/calendar.scm
+msgid "No mark set in this buffer"
+msgstr "このバッファにマークがありません"
+
+#: lisp/calendar.scm
+msgid "Region has %d day%s (inclusive)"
+msgstr ""
 
 #: lisp/compile.scm
 msgid "%s (default %s): "
@@ -21445,10 +22758,6 @@ msgstr "cscope.out がありません. cscope -bR で作ってください"
 #: lisp/cscope.scm
 msgid "Nothing to search"
 msgstr "探すものがありません"
-
-#: lisp/cscope.scm
-msgid "%s"
-msgstr ""
 
 #: lisp/cscope.scm
 msgid "No matches for %s"
@@ -21605,10 +22914,6 @@ msgstr "比べる元のファイル: "
 #: lisp/diff-mode.scm
 msgid "Diff new file: "
 msgstr "比べる新しいファイル: "
-
-#: lisp/dired-aux.scm
-msgid "%s: %s"
-msgstr ""
 
 #: lisp/dired-aux.scm
 msgid "Hardlink"
@@ -22138,6 +23443,62 @@ msgstr "使うタグの表 (既定は TAGS): "
 msgid "File %s does not exist"
 msgstr "ファイル %s がありません"
 
+#: lisp/eww.scm
+msgid "Loading %s..."
+msgstr "%s を読み込み中..."
+
+#: lisp/eww.scm
+msgid "Unsupported content type %s; use & to open %s"
+msgstr "扱えない種類 %s です。& で %s を開けます"
+
+#: lisp/eww.scm
+msgid "No page is shown"
+msgstr "ページを表示していません"
+
+#: lisp/eww.scm
+msgid "Enter URL or keywords: "
+msgstr "URL か検索の語: "
+
+#: lisp/eww.scm
+msgid "No URL given"
+msgstr "URL がありません"
+
+#: lisp/eww.scm
+msgid "Open file: "
+msgstr "開くファイル: "
+
+#: lisp/eww.scm
+msgid "Search words: "
+msgstr "検索する語: "
+
+#: lisp/eww.scm
+msgid "No link at point"
+msgstr "ポイントにリンクがありません"
+
+#: lisp/eww.scm
+msgid "Unsupported link: %s"
+msgstr "扱えないリンクです: %s"
+
+#: lisp/eww.scm
+msgid "No next link"
+msgstr "次のリンクはありません"
+
+#: lisp/eww.scm
+msgid "No previous link"
+msgstr "前のリンクはありません"
+
+#: lisp/eww.scm
+msgid "No previous page"
+msgstr "前のページはありません"
+
+#: lisp/eww.scm
+msgid "No next page"
+msgstr "次のページはありません"
+
+#: lisp/eww.scm
+msgid "Copied %s"
+msgstr "%s をコピーしました"
+
 #: lisp/filecache.scm
 msgid "Add directory: "
 msgstr "足すディレクトリ: "
@@ -22397,10 +23758,6 @@ msgstr "%s については何も分かりません"
 #: lisp/help.scm
 msgid "%s runs the command %s (found in global-map)"
 msgstr "%s は、コマンド %s を動かします (global-map にあります)"
-
-#: lisp/help.scm
-msgid "%s is undefined"
-msgstr "%s は定義されていません"
 
 #: lisp/help.scm
 msgid "%s is not on any key"
@@ -22969,6 +24326,30 @@ msgstr "すでに最上位です"
 #: lisp/markdown.scm
 msgid "Already at the lowest level"
 msgstr "すでに最下位です"
+
+#: lisp/message.scm
+msgid "Unsent message being composed; erase it? "
+msgstr "未送信のメッセージを作成中です。消しますか? "
+
+#: lisp/message.scm
+msgid "The header separator line is missing"
+msgstr "見出しを区切る行がありません"
+
+#: lisp/message.scm
+msgid "No recipient"
+msgstr "宛先がありません"
+
+#: lisp/message.scm
+msgid "Sending failed: %s"
+msgstr "送信に失敗しました: %s"
+
+#: lisp/message.scm
+msgid "Sending...done"
+msgstr "送信しました"
+
+#: lisp/message.scm
+msgid "Message modified; kill anyway? "
+msgstr "メッセージは編集されています。消しますか? "
 
 #: lisp/minibuffer.scm
 msgid "No match"
@@ -23723,10 +25104,6 @@ msgid "Insert buffer: "
 msgstr "挿入するバッファ: "
 
 #: lisp/simple.scm
-msgid "No mark set in this buffer"
-msgstr "このバッファにマークがありません"
-
-#: lisp/simple.scm
 msgid "Don’t have two things to transpose"
 msgstr "入れ替える 2 つのものがありません"
 
@@ -23773,10 +25150,6 @@ msgstr "selective-display を %s にしました。"
 #: lisp/simple.scm
 msgid "No further undo information for region"
 msgstr ""
-
-#: lisp/simple.scm
-msgid "No further undo information"
-msgstr "これ以上、元に戻す情報がありません"
 
 #: lisp/simple.scm
 msgid "No undone changes to redo"
@@ -24498,6 +25871,14 @@ msgstr "定数の記号に、値を設定しようとしました"
 msgid "Assertion failed"
 msgstr "表明に失敗しました"
 
+#: core/src/acp.rs
+msgid "The agent is still working"
+msgstr "エージェントはまだ作業中です"
+
+#: core/src/acp.rs
+msgid "No such mode: %s"
+msgstr "そのモードはありません: %s"
+
 #: core/src/client.rs
 msgid "The server is not supported on this system"
 msgstr "この OS では, サーバーを使えません"
@@ -24586,6 +25967,14 @@ msgstr "最上位です"
 msgid "Unknown procedure: %s"
 msgstr "知らない手続きです: %s"
 
+#: scheme/src/calc.rs
+msgid "Unknown function: %s"
+msgstr "不明な関数: %s"
+
+#: scheme/src/calc.rs
+msgid "Unexpected `%s'"
+msgstr "余分な `%s' があります"
+
 #: scheme/src/ert.rs
 msgid "Invalid test selector: %s"
 msgstr ""
@@ -24673,6 +26062,153 @@ msgstr "必要な機能が提供されていません: %s"
 #: scheme/src/system.rs
 msgid "Invalid listing switches: %s"
 msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--answer"
+msgid ""
+"Answer the permission the agent asks with the option of KIND.\n"
+"\n"
+"(acp--answer kind)"
+msgstr ""
+"エージェントが聞いている許可に, KIND の選択肢で答える.\n"
+"\n"
+"(acp--answer kind)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--busy-p"
+msgid ""
+"Return #t while the agent is working on a prompt.\n"
+"\n"
+"(acp--busy-p)"
+msgstr ""
+"エージェントがプロンプトの作業をしていれば, #t を返す.\n"
+"\n"
+"(acp--busy-p)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--cancel"
+msgid ""
+"Interrupt the work of the agent.\n"
+"\n"
+"(acp--cancel)"
+msgstr ""
+"エージェントの作業を中断する.\n"
+"\n"
+"(acp--cancel)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--config-options"
+msgid ""
+"Return the config options of the session, each (ID NAME DESCRIPTION CATEGORY TYPE VALUE VALUES LEGACY).\n"
+"VALUES is a list of (VALUE NAME DESCRIPTION GROUP).\n"
+"\n"
+"(acp--config-options)"
+msgstr ""
+"セッションの設定の項目を返す. 項目は (ID 名前 説明 分類 種類 今の値 値の一覧 旧形式か).\n"
+"値の一覧は (値 名前 説明 まとまり) のリスト.\n"
+"\n"
+"(acp--config-options)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--modes"
+msgid ""
+"Return the modes of the session, each (ID NAME DESCRIPTION).\n"
+"\n"
+"(acp--modes)"
+msgstr ""
+"セッションのモードを返す. モードは (ID 名前 説明).\n"
+"\n"
+"(acp--modes)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--prompt"
+msgid ""
+"Send TEXT to the agent as a prompt.\n"
+"\n"
+"(acp--prompt text)"
+msgstr ""
+"TEXT をプロンプトとしてエージェントに送る.\n"
+"\n"
+"(acp--prompt text)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--read"
+msgid ""
+"Take what the agent sent, as a list of events, each a list starting with its type.\n"
+"\n"
+"(acp--read)"
+msgstr ""
+"エージェントが送ったものを, 出来事の一覧として取り出す. 出来事は, 種類で始まる一覧.\n"
+"\n"
+"(acp--read)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--running-p"
+msgid ""
+"Return #t if the agent runs.\n"
+"\n"
+"(acp--running-p)"
+msgstr ""
+"エージェントが動いていれば, #t を返す.\n"
+"\n"
+"(acp--running-p)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--set-config-option"
+msgid ""
+"Set the config option ID of the session to VALUE.\n"
+"\n"
+"(acp--set-config-option id value)"
+msgstr ""
+"セッションの設定の項目 ID を VALUE にする.\n"
+"\n"
+"(acp--set-config-option id value)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--set-mode"
+msgid ""
+"Change the mode of the session to MODE.\n"
+"\n"
+"(acp--set-mode mode)"
+msgstr ""
+"セッションのモードを MODE に変える.\n"
+"\n"
+"(acp--set-mode mode)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--start-agent"
+msgid ""
+"Start the agent COMMAND for a session in DIRECTORY, in MODE.\n"
+"\n"
+"(acp--start-agent command directory mode)"
+msgstr ""
+"DIRECTORY のセッションのために, エージェント COMMAND を MODE で起動する.\n"
+"\n"
+"(acp--start-agent command directory mode)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--stop"
+msgid ""
+"End the agent.\n"
+"\n"
+"(acp--stop)"
+msgstr ""
+"エージェントを終了する.\n"
+"\n"
+"(acp--stop)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--usage"
+msgid ""
+"Return the usage of the session, as (CONTEXT-USED CONTEXT-SIZE COST CURRENCY).\n"
+"A number that the agent did not report is #f.\n"
+"\n"
+"(acp--usage)"
+msgstr ""
+"セッションの使用量を (コンテキストの使用量 大きさ 費用 通貨) で返す.\n"
+"エージェントが知らせていない数は #f.\n"
+"\n"
+"(acp--usage)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:activate-mark"
@@ -24873,6 +26409,25 @@ msgstr ""
 "バッファ NAME を, バッファの一覧 (`buffer-list') の最後に回す. 最後に選ばれるようになる.\n"
 "\n"
 "(bury-buffer-internal NAME)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:calc-eval"
+msgid ""
+"Evaluate the expression in STRING and return its value as a string.\n"
+"Integers are exact, other numbers have 12 significant digits, and angles are in degrees.\n"
+"The operators are + - * / % \\ ^ and !, with the precedence of Calc (`*' binds tighter than `/').\n"
+"\n"
+"(calc-eval STRING)\n"
+"\n"
+"Unlike Emacs, symbols, fractions, complex numbers, vectors, units and the other arguments are not supported."
+msgstr ""
+"STRING の式を計算し, 値を文字列で返す.\n"
+"整数は正確で, ほかの数は有効数字 12 桁, 角度は度.\n"
+"演算子は + - * / % \\ ^ と !. 優先順位は Calc と同じ (`*' は `/' より強く結び付く).\n"
+"\n"
+"(calc-eval STRING)\n"
+"\n"
+"Emacs と違い, 記号, 分数, 複素数, ベクトル, 単位, ほかの引数は使えない."
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:call-shell-command"
@@ -25955,6 +27510,17 @@ msgstr ""
 "Emacs と違い, 引数 INHIBIT-MODIFY は使えない."
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:mail-encode-header"
+msgid ""
+"Return STRING as a mail header value, encoded as in RFC 2047 if it is not ASCII.\n"
+"\n"
+"(mail-encode-header STRING)"
+msgstr ""
+"STRING をメールの見出しの値にして返す。ASCII でなければ、RFC 2047 の形に符号化する。\n"
+"\n"
+"(mail-encode-header STRING)"
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:major-mode-name"
 msgid ""
 "Return the name of the major mode of the current buffer.\n"
@@ -26769,6 +28335,19 @@ msgstr ""
 "(set-line-changes KEY CHANGES)"
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:set-link-faces"
+msgid ""
+"Color ranges of the current buffer, a list of (START END FACE) in the order of their positions.\n"
+"FACE is the name of a syntax color such as \"comment\" or \"term-red\".  Without it, the range is colored as a link.\n"
+"\n"
+"(set-link-faces RANGES)"
+msgstr ""
+"今のバッファの範囲に色を付ける。RANGES は、位置の順の (START END FACE) のリスト。\n"
+"FACE は \"comment\" や \"term-red\" のような字句の色の名前。省くと、リンクの色になる。\n"
+"\n"
+"(set-link-faces RANGES)"
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-major-mode-name"
 msgid ""
 "Set the name of the major mode of the current buffer.\n"
@@ -26981,6 +28560,19 @@ msgstr ""
 "今のバッファのために、DIRECTORY で PROGRAM (空なら SHELL のシェル) を起動する。\n"
 "\n"
 "(shell--start directory program)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:shr--render"
+msgid ""
+"Render HTML as text filled to WIDTH, resolving relative links against BASE.\n"
+"Return (TITLE TEXT LINKS), where each link is (START END URL).\n"
+"\n"
+"(shr--render HTML BASE WIDTH)"
+msgstr ""
+"HTML を幅 WIDTH に詰めたテキストにする。相対リンクは BASE から解く。\n"
+"(TITLE TEXT LINKS) を返す。リンクは (START END URL)。\n"
+"\n"
+"(shr--render HTML BASE WIDTH)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:spelling-clear"
@@ -27500,6 +29092,28 @@ msgstr ""
 "POSITION から `up-list' で N 段上へ動く先の位置を返す.\n"
 "\n"
 "(up-list-position POSITION N)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:url-hexify-string"
+msgid ""
+"Return STRING with the characters that are not safe in a URL written as %XX.\n"
+"\n"
+"(url-hexify-string STRING)"
+msgstr ""
+"STRING の URL に使えない文字を %XX にして返す。\n"
+"\n"
+"(url-hexify-string STRING)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:url-retrieve-internal"
+msgid ""
+"Fetch URL (http, https or file) with the curl PROGRAM and return (URL CONTENT-TYPE BODY).\n"
+"\n"
+"(url-retrieve-internal URL PROGRAM)"
+msgstr ""
+"URL (http、https、file) を curl の PROGRAM で取り、(URL CONTENT-TYPE BODY) を返す。\n"
+"\n"
+"(url-retrieve-internal URL PROGRAM)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:verify-visited-file-modtime"

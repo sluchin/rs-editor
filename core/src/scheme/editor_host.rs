@@ -6,6 +6,7 @@
 //!
 //! 位置は Emacs と同じく 1 から数えます (核の [`Buffer`] は 0 から数えるので, ここで 1 を足し引きします).
 
+use crate::acp;
 use crate::error::Error;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -1358,6 +1359,73 @@ impl<U: Host> EditorHost<U> {
                 ed.processes.set_mark(&buffer, mark);
                 return Ok(Some(Value::Nil));
             }
+            "acp--start-agent" => {
+                let (command, directory) = (text(op, args, 0)?, text(op, args, 1)?);
+                let wake = ed.server.wake.clone();
+                ed.acp.start(command, directory, text(op, args, 2)?, wake)?;
+                return Ok(Some(Value::Nil));
+            }
+            "acp--prompt" => {
+                let prompt = text(op, args, 0)?;
+                ed.acp.with(|p| p.prompt(prompt))?;
+                return Ok(Some(Value::Nil));
+            }
+            "acp--cancel" => {
+                ed.acp.with(|p| {
+                    p.cancel();
+                    Ok(())
+                })?;
+                return Ok(Some(Value::Nil));
+            }
+            "acp--answer" => {
+                let kind = text(op, args, 0)?;
+                ed.acp.with(|p| p.answer(kind))?;
+                return Ok(Some(Value::Nil));
+            }
+            "acp--set-mode" => {
+                let mode = text(op, args, 0)?;
+                ed.acp.with(|p| p.set_mode(mode))?;
+                return Ok(Some(Value::Nil));
+            }
+            "acp--modes" => {
+                let modes = ed.acp.with(|p| Ok(p.modes().to_vec()))?;
+                let modes = modes.into_iter().map(|m| vec![m.id, m.name, m.description]);
+                return Ok(Some(rows(modes)));
+            }
+            "acp--config-options" => {
+                let options = ed.acp.with(|p| Ok(p.options())).unwrap_or_default();
+                let options: Vec<Value> = options.into_iter().map(config_option).collect();
+                return Ok(Some(Value::List(options.into())));
+            }
+            "acp--set-config-option" => {
+                let (option, value) = (text(op, args, 0)?, text(op, args, 1)?);
+                ed.acp.with(|p| p.set_option(option, value))?;
+                return Ok(Some(Value::Nil));
+            }
+            "acp--usage" => {
+                let usage = ed.acp.with(|p| Ok(p.usage().clone())).unwrap_or_default();
+                let number = |n: Option<f64>| n.map_or(Value::Boolean(false), Value::Number);
+                let items = vec![
+                    number(usage.used),
+                    number(usage.size),
+                    number(usage.cost),
+                    Value::String(usage.currency),
+                ];
+                return Ok(Some(Value::List(items.into())));
+            }
+            "acp--read" => {
+                let events: Vec<Value> = ed.acp.take().into_iter().map(acp_event).collect();
+                return Ok(Some(Value::List(events.into())));
+            }
+            "acp--stop" => {
+                ed.acp.stop();
+                return Ok(Some(Value::Nil));
+            }
+            "acp--running-p" => return Ok(Some(Value::Boolean(ed.acp.is_running()))),
+            "acp--busy-p" => {
+                let busy = ed.acp.with(|p| Ok(p.busy())).unwrap_or(false);
+                return Ok(Some(Value::Boolean(busy)));
+            }
             "shell--read" => {
                 let taken = ed.processes.take().into_iter().map(|output| {
                     let mark = output.mark.map(|m| Value::Number(m as f64));
@@ -2205,6 +2273,32 @@ impl<U: Host> EditorHost<U> {
                 Some(mode) => Value::String(mode),
                 None => Value::Boolean(false),
             },
+            "set-link-faces" => {
+                // (set-link-faces ((START END [FACE]) ...)): 位置の順の範囲に色を付ける
+                let limit = (0, b.text.len_chars());
+                let mut spans = Vec::new();
+                let ranges = match args.first() {
+                    Some(Value::List(items)) => &items[..],
+                    _ => &[],
+                };
+                for range in ranges {
+                    let Value::List(range) = range else {
+                        return Err(format!("{op}: each range must be (START END)").into());
+                    };
+                    let (start, end) = region(Some(b.name()), limit, op, range, 0)?;
+                    let kind = match range.get(2) {
+                        None => crate::highlight::TokenKind::FunctionName,
+                        Some(Value::String(face)) => crate::highlight::TokenKind::ALL
+                            .into_iter()
+                            .find(|kind| kind.name() == face.as_str())
+                            .ok_or_else(|| format!("{op}: unknown face {face}"))?,
+                        Some(_) => return Err(format!("{op}: FACE must be a string").into()),
+                    };
+                    spans.push(crate::highlight::Span { start, end, kind });
+                }
+                b.set_faces(0, spans);
+                Value::Nil
+            }
             "set-major-mode-name" => {
                 b.set_mode_name(name(op, args, 0)?);
                 Value::Nil
@@ -2366,4 +2460,92 @@ impl<U: Host> EditorHost<U> {
         buffer.forward_line(lines);
         Ok(Value::Nil)
     }
+}
+
+fn strings(items: impl IntoIterator<Item = String>) -> Value {
+    Value::List(
+        items
+            .into_iter()
+            .map(Value::String)
+            .collect::<Vec<_>>()
+            .into(),
+    )
+}
+
+/// 組 (2 つか 3 つの文字列) の一覧.
+fn rows(items: impl IntoIterator<Item = Vec<String>>) -> Value {
+    Value::List(items.into_iter().map(strings).collect::<Vec<_>>().into())
+}
+
+/// ACP の出来事を, (種類 引数...) の形にします.
+/// (ID 題名 種類 状態 コマンド 説明 出力 差分)
+fn tool_fields(tool: acp::Tool) -> Vec<Value> {
+    let diffs = rows(tool.diffs.into_iter().map(|d| vec![d.path, d.old, d.new]));
+    let mut fields: Vec<Value> = [
+        tool.id,
+        tool.title,
+        tool.kind,
+        tool.status,
+        tool.command,
+        tool.description,
+        tool.output,
+    ]
+    .into_iter()
+    .map(Value::String)
+    .collect();
+    fields.push(diffs);
+    fields
+}
+
+/// (id 名前 説明 分類 種類 今の値 ((値 名前 説明 まとまり)...) 旧形式か).
+fn config_option(option: acp::ConfigOption) -> Value {
+    let choices = option
+        .choices
+        .into_iter()
+        .map(|c| vec![c.value, c.name, c.description, c.group]);
+    let mut items: Vec<Value> = [
+        option.id,
+        option.name,
+        option.description,
+        option.category,
+        option.kind,
+        option.current,
+    ]
+    .into_iter()
+    .map(Value::String)
+    .collect();
+    items.push(rows(choices));
+    items.push(Value::Boolean(option.legacy));
+    Value::List(items.into())
+}
+
+fn acp_event(event: acp::Event) -> Value {
+    let (kind, args) = match event {
+        acp::Event::Ready(mode) => ("ready", vec![Value::String(mode)]),
+        acp::Event::Message(text) => ("message", vec![Value::String(text)]),
+        acp::Event::Thought(text) => ("thought", vec![Value::String(text)]),
+        acp::Event::Tool(tool) => ("tool", tool_fields(tool)),
+        acp::Event::Permission(tool, options) => {
+            let mut fields = tool_fields(tool);
+            fields.push(rows(
+                options.into_iter().map(|(kind, name)| vec![kind, name]),
+            ));
+            ("permission", fields)
+        }
+        acp::Event::Plan(entries) => (
+            "plan",
+            vec![rows(entries.into_iter().map(|(s, c)| vec![s, c]))],
+        ),
+        acp::Event::Mode(mode) => ("mode", vec![Value::String(mode)]),
+        acp::Event::Status => ("status", Vec::new()),
+        acp::Event::Changed => ("changed", Vec::new()),
+        acp::Event::Failed(text) => ("failed", vec![Value::String(text)]),
+        acp::Event::Done(reason) => ("done", vec![Value::String(reason)]),
+        acp::Event::Error(text) => ("error", vec![Value::String(text)]),
+        acp::Event::Log(text) => ("log", vec![Value::String(text)]),
+        acp::Event::Exit(text) => ("exit", vec![Value::String(text)]),
+    };
+    let mut items = vec![Value::String(kind.to_string())];
+    items.extend(args);
+    Value::List(items.into())
 }

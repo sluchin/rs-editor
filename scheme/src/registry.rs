@@ -7,12 +7,14 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use crate::builtins;
+use crate::calc;
 use crate::editor_ops;
 use crate::error::Error;
 use crate::ert;
 use crate::evaluator::Machine;
 use crate::help;
 use crate::hooks;
+use crate::net;
 use crate::system;
 use crate::value::Value;
 
@@ -97,7 +99,9 @@ pub fn registry() -> &'static Registry {
     REGISTRY.get_or_init(|| {
         let mut registry = Registry::new();
         builtins::register(&mut registry);
+        calc::register(&mut registry);
         editor_ops::register(&mut registry);
+        net::register(&mut registry);
         ert::register(&mut registry);
         help::register(&mut registry);
         hooks::register(&mut registry);

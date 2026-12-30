@@ -6,6 +6,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::acp::AcpState;
 use crate::buffer::{Buffer, Groups};
 use crate::kbd_macro::KbdMacro;
 use crate::kill_ring::KillRing;
@@ -91,6 +92,8 @@ pub struct Editor {
     pub server: ServerState,
     /// `M-x shell` のシェル.
     pub processes: ProcessState,
+    /// `M-x agent-shell` のエージェント.
+    pub acp: AcpState,
     /// フレーム (Lisp の `frame--publish`. 知らせを受けるまでは空で, 始めのフレームだけがある).
     frames: Vec<FrameInfo>,
     /// 選んでいるフレームの位置.
@@ -168,6 +171,7 @@ impl Editor {
             spelling: SpellTable::default(),
             server: ServerState::default(),
             processes: ProcessState::default(),
+            acp: AcpState::default(),
             global_modes: BTreeSet::from(
                 [
                     "line-number",
@@ -412,8 +416,11 @@ impl Editor {
             .iter()
             .position(|b| b.name() == name)
             .ok_or_else(|| format!("No such buffer: {name}"))?;
-        self.buffers.remove(index);
+        let removed = self.buffers.remove(index);
         self.processes.kill(name);
+        if removed.major_mode() == "agent-shell-mode" {
+            self.acp.stop();
+        }
         self.created.retain(|n| n != name);
         if self.buffers.is_empty() {
             self.buffers.push(Buffer::new(SCRATCH));

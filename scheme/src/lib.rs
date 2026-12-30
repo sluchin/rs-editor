@@ -16,6 +16,7 @@
 pub mod atomic;
 pub mod builtin_docs;
 pub mod builtins;
+pub mod calc;
 pub mod editor_ops;
 pub mod emacs_docs;
 pub mod env;
@@ -26,8 +27,10 @@ pub mod filelock;
 pub mod help;
 pub mod hooks;
 pub mod host;
+pub mod html;
 pub mod keys;
 pub mod macros;
+pub mod net;
 pub mod parser;
 pub mod po;
 pub mod registry;

@@ -97,7 +97,7 @@ impl Buffer {
         // shell, eshell, term のバッファも, ディレクトリを持つ
         let shell = matches!(
             self.mode_name.as_deref(),
-            Some("shell-mode" | "eshell-mode" | "term-mode")
+            Some("shell-mode" | "eshell-mode" | "term-mode" | "agent-shell-mode")
         );
         if self.directory().is_some() && !shell {
             return ModeInfo {
@@ -153,6 +153,11 @@ impl Buffer {
             "prog-mode" => "Prog",
             "markdown-mode" => "Markdown",
             "completion-list-mode" => "Completion List",
+            "calc-mode" => "Calculator",
+            "eww-mode" => "eww",
+            "agent-shell-mode" => "Claude",
+            "message-mode" => "Message",
+            "calendar-mode" => "Calendar",
             _ => "Fundamental",
         };
         info(name, language)

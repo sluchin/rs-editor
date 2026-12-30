@@ -803,21 +803,62 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 - [x] `M-x eshell`: `*eshell*` バッファで動くシェル (`lisp/eshell.scm`)。行を自分で解析し、組み込みのコマンド、Lisp の式と関数、パイプ、リダイレクト (バッファを含む)、`;` `&&` `||`、`for` `if` `unless` `while` `until`、`$VAR` `$?` `$_` `$1` `${...}` `$(...)`、グロブ (`**/` を含む)、別名、環境変数、履歴の展開と検索と保存、Tab の補完を使える。違い: TRAMP の遠隔のパスは無い。画面を使うコマンド (`top` など) は `M-x term` で動かす (eshell の中では動かない)。`&` のバックグラウンド実行、グロブの述語と修飾子、`ls` `cp` などの Lisp 版の組み込みは無い (外部のコマンドを使う)。行の編集を分ける `if` などの条件は `{コマンド}` か `(式)`。外部のコマンドは 1 つのバッファで 1 行ずつ動く。
 - [x] `M-x term`: `*terminal*` バッファの端末エミュレータ (`lisp/term.scm`、`core/src/term.rs`)。`vim` や `top` などの全画面のプログラムが動く。char mode と line mode を `C-c C-k` / `C-c C-j` で切り替える。違い: 色は前景の 8 色 (256 色は先頭の 16 色だけ)、太字、反転だけで、背景色と下線は出ない。マウスはプログラムに送らない。`ansi-term`、`serial-term`、`term` の中のディレクトリの追従は無い。
 - [x] 綴り: `M-$` (ispell-word)、`ispell`、`ispell-region`、`ispell-buffer`、`ispell-change-dictionary`、`flyspell-mode`、`flyspell-prog-mode` (`lisp/ispell.scm`。`aspell`、`ispell`、`hunspell` のどれかを使う)。`flyspell-mode` は、入力が 1 秒止まるたびに新しい語を確かめる (Emacs は語を打ち終えるたび)。
-- [ ] `C-x *` (calc), `calendar`, `C-x m` (compose-mail), `eww`, `M-s M-w` (eww-search-words)。
+- [x] `M-x calc` / `C-x * *` (`lisp/calc.scm`): RPN のスタックと式の入力 (`'`)、`M-x quick-calc` (`C-x * q`)。数の計算は Rust の `calc-eval` (`scheme/src/calc.rs`。整数は桁の制限なし、小数は 12 桁、角度は度)。記号の計算、分数、複素数、ベクトル、単位、軌跡 (trail) は無い。
+- [x] `M-x calendar` (`lisp/calendar.scm`): 3 か月の表示、日、週、月、年の移動、日付への移動、年の中の日数、リージョンの日数。祝日、日記、ほかの暦は無い。
+- [x] `M-x compose-mail` / `C-x m` (`lisp/message.scm`): 下書きを `sendmail-program` で送る (`C-c C-c`)。受信、添付、SMTP は無い。
+- [x] `M-x eww` と `M-s M-w` (eww-search-words。`lisp/eww.scm`): ページを `curl` で取り、テキストにして出す (`scheme/src/html.rs`)。リンク、戻る、進む、検索を使える。画像、フォーム、クッキー、ブックマーク、ダウンロードは無い。取得の間は操作を待つ。
 - [x] フレームを OS の別ウィンドウで開く (画面のアプリ。ターミナルは 1 度に 1 つのフレームを出す)。
-
-順序は次のとおり。
-
-1. `calendar`、`calc`、`compose-mail`、`eww`: それぞれ独立した Phase にする。
 
 #### 作りと画面の拡張
 
 - [x] Scheme のインタプリタを独立させる: クレート `scheme/` (`rseditor-scheme`)。エディタの操作は `Host` の trait に頼む。核につなぐ `editor_host.rs` と `loadup.rs` は `core/src/scheme/` に置く。
 - [x] エディタの左の余白に、最後のコミットから変わった行の印を出す (`lisp/diff-hl.scm`。GNU ELPA の diff-hl に当たる。画面のアプリだけ)。`C-x v ]` / `C-x v [` で、変わった所へ移る。
-- [ ] AI エージェントとの連携 (案。調べてから決める)。(1) `auto-revert-mode` (済み): エージェントが書き換えたファイルを読み直す。(2) 下のターミナルで `claude` を動かし、リージョン、ファイルのパス、エラーの行をそこへ送るコマンドを足す。(3) rs-editor を MCP サーバにする (`open_file`、`get_buffers`、`get_selection`、`eval`。自分の端末だけに開き、トークンで守る。Claude Code の IDE の仕組みに合わせられるかは未確認)。(4) ACP のクライアントにして、チャットのバッファを持つ。
+- [ ] AI エージェントとの連携 (案。調べてから決める)。(1) `auto-revert-mode` (済み): エージェントが書き換えたファイルを読み直す。(2) 下のターミナルで `claude` を動かし、リージョン、ファイルのパス、エラーの行をそこへ送るコマンドを足す。(3) rs-editor を MCP サーバにする (`open_file`、`get_buffers`、`get_selection`、`eval`。自分の端末だけに開き、トークンで守る。Claude Code の IDE の仕組みに合わせられるかは未確認)。(4) ACP のクライアントにして、チャットのバッファを持つ (下の「ACP のクライアント」)。
 - [ ] w3m のように、Web のページをエディタの中で見る機能を、Tauri の webview で作れるか検討する。
 
-AI エージェントとの連携と Web のページの表示は、調査の結果で仕様を決める。
+(2)、(3) と Web のページの表示は、調査の結果で仕様を決める。
+
+#### ACP のクライアント
+
+[Agent Client Protocol](https://agentclientprotocol.com/) (ACP) のバージョン 1 で、エージェントとエディタの中でやり取りする。通信は `core/src/acp.rs`、画面は `lisp/agent-shell.scm`、使い方は `docs/agent.md`。
+
+Claude のアダプタ (`claude-agent-acp`) は、ファイルを直接読み書きし、ACP の `fs/*` を呼ばない。そのため、クライアントの機能は何も申告しない。
+
+- [x] 通信、応答と思考の表示、計画の表示
+- [x] 中断、ツールの呼び出しと差分の表示
+- [x] 許可の問いへの回答、モードの切り替え
+- [x] リージョンをファイルと行番号付きで入力に入れる
+- [ ] Gemini CLI (`gemini --acp`) で動作を確かめる。
+- [ ] エラーの行を、プロンプトに添えて送る。
+- [ ] 認証の要るエージェントへの `authenticate`
+- [ ] スラッシュコマンドの補完
+- [ ] 差分を `diff-mode` の色で表示する。
+- [ ] `fs/read_text_file` と `fs/write_text_file` (呼ぶエージェントがある場合)。書き込みはセッションのディレクトリの中に限る。
+
+##### agent-shell の移植
+
+画面の操作を [agent-shell](https://github.com/xenodium/agent-shell) と同じにするため、agent-shell を Scheme に移す。通信は `acp.el` の代わりに `core/src/acp.rs` が受け持つ。移植元の版は次のとおり。いずれも GPL で、移したファイルには元の著作権表示を残す。
+
+| 移植元 | 版 | commit | 日付 |
+| --- | --- | --- | --- |
+| agent-shell | 1.1.12 | `db128b23482e2cd686a0ae2f2d10cfeccecfefaa` | 2026-12-29 |
+| shell-maker | 0.98.5 | `6745635b4f5e62c3fe07a0f09b8dd4d92b79839d` | 2026-11-24 |
+| acp.el | 0.21.1 | `d88257acea098a4777366a42c177a27f0b2ca103` | 2026-12-11 |
+
+- [x] 入力と送信、割り込み、処理中の入力の順番待ち
+- [x] 許可を聞く枠
+- [x] ツールの呼び出しと思考の折りたたみ
+- [x] 続いたツールと思考をまとめる見出し、始めの案内の表示
+- [ ] `help` の指示、始めの案内のお知らせ
+- [ ] 複数のエージェントの同時の実行
+- [x] 見出しとボタンの色分け (状態ごとの face)
+- [x] モデル、思考の深さ、設定の項目の表示と切り替え
+- [x] コンテキストの使用量と費用の表示
+- [ ] 契約プランの利用枠 (5 時間と週の上限) の表示
+- [ ] 作業中を示す動く表示
+- [ ] diff の表示、Markdown の表示、viewport、各エージェントの設定
+
+次のものは、対象にしていない。ACP のバージョン 2。
 
 ### 待ち
 

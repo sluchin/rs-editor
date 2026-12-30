@@ -164,7 +164,11 @@ impl App {
             // 待つ間は, 1 秒ごとに, 外で書き換わったファイルを読み直す (`auto-revert-mode`).
             // 入力が 30 秒止まったら, 自動保存する (Emacs の `auto-save-timeout`)
             // シェルが動いている間は, 出力をすぐに出せるように, 短く待つ
-            let tick = if self.host().editor().processes.is_running() {
+            let running = {
+                let editor = &self.host().editor();
+                editor.processes.is_running() || editor.acp.is_running()
+            };
+            let tick = if running {
                 SHELL_TICK
             } else {
                 files::IDLE_TICK
@@ -175,7 +179,7 @@ impl App {
                     since_tick = std::time::Duration::ZERO;
                     self.auto_revert();
                 } else {
-                    let _ = self.commands.eval("(shell-tick)");
+                    let _ = self.commands.eval("(shell-tick) (agent-shell-tick)");
                 }
                 idle += tick;
                 if idle >= files::AUTO_SAVE_TIMEOUT {
@@ -222,9 +226,9 @@ impl App {
     /// ファイルが外で書き換わっていれば, `auto-revert-mode` のバッファを読み直します (`auto-revert-interval` 秒ごと).
     /// `flyspell-mode` のバッファの新しい語も確かめ, サーバーへの頼みに答えます.
     pub fn auto_revert(&mut self) {
-        let _ = self
-            .commands
-            .eval("(auto-revert-tick) (flyspell-tick) (server-tick) (shell-tick)");
+        let _ = self.commands.eval(
+            "(auto-revert-tick) (flyspell-tick) (server-tick) (shell-tick) (agent-shell-tick)",
+        );
     }
 
     /// 書き換えたファイルのバッファを, 自動保存のファイル (`#名前#`) に書きます (Emacs の `do-auto-save`).
