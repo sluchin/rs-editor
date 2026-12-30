@@ -6,6 +6,8 @@
 ;; 大文字で始めると, ▽ から読みを入れる. SPC で辞書を引いて, ▼ に候補を出す (SPC で次の候補, x で前の候補).
 ;; ほかの文字で確定する. 辞書は, `skk-jisyo` (利用者の辞書. 登録した語と, 確定した候補を先頭に書く) と, `skk-large-jisyo` (SKK-JISYO.L).
 ;; 読みの途中の大文字は送り仮名の始め, `L` は全角英数, `/` は略語, `TAB` は利用者の辞書の読みの補完.
+;; 5 つ目の候補からは, エコー領域に 7 つずつ並べて `a` `s` `d` `f` `j` `k` `l` で選ぶ. `>` は接頭辞と接尾辞,
+;; `X` は利用者の辞書からの削除, `C-q` は半角カナ, `C-g` は取り消し.
 
 (define skk-jisyo "~/.skk-jisyo"
   "File of the dictionary of the user.  A word that is registered is added to it.")
@@ -100,6 +102,24 @@ If #f, use the first one that exists of /usr/share/skk/SKK-JISYO.L, ~/.skk/SKK-J
                (found (string-search c skk--hiragana-chars)))
           (loop (+ i 1)
                 (string-append result (if found (substring skk--katakana-chars found (+ found 1)) c)))))))
+
+(define skk--hankaku-table
+  '("ｧ" "ｱ" "ｨ" "ｲ" "ｩ" "ｳ" "ｪ" "ｴ" "ｫ" "ｵ" "ｶ" "ｶﾞ" "ｷ" "ｷﾞ" "ｸ" "ｸﾞ" "ｹ" "ｹﾞ" "ｺ" "ｺﾞ" "ｻ" "ｻﾞ" "ｼ" "ｼﾞ" "ｽ" "ｽﾞ" "ｾ" "ｾﾞ" "ｿ" "ｿﾞ"
+    "ﾀ" "ﾀﾞ" "ﾁ" "ﾁﾞ" "ｯ" "ﾂ" "ﾂﾞ" "ﾃ" "ﾃﾞ" "ﾄ" "ﾄﾞ" "ﾅ" "ﾆ" "ﾇ" "ﾈ" "ﾉ" "ﾊ" "ﾊﾞ" "ﾊﾟ" "ﾋ" "ﾋﾞ" "ﾋﾟ" "ﾌ" "ﾌﾞ" "ﾌﾟ" "ﾍ" "ﾍﾞ" "ﾍﾟ"
+    "ﾎ" "ﾎﾞ" "ﾎﾟ" "ﾏ" "ﾐ" "ﾑ" "ﾒ" "ﾓ" "ｬ" "ﾔ" "ｭ" "ﾕ" "ｮ" "ﾖ" "ﾗ" "ﾘ" "ﾙ" "ﾚ" "ﾛ" "ﾜ" "ﾜ" "ｲ" "ｴ" "ｦ" "ﾝ" "ｳﾞ")
+  "The half-width katakana of each character of `skk--hiragana-chars'.")
+
+(define (skk--hankaku text)
+  "Return TEXT with the hiragana turned into half-width katakana."
+  (let loop ((i 0) (result ""))
+    (if (>= i (string-length text))
+        result
+        (let* ((c (substring text i (+ i 1)))
+               (found (string-search c skk--hiragana-chars)))
+          (loop (+ i 1)
+                (string-append result (cond (found (list-ref skk--hankaku-table found))
+                                            ((equal? c "ー") "ｰ")
+                                            (else c))))))))
 
 (define (skk--on) (buffer-minor-mode-p 'skk))
 
@@ -382,10 +402,123 @@ A dictionary that is not in UTF-8 is left as it is, and so is a word that the di
         (skk--reset)
         (when word (skk--learn reading word)))))
 
+(define skk-show-candidates-count 4
+  "The number of candidates shown one by one in the buffer; the next ones are listed in the echo area.")
+
+(define skk--menu-keys '("a" "s" "d" "f" "j" "k" "l")
+  "The keys that choose a candidate of the list in the echo area.")
+
+(define (skk--listing?)
+  "Return true while the candidates are listed in the echo area."
+  (>= skk--index skk-show-candidates-count))
+
 (define (skk--show-candidate)
-  "Show the candidate `skk--index' after ▼."
-  (skk--replace skk--start (point) (string-append (list-ref skk--candidates skk--index) skk--okuri))
-  (message "%s (%s/%s)" skk--reading (+ skk--index 1) (length skk--candidates)))
+  "Show the candidate `skk--index' after ▼, or list the candidates from there."
+  (if (not (skk--listing?))
+      (begin
+        (skk--replace skk--start (point) (string-append (list-ref skk--candidates skk--index) skk--okuri))
+        (message "%s (%s/%s)" skk--reading (+ skk--index 1) (length skk--candidates)))
+      (let loop ((keys skk--menu-keys) (i skk--index) (shown '()))
+        (if (and (pair? keys) (< i (length skk--candidates)))
+            (loop (cdr keys) (+ i 1)
+                  (cons (string-append (string-upcase (car keys)) ":" (list-ref skk--candidates i)) shown))
+            (message "%s  [残り %s]" (string-join (reverse shown) "  ")
+                     (max 0 (- (length skk--candidates) i)))))))
+
+(define (skk--register)
+  "Read a new word for the reading, put it in the buffer and remember it."
+  (let ((word (read-string (format "%s " skk--reading))))
+    (cond ((not (equal? word ""))
+           (skk--replace skk--start (point) (string-append word skk--okuri))
+           (skk--learn skk--reading word)
+           (skk--delete-mark))
+          ((eq? skk--phase 'convert) (skk--back-to-reading))
+          (else
+           (skk--replace (point) (point) skk--okuri)
+           (skk--commit)))))
+
+(define (skk--delete-mark)
+  "Remove ▽ or ▼ and forget the conversion, without remembering a word."
+  (delete-region (- skk--start 1) skk--start)
+  (skk--reset))
+
+(define (skk--next-candidate)
+  "Show the next candidate or the next list; after the last one, register a word."
+  (let ((next (+ skk--index (if (skk--listing?) (length skk--menu-keys) 1))))
+    (if (>= next (length skk--candidates))
+        (skk--register)
+        (begin (set! skk--index next)
+               (skk--show-candidate)))))
+
+(define (skk--back-to-reading)
+  "Go back from ▼ to ▽ with the reading; the okurigana follows it as plain kana."
+  (let ((reading (if skk--okuri-head
+                     (substring skk--reading 0 (- (string-length skk--reading) 1))
+                     skk--reading))
+        (okuri skk--okuri))
+    (skk--replace skk--start (point) (string-append reading okuri))
+    (let ((end (point)))
+      (skk--replace (- skk--start 1) skk--start "▽")
+      (goto-char end))
+    (set! skk--phase 'preedit)
+    (set! skk--okuri-head #f)
+    (set! skk--okuri "")
+    (message "")))
+
+(define (skk--previous-candidate)
+  "Show the previous candidate or list; before the first one, go back to the reading."
+  (cond ((= skk--index 0) (skk--back-to-reading))
+        (else
+         (set! skk--index
+               (cond ((> skk--index skk-show-candidates-count)
+                      (- skk--index (length skk--menu-keys)))
+                     (else (- skk--index 1))))
+         (skk--show-candidate))))
+
+(define (skk--choose key)
+  "Accept the candidate that KEY chooses in the list.  Return #f if KEY chooses none."
+  (let loop ((keys skk--menu-keys) (i skk--index))
+    (cond ((or (null? keys) (>= i (length skk--candidates))) #f)
+          ((equal? (car keys) key)
+           (set! skk--index i)
+           (skk--replace skk--start (point) (string-append (list-ref skk--candidates i) skk--okuri))
+           (skk--commit)
+           #t)
+          (else (loop (cdr keys) (+ i 1))))))
+
+(define (skk--purge)
+  "Delete the candidate that is shown from the dictionary of the user, after asking."
+  (let ((word (list-ref skk--candidates skk--index)))
+    (when (y-or-n-p (format "Really purge \"%s /%s/\"? " skk--reading word))
+      (skk--forget skk--reading word)
+      (skk--replace skk--start (point) "")
+      (skk--delete-mark))))
+
+(define (skk--forget reading word)
+  "Remove WORD from the candidates of READING in the dictionary of the user."
+  (let* ((path (expand-file-name skk-jisyo))
+         (text (and (file-exists? path) (skk--utf-8 path)))
+         (prefix (string-append reading " /")))
+    (when text
+      (write-file-string
+       path
+       (string-append
+        (string-join
+         (filter
+          (lambda (line) line)
+          (map (lambda (line)
+                 (if (not (string-prefix? prefix line))
+                     line
+                     (let ((left (filter (lambda (token)
+                                           (not (or (equal? token "") (equal? token word)
+                                                    (string-prefix? (string-append word ";") token))))
+                                         (split-string (substring line (string-length prefix)
+                                                                  (string-length line))
+                                                       "/"))))
+                       (and (pair? left) (string-append prefix (string-join left "/") "/")))))
+               (skk--lines text)))
+         "\n")
+        "\n")))))
 
 (define (skk--okuri-letter head)
   "Return the letter of the dictionaries for an okurigana typed with the letter HEAD (chi is under t)."
@@ -409,12 +542,7 @@ A dictionary that is not in UTF-8 is left as it is, and so is a word that the di
         (set! skk--reading (buffer-substring skk--start (point)))))
   (set! skk--candidates (skk--candidates-of skk--reading))
   (if (null? skk--candidates)
-      (let ((word (read-string (format "%s " skk--reading))))
-        (if (equal? word "")
-            (skk--replace (point) (point) skk--okuri)
-            (begin (skk--learn skk--reading word)
-                   (skk--replace skk--start (point) (string-append word skk--okuri))))
-        (skk--commit))
+      (skk--register)
       (begin
         (let ((end (point)))
           (skk--replace (- skk--start 1) skk--start "▼")
@@ -484,16 +612,28 @@ A dictionary that is not in UTF-8 is left as it is, and so is a word that the di
        ((eq? skk--mode 'zenkaku) (skk--replace (- (point) 1) (point) (skk--zenkaku-char ch)))
        ;; ▼: SPC and x choose a candidate, any other character accepts the candidate
        ((eq? skk--phase 'convert)
-        (cond ((member ch '(" " "x"))
+        (cond ((equal? ch " ") (delete-char -1) (skk--next-candidate))
+              ((equal? ch "x") (delete-char -1) (skk--previous-candidate))
+              ((equal? ch "X") (delete-char -1) (skk--purge))
+              ((and (skk--listing?) (member ch skk--menu-keys))
                (delete-char -1)
-               (set! skk--index (modulo (+ skk--index (if (equal? ch " ") 1 -1)) (length skk--candidates)))
-               (skk--show-candidate))
+               (skk--choose ch))
+              ;; > accepts the candidate and starts a suffix
+              ((equal? ch ">")
+               (delete-char -1)
+               (skk--commit)
+               (skk--start-preedit)
+               (insert ">"))
               (else
                (skk--commit)
                (skk--after-insert))))
        ;; ▽: SPC converts, q makes katakana
        ((and (eq? skk--phase 'preedit) (equal? ch " "))
         (delete-char -1)
+        (skk--start-conversion))
+       ;; > after a reading looks up a prefix
+       ((and (eq? skk--phase 'preedit) (equal? ch ">") (not skk--abbrev)
+             (> (- (point) 1) skk--start))
         (skk--start-conversion))
        ;; an abbreviation is kept as it is typed
        ((and (eq? skk--phase 'preedit) skk--abbrev) #f)
@@ -559,6 +699,35 @@ ARGS is ignored."
   (newline)
   #f)
 
+(define (skk--call-old key fallback)
+  "Run the command that KEY had before SKK, or else the command FALLBACK."
+  (call-interactively (string->symbol (or (skk--old-key key) fallback))))
+
+(define-command (skk-keyboard-quit . args)
+  "Cancel the conversion: from ▼ go back to the reading, from ▽ erase the reading.
+Without a conversion, run the command that C-g had before `skk-mode'.
+ARGS is ignored."
+  (cond ((and (skk--on) (eq? skk--phase 'convert) (skk--valid-p)) (skk--back-to-reading))
+        ((and (skk--on) (eq? skk--phase 'preedit) (skk--valid-p))
+         (delete-region skk--start (point))
+         (skk--delete-mark))
+        ((and (skk--on) (> skk--pending 0))
+         (delete-region (- (point) skk--pending) (point))
+         (set! skk--pending 0))
+        (else (skk--call-old "C-g" "keyboard-quit")))
+  #f)
+
+(define-command (skk-toggle-hankaku . args)
+  "Turn the reading after ▽ into half-width katakana and accept it.
+Without a reading, run the command that C-q had before `skk-mode'.
+ARGS is ignored."
+  (if (not (and (skk--on) (eq? skk--phase 'preedit) (skk--valid-p)))
+      (skk--call-old "C-q" "quoted-insert")
+      (begin
+        (skk--replace skk--start (point) (skk--hankaku (buffer-substring skk--start (point))))
+        (skk--delete-mark)))
+  #f)
+
 (define (skk--readings prefix)
   "Return the readings of the dictionary of the user that start with PREFIX.
 Comments, and readings with okurigana or numbers, are left out."
@@ -602,7 +771,8 @@ Comments, and readings with okurigana or numbers, are left out."
                                   skk--old-keys)))
               (local-set-key key command))
              ((and (not on) bound) (local-set-key key (skk--old-key key))))))
-   '(("C-j" "skk-kakutei") ("RET" "skk-return") ("TAB" "skk-tab"))))
+   '(("C-j" "skk-kakutei") ("RET" "skk-return") ("TAB" "skk-tab")
+     ("C-g" "skk-keyboard-quit") ("C-q" "skk-toggle-hankaku"))))
 
 (define-command (skk-tab)
   "Complete the reading after ▽ from the dictionary of the user; again, show the next one.
@@ -624,7 +794,9 @@ Without a reading, run the command that TAB had before `skk-mode'."
   "Toggle SKK, a Japanese input method, in the current buffer.
 Type romaji for hiragana (a capital letter starts a reading, SPC converts it, x goes back to the previous candidate),
 l for the latin state, L for the full-width one, q to switch between hiragana and katakana, and C-j to accept
-a conversion (in the latin states, to go to the hiragana state).  A capital letter in a reading starts the
+a conversion (in the latin states, to go to the hiragana state).  From the fifth candidate on, they are
+listed in the echo area and a, s, d, f, j, k and l choose one.  X purges a word from the dictionary of the
+user, > makes a prefix or a suffix, C-q makes half-width katakana and C-g cancels.  A capital letter in a reading starts the
 okurigana, / starts an abbreviation, and TAB completes a reading.  The dictionaries are `skk-jisyo' and `skk-large-jisyo'.
 With a positive argument, turn it on; with zero or a negative one, turn it off.
 ARGS is optionally the argument that turns the mode on or off."
