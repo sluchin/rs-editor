@@ -540,6 +540,9 @@ fn test_calc_eval_partial_cancel_large_expansion_and_float_fractions() {
     // 一部だけが約せる割り算
     let shown = calc(&["x^2 / (x y)"]);
     assert_eq!(shown, ["x / y"]);
+    // 負の分数の指数
+    let shown = calc(&["x^(-1:2)"]);
+    assert!(shown[0].contains('x'), "{shown:?}");
     // 項が多すぎる展開
     let sum = |prefix: &str| {
         let terms: Vec<String> = (0..40).map(|n| format!("{prefix}{n}")).collect();

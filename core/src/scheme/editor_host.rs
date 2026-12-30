@@ -1941,22 +1941,19 @@ impl<U: Host> EditorHost<U> {
                 let mut images = Vec::new();
                 if let Some(Value::List(items)) = args.first() {
                     for item in items.iter() {
-                        let Value::List(item) = item else {
+                        let fields: Vec<Value> = match item {
+                            Value::List(item) => item.iter().cloned().collect(),
+                            _ => Vec::new(),
+                        };
+                        let [Value::Number(start), Value::Number(rows), Value::String(file)] =
+                            fields.as_slice()
+                        else {
                             return Err(
                                 format!("{op}: each image must be (START ROWS FILE)").into()
                             );
                         };
-                        match item.iter().cloned().collect::<Vec<_>>().as_slice() {
-                            [Value::Number(start), Value::Number(rows), Value::String(file)] => {
-                                let start = (start.max(1.0) as usize - 1).min(limit.1);
-                                images.push((start, rows.max(1.0) as usize, file.to_string()));
-                            }
-                            _ => {
-                                return Err(
-                                    format!("{op}: each image must be (START ROWS FILE)").into()
-                                )
-                            }
-                        }
+                        let start = (start.max(1.0) as usize - 1).min(limit.1);
+                        images.push((start, rows.max(1.0) as usize, file.to_string()));
                     }
                 }
                 b.set_images(images);

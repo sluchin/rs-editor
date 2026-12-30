@@ -94,10 +94,10 @@ impl Num {
     }
 
     fn is_one(&self) -> bool {
+        // 分母が 1 の分数は整数にするので, 分数は 1 にならない
         match self {
-            Num::Int(n) => n.is_one(),
-            Num::Frac(..) => false,
             Num::Float(x) => *x == 1.0,
+            other => matches!(other, Num::Int(n) if n.is_one()),
         }
     }
 
