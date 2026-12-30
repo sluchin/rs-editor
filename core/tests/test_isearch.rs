@@ -276,3 +276,32 @@ fn test_quit_on_a_failing_search_goes_back_to_the_last_match() {
         "{log}"
     );
 }
+
+#[test]
+fn test_the_current_match_is_marked_during_the_search() {
+    // 打つたびに, 今の一致の範囲 (0 から) を覚える. 終われば消す
+    let ev = rseditor_core::scheme::loadup::evaluator();
+    let host = EditorHost::new(Editor::new(), FakeUi::default());
+    for name in ["simple", "replace", "isearch"] {
+        let path = format!("{}/../lisp/{name}.scm", env!("CARGO_MANIFEST_DIR"));
+        let source = std::fs::read_to_string(path).unwrap();
+        ev.eval_with(&source, &host).unwrap();
+    }
+    host.editor().set_buffer("*scratch*").unwrap();
+    host.editor().current_buffer_mut().load("ab ab");
+    host.editor().current_buffer_mut().set_point(0);
+    ev.eval_with("(define noninteractive #f) (isearch--current-clear)", &host)
+        .unwrap();
+    ev.eval_with(
+        "(set! isearch--success #t) (set! isearch--other-end 1) (goto-char 3) (isearch--current-update)",
+        &host,
+    )
+    .unwrap();
+    assert_eq!(host.editor().current_buffer().current_match(), Some((0, 2)));
+    ev.eval_with("(set! isearch--success #f) (isearch--current-update)", &host)
+        .unwrap();
+    assert_eq!(host.editor().current_buffer().current_match(), None);
+    *host.ui().keys.lock().unwrap() = ["a", "Enter"].iter().map(|k| k.to_string()).collect();
+    ev.eval_with("(isearch-forward)", &host).unwrap();
+    assert_eq!(host.editor().current_buffer().current_match(), None);
+}

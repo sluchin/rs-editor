@@ -1896,6 +1896,18 @@ impl<U: Host> EditorHost<U> {
                 };
                 Value::Nil
             }
+            "set-current-match" => {
+                let range = match (args.first(), args.get(1)) {
+                    (Some(Value::Number(start)), Some(Value::Number(end))) => {
+                        // Lisp の位置は 1 から
+                        let at = |n: f64| (n.max(1.0) as usize) - 1;
+                        Some((at(start.min(*end)), at(start.max(*end))))
+                    }
+                    _ => None,
+                };
+                b.set_current_match(range);
+                Value::Nil
+            }
             "highlighted-regexps" => Value::List(
                 b.highlights()
                     .iter()

@@ -316,6 +316,17 @@
   background: #668b8b;
 }
 
+/* isearch の今の一致 (Emacs の isearch) */
+.code-editor-container .cm-face-isearch {
+  background: #cd00cd;
+  color: #b0e2ff;
+}
+
+:root[data-background-mode='dark'] .code-editor-container .cm-face-isearch {
+  background: #db7093;
+  color: #8b2323;
+}
+
 /* 綴りの誤りの語 (flyspell-mode) */
 .screen-view .sv-underline {
   text-decoration: underline wavy #d1242f;

@@ -734,6 +734,7 @@ impl Host for UiHost {
             // 色, 下線, 隠すこと: 端末では何もしない
             "highlight-regexp"
             | "unhighlight-regexp"
+            | "set-current-match"
             | "set-buffer-directory"
             | "set-background-color"
             | "set-foreground-color"

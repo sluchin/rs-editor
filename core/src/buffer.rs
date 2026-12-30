@@ -116,6 +116,8 @@ pub struct Buffer {
     deactivate_requested: bool,
     /// 強調する正規表現 (Emacs の `highlight-regexp`).
     highlights: Vec<Highlight>,
+    /// isearch の今の一致の範囲 (文字の位置). 強調の番号は, `highlights` の次.
+    current_match: Option<(usize, usize)>,
     /// 絞り込んだ範囲 (Emacs の `BEGV` と `ZV`. 絞り込んでいなければ `None`).
     restriction: Option<(usize, usize)>,
     /// `save-restriction` が覚えている絞り込み (解いたものは `None`. 絞り込んでいなかったときは `Some(None)`).
@@ -394,6 +396,7 @@ impl Buffer {
             point_at_boundary: None,
             deactivate_requested: false,
             highlights: Vec::new(),
+            current_match: None,
             restriction: None,
             saved_restrictions: Vec::new(),
             read_only: false,
@@ -675,6 +678,16 @@ impl Buffer {
         let before = self.mark_ring.len();
         self.mark_ring.retain(|&p| pos.is_some_and(|pos| p != pos));
         before - self.mark_ring.len()
+    }
+
+    /// isearch の今の一致の範囲 (文字の位置).
+    pub fn current_match(&self) -> Option<(usize, usize)> {
+        self.current_match
+    }
+
+    /// isearch の今の一致の範囲を決めます.
+    pub fn set_current_match(&mut self, range: Option<(usize, usize)>) {
+        self.current_match = range;
     }
 
     /// 強調する正規表現を足します (同じ正規表現があれば置き換える).

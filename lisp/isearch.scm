@@ -275,7 +275,18 @@ REGEXP is true to search for a regexp."
 ;; 付けた強調 (バッファの名前と正規表現の組). 無ければ #f
 (define isearch--lazy #f)
 
+(define (isearch--current-clear)
+  "Stop showing the current match in the face `isearch'."
+  (set-current-match #f))
+
+(define (isearch--current-update)
+  "Show the current match of the search in the face `isearch'."
+  (if (and isearch--success isearch--other-end (not noninteractive))
+      (set-current-match (point) isearch--other-end)
+      (isearch--current-clear)))
+
 (define (isearch--lazy-clear)
+  (isearch--current-clear)
   (when isearch--lazy
     (when (get-buffer (car isearch--lazy))
       (with-current-buffer (car isearch--lazy) (hi-lock--unhighlight (cadr isearch--lazy))))
@@ -284,6 +295,7 @@ REGEXP is true to search for a regexp."
 (define (isearch--lazy-update)
   "Highlight the matches of the current search string in the face `lazy-highlight'."
   (isearch--lazy-clear)
+  (isearch--current-update)
   (when (and isearch-lazy-highlight (not noninteractive)
              (not (equal? isearch--string "")) (not isearch--error))
     (let ((regexp (or (isearch--pattern) (regexp-quote isearch--string))))

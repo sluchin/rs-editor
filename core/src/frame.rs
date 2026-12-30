@@ -127,7 +127,12 @@ impl RowMarks {
             region,
             rectangle,
             parens,
-            faces: buffer.highlights().iter().map(|h| h.face.clone()).collect(),
+            faces: buffer
+                .highlights()
+                .iter()
+                .map(|h| h.face.clone())
+                .chain(std::iter::once("isearch".to_string()))
+                .collect(),
             arrow: buffer
                 .overlay_arrow()
                 .map(|pos| buffer.line_of_position(pos)),

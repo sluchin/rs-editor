@@ -226,6 +226,7 @@ LAZY true: the text is read-only after the first change of its line (the change 
     ("set-buffer-minor-mode", "Turn the minor mode NAME on (VALUE true) or off (VALUE false) in the current buffer only.\nThe screen shows `visual-line', `display-line-numbers' and `hl-line'.\n\n(set-buffer-minor-mode NAME VALUE)"),
     ("set-buffer-read-only", "Make the current buffer read-only (VALUE true) or writable (VALUE false).\n\n(set-buffer-read-only VALUE)"),
     ("set-buffer-undo-list", "Set the undo list of the current buffer to LIST.\n\n(set-buffer-undo-list LIST)"),
+    ("set-current-match", "Show the text between the positions START and END as the current match of the incremental search.\nWith START false, stop showing it.\n\n(set-current-match START END)"),
     ("set-current-prefix-arg", "Set the prefix argument of the current command to ARG.\n\n(set-current-prefix-arg ARG)"),
     ("set-deactivate-mark", "Ask (VALUE true) or cancel (VALUE false) the deactivation of the mark after the command.\n\n(set-deactivate-mark VALUE)"),
     ("set-frame-font", "Set the default font to FONT.\n\n(set-frame-font font [keep-size] [frames])\n\nUnlike Emacs, the argument INHIBIT-CUSTOMIZE is not supported."),

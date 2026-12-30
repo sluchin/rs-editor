@@ -1573,3 +1573,23 @@ fn test_a_click_splits_the_typed_characters_for_undo() {
     key(&mut session, "u");
     assert_eq!(text(&session), "ab");
 }
+
+#[test]
+fn test_frame_marks_the_current_isearch_match() {
+    let (mut session, front) = setup();
+    session
+        .eval("(insert \"ab ab ab\") (set-current-match 6 4)")
+        .unwrap();
+    let faces = |front: &FakeFront| {
+        last(front).windows[0].rows[0]
+            .faces
+            .iter()
+            .filter(|(_, _, names)| names.iter().any(|n| n == "isearch"))
+            .map(|&(from, to, _)| (from, to))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(faces(&front), [(3, 5)]);
+    // やめると, 消える
+    session.eval("(set-current-match #f)").unwrap();
+    assert!(faces(&front).is_empty());
+}

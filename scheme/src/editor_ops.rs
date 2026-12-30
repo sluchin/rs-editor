@@ -74,6 +74,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ),
     ("set-match-data", &[Kind::Any], 1),
     ("highlighted-regexps", &[], 0),
+    ("set-current-match", &[Kind::Any, Kind::Any], 1),
     ("token-spans", &[], 0),
     (
         "match-substitute-replacement",

@@ -321,7 +321,7 @@
 - [x] isearch の、空白が `search-whitespace-regexp` (`[ \t]+`) に合うことと、`M-s SPC` の切り替え (`tests/batch/cases/109`)。`C-q SPC` も、Emacs のバッチでは、空白だけを打つのと同じ動き (`tests/batch/cases/117`)。
 - [x] isearch の中の `C-M-z` (文字までを足す)、`M-y` (キルリングの古いものに替える) (`tests/batch/cases/120`)。
 - [x] isearch の、合わないときの `C-g`。最後に合った所へ戻る (Emacs のバッチでは比べられないので、`core/tests/test_isearch.rs` で確かめる)。
-- [x] isearch の、合った所の全てを強調する (`isearch-lazy-highlight`) と、合った数を出す (`isearch-lazy-count`。既定は出さない)。Emacs と違い、今の一致は別の色にせず、dired のファイル名だけの検索では、ファイル名の外も強調する。
+- [x] isearch の、合った所の全てを強調する (`isearch-lazy-highlight`) と、合った数を出す (`isearch-lazy-count`。既定は出さない)。今の一致は、Emacs と同じく `isearch` の色にする (画面のアプリ)。Emacs と違い、dired のファイル名だけの検索では、ファイル名の外も強調する。
 - [x] `M-s w` (isearch-forward-word), `M-s _` (isearch-forward-symbol), `M-s .` (isearch-forward-symbol-at-point), `M-s M-.` (isearch-forward-thing-at-point)。
 - [x] `multi-occur`、`multi-occur-in-matching-buffers` (`lisp/replace.scm`)。Emacs と同じく、後のバッファを先に出し、一致が無ければ `*Occur*` を消す。
 - [x] `grep` (Phase 15. 外のコマンドを使わず、エディタが探す)。

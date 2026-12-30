@@ -345,6 +345,7 @@ impl Host for BatchUi {
             // 色, 下線, 隠すこと: バッチモードでは何もしない
             "highlight-regexp"
             | "unhighlight-regexp"
+            | "set-current-match"
             | "set-buffer-directory"
             | "set-background-color"
             | "set-foreground-color"

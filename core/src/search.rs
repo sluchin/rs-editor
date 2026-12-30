@@ -331,6 +331,14 @@ impl Buffer {
                 );
             }
         }
+        if let Some((from, to)) = self.current_match() {
+            let start = self.line_start_position(line);
+            let end = start + text.chars().count();
+            let (from, to) = (from.max(start), to.min(end));
+            if from < to {
+                spans.push((from - start, to - start, self.highlights().len()));
+            }
+        }
         spans
     }
 
