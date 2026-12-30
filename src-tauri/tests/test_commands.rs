@@ -201,13 +201,13 @@ fn test_read_image_refuses_other_files_and_big_or_missing_ones() {
 fn test_edit_line_uses_the_kill_ring_and_the_clipboard() {
     use rseditor::commands::{edit_line, LineRequest};
     use rseditor_core::kill_ring::KillRing;
-    use rseditor_core::line_edit::LastEdit;
+    use rseditor_core::line_edit::LineState;
 
     let request = |key: &str, clipboard: Option<&str>| LineRequest {
         key: key.to_string(),
         text: "abc".to_string(),
         cursor: 1,
-        last: LastEdit::Other,
+        last: LineState::default(),
         clipboard: clipboard.map(str::to_string),
     };
     let mut ring = KillRing::new();

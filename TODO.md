@@ -419,7 +419,7 @@
 - [x] `M-x` で、コマンドのキーを知らせる (「You can run the command ... with C-x ...」。`suggest-key-bindings`)。Emacs は、知らせたあと 2 秒待つ (`sit-for`)。待たない。
 - [x] `M-X` (execute-extended-command-for-buffer) は、バッファのキーに割り当てたコマンドと、名前がメジャーモードの名前で始まるコマンドだけを出す。
 - [x] `C-u M-x` などの、前置引数を付けたコマンドの実行 (`tests/batch/cases/108`)。
-- [x] ミニバッファの中での、エディタのキー (`C-a`、`C-e`、`C-b`、`C-f`、`M-b`、`M-f`、`C-d`、`C-k`、`M-d`、`M-DEL`、`C-y`、`M-y`)。kill-ring はエディタと同じ。Emacs と違い、`C-w`、`M-w`、`C-t`、`C-/`、前置引数は無く、`C-y` していないときの `M-y` は何もしない。画面のアプリは、`select-enable-clipboard` が `nil` でもクリップボードを使う。
+- [x] ミニバッファの中での、エディタのキー (`C-a`、`C-e`、`C-b`、`C-f`、`M-b`、`M-f`、`C-d`、`C-k`、`M-d`、`M-DEL`、`C-y`、`M-y`、`C-SPC`、`C-w`、`M-w`、`C-t`、`C-/`、前置引数)。kill-ring はエディタと同じ。Emacs と違い、リージョンは強調せず、`C-/` は打った文字をまとめて戻し、やり直しは無い。画面のアプリは、`select-enable-clipboard` が `nil` でもクリップボードを使う。
 
 ### Lisp
 

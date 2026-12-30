@@ -18,7 +18,7 @@ use crate::screen::Screen;
 use rseditor_core::command_loop::LoopUi;
 pub use rseditor_core::command_loop::{printable, read_key_name};
 use rseditor_core::keymap::{buffer_keymap, lookup_in, Keymap, Lookup};
-use rseditor_core::line_edit::{line_edit, Edited, LastEdit, Line};
+use rseditor_core::line_edit::{line_edit, Edited, Line, LineState};
 use rseditor_core::sync::LockExt;
 use rseditor_core::view::{keep_point_visible, place_top, scroll_amount, scrolled_top};
 
@@ -216,8 +216,8 @@ impl UiHost {
                 .unwrap_or_default(),
         };
         let mut navigator = Navigator::starting_at(history.start, initial, &items);
-        // 直前の行の編集 (続けて切った文字はまとめ, `M-y` は `C-y` の後だけ効く)
-        let mut last = LastEdit::Other;
+        // 行の編集が持ち越す状態 (続けて切った文字, マーク, 戻せる入力, 前置引数)
+        let mut state = LineState::starting(initial);
         // 入力が変わるたびに知らせる (始めの入力も)
         let mut told = None;
         loop {
@@ -232,7 +232,14 @@ impl UiHost {
                 cursor,
             }));
             let key = self.read_key()?;
-            let mut next = LastEdit::Other;
+            // 行の編集でないキーは, 続けて切ることと前置引数を打ち切る
+            let mut next = LineState {
+                last: Default::default(),
+                prefix: String::new(),
+                ..state.clone()
+            };
+            // 前置引数があれば, `DEL` と文字も行の編集
+            let prefixed = !state.prefix.is_empty();
             match key.as_str() {
                 "RET" => {
                     if !history.name.is_empty() && history.items.is_none() {
@@ -262,7 +269,7 @@ impl UiHost {
                         Err(message) => self.state().message = format!("[{message}]"),
                     }
                 }
-                "DEL" => {
+                "DEL" if !prefixed => {
                     if cursor > 0 {
                         cursor -= 1;
                         input.remove(cursor);
@@ -275,19 +282,23 @@ impl UiHost {
                     self.state().message = shown;
                 }
                 other => {
-                    let line = Line { text, cursor, last };
+                    let line = Line {
+                        text,
+                        cursor,
+                        state: state.clone(),
+                    };
                     let edited = line_edit(other, &line, &mut self.editor.lock_recover().kill_ring);
                     if let Some(Edited { line, .. }) = edited {
                         input = line.text.chars().collect();
                         cursor = line.cursor;
-                        next = line.last;
+                        next = line.state;
                     } else if let Some(c) = printable(other) {
                         input.insert(cursor, c);
                         cursor += 1;
                     }
                 }
             }
-            last = next;
+            state = next;
         }
     }
 }

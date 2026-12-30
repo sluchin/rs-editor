@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, fireEvent } from '@testing-library/react'
 import { invoke } from '@tauri-apps/api/core'
 import Minibuffer, { MinibufferInputState, MinibufferState } from '@/components/Minibuffer'
-import { editLine, isLineKey, NO_EDIT } from '@/lib/lineEdit'
+import { editLine, isLineKey, NO_EDIT, breakEdit, isPrefixKey, startEdit } from '@/lib/lineEdit'
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }))
 
@@ -32,11 +32,32 @@ describe('行の編集', () => {
     expect(isLineKey(null)).toBe(false)
   })
 
+  it('前置引数のキーと, 打っている途中の文字も, 行の編集にすること', () => {
+    for (const key of ['C-u', 'M-5', 'C-3', 'M--']) expect(isLineKey(key)).toBe(true)
+    expect(isLineKey('x')).toBe(false)
+    expect(isLineKey('5')).toBe(false)
+    for (const key of ['x', '5', '-', 'DEL', 'SPC']) expect(isLineKey(key, true)).toBe(true)
+    expect(isLineKey('RET', true)).toBe(false)
+    expect(isPrefixKey('5', true)).toBe(true)
+    expect(isPrefixKey('x', true)).toBe(false)
+    expect(isPrefixKey(null, true)).toBe(false)
+  })
+
+  it('始めの状態は始めの入力を覚え, ほかのキーは続きだけを打ち切ること', () => {
+    const state = startEdit('𠮷a')
+    expect(state.seen).toEqual(['𠮷a', 2])
+    expect(breakEdit({ ...state, last: { kind: 'kill' }, mark: 1, prefix: 'u' })).toEqual({
+      ...state,
+      mark: 1,
+      prefix: '',
+    })
+  })
+
   it('核には文字で数えた位置を渡し, 結果を入力欄に入れ, 切った文字をクリップボードに書くこと', async () => {
     vi.mocked(invoke).mockResolvedValue({
       text: '𠮷a',
       cursor: 1,
-      last: { kind: 'kill' },
+      last: { last: { kind: 'kill' } },
       killed: 'bc',
     })
     const input = inputWith('𠮷abc', 3)
@@ -44,7 +65,7 @@ describe('行の編集', () => {
     expect(invoke).toHaveBeenCalledWith('minibuffer_edit', {
       edit: { key: 'C-k', text: '𠮷abc', cursor: 2, last: NO_EDIT, clipboard: null },
     })
-    expect(edited).toEqual({ text: '𠮷a', changed: true, last: { kind: 'kill' } })
+    expect(edited).toEqual({ text: '𠮷a', changed: true, last: { last: { kind: 'kill' } } })
     expect(input.value).toBe('𠮷a')
     expect(input.selectionStart).toBe(2)
     await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith('bc'))
@@ -96,19 +117,21 @@ describe('行の編集', () => {
     const lasts = () =>
       vi
         .mocked(invoke)
-        .mock.calls.map((call) => (call[1] as { edit: { last: { kind: string } } }).edit.last.kind)
+        .mock.calls.map(
+          (call) => (call[1] as { edit: { last: { last: { kind: string } } } }).edit.last.last.kind,
+        )
 
     vi.mocked(invoke).mockResolvedValueOnce({
       text: 'a',
       cursor: 1,
-      last: { kind: 'kill' },
+      last: { last: { kind: 'kill' } },
       killed: 'bc',
     })
     // 動くだけのキーは, 入力を知らせない
     vi.mocked(invoke).mockResolvedValueOnce({
       text: 'a',
       cursor: 0,
-      last: { kind: 'kill' },
+      last: { last: { kind: 'kill' } },
       killed: null,
     })
     press('k')
@@ -152,7 +175,7 @@ describe('行の編集', () => {
     fireEvent.keyDown(input, { key: 'Enter' })
     expect(onSubmit).not.toHaveBeenCalled()
     await vi.waitFor(() => expect(invoke).toHaveBeenCalled())
-    answer({ text: 'a', cursor: 1, last: { kind: 'kill' }, killed: null })
+    answer({ text: 'a', cursor: 1, last: { last: { kind: 'kill' } }, killed: null })
     await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledWith('ax'))
     expect(onInputChange).toHaveBeenLastCalledWith('ax', expect.anything())
   })

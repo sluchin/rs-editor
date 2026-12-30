@@ -6,7 +6,15 @@ import { useEffect, useRef, useState, KeyboardEvent } from 'react'
 import { emacsKey } from '../lib/keys'
 import { complete, type Completion } from '../lib/complete'
 import { historyText, searchHistory, stepHistory } from '../lib/history'
-import { editLine, isLineKey, NO_EDIT, type LastEdit } from '../lib/lineEdit'
+import {
+  breakEdit,
+  editLine,
+  isLineKey,
+  isPrefixKey,
+  NO_EDIT,
+  startEdit,
+  type LineState,
+} from '../lib/lineEdit'
 import '../styles/Minibuffer.css'
 
 /** メッセージを出している状態. */
@@ -150,12 +158,17 @@ export default function Minibuffer({
   }, [picked])
 
   // 行の編集: 直前の編集と, 順に処理するための列 (続けて押したキーが, 前の結果に重なるように)
-  const lastEdit = useRef<LastEdit>(NO_EDIT)
+  const lastEdit = useRef<LineState>(NO_EDIT)
+  // 前置引数を打っている途中か (次のキーを, 返事を待たずに行の編集に回す)
+  const prefixing = useRef(false)
   const edits = useRef(Promise.resolve())
   // 終わっていない編集の数 (ある間の文字と Enter は, 列に並べて, 編集の後にする)
   const pending = useRef(0)
   useEffect(() => {
-    lastEdit.current = NO_EDIT
+    lastEdit.current = startEdit(state.mode === 'input' ? state.input : '')
+    prefixing.current = false
+    // 始めの入力は, ミニバッファを開いたときだけ覚える
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inputKey])
 
   // 入力を待つときは, 入力欄にフォーカスを移す
@@ -228,8 +241,9 @@ export default function Minibuffer({
 
       // 行の編集 (C-a, C-k, M-d, C-y など)
       const key = emacsKey(e.nativeEvent)
-      if (isLineKey(key)) {
+      if (isLineKey(key, prefixing.current)) {
         e.preventDefault()
+        prefixing.current = isPrefixKey(key, prefixing.current)
         const input = e.currentTarget
         edits.current = edits.current
           .then(async () => {
@@ -255,7 +269,7 @@ export default function Minibuffer({
         e.preventDefault()
         const input = e.currentTarget
         const character = e.key
-        lastEdit.current = NO_EDIT
+        lastEdit.current = breakEdit(lastEdit.current)
         edits.current = edits.current
           .then(() => {
             input.setRangeText(
@@ -273,7 +287,10 @@ export default function Minibuffer({
         return
       }
       // 修飾キーだけのほかは, 続けて切ることと, `M-y` を打ち切る
-      if (key !== null) lastEdit.current = NO_EDIT
+      if (key !== null) {
+        lastEdit.current = breakEdit(lastEdit.current)
+        prefixing.current = false
+      }
 
       // 入力の履歴 (M-p と ↑ で古い方へ, M-n と ↓ で新しい方へ. 履歴の先では既定の値)
       const older = (e.altKey && e.key === 'p') || (!e.altKey && e.key === 'ArrowUp')

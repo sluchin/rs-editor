@@ -16,6 +16,32 @@ pub enum LastEdit {
     Yank(usize),
 }
 
+/// 行の編集が, キーからキーへ持ち越す状態.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+pub struct LineState {
+    /// 直前の編集.
+    pub last: LastEdit,
+    /// マークの位置 (`C-SPC`).
+    pub mark: Option<usize>,
+    /// 戻せる入力とカーソル (`C-/`. 新しいものが後ろ).
+    pub undo: Vec<(String, usize)>,
+    /// 最後の編集の後の入力とカーソル (今の入力と違えば, その間に打った文字がある).
+    pub seen: Option<(String, usize)>,
+    /// 打っている前置引数 (`C-u` は `u`, ほかは `-` と数字. 無ければ空).
+    pub prefix: String,
+}
+
+impl LineState {
+    /// 入力を始めるときの状態.
+    pub fn starting(text: &str) -> Self {
+        LineState {
+            seen: Some((text.to_string(), text.chars().count())),
+            ..LineState::default()
+        }
+    }
+}
+
 /// 1 行の入力. 位置は文字で数える.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Line {
@@ -23,8 +49,8 @@ pub struct Line {
     pub text: String,
     /// カーソルの位置.
     pub cursor: usize,
-    /// 直前の編集.
-    pub last: LastEdit,
+    /// 持ち越す状態.
+    pub state: LineState,
 }
 
 /// 編集の結果.
@@ -32,11 +58,48 @@ pub struct Line {
 pub struct Edited {
     /// 編集の後の入力.
     pub line: Line,
-    /// 切ったときの, kill-ring の先頭 (画面がクリップボードに書く).
+    /// 切ったか写したときの, kill-ring の先頭 (画面がクリップボードに書く).
     pub killed: Option<String>,
 }
 
-/// キーが行の編集なら, 編集して返します.
+/// キーが前置引数の続きなら, 足した後の前置引数を返します.
+fn prefix_key(key: &str, prefix: &str) -> Option<String> {
+    if key == "C-u" {
+        return Some(format!("{prefix}u"));
+    }
+    // `M-5`, `C-5` は前置引数を始め, 数字だけは, 打っている前置引数に足す
+    let meta = key.strip_prefix("M-").or_else(|| key.strip_prefix("C-"));
+    let digit = meta.unwrap_or(key);
+    let started = meta.is_some() || !prefix.is_empty();
+    let mut chars = digit.chars();
+    match (chars.next(), chars.next()) {
+        (Some(c), None) if started && c.is_ascii_digit() => Some(format!("{prefix}{c}")),
+        (Some('-'), None) if started && prefix.chars().all(|c| c == 'u') => {
+            Some(format!("{prefix}-"))
+        }
+        _ => None,
+    }
+}
+
+/// 前置引数の数 (無ければ 1).
+fn prefix_value(prefix: &str) -> i64 {
+    let negative = prefix.contains('-');
+    let digits: String = prefix.chars().filter(char::is_ascii_digit).collect();
+    let magnitude = match digits.parse::<i64>() {
+        // 長すぎる数は, 打ち間違いとみなして抑える
+        Ok(n) => n.min(10_000),
+        Err(_) if !digits.is_empty() => 10_000,
+        Err(_) if negative => 1,
+        Err(_) => 4i64.pow(prefix.len().min(6) as u32),
+    };
+    if negative {
+        -magnitude
+    } else {
+        magnitude
+    }
+}
+
+/// キーが行の編集なら, 編集して返します. 前置引数があれば, 文字のキーも受けて, その数だけ入れます.
 ///
 /// # Arguments
 ///
@@ -51,26 +114,86 @@ pub fn line_edit(key: &str, line: &Line, kill_ring: &mut KillRing) -> Option<Edi
     let mut chars: Vec<char> = line.text.chars().collect();
     let len = chars.len();
     let mut cursor = line.cursor.min(len);
+    let mut state = line.state.clone();
+    // 前の編集の後に打った文字は, まとめて 1 回で戻す
+    if let Some((text, at)) = state.seen.take() {
+        if text != line.text {
+            state.undo.push((text, at));
+        }
+    }
+    if let Some(prefix) = prefix_key(key, &state.prefix) {
+        state.prefix = prefix;
+        state.seen = Some((line.text.clone(), cursor));
+        return Some(Edited {
+            line: Line {
+                text: line.text.clone(),
+                cursor,
+                state,
+            },
+            killed: None,
+        });
+    }
+    let prefixed = !state.prefix.is_empty();
+    let n = prefix_value(&std::mem::take(&mut state.prefix));
     let mut last = LastEdit::Other;
     let mut killed = None;
+    let mut undone = false;
     // 切る範囲 (始め, 終わり, 後ろ向きか)
     let mut kill = None;
-    let word = |chars: &[char], n| forward_word(chars, cursor, n, 0, len);
+    let word = |chars: &[char], n: i64| forward_word(chars, cursor, n as _, 0, len);
+    let moved = |n: i64| (cursor as i64 + n).clamp(0, len as i64) as usize;
+    // カーソルから `to` までの範囲
+    let span = |to: usize| (cursor.min(to), cursor.max(to), to < cursor);
     match key {
         "C-a" | "<home>" => cursor = 0,
         "C-e" | "<end>" => cursor = len,
-        "C-b" | "<left>" => cursor = cursor.saturating_sub(1),
-        "C-f" | "<right>" => cursor = (cursor + 1).min(len),
-        "M-b" => cursor = word(&chars, -1),
-        "M-f" => cursor = word(&chars, 1),
+        "C-b" | "<left>" => cursor = moved(-n),
+        "C-f" | "<right>" => cursor = moved(n),
+        "M-b" => cursor = word(&chars, -n),
+        "M-f" => cursor = word(&chars, n),
         "C-d" | "<delete>" => {
-            if cursor < len {
-                chars.remove(cursor);
+            let (start, end, _) = span(moved(n));
+            chars.drain(start..end);
+            cursor = start;
+        }
+        "DEL" => {
+            let (start, end, _) = span(moved(-n));
+            chars.drain(start..end);
+            cursor = start;
+        }
+        "C-k" => kill = Some(span(if prefixed && n <= 0 { 0 } else { len })),
+        "M-d" => kill = Some(span(word(&chars, n))),
+        "M-DEL" => kill = Some(span(word(&chars, -n))),
+        "C-SPC" | "C-@" => state.mark = Some(cursor),
+        "C-w" => {
+            if let Some(mark) = state.mark {
+                kill = Some(span(mark.min(len)));
             }
         }
-        "C-k" => kill = Some((cursor, len, false)),
-        "M-d" => kill = Some((cursor, word(&chars, 1), false)),
-        "M-DEL" => kill = Some((word(&chars, -1), cursor, true)),
+        "M-w" => {
+            if let Some(mark) = state.mark {
+                let (start, end, _) = span(mark.min(len));
+                if start < end {
+                    kill_ring.kill_new(&chars[start..end].iter().collect::<String>(), false);
+                    killed = kill_ring.head().map(str::to_string);
+                }
+            }
+        }
+        "C-t" => {
+            // 行の終わりでは, 前の 2 文字を入れ替える
+            if len >= 2 && cursor > 0 {
+                let at = cursor.min(len - 1);
+                chars.swap(at - 1, at);
+                cursor = at + 1;
+            }
+        }
+        "C-/" | "C-_" => {
+            if let Some((text, at)) = state.undo.pop() {
+                chars = text.chars().collect();
+                cursor = at;
+                undone = true;
+            }
+        }
         "C-y" => {
             if let Ok(text) = kill_ring.current_kill(0, false) {
                 last = LastEdit::Yank(cursor);
@@ -80,7 +203,7 @@ pub fn line_edit(key: &str, line: &Line, kill_ring: &mut KillRing) -> Option<Edi
             }
         }
         "M-y" => {
-            if let LastEdit::Yank(start) = line.last {
+            if let LastEdit::Yank(start) = line.state.last {
                 if let Ok(text) = kill_ring.current_kill(1, false) {
                     let start = start.min(cursor);
                     let inserted: Vec<char> = text.chars().collect();
@@ -90,14 +213,26 @@ pub fn line_edit(key: &str, line: &Line, kill_ring: &mut KillRing) -> Option<Edi
                 }
             }
         }
-        _ => return None,
+        other => {
+            // 前置引数のある文字は, その数だけ入れる
+            let typed = if other == "SPC" { " " } else { other };
+            let mut typed = typed.chars();
+            match (typed.next(), typed.next()) {
+                (Some(c), None) if prefixed => {
+                    let copies = vec![c; n.max(0) as usize];
+                    chars.splice(cursor..cursor, copies.iter().copied());
+                    cursor += copies.len();
+                }
+                _ => return None,
+            }
+        }
     }
     if let Some((start, end, backward)) = kill {
         let text: String = chars.drain(start..end).collect();
         cursor = start;
         last = LastEdit::Kill;
         if !text.is_empty() {
-            if line.last == LastEdit::Kill {
+            if line.state.last == LastEdit::Kill {
                 kill_ring.kill_append(&text, backward);
             } else {
                 kill_ring.kill_new(&text, false);
@@ -105,11 +240,17 @@ pub fn line_edit(key: &str, line: &Line, kill_ring: &mut KillRing) -> Option<Edi
             killed = kill_ring.head().map(str::to_string);
         }
     }
+    let text: String = chars.into_iter().collect();
+    if !undone && text != line.text {
+        state.undo.push((line.text.clone(), line.cursor.min(len)));
+    }
+    state.last = last;
+    state.seen = Some((text.clone(), cursor));
     Some(Edited {
         line: Line {
-            text: chars.into_iter().collect(),
+            text,
             cursor,
-            last,
+            state,
         },
         killed,
     })

@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use rseditor_core::kill_ring::KillRing;
-use rseditor_core::line_edit::{line_edit, Edited, LastEdit, Line};
+use rseditor_core::line_edit::{line_edit, Edited, Line, LineState};
 use rseditor_core::startup::Options;
 use serde::{Deserialize, Serialize};
 #[cfg(not(tarpaulin_include))]
@@ -302,7 +302,7 @@ pub struct LineRequest {
     /// カーソルの位置 (文字で数える).
     pub cursor: usize,
     /// 直前の編集.
-    pub last: LastEdit,
+    pub last: LineState,
     /// クリップボードの文字 (`C-y` のときだけ. ほかのアプリが書いた文字を貼るため).
     pub clipboard: Option<String>,
 }
@@ -315,7 +315,7 @@ pub struct LineReply {
     /// カーソルの位置 (文字で数える).
     pub cursor: usize,
     /// 次の頼みに渡す, 直前の編集.
-    pub last: LastEdit,
+    pub last: LineState,
     /// クリップボードに書く文字 (切ったとき).
     pub killed: Option<String>,
 }
@@ -340,13 +340,13 @@ pub fn edit_line(request: &LineRequest, kill_ring: &mut KillRing) -> Option<Line
     let line = Line {
         text: request.text.clone(),
         cursor: request.cursor,
-        last: request.last,
+        state: request.last.clone(),
     };
     let Edited { line, killed } = line_edit(&request.key, &line, kill_ring)?;
     Some(LineReply {
         text: line.text,
         cursor: line.cursor,
-        last: line.last,
+        last: line.state,
         killed,
     })
 }

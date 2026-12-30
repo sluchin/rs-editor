@@ -1,7 +1,7 @@
 //! ミニバッファの行の編集のテスト.
 
 use rseditor_core::kill_ring::KillRing;
-use rseditor_core::line_edit::{line_edit, LastEdit, Line};
+use rseditor_core::line_edit::{line_edit, LastEdit, Line, LineState};
 
 /// `|` をカーソルの位置にした行.
 fn line(text: &str, last: LastEdit) -> Line {
@@ -9,7 +9,10 @@ fn line(text: &str, last: LastEdit) -> Line {
     Line {
         text: text.replace('|', ""),
         cursor,
-        last,
+        state: LineState {
+            last,
+            ..LineState::default()
+        },
     }
 }
 
@@ -77,4 +80,72 @@ fn test_yank_and_yank_pop() {
 fn test_other_keys_are_left_to_the_minibuffer() {
     let mut ring = KillRing::new();
     assert_eq!(line_edit("RET", &Line::default(), &mut ring), None);
+}
+
+#[test]
+fn test_mark_kill_region_and_copy() {
+    let mut ring = KillRing::new();
+    assert_eq!(keys("ab|cdef", "C-SPC C-f C-f C-w", &mut ring), "ab|ef");
+    assert_eq!(ring.head(), Some("cd"));
+    assert_eq!(keys("abcd|", "C-@ C-a M-w", &mut ring), "|abcd");
+    assert_eq!(ring.head(), Some("abcd"));
+    // マークが無ければ, 何もしない
+    assert_eq!(keys("ab|", "C-w M-w", &mut ring), "ab|");
+    assert_eq!(ring.len(), 2);
+    // 空のリージョンは, 写さない
+    assert_eq!(keys("ab|", "C-SPC M-w", &mut ring), "ab|");
+    assert_eq!(ring.len(), 2);
+}
+
+#[test]
+fn test_transpose_characters() {
+    let mut ring = KillRing::new();
+    assert_eq!(keys("a|bc", "C-t", &mut ring), "ba|c");
+    assert_eq!(keys("abc|", "C-t", &mut ring), "acb|");
+    assert_eq!(keys("|abc", "C-t", &mut ring), "|abc");
+    assert_eq!(keys("a|", "C-t", &mut ring), "a|");
+}
+
+#[test]
+fn test_undo() {
+    let mut ring = KillRing::new();
+    assert_eq!(keys("ab|cd", "C-k C-/", &mut ring), "ab|cd");
+    assert_eq!(keys("ab|cd", "C-d C-d C-_ C-_", &mut ring), "ab|cd");
+    assert_eq!(keys("ab|", "C-/", &mut ring), "ab|");
+    // 編集の後に打った文字は, まとめて戻す
+    let start = Line {
+        text: "x".to_string(),
+        cursor: 1,
+        state: LineState::starting("x"),
+    };
+    let moved = line_edit("C-a", &start, &mut ring).unwrap().line;
+    let typed = Line {
+        text: "yzx".to_string(),
+        cursor: 2,
+        state: moved.state,
+    };
+    let undone = line_edit("C-/", &typed, &mut ring).unwrap().line;
+    assert_eq!((undone.text.as_str(), undone.cursor), ("x", 0));
+}
+
+#[test]
+fn test_prefix_argument() {
+    let mut ring = KillRing::new();
+    let mut run = |text: &str, key: &str| keys(text, key, &mut ring);
+    assert_eq!(run("|abcdefgh", "C-u C-f"), "abcd|efgh");
+    assert_eq!(run("|abcdefgh", "C-u C-u C-f"), "abcdefgh|");
+    assert_eq!(run("|abcdefgh", "C-u 2 C-f"), "ab|cdefgh");
+    assert_eq!(run("|abcdefgh", "M-3 C-d"), "|defgh");
+    assert_eq!(run("abc|", "C-u - 2 C-f"), "a|bc");
+    assert_eq!(run("abc|", "C-u - C-f"), "ab|c");
+    assert_eq!(run("abc|", "M-- C-f"), "ab|c");
+    assert_eq!(run("abc|", "C-u 2 DEL"), "a|");
+    assert_eq!(run("|", "C-u 3 x"), "xxx|");
+    assert_eq!(run("|", "C-u SPC"), "    |");
+    assert_eq!(run("ab|cd", "C-u 0 C-k"), "|cd");
+    assert_eq!(run("one two three|", "C-u 2 M-b"), "one |two three");
+    assert_eq!(run("|a", "C-u 9 9 9 9 9 9 C-f"), "a|");
+    // 前置引数が無ければ, 文字はミニバッファに任せる
+    assert_eq!(line_edit("x", &Line::default(), &mut ring), None);
+    assert_eq!(line_edit("5", &Line::default(), &mut ring), None);
 }
