@@ -586,13 +586,12 @@ fn multiply(a: Expr, b: Expr) -> Result<Expr, Error> {
         }
     }
     // 数と和の積は, 分配する (`2 (a + 1)` は `2 a + 2`)
-    if !coefficient.is_one() && matches!(out.as_slice(), [Expr::Add(_)]) {
-        let Some(Expr::Add(terms)) = out.pop() else {
-            return fail("Bad expression");
-        };
-        return terms.into_iter().try_fold(Expr::integer(0), |sum, term| {
-            add(sum, multiply(Expr::Num(coefficient.clone()), term)?)
-        });
+    if let [Expr::Add(terms)] = out.as_slice() {
+        if !coefficient.is_one() {
+            return terms.iter().try_fold(Expr::integer(0), |sum, term| {
+                add(sum, multiply(Expr::Num(coefficient.clone()), term.clone())?)
+            });
+        }
     }
     Ok(product_of(coefficient, out))
 }
@@ -870,10 +869,12 @@ impl Quantity {
                 self.value = arithmetic('*', self.value.clone(), factor)?;
             }
             Expr::Var(name) if unit(name).is_some() => {
-                match self.units.iter_mut().find(|u| u.0 == *name) {
-                    Some(u) => u.1 += exponent,
-                    None => self.units.push((name.clone(), exponent)),
-                }
+                let found = self.units.iter().position(|u| u.0 == *name);
+                let at = found.unwrap_or_else(|| {
+                    self.units.push((name.clone(), 0));
+                    self.units.len() - 1
+                });
+                self.units[at].1 += exponent;
             }
             Expr::Mul(factors) => {
                 for f in factors {
@@ -987,10 +988,7 @@ fn simplify_units(e: &Expr) -> Result<Expr, Error> {
             }
         });
     }
-    match total {
-        Some(quantity) => quantity.write(),
-        None => Ok(e.clone()),
-    }
+    total.map_or_else(|| Ok(e.clone()), |quantity| quantity.write())
 }
 
 /// `value` を `target` の単位に直します.

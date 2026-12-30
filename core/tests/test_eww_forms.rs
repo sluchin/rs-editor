@@ -130,6 +130,31 @@ fn test_fill_and_submit_forms() {
 }
 
 #[test]
+fn test_bad_arguments_and_odd_markup() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("odd.html");
+    // フォームの外の欄は出さない. 閉じていない option は無視する
+    std::fs::write(
+        &file,
+        "<input name=a><form><select><option </select>x</form>",
+    )
+    .unwrap();
+    let mut commands = setup();
+    visit(&mut commands, file.to_str().unwrap());
+    assert_eq!(text(&commands), "[]x");
+    for (code, error) in [
+        ("(set-buffer-images '(1))", "(START ROWS FILE)"),
+        ("(set-buffer-images '((1 2)))", "(START ROWS FILE)"),
+        ("(shr--render \"\" \"\" 70 0 '(1))", "(INDEX STRING)"),
+        ("(shr--render \"\" \"\" 70 0 '((1 2)))", "(INDEX STRING)"),
+    ] {
+        let result = commands.eval(code);
+        let shown = result.map_or_else(|e| e.to_string(), |v| v);
+        assert!(shown.contains(error), "{code}: {shown}");
+    }
+}
+
+#[test]
 fn test_images_over_lines() {
     let root = serve();
     let mut commands = setup();

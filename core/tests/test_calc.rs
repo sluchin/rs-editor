@@ -357,6 +357,8 @@ fn test_calc_eval_more_symbolic_forms() {
         ("-1:2", "-1:2"),
         ("abs(-1:2)", "1:2"),
         ("floor(7:2)", "3"),
+        ("1 + 1:2", "3:2"),
+        ("-(1:2)", "-1:2"),
         ("pfloat(1:4)", "0.25"),
         ("pfrac(0.75)", "3:4"),
         ("pfrac(-0.333333333333)", "-1:3"),
@@ -444,6 +446,7 @@ fn test_calc_eval_symbolic_errors() {
         ("uconvert(1 m, s)", "Inconsistent units"),
         ("uconvert(x, m)", "Not a unit"),
         ("usimplify(m^x)", "Not a unit"),
+        ("usimplify(m^0.5)", "Not a unit"),
         ("usimplify(sin(x))", "Not a unit"),
         ("tconvert(1 m, degC)", "Not a temperature"),
         ("tconvert(5, degC)", "Not a temperature"),
@@ -530,4 +533,23 @@ fn eval_stack(commands: &rseditor_core::command_loop::CommandLoop<screen::Ui>, v
         .evaluator()
         .eval_with(&code, commands.host())
         .unwrap();
+}
+
+#[test]
+fn test_calc_eval_partial_cancel_large_expansion_and_float_fractions() {
+    // 一部だけが約せる割り算
+    let shown = calc(&["x^2 / (x y)"]);
+    assert_eq!(shown, ["x / y"]);
+    // 項が多すぎる展開
+    let sum = |prefix: &str| {
+        let terms: Vec<String> = (0..40).map(|n| format!("{prefix}{n}")).collect();
+        format!("({})", terms.join(" + "))
+    };
+    let large = calc(&[&format!("expand({} {})", sum("a"), sum("b"))]);
+    assert!(large[0].contains("too large"), "{large:?}");
+    // 分数モードでも, 小数は小数
+    let ev = rseditor_core::scheme::loadup::evaluator();
+    let commands = setup();
+    let value = ev.eval_with("(calc-eval \"1.5 / 2\" #t)", commands.host());
+    assert_eq!(value.unwrap(), "\"0.75\"");
 }
