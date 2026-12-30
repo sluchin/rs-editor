@@ -290,3 +290,24 @@ fn test_bright_backgrounds_and_unknown_colors() {
         .collect();
     assert_eq!(classes, ["term term-bg-9"]);
 }
+
+#[test]
+fn test_underline_and_background_are_turned_off() {
+    let mut term = Terminal::new(2, 10);
+    term.feed("\x1b[4;41ma");
+    term.feed("\x1b[24mb");
+    term.feed("\x1b[49mc");
+    let (text, _) = term.screen();
+    let classes: Vec<_> = text
+        .spans
+        .iter()
+        .map(|span| (span.start, span.end, span.kind.css_class().into_owned()))
+        .collect();
+    assert_eq!(
+        classes,
+        [
+            (0, 1, "term term-underline term-bg-1".to_string()),
+            (1, 2, "term term-bg-1".to_string()),
+        ]
+    );
+}
