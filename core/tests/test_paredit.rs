@@ -291,3 +291,110 @@ fn test_paredit_splice_raise_and_wrap() {
         .to_string();
     assert_eq!(error, "Nothing to slurp");
 }
+
+#[test]
+fn test_paredit_movement() {
+    let commands = setup();
+    on(&commands);
+    for (command, before, after) in [
+        ("paredit-forward", "(|a (b))", "(a| (b))"),
+        ("paredit-forward", "(a|)", "(a)|"),
+        ("paredit-backward", "(a b|)", "(a |b)"),
+        ("paredit-backward", "(|a)", "|(a)"),
+        ("paredit-forward-up", "((a| b) c)", "((a b)| c)"),
+        ("paredit-backward-up", "((a| b) c)", "(|(a b) c)"),
+        ("paredit-forward-down", "|a (b)", "a (|b)"),
+        ("paredit-backward-down", "(b) a|", "(b|) a"),
+    ] {
+        assert_eq!(run(&commands, before, command), after, "{command} {before}");
+    }
+}
+
+#[test]
+fn test_paredit_reshaping() {
+    let commands = setup();
+    on(&commands);
+    for (command, before, after) in [
+        ("paredit-open-square", "a|", "a [|]"),
+        ("paredit-close-square", "[a| ]", "[a]|"),
+        ("paredit-close-round-and-newline", "(a (b| ))", "(a (b)\n   |)"),
+        ("paredit-splice-sexp-killing-backward", "(a (b |c d))", "(a |c d)"),
+        ("paredit-splice-sexp-killing-forward", "(a (b |c d))", "(a b |)"),
+        ("paredit-splice-sexp", "\"a|b\"", "a|b"),
+        ("paredit-convolute-sexp", "(let ((x 1)) (frob |a b))", "(frob (let ((x 1)) |a b))"),
+        ("paredit-split-sexp", "(hello| world)", "(hello)| (world)"),
+        ("paredit-split-sexp", "\"he|llo\"", "\"he\"| \"llo\""),
+        ("paredit-join-sexps", "(a)| (b)", "(a| b)"),
+        ("paredit-join-sexps", "\"a\"| \"b\"", "\"a|b\""),
+        ("paredit-meta-doublequote", "|a b", "\"|a\" b"),
+        ("paredit-meta-doublequote", "\"a|b\" c", "\"ab\"| c"),
+        ("paredit-meta-doublequote", "|(a \"b\")", "\"|(a \\\"b\\\")\""),
+        ("paredit-forward-kill-word", "(|abc def)", "(| def)"),
+        ("paredit-backward-kill-word", "(abc| def)", "(| def)"),
+        ("paredit-semicolon", "(a |b)", "(a ;|\n b)"),
+        ("paredit-semicolon", "a |", "a ;|"),
+        ("paredit-newline", "(a|)", "(a\n |)"),
+        ("paredit-forward-delete", "\"|\\nx\"", "\"|x\""),
+        ("paredit-forward-delete", "\"\\|nx\"", "\"|x\""),
+        ("paredit-backward-delete", "\"\\n|x\"", "\"|x\""),
+        ("paredit-backward-delete", "\"\\|nx\"", "\"|x\""),
+    ] {
+        assert_eq!(run(&commands, before, command), after, "{command} {before}");
+    }
+    // 結べない所と, 包めない所は, エラー
+    for (command, before) in [
+        ("paredit-join-sexps", "a| b"),
+        ("paredit-join-sexps", "[a]| (b)"),
+        ("paredit-wrap-round", "(|)"),
+        ("paredit-convolute-sexp", "(a|)"),
+    ] {
+        put(&commands, before);
+        let code = format!("({command})");
+        assert!(
+            commands.evaluator().eval_with(&code, commands.host()).is_err(),
+            "{command} {before}"
+        );
+    }
+}
+
+#[test]
+fn test_paredit_prefix_arguments() {
+    let commands = setup();
+    on(&commands);
+    for (keys, before, after) in [
+        (&["C-u", "2", "M-("][..], "|a b c", "(|a b) c"),
+        (&["C-u", "M-("], "(x |a b)", "(x (|a b))"),
+        (&["C-u", "1", "("], "|a b", "(|a) b"),
+        (&["C-u", "("], "(x |a b)", "(x (|a b))"),
+        (&["C-u", "2", "C-)"], "(a|) b c", "(a| b c)"),
+        (&["C-u", "M-s"], "(a (b |c))", "(a |c)"),
+        (&["C-u", "-", "M-s"], "(a (b |c))", "(a b |)"),
+        (&["C-u", "2", "C-d"], "|(a)", "|)"),
+        (&["C-u", "2", "DEL"], "(a)|", "(|"),
+        (&["C-u", "1", "C-k"], "|(a\n", "|"),
+    ] {
+        put(&commands, &before.replace("\\n", "\n"));
+        for key in keys {
+            commands.handle_key(key);
+        }
+        assert_eq!(shown(&commands), after.replace("\\n", "\n"), "{keys:?} {before}");
+    }
+}
+
+#[test]
+fn test_paredit_keys_with_the_mode_off() {
+    let commands = setup();
+    on(&commands);
+    eval(&commands, "(paredit-mode 0)");
+    for (command, before, after) in [
+        ("paredit-open-square", "|", "[|"),
+        ("paredit-close-square", "|", "]|"),
+        ("paredit-semicolon", "|a", ";|a"),
+        ("paredit-newline", "a|", "a\n|"),
+        ("paredit-forward-kill-word", "|ab cd", "| cd"),
+        ("paredit-backward-kill-word", "ab cd|", "ab |"),
+        ("paredit-backslash", "|", "\\|"),
+    ] {
+        assert_eq!(run(&commands, before, command), after, "{command} {before}");
+    }
+}

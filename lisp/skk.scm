@@ -432,7 +432,7 @@ A dictionary that is not in UTF-8 is left as it is, and so is a word that the di
            (skk--replace skk--start (point) (string-append word skk--okuri))
            (skk--learn skk--reading word)
            (skk--delete-mark))
-          ((eq? skk--phase 'convert) (skk--back-to-reading))
+          ((eq? skk--phase 'convert) #f)
           (else
            (skk--replace (point) (point) skk--okuri)
            (skk--commit)))))

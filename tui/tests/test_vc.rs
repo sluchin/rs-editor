@@ -305,3 +305,95 @@ fn test_the_mode_line_shows_the_state_of_the_file() {
     eval(&fx, "(vc--refresh-states)");
     assert!(mode_line(&mut fx).contains(&format!("Git@{branch}")));
 }
+
+/// バッファ NAME を, 本文 TEXT で作る.
+fn make(fx: &Fixture, name: &str, text: &str) {
+    eval(
+        fx,
+        &format!("(switch-to-buffer {name:?}) (erase-buffer) (insert {text:?})"),
+    );
+}
+
+/// バッファ NAME の本文.
+fn body(fx: &Fixture, name: &str) -> String {
+    eval(fx, &format!("(with-current-buffer {name:?} (buffer-string))"))
+}
+
+#[test]
+fn test_ediff_three_buffers() {
+    let mut fx = Fixture::sized(30, 100, &[]).unwrap();
+    make(&fx, "a", "one\ntwo\nthree\n");
+    make(&fx, "b", "one\n2\nthree\n");
+    make(&fx, "c", "one\ntwo\nthree\nfour\n");
+    eval(&fx, "(ediff-buffers3 \"a\" \"b\" \"c\")");
+    assert_eq!(fx.app.message(), "2 differences");
+    assert_eq!(eval(&fx, "(length (window-screen-list))"), "4");
+    fx.press("n a b");
+    assert_eq!(body(&fx, "b"), "\"one\\ntwo\\nthree\\n\"");
+    fx.press("n c a");
+    assert_eq!(body(&fx, "a"), "\"one\\ntwo\\nthree\\nfour\\n\"");
+    for (keys, from, to) in [
+        ("n a c", "a", "c"),
+        ("n b a", "b", "a"),
+        ("n b c", "b", "c"),
+        ("n c b", "c", "b"),
+    ] {
+        make(&fx, "a", "A\n");
+        make(&fx, "b", "B\n");
+        make(&fx, "c", "C\n");
+        eval(&fx, "(ediff-buffers3 \"a\" \"b\" \"c\")");
+        fx.press(keys);
+        assert_eq!(body(&fx, to), body(&fx, from), "{keys}");
+        fx.press("q");
+    }
+}
+
+#[test]
+fn test_ediff_merge_with_and_without_an_ancestor() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = |name: &str, text: &str| {
+        let path = dir.path().join(name);
+        std::fs::write(&path, text).unwrap();
+        format!("{:?}", path.display().to_string())
+    };
+    let ancestor = file("base", "1\n2\n3\n4\n5\n");
+    let ours = file("ours", "one\n2\n3\n4\nfive\n");
+    let theirs = file("theirs", "1\n2\nTHREE\nextra\n4\n5!\n");
+    let mut fx = Fixture::sized(30, 100, &[]).unwrap();
+    eval(
+        &fx,
+        &format!("(ediff-merge-files-with-ancestor {ours} {theirs} {ancestor})"),
+    );
+    // 片方だけの変更は取り, 両方の変更は並べる
+    let merged = "\"one\\n2\\nTHREE\\nextra\\n4\\n<<<<<<< variant A\\nfive\\n>>>>>>> variant B\\n5!\\n======= end\\n\"";
+    assert_eq!(body(&fx, "*ediff-merge*"), merged);
+    fx.press("n b n a n b");
+    assert_eq!(
+        body(&fx, "*ediff-merge*"),
+        "\"1\\n2\\n3\\n4\\n5!\\n\""
+    );
+    fx.press("p a");
+    fx.press("q");
+    assert_eq!(eval(&fx, "(buffer-name)"), "\"*ediff-merge*\"");
+    assert_eq!(eval(&fx, "(length (window-screen-list))"), "1");
+
+    // 祖先が無ければ, 違う所は全て並べる
+    make(&fx, "a", "x\nsame\n");
+    make(&fx, "b", "y\nsame\n");
+    eval(&fx, "(ediff-merge-buffers \"a\" \"b\")");
+    assert_eq!(
+        body(&fx, "*ediff-merge*"),
+        "\"<<<<<<< variant A\\nx\\n>>>>>>> variant B\\ny\\n======= end\\nsame\\n\""
+    );
+    fx.press("n b");
+    assert_eq!(body(&fx, "*ediff-merge*"), "\"y\\nsame\\n\"");
+    fx.press("q");
+    for code in [
+        format!("(ediff-merge {ours} {theirs})"),
+        format!("(ediff-files3 {ours} {theirs} {ancestor})"),
+    ] {
+        eval(&fx, &code);
+        fx.press("q");
+    }
+    assert!(fx.app.eval("(ediff-buffers \"a\" \"none\")").is_err());
+}

@@ -445,7 +445,7 @@
 - [x] `C-x v ...` (vc. バージョン管理)、`diff`、`ediff`。対応するのは Git だけ (`lisp/vc.scm`、`lisp/diff-mode.scm`、`lisp/ediff.scm`)。
   - Emacs との違い: モードラインの枝の名前 (`Git-main`) は、ファイルを開いたときと保存したときに調べ直す。`vc-update-change-log`、`vc-diff-mergebase`、`vc-log-mergebase`、`vc-edit-next-command` は無い。`annotate` に古さの色は無い。
   - `diff-mode` は、色、`n` `p` `N` `P` の移動、`RET` でのソースへの移動だけ。差分の編集は無い。
-  - `ediff` は 2 つのバッファの比較 (`ediff-files`、`ediff-buffers`、`ediff-revision`) だけ。3 つの比較、マージ、行の中の差分の強調は無い。
+  - `ediff` は、2 つと 3 つの比較 (`ediff-files`、`ediff-buffers`、`ediff-files3`、`ediff-buffers3`、`ediff-revision`) と、共通の祖先のある無しのマージ (`ediff-merge-files`、`ediff-merge-files-with-ancestor` など。3 つの比較と祖先のあるマージは `diff3` を使う)。行の中の差分の強調は無い。
 - [x] `C-z` (suspend-frame), `C-x C-z`。画面版はウィンドウを最小化し、端末版は `SIGTSTP` で止まる (Windows の端末版は何もしない)。`suspend-hook` は無い。
 - [x] `C-x $` (set-selective-display): 端末版と画面版で、深く字下げした行を出さない。画面版は `truncate-lines` も反映し、切らない設定なら長い行を折り返す。コマンドは、Emacs と同じく、そのバッファだけの設定を変える (初期設定ファイルの `(set! truncate-lines #t)` は、全体の既定になる)。Lisp の変数 `truncate-lines`、`selective-display` を読むと、バッファの値があればその値になる。
 - [x] `C-x 4 a` (add-change-log-entry-other-window)。項目は ChangeLog の先頭に足す。
@@ -701,8 +701,8 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 
 ### 編集のモード
 
-- [x] paredit: `M-x paredit-mode` (`lisp/paredit.scm`)。`(` `)` `"` `DEL` `C-d` `C-k`、`C-)` `C-}` `C-(` `C-{` (取り込む、出す)、`M-s` (splice)、`M-r` (raise)、`M-(` (wrap)。`C-u` の数引数、`paredit-forward-up` などの移動、`M-?`、コメントと文字列の細かい扱いは無い。
-- [x] skk-mode: 日本語入力 (SKK) (`lisp/skk.scm`)。`C-\` で入れる。ローマ字でひらがな、`q` でカタカナ、`l` で英数、大文字で読みを始めて `SPC` で変換 (`x` で前の候補)、`C-j` で確定、辞書に無ければ聞いて登録する。辞書は `skk-jisyo` (`~/.skk-jisyo`) と `skk-large-jisyo` (SKK-JISYO.L。無ければ、利用者の辞書だけ)。送り仮名、全角英数、略語、補完、数値変換、学習は無い。
+- [x] paredit: `M-x paredit-mode` (`lisp/paredit.scm`)。`(` `)` `"` `DEL` `C-d` `C-k`、`C-)` `C-}` `C-(` `C-{` (取り込む、出す)、`M-s` (splice)、`M-r` (raise)、`M-(` (wrap)。移動 (`C-M-f` `C-M-b` `C-M-u` `C-M-d` `C-M-p` `C-M-n`)、`C-u` の数引数、split (`M-S`)、join (`M-J`)、convolute (`M-?`)、splice-killing (`M-<up>` `M-<down>`)、`\` `;` `C-j` `M-d` `M-DEL` `M-"` `M-)`。字下げのし直しと `paredit-comment-dwim` は無い。
+- [x] skk-mode: 日本語入力 (SKK) (`lisp/skk.scm`)。`C-\` で入れる。ローマ字でひらがな、`q` でカタカナ、`l` で英数、大文字で読みを始めて `SPC` で変換 (`x` で前の候補)、`C-j` で確定、辞書に無ければ聞いて登録する。辞書は `skk-jisyo` (`~/.skk-jisyo`) と `skk-large-jisyo` (SKK-JISYO.L。無ければ、利用者の辞書だけ)。送り仮名、全角英数 (`L`)、略語 (`/`)、読みの補完 (`TAB`)、数値変換、学習、候補の一覧、接頭辞と接尾辞 (`>`)、辞書からの削除 (`X`)、半角カナ (`C-q`)、取り消し (`C-g`) もある。skkserv と注釈の表示は無い。
 - [x] markdown-mode (`lisp/markdown.scm`): `.md` `.markdown` `.mdown` を開くと入る。見出し、強調、コード、リンク、リスト、引用に色を付ける (行ごと。コードのブロックの中は見ない)。`C-c C-n` / `C-c C-p` / `C-c C-f` / `C-c C-b` / `C-c C-u` (見出しの移動)、`C-c C--` / `C-c C-=` (見出しのレベル)、`M-g i` (imenu)。表、脚注、折りたたみ、プレビューは無い。
 
 ### Org mode

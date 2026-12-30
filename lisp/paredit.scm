@@ -113,7 +113,7 @@ ARGS is ignored."
   "Move past the closing parenthesis of the list at point and start a new indented line.
 ARGS is ignored."
   (paredit--close ")")
-  (unless (paredit--literal) (newline-and-indent))
+  (unless (paredit--literal) (newline-and-indent-op indent-tabs-mode))
   #f)
 
 (define (paredit--escaped-at? pos)
@@ -500,7 +500,7 @@ ARGS is ignored."
 (define-command (paredit-newline . args)
   "Start a new indented line.
 ARGS is ignored."
-  (cond ((paredit--on) (newline-and-indent))
+  (cond ((paredit--on) (newline-and-indent-op indent-tabs-mode))
         ((equal? (major-mode-name) "lisp-interaction-mode") (eval-print-last-sexp))
         (else (newline)))
   #f)

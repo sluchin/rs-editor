@@ -158,10 +158,12 @@ fn test_skk_conversion() {
     assert_eq!(buffer(&commands), "▼漢字");
     type_text(&commands, " ");
     assert_eq!(buffer(&commands), "▼幹事");
-    // 候補は, 巡る (注釈と, 式の候補は, 除く)
+    // 最後の候補の次は, 辞書に登録する語を聞く. 空なら, そのまま (注釈と, 式の候補は, 除く)
     type_text(&commands, " ");
-    assert_eq!(buffer(&commands), "▼漢字");
+    assert_eq!(buffer(&commands), "▼幹事");
     type_text(&commands, "x");
+    assert_eq!(buffer(&commands), "▼漢字");
+    type_text(&commands, " ");
     assert_eq!(buffer(&commands), "▼幹事");
     // 別の文字で, 確定して, その文字を打つ
     type_text(&commands, "a");
@@ -378,4 +380,71 @@ fn test_skk_edge_cases_of_okurigana_and_the_user_dictionary() {
     eval(&commands, "(skk-kakutei)");
     assert_eq!(buffer(&commands), "核");
     assert_eq!(std::fs::read(&user).unwrap(), euc);
+}
+
+/// 候補が 12 ある辞書.
+const MANY: &str = "あ /亜/阿/吾/唖/娃/哀/愛/挨/姶/逢/葵/茜/\nだい> /第/\n>てき /的/\n";
+
+#[test]
+fn test_skk_candidate_list_cancel_purge_affixes_and_hankaku() {
+    let commands = setup();
+    let dir = tempfile::tempdir().unwrap();
+    let user = dictionaries(&commands, dir.path());
+    std::fs::write(dir.path().join("large"), MANY).unwrap();
+    eval(&commands, "(skk-mode 1)");
+    let check = |typed: &str, text: &str| {
+        // 学習で候補の順が変わらないように, 利用者の辞書を空にする
+        std::fs::write(&user, "").unwrap();
+        fresh(&commands);
+        type_text(&commands, typed);
+        assert_eq!(buffer(&commands), text, "{typed:?}");
+    };
+    // 5 つ目からは, 一覧から選ぶ (本文は 4 つ目のまま)
+    check("A     ", "▼唖");
+    check("A     s", "哀");
+    // 次の一覧と, 前の一覧
+    check("A      a", "茜");
+    check("A      xa", "娃");
+    check("A     x", "▼唖");
+    // 一覧に無いキーは, 4 つ目の候補を確定して打つ
+    check("A     i", "唖い");
+    // 一覧の最後の次は, 登録 (空なら, そのまま)
+    check("A       a", "茜");
+    // ▼ の先頭で x を打つと, 読みに戻る
+    check("A x", "▽あ");
+    // 接頭辞と接尾辞
+    check("Dai>", "▼第");
+    check("A >teki ", "亜▼的");
+    // C-g は, ▼ を読みに, ▽ を消し, 打ちかけのローマ字を消す
+    for (typed, keys, text) in [
+        ("A ", 1, "▽あ"),
+        ("A ", 2, ""),
+        ("k", 1, ""),
+    ] {
+        fresh(&commands);
+        type_text(&commands, typed);
+        for _ in 0..keys {
+            eval(&commands, "(skk-keyboard-quit)");
+        }
+        assert_eq!(buffer(&commands), text, "{typed} {keys}");
+    }
+    // 半角カナ
+    check("Gakko-", "▽がっこー");
+    eval(&commands, "(skk-toggle-hankaku)");
+    assert_eq!(eval(&commands, "(equal? (buffer-string) \"ｶﾞｯｺｰ\")"), "#t");
+    // 変換していないときは, 元のコマンド
+    fresh(&commands);
+    assert!(commands
+        .evaluator()
+        .eval_with("(skk-keyboard-quit)", commands.host())
+        .is_err());
+    // 利用者の辞書から消す (偽の画面は, y-or-n-p に nil を返すので, 直接消す)
+    std::fs::write(&user, "ひと /人;a/一/\nか /蚊/\n").unwrap();
+    eval(&commands, "(skk--forget \"ひと\" \"人\")");
+    assert_eq!(
+        std::fs::read_to_string(&user).unwrap(),
+        "ひと /一/\nか /蚊/\n"
+    );
+    eval(&commands, "(skk--forget \"か\" \"蚊\")");
+    assert_eq!(std::fs::read_to_string(&user).unwrap(), "ひと /一/\n");
 }
