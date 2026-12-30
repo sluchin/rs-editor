@@ -1,7 +1,7 @@
 ;;; calc.scm --- the desk calculator -*- scheme -*-
 
-;; Emacs の calc.el のうち, RPN のスタックと, 式の入力. 数の計算は `calc-eval` (`scheme/src/calc.rs`).
-;; 記号の計算, ベクトル, 単位, 分数, 軌跡 (trail) は無い.
+;; Emacs の calc.el のうち, RPN のスタックと, 式の入力. 計算は `calc-eval` (`scheme/src/calc.rs`) で, 分数, 変数の
+;; ある式, ベクトル, 微分と展開, 単位の変換も扱う. 軌跡 (trail) は `t d` で出す.
 
 (define calc--stack '()
   "The values on the Calculator stack, the top first, as strings.")
@@ -27,9 +27,26 @@
     ("S" calc-sin) ("C" calc-cos) ("T" calc-tan) ("P" calc-pi)
     ("U" calc-undo) ("D" calc-redo) ("'" calc-algebraic-entry) ("y" calc-copy-to-buffer)
     ("q" calc-quit) ("?" calc-help) ("h" calc-help)
+    ("a d" calc-derivative) ("a x" calc-expand-formula) ("a s" calc-simplify)
+    ("u c" calc-convert-units) ("u s" calc-simplify-units) ("u t" calc-convert-temperature)
+    ("u +" calc-vector-sum) ("u #" calc-vector-count) ("u M" calc-vector-mean)
+    ("u X" calc-vector-max) ("u N" calc-vector-min)
+    ("v p" calc-pack) ("v u" calc-unpack) ("|" calc-concat)
+    ("m f" calc-frac-mode) ("c f" calc-float) ("c F" calc-fraction) ("t d" calc-trail-display)
+    (":" calc-digit-start)
     ("0" calc-digit-start) ("1" calc-digit-start) ("2" calc-digit-start) ("3" calc-digit-start)
     ("4" calc-digit-start) ("5" calc-digit-start) ("6" calc-digit-start) ("7" calc-digit-start)
     ("8" calc-digit-start) ("9" calc-digit-start) ("." calc-digit-start) ("_" calc-digit-start)))
+
+(define calc--fractions #f
+  "Non-#f while a quotient of integers is kept as a fraction (`calc-frac-mode').")
+
+(define calc--trail '()
+  "The values that were computed, the newest first.")
+
+(define (calc--eval expression)
+  "Return the value of EXPRESSION in the present mode."
+  (calc-eval expression calc--fractions))
 
 (define (calc--line level value)
   (let ((label (string-append (number->string level) ":")))
@@ -48,6 +65,21 @@
     (set-buffer-modified-p #f)
     (set-buffer-read-only #t)))
 
+(define (calc--render-trail)
+  "Write the values of the trail in *Calc Trail*, the newest at the bottom."
+  (with-current-buffer "*Calc Trail*"
+    (set-buffer-read-only #f)
+    (erase-buffer)
+    (for-each (lambda (value) (insert value "\n")) (reverse calc--trail))
+    (set-buffer-modified-p #f)
+    (set-buffer-read-only #t)))
+
+(define (calc--record value)
+  "Add VALUE to the trail, and return it."
+  (set! calc--trail (cons value calc--trail))
+  (if (get-buffer "*Calc Trail*") (calc--render-trail))
+  value)
+
 (define (calc--commit stack)
   "Make STACK the stack, remembering the old one for `calc-undo'."
   (set! calc--undo (cons calc--stack calc--undo))
@@ -59,12 +91,12 @@
   (when (< (length calc--stack) count) (user-error "Too few elements on stack")))
 
 (define (calc--push expression)
-  (calc--commit (cons (calc-eval expression) calc--stack)))
+  (calc--commit (cons (calc--record (calc--eval expression)) calc--stack)))
 
 (define (calc--unary prefix suffix)
   "Replace the top of the stack with the value of PREFIX, the top and SUFFIX."
   (calc--need 1)
-  (calc--commit (cons (calc-eval (string-append prefix (car calc--stack) suffix))
+  (calc--commit (cons (calc--record (calc--eval (string-append prefix (car calc--stack) suffix)))
                       (cdr calc--stack))))
 
 (define (calc--function name)
@@ -74,7 +106,8 @@
   "Replace the two values at the top of the stack with the value of OPERATOR applied to them."
   (calc--need 2)
   (calc--commit
-   (cons (calc-eval (string-append "(" (cadr calc--stack) ")" operator "(" (car calc--stack) ")"))
+   (cons (calc--record
+          (calc--eval (string-append "(" (cadr calc--stack) ")" operator "(" (car calc--stack) ")")))
          (cddr calc--stack))))
 
 (define-command (calc-plus) "Add the two values at the top of the stack." (calc--binary "+"))
@@ -97,6 +130,99 @@
 (define-command (calc-cos) "Replace the top of the stack with its cosine (degrees)." (calc--function "cos"))
 (define-command (calc-tan) "Replace the top of the stack with its tangent (degrees)." (calc--function "tan"))
 (define-command (calc-pi) "Push pi on the stack." (calc--push "pi"))
+
+(define-command (calc-derivative)
+  "Replace the top of the stack with its derivative with respect to a variable."
+  (calc--need 1)
+  (let ((variable (read-string "Differentiate with respect to variable: ")))
+    (calc--unary "deriv(" (string-append ", " variable ")"))))
+
+(define-command (calc-expand-formula)
+  "Multiply out the products and the powers of the top of the stack."
+  (calc--function "expand"))
+
+(define-command (calc-simplify)
+  "Simplify the top of the stack."
+  (calc--function "simplify"))
+
+(define-command (calc-simplify-units)
+  "Collect the units of the top of the stack."
+  (calc--function "usimplify"))
+
+(define-command (calc-convert-units)
+  "Convert the top of the stack to other units, read in the echo area."
+  (calc--need 1)
+  (let ((units (read-string "New units: ")))
+    (calc--unary "uconvert(" (string-append ", " units ")"))))
+
+(define-command (calc-convert-temperature)
+  "Convert the temperature at the top of the stack to degC, degF or K."
+  (calc--need 1)
+  (let ((unit (read-string "New temperature units: ")))
+    (calc--unary "tconvert(" (string-append ", " unit ")"))))
+
+(define-command (calc-vector-sum) "Add up the vector at the top of the stack." (calc--function "vsum"))
+(define-command (calc-vector-count) "Count the elements of the vector at the top." (calc--function "vlen"))
+(define-command (calc-vector-mean) "Take the mean of the vector at the top." (calc--function "vmean"))
+(define-command (calc-vector-max) "Take the largest number of the vector at the top." (calc--function "vmax"))
+(define-command (calc-vector-min) "Take the smallest number of the vector at the top." (calc--function "vmin"))
+
+(define-command (calc-pack)
+  "Make a vector of the values at the top of the stack, two or as many as the prefix argument says."
+  (let ((count (if (current-prefix-arg) (prefix-numeric-value (current-prefix-arg)) 2)))
+    (calc--need count)
+    (let loop ((n count) (stack calc--stack) (items '()))
+      (if (= n 0)
+          (calc--commit
+           (cons (calc--record (calc--eval (string-append "[" (string-join items ", ") "]"))) stack))
+          (loop (- n 1) (cdr stack) (cons (car stack) items))))))
+
+(define (calc--elements vector)
+  "Return the elements of VECTOR, written as [a, b]; a comma inside parentheses or brackets does not split."
+  (unless (string-prefix? "[" vector) (user-error "Not a vector"))
+  (let loop ((i 1) (depth 0) (current "") (found '()))
+    (if (>= i (- (string-length vector) 1))
+        (reverse (if (equal? current "") found (cons current found)))
+        (let ((c (substring vector i (+ i 1))))
+          (if (and (= depth 0) (equal? c ","))
+              (loop (+ i 2) depth "" (cons current found))
+              (loop (+ i 1)
+                    (+ depth (cond ((member c '("(" "[")) 1) ((member c '(")" "]")) -1) (else 0)))
+                    (string-append current c)
+                    found))))))
+
+(define-command (calc-unpack)
+  "Replace the vector at the top of the stack with its elements."
+  (calc--need 1)
+  (calc--commit (append (reverse (calc--elements (car calc--stack))) (cdr calc--stack))))
+
+(define-command (calc-concat)
+  "Join the two values at the top of the stack into one vector."
+  (calc--need 2)
+  (calc--commit
+   (cons (calc--record
+          (calc--eval (string-append "vconcat(" (cadr calc--stack) ", " (car calc--stack) ")")))
+         (cddr calc--stack))))
+
+(define-command (calc-frac-mode)
+  "Toggle keeping a quotient of integers as a fraction, such as 1:3."
+  (set! calc--fractions (not calc--fractions))
+  (message (if calc--fractions "Fraction mode enabled" "Fraction mode disabled")))
+
+(define-command (calc-float) "Turn the fraction at the top of the stack into a float." (calc--function "pfloat"))
+(define-command (calc-fraction) "Turn the float at the top of the stack into a fraction." (calc--function "pfrac"))
+
+(define-command (calc-trail-display)
+  "Show the trail of the computed values in a window beside the Calculator, or close it."
+  (if (get-buffer-window "*Calc Trail*")
+      (delete-window (get-buffer-window "*Calc Trail*"))
+      (let ((calculator (selected-window)))
+        (get-buffer-create "*Calc Trail*")
+        (calc--render-trail)
+        (split-window 'right)
+        (other-window 1)
+        (switch-to-buffer "*Calc Trail*")
+        (select-window calculator))))
 
 (define-command (calc-enter)
   "Duplicate the top of the stack."
@@ -142,7 +268,7 @@
 
 (define (calc--digit-p key)
   (and (= (string-length key) 1)
-       (string-search key "0123456789.e")
+       (string-search key "0123456789.e:")
        #t))
 
 (define (calc--sign text)
@@ -184,7 +310,7 @@ An operator key ends the number and then runs; _ changes the sign."
 
 (define-command (calc-help)
   "Show the keys of the Calculator."
-  (message "+ - * / ^ %% \\ ! & n A Q F R L E S C T P  RET DEL TAB M-TAB  U D ' y q"))
+  (message "+ - * / ^ %% \\ ! & n A Q F R L E S C T P | a u v m c t  RET DEL TAB M-TAB  U D ' y q"))
 
 (define-command (calc)
   "Open the Calculator, a stack of numbers below the current window; close it if it is selected."
@@ -204,7 +330,7 @@ An operator key ends the number and then runs; _ changes the sign."
   "Read an expression, show its value and save it in the kill ring.
 With a prefix argument, insert the value in the current buffer."
   (let* ((expression (read-string "Quick calc: "))
-         (value (calc-eval expression)))
+         (value (calc--eval expression)))
     (kill-new value)
     (when (current-prefix-arg) (insert value))
     (message "Result: %s =>  %s" expression value)))

@@ -317,18 +317,38 @@ fn test_paredit_reshaping() {
     for (command, before, after) in [
         ("paredit-open-square", "a|", "a [|]"),
         ("paredit-close-square", "[a| ]", "[a]|"),
-        ("paredit-close-round-and-newline", "(a (b| ))", "(a (b)\n   |)"),
-        ("paredit-splice-sexp-killing-backward", "(a (b |c d))", "(a |c d)"),
-        ("paredit-splice-sexp-killing-forward", "(a (b |c d))", "(a b |)"),
+        (
+            "paredit-close-round-and-newline",
+            "(a (b| ))",
+            "(a (b)\n   |)",
+        ),
+        (
+            "paredit-splice-sexp-killing-backward",
+            "(a (b |c d))",
+            "(a |c d)",
+        ),
+        (
+            "paredit-splice-sexp-killing-forward",
+            "(a (b |c d))",
+            "(a b |)",
+        ),
         ("paredit-splice-sexp", "\"a|b\"", "a|b"),
-        ("paredit-convolute-sexp", "(let ((x 1)) (frob |a b))", "(frob (let ((x 1)) |a b))"),
+        (
+            "paredit-convolute-sexp",
+            "(let ((x 1)) (frob |a b))",
+            "(frob (let ((x 1)) |a b))",
+        ),
         ("paredit-split-sexp", "(hello| world)", "(hello)| (world)"),
         ("paredit-split-sexp", "\"he|llo\"", "\"he\"| \"llo\""),
         ("paredit-join-sexps", "(a)| (b)", "(a| b)"),
         ("paredit-join-sexps", "\"a\"| \"b\"", "\"a|b\""),
         ("paredit-meta-doublequote", "|a b", "\"|a\" b"),
         ("paredit-meta-doublequote", "\"a|b\" c", "\"ab\"| c"),
-        ("paredit-meta-doublequote", "|(a \"b\")", "\"|(a \\\"b\\\")\""),
+        (
+            "paredit-meta-doublequote",
+            "|(a \"b\")",
+            "\"|(a \\\"b\\\")\"",
+        ),
         ("paredit-forward-kill-word", "(|abc def)", "(| def)"),
         ("paredit-backward-kill-word", "(abc| def)", "(| def)"),
         ("paredit-semicolon", "(a |b)", "(a ;|\n b)"),
@@ -351,7 +371,10 @@ fn test_paredit_reshaping() {
         put(&commands, before);
         let code = format!("({command})");
         assert!(
-            commands.evaluator().eval_with(&code, commands.host()).is_err(),
+            commands
+                .evaluator()
+                .eval_with(&code, commands.host())
+                .is_err(),
             "{command} {before}"
         );
     }
@@ -377,7 +400,11 @@ fn test_paredit_prefix_arguments() {
         for key in keys {
             commands.handle_key(key);
         }
-        assert_eq!(shown(&commands), after.replace("\\n", "\n"), "{keys:?} {before}");
+        assert_eq!(
+            shown(&commands),
+            after.replace("\\n", "\n"),
+            "{keys:?} {before}"
+        );
     }
 }
 

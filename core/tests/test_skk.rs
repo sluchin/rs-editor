@@ -416,11 +416,7 @@ fn test_skk_candidate_list_cancel_purge_affixes_and_hankaku() {
     check("Dai>", "▼第");
     check("A >teki ", "亜▼的");
     // C-g は, ▼ を読みに, ▽ を消し, 打ちかけのローマ字を消す
-    for (typed, keys, text) in [
-        ("A ", 1, "▽あ"),
-        ("A ", 2, ""),
-        ("k", 1, ""),
-    ] {
+    for (typed, keys, text) in [("A ", 1, "▽あ"), ("A ", 2, ""), ("k", 1, "")] {
         fresh(&commands);
         type_text(&commands, typed);
         for _ in 0..keys {

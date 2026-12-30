@@ -316,7 +316,10 @@ fn make(fx: &Fixture, name: &str, text: &str) {
 
 /// バッファ NAME の本文.
 fn body(fx: &Fixture, name: &str) -> String {
-    eval(fx, &format!("(with-current-buffer {name:?} (buffer-string))"))
+    eval(
+        fx,
+        &format!("(with-current-buffer {name:?} (buffer-string))"),
+    )
 }
 
 #[test]
@@ -368,10 +371,7 @@ fn test_ediff_merge_with_and_without_an_ancestor() {
     let merged = "\"one\\n2\\nTHREE\\nextra\\n4\\n<<<<<<< variant A\\nfive\\n>>>>>>> variant B\\n5!\\n======= end\\n\"";
     assert_eq!(body(&fx, "*ediff-merge*"), merged);
     fx.press("n b n a n b");
-    assert_eq!(
-        body(&fx, "*ediff-merge*"),
-        "\"1\\n2\\n3\\n4\\n5!\\n\""
-    );
+    assert_eq!(body(&fx, "*ediff-merge*"), "\"1\\n2\\n3\\n4\\n5!\\n\"");
     fx.press("p a");
     fx.press("q");
     assert_eq!(eval(&fx, "(buffer-name)"), "\"*ediff-merge*\"");
