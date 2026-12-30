@@ -112,6 +112,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("line-changes-key", &[], 0),
     ("set-line-changes", &[Kind::Any, Kind::Any], 2),
     ("set-mode-line-info", &[Kind::Text], 1),
+    ("set-vc-mode", &[Kind::Text], 1),
     ("deactivate-mark", &[], 0),
     ("region-beginning", &[], 0),
     ("region-end", &[], 0),

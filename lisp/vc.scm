@@ -180,6 +180,42 @@ INPUT is optionally the standard input."
                              (list file))))
                      files)))
 
+(define (vc--mode-string file)
+  "Return the version control state of FILE for the mode line, such as \"Git-main\", or \"\"."
+  (let ((directory (file-name-directory file)))
+    (if (not (vc--root directory))
+        ""
+        (let ((state (vc--state file)))
+          (if (eq? state 'unregistered)
+              ""
+              (let ((branch (vc--git-status directory (list "symbolic-ref" "-q" "--short" "HEAD"))))
+                (string-append
+                 "Git"
+                 (cond ((eq? state 'added) "@") ((eq? state 'edited) ":") (else "-"))
+                 (string-trim
+                  (if (equal? (car branch) 0)
+                      (cadr branch)
+                      (vc--git directory (list "rev-parse" "--short" "HEAD")))))))))))
+
+(define (vc-refresh-state)
+  "Show the version control state of the file of the current buffer in the mode line."
+  (let ((file (buffer-file-name)))
+    (when (and file (not noninteractive) (file-exists? file))
+      ;; git が無いか失敗しても, ファイルは開ける
+      (condition-case e
+          (set-vc-mode (vc--mode-string file))
+        (error #f)))))
+
+(define (vc--refresh-states)
+  "Show the version control state again in all the buffers that visit a file."
+  (for-each (lambda (name)
+              (when (buffer-file-name name)
+                (with-current-buffer name (vc-refresh-state))))
+            (buffer-list)))
+
+(add-hook 'find-file-hook 'vc-refresh-state)
+(add-hook 'after-save-hook 'vc-refresh-state)
+
 (define-command (vc-next-action)
   "Do the next version control step for the file: register it, or commit its changes."
   (if (not (or (equal? (buffer-name) "*vc-dir*") (vc--root (vc--directory))))
@@ -415,6 +451,7 @@ ARGS is optionally the start and the end."
 
 (define (vc--dir-refresh)
   "Read the status again if the *vc-dir* buffer exists."
+  (vc--refresh-states)
   (when (get-buffer "*vc-dir*")
     (let* ((branch (car (vc--lines (cadr (vc--git-status vc--dir-root (list "branch" "--show-current"))))))
            (stash (vc--lines (vc--git vc--dir-root (list "stash" "list"))))

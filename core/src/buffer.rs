@@ -80,6 +80,8 @@ pub struct Buffer {
     overlay_arrow: Option<usize>,
     /// モードラインに足す文字 (`which-function-mode` の関数の名前).
     mode_line_info: String,
+    /// モードラインに出す版管理の状態 (`Git-main` など. Emacs の `vc-mode`).
+    vc_mode: String,
     /// 目印を付けた行の位置 (`bm-toggle`. 行の始めの位置. 本文を書き換えると追う).
     line_marks: Vec<usize>,
     /// 最後のコミットから変わった所 (`diff-hl-mode`. 本文を書き換えると追う).
@@ -369,6 +371,7 @@ impl Buffer {
             rectangle_mark: false,
             overlay_arrow: None,
             mode_line_info: String::new(),
+            vc_mode: String::new(),
             line_marks: Vec::new(),
             line_changes: Vec::new(),
             line_changes_key: None,
@@ -589,6 +592,16 @@ impl Buffer {
     /// モードラインに足す文字を決めます.
     pub fn set_mode_line_info(&mut self, text: &str) {
         self.mode_line_info = text.to_string();
+    }
+
+    /// モードラインに出す版管理の状態 (無ければ空).
+    pub fn vc_mode(&self) -> &str {
+        &self.vc_mode
+    }
+
+    /// 版管理の状態を決めます.
+    pub fn set_vc_mode(&mut self, text: &str) {
+        self.vc_mode = text.to_string();
     }
 
     /// 目印を付けた行の位置 (前からの順. 同じ行は 1 つ).

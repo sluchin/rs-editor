@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render } from '@testing-library/react'
 import type { CursorInfo } from '@/components/ModeLine'
-import ModeLine from '@/components/ModeLine'
+import ModeLine, { modeName } from '@/components/ModeLine'
 
 /**
  * ModeLine コンポーネント のテストスイート.
@@ -90,5 +90,20 @@ describe('ModeLine Component (バッファの数)', () => {
       <ModeLine bufferName="a" modified={false} cursor={{ line: 1, column: 1 }} info="[foo]" />,
     )
     expect(container.textContent).toContain('(Scheme) [foo]')
+  })
+})
+
+describe('版管理の状態と文字の大きさ', () => {
+  it('版管理の状態を, モードの前に出すこと', () => {
+    const { container } = render(
+      <ModeLine bufferName="a" modified={false} cursor={{ line: 1, column: 1 }} vc="Git-main" />,
+    )
+    expect(container.textContent).toContain('Git-main (Scheme)')
+  })
+
+  it('文字の大きさの段を, モードの名前に足すこと', () => {
+    expect(modeName('Scheme')).toBe('Scheme')
+    expect(modeName('Scheme', 2)).toBe('Scheme +2')
+    expect(modeName('Scheme', -1)).toBe('Scheme -1')
   })
 })

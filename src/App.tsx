@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import ScreenView, { type WindowHandle } from './components/ScreenView'
-import ModeLine from './components/ModeLine'
+import ModeLine, { modeName } from './components/ModeLine'
 import Minibuffer, {
   type MinibufferInputState,
   type MinibufferState,
@@ -666,7 +666,8 @@ function App() {
                     modified={b.modified}
                     readOnly={b.read_only}
                     cursor={{ line: w.line, column: w.column + 1 }}
-                    mode={b.mode.name}
+                    mode={modeName(b.mode.name, b.text_scale)}
+                    vc={b.vc_mode}
                     info={b.mode_line_info}
                     lineNumber={b.minor_modes.includes('line-number')}
                     columnNumber={b.minor_modes.includes('column-number')}

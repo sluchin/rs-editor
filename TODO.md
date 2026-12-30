@@ -432,7 +432,7 @@
 
 - [x] HTML の表示 (`src/components/MarkdownViewer.tsx` の `iframe`) の中の右クリックでは、WebView の標準のメニューを出さない (`iframe` は `sandbox="allow-same-origin"`。スクリプトは動かない)。
 - [x] `<insert>` (overwrite-mode), `auto-fill-mode`, `display-line-numbers-mode`, `visual-line-mode`, `column-number-mode`, `line-number-mode`, `hl-line-mode` と、`global-*-mode`。バッファごとのモードはバッファが覚え (`set-buffer-minor-mode`)、全体のモードはエディタが覚える (`set-global-minor-mode`)。画面 (Tauri) は、行番号、現在行、折り返し、括弧の強調、モードラインの行と桁を描く。ターミナルは、モードラインの行だけ従う。`visual-line-mode` の、見た目の行での移動 (`C-n` `C-a` など) は無い。
-- [x] `C-x C-+` / `C-x C--` / `C-x C-0` (text-scale-adjust), `C-x C-M-+` (global-text-scale-adjust): 文字の大きさ。端末版は見た目が変わらない。Emacs と違い、モードラインに段は出さず、`text-scale-mode-step` は 1.2 に固定する。
+- [x] `C-x C-+` / `C-x C--` / `C-x C-0` (text-scale-adjust), `C-x C-M-+` (global-text-scale-adjust): 文字の大きさ。端末版は見た目が変わらない。モードラインには `(Scheme +2)` の形で段を出す。Emacs と違い、`text-scale-mode-step` は 1.2 に固定する。
 - [x] `delete-selection-mode` (文字, `RET`, `DEL`, `C-d`, `C-y` が選んだ範囲を置き換える)。
 - [x] `electric-pair-mode` (`(` `[` `{` `"` の対を入れ、閉じる文字は越える。選んだ範囲を囲むことは無い)、`electric-indent-mode` (既定で有効)、`show-paren-mode` (既定で有効) の設定。
 - [x] `prog-mode`。
@@ -444,7 +444,7 @@
       違い: `s`、`e`、`v`、`r`、`x`、`o`、`C-b` は無い。`C-x p p` のメニューは `f`、`g`、`d`、`D`、`b`、`c`。
       使ったプロジェクトは、ファイルに覚えない (このセッションの間だけ)。`C-x p g` の `*xref*` は `ファイル:行:本文` の行 (Emacs はファイルごとにまとめる)。
 - [x] `C-x v ...` (vc. バージョン管理)、`diff`、`ediff`。対応するのは Git だけ (`lisp/vc.scm`、`lisp/diff-mode.scm`、`lisp/ediff.scm`)。
-  - Emacs との違い: モードラインに枝の名前を出さない。`vc-update-change-log`、`vc-diff-mergebase`、`vc-log-mergebase`、`vc-edit-next-command` は無い。`annotate` に古さの色は無い。
+  - Emacs との違い: モードラインの枝の名前 (`Git-main`) は、ファイルを開いたときと保存したときに調べ直す。`vc-update-change-log`、`vc-diff-mergebase`、`vc-log-mergebase`、`vc-edit-next-command` は無い。`annotate` に古さの色は無い。
   - `diff-mode` は、色、`n` `p` `N` `P` の移動、`RET` でのソースへの移動だけ。差分の編集は無い。
   - `ediff` は 2 つのバッファの比較 (`ediff-files`、`ediff-buffers`、`ediff-revision`) だけ。3 つの比較、マージ、行の中の差分の強調は無い。
 - [x] `C-z` (suspend-frame), `C-x C-z`。画面版はウィンドウを最小化し、端末版は `SIGTSTP` で止まる (Windows の端末版は何もしない)。`suspend-hook` は無い。

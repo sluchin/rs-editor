@@ -1952,6 +1952,10 @@ impl<U: Host> EditorHost<U> {
                 b.set_mode_line_info(text(op, args, 0)?);
                 Value::Nil
             }
+            "set-vc-mode" => {
+                b.set_vc_mode(text(op, args, 0)?);
+                Value::Nil
+            }
             "toggle-line-mark" => {
                 let p = pos(op, args, 0)?;
                 Value::Boolean(b.toggle_line_mark(p))

@@ -245,6 +245,7 @@ LAZY true: the text is read-only after the first change of its line (the change 
     ("set-rectangle-mark", "Treat the region as a rectangle (VALUE true) or as ordinary text (VALUE false).\n\n(set-rectangle-mark VALUE)"),
     ("set-syntax-dialect", "Set the syntax dialect (elisp, scheme or fundamental) of the current buffer.\n\n(set-syntax-dialect DIALECT)"),
     ("set-tab-bar", "Set the names and the current one of the tabs shown by the screen.\n\n(set-tab-bar NAMES CURRENT)"),
+    ("set-vc-mode", "Show TEXT in the mode line of the current buffer as the version control state.\nWith an empty string, show nothing.\n\n(set-vc-mode TEXT)"),
     ("set-visited-file-modtime", "Update buffer's recorded modification time from the visited file's time.\n\n(set-visited-file-modtime)\n\nUnlike Emacs, the argument TIME-FLAG is not supported."),
     ("set-window-buffer", "Make WINDOW display BUFFER-OR-NAME.\n\n(set-window-buffer window buffer-or-name)\n\nUnlike Emacs, the argument KEEP-MARGINS is not supported."),
     ("set-window-configuration", "Set the configuration of windows and buffers as specified by CONFIGURATION.\n\n(set-window-configuration configuration)\n\nUnlike Emacs, the arguments DONT-SET-FRAME, DONT-SET-MINIWINDOW are not supported."),

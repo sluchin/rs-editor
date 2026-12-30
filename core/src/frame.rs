@@ -178,6 +178,8 @@ pub struct BufferFrame {
     pub mode_line_info: String,
     /// 文字の大きさの段 (0 は元の大きさ. 1 段は 1.2 倍).
     pub text_scale: i32,
+    /// モードラインに出す版管理の状態 (無ければ空).
+    pub vc_mode: String,
     /// メジャーモードの情報 (モードラインの名前, Lisp の方言, 字下げ).
     pub mode: ModeInfo,
     /// 効いている副モード (`display-line-numbers`, `hl-line`, `line-number`, `column-number`, `overwrite`, `auto-fill`).
@@ -518,6 +520,7 @@ fn view_frame(
             file: buffer.file().map(str::to_string),
             directory: buffer.directory().map(str::to_string),
             mode_line_info: buffer.mode_line_info().to_string(),
+            vc_mode: buffer.vc_mode().to_string(),
             text_scale: buffer.text_scale(),
             mode: buffer.mode_info(),
             minor_modes: {

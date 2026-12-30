@@ -12,6 +12,18 @@ export interface CursorInfo {
   column: number
 }
 
+/**
+ * モードの名前に, 文字の大きさの段を足します (`text-scale-mode` の `+2` など).
+ *
+ * @param mode - モードの名前.
+ * @param scale - 段 (0 か省略は元の大きさ).
+ * @returns モードラインに出す名前.
+ */
+export function modeName(mode: string, scale = 0): string {
+  if (scale === 0) return mode
+  return `${mode} ${scale > 0 ? '+' : ''}${scale}`
+}
+
 /** {@link ModeLine} のプロパティ. */
 interface ModeLineProps {
   /** バッファの名前. */
@@ -24,6 +36,8 @@ interface ModeLineProps {
   cursor: CursorInfo
   /** メジャーモードの名前. 省くと `Scheme`. */
   mode?: string
+  /** モードの前に出す版管理の状態 (`Git-main` など). */
+  vc?: string
   /** モードの後に足す文字. */
   info?: string
   /** 行を出すなら `true` (`line-number-mode`. 省くと `true`). */
@@ -51,6 +65,7 @@ export default function ModeLine({
   cursor,
   mode = 'Scheme',
   info = '',
+  vc = '',
   lineNumber = true,
   columnNumber = true,
   bufferCount = 1,
@@ -66,7 +81,8 @@ export default function ModeLine({
   return (
     <div className={active ? 'mode-line' : 'mode-line mode-line-inactive'}>
       -:{status}- {bufferName}
-      {bufferIndicator} All {position ? `${position} ` : ''}({mode}){info ? ` ${info}` : ''}
+      {bufferIndicator} All {position ? `${position} ` : ''}
+      {vc ? `${vc} ` : ''}({mode}){info ? ` ${info}` : ''}
     </div>
   )
 }

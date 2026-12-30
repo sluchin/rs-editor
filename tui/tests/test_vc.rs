@@ -272,3 +272,36 @@ fn test_diff_hl_modes_and_files_outside_of_a_repository() {
     }
     assert_eq!(eval(&fx, "(set-line-changes #f #f)"), "#f");
 }
+
+#[test]
+fn test_the_mode_line_shows_the_state_of_the_file() {
+    let dir = repository();
+    let tracked = std::fs::read_dir(dir.path())
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .find(|path| path.is_file())
+        .unwrap();
+    let branch = Command::new("git")
+        .current_dir(dir.path())
+        .args(["branch", "--show-current"])
+        .output()
+        .unwrap();
+    let branch = String::from_utf8(branch.stdout).unwrap().trim().to_string();
+    let new = dir.path().join("new.txt");
+    std::fs::write(&new, "new\n").unwrap();
+    let mut fx = Fixture::sized(12, 100, &[]).unwrap();
+    let mode_line = |fx: &mut Fixture| {
+        fx.app.draw();
+        fx.screen()[10].clone()
+    };
+    eval(&fx, &format!("(find-file {tracked:?})"));
+    assert!(mode_line(&mut fx).contains(&format!("Git-{branch}  (")));
+    eval(&fx, "(insert \"x\") (save-buffer)");
+    assert!(mode_line(&mut fx).contains(&format!("Git:{branch}")));
+    // 登録していないファイルは, 出さない. 登録すると `@`
+    eval(&fx, &format!("(find-file {new:?})"));
+    assert!(!mode_line(&mut fx).contains("Git"));
+    git(dir.path(), &["add", "new.txt"]);
+    eval(&fx, "(vc--refresh-states)");
+    assert!(mode_line(&mut fx).contains(&format!("Git@{branch}")));
+}

@@ -32,7 +32,11 @@ fn mode_line(buffer: &Buffer, line_number: bool, width: usize) -> String {
     } else {
         String::new()
     };
-    let mut text = format!("-:{flag}-  {}   {place}({mode}) ", buffer.name());
+    let vc = match buffer.vc_mode() {
+        "" => String::new(),
+        vc => format!("{vc}  "),
+    };
+    let mut text = format!("-:{flag}-  {}   {place}{vc}({mode}) ", buffer.name());
     if !buffer.mode_line_info().is_empty() {
         text.push_str(buffer.mode_line_info());
         text.push(' ');

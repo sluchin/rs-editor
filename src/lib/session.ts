@@ -91,6 +91,8 @@ export interface BufferFrame {
   mode_line_info?: string
   /** 文字の大きさの段 (0 は元の大きさ. 1 段は 1.2 倍). */
   text_scale?: number
+  /** モードラインに出す版管理の状態. */
+  vc_mode?: string
   /** メジャーモードの情報 (核が決める). */
   mode: MajorMode
   /** 効いている副モード (`display-line-numbers`, `hl-line`, `line-number`, `column-number` など). */
