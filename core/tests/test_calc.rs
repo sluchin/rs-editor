@@ -540,6 +540,8 @@ fn test_calc_eval_partial_cancel_large_expansion_and_float_fractions() {
     // 一部だけが約せる割り算
     let shown = calc(&["x^2 / (x y)"]);
     assert_eq!(shown, ["x / y"]);
+    // 負の小数の底は, 括弧に入れる
+    assert_eq!(calc(&["(-2.5)^x"]), ["(-2.5)^x"]);
     // 負の分数の指数
     let shown = calc(&["x^(-1:2)"]);
     assert!(shown[0].contains('x'), "{shown:?}");

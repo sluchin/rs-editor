@@ -142,6 +142,8 @@ fn test_bad_arguments_and_odd_markup() {
     let mut commands = setup();
     visit(&mut commands, file.to_str().unwrap());
     assert_eq!(text(&commands), "[]x");
+    // リストでなければ, 画像は無し
+    commands.eval("(set-buffer-images #f)").unwrap();
     for (code, error) in [
         ("(set-buffer-images '(1))", "(START ROWS FILE)"),
         ("(set-buffer-images '((1 2)))", "(START ROWS FILE)"),
