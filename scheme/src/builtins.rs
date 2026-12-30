@@ -1660,7 +1660,7 @@ fn bi_call_interactively_and_command_execute(
 fn bi_global_set_key(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
     match fixed::<2>(name, args)? {
         [Value::String(key), Value::Symbol(command) | Value::String(command)] => {
-            let key = keys::to_codemirror(&key)?;
+            let key = keys::to_dom_keys(&key)?;
             machine.evaluator.set_key(KeyBinding {
                 key,
                 command: command.clone(),
@@ -1687,7 +1687,7 @@ fn bi_global_set_key(machine: &mut Machine, name: &str, args: Vec<Value>) -> Res
 fn bi_local_set_key(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
     match fixed::<2>(name, args)? {
         [Value::String(key), Value::Symbol(command) | Value::String(command)] => {
-            let key = keys::to_codemirror(&key)?;
+            let key = keys::to_dom_keys(&key)?;
             machine.host.call(
                 name,
                 vec![Value::String(key), Value::String(command.clone())],
@@ -1696,7 +1696,7 @@ fn bi_local_set_key(machine: &mut Machine, name: &str, args: Vec<Value>) -> Resu
         }
         // コマンドが偽 (か空) なら, バッファだけの割り当てを外す (Emacs の `(local-set-key KEY nil)`)
         [Value::String(key), Value::Boolean(false) | Value::Nil] => {
-            let key = keys::to_codemirror(&key)?;
+            let key = keys::to_dom_keys(&key)?;
             machine
                 .host
                 .call(name, vec![Value::String(key), Value::String(String::new())])?;

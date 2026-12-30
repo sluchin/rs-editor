@@ -1,6 +1,9 @@
-//! キーの書き方の変換 (Emacs の `C-c a` を, 画面のエディタ (CodeMirror) の `Ctrl-c a` にする).
+//! キーの書き方の変換 (Emacs の `C-c a` を, DOM の書き方の `Ctrl-c a` にする).
+//!
+//! DOM の書き方は, `KeyboardEvent.key` の名前 (`Enter`, `ArrowLeft`, `F5`) の前に, 修飾キー (`Ctrl-`, `Alt-`,
+//! `Shift-`, `Meta-`) を付けたもの. Lisp で割り当てたキー (`global-set-key`) は, この書き方で覚える.
 
-/// Emacs の名前の付いたキーと, CodeMirror のキーの名前.
+/// Emacs の名前の付いたキーと, DOM のキーの名前.
 const NAMED_KEYS: &[(&str, &str)] = &[
     ("SPC", "Space"),
     ("RET", "Enter"),
@@ -23,7 +26,7 @@ const NAMED_KEYS: &[(&str, &str)] = &[
     ("<down>", "ArrowDown"),
 ];
 
-/// 修飾キー (Emacs の書き方と, CodeMirror の書き方).
+/// 修飾キー (Emacs の書き方と, DOM の書き方).
 const MODIFIERS: &[(&str, &str)] = &[
     ("C-", "Ctrl-"),
     ("M-", "Alt-"),
@@ -31,7 +34,7 @@ const MODIFIERS: &[(&str, &str)] = &[
     ("s-", "Meta-"),
 ];
 
-/// Emacs のキーの書き方 (`C-c a`, `C-M-f`, `<f5>` など. 空白で区切ると, 続けて押すキー) を, CodeMirror の書き方にします.
+/// Emacs のキーの書き方 (`C-c a`, `C-M-f`, `<f5>` など. 空白で区切ると, 続けて押すキー) を, DOM の書き方にします.
 ///
 /// # Arguments
 ///
@@ -39,8 +42,8 @@ const MODIFIERS: &[(&str, &str)] = &[
 ///
 /// # Returns
 ///
-/// CodeMirror の書き方. 読めなければ, 理由の文字列の [`Err`].
-pub fn to_codemirror(keys: &str) -> Result<String, String> {
+/// DOM の書き方. 読めなければ, 理由の文字列の [`Err`].
+pub fn to_dom_keys(keys: &str) -> Result<String, String> {
     let strokes: Result<Vec<String>, String> = keys.split_whitespace().map(stroke).collect();
     match strokes {
         Ok(strokes) if !strokes.is_empty() => Ok(strokes.join(" ")),
@@ -48,7 +51,7 @@ pub fn to_codemirror(keys: &str) -> Result<String, String> {
     }
 }
 
-/// 1 回に押すキー (`C-M-f` など) を, CodeMirror の書き方にします.
+/// 1 回に押すキー (`C-M-f` など) を, DOM の書き方にします.
 ///
 /// # Arguments
 ///
@@ -56,7 +59,7 @@ pub fn to_codemirror(keys: &str) -> Result<String, String> {
 ///
 /// # Returns
 ///
-/// CodeMirror の書き方 (`Ctrl-Alt-f` など). 読めなければ [`Err`] (理由は空. 呼ぶ側が書く).
+/// DOM の書き方 (`Ctrl-Alt-f` など). 読めなければ [`Err`] (理由は空. 呼ぶ側が書く).
 fn stroke(text: &str) -> Result<String, String> {
     let mut rest = text;
     let mut result = String::new();
@@ -68,12 +71,12 @@ fn stroke(text: &str) -> Result<String, String> {
         result.push_str(name);
         rest = &rest[prefix.len()..];
     }
-    // 理由は, 呼ぶ側 (to_codemirror) が, キーの全体で書く
+    // 理由は, 呼ぶ側 (to_dom_keys) が, キーの全体で書く
     result.push_str(&key_name(rest).ok_or_else(String::new)?);
     Ok(result)
 }
 
-/// 修飾キーを除いたキーを, CodeMirror の名前にします.
+/// 修飾キーを除いたキーを, DOM の名前にします.
 ///
 /// # Arguments
 ///
@@ -81,7 +84,7 @@ fn stroke(text: &str) -> Result<String, String> {
 ///
 /// # Returns
 ///
-/// CodeMirror の名前 (`a`, `Enter`, `F5` など). 知らない名前は [`None`].
+/// DOM の名前 (`a`, `Enter`, `F5` など). 知らない名前は [`None`].
 fn key_name(key: &str) -> Option<String> {
     if key.chars().count() == 1 {
         return Some(key.to_string());

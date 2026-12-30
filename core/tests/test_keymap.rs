@@ -1,6 +1,6 @@
 //! キーの割り当て (`keymap`) のテスト.
 
-use rseditor_core::keymap::{from_codemirror, mode_keymap, unshifted, Keymap, Lookup};
+use rseditor_core::keymap::{from_dom_keys, mode_keymap, unshifted, Keymap, Lookup};
 
 fn keys(text: &str) -> Vec<String> {
     text.split(' ').map(str::to_string).collect()
@@ -41,7 +41,7 @@ fn test_bind_replaces_and_where_is() {
 }
 
 #[test]
-fn test_from_codemirror() {
+fn test_from_dom_keys() {
     for (cm, emacs) in [
         ("Ctrl-h f", "C-h f"),
         ("Alt-x", "M-x"),
@@ -70,7 +70,7 @@ fn test_from_codemirror() {
         ("Shift-f", "S-f"),
         ("F", "F"),
     ] {
-        assert_eq!(from_codemirror(cm), emacs, "{cm}");
+        assert_eq!(from_dom_keys(cm), emacs, "{cm}");
     }
 }
 

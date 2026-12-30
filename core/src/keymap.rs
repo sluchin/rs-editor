@@ -501,8 +501,8 @@ pub fn unshifted(key: &str) -> Option<String> {
     Some(modifiers.concat() + rest)
 }
 
-/// Lisp で割り当てたキー (CodeMirror の書き方. `Ctrl-h f`) を, Emacs の書き方 (`C-h f`) にします.
-pub fn from_codemirror(keys: &str) -> String {
+/// Lisp で割り当てたキー (DOM の書き方. `Ctrl-h f`. `scheme/src/keys.rs`) を, Emacs の書き方 (`C-h f`) にします.
+pub fn from_dom_keys(keys: &str) -> String {
     keys.split(' ')
         .map(|key| {
             let parts: Vec<&str> = key.split('-').collect();

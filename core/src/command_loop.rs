@@ -8,7 +8,7 @@ use crate::error::Error;
 use std::sync::{Arc, Mutex};
 
 use crate::editor::prefix_numeric_value;
-use crate::keymap::{from_codemirror, unshifted, Keymap, Lookup};
+use crate::keymap::{from_dom_keys, unshifted, Keymap, Lookup};
 use crate::scheme::editor_host::EditorHost;
 use crate::scheme::evaluator::Evaluator;
 use crate::scheme::host::Host;
@@ -290,7 +290,7 @@ impl<U: Host + LoopUi> CommandLoop<U> {
     pub fn sync_lisp_keys(&self) {
         let mut keymap = self.keymap.lock_recover();
         for binding in self.evaluator.key_bindings() {
-            keymap.bind(&from_codemirror(&binding.key), &binding.command);
+            keymap.bind(&from_dom_keys(&binding.key), &binding.command);
         }
     }
 

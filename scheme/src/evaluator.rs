@@ -39,7 +39,7 @@ const STACK_SIZE: usize = 256 * 1024 * 1024;
 /// Lisp で割り当てたキー (`global-set-key`).
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct KeyBinding {
-    /// キー (画面のエディタ (CodeMirror) の書き方).
+    /// キー (DOM の書き方. `Ctrl-c a`. `scheme/src/keys.rs`).
     pub key: String,
     /// コマンドの名前.
     pub command: String,

@@ -700,9 +700,9 @@ impl<U: Host> EditorHost<U> {
             }
             "buffer-read-only" => Value::Boolean(ed.current_buffer().read_only()),
             "local-key-binding" => {
-                let keys = crate::keymap::from_codemirror(&crate::scheme::keys::to_codemirror(
-                    text(op, args, 0)?,
-                )?);
+                let keys = crate::keymap::from_dom_keys(&crate::scheme::keys::to_dom_keys(text(
+                    op, args, 0,
+                )?)?);
                 ed.current_buffer()
                     .local_keys()
                     .iter()
@@ -1765,7 +1765,7 @@ impl<U: Host> EditorHost<U> {
                 Value::Nil
             }
             "local-set-key" => {
-                let keys = crate::keymap::from_codemirror(text(op, args, 0)?);
+                let keys = crate::keymap::from_dom_keys(text(op, args, 0)?);
                 b.set_local_key(&keys, text(op, args, 1)?);
                 Value::Nil
             }

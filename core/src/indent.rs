@@ -586,7 +586,7 @@ pub(crate) fn edits_of(lines: &[Vec<char>], result: &IndentResult) -> Vec<Edit> 
         .collect()
 }
 
-/// 変更の後の位置を返します (CodeMirror の `mapPos`): 消した範囲の始めは前に残り, 中と終わりは入れた文字の後ろ.
+/// 変更の後の位置を返します: 消した範囲の始めは前に残り, 中と終わりは入れた文字の後ろ.
 /// 入れるだけの変更の所は, `after` なら入れた文字の後ろ.
 pub fn map_pos(edits: &[Edit], pos: usize, after: bool) -> usize {
     let mut shift: i64 = 0;

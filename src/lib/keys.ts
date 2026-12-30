@@ -5,7 +5,7 @@
 /** 修飾キー (これだけを押してもキーとして送らない). */
 export const MODIFIER_KEYS = ['Control', 'Alt', 'Shift', 'Meta']
 
-/** CodeMirror のキーの名前と, Emacs のキーの名前. */
+/** DOM のキーの名前 (`KeyboardEvent.key`) と, Emacs のキーの名前. */
 const EMACS_KEY_NAMES: Record<string, string> = {
   Space: 'SPC',
   ' ': 'SPC',
@@ -25,7 +25,7 @@ const EMACS_KEY_NAMES: Record<string, string> = {
   ArrowDown: '<down>',
 }
 
-/** CodeMirror の修飾キーと, Emacs の修飾キー. */
+/** DOM の書き方の修飾キーと, Emacs の修飾キー. */
 const EMACS_MODIFIERS: Record<string, string> = {
   Ctrl: 'C-',
   Alt: 'M-',
@@ -34,9 +34,9 @@ const EMACS_MODIFIERS: Record<string, string> = {
 }
 
 /**
- * CodeMirror のキーの書き方 (`Ctrl-x Ctrl-f`) を, Emacs の書き方 (`C-x C-f`) にします.
+ * DOM の書き方 (`KeyboardEvent.key` の名前の前に, 修飾キーを付けたもの. `Ctrl-x Ctrl-f`) を, Emacs の書き方 (`C-x C-f`) にします.
  *
- * @param keys - CodeMirror の書き方 (空白で区切ると, 続けて押すキー).
+ * @param keys - DOM の書き方 (空白で区切ると, 続けて押すキー).
  * @returns Emacs の書き方.
  */
 export function toEmacsKey(keys: string): string {
@@ -44,7 +44,7 @@ export function toEmacsKey(keys: string): string {
 }
 
 /**
- * 1 つのキー (CodeMirror の書き方. `Ctrl-x`, `Ctrl- `) を, Emacs の書き方にします.
+ * 1 つのキー (DOM の書き方. `Ctrl-x`, `Ctrl- `) を, Emacs の書き方にします.
  *
  * @param stroke - キー.
  * @returns Emacs の書き方.
@@ -58,13 +58,13 @@ function strokeName(stroke: string): string {
 }
 
 /**
- * 押したキーを, CodeMirror の書き方にします (修飾キーを付ける).
+ * 押したキーを, DOM の書き方にします (修飾キーを付ける).
  *
  * Shift は, Emacs と同じく, 名前のあるキー (`S-DEL`, `C-S-<up>`) と, Ctrl と一緒の英字 (`C-S-v`) にだけ付ける.
  * ほかの文字は, Shift で変わった文字 (`A`, `?`) にする.
  *
  * @param event - キーの事象.
- * @returns CodeMirror の書き方.
+ * @returns DOM の書き方.
  */
 export function eventKeyName(event: KeyboardEvent): string {
   const letter = event.ctrlKey && /^[A-Z]$/.test(event.key)

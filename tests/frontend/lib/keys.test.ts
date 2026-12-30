@@ -12,7 +12,7 @@ const press = (key: string, init: KeyboardEventInit = {}) =>
   new KeyboardEvent('keydown', { key, ...init })
 
 describe('toEmacsKey', () => {
-  it('CodeMirror の書き方を, Emacs の書き方にすること', () => {
+  it('DOM の書き方を, Emacs の書き方にすること', () => {
     expect(toEmacsKey('Ctrl-x Ctrl-f')).toBe('C-x C-f')
     expect(toEmacsKey('Alt-Shift-a')).toBe('M-S-a')
     expect(toEmacsKey('Meta-x')).toBe('s-x')

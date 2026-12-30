@@ -51,7 +51,7 @@
 │   │       ├── ert.rs       # テスト (Emacs の ERT と同じ書き方)
 │   │       ├── env.rs       # 変数の環境
 │   │       ├── host.rs      # エディタ (画面) に操作を頼む仕組み
-│   │       ├── keys.rs      # キーの書き方の変換 (Emacs の `C-x` → 内部の `Ctrl-x`)
+│   │       ├── keys.rs      # キーの書き方の変換 (Emacs の `C-x` → DOM の書き方の `Ctrl-x`)
 │   │       ├── value.rs     # 値型定義
 │   │       └── mod.rs       # モジュール定義
 │   └── Cargo.toml           # Rust 依存関係
