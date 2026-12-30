@@ -380,7 +380,9 @@ ARGS is optionally the prefix argument."
           (when other
             (window--pop-to-buffer-same-window other)
             (window-forget-prev-buffer window name))))
-    (if (and kill (get-buffer name)) (kill-buffer name))))
+    ;; 隠したバッファは, 一覧の最後に回す (Emacs と同じ)
+    (when (get-buffer name)
+      (if kill (kill-buffer name) (bury-buffer-internal name)))))
 
 (define-command (bury-buffer . args)
   "Put BUFFER at the end of the list of all buffers.
