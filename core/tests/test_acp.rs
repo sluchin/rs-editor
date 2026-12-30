@@ -273,6 +273,10 @@ fn test_updates_and_unknown_messages() {
             &json!({"sessionUpdate": "tool_call_update", "toolCallId": "t", "status": "completed"}),
         );
     }
+    update(
+        &mut protocol,
+        &json!({"sessionUpdate": "user_message_chunk", "content": {"text": "echo"}}),
+    );
     protocol.receive("starting...");
     receive(&mut protocol, &json!({"method": "auth/status_update"}));
     receive(&mut protocol, &json!({"id": "x", "result": {}}));
@@ -882,4 +886,67 @@ fn test_activity_groups() {
         .unwrap_err();
     assert!(error.to_string().contains("unknown face none"), "{error}");
     assert!(commands.eval("(set-link-faces '((1 2 3)))").is_err());
+}
+
+#[test]
+fn test_tool_output_joins_the_contents() {
+    let mut protocol = ready("");
+    protocol.events.clear();
+    update(
+        &mut protocol,
+        &json!({"sessionUpdate": "tool_call", "toolCallId": "t", "content": [
+            {"type": "content", "content": {"text": "one"}},
+            {"type": "content", "content": {"text": "two"}},
+        ]}),
+    );
+    let events = events(&mut protocol);
+    let [Event::Tool(tool)] = events.as_slice() else {
+        panic!("{events:?}");
+    };
+    assert_eq!(tool.output, "one\n\ntwo");
+}
+
+/// `fail` のプロンプトには失敗を返し, ほかは中断されるまで返事をしない偽のエージェント.
+#[cfg(unix)]
+const STUBBORN_AGENT: &str = r#"
+say() { printf '%s\n' "$1"; }
+while read -r line; do
+  id=${line#*'"id":'}; id=${id%%,*}
+  case "$line" in
+    *'"method":"initialize"'*) say '{"id":0,"result":{}}' ;;
+    *'"method":"session/new"'*) say '{"id":1,"result":{"sessionId":"s"}}' ;;
+    *'"method":"session/prompt"'*)
+      case "$line" in
+        *fail*) say "{\"id\":$id,\"error\":{\"message\":\"login\"}}" ;;
+        *) prompt=$id ;;
+      esac ;;
+    *'"method":"session/cancel"'*) say "{\"id\":$prompt,\"result\":{\"stopReason\":\"cancelled\"}}" ;;
+  esac
+done
+"#;
+
+#[cfg(unix)]
+#[test]
+fn test_prompt_error_and_interrupt() {
+    let dir = tempfile::tempdir().unwrap();
+    let script = dir.path().join("stubborn.sh");
+    std::fs::write(&script, STUBBORN_AGENT).unwrap();
+    let mut commands = setup();
+    commands
+        .eval(&format!(
+            "(set! agent-shell-show-welcome-message #f) (set! agent-shell-confirm-interrupt #f)
+             (set! agent-shell-anthropic-claude-acp-command \"sh {}\") (agent-shell)",
+            script.display()
+        ))
+        .unwrap();
+    tick_until_eval(&mut commands, "agent-shell--ready");
+    commands.eval("(insert \"fail\")").unwrap();
+    press(&mut commands, "RET");
+    tick_until(&mut commands, |t| t.contains("Error: login"));
+    commands
+        .eval("(goto-char (point-max)) (insert \"wait\")")
+        .unwrap();
+    press(&mut commands, "RET");
+    press(&mut commands, "C-c C-c");
+    tick_until_eval(&mut commands, "(not agent-shell--active-prompt)");
 }

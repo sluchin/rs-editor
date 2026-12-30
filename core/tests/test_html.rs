@@ -99,3 +99,8 @@ fn test_resolve() {
     assert_eq!(resolve("file:///a/b.html", "c.html"), "file:///a/c.html");
     assert_eq!(resolve("", "x"), "x");
 }
+
+#[test]
+fn test_render_break_at_the_start_of_a_line() {
+    assert_eq!(text("<pre>a\n<br>b</pre>"), "a\n\nb");
+}
