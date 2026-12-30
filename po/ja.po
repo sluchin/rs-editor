@@ -1990,6 +1990,25 @@ msgid "Ask whether to save the modified file buffers, if there are any."
 msgstr "変更したファイルのバッファがあれば, 保存するかを尋ねる."
 
 #: lisp/compile.scm
+msgctxt "function:compile--background-p"
+msgid "Return #t if the running command was called from a key or M-x, so that it goes on in the background."
+msgstr "実行中のコマンドがキーか M-x から呼ばれ, 裏で動かすなら #t を返す."
+
+#: lisp/compile.scm
+msgctxt "function:compile--finish"
+msgid "Write the last line of the current buffer: the command ended with CODE, started at the time STARTED."
+msgstr "今のバッファの最後の行を書く: コマンドは, 時刻 STARTED に始まり, CODE で終わった."
+
+#: lisp/compile.scm
+msgctxt "function:compilation--insert-output"
+msgid ""
+"Append TEXT, output of the compilation running in the background, to the current buffer.\n"
+"EXITED means that the command has ended with the exit status CODE."
+msgstr ""
+"裏で動いているコンパイルの出力 TEXT を, 今のバッファに足す.\n"
+"EXITED は, コマンドが終了コード CODE で終わったことを表す."
+
+#: lisp/compile.scm
 msgctxt "function:compilation-start"
 msgid ""
 "Run COMMAND in the shell and show its output in the *compilation* buffer.\n"
@@ -2182,28 +2201,48 @@ msgid "Return the FILES below DIRECTORY that match GLOB (wildcards separated by 
 msgstr "DIRECTORY の下の FILES のうち、GLOB (空白で区切ったワイルドカード) に合うものを返す。RECURSIVE が偽なら、直下のものだけ。"
 
 #: lisp/compile.scm
+msgctxt "variable:grep--job"
+msgid "The search going on: (SEARCH PATTERN BATCHES DIRECTORY START COUNT), or #f."
+msgstr "実行中の検索: (SEARCH PATTERN BATCHES DIRECTORY START COUNT) か, #f."
+
+#: lisp/compile.scm
+msgctxt "function:grep--end"
+msgid "End the search going on; INTERRUPTED is true if it was stopped."
+msgstr "実行中の検索を終える. INTERRUPTED が真なら, 途中で止めた."
+
+#: lisp/compile.scm
+msgctxt "function:grep--step"
+msgid "Search the next batch of files of the search going on, or end it."
+msgstr "実行中の検索の, 次のまとまりのファイルを探すか, 検索を終える."
+
+#: lisp/compile.scm
+msgctxt "function:grep--tick"
+msgid "Go on with the search in the background for a moment.  Return 1 if there was one, else 0."
+msgstr "裏の検索を少し進める. 検索があれば 1, 無ければ 0 を返す."
+
+#: lisp/compile.scm
 msgctxt "function:grep--run"
 msgid ""
 "Search for PATTERN in the files matching GLOB in DIR (and below, if RECURSIVE), and show them in *grep*.\n"
 "The optional KIND is grep (the default), zgrep (also search inside the .gz files) or find (the header shows find's command line).\n"
-"The matches are shown as the search goes on; C-g stops it.\n"
+"The matches are shown as the search goes on.  Called from a key or M-x, the search goes on in the\n"
+"background and \\[kill-compilation] stops it; else C-g stops it.\n"
 "REST is optionally the kind of the search, `grep' by default."
 msgstr ""
-"GLOB に合うファイルから PATTERN を探し (DIR とその下. RECURSIVE が偽なら DIR の直下だけ), *grep* に出す.\n"
-"省略できる KIND は, grep (既定), zgrep (.gz のファイルの中も探す), find (見出しに find のコマンドラインを出す).\n"
-"探しながら一致を出す. C-g で止まる.\n"
-"REST は省略でき, 検索の種類を渡す (既定は `grep')."
+"DIR の (RECURSIVE ならその下も) GLOB に合うファイルから PATTERN を探し, *grep* に出す.\n"
+"省ける KIND は, grep (既定), zgrep (.gz のファイルの中も探す), find (見出しに find のコマンドラインを出す).\n"
+"一致は, 探しながら出す. キーか M-x から呼ぶと裏で探し, \\[kill-compilation] で\n"
+"止める. そうでなければ, C-g で止める.\n"
+"REST は, 省ける検索の種類で, 既定は `grep'."
 
 #: lisp/compile.scm
 msgctxt "function:kill-compilation"
 msgid ""
 "Stop the running search or compilation.\n"
-"A search of `grep' and the others runs inside the command, so C-g stops it; this reports that none is running.\n"
 "ARGS is ignored."
 msgstr ""
-"動いている探索かコンパイルを止める.\n"
-"`grep` などの探索はコマンドの中で動くので, 止めるには C-g を押す. 動いていなければ, 動いていないと知らせる.\n"
-"ARGS は使わない."
+"実行中の検索かコンパイルを止める.\n"
+"ARGS は無視する."
 
 #: lisp/compile.scm
 msgctxt "function:grep"
@@ -2763,9 +2802,18 @@ msgid "Return (FILE POSITION) for the buffer NAME, or #f if it is not saved."
 msgstr "バッファ NAME の (FILE POSITION) を返す. 保存しないバッファなら #f."
 
 #: lisp/desktop.scm
+msgctxt "function:desktop--window-map"
+msgid "Return the window state STATE with the buffer name of each window replaced by (F name)."
+msgstr "ウィンドウの状態 STATE の, 各ウィンドウのバッファの名前を (F 名前) に替えて返す."
+
+#: lisp/desktop.scm
 msgctxt "function:desktop--data"
-msgid "Return what is saved: the current file and the list of (FILE POSITION)."
-msgstr "保存する内容を返す: 今のファイルと, (FILE POSITION) のリスト."
+msgid ""
+"Return what is saved: the current file, the list of (FILE POSITION) and the windows.\n"
+"A window of a buffer visiting a file is saved with the name of the file."
+msgstr ""
+"保存するものを返す: 今のファイル, (FILE POSITION) のリスト, ウィンドウ.\n"
+"ファイルを訪れているバッファのウィンドウは, ファイルの名前で保存する."
 
 #: lisp/desktop.scm
 msgctxt "function:desktop-save"
@@ -6017,6 +6065,17 @@ msgstr ""
 "先にバックアップを作り (`backup-buffer'), 書いた後で自動保存のファイルを消し,\n"
 "`after-save-hook' を動かす. ファイルを訪れていなければ, ファイルの名前を聞く.\n"
 "ARGS は使わない."
+
+#: lisp/files.scm
+msgctxt "function:cd"
+msgid ""
+"Make DIR become the current buffer's default directory.\n"
+"Interactively, read DIR in the minibuffer.  Return the new `default-directory'.\n"
+"ARGS is optionally DIR."
+msgstr ""
+"DIR を, 今のバッファの default directory にする.\n"
+"対話的には, DIR をミニバッファで読む. 新しい `default-directory' を返す.\n"
+"ARGS は, 省ける DIR."
 
 #: lisp/files.scm
 msgctxt "function:files--write-file"
@@ -9842,6 +9901,16 @@ msgstr "nil でなければ, 探している間, 検索文字列に合う所を�
 msgctxt "variable:isearch-lazy-count"
 msgid "If non-nil, show the number of the current match and the number of matches in the prompt."
 msgstr "nil でなければ, 今の合った所の番号と, 合った所の数を, 問いに出す."
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--current-clear"
+msgid "Stop showing the current match in the face `isearch'."
+msgstr "今の一致を face `isearch' で見せるのをやめる."
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--current-update"
+msgid "Show the current match of the search in the face `isearch'."
+msgstr "検索の今の一致を face `isearch' で見せる."
 
 #: lisp/isearch.scm
 msgctxt "function:isearch--lazy-update"
@@ -15876,6 +15945,35 @@ msgstr ""
 "ARGS は省略でき, 前置引数を渡す."
 
 #: lisp/simple.scm
+msgctxt "function:simple--visual-line-p"
+msgid "Return #t if Visual Line mode is on in the current buffer."
+msgstr "今のバッファで Visual Line モードが有効なら #t を返す."
+
+#: lisp/simple.scm
+msgctxt "function:simple--row-end"
+msgid "Return the last position of the screen line that starts at the first of STARTS, the rows of the current line."
+msgstr "今の行の行 (画面の行) の始まり STARTS のうち, 最初の行の最後の位置を返す."
+
+#: lisp/simple.scm
+msgctxt "function:simple--rows-from-point"
+msgid "Return the starts of the screen lines of the current line, beginning with that of point."
+msgstr "今の行の画面の行の始まりを, ポイントのある行から返す."
+
+#: lisp/simple.scm
+msgctxt "function:simple--move-row"
+msgid ""
+"Move point to the next screen line if FORWARD, else to the previous one, GOAL characters from its start.\n"
+"Signal an error at the last or the first one."
+msgstr ""
+"FORWARD なら次の, そうでなければ前の画面の行の, 始まりから GOAL 文字の所へポイントを移す.\n"
+"最後か最初の行では, エラーにする."
+
+#: lisp/simple.scm
+msgctxt "function:simple--move-visual-line"
+msgid "Move point N screen lines, keeping the distance from the start of the screen line."
+msgstr "画面の行の始まりからの距離を保って, ポイントを N 画面行だけ移す."
+
+#: lisp/simple.scm
 msgctxt "function:simple--move-line"
 msgid ""
 "Move point N lines, one line at a time, and to the goal column.\n"
@@ -15890,22 +15988,59 @@ msgctxt "function:next-line"
 msgid ""
 "Move point to the next line, staying in the same column if possible.\n"
 "If goal-column is a number, move to that column instead.  Signal an error at the last line.\n"
+"In Visual Line mode, the lines are those of the screen.\n"
 "ARGS is optionally the prefix argument."
 msgstr ""
-"点を次の行に動かす. できれば同じ桁に留まる.\n"
-"goal-column が数なら, その桁に動く. 最後の行ではエラーにする.\n"
-"ARGS は省略でき, 前置引数を渡す."
+"できるだけ同じ桁のまま, ポイントを次の行へ移す.\n"
+"goal-column が数なら, その桁へ移す. 最後の行では, エラーにする.\n"
+"Visual Line モードでは, 行は画面の行.\n"
+"ARGS は, 省ける前置引数."
 
 #: lisp/simple.scm
 msgctxt "function:previous-line"
 msgid ""
 "Move point to the previous line, staying in the same column if possible.\n"
 "If goal-column is a number, move to that column instead.  Signal an error at the first line.\n"
+"In Visual Line mode, the lines are those of the screen.\n"
 "ARGS is optionally the prefix argument."
 msgstr ""
-"点を前の行に動かす. できれば同じ桁に留まる.\n"
-"goal-column が数なら, その桁に動く. 最初の行ではエラーにする.\n"
-"ARGS は省略でき, 前置引数を渡す."
+"できるだけ同じ桁のまま, ポイントを前の行へ移す.\n"
+"goal-column が数なら, その桁へ移す. 最初の行では, エラーにする.\n"
+"Visual Line モードでは, 行は画面の行.\n"
+"ARGS は, 省ける前置引数."
+
+#: lisp/simple.scm
+msgctxt "function:beginning-of-visual-line"
+msgid ""
+"Move point to the beginning of the current screen line.\n"
+"With argument N other than 1, move forward N - 1 screen lines first.\n"
+"ARGS is optionally the prefix argument."
+msgstr ""
+"ポイントを今の画面の行の始まりへ移す.\n"
+"引数 N が 1 でなければ, 先に N - 1 画面行だけ先へ移る.\n"
+"ARGS は, 省ける前置引数."
+
+#: lisp/simple.scm
+msgctxt "function:end-of-visual-line"
+msgid ""
+"Move point to the end of the current screen line.\n"
+"With argument N other than 1, move forward N - 1 screen lines first.\n"
+"ARGS is optionally the prefix argument."
+msgstr ""
+"ポイントを今の画面の行の終わりへ移す.\n"
+"引数 N が 1 でなければ, 先に N - 1 画面行だけ先へ移る.\n"
+"ARGS は, 省ける前置引数."
+
+#: lisp/simple.scm
+msgctxt "function:kill-visual-line"
+msgid ""
+"Kill the rest of the screen line; at the end of the line, kill the newline.\n"
+"With an argument N, kill to the start of the Nth screen line after this one.\n"
+"ARGS is optionally the prefix argument."
+msgstr ""
+"画面の行の残りを消す. 行の終わりでは, 改行を消す.\n"
+"引数 N があると, N 画面行先の行の始まりまで消す.\n"
+"ARGS は, 省ける前置引数."
 
 #: lisp/simple.scm
 msgctxt "variable:disabled-command-function"
@@ -15942,11 +16077,13 @@ msgctxt "function:move-beginning-of-line"
 msgid ""
 "Move point to the beginning of the line.\n"
 "With argument N other than 1, move forward N - 1 lines first.\n"
+"In Visual Line mode, C-a moves to the beginning of the screen line.\n"
 "ARGS is optionally the prefix argument."
 msgstr ""
-"点を行の始めに動かす.\n"
-"引数 N が 1 でなければ, 先に N - 1 行先へ動く.\n"
-"ARGS は省略でき, 前置引数を渡す."
+"ポイントを行の始まりへ移す.\n"
+"引数 N が 1 でなければ, 先に N - 1 行だけ先へ移る.\n"
+"Visual Line モードでは, C-a は画面の行の始まりへ移る.\n"
+"ARGS は, 省ける前置引数."
 
 #: lisp/simple.scm
 msgctxt "function:move-end-of-line"
@@ -15954,12 +16091,14 @@ msgid ""
 "Move point to the end of the line.\n"
 "With argument N other than 1, move forward N - 1 lines first.\n"
 "If there are not that many lines above, go to the beginning of the buffer.\n"
+"In Visual Line mode, C-e moves to the end of the screen line.\n"
 "ARGS is optionally the prefix argument."
 msgstr ""
-"点を行の終わりに動かす.\n"
-"引数 N が 1 でなければ, 先に N - 1 行先へ動く.\n"
-"上にその行数が無ければ, バッファの始めに動く.\n"
-"ARGS は省略でき, 前置引数を渡す."
+"ポイントを行の終わりへ移す.\n"
+"引数 N が 1 でなければ, 先に N - 1 行だけ先へ移る.\n"
+"上にそれだけの行が無ければ, バッファの始まりへ移る.\n"
+"Visual Line モードでは, C-e は画面の行の終わりへ移る.\n"
+"ARGS は, 省ける前置引数."
 
 #: lisp/simple.scm
 msgctxt "function:back-to-indentation"
@@ -16697,12 +16836,14 @@ msgid ""
 "Kill the rest of the line; if there are no nonblanks there, kill through the newline.\n"
 "With an argument N, kill that many lines from point; a negative N kills backward,\n"
 "and 0 kills the text before point on the line.  Signal an error at the end of the buffer.\n"
+"In Visual Line mode, C-k kills the screen line (`kill-visual-line').\n"
 "ARGS is optionally the prefix argument."
 msgstr ""
-"行の残りを kill する. 空白だけしか無ければ, 改行まで kill する.\n"
-"引数 N があれば, N 行を kill する (負なら前向き. 0 なら, 行の点より前).\n"
-"バッファの終わりではエラーにする.\n"
-"ARGS は省略でき, 前置引数を渡す."
+"行の残りを消す. 空白でない文字が無ければ, 改行まで消す.\n"
+"引数 N があると, ポイントから N 行を消す. 負の N は後ろへ消し,\n"
+"0 は行のポイントより前を消す. バッファの終わりでは, エラーにする.\n"
+"Visual Line モードでは, C-k は画面の行を消す (`kill-visual-line').\n"
+"ARGS は, 省ける前置引数."
 
 #: lisp/simple.scm
 msgctxt "function:simple--marker"
@@ -17429,13 +17570,13 @@ msgstr ""
 #: lisp/simple.scm
 msgctxt "function:set-selective-display"
 msgid ""
-"Set selective-display to the argument; clear it if there is none.\n"
+"Set selective-display of the current buffer to the argument; clear it if there is none.\n"
 "When it is a number, lines indented by that many columns or more are not displayed.\n"
 "ARGS is optionally the prefix argument."
 msgstr ""
-"selective-display を引数にする. 引数が無ければ消す.\n"
-"数なら, その桁以上字下げした行を出さない.\n"
-"ARGS は省略でき, 前置引数を渡す."
+"今のバッファの selective-display を引数にする. 引数が無ければ解く.\n"
+"数なら, その桁数以上に字下げした行を出さない.\n"
+"ARGS は, 省ける前置引数."
 
 #: lisp/simple.scm
 msgctxt "variable:simple--undo-equiv"
@@ -18198,6 +18339,16 @@ msgstr ""
 msgctxt "function:simple--remember-command-expression"
 msgid "Put EXPRESSION on the front of command-history, unless it is already there."
 msgstr "式 EXPRESSION を command-history の先頭に入れる (すでに先頭にあれば入れない)."
+
+#: lisp/simple.scm
+msgctxt "function:simple--char-syntax"
+msgid "Return the way Emacs writes the character CODE (0 to 127) after `?'."
+msgstr "文字コード CODE (0 から 127) を, Emacs が `?' の後ろに書く形で返す."
+
+#: lisp/simple.scm
+msgctxt "function:simple--value-string"
+msgid "Return VALUE as the echo area shows the result of an evaluation: an integer also in octal, hex and as a character."
+msgstr "評価の結果としてエコー領域に出す形の VALUE を返す: 整数は, 8 進, 16 進, 文字でも示す."
 
 #: lisp/simple.scm
 msgctxt "function:eval-expression"
@@ -19653,6 +19804,11 @@ msgid "Return the file name of FILENAME without its directory part."
 msgstr "FILENAME から, ディレクトリの部分を除いたファイルの名前を返す."
 
 #: lisp/subr.scm
+msgctxt "function:derived-mode--enter"
+msgid "Make CHILD, derived from PARENT or #f, the major mode of the current buffer, shown as LABEL."
+msgstr "PARENT (か #f) から派生した CHILD を今のバッファのメジャーモードにし, LABEL と表示する."
+
+#: lisp/subr.scm
 msgctxt "function:derived-mode-p"
 msgid "Return the first of MODES that the major mode of the current buffer is or derives from, or #f."
 msgstr "今のバッファのメジャーモードが一致するか派生元である MODES の最初のものを返す. 無ければ #f."
@@ -20836,6 +20992,21 @@ msgid "Return FILES of *vc-dir*, and the old names of those that were renamed."
 msgstr "*vc-dir* の FILES と, そのうち名前を変えたものの前の名前を返す."
 
 #: lisp/vc.scm
+msgctxt "function:vc--mode-string"
+msgid "Return the version control state of FILE for the mode line, such as \"Git-main\", or \"\"."
+msgstr "モードラインに出す FILE のバージョン管理の状態 (\"Git-main\" など) か, \"\" を返す."
+
+#: lisp/vc.scm
+msgctxt "function:vc-refresh-state"
+msgid "Show the version control state of the file of the current buffer in the mode line."
+msgstr "今のバッファのファイルのバージョン管理の状態を, モードラインに出す."
+
+#: lisp/vc.scm
+msgctxt "function:vc--refresh-states"
+msgid "Show the version control state again in all the buffers that visit a file."
+msgstr "ファイルを訪れている全てのバッファで, バージョン管理の状態を出し直す."
+
+#: lisp/vc.scm
 msgctxt "function:vc-next-action"
 msgid "Do the next version control step for the file: register it, or commit its changes."
 msgstr "ファイルの次のバージョン管理の操作をする: 登録するか, 変更をコミットする."
@@ -21150,6 +21321,8 @@ msgid ""
 "Scroll forward by one line, or by the number of lines of the numeric argument.\n"
 "ARGS is optionally the number."
 msgstr ""
+"1 行, または数引数の行だけ, 先へスクロールする.\n"
+"ARGS は, 省ける数."
 
 #: lisp/view.scm
 msgctxt "function:view-scroll-line-backward"
@@ -21157,20 +21330,18 @@ msgid ""
 "Scroll backward by one line, or by the number of lines of the numeric argument.\n"
 "ARGS is optionally the number."
 msgstr ""
+"1 行, または数引数の行だけ, 後ろへスクロールする.\n"
+"ARGS は, 省ける数."
 
 #: lisp/view.scm
-#, fuzzy
-#| msgid "Move forward by half a window."
 msgctxt "function:view-scroll-half-page-forward"
 msgid "Scroll forward by half a window."
-msgstr "半画面だけ先へ進む."
+msgstr "ウィンドウの半分だけ, 先へスクロールする."
 
 #: lisp/view.scm
-#, fuzzy
-#| msgid "Move backward by half a window."
 msgctxt "function:view-scroll-half-page-backward"
 msgid "Scroll backward by half a window."
-msgstr "半画面だけ前へ戻る."
+msgstr "ウィンドウの半分だけ, 後ろへスクロールする."
 
 #: lisp/view.scm
 msgctxt "function:view-scroll-to-buffer-end"
@@ -22687,7 +22858,7 @@ msgstr "月の名前: "
 
 #: lisp/calendar.scm
 msgid "%s %d, %d is the %d%s day of the year; %d day%s remaining in the year"
-msgstr ""
+msgstr "%s %d, %d は, その年の %d%s 日目. 残りは %d 日%s"
 
 #: lisp/calendar.scm
 msgid "Mark set"
@@ -22699,7 +22870,7 @@ msgstr "このバッファにマークがありません"
 
 #: lisp/calendar.scm
 msgid "Region has %d day%s (inclusive)"
-msgstr ""
+msgstr "リージョンは %d 日%s (両端を含む)"
 
 #: lisp/compile.scm
 msgid "%s (default %s): "
@@ -22724,6 +22895,10 @@ msgstr "コンパイルのコマンド: "
 #: lisp/compile.scm
 msgid "Compilation %s"
 msgstr "コンパイル %s"
+
+#: lisp/compile.scm
+msgid "Compilation started"
+msgstr "コンパイルを始めました"
 
 #: lisp/compile.scm
 msgid "Not in a compilation buffer"
@@ -23612,6 +23787,14 @@ msgstr "保存は確認されませんでした"
 #: lisp/files.scm
 msgid "(No changes need to be saved)"
 msgstr "(保存する変更はありません)"
+
+#: lisp/files.scm
+msgid "Change default directory: "
+msgstr "default directory を変える: "
+
+#: lisp/files.scm
+msgid "No such directory: %s"
+msgstr "ディレクトリがありません: %s"
 
 #: lisp/files.scm
 msgid "Canceled"
@@ -26331,6 +26514,19 @@ msgstr ""
 "(buffer-default-directory)"
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:buffer-display-setting"
+msgid ""
+"Return the value of the display setting NAME (`truncate-lines' or `selective-display') of the\n"
+"current buffer, or DEFAULT when the buffer has no value of its own.\n"
+"\n"
+"(buffer-display-setting NAME DEFAULT)"
+msgstr ""
+"今のバッファの表示の設定 NAME (`truncate-lines' か `selective-display') の値を返す. バッファに\n"
+"固有の値が無ければ, DEFAULT を返す.\n"
+"\n"
+"(buffer-display-setting NAME DEFAULT)"
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-display-time-internal"
 msgid ""
 "Return when the current buffer was last shown in a window, in seconds since the epoch, or #f.\n"
@@ -28231,6 +28427,19 @@ msgstr ""
 "(set SYMBOL VALUE)"
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:set-background-work"
+msgid ""
+"With FLAG true, say that there is work to go on with between the inputs: the editor then calls\n"
+"`shell-tick' again soon.  With FLAG false, there is none.\n"
+"\n"
+"(set-background-work FLAG)"
+msgstr ""
+"FLAG が真なら, 入力の合間に進める仕事があると知らせる: エディタは, 間を置かず\n"
+"`shell-tick' を呼ぶ. FLAG が偽なら, 仕事は無い.\n"
+"\n"
+"(set-background-work FLAG)"
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-buffer-directory"
 msgid ""
 "Set the default directory of the current buffer.\n"
@@ -28240,6 +28449,19 @@ msgstr ""
 "今のバッファの既定のディレクトリを DIRECTORY にする.\n"
 "\n"
 "(set-buffer-directory DIRECTORY)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:set-buffer-display-setting"
+msgid ""
+"Give the display setting NAME (`truncate-lines' or `selective-display') the VALUE in the current\n"
+"buffer only.\n"
+"\n"
+"(set-buffer-display-setting NAME VALUE)"
+msgstr ""
+"今のバッファだけで, 表示の設定 NAME (`truncate-lines' か `selective-display') を VALUE に\n"
+"する.\n"
+"\n"
+"(set-buffer-display-setting NAME VALUE)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:set-buffer-minor-mode"
@@ -28277,6 +28499,19 @@ msgstr ""
 "(set-buffer-undo-list LIST)"
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:set-current-match"
+msgid ""
+"Show the text between the positions START and END as the current match of the incremental search.\n"
+"With START false, stop showing it.\n"
+"\n"
+"(set-current-match START END)"
+msgstr ""
+"位置 START と END の間を, インクリメンタル検索の今の一致として見せる.\n"
+"START が偽なら, 見せるのをやめる.\n"
+"\n"
+"(set-current-match START END)"
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-current-prefix-arg"
 msgid ""
 "Set the prefix argument of the current command to ARG.\n"
@@ -28297,6 +28532,19 @@ msgstr ""
 "コマンドの後のマークの解除を求める (VALUE が真) か, 取り消す (VALUE が偽).\n"
 "\n"
 "(set-deactivate-mark VALUE)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:set-derived-mode"
+msgid ""
+"Make NAME, a mode derived by `define-derived-mode', the major mode of the current buffer, and show\n"
+"LABEL in the mode line.  The highlighting and the keys of the parent mode stay.\n"
+"\n"
+"(set-derived-mode NAME LABEL)"
+msgstr ""
+"`define-derived-mode' で作った派生モード NAME を今のバッファのメジャーモードにし, モードライン\n"
+"に LABEL を出す. 親のモードの色分けとキーは残る.\n"
+"\n"
+"(set-derived-mode NAME LABEL)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:set-frame-font"
@@ -28467,6 +28715,19 @@ msgstr ""
 "画面に出すタブの名前と, 今のタブを設定する.\n"
 "\n"
 "(set-tab-bar NAMES CURRENT)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:set-vc-mode"
+msgid ""
+"Show TEXT in the mode line of the current buffer as the version control state.\n"
+"With an empty string, show nothing.\n"
+"\n"
+"(set-vc-mode TEXT)"
+msgstr ""
+"今のバッファのモードラインに, バージョン管理の状態として TEXT を出す.\n"
+"空の文字列なら, 何も出さない.\n"
+"\n"
+"(set-vc-mode TEXT)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:set-visited-file-modtime"
@@ -29149,6 +29410,17 @@ msgstr ""
 "Emacs と違い, 引数 BUF は使えない."
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:visual-row-starts"
+msgid ""
+"Return the positions where the screen lines of the current line start, in a window of WIDTH columns.\n"
+"\n"
+"(visual-row-starts WIDTH)"
+msgstr ""
+"幅 WIDTH 桁のウィンドウで, 今の行の画面の行が始まる位置を返す.\n"
+"\n"
+"(visual-row-starts WIDTH)"
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:where-is-internal"
 msgid ""
 "Return list of keys that invoke DEFINITION.\n"
@@ -29299,6 +29571,34 @@ msgstr ""
 "FORWARD が真なら次の履歴から取り, そうでなければ前の履歴から取る. それまで出していたバッファは, もう一方の履歴に入る.\n"
 "\n"
 "(window-show-history-buffer WINDOW NAME FORWARD)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:window-state-get"
+msgid ""
+"Return how the frame is split into windows, to give to `window-state-put'.\n"
+"A window is (window BUFFER-NAME SELECTED), and a split is (below RATIO UPPER LOWER) or\n"
+"(right RATIO LEFT RIGHT), where RATIO is the part of the upper or left one.\n"
+"\n"
+"(window-state-get)"
+msgstr ""
+"フレームのウィンドウの分け方を, `window-state-put' に渡す形で返す.\n"
+"ウィンドウは (window BUFFER-NAME SELECTED), 分けた所は (below RATIO UPPER LOWER) か\n"
+"(right RATIO LEFT RIGHT) で, RATIO は上か左が使う割合.\n"
+"\n"
+"(window-state-get)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:window-state-put"
+msgid ""
+"Split the frame into windows as STATE, a value of `window-state-get', says.\n"
+"A window whose buffer no longer exists shows the current buffer.\n"
+"\n"
+"(window-state-put STATE)"
+msgstr ""
+"`window-state-get' の値 STATE のとおりに, フレームをウィンドウに分ける.\n"
+"バッファが無くなったウィンドウは, 今のバッファを出す.\n"
+"\n"
+"(window-state-put STATE)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:window-total-height"

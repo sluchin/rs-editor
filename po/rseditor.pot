@@ -1752,6 +1752,23 @@ msgid "Ask whether to save the modified file buffers, if there are any."
 msgstr ""
 
 #: lisp/compile.scm
+msgctxt "function:compile--background-p"
+msgid "Return #t if the running command was called from a key or M-x, so that it goes on in the background."
+msgstr ""
+
+#: lisp/compile.scm
+msgctxt "function:compile--finish"
+msgid "Write the last line of the current buffer: the command ended with CODE, started at the time STARTED."
+msgstr ""
+
+#: lisp/compile.scm
+msgctxt "function:compilation--insert-output"
+msgid ""
+"Append TEXT, output of the compilation running in the background, to the current buffer.\n"
+"EXITED means that the command has ended with the exit status CODE."
+msgstr ""
+
+#: lisp/compile.scm
 msgctxt "function:compilation-start"
 msgid ""
 "Run COMMAND in the shell and show its output in the *compilation* buffer.\n"
@@ -1908,11 +1925,32 @@ msgid "Return the FILES below DIRECTORY that match GLOB (wildcards separated by 
 msgstr ""
 
 #: lisp/compile.scm
+msgctxt "variable:grep--job"
+msgid "The search going on: (SEARCH PATTERN BATCHES DIRECTORY START COUNT), or #f."
+msgstr ""
+
+#: lisp/compile.scm
+msgctxt "function:grep--end"
+msgid "End the search going on; INTERRUPTED is true if it was stopped."
+msgstr ""
+
+#: lisp/compile.scm
+msgctxt "function:grep--step"
+msgid "Search the next batch of files of the search going on, or end it."
+msgstr ""
+
+#: lisp/compile.scm
+msgctxt "function:grep--tick"
+msgid "Go on with the search in the background for a moment.  Return 1 if there was one, else 0."
+msgstr ""
+
+#: lisp/compile.scm
 msgctxt "function:grep--run"
 msgid ""
 "Search for PATTERN in the files matching GLOB in DIR (and below, if RECURSIVE), and show them in *grep*.\n"
 "The optional KIND is grep (the default), zgrep (also search inside the .gz files) or find (the header shows find's command line).\n"
-"The matches are shown as the search goes on; C-g stops it.\n"
+"The matches are shown as the search goes on.  Called from a key or M-x, the search goes on in the\n"
+"background and \\[kill-compilation] stops it; else C-g stops it.\n"
 "REST is optionally the kind of the search, `grep' by default."
 msgstr ""
 
@@ -1920,7 +1958,6 @@ msgstr ""
 msgctxt "function:kill-compilation"
 msgid ""
 "Stop the running search or compilation.\n"
-"A search of `grep' and the others runs inside the command, so C-g stops it; this reports that none is running.\n"
 "ARGS is ignored."
 msgstr ""
 
@@ -2417,8 +2454,15 @@ msgid "Return (FILE POSITION) for the buffer NAME, or #f if it is not saved."
 msgstr ""
 
 #: lisp/desktop.scm
+msgctxt "function:desktop--window-map"
+msgid "Return the window state STATE with the buffer name of each window replaced by (F name)."
+msgstr ""
+
+#: lisp/desktop.scm
 msgctxt "function:desktop--data"
-msgid "Return what is saved: the current file and the list of (FILE POSITION)."
+msgid ""
+"Return what is saved: the current file, the list of (FILE POSITION) and the windows.\n"
+"A window of a buffer visiting a file is saved with the name of the file."
 msgstr ""
 
 #: lisp/desktop.scm
@@ -5147,6 +5191,14 @@ msgid ""
 "Make a backup first (`backup-buffer'), delete the auto save file after writing,\n"
 "and run `after-save-hook'.  If the buffer visits no file, read a file name.\n"
 "ARGS is ignored."
+msgstr ""
+
+#: lisp/files.scm
+msgctxt "function:cd"
+msgid ""
+"Make DIR become the current buffer's default directory.\n"
+"Interactively, read DIR in the minibuffer.  Return the new `default-directory'.\n"
+"ARGS is optionally DIR."
 msgstr ""
 
 #: lisp/files.scm
@@ -8591,6 +8643,16 @@ msgstr ""
 #: lisp/isearch.scm
 msgctxt "variable:isearch-lazy-count"
 msgid "If non-nil, show the number of the current match and the number of matches in the prompt."
+msgstr ""
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--current-clear"
+msgid "Stop showing the current match in the face `isearch'."
+msgstr ""
+
+#: lisp/isearch.scm
+msgctxt "function:isearch--current-update"
+msgid "Show the current match of the search in the face `isearch'."
 msgstr ""
 
 #: lisp/isearch.scm
@@ -13766,6 +13828,33 @@ msgid ""
 msgstr ""
 
 #: lisp/simple.scm
+msgctxt "function:simple--visual-line-p"
+msgid "Return #t if Visual Line mode is on in the current buffer."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:simple--row-end"
+msgid "Return the last position of the screen line that starts at the first of STARTS, the rows of the current line."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:simple--rows-from-point"
+msgid "Return the starts of the screen lines of the current line, beginning with that of point."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:simple--move-row"
+msgid ""
+"Move point to the next screen line if FORWARD, else to the previous one, GOAL characters from its start.\n"
+"Signal an error at the last or the first one."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:simple--move-visual-line"
+msgid "Move point N screen lines, keeping the distance from the start of the screen line."
+msgstr ""
+
+#: lisp/simple.scm
 msgctxt "function:simple--move-line"
 msgid ""
 "Move point N lines, one line at a time, and to the goal column.\n"
@@ -13778,6 +13867,7 @@ msgctxt "function:next-line"
 msgid ""
 "Move point to the next line, staying in the same column if possible.\n"
 "If goal-column is a number, move to that column instead.  Signal an error at the last line.\n"
+"In Visual Line mode, the lines are those of the screen.\n"
 "ARGS is optionally the prefix argument."
 msgstr ""
 
@@ -13786,6 +13876,31 @@ msgctxt "function:previous-line"
 msgid ""
 "Move point to the previous line, staying in the same column if possible.\n"
 "If goal-column is a number, move to that column instead.  Signal an error at the first line.\n"
+"In Visual Line mode, the lines are those of the screen.\n"
+"ARGS is optionally the prefix argument."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:beginning-of-visual-line"
+msgid ""
+"Move point to the beginning of the current screen line.\n"
+"With argument N other than 1, move forward N - 1 screen lines first.\n"
+"ARGS is optionally the prefix argument."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:end-of-visual-line"
+msgid ""
+"Move point to the end of the current screen line.\n"
+"With argument N other than 1, move forward N - 1 screen lines first.\n"
+"ARGS is optionally the prefix argument."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:kill-visual-line"
+msgid ""
+"Kill the rest of the screen line; at the end of the line, kill the newline.\n"
+"With an argument N, kill to the start of the Nth screen line after this one.\n"
 "ARGS is optionally the prefix argument."
 msgstr ""
 
@@ -13819,6 +13934,7 @@ msgctxt "function:move-beginning-of-line"
 msgid ""
 "Move point to the beginning of the line.\n"
 "With argument N other than 1, move forward N - 1 lines first.\n"
+"In Visual Line mode, C-a moves to the beginning of the screen line.\n"
 "ARGS is optionally the prefix argument."
 msgstr ""
 
@@ -13828,6 +13944,7 @@ msgid ""
 "Move point to the end of the line.\n"
 "With argument N other than 1, move forward N - 1 lines first.\n"
 "If there are not that many lines above, go to the beginning of the buffer.\n"
+"In Visual Line mode, C-e moves to the end of the screen line.\n"
 "ARGS is optionally the prefix argument."
 msgstr ""
 
@@ -14401,6 +14518,7 @@ msgid ""
 "Kill the rest of the line; if there are no nonblanks there, kill through the newline.\n"
 "With an argument N, kill that many lines from point; a negative N kills backward,\n"
 "and 0 kills the text before point on the line.  Signal an error at the end of the buffer.\n"
+"In Visual Line mode, C-k kills the screen line (`kill-visual-line').\n"
 "ARGS is optionally the prefix argument."
 msgstr ""
 
@@ -14970,7 +15088,7 @@ msgstr ""
 #: lisp/simple.scm
 msgctxt "function:set-selective-display"
 msgid ""
-"Set selective-display to the argument; clear it if there is none.\n"
+"Set selective-display of the current buffer to the argument; clear it if there is none.\n"
 "When it is a number, lines indented by that many columns or more are not displayed.\n"
 "ARGS is optionally the prefix argument."
 msgstr ""
@@ -15582,6 +15700,16 @@ msgstr ""
 #: lisp/simple.scm
 msgctxt "function:simple--remember-command-expression"
 msgid "Put EXPRESSION on the front of command-history, unless it is already there."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:simple--char-syntax"
+msgid "Return the way Emacs writes the character CODE (0 to 127) after `?'."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:simple--value-string"
+msgid "Return VALUE as the echo area shows the result of an evaluation: an integer also in octal, hex and as a character."
 msgstr ""
 
 #: lisp/simple.scm
@@ -16768,6 +16896,11 @@ msgid "Return the file name of FILENAME without its directory part."
 msgstr ""
 
 #: lisp/subr.scm
+msgctxt "function:derived-mode--enter"
+msgid "Make CHILD, derived from PARENT or #f, the major mode of the current buffer, shown as LABEL."
+msgstr ""
+
+#: lisp/subr.scm
 msgctxt "function:derived-mode-p"
 msgid "Return the first of MODES that the major mode of the current buffer is or derives from, or #f."
 msgstr ""
@@ -17829,6 +17962,21 @@ msgstr ""
 #: lisp/vc.scm
 msgctxt "function:vc--with-old-names"
 msgid "Return FILES of *vc-dir*, and the old names of those that were renamed."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--mode-string"
+msgid "Return the version control state of FILE for the mode line, such as \"Git-main\", or \"\"."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc-refresh-state"
+msgid "Show the version control state of the file of the current buffer in the mode line."
+msgstr ""
+
+#: lisp/vc.scm
+msgctxt "function:vc--refresh-states"
+msgid "Show the version control state again in all the buffers that visit a file."
 msgstr ""
 
 #: lisp/vc.scm
@@ -19449,6 +19597,10 @@ msgid "Compilation %s"
 msgstr ""
 
 #: lisp/compile.scm
+msgid "Compilation started"
+msgstr ""
+
+#: lisp/compile.scm
 msgid "Not in a compilation buffer"
 msgstr ""
 
@@ -20334,6 +20486,14 @@ msgstr ""
 
 #: lisp/files.scm
 msgid "(No changes need to be saved)"
+msgstr ""
+
+#: lisp/files.scm
+msgid "Change default directory: "
+msgstr ""
+
+#: lisp/files.scm
+msgid "No such directory: %s"
 msgstr ""
 
 #: lisp/files.scm
@@ -22983,6 +23143,15 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:buffer-display-setting"
+msgid ""
+"Return the value of the display setting NAME (`truncate-lines' or `selective-display') of the\n"
+"current buffer, or DEFAULT when the buffer has no value of its own.\n"
+"\n"
+"(buffer-display-setting NAME DEFAULT)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:buffer-display-time-internal"
 msgid ""
 "Return when the current buffer was last shown in a window, in seconds since the epoch, or #f.\n"
@@ -24326,11 +24495,29 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:set-background-work"
+msgid ""
+"With FLAG true, say that there is work to go on with between the inputs: the editor then calls\n"
+"`shell-tick' again soon.  With FLAG false, there is none.\n"
+"\n"
+"(set-background-work FLAG)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-buffer-directory"
 msgid ""
 "Set the default directory of the current buffer.\n"
 "\n"
 "(set-buffer-directory DIRECTORY)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:set-buffer-display-setting"
+msgid ""
+"Give the display setting NAME (`truncate-lines' or `selective-display') the VALUE in the current\n"
+"buffer only.\n"
+"\n"
+"(set-buffer-display-setting NAME VALUE)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
@@ -24359,6 +24546,15 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:set-current-match"
+msgid ""
+"Show the text between the positions START and END as the current match of the incremental search.\n"
+"With START false, stop showing it.\n"
+"\n"
+"(set-current-match START END)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-current-prefix-arg"
 msgid ""
 "Set the prefix argument of the current command to ARG.\n"
@@ -24372,6 +24568,15 @@ msgid ""
 "Ask (VALUE true) or cancel (VALUE false) the deactivation of the mark after the command.\n"
 "\n"
 "(set-deactivate-mark VALUE)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:set-derived-mode"
+msgid ""
+"Make NAME, a mode derived by `define-derived-mode', the major mode of the current buffer, and show\n"
+"LABEL in the mode line.  The highlighting and the keys of the parent mode stay.\n"
+"\n"
+"(set-derived-mode NAME LABEL)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
@@ -24492,6 +24697,15 @@ msgid ""
 "Set the names and the current one of the tabs shown by the screen.\n"
 "\n"
 "(set-tab-bar NAMES CURRENT)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:set-vc-mode"
+msgid ""
+"Show TEXT in the mode line of the current buffer as the version control state.\n"
+"With an empty string, show nothing.\n"
+"\n"
+"(set-vc-mode TEXT)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
@@ -24976,6 +25190,14 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:visual-row-starts"
+msgid ""
+"Return the positions where the screen lines of the current line start, in a window of WIDTH columns.\n"
+"\n"
+"(visual-row-starts WIDTH)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:where-is-internal"
 msgid ""
 "Return list of keys that invoke DEFINITION.\n"
@@ -25080,6 +25302,25 @@ msgid ""
 "FORWARD true takes it from the next buffers, otherwise from the previous ones; the buffer shown before goes to the other list.\n"
 "\n"
 "(window-show-history-buffer WINDOW NAME FORWARD)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:window-state-get"
+msgid ""
+"Return how the frame is split into windows, to give to `window-state-put'.\n"
+"A window is (window BUFFER-NAME SELECTED), and a split is (below RATIO UPPER LOWER) or\n"
+"(right RATIO LEFT RIGHT), where RATIO is the part of the upper or left one.\n"
+"\n"
+"(window-state-get)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:window-state-put"
+msgid ""
+"Split the frame into windows as STATE, a value of `window-state-get', says.\n"
+"A window whose buffer no longer exists shows the current buffer.\n"
+"\n"
+"(window-state-put STATE)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
