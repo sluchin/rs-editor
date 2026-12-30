@@ -424,7 +424,7 @@
 ### Lisp
 
 - [x] `M-.` / `M-,` / `M-?` / `C-M-.` (xref-find-definitions など): 定義へ移る。
-- [x] `C-M-x` (eval-defun), `eval-buffer`、`eval-region`、`load-file`、`C-u C-x C-e` (結果を本文に入れる)。メジャーモードのキー (`keymap::mode_keymap`) で、`lisp-interaction-mode` と `scheme-mode` の `C-M-x`。値の整数の書き方 (`7 (#o7, #x7, ?\C-g)`) は無い。
+- [x] `C-M-x` (eval-defun), `eval-buffer`、`eval-region`、`load-file`、`C-u C-x C-e` (結果を本文に入れる)。メジャーモードのキー (`keymap::mode_keymap`) で、`lisp-interaction-mode` と `scheme-mode` の `C-M-x`。整数の値は、Emacs と同じく `7 (#o7, #x7, ?\C-g)` の形で出す (`tests/batch/cases/144`)。
 - [x] `ielm` (Lisp の対話の画面: `*ielm*` のプロンプト (`ELISP>`) の後で `RET` が評価し、`M-p` / `M-n` が履歴をたどる。補完と複数行の入力は無い)。`*scratch*` での `C-j` (eval-print-last-sexp) は完了。
 - [x] `eldoc-mode` (Lisp のモードで、関数の呼び出しの中にカーソルがあると、引数の一覧を出す。Emacs と違い、初めは切れていて、待たずに出す)。`check-parens` は完了。
 

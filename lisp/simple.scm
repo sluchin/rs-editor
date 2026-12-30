@@ -2785,11 +2785,38 @@ ARGS is optionally the prefix argument."
   (when (or (null? command-history) (not (equal? (car command-history) expression)))
     (set! command-history (cons expression command-history))))
 
+(define (simple--char-syntax code)
+  "Return the way Emacs writes the character CODE (0 to 127) after `?'."
+  (cond ((= code 127) "\\C-?")
+        ((< code 32)
+         (string-append "\\C-"
+                        (if (member code '(27 28 29)) "\\" "")
+                        (char-to-string (+ code (if (and (> code 0) (< code 27)) 96 64)))))
+        (else
+         (let ((c (char-to-string code)))
+           (string-append (if (member c '("\"" "'" "(" ")" ";" "[" "]" "\\" "{" "}")) "\\" "") c)))))
+
+(define (simple--value-string value)
+  "Return VALUE as the echo area shows the result of an evaluation: an integer also in octal, hex and as a character."
+  (if (and (number? value) (integer? value))
+      (let ((sign (if (< value 0) "-" ""))
+            (magnitude (abs value)))
+        (string-append
+         (format "%d (#o%s%o, #x%s%x" value sign magnitude sign magnitude)
+         (if (and (>= value 0) (<= value 127))
+             (string-append ", ?" (simple--char-syntax value))
+             "")
+         ")"))
+      (format "%S" value)))
+
 (define-command (eval-expression . args)
   "Read an expression in the minibuffer, evaluate it, and show the value.
 ARGS is optionally the expression."
   (let ((expression (if (null? args) (read-string "Eval: ") (car args))))
-    (message "%s" (eval (read expression)))))
+    (let ((value (eval (read expression))))
+      (message "%s" (if (and (number? value) (integer? value))
+                        (simple--value-string value)
+                        value)))))
 
 (define-command (eval-last-sexp . args)
   "Evaluate sexp before point; print value in the echo area.
@@ -2802,7 +2829,7 @@ ARGS is optionally the prefix argument."
     (let ((value (eval (read (buffer-substring start end)))))
       (if (simple--raw-arg args)
           (insert (format "%S" value))
-          (message "%S" value))
+          (message "%s" (simple--value-string value)))
       value)))
 
 (define-command (eval-print-last-sexp . args)
@@ -2876,7 +2903,7 @@ ARGS is ignored."
                 (point)))
          (end (save-excursion (goto-char beg) (simple--forward-sexp 1) (point)))
          (value (eval (read (buffer-substring beg end)))))
-    (message "%S" value)
+    (message "%s" (simple--value-string value))
     value))
 
 (define-command (check-parens)
