@@ -199,6 +199,7 @@ const SPECIAL: &[&str] = &[
     "if",
     "define",
     "define-command",
+    "define-derived-mode",
     "set!",
     "lambda",
     "begin",

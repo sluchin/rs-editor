@@ -94,6 +94,13 @@ Return #f if FILENAME has no /."
     (outline-mode text-mode) (messages-buffer-mode special-mode) (help-mode special-mode)
     (occur-mode special-mode) (grep-mode compilation-mode)))
 
+(define (derived-mode--enter child parent label)
+  "Make CHILD, derived from PARENT or #f, the major mode of the current buffer, shown as LABEL."
+  (set-derived-mode child label)
+  (set! derived-mode-parents
+        (let ((others (filter (lambda (entry) (not (eq? (car entry) child))) derived-mode-parents)))
+          (if parent (cons (list child parent) others) others))))
+
 (define (derived-mode-p . modes)
   "Return the first of MODES that the major mode of the current buffer is or derives from, or #f."
   (let loop ((mode major-mode))

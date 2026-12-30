@@ -229,6 +229,7 @@ LAZY true: the text is read-only after the first change of its line (the change 
     ("set-current-match", "Show the text between the positions START and END as the current match of the incremental search.\nWith START false, stop showing it.\n\n(set-current-match START END)"),
     ("set-current-prefix-arg", "Set the prefix argument of the current command to ARG.\n\n(set-current-prefix-arg ARG)"),
     ("set-deactivate-mark", "Ask (VALUE true) or cancel (VALUE false) the deactivation of the mark after the command.\n\n(set-deactivate-mark VALUE)"),
+    ("set-derived-mode", "Make NAME, a mode derived by `define-derived-mode', the major mode of the current buffer, and show\nLABEL in the mode line.  The highlighting and the keys of the parent mode stay.\n\n(set-derived-mode NAME LABEL)"),
     ("set-frame-font", "Set the default font to FONT.\n\n(set-frame-font font [keep-size] [frames])\n\nUnlike Emacs, the argument INHIBIT-CUSTOMIZE is not supported."),
     ("set-global-minor-mode", "Turn the minor mode NAME on (VALUE true) or off (VALUE false) in all buffers.\n\n(set-global-minor-mode NAME VALUE)"),
     ("set-inhibit-read-only", "Let the read-only text of the current buffer be changed (VALUE true), like binding `inhibit-read-only'.

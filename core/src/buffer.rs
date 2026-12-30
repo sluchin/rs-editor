@@ -80,6 +80,8 @@ pub struct Buffer {
     overlay_arrow: Option<usize>,
     /// モードラインに足す文字 (`which-function-mode` の関数の名前).
     mode_line_info: String,
+    /// 派生したメジャーモード (`define-derived-mode`) の名前と, モードラインに出す名前.
+    derived_mode: Option<(String, String)>,
     /// モードラインに出す版管理の状態 (`Git-main` など. Emacs の `vc-mode`).
     vc_mode: String,
     /// 目印を付けた行の位置 (`bm-toggle`. 行の始めの位置. 本文を書き換えると追う).
@@ -372,6 +374,7 @@ impl Buffer {
             overlay_arrow: None,
             mode_line_info: String::new(),
             vc_mode: String::new(),
+            derived_mode: None,
             line_marks: Vec::new(),
             line_changes: Vec::new(),
             line_changes_key: None,
@@ -786,6 +789,9 @@ impl Buffer {
 
     /// `major-mode` の名前 (決めていなければ, 構文の方言から: `fundamental-mode`, `emacs-lisp-mode`, `scheme-mode`).
     pub fn major_mode(&self) -> String {
+        if let Some((name, _)) = &self.derived_mode {
+            return name.clone();
+        }
         self.mode_name.clone().unwrap_or_else(|| {
             match self.dialect {
                 Dialect::Fundamental => "fundamental-mode",
@@ -799,6 +805,20 @@ impl Buffer {
     /// `major-mode` の名前を決めます (Lisp の `set-major-mode-name`. 方言だけでは決まらないモード用).
     pub fn set_mode_name(&mut self, name: &str) {
         self.mode_name = Some(name.to_string());
+        self.derived_mode = None;
+    }
+
+    /// 親のモードを整えた後で, 派生したモードの名前を決めます. 色分けや字下げ, モードのキーは, 親のまま.
+    pub fn set_derived_mode(&mut self, name: &str, label: &str) {
+        self.derived_mode = Some((name.to_string(), label.to_string()));
+    }
+
+    /// モードラインに出すメジャーモードの名前.
+    pub fn mode_line_name(&self) -> String {
+        match &self.derived_mode {
+            Some((_, label)) => label.clone(),
+            None => self.mode_info().name,
+        }
     }
 
     /// シンタックスハイライトの言語 (`major-mode` が `c-mode` なら C, `lisp-interaction-mode` なら Scheme. 構文の方言が Lisp なら, その Lisp. 無ければ `None`).
@@ -1027,6 +1047,7 @@ impl Buffer {
     pub fn set_dialect(&mut self, dialect: Dialect) {
         self.dialect = dialect;
         self.mode_name = None;
+        self.derived_mode = None;
     }
 
     /// バッファの名前を変えます (呼ぶのは `Editor::rename_buffer`. 他のバッファとの重なりは調べない).

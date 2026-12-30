@@ -522,7 +522,10 @@ fn view_frame(
             mode_line_info: buffer.mode_line_info().to_string(),
             vc_mode: buffer.vc_mode().to_string(),
             text_scale: buffer.text_scale(),
-            mode: buffer.mode_info(),
+            mode: ModeInfo {
+                name: buffer.mode_line_name(),
+                ..buffer.mode_info()
+            },
             minor_modes: {
                 let mut modes = buffer.minor_modes();
                 modes.extend(global_modes.iter().cloned());

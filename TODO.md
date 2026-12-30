@@ -221,7 +221,7 @@
 - dired の `I` (dired-do-info): マニュアルの全ての節を 1 つのバッファに出し、`n`、`p`、`u` は節の見出しへ動く。
 - `define-syntax`: 衛生的なのはテンプレートが束縛する名前だけで、内側で定義したマクロも全体で使える。
 - `ibuffer` の Emacs と違う点:
-  - モードの派生関係は `lisp/subr.scm` の `derived-mode-parents` の表で持つ (`define-derived-mode` は無いので、利用者が足したモードは表に加える必要がある)。
+  - モードの派生関係は `lisp/subr.scm` の `derived-mode-parents` の表で持つ (`define-derived-mode` で作ったモードは、表に加わる)。Emacs と違い、`define-derived-mode` はモードのキーマップ (`名前-map`) と構文表を作らず、親のフックは子の本体より前に動く。
   - `emacs-lock-mode` はロックと解除だけで、`exit` `kill` の片方だけのロックと、`emacs-lock-unlockable-modes` による自動の解除は無い。ロックはバッファの名前で覚える。
   - `W` の終わりのメッセージは、実際の件数を出す (Emacs は 1 件を処理しても `evaluated in 0 buffers`)。
   - `=` の `*Ibuffer Diff*` は、バッファの中身を一時ファイルを使わずに `diff` の標準入力へ渡すので、先頭のコマンドの行の表示も違う。

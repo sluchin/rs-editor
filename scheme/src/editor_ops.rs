@@ -228,6 +228,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("bury-buffer-internal", &[Kind::Text], 1),
     ("file-local-mode", &[], 0),
     ("set-major-mode-name", &[Kind::Name], 1),
+    ("set-derived-mode", &[Kind::Name, Kind::Text], 2),
     ("set-link-faces", &[Kind::Any], 1),
     ("selected-window", &[], 0),
     ("window-screen-list", &[], 0),

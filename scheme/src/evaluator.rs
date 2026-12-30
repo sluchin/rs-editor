@@ -78,6 +78,58 @@ pub struct Evaluator {
     error_kinds: Mutex<HashMap<String, (Vec<String>, String)>>,
 }
 
+/// `(define-derived-mode CHILD PARENT NAME [DOC] BODY...)` を, 定義の式にします (Emacs の同じ名前のマクロ).
+///
+/// CHILD のコマンドは, 親のモードを呼び (PARENT が `#f` なら `fundamental-mode`), 自分の名前にして,
+/// BODY を評価し, `CHILD-hook` を実行します. `CHILD-hook` は, まだ無ければ空で定義します.
+fn derived_mode_form(args: &[Value], env: &Env) -> Result<Value, Error> {
+    let [Value::Symbol(child), parent, Value::String(label), rest @ ..] = args else {
+        return Err("define-derived-mode expects a name, a parent and a mode line string"
+            .to_string()
+            .into());
+    };
+    let parent = match parent {
+        Value::Symbol(parent) if parent != "nil" => Some(parent.clone()),
+        _ => None,
+    };
+    let (doc, body) = match rest {
+        [Value::String(doc), body @ ..] => (doc.clone(), body),
+        body => (
+            match &parent {
+                Some(parent) => format!("Major mode derived from `{parent}'."),
+                None => "Major mode.".to_string(),
+            },
+            body,
+        ),
+    };
+    let symbol = |name: &str| Value::Symbol(name.to_string());
+    let list = |items: Vec<Value>| Value::List(items.into());
+    let quoted = |name: &str| list(vec![symbol("quote"), symbol(name)]);
+    let hook = format!("{child}-hook");
+    let mut command = vec![
+        symbol("define-command"),
+        list(vec![symbol(child)]),
+        Value::String(doc),
+        list(vec![symbol(parent.as_deref().unwrap_or("fundamental-mode"))]),
+        list(vec![
+            symbol("derived-mode--enter"),
+            quoted(child),
+            parent.as_deref().map_or(Value::Boolean(false), quoted),
+            Value::String(label.clone()),
+        ]),
+    ];
+    command.extend(body.iter().cloned());
+    command.push(list(vec![symbol("run-hooks"), quoted(&hook)]));
+    command.push(Value::Boolean(false));
+    let mut form = vec![symbol("begin")];
+    // 初期設定ファイルが先に足したフックは, 消さない
+    if env.get(&hook).is_none() {
+        form.push(list(vec![symbol("define"), symbol(&hook), list(vec![symbol("quote"), list(vec![])])]));
+    }
+    form.push(list(command));
+    Ok(list(form))
+}
+
 /// バッファごとの値を持てる表示の設定の名前か.
 fn is_display_setting(name: &str) -> bool {
     name == "truncate-lines" || name == "selective-display"
@@ -977,6 +1029,7 @@ impl<'a> Machine<'a> {
                     _ => return Err("define-command expects a procedure".to_string().into()),
                 }
             }
+            "define-derived-mode" => Step::Tail(derived_mode_form(args, env)?, env.clone()),
             "set!" => match args {
                 [Value::Symbol(name), expr] => {
                     let value = self.eval(expr, env)?;

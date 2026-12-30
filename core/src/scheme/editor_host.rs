@@ -2341,6 +2341,10 @@ impl<U: Host> EditorHost<U> {
                 b.set_mode_name(name(op, args, 0)?);
                 Value::Nil
             }
+            "set-derived-mode" => {
+                b.set_derived_mode(name(op, args, 0)?, text(op, args, 1)?);
+                Value::Nil
+            }
             "set-syntax-dialect" => {
                 b.set_dialect(match name(op, args, 0)? {
                     "fundamental" => Dialect::Fundamental,
