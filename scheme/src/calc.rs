@@ -108,14 +108,6 @@ impl Num {
         }
     }
 
-    fn negated(&self) -> Num {
-        match self {
-            Num::Int(n) => Num::Int(-n),
-            Num::Frac(n, d) => Num::Frac(-n, d.clone()),
-            Num::Float(x) => Num::Float(-x),
-        }
-    }
-
     fn to_float(&self) -> f64 {
         match self {
             Num::Int(n) => n.to_f64().unwrap_or(f64::INFINITY),
@@ -1162,9 +1154,7 @@ impl Expr {
                 out
             }
             Expr::Mul(factors) => {
-                let minus = factors[0]
-                    .number()
-                    .is_some_and(|n| n.is_negative() && n.negated().is_one());
+                let minus = factors[0].number().is_some_and(|n| n.to_float() == -1.0);
                 let texts: Vec<String> = factors
                     .iter()
                     .skip(usize::from(minus))

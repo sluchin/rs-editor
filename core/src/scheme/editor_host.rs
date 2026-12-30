@@ -1938,24 +1938,23 @@ impl<U: Host> EditorHost<U> {
                 // (set-buffer-images ((START ROWS FILE) ...))
                 let limit = (0, ed.current_buffer().text.len_chars());
                 let b = ed.current_buffer_mut();
-                let mut images = Vec::new();
-                if let Some(Value::List(items)) = args.first() {
-                    for item in items.iter() {
-                        let fields: Vec<Value> = match item {
-                            Value::List(item) => item.iter().cloned().collect(),
-                            _ => Vec::new(),
-                        };
-                        let [Value::Number(start), Value::Number(rows), Value::String(file)] =
-                            fields.as_slice()
-                        else {
-                            return Err(
-                                format!("{op}: each image must be (START ROWS FILE)").into()
-                            );
-                        };
-                        let start = (start.max(1.0) as usize - 1).min(limit.1);
-                        images.push((start, rows.max(1.0) as usize, file.to_string()));
+                let image = |item: &Value| {
+                    let Value::List(item) = item else {
+                        return None;
+                    };
+                    match item.iter().cloned().collect::<Vec<_>>().as_slice() {
+                        [Value::Number(start), Value::Number(rows), Value::String(file)] => {
+                            let start = (start.max(1.0) as usize - 1).min(limit.1);
+                            Some((start, rows.max(1.0) as usize, file.to_string()))
+                        }
+                        _ => None,
                     }
-                }
+                };
+                let images = match args.first() {
+                    Some(Value::List(items)) => items.iter().map(image).collect(),
+                    _ => Some(Vec::new()),
+                };
+                let images = images.ok_or(format!("{op}: each image must be (START ROWS FILE)"))?;
                 b.set_images(images);
                 Value::Nil
             }
