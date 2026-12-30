@@ -96,6 +96,25 @@ impl TokenKind {
         TokenKind::DocValue,
     ];
 
+    /// `set-link-faces` の face の名前の種類. `name` の名前のほかに, 端末の色 (`term-red` など) と
+    /// `term-bold` を受ける.
+    pub fn from_face(face: &str) -> Option<TokenKind> {
+        const COLORS: [&str; 8] = [
+            "black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
+        ];
+        if let Some(kind) = TokenKind::ALL.into_iter().find(|kind| kind.name() == face) {
+            return Some(kind);
+        }
+        let term = face.strip_prefix("term-")?;
+        let mut style = TermStyle::default();
+        if term == "bold" {
+            style.bold = true;
+        } else {
+            style.fg = Some(COLORS.iter().position(|color| *color == term)? as u8);
+        }
+        Some(TokenKind::Term(style))
+    }
+
     /// 画面のアプリが付ける CSS のクラス (`cm-tok-` の後ろ). 端末の飾りは, 色と飾りのクラスも並べる.
     pub fn css_class(self) -> std::borrow::Cow<'static, str> {
         let TokenKind::Term(style) = self else {

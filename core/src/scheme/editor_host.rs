@@ -2363,10 +2363,10 @@ impl<U: Host> EditorHost<U> {
                     let (start, end) = region(Some(b.name()), limit, op, range, 0)?;
                     let kind = match range.get(2) {
                         None => crate::highlight::TokenKind::FunctionName,
-                        Some(Value::String(face)) => crate::highlight::TokenKind::ALL
-                            .into_iter()
-                            .find(|kind| kind.name() == face.as_str())
-                            .ok_or_else(|| format!("{op}: unknown face {face}"))?,
+                        Some(Value::String(face)) => {
+                            crate::highlight::TokenKind::from_face(face)
+                                .ok_or_else(|| format!("{op}: unknown face {face}"))?
+                        }
                         Some(_) => return Err(format!("{op}: FACE must be a string").into()),
                     };
                     spans.push(crate::highlight::Span { start, end, kind });

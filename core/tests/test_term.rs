@@ -266,3 +266,13 @@ fn test_classes_of_the_terminal_faces() {
     );
     assert_eq!(TokenKind::Keyword.css_class(), "keyword");
 }
+
+#[test]
+fn test_face_names_of_set_link_faces() {
+    let class = |face| TokenKind::from_face(face).map(|kind| kind.css_class().into_owned());
+    assert_eq!(class("keyword").unwrap(), "keyword");
+    assert_eq!(class("term-red").unwrap(), "term term-fg-1");
+    assert_eq!(class("term-bold").unwrap(), "term term-bold");
+    assert_eq!(class("term-pink"), None);
+    assert_eq!(class("pink"), None);
+}
