@@ -1,13 +1,12 @@
 ;;; view.scm --- peruse a file or a buffer without changing it -*- scheme -*-
 
 ;; Emacs の view.el に当たるもの. view-mode は, バッファを読み込み専用にして, SPC で送り, DEL で戻し, q で抜ける.
-;; 窓ではなく点を動かすので, 1 行送る RET と y, 半画面の d と u は, 点を動かす (Emacs は窓だけを動かす).
 
 (define view--keys
   '(("SPC" scroll-up-command) ("S-SPC" scroll-down-command) ("DEL" scroll-down-command)
-    ("C-v" scroll-up-command) ("RET" next-line) ("y" previous-line)
+    ("C-v" scroll-up-command) ("RET" view-scroll-line-forward) ("y" view-scroll-line-backward)
     ("<" beginning-of-buffer) (">" end-of-buffer) ("g" view-goto-line) ("%" view-goto-percent)
-    ("C-j" next-line) ("s" isearch-forward) ("r" isearch-backward) ("m" point-to-register) ("'" jump-to-register)
+    ("C-j" view-scroll-line-forward) ("s" isearch-forward) ("r" isearch-backward) ("m" point-to-register) ("'" jump-to-register)
     ("h" describe-mode) ("H" describe-mode) ("?" describe-mode) ("=" what-line)
     ("." set-mark-command) ("@" view-back-to-mark) ("x" exchange-point-and-mark)
     ("d" view-scroll-half-page-forward) ("u" view-scroll-half-page-backward)
@@ -110,16 +109,26 @@ ARGS is optionally the number."
   (when (mark) (goto-char (mark)))
   #f)
 
+(define-command (view-scroll-line-forward . args)
+  "Scroll forward by one line, or by the number of lines of the numeric argument.
+ARGS is optionally the number."
+  (scroll-up (if (pair? args) (car args) (prefix-numeric-value (current-prefix-arg))))
+  #f)
+
+(define-command (view-scroll-line-backward . args)
+  "Scroll backward by one line, or by the number of lines of the numeric argument.
+ARGS is optionally the number."
+  (scroll-down (if (pair? args) (car args) (prefix-numeric-value (current-prefix-arg))))
+  #f)
+
 (define-command (view-scroll-half-page-forward)
-  "Move forward by half a window."
-  (if (eobp) (signal 'end-of-buffer '()))
-  (forward-line (quotient (window-body-height) 2))
+  "Scroll forward by half a window."
+  (scroll-up (max 1 (quotient (window-body-height) 2)))
   #f)
 
 (define-command (view-scroll-half-page-backward)
-  "Move backward by half a window."
-  (if (bobp) (signal 'beginning-of-buffer '()))
-  (forward-line (- (quotient (window-body-height) 2)))
+  "Scroll backward by half a window."
+  (scroll-down (max 1 (quotient (window-body-height) 2)))
   #f)
 
 (define-command (view-scroll-to-buffer-end)

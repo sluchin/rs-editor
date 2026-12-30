@@ -26,6 +26,35 @@ fn test_view_keeps_read_only_and_local_keys() {
 }
 
 #[test]
+fn test_view_line_keys_scroll_the_window() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("v.txt");
+    let text: String = (1..=60).map(|n| format!("line {n}\n")).collect();
+    std::fs::write(&file, text).unwrap();
+    let mut fx = Fixture::sized(12, 40, &[]).unwrap();
+    eval(&fx, &format!("(view-file {file:?}) (goto-line 5)"));
+    // RET と y は, 点を動かさず, 窓を 1 行送る
+    fx.press("RET");
+    fx.app.draw();
+    assert_eq!(fx.screen()[0].trim_end(), "line 2");
+    assert_eq!(eval(&fx, "(line-number-at-pos)"), "5");
+    fx.press("y");
+    fx.app.draw();
+    assert_eq!(fx.screen()[0].trim_end(), "line 1");
+    fx.press("C-u 3 RET");
+    fx.app.draw();
+    assert_eq!(fx.screen()[0].trim_end(), "line 4");
+    // d と u は, 半画面
+    let half: usize = eval(&fx, "(quotient (window-body-height) 2)").parse().unwrap();
+    fx.press("d");
+    fx.app.draw();
+    assert_eq!(fx.screen()[0].trim_end(), format!("line {}", 4 + half));
+    fx.press("u");
+    fx.app.draw();
+    assert_eq!(fx.screen()[0].trim_end(), "line 4");
+}
+
+#[test]
 fn test_startup_files_are_relative_to_the_same_directory() {
     let fx = Fixture::sized(30, 100, &[]).unwrap();
     let dir = tempfile::tempdir().unwrap();
