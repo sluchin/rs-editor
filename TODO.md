@@ -163,10 +163,10 @@
 - [x] `M-SPC`: Linux のデスクトップ (GNOME など) は、Alt+Space をウィンドウのメニューに使うことがある。Emacs と同じく、`ESC` の次のキーは Meta を付けたキーになるので、`ESC SPC` でも動く。
 - [x] `C-x i` (insert-file): Emacs は、入れた文字の終わりにマークを置く (リージョンは選ばない)。
 - [x] `C-x s` (save-some-buffers): `C-r` (バッファを見る)、`C-f` (見て終える)、`d` (違いを見る)、`C-h`、`C-M-v` を受け、バッファの名前とファイルの名前が違えば両方を出す。
-      Emacs と違い、`C-r` と `d` で見せたバッファでは、`view-mode` に入らない (Emacs の `enable-recursive-minibuffers` が `nil` のときと同じ)。`d` の出力は、`diff -u` のままで、`diff-mode` は無い。
-- [x] 自動保存: Emacs は、300 回キーを押すごとにも保存する (`auto-save-interval`)。今は、書き換えが 30 秒止まったときだけ。
+      Emacs と違い、`C-r` と `d` で見せたバッファでは、`view-mode` に入らない (Emacs の `enable-recursive-minibuffers` が `nil` のときと同じ)。`d` の出力は、`diff-mode` で見せる。
+- [x] 自動保存: Emacs と同じく、300 回キーを押すごと (`auto-save-interval`) と、入力が 30 秒止まったとき (`auto-save-timeout`) に保存する。
 - [x] ターミナルのアプリも、入力が 30 秒止まったときに自動保存する (`Screen::wait_key`)。
-      バッファを消すときと、Emacs を終えるときの扱い (`delete-auto-save-files`) も、まだ。
+      自動保存ファイルは、Emacs の既定と同じく、ファイルを保存したときに消す。バッファを消すときと、エディタを終えるときは残す。
 - [x] バックアップ: 前の版のファイルを、そのまま `名前~` にする (Emacs の `backup-by-copying` が `nil` のときと同じ結果)。シンボリックリンクは、指す先のファイルの隣に作る。
       Emacs は名前を変えるが、ハードリンクを作ってから、原子的な書き込みで置き換える (ファイルが無くなる瞬間を作らない)。リンクを作れなければ、写す。
 - [x] `recover-this-file`: 2 つのファイルの一覧を `*Directory*` に見せて、`yes`、`no`、`diff` (違いを見る)、`help` を聞く。
@@ -191,7 +191,7 @@
      一致が無くなると `[repeat for next buffer]`、次の `C-s` で一致のあるファイルへ移り、最後のファイルの後は `[end of multi]` を出してから先頭に戻る。`DEL` は前のファイルに戻る。
   10. [x] `V` (run-mail)、`C-t` (image-dired): メールと画像の機能が無いので対象外 (Phase 14)。
 - [x] dired: 1 行目に空きの量 (`available`) を出す。
-- [x] dired の `v` (dired-view-file): `lisp/view.scm` の view-mode で開く (`SPC`、`DEL`、`q`、`e`)。Emacs の view-mode にある `s`、`r` (検索の別名)、`m`、`'` (しおり)、`h` は無い。`RET` と `y` は、Emacs は窓を 1 行送るが、ここは点を 1 行動かす。
+- [x] dired の `v` (dired-view-file): `lisp/view.scm` の view-mode で開く (`SPC`、`DEL`、`q`、`e`)。`RET` と `y` は、Emacs は窓を 1 行送るが、ここは点を 1 行動かす。
 - [x] dired の `s` (並べ替え)、`M`、`G`、`O`、`T` (属性を変える)、`S`、`H`、`Y` (リンク)、`!`、`X`、`&` (シェルのコマンド)、`=` (diff)、`y` (ファイルの種類)、`* N`、`* c`、`% g` (`lisp/dired-aux.scm`。`tests/batch/cases/77-dired-aux`、`tui/tests/test_dired_aux.rs`)。違い: `&` は終わるまで待つ。`!` の末尾の `;` と `&` は、特別に扱わない。
 - [x] dired の残り: サブディレクトリ (`i`、`$`、`M-$`、`C-M-n` など)、詳細を隠す (`(`)、`Z`、`c` (圧縮)、`A`、`Q` (中身の検索と置換)、`B`、`L`、`I`、`N`、`P`、`E`、`W`、`a`、`.`、`% C` など (正規表現で名前を変える)、`C-/` (dired-undo)、wdired (`C-x C-q`)。`tests/batch/cases/78` から `82` で Emacs と比べた。
 - [x] dired の `B` (dired-do-byte-compile): バイトコンパイラは無いので、Scheme のファイルを読んで構文のエラーを知らせるだけ (意図した違い)。
@@ -348,7 +348,7 @@
       ほかのプロセスの錠があれば `(s, q, p, ?)` を聞く (`scheme/src/filelock.rs`、`tests/batch/cases/140`)。錠は Unix だけ。Emacs と違い、`lock-file-name-transforms` と `lock-file`、`unlock-file` は無く、`C-/` で書き換える前に戻しても、錠は保存するまで残る。
 - [x] `recover-session` (前のセッションの自動保存から、まとめて読み直す) と `recover-file`。一覧は `~/.rseditor.d/auto-save-list/.saves-PID-HOST~` で、正常に終えると消える。
       Emacs と違い、ファイルを訪れていないバッファは自動保存しないので、一覧に無い。一覧の dired に、説明の行は足さない。
-- [x] `recentf-mode`、`recentf-open`、`recentf-open-files` (最近のファイル。`lisp/recentf.scm`。一覧は `~/.rseditor.d/recentf`)。Emacs と違い、`kill-emacs-hook` が無いので一覧は変わるたびに書き、`recentf-exclude` などの設定と、メニューの「Open Recent」は無い。
+- [x] `recentf-mode`、`recentf-open`、`recentf-open-files` (最近のファイル。`lisp/recentf.scm`。一覧は `~/.rseditor.d/recentf`)。Emacs と違い、一覧は終了時でなく変わるたびに書き、`recentf-exclude` などの設定と、メニューの「Open Recent」は無い。
 - [x] `append-to-file`, `rename-visited-file`。
 - [x] `find-file` でディレクトリを開いたら dired にする。
 - [x] `find-file` のワイルドカード (`*.scm` で全てを開く。対話のときだけ。`file-expand-wildcards`、`wildcard-to-regexp`。`tests/batch/cases/98`)。
@@ -438,7 +438,7 @@
 - [x] `prog-mode`。
 - [x] `compile`、`recompile` (`lisp/compile.scm`)。`*compilation*` (compilation-mode) の中の `RET`、`C-c C-c`、`C-o`、`n`、`p`、`M-n`、`M-p`、
       `TAB`、`S-TAB`、`M-{`、`M-}`、`g`、`q`。`next-error` も、その結果をたどる。違い: コマンドは、終わるまで待つ (Emacs は裏で動かす。
-      `kill-compilation` は無い)。見つけるメッセージは、GNU の形 (`FILE:LINE:COL:`) と Python の形 (`File "FILE", line LINE`) だけ。
+      `kill-compilation` は、止めるものが無いことを知らせるだけ)。見つけるメッセージは、GNU の形 (`FILE:LINE:COL:`) と Python の形 (`File "FILE", line LINE`) だけ。
 - [x] `C-x p ...` (project. `lisp/project.scm`): `f`、`F`、`b`、`d`、`D`、`c`、`k`、`p`、`g`、`G`、`!`、`&`。根は `.git` か `.hg` のある所。
       ファイルの一覧は、Git なら `git ls-files` (.gitignore のファイルは除く)、そうでなければ根の下の全て。
       違い: `s`、`e`、`v`、`r`、`x`、`o`、`C-b` は無い。`C-x p p` のメニューは `f`、`g`、`d`、`D`、`b`、`c`。
@@ -476,7 +476,7 @@
 | [x] | `C-S-t` | transpose-chars | 1429 | `C-t` は nil にしている |
 | [x] | `C-i` | self-insert-command | 1432 | タブを入れる |
 | [x] | `M-g` | goto-line | 1443 | |
-| [~] | `C-c ;` | comment-or-uncomment-region | 1446 | `M-;` (comment-dwim) のリージョンの働きとして有る。コマンドとしては無い |
+| [x] | `C-c ;` | comment-or-uncomment-region | 1446 | コマンドは有る。キーは割り当てていない (`M-;` のリージョンの働きも同じ) |
 | [x] | `C-<return>` / `C-x j` | cua-set-rectangle-mark | 2666, 2667 | `C-x SPC` (rectangle-mark-mode) で矩形を選び、`C-w` と `M-w` で切る・写す。強調は有る (画面のみ)。矩形の中の `C-y` / `C-o` / `C-t` / `C-x C-x` も有る。`C-<return>` は無い。`C-x r k` などは有る |
 | [x] | `C-c C-m` | mark-symbol | 2978 | |
 | [x] | `C-c C-w` | mark-word* | 2979 | `M-@` (mark-word) は有る |
@@ -602,7 +602,7 @@ Emacs 30.2 の `emacs --help` の「Initialization options」と同じことを�
 - [x] `--user USER`、`-u USER`: ほかの利用者の初期設定ファイル (`~USER/.rseditor` など。ホームは `/etc/passwd` から探す) を読む。名前が空なら、今の利用者。
 - [x] `--debug-init`: 初期設定ファイルの失敗で、`*Warnings*` に `Backtrace:` と、失敗した式 (内側から外側へ、最大 30 個、長い式は 200 文字で切る) を出す。変数 `init-file-debug` が `#t` のとき、評価器がエラーに式を足す (`scheme/src/error.rs` の `trace`)。画面 (Tauri) もターミナルも、同じ処理 (`core/src/startup.rs` の `apply_options` と `load_init`) で、初期設定ファイルを読む (ターミナルは、失敗をエコー領域に出す)。変数 `debug-on-error` (コマンド `toggle-debug-on-error`) が真のとき、失敗したコマンドの式を `*Backtrace*` に出す。
 - [x] `--chdir DIR`: 始めのディレクトリ (`default-directory`) を DIR にする。
-- [x] `--no-splash`: 受ける (始めの画面がまだ無いので何も変わらない)。始めの画面 (Emacs の `*GNU Emacs*`) を出さない。先に、始めの画面 (`inhibit-startup-screen` で消せる) を作る。
+- [x] `--no-splash`: 始めの画面 (Emacs の `*GNU Emacs*`) を出さない (`-Q` と `inhibit-startup-screen` でも出さない)。
 - [x] `--no-desktop`: 前のバッファ (Emacs の `desktop-save-mode`) を戻さない。
 - [x] `--batch`: 画面を出さずに動かす (`-q` を含む)。Lisp の `message` は標準エラーに出し、終わったら終える。`noninteractive` に当たる変数を足す。
 - [x] `--script FILE`: 画面を出さずに、Scheme のファイルを動かして終える (`--batch -l FILE` に当たる)。`-x` は、`#!/usr/bin/rseditor -x` で使う `-Q --script`。
