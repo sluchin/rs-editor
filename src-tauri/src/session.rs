@@ -270,8 +270,9 @@ impl<F: Front> SessionUi<F> {
                 truncate_lines: truncate,
                 selective_display: selective,
                 whitespace: false,
+                word_wrap: false,
             }
-            .for_buffer(editor.current_buffer());
+            .for_window(&editor, editor.current_buffer());
             for (_, frame) in &mut frames {
                 frame.truncate_lines = display.truncate_lines;
                 frame.selective_display = display.selective_display;

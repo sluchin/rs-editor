@@ -157,7 +157,10 @@ impl UiHost {
         editor.set_screen_size(rows, cols);
         let message = state.message.clone();
         let display = state.display;
-        if display.for_buffer(editor.current_buffer()).truncate_lines {
+        if display
+            .for_window(&editor, editor.current_buffer())
+            .truncate_lines
+        {
             editor.auto_hscroll();
         }
         let frame = render_with(
@@ -644,7 +647,7 @@ impl Host for UiHost {
                 let mut editor = self.editor.lock_recover();
                 let mut state = self.state();
                 let height = body_height(&editor, &state);
-                let display = state.display.for_buffer(editor.current_buffer());
+                let display = state.display.for_window(&editor, editor.current_buffer());
                 let width = if display.truncate_lines {
                     usize::MAX / 2
                 } else {
@@ -760,6 +763,7 @@ impl LoopUi for UiHost {
             truncate_lines,
             selective_display,
             whitespace: false,
+            word_wrap: false,
         };
     }
 }

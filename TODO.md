@@ -431,7 +431,7 @@
 ### モードとそのほか
 
 - [x] HTML の表示 (`src/components/MarkdownViewer.tsx` の `iframe`) の中の右クリックでは、WebView の標準のメニューを出さない (`iframe` は `sandbox="allow-same-origin"`。スクリプトは動かない)。
-- [x] `<insert>` (overwrite-mode), `auto-fill-mode`, `display-line-numbers-mode`, `visual-line-mode`, `column-number-mode`, `line-number-mode`, `hl-line-mode` と、`global-*-mode`。バッファごとのモードはバッファが覚え (`set-buffer-minor-mode`)、全体のモードはエディタが覚える (`set-global-minor-mode`)。画面 (Tauri) は、行番号、現在行、折り返し、括弧の強調、モードラインの行と桁を描く。ターミナルは、モードラインの行だけ従う。`visual-line-mode` の、見た目の行での移動 (`C-n` `C-a` など) は無い。
+- [x] `<insert>` (overwrite-mode), `auto-fill-mode`, `display-line-numbers-mode`, `visual-line-mode`, `column-number-mode`, `line-number-mode`, `hl-line-mode` と、`global-*-mode`。バッファごとのモードはバッファが覚え (`set-buffer-minor-mode`)、全体のモードはエディタが覚える (`set-global-minor-mode`)。画面 (Tauri) は、行番号、現在行、折り返し、括弧の強調、モードラインの行と桁を描く。ターミナルは、モードラインの行だけ従う。`visual-line-mode` は、語の切れ目で折り返し、`C-n` `C-p` `C-a` `C-e` `C-k` が画面の行の単位になる。Emacs と違い、`C-n` は画面の行の始めからの文字数を保ち、このモードでなければ、折り返した行も 1 行として動く。
 - [x] `C-x C-+` / `C-x C--` / `C-x C-0` (text-scale-adjust), `C-x C-M-+` (global-text-scale-adjust): 文字の大きさ。端末版は見た目が変わらない。モードラインには `(Scheme +2)` の形で段を出す。Emacs と違い、`text-scale-mode-step` は 1.2 に固定する。
 - [x] `delete-selection-mode` (文字, `RET`, `DEL`, `C-d`, `C-y` が選んだ範囲を置き換える)。
 - [x] `electric-pair-mode` (`(` `[` `{` `"` の対を入れ、閉じる文字は越える。選んだ範囲を囲むことは無い)、`electric-indent-mode` (既定で有効)、`show-paren-mode` (既定で有効) の設定。
@@ -783,7 +783,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
   - 日本語の入力 (Mozc の確定)、カーソルの点滅、`C-u` のエコー、`C-x u` が続けて打った文字をまとめて戻すこと。
   - `text-scale-adjust`、`truncate-lines`、`whitespace-mode`、複数のウィンドウとフレーム。
 - [ ] 自前の表示で、制御文字 (`^A` など) に色 (Emacs の `escape-glyph`) を付ける。
-- [ ] 自前の表示で、`visual-line-mode` は、語の切れ目で折り返す (今は文字の単位)。
+- [x] 自前の表示で、`visual-line-mode` は、語の切れ目で折り返す。
 
 ### 段階 3: 大きいもの
 

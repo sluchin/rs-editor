@@ -127,6 +127,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("set-buffer-minor-mode", &[Kind::Any, Kind::Any], 2),
     ("buffer-display-setting", &[Kind::Any, Kind::Any], 2),
     ("set-buffer-display-setting", &[Kind::Any, Kind::Any], 2),
+    ("visual-row-starts", &[Kind::Number], 1),
     ("global-minor-mode-p", &[Kind::Any], 1),
     ("set-global-minor-mode", &[Kind::Any, Kind::Any], 2),
     ("deactivate-mark-requested", &[], 0),

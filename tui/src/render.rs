@@ -140,17 +140,12 @@ pub fn render_with(
         let buffer = editor
             .get_buffer(editor.window_buffer(rect.id).unwrap())
             .unwrap();
-        let display = display.for_buffer(buffer);
+        let display = display.for_window(editor, buffer);
         // 切る設定なら, 行は折り返さず, 横にずらした桁 (`window-hscroll`) から出す
         let (wrap_width, left) = if display.truncate_lines {
             (usize::MAX / 2, editor.window_hscroll(rect.id))
         } else {
             (width, 0)
-        };
-        let display = Display {
-            whitespace: editor.global_mode("whitespace")
-                || buffer.minor_modes().iter().any(|m| m == "whitespace"),
-            ..display
         };
         let is_selected = rect.id == selected;
         // shell と端末の出力は, 選んでいないウィンドウでも追いかける

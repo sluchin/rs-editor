@@ -114,7 +114,7 @@ fn test_rust_regexp_quote_escapes_parentheses() {
 
 #[test]
 fn test_define_derived_mode() {
-    let mut fx = Fixture::sized(12, 60, &[]).unwrap();
+    let fx = Fixture::sized(12, 60, &[]).unwrap();
     eval(&fx, "(define log '())");
     eval(
         &fx,
@@ -134,4 +134,28 @@ fn test_define_derived_mode() {
     eval(&fx, "(prog-mode)");
     assert_eq!(eval(&fx, "major-mode"), "prog-mode");
     assert!(fx.app.eval("(define-derived-mode 1 2 3)").is_err());
+}
+
+#[test]
+fn test_visual_line_mode_wraps_at_words_and_moves_by_screen_lines() {
+    let mut fx = Fixture::sized(12, 12, &[]).unwrap();
+    eval(&fx, "(insert \"alpha bravo charlie delta\\nabcdefghijklmnop\") (goto-char 1)");
+    eval(&fx, "(visual-line-mode 1)");
+    fx.app.draw();
+    let rows = |fx: &Fixture| fx.screen()[..6].iter().map(|r| r.trim_end().to_string()).collect::<Vec<_>>();
+    // 語の切れ目で折り返し, 長い語は文字で折り返す
+    assert_eq!(rows(&fx), ["alpha bravo", "charlie", "delta", "abcdefghijkl", "mnop", ""]);
+    let point = |fx: &Fixture| fx.point();
+    fx.press("C-f C-f C-n");
+    assert_eq!(point(&fx), 14);
+    fx.press("C-n C-n");
+    assert_eq!(point(&fx), 28);
+    fx.press("C-p");
+    assert_eq!(point(&fx), 22);
+    fx.press("C-a");
+    assert_eq!(point(&fx), 20);
+    fx.press("C-e");
+    assert_eq!(point(&fx), 25);
+    fx.press("C-p C-a C-k");
+    assert_eq!(fx.text(), "alpha bravo delta\nabcdefghijklmnop");
 }

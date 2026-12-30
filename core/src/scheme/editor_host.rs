@@ -787,6 +787,23 @@ impl<U: Host> EditorHost<U> {
                 ed.current_buffer_mut().set_local_display(local);
                 Value::Nil
             }
+            "visual-row-starts" => {
+                let width = match args.first() {
+                    Some(Value::Number(n)) if *n >= 1.0 => *n as usize,
+                    _ => return Err(format!("{op}: the width must be positive").into()),
+                };
+                let word = ed.global_mode("visual-line")
+                    || ed.current_buffer().minor_mode("visual-line");
+                let b = ed.current_buffer();
+                let line = b.line_of_position(b.point());
+                // Lisp の位置は 1 から
+                let start = b.line_start_position(line) + 1;
+                let starts = std::iter::once(0)
+                    .chain(crate::view::wrap_starts(&b.line_text(line), width, word))
+                    .map(|n| Value::Number((start + n) as f64))
+                    .collect::<Vec<_>>();
+                Value::List(starts.into())
+            }
             "global-minor-mode-p" => Value::Boolean(ed.global_mode(name(op, args, 0)?)),
             "set-global-minor-mode" => {
                 let mode = name(op, args, 0)?.to_string();

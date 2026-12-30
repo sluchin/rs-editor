@@ -131,6 +131,58 @@ ARGS is optionally the prefix argument."
   (when (and forward (eobp) (> (point) (point-min)) (invisible-p (- (point) 1)))
     (backward-char 1)))
 
+(define (simple--visual-line-p)
+  "Return #t if Visual Line mode is on in the current buffer."
+  (or (buffer-minor-mode-p 'visual-line) (global-minor-mode-p 'visual-line)))
+
+(define (simple--row-end starts)
+  "Return the last position of the screen line that starts at the first of STARTS, the rows of the current line."
+  (if (null? (cdr starts)) (line-end-position) (- (cadr starts) 1)))
+
+(define (simple--rows-from-point)
+  "Return the starts of the screen lines of the current line, beginning with that of point."
+  (let loop ((starts (visual-row-starts (window-width))))
+    (if (and (pair? (cdr starts)) (<= (cadr starts) (point)))
+        (loop (cdr starts))
+        starts)))
+
+(define (simple--move-row forward goal)
+  "Move point to the next screen line if FORWARD, else to the previous one, GOAL characters from its start.
+Signal an error at the last or the first one."
+  (let* ((current (car (simple--rows-from-point)))
+         (all (visual-row-starts (window-width)))
+         (go (lambda (starts) (goto-char (min (+ (car starts) goal) (simple--row-end starts))))))
+    (if forward
+        (let ((rest (cdr (member current all))))
+          (cond ((pair? rest) (go rest))
+                (else
+                 (when (= (line-end-position) (point-max))
+                   (goto-char (point-max))
+                   (signal 'end-of-buffer '()))
+                 (forward-line 1)
+                 (simple--skip-invisible-lines #t)
+                 (go (visual-row-starts (window-width))))))
+        (let ((before (filter (lambda (start) (< start current)) all)))
+          (unless (pair? before)
+            (when (= (line-beginning-position) (point-min))
+              (goto-char (point-min))
+              (signal 'beginning-of-buffer '()))
+            (forward-line -1)
+            (simple--skip-invisible-lines #f)
+            (set! before (visual-row-starts (window-width))))
+          ;; 前の画面の行は, 手前の始めのうち最後のもの
+          (goto-char (car (reverse before)))
+          (go (simple--rows-from-point))))))
+
+(define (simple--move-visual-line n)
+  "Move point N screen lines, keeping the distance from the start of the screen line."
+  (if (not (member last-command '(next-line previous-line)))
+      (set! temporary-goal-column (- (point) (car (simple--rows-from-point)))))
+  (let loop ((left (abs n)))
+    (when (> left 0)
+      (simple--move-row (> n 0) temporary-goal-column)
+      (loop (- left 1)))))
+
 (define (simple--move-line n)
   "Move point N lines, one line at a time, and to the goal column.
 Signal an error if there are not N lines: point is then at the end of the buffer
@@ -157,14 +209,64 @@ Signal an error if there are not N lines: point is then at the end of the buffer
 (define-command (next-line . args)
   "Move point to the next line, staying in the same column if possible.
 If goal-column is a number, move to that column instead.  Signal an error at the last line.
+In Visual Line mode, the lines are those of the screen.
 ARGS is optionally the prefix argument."
-  (simple--move-line (simple--arg args)))
+  (if (and (simple--visual-line-p) (not goal-column))
+      (simple--move-visual-line (simple--arg args))
+      (simple--move-line (simple--arg args))))
 
 (define-command (previous-line . args)
   "Move point to the previous line, staying in the same column if possible.
 If goal-column is a number, move to that column instead.  Signal an error at the first line.
+In Visual Line mode, the lines are those of the screen.
 ARGS is optionally the prefix argument."
-  (simple--move-line (- (simple--arg args))))
+  (if (and (simple--visual-line-p) (not goal-column))
+      (simple--move-visual-line (- (simple--arg args)))
+      (simple--move-line (- (simple--arg args)))))
+
+(define-command (beginning-of-visual-line . args)
+  "Move point to the beginning of the current screen line.
+With argument N other than 1, move forward N - 1 screen lines first.
+ARGS is optionally the prefix argument."
+  (let ((n (simple--arg args)))
+    (if (not (= n 1))
+        (let loop ((left (abs (- n 1))))
+          (when (> left 0)
+            (simple--move-row (> n 1) 0)
+            (loop (- left 1)))))
+    (goto-char (car (simple--rows-from-point)))))
+
+(define-command (end-of-visual-line . args)
+  "Move point to the end of the current screen line.
+With argument N other than 1, move forward N - 1 screen lines first.
+ARGS is optionally the prefix argument."
+  (let ((n (simple--arg args)))
+    (if (not (= n 1))
+        (let loop ((left (abs (- n 1))))
+          (when (> left 0)
+            (simple--move-row (> n 1) 0)
+            (loop (- left 1)))))
+    (goto-char (simple--row-end (simple--rows-from-point)))))
+
+(define-command (kill-visual-line . args)
+  "Kill the rest of the screen line; at the end of the line, kill the newline.
+With an argument N, kill to the start of the Nth screen line after this one.
+ARGS is optionally the prefix argument."
+  (let ((arg (simple--raw-arg args))
+        (start (point)))
+    (cond (arg
+           (let ((n (prefix-numeric-value arg)))
+             (let loop ((left (abs n)))
+               (when (> left 0)
+                 (simple--move-row (> n 0) 0)
+                 (loop (- left 1))))))
+          (else
+           (if (eobp) (signal 'end-of-buffer '()))
+           (let ((starts (simple--rows-from-point)))
+             (cond ((= (point) (line-end-position)) (forward-char 1))
+                   ((pair? (cdr starts)) (goto-char (cadr starts)))
+                   (else (goto-char (line-end-position)))))))
+    (simple--kill start (point))))
 
 (define disabled-command-function #t
   "Non-nil means that a disabled command asks before it runs.  Answering ! turns this off for the session.")
@@ -204,20 +306,26 @@ ARGS is optionally the prefix argument."
 (define-command (move-beginning-of-line . args)
   "Move point to the beginning of the line.
 With argument N other than 1, move forward N - 1 lines first.
+In Visual Line mode, C-a moves to the beginning of the screen line.
 ARGS is optionally the prefix argument."
-  (let ((n (simple--arg args)))
-    (if (not (= n 1)) (forward-line (- n 1)))
-    (goto-char (line-beginning-position))))
+  (if (and (equal? this-command 'move-beginning-of-line) (simple--visual-line-p))
+      (apply beginning-of-visual-line args)
+      (let ((n (simple--arg args)))
+        (if (not (= n 1)) (forward-line (- n 1)))
+        (goto-char (line-beginning-position)))))
 
 (define-command (move-end-of-line . args)
   "Move point to the end of the line.
 With argument N other than 1, move forward N - 1 lines first.
 If there are not that many lines above, go to the beginning of the buffer.
+In Visual Line mode, C-e moves to the end of the screen line.
 ARGS is optionally the prefix argument."
-  (let ((n (simple--arg args)))
-    (if (and (not (= n 1)) (< (forward-line (- n 1)) 0))
-        (goto-char (point-min))
-        (goto-char (line-end-position)))))
+  (if (and (equal? this-command 'move-end-of-line) (simple--visual-line-p))
+      (apply end-of-visual-line args)
+      (let ((n (simple--arg args)))
+        (if (and (not (= n 1)) (< (forward-line (- n 1)) 0))
+            (goto-char (point-min))
+            (goto-char (line-end-position))))))
 
 (define-command (back-to-indentation . args)
   "Move point to the first non-whitespace character on this line.
@@ -1077,18 +1185,21 @@ ARGS is optionally the start and the end."
   "Kill the rest of the line; if there are no nonblanks there, kill through the newline.
 With an argument N, kill that many lines from point; a negative N kills backward,
 and 0 kills the text before point on the line.  Signal an error at the end of the buffer.
+In Visual Line mode, C-k kills the screen line (`kill-visual-line').
 ARGS is optionally the prefix argument."
-  (let ((arg (simple--raw-arg args))
-        (start (point)))
-    (if arg
-        (forward-line (prefix-numeric-value arg))
-        (begin
-          (if (eobp) (signal 'end-of-buffer '()))
-          (let ((end (line-end-position)))
-            (if (save-excursion (skip-chars-forward " \t" end) (= (point) end))
-                (forward-line 1)
-                (goto-char end)))))
-    (simple--kill start (point))))
+  (if (and (equal? this-command 'kill-line) (simple--visual-line-p))
+      (apply kill-visual-line args)
+      (let ((arg (simple--raw-arg args))
+            (start (point)))
+        (if arg
+            (forward-line (prefix-numeric-value arg))
+            (begin
+              (if (eobp) (signal 'end-of-buffer '()))
+              (let ((end (line-end-position)))
+                (if (save-excursion (skip-chars-forward " \t" end) (= (point) end))
+                    (forward-line 1)
+                    (goto-char end)))))
+        (simple--kill start (point)))))
 
 (define (simple--marker position from to)
   "Return where POSITION is after the text from FROM to TO was deleted."

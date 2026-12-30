@@ -346,7 +346,10 @@ impl FrameBuilder {
     ) -> Result<(), String> {
         let key = (editor.selected_frame(), editor.selected_window());
         let height = self.screens.heights.get(&key).copied().unwrap_or(20).max(1);
-        let display = self.screens.display.for_buffer(editor.current_buffer());
+        let display = self
+            .screens
+            .display
+            .for_window(editor, editor.current_buffer());
         let width = if display.truncate_lines {
             usize::MAX / 2
         } else {
@@ -386,6 +389,7 @@ impl FrameBuilder {
             truncate_lines,
             selective_display,
             whitespace: false,
+            word_wrap: false,
         };
     }
 
@@ -595,11 +599,7 @@ fn screen_rows(
     let buffer = editor.get_buffer(name).expect("window buffer");
     let text_rows = screens.heights.get(&key).copied().unwrap_or(20);
     let cols = screens.widths.get(&key).copied().unwrap_or(80).max(1);
-    let display = Display {
-        whitespace: editor.global_mode("whitespace")
-            || buffer.minor_modes().iter().any(|m| m == "whitespace"),
-        ..screens.display.for_buffer(buffer)
-    };
+    let display = screens.display.for_window(editor, buffer);
     // 切る設定なら, 行は折り返さず, 横にずらした桁 (`window-hscroll`) から出す
     let (wrap_width, left) = if display.truncate_lines {
         (usize::MAX / 2, editor.window_hscroll(id))

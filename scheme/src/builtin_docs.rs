@@ -304,6 +304,7 @@ LAZY true: the text is read-only after the first change of its line (the change 
     ("url-hexify-string", "Return STRING with the characters that are not safe in a URL written as %XX.\n\n(url-hexify-string STRING)"),
     ("url-retrieve-internal", "Fetch URL (http, https or file) with the curl PROGRAM and return (URL CONTENT-TYPE BODY).\n\n(url-retrieve-internal URL PROGRAM)"),
     ("verify-visited-file-modtime", "Return t if last mod time of BUF's visited file matches what BUF records.\n\n(verify-visited-file-modtime)\n\nUnlike Emacs, the argument BUF is not supported."),
+    ("visual-row-starts", "Return the positions where the screen lines of the current line start, in a window of WIDTH columns.\n\n(visual-row-starts WIDTH)"),
     ("where-is-internal", "Return list of keys that invoke DEFINITION.\n\n(where-is-internal definition [keymap] [firstonly] [noindirect])\n\nUnlike Emacs, the argument NO-REMAP is not supported."),
     ("window-balance", "Make all the windows of the frame the same size.\n\n(window-balance)"),
     ("window-body-height", "Return the height of WINDOW's text area.\n\n(window-body-height)\n\nUnlike Emacs, the arguments WINDOW, PIXELWISE are not supported."),

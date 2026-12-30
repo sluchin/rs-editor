@@ -2,6 +2,7 @@
 //! 窓の幅で折り返した画面の行 (マス) にします. 端末 (TUI) と画面のアプリで共通です.
 
 use crate::buffer::{Buffer, TAB_WIDTH};
+use crate::editor::Editor;
 use crate::highlight::TokenKind;
 use crate::scheme::builtins::char_width;
 
@@ -14,6 +15,8 @@ pub struct Display {
     pub selective_display: Option<usize>,
     /// 真なら, 空白, タブ, 改行に印を付ける (`whitespace-mode`. 窓のバッファごと).
     pub whitespace: bool,
+    /// 真なら, 語の切れ目で折り返す (`visual-line-mode`).
+    pub word_wrap: bool,
 }
 
 /// バッファだけの出し方の設定 (Emacs のバッファローカルな `truncate-lines` と `selective-display`).
@@ -34,6 +37,22 @@ impl Display {
             truncate_lines: local.truncate_lines.unwrap_or(self.truncate_lines),
             selective_display: local.selective_display.unwrap_or(self.selective_display),
             ..self
+        }
+    }
+
+    /// `buffer` を出す窓の設定: バッファだけの設定と, `whitespace-mode`, `visual-line-mode` を合わせる.
+    /// `visual-line-mode` では, 行を切らずに折り返す.
+    pub fn for_window(self, editor: &Editor, buffer: &Buffer) -> Display {
+        let mode = |name: &str| {
+            editor.global_mode(name) || buffer.minor_modes().iter().any(|m| m == name)
+        };
+        let local = self.for_buffer(buffer);
+        let word_wrap = mode("visual-line");
+        Display {
+            whitespace: mode("whitespace"),
+            word_wrap,
+            truncate_lines: local.truncate_lines && !word_wrap,
+            ..local
         }
     }
 }
@@ -62,18 +81,54 @@ fn cells_of(c: char, column: usize) -> Vec<char> {
     vec![c]
 }
 
-/// 行を, 窓の幅で折り返したマスの行にします.
-fn wrap(line: &str, width: usize) -> Vec<Vec<char>> {
-    let mut rows: Vec<Vec<char>> = vec![Vec::new()];
-    let mut column = 0;
-    for c in line.chars() {
-        let cells = cells_of(c, column);
-        column += cells.len();
+/// 行を窓の幅で折り返すときの, 2 行目以降の始めの文字の位置を返します.
+///
+/// `word` なら, 語の切れ目 (空白とタブの後) で折り返し, 切れ目の無い長い語は文字で折り返します.
+pub fn wrap_starts(line: &str, width: usize, word: bool) -> Vec<usize> {
+    let mut starts = Vec::new();
+    // 今の画面の行の始めの文字, 使ったマス, 最後の空白の次の文字
+    let (mut start, mut used, mut column, mut space) = (0, 0, 0, 0);
+    let mut counts = Vec::new();
+    for (i, c) in line.chars().enumerate() {
+        let count = cells_of(c, column).len();
+        counts.push(count);
+        column += count;
         // 幅を越えるなら次の行へ (幅の広い文字を割らない)
-        if rows.last().unwrap().len() + cells.len() > width {
+        while used + count > width && used > 0 {
+            start = if word && space > start { space } else { i };
+            starts.push(start);
+            used = counts[start..i].iter().sum();
+        }
+        used += count;
+        if c == ' ' || c == '\t' {
+            space = i + 1;
+        }
+    }
+    starts
+}
+
+/// 行を, 窓の幅で折り返したマスの行にします.
+fn wrap(line: &str, width: usize, word: bool) -> Vec<Vec<char>> {
+    wrap_values_of(line, width, word, |_, cells| cells.to_vec())
+}
+
+/// [`wrap`] と同じに折り返して, 文字ごとに `cells` (文字の位置と, その文字のマス) が返すマスを並べます.
+fn wrap_values_of<T>(
+    line: &str,
+    width: usize,
+    word: bool,
+    cells: impl Fn(usize, &[char]) -> Vec<T>,
+) -> Vec<Vec<T>> {
+    let mut starts = wrap_starts(line, width, word).into_iter().peekable();
+    let mut rows: Vec<Vec<T>> = vec![Vec::new()];
+    let mut column = 0;
+    for (i, c) in line.chars().enumerate() {
+        if starts.next_if_eq(&i).is_some() {
             rows.push(Vec::new());
         }
-        rows.last_mut().unwrap().extend(cells);
+        let shown = cells_of(c, column);
+        column += shown.len();
+        rows.last_mut().unwrap().extend(cells(i, &shown));
     }
     rows
 }
@@ -83,16 +138,18 @@ fn wrap(line: &str, width: usize) -> Vec<Vec<char>> {
 fn mark_whitespace(
     line: &str,
     width: usize,
+    word: bool,
     rows: &mut [Vec<char>],
     newline: bool,
 ) -> Vec<(usize, usize)> {
     let trailing = line.trim_end_matches([' ', '\t']).chars().count();
     let mut marked = Vec::new();
+    let mut starts = wrap_starts(line, width, word).into_iter().peekable();
     let (mut row, mut x, mut column) = (0, 0, 0);
     for (i, c) in line.chars().enumerate() {
         let count = cells_of(c, column).len();
         column += count;
-        if x + count > width {
+        if starts.next_if_eq(&i).is_some() {
             row += 1;
             x = 0;
         }
@@ -111,23 +168,18 @@ fn mark_whitespace(
 }
 
 /// `wrap` と同じに折り返して, マスごとに, 文字の位置 `value` で決まる値を返します (幅の広い文字の 2 マスは, 同じ値).
-fn wrap_values<T: Copy>(line: &str, width: usize, value: impl Fn(usize) -> T) -> Vec<Vec<T>> {
-    let mut rows: Vec<Vec<T>> = vec![Vec::new()];
-    let mut column = 0;
-    for (i, c) in line.chars().enumerate() {
-        let cells = cells_of(c, column);
-        column += cells.len();
-        if rows.last().unwrap().len() + cells.len() > width {
-            rows.push(Vec::new());
-        }
-        rows.last_mut().unwrap().extend(vec![value(i); cells.len()]);
-    }
-    rows
+fn wrap_values<T: Copy>(
+    line: &str,
+    width: usize,
+    word: bool,
+    value: impl Fn(usize) -> T,
+) -> Vec<Vec<T>> {
+    wrap_values_of(line, width, word, |i, cells| vec![value(i); cells.len()])
 }
 
 /// `wrap` と同じに折り返して, マスごとに, 強調する範囲 (文字の位置) の中かを返します.
-fn wrap_marks(line: &str, width: usize, spans: &[(usize, usize)]) -> Vec<Vec<bool>> {
-    wrap_values(line, width, |i| {
+fn wrap_marks(line: &str, width: usize, word: bool, spans: &[(usize, usize)]) -> Vec<Vec<bool>> {
+    wrap_values(line, width, word, |i| {
         spans.iter().any(|&(from, to)| from <= i && i < to)
     })
 }
@@ -136,9 +188,10 @@ fn wrap_marks(line: &str, width: usize, spans: &[(usize, usize)]) -> Vec<Vec<boo
 fn wrap_tokens(
     line: &str,
     width: usize,
+    word: bool,
     spans: &[(usize, usize, TokenKind)],
 ) -> Vec<Vec<Option<TokenKind>>> {
-    wrap_values(line, width, |i| {
+    wrap_values(line, width, word, |i| {
         spans
             .iter()
             .find(|&&(from, to, _)| from <= i && i < to)
@@ -186,7 +239,7 @@ pub fn rows_for(line: &str, width: usize, display: Display) -> Vec<Vec<char>> {
     if hidden(line, display) {
         return Vec::new();
     }
-    let mut rows = wrap(line, width);
+    let mut rows = wrap(line, width, display.word_wrap);
     if display.truncate_lines {
         rows.truncate(1);
     }
@@ -305,16 +358,26 @@ pub fn visual_start(buffer: &Buffer, mut line: usize) -> usize {
 }
 
 /// カーソルの, 行の中の画面の位置 (折り返した行の番号と, 桁). 幅の広い文字を割らずに折り返すので, 桁の数からは決まらない.
-/// `line` は, 画面の 1 行で, カーソルの前までの文字だけを使う.
-pub fn cursor_cell(line: &VisualLine, width: usize) -> (usize, usize) {
-    let before: String = line.text.chars().take(line.cursor.unwrap_or(0)).collect();
-    let rows = wrap(&before, width);
-    let last = rows.last().map_or(0, Vec::len);
+/// `line` は, 画面の 1 行.
+pub fn cursor_cell(line: &VisualLine, width: usize, word: bool) -> (usize, usize) {
+    let cursor = line.cursor.unwrap_or(0);
+    // 語の切れ目は, カーソルより後ろの文字でも変わるので, 行の全体で決める
+    let starts = wrap_starts(&line.text, width, word);
+    let row = starts.iter().filter(|&&start| start <= cursor).count();
+    let start = if row == 0 { 0 } else { starts[row - 1] };
+    let (mut column, mut x) = (0, 0);
+    for (i, c) in line.text.chars().take(cursor).enumerate() {
+        let count = cells_of(c, column).len();
+        column += count;
+        if i >= start {
+            x += count;
+        }
+    }
     // ちょうど行の幅まで来たら, 次の行の始め
-    if last >= width {
-        (rows.len(), 0)
+    if x >= width {
+        (row + 1, 0)
     } else {
-        (rows.len() - 1, last)
+        (row, x)
     }
 }
 
@@ -390,7 +453,7 @@ pub fn place_top(
     let point_visual = visual_line(buffer, point_start);
     // カーソルの行が見えるように, 一番上の行を直す
     let mut top = visual_start(buffer, top.min(point_start));
-    let (in_line, _) = cursor_cell(&point_visual, wrap_width);
+    let (in_line, _) = cursor_cell(&point_visual, wrap_width, display.word_wrap);
     let fits = |top: usize| -> bool {
         let mut above = 0;
         let mut line = top;
@@ -426,7 +489,9 @@ pub fn window_rows(
     display: Display,
 ) -> WindowRows {
     let point_start = visual_start(buffer, buffer.line_of_position(buffer.point()));
-    let (in_cursor_row, cursor_col) = cursor_cell(&visual_line(buffer, point_start), wrap_width);
+    let word = display.word_wrap;
+    let (in_cursor_row, cursor_col) =
+        cursor_cell(&visual_line(buffer, point_start), wrap_width, word);
     let mut rows = Vec::new();
     let mut cursor = None;
     let mut line = top;
@@ -444,21 +509,21 @@ pub fn window_rows(
                 .map(|&(from, to)| (from - start, to - start))
                 .collect::<Vec<_>>()
         };
-        let positions = wrap_values(text, wrap_width, |i| visual.positions[i]);
+        let positions = wrap_values(text, wrap_width, word, |i| visual.positions[i]);
         let (faces, marks, tokens) = if visual.changed {
             (Vec::new(), Vec::new(), Vec::new())
         } else {
             let spans = buffer.highlighted_spans(line);
             (
-                wrap_values(text, wrap_width, |i| face_bits(&spans, i)),
-                wrap_marks(text, wrap_width, &wrong()),
-                wrap_tokens(text, wrap_width, &buffer.line_token_spans(line)),
+                wrap_values(text, wrap_width, word, |i| face_bits(&spans, i)),
+                wrap_marks(text, wrap_width, word, &wrong()),
+                wrap_tokens(text, wrap_width, word, &buffer.line_token_spans(line)),
             )
         };
         let mut cell_rows = rows_for(text, wrap_width, display);
         let trailing = if display.whitespace && !cell_rows.is_empty() {
             let newline = visual.next < buffer.line_count();
-            mark_whitespace(text, wrap_width, &mut cell_rows, newline)
+            mark_whitespace(text, wrap_width, word, &mut cell_rows, newline)
         } else {
             Vec::new()
         };
