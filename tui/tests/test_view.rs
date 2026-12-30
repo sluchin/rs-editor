@@ -203,3 +203,30 @@ fn test_visual_line_mode_wraps_at_words_and_moves_by_screen_lines() {
     fx.press("C-p C-a C-k");
     assert_eq!(fx.text(), "alpha bravo delta\nabcdefghijklmnop");
 }
+
+#[test]
+fn test_display_settings_of_one_buffer() {
+    let fx = common::Fixture::new();
+    let eval = |code: &str| fx.app.eval(code).unwrap();
+    for (setting, value, shown) in [
+        ("truncate-lines", "#t", "#t"),
+        ("selective-display", "2", "2"),
+        ("selective-display", "#f", "#f"),
+    ] {
+        eval(&format!("(set-buffer-display-setting '{setting} {value})"));
+        assert_eq!(
+            eval(&format!("(buffer-display-setting '{setting} 7)")),
+            shown
+        );
+    }
+    // このバッファに値がある設定は, `set!` がその値を変える
+    eval("(set! truncate-lines #f)");
+    assert_eq!(eval("(buffer-display-setting 'truncate-lines 7)"), "#f");
+    for code in [
+        "(buffer-display-setting 'other 1)",
+        "(set-buffer-display-setting 'other 1)",
+        "(visual-row-starts 0)",
+    ] {
+        assert!(fx.app.eval(code).is_err(), "{code}");
+    }
+}

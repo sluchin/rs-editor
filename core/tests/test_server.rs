@@ -391,3 +391,43 @@ fn test_spawn_daemon_waits_until_the_server_answers() {
     let error = spawn_daemon(&program, &[], name).unwrap_err();
     assert!(error.contains("already running"), "{error}");
 }
+
+/// 画面の要る操作が無いことを確かめる偽物.
+struct NoUi;
+
+impl rseditor_core::scheme::host::Host for NoUi {
+    fn call(
+        &self,
+        op: &str,
+        _args: Vec<rseditor_core::scheme::value::Value>,
+    ) -> Result<rseditor_core::scheme::value::Value, rseditor_core::error::Error> {
+        Err(format!("ui: {op}").into())
+    }
+}
+
+#[test]
+fn test_background_work_wakes_the_editor() {
+    use rseditor_core::scheme::editor_host::EditorHost;
+    use rseditor_core::scheme::value::Value;
+    let woken = Arc::new(AtomicUsize::new(0));
+    let count = woken.clone();
+    let mut editor = rseditor_core::editor::Editor::new();
+    editor.server.wake = Some(Wake(Arc::new(move || {
+        count.fetch_add(1, Ordering::SeqCst);
+    })));
+    let host = EditorHost::new(editor, NoUi);
+    let set = |flag| {
+        rseditor_core::scheme::host::Host::call(
+            &host,
+            "set-background-work",
+            vec![Value::Boolean(flag)],
+        )
+        .unwrap();
+    };
+    set(true);
+    assert!(host.editor().background_work);
+    assert_eq!(woken.load(Ordering::SeqCst), 1);
+    set(false);
+    assert!(!host.editor().background_work);
+    assert_eq!(woken.load(Ordering::SeqCst), 1);
+}

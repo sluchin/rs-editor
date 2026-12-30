@@ -276,3 +276,17 @@ fn test_face_names_of_set_link_faces() {
     assert_eq!(class("term-pink"), None);
     assert_eq!(class("pink"), None);
 }
+
+#[test]
+fn test_bright_backgrounds_and_unknown_colors() {
+    let mut term = Terminal::new(2, 10);
+    // 知らない飾りは無視し, 知らない色の指定は色を解く
+    term.feed("\x1b[101;5ma\x1b[31m\x1b[38;9mb");
+    let (text, _) = term.screen();
+    let classes: Vec<_> = text
+        .spans
+        .iter()
+        .map(|span| span.kind.css_class().into_owned())
+        .collect();
+    assert_eq!(classes, ["term term-bg-9"]);
+}

@@ -689,3 +689,36 @@ fn test_display_settings_are_local_to_the_buffer() {
         "(1 1)"
     );
 }
+
+#[test]
+fn test_terminal_reverse_and_underline_are_drawn() {
+    use rseditor_core::highlight::{Span, TermStyle, TokenKind};
+    let mut editor = Editor::new();
+    editor.current_buffer_mut().insert("abc");
+    let span = |start, reverse, underline| Span {
+        start,
+        end: start + 1,
+        kind: TokenKind::Term(TermStyle {
+            reverse,
+            underline,
+            ..TermStyle::default()
+        }),
+    };
+    editor
+        .current_buffer_mut()
+        .set_faces(0, vec![span(0, true, false), span(1, false, true)]);
+    let frame = render_with(
+        &editor,
+        &mut BTreeMap::new(),
+        6,
+        10,
+        "",
+        None,
+        Display::default(),
+    );
+    let styles: Vec<_> = frame.cells[0][..3]
+        .iter()
+        .map(|cell| (cell.reverse, cell.underline))
+        .collect();
+    assert_eq!(styles, [(true, false), (false, true), (false, false)]);
+}
