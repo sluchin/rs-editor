@@ -149,7 +149,7 @@ fn test_bad_arguments_and_odd_markup() {
         ("(shr--render \"\" \"\" 70 0 '((1 2)))", "(INDEX STRING)"),
     ] {
         let result = commands.eval(code);
-        let shown = result.map_or_else(|e| e.to_string(), |v| v);
+        let shown = result.unwrap_or_else(|e| e.to_string());
         assert!(shown.contains(error), "{code}: {shown}");
     }
 }
