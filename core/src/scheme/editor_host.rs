@@ -1377,6 +1377,16 @@ impl<U: Host> EditorHost<U> {
                 ed.processes.run(&buffer, directory, line, wake)?;
                 return Ok(Some(Value::Nil));
             }
+            "set-background-work" => {
+                ed.background_work = args.first().is_some_and(Value::is_true);
+                // 画面のアプリは, 知らせを受けると, `shell-tick` を呼ぶ
+                if let (true, Some(crate::server::Wake(wake))) =
+                    (ed.background_work, ed.server.wake.clone())
+                {
+                    wake();
+                }
+                return Ok(Some(Value::Nil));
+            }
             "eshell--mark" => {
                 let mark = ed.processes.input_mark(ed.current_buffer_name());
                 let value = mark.map_or(Value::Boolean(false), |m| Value::Number(m as f64));

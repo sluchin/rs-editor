@@ -92,6 +92,8 @@ pub struct Editor {
     pub server: ServerState,
     /// `M-x shell` のシェル.
     pub processes: ProcessState,
+    /// 入力の合間に進める仕事 (裏で動く `grep`) があるか. ターミナルは, ある間は短く待つ.
+    pub background_work: bool,
     /// `M-x agent-shell` のエージェント.
     pub acp: AcpState,
     /// フレーム (Lisp の `frame--publish`. 知らせを受けるまでは空で, 始めのフレームだけがある).
@@ -171,6 +173,7 @@ impl Editor {
             spelling: SpellTable::default(),
             server: ServerState::default(),
             processes: ProcessState::default(),
+            background_work: false,
             acp: AcpState::default(),
             global_modes: BTreeSet::from(
                 [

@@ -320,6 +320,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("eshell--mark", &[], 0),
     ("eshell--set-mark", &[Kind::Number], 1),
     ("eshell--start", &[Kind::Text, Kind::Text], 2),
+    ("set-background-work", &[Kind::Any], 1),
     ("shell--start", &[Kind::Text, Kind::Text], 2),
     ("acp--start-agent", &[Kind::Text, Kind::Text, Kind::Text], 3),
     ("acp--prompt", &[Kind::Text], 1),

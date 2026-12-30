@@ -257,7 +257,7 @@ fn test_lisp_key_bindings_and_eval() {
     // eval-expression
     fx.feed("( + SPC 1 SPC 2 ) RET");
     fx.press("M-:");
-    assert_eq!(fx.app.message(), "3");
+    assert_eq!(fx.app.message(), "3 (#o3, #x3, ?\\C-c)");
     // M-x の履歴を, 直して動かす
     fx.press("a");
     fx.feed("b a c k w a r d - c h a r RET");
@@ -904,7 +904,7 @@ fn test_scratch_evaluates_with_c_j_and_c_m_x() {
     fx.press("C-j");
     assert_eq!(fx.text(), "(+ 1 2)\n3\n");
     fx.press("M-< C-M-x");
-    assert_eq!(fx.app.message(), "3");
+    assert_eq!(fx.app.message(), "3 (#o3, #x3, ?\\C-c)");
     // ほかのモードの C-j は, 改行
     fx.feed("f o o RET");
     fx.press("C-x b");
@@ -971,7 +971,7 @@ fn test_compile_and_next_error() {
         .unwrap();
     fx.feed("c o m p i l e RET");
     fx.press("M-x");
-    assert_eq!(fx.app.message(), "Compilation finished");
+    wait_for_compilation(&fx);
     assert!(fx
         .app
         .eval("(with-current-buffer \"*compilation*\" (buffer-string))")
@@ -987,7 +987,17 @@ fn test_compile_and_next_error() {
     );
     // *compilation* の中の g は, もう一度動かす
     fx.press("C-x o g");
-    assert_eq!(fx.app.message(), "Compilation finished");
+    wait_for_compilation(&fx);
+}
+
+/// 裏で動くコンパイルが終わるまで待つ.
+fn wait_for_compilation(fx: &Fixture) {
+    let start = std::time::Instant::now();
+    while fx.app.message() != "Compilation finished" {
+        fx.app.eval("(shell-tick)").unwrap();
+        assert!(start.elapsed().as_secs() < 20, "{}", fx.app.message());
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
 }
 
 #[test]

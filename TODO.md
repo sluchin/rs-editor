@@ -437,8 +437,7 @@
 - [x] `electric-pair-mode` (`(` `[` `{` `"` の対を入れ、閉じる文字は越える。選んだ範囲を囲むことは無い)、`electric-indent-mode` (既定で有効)、`show-paren-mode` (既定で有効) の設定。
 - [x] `prog-mode`。
 - [x] `compile`、`recompile` (`lisp/compile.scm`)。`*compilation*` (compilation-mode) の中の `RET`、`C-c C-c`、`C-o`、`n`、`p`、`M-n`、`M-p`、
-      `TAB`、`S-TAB`、`M-{`、`M-}`、`g`、`q`。`next-error` も、その結果をたどる。違い: コマンドは、終わるまで待つ (Emacs は裏で動かす。
-      `kill-compilation` は、止めるものが無いことを知らせるだけ)。見つけるメッセージは、GNU の形 (`FILE:LINE:COL:`) と Python の形 (`File "FILE", line LINE`) だけ。
+      `TAB`、`S-TAB`、`M-{`、`M-}`、`g`、`q`。`next-error` も、その結果をたどる。キーと M-x で呼んだ `compile` と `grep` は、Emacs と同じく裏で動かし、`C-c C-k` (kill-compilation) で止める。違い: Lisp から呼ぶと終わるまで待ち、同時に動かすのは 1 つずつ (`grep` は、ファイルの一覧を作る間は待つ)。見つけるメッセージは、GNU の形 (`FILE:LINE:COL:`) と Python の形 (`File "FILE", line LINE`) だけ。
 - [x] `C-x p ...` (project. `lisp/project.scm`): `f`、`F`、`b`、`d`、`D`、`c`、`k`、`p`、`g`、`G`、`!`、`&`。根は `.git` か `.hg` のある所。
       ファイルの一覧は、Git なら `git ls-files` (.gitignore のファイルは除く)、そうでなければ根の下の全て。
       違い: `s`、`e`、`v`、`r`、`x`、`o`、`C-b` は無い。`C-x p p` のメニューは `f`、`g`、`d`、`D`、`b`、`c`。

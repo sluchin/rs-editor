@@ -144,11 +144,12 @@ IGNORED is the exit status."
                   (case (major-mode-name)
                     ((eshell-mode) (apply eshell--insert-output (cddr entry)))
                     ((term-mode) (apply term--insert-output (cddr entry)))
+                    ((compilation-mode) (apply compilation--insert-output (cddr entry)))
                     (else (apply shell--insert-output (cdr entry))))))
               pending)
     ;; ウィンドウの大きさが変わっていれば, 端末の大きさを合わせる
     (when (term--running-p) (term--fit))
-    (length pending)))
+    (+ (length pending) (grep--tick))))
 
 (define (shell--setup-keys)
   (for-each (lambda (binding) (local-set-key (car binding) (cadr binding)))

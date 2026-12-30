@@ -221,6 +221,7 @@ LAZY true: the text is read-only after the first change of its line (the change 
     ("server--next-event", "Return the next event of the server and forget it, or #f if there is none.\nIt is (ID DIR FILES EVALS CREATE NOWAIT TTY) for a request of the client ID, where each of FILES\nis (NAME LINE COLUMN), and (ID) when the client is gone.\n\n(server--next-event)"),
     ("server--send", "Send TEXT to the client ID of the server, after WORD: -print or -error.\n\n(server--send ID WORD TEXT)"),
     ("set", "Set the value of the variable SYMBOL to VALUE, and return VALUE.\n\n(set SYMBOL VALUE)"),
+    ("set-background-work", "With FLAG true, say that there is work to go on with between the inputs: the editor then calls\n`shell-tick' again soon.  With FLAG false, there is none.\n\n(set-background-work FLAG)"),
     ("set-buffer-directory", "Set the default directory of the current buffer.\n\n(set-buffer-directory DIRECTORY)"),
     ("set-buffer-display-setting", "Give the display setting NAME (`truncate-lines' or `selective-display') the VALUE in the current\nbuffer only.\n\n(set-buffer-display-setting NAME VALUE)"),
     ("set-buffer-minor-mode", "Turn the minor mode NAME on (VALUE true) or off (VALUE false) in the current buffer only.\nThe screen shows `visual-line', `display-line-numbers' and `hl-line'.\n\n(set-buffer-minor-mode NAME VALUE)"),

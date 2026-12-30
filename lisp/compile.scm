@@ -4,7 +4,8 @@
 ;; `compile-goto-error`).
 ;; 結果のバッファ (`*grep*`, `*xref*`) は `ファイル:行:行の文字` の行を並べ, `next-error` はその行を順にたどる.
 ;; `*compilation*` は, コマンドの出力のうち, `compilation-error-regexp-alist` に合う行をたどる.
-;; コマンドは, 終わるまで待つ (Emacs は, 裏で動かす).
+;; キーと M-x で呼んだ `compile` と `grep` は, 裏で動かす (Emacs と同じ). Lisp から呼んだときと, バッチモードでは,
+;; 終わるまで待つ.
 
 (define next-error-last-buffer #f
   "The name of the buffer `next-error' reads the locations from, or #f.")
@@ -288,6 +289,43 @@ ARGS is ignored."
 (define (compile--directory-name dir)
   (if (string-suffix? "/" dir) dir (string-append dir "/")))
 
+(define (compile--background-p)
+  "Return #t if the running command was called from a key or M-x, so that it goes on in the background."
+  (and (not noninteractive)
+       (member this-command '(compile recompile project-compile grep rgrep lgrep zrgrep find-grep grep-again))
+       #t))
+
+;; 裏で動かしているコンパイル: (始めた時刻 一覧のバッファの始め ディレクトリ). 無ければ #f
+(define compile--job #f)
+
+(define (compile--finish code started)
+  "Write the last line of the current buffer: the command ended with CODE, started at the time STARTED."
+  (let ((status (if (equal? code 0) "finished" (format "exited abnormally with code %d" code))))
+    (goto-char (point-max))
+    (if (not (bolp)) (insert "\n"))
+    (insert (format "\nCompilation %s at %s, duration %s\n"
+                    status (format-time-string "%a %b %e %H:%M:%S")
+                    (compile--duration (- (current-time) started))))
+    (message "Compilation %s" status)))
+
+(define (compilation--insert-output text exited code)
+  "Append TEXT, output of the compilation running in the background, to the current buffer.
+EXITED means that the command has ended with the exit status CODE."
+  (when compile--job
+    (let ((started (car compile--job))
+          (start (cadr compile--job))
+          (directory (caddr compile--job)))
+      (set-buffer-read-only #f)
+      (save-excursion
+        (goto-char (point-max))
+        (insert text)
+        (when exited
+          (set! compile--job #f)
+          (compile--finish (or code 1) started))
+        (compile--set-source (buffer-name) directory start (point-max) 'compilation))
+      (set-buffer-modified-p #f)
+      (set-buffer-read-only #t))))
+
 (define (compilation-start command)
   "Run COMMAND in the shell and show its output in the *compilation* buffer.
 The output shows in another window; `next-error' visits the messages in it.  Return the buffer name."
@@ -295,8 +333,7 @@ The output shows in another window; `next-error' visits the messages in it.  Ret
          (directory (compile--directory-name (expand-file-name (or compilation-directory (compile--default-directory)))))
          (start-time (current-time))
          (start 1)
-         (end 1)
-         (result #f))
+         (end 1))
     (get-buffer-create name)
     (with-current-buffer name
       (set-buffer-read-only #f)
@@ -305,25 +342,26 @@ The output shows in another window; `next-error' visits the messages in it.  Ret
       (insert (format "Compilation started at %s\n\n" (format-time-string "%a %b %e %H:%M:%S")))
       (insert command "\n")
       (set! start (point))
-      (set! result (call-shell-command command #f directory))
-      (insert (cadr result))
-      (if (not (bolp)) (insert "\n"))
-      (set! end (point))
-      (let ((status (if (equal? (car result) 0)
-                        "finished"
-                        (format "exited abnormally with code %d" (car result)))))
-        (insert (format "\nCompilation %s at %s, duration %s\n"
-                        status (format-time-string "%a %b %e %H:%M:%S")
-                        (compile--duration (- (current-time) start-time))))
-        (goto-char (point-min))
-        (set-buffer-modified-p #f)
-        (set-buffer-read-only #t)
-        (compilation-mode)
-        (compile--set-source name directory start end 'compilation)
-        (set! compilation-directory directory)
-        (set! compilation-arguments (list command))
-        (display-buffer name)
-        (message "Compilation %s" status)))
+      (if (compile--background-p)
+          (begin
+            (set! compile--job (list start-time start directory))
+            ;; 入力を待つコマンドが止まらないように, 標準入力は空にする
+            (eshell--start directory (string-append "exec </dev/null\n" command))
+            (message "Compilation started"))
+          (let ((result (call-shell-command command #f directory)))
+            (set! compile--job #f)
+            (insert (cadr result))
+            (if (not (bolp)) (insert "\n"))
+            (set! end (point))
+            (compile--finish (car result) start-time)))
+      (goto-char (point-min))
+      (set-buffer-modified-p #f)
+      (set-buffer-read-only #t)
+      (compilation-mode)
+      (compile--set-source name directory start (if compile--job (point-max) end) 'compilation)
+      (set! compilation-directory directory)
+      (set! compilation-arguments (list command))
+      (display-buffer name))
     name))
 
 (define-command (compile . args)
@@ -431,7 +469,7 @@ ARGS is ignored."
               ("M-n" compilation-next-error) ("M-p" compilation-previous-error)
               ("TAB" compilation-next-error) ("S-TAB" compilation-previous-error)
               ("M-{" compilation-previous-file) ("M-}" compilation-next-file)
-              ("g" recompile) ("q" quit-window)
+              ("C-c C-k" kill-compilation) ("g" recompile) ("q" quit-window)
               ("SPC" scroll-up-command) ("DEL" scroll-down-command)
               ("<" beginning-of-buffer) (">" end-of-buffer))))
 
@@ -552,50 +590,85 @@ INTERRUPTED is true if the search was stopped."
                      (grep--glob-match globs (file-name-nondirectory file)))))
             files)))
 
+(define grep--job #f
+  "The search going on: (SEARCH PATTERN BATCHES DIRECTORY START COUNT), or #f.")
+
+(define (grep--end interrupted)
+  "End the search going on; INTERRUPTED is true if it was stopped."
+  (let ((directory (list-ref grep--job 3))
+        (count (list-ref grep--job 5)))
+    (set! grep--job #f)
+    (set-background-work #f)
+    (grep--finish directory count interrupted)
+    (message "Grep %s with %s found"
+             (if interrupted "interrupted" "finished") (grep--match-text count))))
+
+(define (grep--step)
+  "Search the next batch of files of the search going on, or end it."
+  (let ((search (car grep--job))
+        (pattern (cadr grep--job))
+        (batches (caddr grep--job))
+        (directory (list-ref grep--job 3))
+        (start (list-ref grep--job 4))
+        (count (list-ref grep--job 5)))
+    (if (null? batches)
+        (grep--end #f)
+        (let ((hits (map (lambda (hit)
+                           (list (substring (car hit) (string-length directory) (string-length (car hit)))
+                                 (cadr hit)
+                                 (caddr hit)))
+                         (search pattern (car batches)))))
+          (set! grep--job (list search pattern (cdr batches) directory start (+ count (length hits))))
+          (unless (null? hits)
+            (compile--set-source "*grep*" directory start (grep--append hits)))
+          (when (null? (cdr batches))
+            (grep--end #f))))))
+
+(define (grep--tick)
+  "Go on with the search in the background for a moment.  Return 1 if there was one, else 0."
+  (if (not grep--job)
+      0
+      (let ((until (+ (current-time) 0.03)))
+        (let loop ()
+          (grep--step)
+          (when (and grep--job (< (current-time) until))
+            (loop)))
+        (when grep--job (set-background-work #t))
+        1)))
+
 (define (grep--run pattern dir glob recursive . rest)
   "Search for PATTERN in the files matching GLOB in DIR (and below, if RECURSIVE), and show them in *grep*.
 The optional KIND is grep (the default), zgrep (also search inside the .gz files) or find (the header shows find's command line).
-The matches are shown as the search goes on; C-g stops it.
+The matches are shown as the search goes on.  Called from a key or M-x, the search goes on in the
+background and \\[kill-compilation] stops it; else C-g stops it.
 REST is optionally the kind of the search, `grep' by default."
   (let* ((directory (let ((expanded (expand-file-name dir)))
                       (if (string-suffix? "/" expanded) expanded (string-append expanded "/"))))
          (files (grep--select (grep--files directory) directory glob recursive))
          (kind (if (pair? rest) (car rest) 'grep))
          (search (if (eq? kind 'zgrep) rust-zgrep rust-grep))
-         (start #f)
-         (end #f)
-         (count 0)
-         (interrupted #f))
+         (start #f))
     (set! grep--last (list pattern dir glob recursive kind))
     (grep--begin directory pattern kind)
     (with-current-buffer "*grep*" (set! start (point-max)))
-    (set! end start)
-    (compile--set-source "*grep*" directory start end)
-    (let loop ((batches (grep--batches files grep--batch-size)))
-      (unless (or (null? batches) interrupted)
-        (let ((hits (map (lambda (hit)
-                           (list (substring (car hit) (string-length directory) (string-length (car hit)))
-                                 (cadr hit)
-                                 (caddr hit)))
-                         (search pattern (car batches)))))
-          (set! count (+ count (length hits)))
-          (unless (null? hits)
-            (set! end (grep--append hits))
-            (compile--set-source "*grep*" directory start end))
-          (when (pair? (cdr batches))
+    (compile--set-source "*grep*" directory start start)
+    (set! grep--job (list search pattern (grep--batches files grep--batch-size) directory start 0))
+    (if (compile--background-p)
+        (set-background-work #t)
+        (let loop ()
+          (grep--step)
+          (when grep--job
             (redisplay)
-            (when (quit-requested-p) (set! interrupted #t)))
-          (loop (cdr batches)))))
-    (grep--finish directory count interrupted)
-    (message "Grep %s with %s found"
-             (if interrupted "interrupted" "finished") (grep--match-text count))
+            (if (quit-requested-p) (grep--end #t))
+            (when grep--job (loop)))))
     #f))
 
 (define-command (kill-compilation . args)
   "Stop the running search or compilation.
-A search of `grep' and the others runs inside the command, so C-g stops it; this reports that none is running.
 ARGS is ignored."
-  (error "The *grep* process is not running"))
+  (cond (grep--job (grep--end #t))
+        (compile--job (with-current-buffer "*compilation*" (shell--send (char-to-string 3))))
+        (else (error "The *grep* process is not running"))))
 
 (define-command (grep . args)
   "Search the files below a directory for lines that match a regexp.
