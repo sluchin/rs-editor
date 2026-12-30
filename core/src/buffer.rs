@@ -122,6 +122,8 @@ pub struct Buffer {
     highlights: Vec<Highlight>,
     /// isearch の今の一致の範囲 (文字の位置). 強調の番号は, `highlights` の次.
     current_match: Option<(usize, usize)>,
+    /// 本文に重ねて出す画像 (決めたときの本文の版と, (始まりの位置, 行の数, ファイル)).
+    images: (u64, Vec<(usize, usize, String)>),
     /// 絞り込んだ範囲 (Emacs の `BEGV` と `ZV`. 絞り込んでいなければ `None`).
     restriction: Option<(usize, usize)>,
     /// `save-restriction` が覚えている絞り込み (解いたものは `None`. 絞り込んでいなかったときは `Some(None)`).
@@ -403,6 +405,7 @@ impl Buffer {
             deactivate_requested: false,
             highlights: Vec::new(),
             current_match: None,
+            images: (0, Vec::new()),
             restriction: None,
             saved_restrictions: Vec::new(),
             read_only: false,
@@ -663,6 +666,26 @@ impl Buffer {
             .collect();
         self.line_changes_key = key.map(|key| (self.version(), key));
         self.line_changes() != before
+    }
+
+    /// 本文に重ねて出す画像を決めます (`(始まりの位置, 行の数, ファイル)`). 本文を書き換えると, 出さなくなる.
+    pub fn set_images(&mut self, images: Vec<(usize, usize, String)>) {
+        self.images = (self.version, images);
+    }
+
+    /// 画像の, 始めの行と, 行の数と, ファイル.
+    pub fn image_lines(&self) -> Vec<(usize, usize, &str)> {
+        if self.images.0 != self.version {
+            return Vec::new();
+        }
+        self.images
+            .1
+            .iter()
+            .map(|(start, rows, file)| {
+                let line = self.text.char_to_line((*start).min(self.text.len_chars()));
+                (line, *rows, file.as_str())
+            })
+            .collect()
     }
 
     /// 最後のコミットから変わった所 (前からの順. 位置は行の始め).

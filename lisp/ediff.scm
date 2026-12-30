@@ -256,7 +256,7 @@ MERGING is non-#f when the third buffer is the merge buffer."
 (define-command (ediff-buffers3 . args)
   "Compare the buffers A, B and C side by side.  ARGS is optionally A, B and C."
   (set! ediff--buffers (ediff--read-buffers args '("Buffer A to compare: " "Buffer B to compare: "
-                                                  "Buffer C to compare: ")))
+                                                   "Buffer C to compare: ")))
   (ediff--compute)
   (ediff--setup ediff--buffers #f
                 "n: next  p: previous  ab ac ba bc ca cb: copy from one buffer to another  q: quit"
@@ -270,7 +270,7 @@ MERGING is non-#f when the third buffer is the merge buffer."
 (define-command (ediff-files3 . args)
   "Compare the files A, B and C side by side.  ARGS is optionally A, B and C."
   (apply ediff-buffers3 (ediff--read-files args '("File A to compare: " "File B to compare: "
-                                                 "File C to compare: "))))
+                                                  "File C to compare: "))))
 
 (define (ediff--combined a b)
   "Return the text of a conflict between the texts A and B."

@@ -1081,8 +1081,33 @@ msgid "The total height of the window `calc' splits off."
 msgstr ""
 
 #: lisp/calc.scm
+msgctxt "variable:calc--fractions"
+msgid "Non-#f while a quotient of integers is kept as a fraction (`calc-frac-mode')."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "variable:calc--trail"
+msgid "The values that were computed, the newest first."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc--eval"
+msgid "Return the value of EXPRESSION in the present mode."
+msgstr ""
+
+#: lisp/calc.scm
 msgctxt "function:calc--render"
 msgid "Write the stack in *Calculator*, the top at the bottom."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc--render-trail"
+msgid "Write the values of the trail in *Calc Trail*, the newest at the bottom."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc--record"
+msgid "Add VALUE to the trail, and return it."
 msgstr ""
 
 #: lisp/calc.scm
@@ -1198,6 +1223,101 @@ msgstr ""
 #: lisp/calc.scm
 msgctxt "function:calc-pi"
 msgid "Push pi on the stack."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-derivative"
+msgid "Replace the top of the stack with its derivative with respect to a variable."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-expand-formula"
+msgid "Multiply out the products and the powers of the top of the stack."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-simplify"
+msgid "Simplify the top of the stack."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-simplify-units"
+msgid "Collect the units of the top of the stack."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-convert-units"
+msgid "Convert the top of the stack to other units, read in the echo area."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-convert-temperature"
+msgid "Convert the temperature at the top of the stack to degC, degF or K."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-vector-sum"
+msgid "Add up the vector at the top of the stack."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-vector-count"
+msgid "Count the elements of the vector at the top."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-vector-mean"
+msgid "Take the mean of the vector at the top."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-vector-max"
+msgid "Take the largest number of the vector at the top."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-vector-min"
+msgid "Take the smallest number of the vector at the top."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-pack"
+msgid "Make a vector of the values at the top of the stack, two or as many as the prefix argument says."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc--elements"
+msgid "Return the elements of VECTOR, written as [a, b]; a comma inside parentheses or brackets does not split."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-unpack"
+msgid "Replace the vector at the top of the stack with its elements."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-concat"
+msgid "Join the two values at the top of the stack into one vector."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-frac-mode"
+msgid "Toggle keeping a quotient of integers as a fraction, such as 1:3."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-float"
+msgid "Turn the fraction at the top of the stack into a float."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-fraction"
+msgid "Turn the float at the top of the stack into a fraction."
+msgstr ""
+
+#: lisp/calc.scm
+msgctxt "function:calc-trail-display"
+msgid "Show the trail of the computed values in a window beside the Calculator, or close it."
 msgstr ""
 
 #: lisp/calc.scm
@@ -4034,12 +4154,12 @@ msgstr ""
 
 #: lisp/ediff.scm
 msgctxt "variable:ediff--buffers"
-msgid "The names of the two buffers being compared."
+msgid "The names of the buffers being compared: A, B and, if there is a third one, C (the merge buffer when merging)."
 msgstr ""
 
 #: lisp/ediff.scm
 msgctxt "variable:ediff--differences"
-msgid "A list of (FIRST1 COUNT1 FIRST2 COUNT2): the lines of each difference, counted from 1."
+msgid "The differences, each a list with the range (FIRST COUNT) of lines of each of `ediff--buffers'."
 msgstr ""
 
 #: lisp/ediff.scm
@@ -4053,6 +4173,16 @@ msgid "The index of the difference that follows the point of comparison while no
 msgstr ""
 
 #: lisp/ediff.scm
+msgctxt "variable:ediff--merging"
+msgid "Non-#f while merging: the third buffer is made from the other two."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "variable:ediff--names"
+msgid "The names of the buffers in the messages and the control panel."
+msgstr ""
+
+#: lisp/ediff.scm
 msgctxt "function:ediff--range"
 msgid "Return (LINE COUNT) for the range FIRST to LAST of a diff line of KIND, on the side that has no lines."
 msgstr ""
@@ -4063,13 +4193,25 @@ msgid "Return the difference that the LINE of the output of diff stands for, or 
 msgstr ""
 
 #: lisp/ediff.scm
+msgctxt "function:ediff--parse3"
+msgid ""
+"Return the differences in the OUTPUT of diff3, each as (WHICH RANGE1 RANGE2 RANGE3).\n"
+"WHICH is the number of the file that differs from the other two, or \"\" when all differ."
+msgstr ""
+
+#: lisp/ediff.scm
 msgctxt "function:ediff--text"
 msgid "Return the contents of the buffer NAME."
 msgstr ""
 
 #: lisp/ediff.scm
+msgctxt "function:ediff--run"
+msgid "Return the output of PROGRAM (diff or diff3) on the contents of the buffers NAMES."
+msgstr ""
+
+#: lisp/ediff.scm
 msgctxt "function:ediff--compute"
-msgid "Find the differences between the two buffers."
+msgid "Find the differences between the buffers."
 msgstr ""
 
 #: lisp/ediff.scm
@@ -4079,7 +4221,7 @@ msgstr ""
 
 #: lisp/ediff.scm
 msgctxt "function:ediff--select"
-msgid "Select the difference of INDEX and show it in both buffers."
+msgid "Select the difference of INDEX and show it in the buffers."
 msgstr ""
 
 #: lisp/ediff.scm
@@ -4098,8 +4240,28 @@ msgid "Return (START END) of the COUNT lines from the line LINE of the current b
 msgstr ""
 
 #: lisp/ediff.scm
+msgctxt "function:ediff--lines"
+msgid "Return the text of the RANGE (FIRST COUNT) of lines of the buffer NAME."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--replace"
+msgid "Replace the RANGE (FIRST COUNT) of lines of the buffer NAME with TEXT."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--line-count"
+msgid "Return the number of lines of TEXT, each ended by a newline."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--shift"
+msgid "Note that the merge buffer now has TEXT at the difference of INDEX."
+msgstr ""
+
+#: lisp/ediff.scm
 msgctxt "function:ediff--copy"
-msgid "Copy the current difference from the buffer of index FROM to the other one."
+msgid "Copy the current difference from the buffer of index FROM to the one of index TO."
 msgstr ""
 
 #: lisp/ediff.scm
@@ -4113,8 +4275,50 @@ msgid "Copy the current difference of the second buffer to the first one."
 msgstr ""
 
 #: lisp/ediff.scm
+msgctxt "function:ediff-copy-A-to-C"
+msgid "Copy the current difference of the first buffer to the third one."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-copy-B-to-C"
+msgid "Copy the current difference of the second buffer to the third one."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-copy-C-to-A"
+msgid "Copy the current difference of the third buffer to the first one."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-copy-C-to-B"
+msgid "Copy the current difference of the third buffer to the second one."
+msgstr ""
+
+#: lisp/ediff.scm
 msgctxt "function:ediff-quit"
-msgid "End the comparison and close the control panel."
+msgid "End the comparison and close the control panel.  After merging, show the merge buffer."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--setup"
+msgid ""
+"Show BUFFERS side by side over the control panel, with HELP in it and the KEYS bound.\n"
+"MERGING is non-#f when the third buffer is the merge buffer."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--check"
+msgid "Signal an error unless all the buffers NAMES exist."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--read-buffers"
+msgid "Return ARGS, or read a buffer name for each of PROMPTS."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--read-files"
+msgid "Return the buffers visiting the files ARGS, or those read for each of PROMPTS."
 msgstr ""
 
 #: lisp/ediff.scm
@@ -4123,8 +4327,67 @@ msgid "Compare the buffers A and B side by side.  ARGS is optionally A and B."
 msgstr ""
 
 #: lisp/ediff.scm
+msgctxt "function:ediff-buffers3"
+msgid "Compare the buffers A, B and C side by side.  ARGS is optionally A, B and C."
+msgstr ""
+
+#: lisp/ediff.scm
 msgctxt "function:ediff-files"
 msgid "Compare the files A and B side by side.  ARGS is optionally A and B."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-files3"
+msgid "Compare the files A, B and C side by side.  ARGS is optionally A, B and C."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--combined"
+msgid "Return the text of a conflict between the texts A and B."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--plan"
+msgid ""
+"Return the differences between the buffers A and B, each as (RANGE-A RANGE-B TAKE).\n"
+"TAKE is a, b or both: what goes into the merge buffer.  With the buffer ANCESTOR, a change made\n"
+"on one side only is taken from that side."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--merge"
+msgid "Merge the buffers A and B into *ediff-merge*, using the buffer ANCESTOR if it is not #f."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-merge-buffers"
+msgid ""
+"Merge the buffers A and B into a new buffer.  Each difference holds both texts until one is taken.\n"
+"ARGS is optionally A and B."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-merge-buffers-with-ancestor"
+msgid ""
+"Merge the buffers A and B, which both come from ANCESTOR, into a new buffer.\n"
+"A change made on one side only is taken from that side.  ARGS is optionally A, B and ANCESTOR."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-merge-files"
+msgid "Merge the files A and B, as `ediff-merge-buffers' does.  ARGS is optionally A and B."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-merge-files-with-ancestor"
+msgid ""
+"Merge the files A and B with their ANCESTOR, as `ediff-merge-buffers-with-ancestor' does.\n"
+"ARGS is optionally A, B and ANCESTOR."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-merge"
+msgid "Merge two files.  ARGS is optionally the files."
 msgstr ""
 
 #: lisp/ediff.scm
@@ -4795,8 +5058,28 @@ msgid "The width `eww' fills text to."
 msgstr ""
 
 #: lisp/eww.scm
+msgctxt "variable:shr-inhibit-images"
+msgid "Non-nil means `eww' shows the alternative text instead of images."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "variable:shr-image-rows"
+msgid "The number of lines `eww' keeps for each image."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "variable:shr-max-images"
+msgid "The largest number of images `eww' fetches for one page."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "variable:eww--image-files"
+msgid "An alist of the URLs of fetched images and their files."
+msgstr ""
+
+#: lisp/eww.scm
 msgctxt "variable:eww--page"
-msgid "The page shown in *eww*: (URL TITLE TEXT LINKS)."
+msgid "The page shown in *eww*, a list: URL TITLE TEXT LINKS IMAGES FIELDS FORMS SOURCE VALUES."
 msgstr ""
 
 #: lisp/eww.scm
@@ -4815,8 +5098,33 @@ msgid "Return the URL for INPUT: a URL, a file name, a host name or words to sea
 msgstr ""
 
 #: lisp/eww.scm
+msgctxt "function:eww--render"
+msgid "Return the page of URL from the HTML SOURCE, with VALUES in its fields."
+msgstr ""
+
+#: lisp/eww.scm
 msgctxt "function:eww--fetch"
-msgid "Return the page of URL: (URL TITLE TEXT LINKS)."
+msgid "Return the page of URL.  DATA is optionally what to send by POST."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--image-extension"
+msgid "Return the file extension for an image of content TYPE at URL, or #f."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--image-file"
+msgid "Return the file holding the image at URL for the page at PAGE-URL, or #f."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--show-images"
+msgid "Put the images of PAGE over the lines kept for them."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--spots"
+msgid "Return the ranges of the links and the fields of PAGE, in the order of their positions."
 msgstr ""
 
 #: lisp/eww.scm
@@ -4827,6 +5135,11 @@ msgstr ""
 #: lisp/eww.scm
 msgctxt "function:eww--visit"
 msgid "Fetch URL and show it, remembering the current page for `eww-back-url'."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--go"
+msgid "Show PAGE, remembering the current page for `eww-back-url'."
 msgstr ""
 
 #: lisp/eww.scm
@@ -4858,12 +5171,52 @@ msgstr ""
 
 #: lisp/eww.scm
 msgctxt "function:shr-next-link"
-msgid "Move to the next link."
+msgid "Move to the next link or field."
 msgstr ""
 
 #: lisp/eww.scm
 msgctxt "function:shr-previous-link"
-msgid "Move to the previous link."
+msgid "Move to the previous link or field."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--field-at-point"
+msgid "Return the index of the field at point, or #f."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--set-values"
+msgid "Give fields the values of CHANGES, a list of (INDEX STRING), and show the page again."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--toggle"
+msgid "Check or uncheck the box or the button numbered INDEX."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--choose"
+msgid "Read one of the choices of the menu numbered INDEX."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--form-data"
+msgid "Return what to send for the fields of FORM when the button numbered BUTTON is pressed."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww--submit"
+msgid "Send the form numbered FORM, pressing the button numbered BUTTON."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww-submit"
+msgid "Submit the form of the field at point."
+msgstr ""
+
+#: lisp/eww.scm
+msgctxt "function:eww-activate"
+msgid "Follow the link at point, or change or press the form field at point."
 msgstr ""
 
 #: lisp/eww.scm
@@ -12087,11 +12440,41 @@ msgid "Return true if a space is needed between the text before point and an ope
 msgstr ""
 
 #: lisp/paredit.scm
+msgctxt "function:paredit--sexps-end"
+msgid ""
+"Return the position after the COUNT S-expressions following point.\n"
+"With the raw prefix argument \\[universal-argument], COUNT is a list: all the rest of the list around point."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--wrap"
+msgid "Wrap the COUNT S-expressions after point in the delimiters OPEN and CLOSE."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--open"
+msgid "Insert the pair of delimiters OPEN and CLOSE, or wrap as the prefix argument says."
+msgstr ""
+
+#: lisp/paredit.scm
 msgctxt "function:paredit-open-round"
 msgid ""
 "Insert a balanced pair of parentheses and put point between them.\n"
-"Insert just a `(' in a string or a comment.\n"
+"With a numeric argument N, wrap the N following S-expressions; with \\[universal-argument], all the\n"
+"rest of the list.  Insert just a `(' in a string or a comment.\n"
 "ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-open-square"
+msgid ""
+"Insert a balanced pair of square brackets, like `paredit-open-round'.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--close"
+msgid "Move past the closing delimiter of the list at point, or insert CLOSER where it is not code."
 msgstr ""
 
 #: lisp/paredit.scm
@@ -12100,6 +12483,25 @@ msgid ""
 "Move past the closing parenthesis of the list at point, deleting the whitespace before it.\n"
 "Insert just a `)' in a string or a comment.\n"
 "ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-close-square"
+msgid ""
+"Move past the closing square bracket of the list at point, like `paredit-close-round'.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-close-round-and-newline"
+msgid ""
+"Move past the closing parenthesis of the list at point and start a new indented line.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--escaped-at?"
+msgid "Return true if the character at POS follows an odd number of backslashes."
 msgstr ""
 
 #: lisp/paredit.scm
@@ -12113,7 +12515,8 @@ msgstr ""
 msgctxt "function:paredit-forward-delete"
 msgid ""
 "Delete the character after point; or an empty pair as a whole.\n"
-"Do not delete a delimiter of a pair that holds something.\n"
+"Do not delete a delimiter of a pair that holds something.  An escape in a string goes as a whole.\n"
+"With a prefix argument, delete characters as `delete-char' does.\n"
 "ARGS is ignored."
 msgstr ""
 
@@ -12121,7 +12524,8 @@ msgstr ""
 msgctxt "function:paredit-backward-delete"
 msgid ""
 "Delete the character before point; or an empty pair as a whole.\n"
-"Move back over a delimiter of a pair that holds something.\n"
+"Move back over a delimiter of a pair that holds something.  An escape in a string goes as a whole.\n"
+"With a prefix argument, delete characters as `delete-char' does.\n"
 "ARGS is ignored."
 msgstr ""
 
@@ -12137,6 +12541,7 @@ msgctxt "function:paredit-kill"
 msgid ""
 "Kill a line as if with `kill-line', but respect delimiters.\n"
 "Kill the S-expressions up to the end of the line, and in a string, up to its end.\n"
+"With a prefix argument, kill lines as `kill-line' does.\n"
 "ARGS is ignored."
 msgstr ""
 
@@ -12151,37 +12556,87 @@ msgid "Return the position of the closing delimiter of the list that starts at O
 msgstr ""
 
 #: lisp/paredit.scm
+msgctxt "function:paredit--repeat"
+msgid "Call STEP as many times as the numeric prefix argument says, once without one."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--forward-slurp-once"
+msgid "Do one step of `paredit-forward-slurp-sexp'."
+msgstr ""
+
+#: lisp/paredit.scm
 msgctxt "function:paredit-forward-slurp-sexp"
 msgid ""
 "Add the S-expression after the list around point to the list: move its closing delimiter forward.\n"
+"With a numeric argument N, do it N times.\n"
 "ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--forward-barf-once"
+msgid "Do one step of `paredit-forward-barf-sexp'."
 msgstr ""
 
 #: lisp/paredit.scm
 msgctxt "function:paredit-forward-barf-sexp"
 msgid ""
 "Remove the last S-expression of the list around point from the list: move its closing delimiter back.\n"
+"With a numeric argument N, do it N times.\n"
 "ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--backward-slurp-once"
+msgid "Do one step of `paredit-backward-slurp-sexp'."
 msgstr ""
 
 #: lisp/paredit.scm
 msgctxt "function:paredit-backward-slurp-sexp"
 msgid ""
 "Add the S-expression before the list around point to the list: move its opening delimiter back.\n"
+"With a numeric argument N, do it N times.\n"
 "ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--backward-barf-once"
+msgid "Do one step of `paredit-backward-barf-sexp'."
 msgstr ""
 
 #: lisp/paredit.scm
 msgctxt "function:paredit-backward-barf-sexp"
 msgid ""
 "Remove the first S-expression of the list around point from the list: move its opening delimiter forward.\n"
+"With a numeric argument N, do it N times.\n"
 "ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--splice"
+msgid "Remove the delimiters of the list (or the quotes of the string) around point."
 msgstr ""
 
 #: lisp/paredit.scm
 msgctxt "function:paredit-splice-sexp"
 msgid ""
 "Remove the delimiters of the list around point, keeping what is in it.\n"
+"With \\[universal-argument], first kill what precedes point in the list\n"
+"\\(`paredit-splice-sexp-killing-backward'); with a negative argument, what follows.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-splice-sexp-killing-backward"
+msgid ""
+"Kill what precedes point in the list around point, then splice the list.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-splice-sexp-killing-forward"
+msgid ""
+"Kill what follows point in the list around point, then splice the list.\n"
 "ARGS is ignored."
 msgstr ""
 
@@ -12196,6 +12651,124 @@ msgstr ""
 msgctxt "function:paredit-wrap-round"
 msgid ""
 "Wrap the S-expression after point in a pair of parentheses; leave point after the open one.\n"
+"With a numeric argument N, wrap N S-expressions; with \\[universal-argument], all the rest of the list.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--escape"
+msgid "Return TEXT with a backslash before each double quote and backslash."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-meta-doublequote"
+msgid ""
+"In a string, move past its closing quote; else wrap the S-expression after point in quotes.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-convolute-sexp"
+msgid ""
+"Move the head of the list around point, up to point, around the list that holds that list.\n"
+"For example, `(let ((x 1)) (frob |a))' becomes `(frob (let ((x 1)) |a))'.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-split-sexp"
+msgid ""
+"Split the list or the string around point into two at point.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-join-sexps"
+msgid ""
+"Join the lists or the strings before and after point into one.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-backslash"
+msgid ""
+"Insert a backslash followed by the character to escape, read from the keyboard.\n"
+"Outside strings and comments, this writes a character literal.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-semicolon"
+msgid ""
+"Insert a semicolon, moving code that it would comment out to the next line.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-newline"
+msgid ""
+"Start a new indented line.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-forward-kill-word"
+msgid ""
+"Kill a word forward, skipping over delimiters without deleting them.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-backward-kill-word"
+msgid ""
+"Kill a word backward, skipping over delimiters without deleting them.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--move"
+msgid "Move over the S-expression in DIRECTION (1 or -1), or out of the list at its end."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-forward"
+msgid ""
+"Move forward an S-expression, or out of the list at its end.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-backward"
+msgid ""
+"Move backward an S-expression, or out of the list at its start.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-forward-up"
+msgid ""
+"Move forward out of the list around point.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-backward-up"
+msgid ""
+"Move backward out of the list around point.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-forward-down"
+msgid ""
+"Move forward into the next list.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-backward-down"
+msgid ""
+"Move backward into the previous list, to its end.\n"
 "ARGS is ignored."
 msgstr ""
 
@@ -16559,6 +17132,16 @@ msgid "Return TEXT with the hiragana turned into katakana."
 msgstr ""
 
 #: lisp/skk.scm
+msgctxt "variable:skk--hankaku-table"
+msgid "The half-width katakana of each character of `skk--hiragana-chars'."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--hankaku"
+msgid "Return TEXT with the hiragana turned into half-width katakana."
+msgstr ""
+
+#: lisp/skk.scm
 msgctxt "function:skk--romaji-prefix?"
 msgid "Return true if some romaji of the table starts with the string KEY."
 msgstr ""
@@ -16693,8 +17276,63 @@ msgid "Accept the text of the conversion: remove the mark ▽ or ▼, and rememb
 msgstr ""
 
 #: lisp/skk.scm
+msgctxt "variable:skk-show-candidates-count"
+msgid "The number of candidates shown one by one in the buffer; the next ones are listed in the echo area."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "variable:skk--menu-keys"
+msgid "The keys that choose a candidate of the list in the echo area."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--listing?"
+msgid "Return true while the candidates are listed in the echo area."
+msgstr ""
+
+#: lisp/skk.scm
 msgctxt "function:skk--show-candidate"
-msgid "Show the candidate `skk--index' after ▼."
+msgid "Show the candidate `skk--index' after ▼, or list the candidates from there."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--register"
+msgid "Read a new word for the reading, put it in the buffer and remember it."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--delete-mark"
+msgid "Remove ▽ or ▼ and forget the conversion, without remembering a word."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--next-candidate"
+msgid "Show the next candidate or the next list; after the last one, register a word."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--back-to-reading"
+msgid "Go back from ▼ to ▽ with the reading; the okurigana follows it as plain kana."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--previous-candidate"
+msgid "Show the previous candidate or list; before the first one, go back to the reading."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--choose"
+msgid "Accept the candidate that KEY chooses in the list.  Return #f if KEY chooses none."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--purge"
+msgid "Delete the candidate that is shown from the dictionary of the user, after asking."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk--forget"
+msgid "Remove WORD from the candidates of READING in the dictionary of the user."
 msgstr ""
 
 #: lisp/skk.scm
@@ -16753,6 +17391,27 @@ msgid ""
 msgstr ""
 
 #: lisp/skk.scm
+msgctxt "function:skk--call-old"
+msgid "Run the command that KEY had before SKK, or else the command FALLBACK."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk-keyboard-quit"
+msgid ""
+"Cancel the conversion: from ▼ go back to the reading, from ▽ erase the reading.\n"
+"Without a conversion, run the command that C-g had before `skk-mode'.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/skk.scm
+msgctxt "function:skk-toggle-hankaku"
+msgid ""
+"Turn the reading after ▽ into half-width katakana and accept it.\n"
+"Without a reading, run the command that C-q had before `skk-mode'.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/skk.scm
 msgctxt "function:skk--readings"
 msgid ""
 "Return the readings of the dictionary of the user that start with PREFIX.\n"
@@ -16787,7 +17446,9 @@ msgid ""
 "Toggle SKK, a Japanese input method, in the current buffer.\n"
 "Type romaji for hiragana (a capital letter starts a reading, SPC converts it, x goes back to the previous candidate),\n"
 "l for the latin state, L for the full-width one, q to switch between hiragana and katakana, and C-j to accept\n"
-"a conversion (in the latin states, to go to the hiragana state).  A capital letter in a reading starts the\n"
+"a conversion (in the latin states, to go to the hiragana state).  From the fifth candidate on, they are\n"
+"listed in the echo area and a, s, d, f, j, k and l choose one.  X purges a word from the dictionary of the\n"
+"user, > makes a prefix or a suffix, C-q makes half-width katakana and C-g cancels.  A capital letter in a reading starts the\n"
 "okurigana, / starts an abbreviation, and TAB completes a reading.  The dictionaries are `skk-jisyo' and `skk-large-jisyo'.\n"
 "With a positive argument, turn it on; with zero or a negative one, turn it off.\n"
 "ARGS is optionally the argument that turns the mode on or off."
@@ -19501,6 +20162,30 @@ msgid "Too few elements on stack"
 msgstr ""
 
 #: lisp/calc.scm
+msgid "Differentiate with respect to variable: "
+msgstr ""
+
+#: lisp/calc.scm
+msgid "New units: "
+msgstr ""
+
+#: lisp/calc.scm
+msgid "New temperature units: "
+msgstr ""
+
+#: lisp/calc.scm
+msgid "Not a vector"
+msgstr ""
+
+#: lisp/calc.scm
+msgid "Fraction mode enabled"
+msgstr ""
+
+#: lisp/calc.scm
+msgid "Fraction mode disabled"
+msgstr ""
+
+#: lisp/calc.scm
 msgid "No further undo information"
 msgstr ""
 
@@ -19525,7 +20210,7 @@ msgid "Copied %s to %s"
 msgstr ""
 
 #: lisp/calc.scm
-msgid "+ - * / ^ %% \\ ! & n A Q F R L E S C T P  RET DEL TAB M-TAB  U D ' y q"
+msgid "+ - * / ^ %% \\ ! & n A Q F R L E S C T P | a u v m c t  RET DEL TAB M-TAB  U D ' y q"
 msgstr ""
 
 #: lisp/calc.scm
@@ -20245,19 +20930,11 @@ msgid "No difference selected"
 msgstr ""
 
 #: lisp/ediff.scm
+msgid "Difference %s copied to the merge buffer"
+msgstr ""
+
+#: lisp/ediff.scm
 msgid "Difference copied"
-msgstr ""
-
-#: lisp/ediff.scm
-msgid "Buffer A to compare: "
-msgstr ""
-
-#: lisp/ediff.scm
-msgid "Buffer B to compare: "
-msgstr ""
-
-#: lisp/ediff.scm
-msgid "No such buffer"
 msgstr ""
 
 #: lisp/ediff.scm
@@ -20265,11 +20942,7 @@ msgid "%s differences"
 msgstr ""
 
 #: lisp/ediff.scm
-msgid "File A to compare: "
-msgstr ""
-
-#: lisp/ediff.scm
-msgid "File B to compare: "
+msgid "No such buffer"
 msgstr ""
 
 #: lisp/ediff.scm
@@ -20378,6 +21051,26 @@ msgstr ""
 
 #: lisp/eww.scm
 msgid "No previous link"
+msgstr ""
+
+#: lisp/eww.scm
+msgid "Select: "
+msgstr ""
+
+#: lisp/eww.scm
+msgid "No such choice: %s"
+msgstr ""
+
+#: lisp/eww.scm
+msgid "No form at point"
+msgstr ""
+
+#: lisp/eww.scm
+msgid "Password fields are not supported"
+msgstr ""
+
+#: lisp/eww.scm
+msgid "Value: "
 msgstr ""
 
 #: lisp/eww.scm
@@ -21629,6 +22322,10 @@ msgid "Org buffer: "
 msgstr ""
 
 #: lisp/paredit.scm
+msgid "Nothing to wrap"
+msgstr ""
+
+#: lisp/paredit.scm
 msgid "No list to close"
 msgstr ""
 
@@ -21645,7 +22342,15 @@ msgid "Nothing to barf"
 msgstr ""
 
 #: lisp/paredit.scm
-msgid "Nothing to wrap"
+msgid "Not inside two lists"
+msgstr ""
+
+#: lisp/paredit.scm
+msgid "Nothing to join"
+msgstr ""
+
+#: lisp/paredit.scm
+msgid "Character to escape: "
 msgstr ""
 
 #: lisp/paredit.scm
@@ -22246,6 +22951,10 @@ msgstr ""
 
 #: lisp/skk.scm
 msgid "%s (%s/%s)"
+msgstr ""
+
+#: lisp/skk.scm
+msgid "%s  [残り %s]"
 msgstr ""
 
 #: lisp/skk.scm
@@ -22873,6 +23582,10 @@ msgid "Unknown function: %s"
 msgstr ""
 
 #: scheme/src/calc.rs
+msgid "Expected `%s'"
+msgstr ""
+
+#: scheme/src/calc.rs
 msgid "Unexpected `%s'"
 msgstr ""
 
@@ -23225,11 +23938,14 @@ msgctxt "function:calc-eval"
 msgid ""
 "Evaluate the expression in STRING and return its value as a string.\n"
 "Integers are exact, other numbers have 12 significant digits, and angles are in degrees.\n"
-"The operators are + - * / % \\ ^ and !, with the precedence of Calc (`*' binds tighter than `/').\n"
+"The operators are + - * / % \\ ^ ! and =, with the precedence of Calc (`*' binds tighter than `/').\n"
+"Fractions are written 1:3, vectors [1, 2], and other names are variables.  The functions include\n"
+"deriv(E, X), expand(E), usimplify(E), uconvert(E, UNIT) and tconvert(E, UNIT).  With FRACTIONS\n"
+"non-nil, a quotient of integers is a fraction.\n"
 "\n"
-"(calc-eval STRING)\n"
+"(calc-eval STRING &optional FRACTIONS)\n"
 "\n"
-"Unlike Emacs, symbols, fractions, complex numbers, vectors, units and the other arguments are not supported."
+"Unlike Emacs, complex numbers and the other arguments are not supported."
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
@@ -23384,6 +24100,14 @@ msgid ""
 "SWITCHES is a string of the switches of `ls' (words like -al or -alt); the default is \"-al\".\n"
 "\n"
 "(directory-listing DIRECTORY [SWITCHES])"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:display-images-p"
+msgid ""
+"Return t if this editor can show images.\n"
+"\n"
+"(display-images-p)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
@@ -24521,6 +25245,15 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:set-buffer-images"
+msgid ""
+"Show images over the text of the current buffer.  IMAGES is a list of (START ROWS FILE): the image\n"
+"in FILE covers ROWS lines from the position START.  They go away when the text changes.\n"
+"\n"
+"(set-buffer-images IMAGES)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-buffer-minor-mode"
 msgid ""
 "Turn the minor mode NAME on (VALUE true) or off (VALUE false) in the current buffer only.\n"
@@ -24790,9 +25523,12 @@ msgstr ""
 msgctxt "function:shr--render"
 msgid ""
 "Render HTML as text filled to WIDTH, resolving relative links against BASE.\n"
-"Return (TITLE TEXT LINKS), where each link is (START END URL).\n"
+"Return (TITLE TEXT LINKS IMAGES FIELDS FORMS): a link is (START END URL), an image (START URL), a\n"
+"field (START END FORM KIND NAME VALUE CHECKED OPTIONS) and a form (ACTION METHOD).  With IMAGE-ROWS\n"
+"above 0, keep that many lines for each image instead of its alternative text.  VALUES is a list of\n"
+"(INDEX STRING), the values the user gave to fields.\n"
 "\n"
-"(shr--render HTML BASE WIDTH)"
+"(shr--render HTML BASE WIDTH &optional IMAGE-ROWS VALUES)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
@@ -25164,6 +25900,14 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:url-copy-file"
+msgid ""
+"Write what URL (http, https or file) holds to FILE, with the curl PROGRAM, and return its content type.\n"
+"\n"
+"(url-copy-file URL FILE PROGRAM)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:url-hexify-string"
 msgid ""
 "Return STRING with the characters that are not safe in a URL written as %XX.\n"
@@ -25175,8 +25919,9 @@ msgstr ""
 msgctxt "function:url-retrieve-internal"
 msgid ""
 "Fetch URL (http, https or file) with the curl PROGRAM and return (URL CONTENT-TYPE BODY).\n"
+"With DATA, send it by POST.\n"
 "\n"
-"(url-retrieve-internal URL PROGRAM)"
+"(url-retrieve-internal URL PROGRAM &optional DATA)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

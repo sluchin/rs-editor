@@ -76,6 +76,8 @@ pub struct RowFrame {
     pub line_mark: bool,
     /// 最後のコミットから変わった行なら, 変わり方 (`insert`, `change`, `delete`. `diff-hl-mode`).
     pub line_change: Option<&'static str>,
+    /// この行に重ねる画像 (ファイル, 画像の中の何行目か, 画像の行の数).
+    pub image: Option<(String, usize, usize)>,
 }
 
 /// 画面の行に付ける, 窓ごとの印 (行の位置と範囲は, 全て文字の位置).
@@ -94,6 +96,8 @@ struct RowMarks {
     marked: Vec<usize>,
     /// 最後のコミットから変わった行 (始め, 終わり, 変わり方).
     changes: Vec<(usize, usize, &'static str)>,
+    /// 画像の, 始めの行と, 行の数と, ファイル.
+    images: Vec<(usize, usize, String)>,
 }
 
 impl RowMarks {
@@ -128,6 +132,11 @@ impl RowMarks {
             region,
             rectangle,
             parens,
+            images: buffer
+                .image_lines()
+                .into_iter()
+                .map(|(line, rows, file)| (line, rows, file.to_string()))
+                .collect(),
             faces: buffer
                 .highlights()
                 .iter()
@@ -728,6 +737,12 @@ fn row_frame(row: &ScreenRow, left: usize, cols: usize, marks: &RowMarks) -> Row
             .collect(),
         arrow: row.wrap == 0 && marks.arrow == Some(row.line),
         line_mark: marks.marked.contains(&row.line),
+        image: marks
+            .images
+            .iter()
+            .find(|(line, rows, _)| (*line..line + rows).contains(&row.line))
+            .filter(|_| row.wrap == 0)
+            .map(|(line, rows, file)| (file.clone(), row.line - line, *rows)),
         line_change: marks
             .changes
             .iter()

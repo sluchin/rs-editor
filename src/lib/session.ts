@@ -69,6 +69,8 @@ export interface RowFrame {
   line_mark: boolean
   /** 最後のコミットから変わった行なら, 変わり方 (`insert`, `change`, `delete`. `diff-hl-mode`). */
   line_change: 'insert' | 'change' | 'delete' | null
+  /** この行に重ねる画像 (ファイル, 画像の中の何行目か, 画像の行の数. `eww`). */
+  image: [string, number, number] | null
 }
 
 /** バッファの描く内容. */

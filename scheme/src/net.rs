@@ -79,8 +79,11 @@ fn parse_output(output: &[u8]) -> Option<Response> {
     })
 }
 
-/// curl (`program`) で URL を読みます. シェルは通しません.
-fn retrieve(program: &str, url: &str) -> Result<Response, Error> {
+/// 画像の大きさの上限 (バイト).
+const MAX_IMAGE: &str = "5000000";
+
+/// curl (`program`) で URL を読む命令を作ります. シェルは通しません.
+fn curl(program: &str, url: &str, limit: &str) -> Result<Command, Error> {
     let lower = url.to_ascii_lowercase();
     let protocols = if lower.starts_with("file:") {
         "=file"
@@ -89,12 +92,18 @@ fn retrieve(program: &str, url: &str) -> Result<Response, Error> {
     } else {
         return fail(format!("Unsupported URL: {url}"));
     };
-    let output = Command::new(program)
+    let mut command = Command::new(program);
+    command
         .args(["--silent", "--show-error", "--location", "--compressed"])
-        .args(["--max-time", "30", "--max-filesize", MAX_SIZE])
+        .args(["--max-time", "30", "--max-filesize", limit])
         .args(["--proto", protocols, "--proto-redir", "=http,https"])
-        .args(["--user-agent", "rseditor"])
-        .args(["--write-out", "\n%{content_type}\n%{url_effective}"])
+        .args(["--user-agent", "rseditor"]);
+    Ok(command)
+}
+
+/// 命令を動かして, 成功すれば標準出力を返します.
+fn run(program: &str, mut command: Command, url: &str) -> Result<Vec<u8>, Error> {
+    let output = command
         // curl は, 空白のある URL を受け付けない
         .args(["--", &url.replace(' ', "%20")])
         .output()
@@ -102,13 +111,45 @@ fn retrieve(program: &str, url: &str) -> Result<Response, Error> {
     if !output.status.success() {
         return fail(String::from_utf8_lossy(&output.stderr).trim().to_string());
     }
-    parse_output(&output.stdout).map_or_else(|| fail(format!("{program}: no response")), Ok)
+    Ok(output.stdout)
 }
 
-/// `(url-retrieve-internal URL PROGRAM)`: (URL 型 中身) を返します.
-fn url_retrieve(_: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
+/// URL を読みます. `data` があれば, `POST` で送ります.
+fn retrieve(program: &str, url: &str, data: Option<&str>) -> Result<Response, Error> {
+    let mut command = curl(program, url, MAX_SIZE)?;
+    command.args(["--write-out", "\n%{content_type}\n%{url_effective}"]);
+    if let Some(data) = data {
+        command.args(["--data-raw", data]);
+    }
+    let output = run(program, command, url)?;
+    parse_output(&output).map_or_else(|| fail(format!("{program}: no response")), Ok)
+}
+
+/// `(url-copy-file URL FILE PROGRAM)`: URL の中身を, そのまま FILE に書き, 中身の型を返します (画像).
+fn url_copy_file(_: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
+    let [url, file, program] = fixed(name, args)?;
+    let (url, program) = (string(name, &url)?, string(name, &program)?);
+    let mut command = curl(program, url, MAX_IMAGE)?;
+    command.args(["--fail", "--output", string(name, &file)?]);
+    command.args(["--write-out", "%{content_type}"]);
+    let kind = run(program, command, url)?;
+    Ok(Value::String(
+        String::from_utf8_lossy(&kind).to_ascii_lowercase(),
+    ))
+}
+
+/// `(url-retrieve-internal URL PROGRAM [DATA])`: (URL 型 中身) を返します.
+fn url_retrieve(_: &mut Machine, name: &str, mut args: Vec<Value>) -> Result<Value, Error> {
+    let data = (args.len() == 3).then(|| args.pop()).flatten();
+    let data = data
+        .map(|d| string(name, &d).map(str::to_string))
+        .transpose()?;
     let [url, program] = fixed(name, args)?;
-    let response = retrieve(string(name, &program)?, string(name, &url)?)?;
+    let response = retrieve(
+        string(name, &program)?,
+        string(name, &url)?,
+        data.as_deref(),
+    )?;
     Ok(Value::List(
         [response.url, response.content_type, response.body]
             .into_iter()
@@ -117,17 +158,72 @@ fn url_retrieve(_: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, 
     ))
 }
 
-/// `(shr--render HTML BASE WIDTH)`: (題名 本文 リンク) を返します. リンクは (始まり 終わり URL).
-fn shr_render(_: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
+/// `(shr--render HTML BASE WIDTH [IMAGE-ROWS VALUES])`: (題名 本文 リンク 画像 欄 フォーム) を返します.
+/// リンクは (始まり 終わり URL), 画像は (始まり URL), 欄は (始まり 終わり フォーム 種類 名前 値 選択 選択肢),
+/// フォームは (送り先 方式).
+fn shr_render(_: &mut Machine, name: &str, mut args: Vec<Value>) -> Result<Value, Error> {
+    let mut options = html::Options::default();
+    if args.len() == 5 {
+        if let Some(Value::List(values)) = args.pop() {
+            for value in values.iter() {
+                let Value::List(pair) = value else {
+                    return fail(format!("{name}: each value must be (INDEX STRING)"));
+                };
+                match pair.iter().cloned().collect::<Vec<_>>().as_slice() {
+                    [Value::Number(index), Value::String(text)] => {
+                        options.values.push((*index as usize, text.to_string()));
+                    }
+                    _ => return fail(format!("{name}: each value must be (INDEX STRING)")),
+                }
+            }
+        }
+        if let Some(Value::Number(rows)) = args.pop() {
+            options.image_rows = rows.max(0.0) as usize;
+        }
+    }
     let [source, base, width] = fixed(name, args)?;
     let Value::Number(width) = width else {
         return fail(format!("{name}: width must be a number"));
     };
-    let page = html::render(
+    let page = html::render_with(
         string(name, &source)?,
         string(name, &base)?,
         width.max(20.0) as usize,
+        options,
     );
+    let list = |items: Vec<Value>| Value::List(items.into());
+    let number = |n: usize| Value::Number(n as f64);
+    let images = page
+        .images
+        .into_iter()
+        .map(|(start, url)| list(vec![number(start), Value::String(url)]))
+        .collect();
+    let fields = page
+        .fields
+        .into_iter()
+        .map(|f| {
+            let options = f
+                .options
+                .into_iter()
+                .map(|(value, label)| list(vec![Value::String(value), Value::String(label)]))
+                .collect();
+            list(vec![
+                number(f.start),
+                number(f.end),
+                number(f.form),
+                Value::String(f.kind),
+                Value::String(f.name),
+                Value::String(f.value),
+                Value::Boolean(f.checked),
+                list(options),
+            ])
+        })
+        .collect();
+    let forms = page
+        .forms
+        .into_iter()
+        .map(|(action, method)| list(vec![Value::String(action), Value::String(method)]))
+        .collect();
     let links = page
         .links
         .into_iter()
@@ -148,6 +244,9 @@ fn shr_render(_: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Er
             Value::String(page.title),
             Value::String(page.text),
             Value::List(links),
+            list(images),
+            list(fields),
+            list(forms),
         ]
         .into_iter()
         .collect(),
@@ -196,5 +295,6 @@ pub fn register(registry: &mut Registry) {
         "shr--render" => shr_render,
         "url-hexify-string" => url_hexify,
         "url-retrieve-internal" => url_retrieve,
+        "url-copy-file" => url_copy_file,
     );
 }

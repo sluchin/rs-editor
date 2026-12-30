@@ -28,7 +28,46 @@ pub struct Page {
     pub text: String,
     /// リンク (始まりと終わりの文字の位置と, URL).
     pub links: Vec<(usize, usize, String)>,
+    /// 画像を出すために行を空けた所 (始まりの文字の位置と, URL).
+    pub images: Vec<(usize, String)>,
+    /// フォーム (送り先と, 方式 `get` `post`).
+    pub forms: Vec<(String, String)>,
+    /// フォームの欄.
+    pub fields: Vec<Field>,
 }
+
+/// フォームの欄.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct Field {
+    /// 属するフォームの番号.
+    pub form: usize,
+    /// 種類 (`text` `password` `textarea` `checkbox` `radio` `select` `submit` `hidden`).
+    pub kind: String,
+    /// 名前.
+    pub name: String,
+    /// 値 (チェックボックスとラジオボタンは, 選んだときに送る値).
+    pub value: String,
+    /// チェックボックスとラジオボタンが, 選ばれているか.
+    pub checked: bool,
+    /// 選択肢 (値と, 出す名前).
+    pub options: Vec<(String, String)>,
+    /// 本文の中の範囲 (`hidden` は空).
+    pub start: usize,
+    /// 範囲の終わり.
+    pub end: usize,
+}
+
+/// 描き方.
+#[derive(Debug, Default)]
+pub struct Options {
+    /// 画像のために空ける行の数 (0 なら, 代替テキストを文の中に出す).
+    pub image_rows: usize,
+    /// 利用者が変えた欄の値 (欄の番号と値. チェックボックスとラジオボタンは, 空なら選ばない).
+    pub values: Vec<(usize, String)>,
+}
+
+/// 入力欄の, 本文に出す最小の幅.
+const FIELD_WIDTH: usize = 20;
 
 /// 相対 URL を, ページの URL (`base`) から解きます.
 pub fn resolve(base: &str, href: &str) -> String {
@@ -178,6 +217,7 @@ struct Renderer {
     /// 開いているリンク (URL と, 書いた範囲).
     link: Option<(String, Option<(usize, usize)>)>,
     in_title: bool,
+    options: Options,
     /// 行頭の記号を書いた直後の `length`.
     bullet_end: Option<usize>,
 }
@@ -205,8 +245,8 @@ impl Renderer {
         self.space = 0;
     }
 
-    /// 改行できる単位を 1 つ書きます.
-    fn unit(&mut self, unit: &str) {
+    /// 改行できる単位を 1 つ書き, 書き始めた位置を返します.
+    fn unit(&mut self, unit: &str) -> usize {
         // 記号の直後の段落は, 同じ行に続ける
         if self.bullet_end == Some(self.length) {
             self.breaks = 0;
@@ -250,6 +290,68 @@ impl Renderer {
         if let Some((_, range)) = &mut self.link {
             let first = range.map_or(start, |(first, _)| first);
             *range = Some((first, self.length));
+        }
+        start
+    }
+
+    /// 欄を 1 つ足して, 本文に出します.
+    fn field(&mut self, mut field: Field) {
+        let Some(form) = self.page.forms.len().checked_sub(1) else {
+            return;
+        };
+        field.form = form;
+        let index = self.page.fields.len();
+        if let Some((_, value)) = self.options.values.iter().find(|v| v.0 == index) {
+            if matches!(field.kind.as_str(), "checkbox" | "radio") {
+                field.checked = !value.is_empty();
+            } else {
+                field.value = value.clone();
+            }
+        }
+        let value = field.value.replace('\n', " ");
+        let pad = |text: &str| {
+            let spaces = FIELD_WIDTH.saturating_sub(text.width());
+            format!("[{text}{}]", " ".repeat(spaces))
+        };
+        let shown = match field.kind.as_str() {
+            "hidden" => String::new(),
+            "checkbox" => format!("[{}]", if field.checked { "X" } else { " " }),
+            "radio" => format!("({})", if field.checked { "*" } else { " " }),
+            "submit" => format!("[{value}]"),
+            "password" => pad(&"*".repeat(value.chars().count())),
+            "select" => {
+                let label = field.options.iter().find(|o| o.0 == field.value);
+                format!("[{}]", label.map_or("", |o| o.1.as_str()))
+            }
+            _ => pad(&value),
+        };
+        if !shown.is_empty() {
+            self.space = self.space.max(usize::from(self.column > 0));
+            field.start = self.unit(&shown);
+            field.end = self.length;
+        }
+        self.page.fields.push(field);
+    }
+
+    /// 画像の所: 行を空けるなら, 代替テキストの行と空の行を書く.
+    fn image(&mut self, alt: Option<String>, source: Option<String>) {
+        let rows = self.options.image_rows;
+        match source {
+            Some(source) if rows > 0 => {
+                self.block(1);
+                let alt = alt.filter(|a| !a.trim().is_empty());
+                let start = self.unit(&format!("[{}]", alt.as_deref().unwrap_or("image")));
+                self.page.images.push((start, resolve(&self.base, &source)));
+                for _ in 1..rows {
+                    self.newline();
+                }
+                self.newline();
+            }
+            _ => {
+                if let Some(alt) = alt {
+                    self.text(&alt.replace('&', "&amp;"));
+                }
+            }
         }
     }
 
@@ -305,19 +407,54 @@ impl Renderer {
                 .and_then(|c| c.get(2).or_else(|| c.get(3)).or_else(|| c.get(4)))
                 .map(|value| decode(value.as_str()))
         };
+        let has = |wanted: &str| {
+            ATTRIBUTE
+                .captures_iter(attributes)
+                .any(|c| c[1].eq_ignore_ascii_case(wanted))
+        };
         match name {
             "title" => self.in_title = true,
+            "form" => {
+                self.block(1);
+                let action = attribute("action").unwrap_or_default();
+                let action = if action.is_empty() {
+                    self.base.clone()
+                } else {
+                    resolve(&self.base, &action)
+                };
+                let method = attribute("method").unwrap_or_default().to_ascii_lowercase();
+                let method = if method == "post" { "post" } else { "get" };
+                self.page.forms.push((action, method.to_string()));
+            }
+            "input" | "button" => {
+                let fallback = if name == "button" { "submit" } else { "text" };
+                let kind = attribute("type").map(|t| t.to_ascii_lowercase());
+                let kind = match kind.as_deref().unwrap_or(fallback) {
+                    "submit" | "image" => "submit",
+                    kind @ ("hidden" | "checkbox" | "radio" | "password") => kind,
+                    "button" | "reset" | "file" => return,
+                    _ => "text",
+                };
+                let default = match kind {
+                    "checkbox" | "radio" => "on",
+                    "submit" => "Submit",
+                    _ => "",
+                };
+                self.field(Field {
+                    kind: kind.to_string(),
+                    name: attribute("name").unwrap_or_default(),
+                    value: attribute("value").unwrap_or_else(|| default.to_string()),
+                    checked: has("checked"),
+                    ..Field::default()
+                });
+            }
             "a" => {
                 self.close_link();
                 if let Some(href) = attribute("href") {
                     self.link = Some((resolve(&self.base, &href), None));
                 }
             }
-            "img" => {
-                if let Some(alt) = attribute("alt") {
-                    self.text(&alt.replace('&', "&amp;"));
-                }
-            }
+            "img" => self.image(attribute("alt"), attribute("src")),
             "br" => {
                 if self.breaks > 0 {
                     self.breaks += 1;
@@ -379,7 +516,7 @@ impl Renderer {
                 }
             }
             "div" | "section" | "article" | "header" | "footer" | "nav" | "main" | "aside"
-            | "tr" | "dt" | "dl" | "form" | "figure" | "figcaption" => self.block(1),
+            | "tr" | "dt" | "dl" | "figure" | "figcaption" => self.block(1),
             _ => {}
         }
     }
@@ -430,11 +567,55 @@ fn tag_end(text: &str) -> Option<usize> {
     None
 }
 
+/// タグの中身 (`name="value"` の並び) の, 属性の値.
+fn attribute_of(attributes: &str, wanted: &str) -> Option<String> {
+    ATTRIBUTE
+        .captures_iter(attributes)
+        .find(|c| c[1].eq_ignore_ascii_case(wanted))
+        .and_then(|c| c.get(2).or_else(|| c.get(3)).or_else(|| c.get(4)))
+        .map(|value| decode(value.as_str()))
+}
+
+/// `<select>` の中身の選択肢 (値と名前) と, 始めに選んでいる値.
+fn options(inner: &str) -> (Vec<(String, String)>, String) {
+    let mut found = Vec::new();
+    let mut selected = None;
+    for part in inner.split('<').filter(|p| {
+        p.get(..6)
+            .is_some_and(|tag| tag.eq_ignore_ascii_case("option"))
+    }) {
+        let Some(end) = tag_end(part) else {
+            continue;
+        };
+        let attributes = &part[6..end];
+        let label = decode(&part[end + 1..])
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        let value = attribute_of(attributes, "value").unwrap_or_else(|| label.clone());
+        if ATTRIBUTE
+            .captures_iter(attributes)
+            .any(|c| c[1].eq_ignore_ascii_case("selected"))
+        {
+            selected = Some(value.clone());
+        }
+        found.push((value, label));
+    }
+    let first = found.first().map(|o| o.0.clone()).unwrap_or_default();
+    (found, selected.unwrap_or(first))
+}
+
 /// HTML を, 幅 `width` のテキストにします. 相対リンクは `base` から解きます.
 pub fn render(html: &str, base: &str, width: usize) -> Page {
+    render_with(html, base, width, Options::default())
+}
+
+/// `render` と同じです. 画像の行と, 欄の値を指定できます.
+pub fn render_with(html: &str, base: &str, width: usize, how: Options) -> Page {
     let mut renderer = Renderer {
         base: base.to_string(),
         width,
+        options: how,
         ..Renderer::default()
     };
     let html = html.replace('\r', "");
@@ -468,13 +649,32 @@ pub fn render(html: &str, base: &str, width: usize) -> Page {
         let name = tag[..name_end].to_ascii_lowercase();
         if closing {
             renderer.end(&name);
-        } else if matches!(name.as_str(), "script" | "style" | "template" | "select") {
+        } else if matches!(
+            name.as_str(),
+            "script" | "style" | "template" | "select" | "textarea"
+        ) {
             // 中身は読み飛ばす
             let end = rest.match_indices("</").find(|(at, _)| {
                 rest.as_bytes()
                     .get(at + 2..at + 2 + name.len())
                     .is_some_and(|tag| tag.eq_ignore_ascii_case(name.as_bytes()))
             });
+            let inner = &rest[..end.map_or(rest.len(), |(at, _)| at)];
+            let attributes = &tag[name_end..];
+            let field = |kind: &str, value: String, options| Field {
+                kind: kind.to_string(),
+                name: attribute_of(attributes, "name").unwrap_or_default(),
+                value,
+                options,
+                ..Field::default()
+            };
+            if name == "select" {
+                let (found, selected) = options(inner);
+                renderer.field(field("select", selected, found));
+            } else if name == "textarea" {
+                let text = decode(inner.strip_prefix('\n').unwrap_or(inner));
+                renderer.field(field("textarea", text, Vec::new()));
+            }
             rest = end.map_or("", |(at, _)| &rest[at..]);
         } else {
             renderer.start(&name, &tag[name_end..]);

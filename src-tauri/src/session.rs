@@ -728,6 +728,7 @@ impl<F: Front> Session<F> {
     /// 基本のコマンドを読めないとき.
     pub fn new(front: Arc<F>) -> Result<Self, Error> {
         let mut editor = Editor::new();
+        editor.displays_images = true;
         let scratch = editor.current_buffer_mut();
         scratch.insert(SCRATCH_TEXT);
         scratch.set_modified(false);

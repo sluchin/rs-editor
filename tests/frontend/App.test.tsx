@@ -86,6 +86,7 @@ const row = (text: string, fields: Partial<RowFrame> = {}): RowFrame => ({
   arrow: false,
   line_mark: false,
   line_change: null,
+  image: null,
   ...fields,
 })
 

@@ -1933,6 +1933,35 @@ impl<U: Host> EditorHost<U> {
                 };
                 Value::Nil
             }
+            "display-images-p" => Value::Boolean(ed.displays_images),
+            "set-buffer-images" => {
+                // (set-buffer-images ((START ROWS FILE) ...))
+                let limit = (0, ed.current_buffer().text.len_chars());
+                let b = ed.current_buffer_mut();
+                let mut images = Vec::new();
+                if let Some(Value::List(items)) = args.first() {
+                    for item in items.iter() {
+                        let Value::List(item) = item else {
+                            return Err(
+                                format!("{op}: each image must be (START ROWS FILE)").into()
+                            );
+                        };
+                        match item.iter().cloned().collect::<Vec<_>>().as_slice() {
+                            [Value::Number(start), Value::Number(rows), Value::String(file)] => {
+                                let start = (start.max(1.0) as usize - 1).min(limit.1);
+                                images.push((start, rows.max(1.0) as usize, file.to_string()));
+                            }
+                            _ => {
+                                return Err(
+                                    format!("{op}: each image must be (START ROWS FILE)").into()
+                                )
+                            }
+                        }
+                    }
+                }
+                b.set_images(images);
+                Value::Nil
+            }
             "set-current-match" => {
                 let range = match (args.first(), args.get(1)) {
                     (Some(Value::Number(start)), Some(Value::Number(end))) => {

@@ -456,3 +456,18 @@
   visibility: hidden;
   white-space: pre;
 }
+
+/* eww の画像. 核が空けた行の上に重ねる */
+.screen-view .sv-line.sv-image-line {
+  position: relative;
+}
+
+.screen-view .sv-image {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left top;
+  pointer-events: none;
+}

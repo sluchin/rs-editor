@@ -14,6 +14,7 @@ import {
   useState,
 } from 'react'
 import { emacsKey } from '../lib/keys'
+import LineImage from './LineImage'
 import type { Input, RowFrame, WindowFrame } from '../lib/session'
 import '../styles/CodeEditor.css'
 import '../styles/TermColors.css'
@@ -112,6 +113,7 @@ function lineClass(row: RowFrame, current: boolean): string {
     row.arrow ? 'sv-overlay-arrow' : '',
     row.line_mark ? 'sv-line-mark' : '',
     row.line_change ? `sv-diff-${row.line_change}` : '',
+    row.image ? 'sv-image-line' : '',
   ]
     .filter((name) => name !== '')
     .join(' ')
@@ -279,6 +281,10 @@ export default function ScreenView({
       <div key={n} className={lineClass(row, row.line === cursorLine)}>
         {content}
         {'​'}
+        {/* 画像は, 見えている始めの行から出す (前の行が, 上に隠れているときもある) */}
+        {row.image && (row.image[1] === 0 || n === 0) && (
+          <LineImage file={row.image[0]} index={row.image[1]} rows={row.image[2]} />
+        )}
       </div>
     )
   })

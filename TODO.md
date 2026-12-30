@@ -805,7 +805,7 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 - [x] `M-x calc` / `C-x * *` (`lisp/calc.scm`): RPN のスタックと式の入力 (`'`)、`M-x quick-calc` (`C-x * q`)。数の計算は Rust の `calc-eval` (`scheme/src/calc.rs`。整数は桁の制限なし、小数は 12 桁、角度は度)。分数 (`1:3`、`m f`、`c f`、`c F`)、変数のある式の整理、微分 (`a d`)、展開 (`a x`)、単位の変換 (`u c`、`u s`、`u t`)、ベクトル (`v p`、`v u`、`|`、`u +` など)、軌跡 (`t d`) もある。違い: 項の順と式の整理は Emacs と同じでない所がある。積分、方程式を解くこと、行列、複素数は無い。
 - [x] `M-x calendar` (`lisp/calendar.scm`): 3 か月の表示、日、週、月、年の移動、日付への移動、年の中の日数、リージョンの日数。祝日、日記、ほかの暦は無い。
 - [x] `M-x compose-mail` / `C-x m` (`lisp/message.scm`): 下書きを `sendmail-program` で送る (`C-c C-c`)。受信、添付、SMTP は無い。
-- [x] `M-x eww` と `M-s M-w` (eww-search-words。`lisp/eww.scm`): ページを `curl` で取り、テキストにして出す (`scheme/src/html.rs`)。リンク、戻る、進む、検索を使える。画像、フォーム、クッキー、ブックマーク、ダウンロードは無い。取得の間は操作を待つ。
+- [x] `M-x eww` と `M-s M-w` (eww-search-words。`lisp/eww.scm`): ページを `curl` で取り、テキストにして出す (`scheme/src/html.rs`)。リンク、戻る、進む、検索を使える。画像 (画面のアプリだけ) とフォーム (`RET` で入力と選択と送信、`C-c C-c` で送信) もある。違い: 画像は決まった行の数 (`shr-image-rows`) に収め、取得は `shr-max-images` 枚まで。`textarea` はミニバッファの 1 行で入れる。クッキー、ブックマーク、ダウンロード、パスワードとファイルの欄の入力は無い。取得の間は操作を待つ。
 - [x] フレームを OS の別ウィンドウで開く (画面のアプリ。ターミナルは 1 度に 1 つのフレームを出す)。
 
 #### 作りと画面の拡張

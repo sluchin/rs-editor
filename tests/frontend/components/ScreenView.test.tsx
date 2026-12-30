@@ -25,6 +25,7 @@ const row = (text: string, fields: Partial<RowFrame> = {}): RowFrame => ({
   arrow: false,
   line_mark: false,
   line_change: null,
+  image: null,
   ...fields,
 })
 
@@ -438,5 +439,15 @@ describe('ScreenView', () => {
     fireEvent.mouseUp(link)
     expect(onInput).not.toHaveBeenLastCalledWith({ kind: 'command', name: 'help-follow' })
     restore()
+  })
+
+  it('shows the image from the first visible line that it covers', () => {
+    const image = (index: number): [string, number, number] => ['/tmp/a.png', index, 3]
+    const { view } = setup(
+      windowFrame({
+        rows: [row('', { line: 0, image: image(1) }), row('', { line: 1, image: image(2) })],
+      }),
+    )
+    expect(view.container.querySelectorAll('.sv-image-line')).toHaveLength(2)
   })
 })

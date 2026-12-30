@@ -1258,9 +1258,34 @@ msgid "The total height of the window `calc' splits off."
 msgstr "`calc' が分けて作るウィンドウの高さ (全体)."
 
 #: lisp/calc.scm
+msgctxt "variable:calc--fractions"
+msgid "Non-#f while a quotient of integers is kept as a fraction (`calc-frac-mode')."
+msgstr "整数の割り算を分数のままにする間は #f でない値です (`calc-frac-mode')."
+
+#: lisp/calc.scm
+msgctxt "variable:calc--trail"
+msgid "The values that were computed, the newest first."
+msgstr "計算した値. 新しいものが前です."
+
+#: lisp/calc.scm
+msgctxt "function:calc--eval"
+msgid "Return the value of EXPRESSION in the present mode."
+msgstr "今のモードで EXPRESSION の値を返します."
+
+#: lisp/calc.scm
 msgctxt "function:calc--render"
 msgid "Write the stack in *Calculator*, the top at the bottom."
 msgstr "スタックを *Calculator* に書く. 一番上の値が下."
+
+#: lisp/calc.scm
+msgctxt "function:calc--render-trail"
+msgid "Write the values of the trail in *Calc Trail*, the newest at the bottom."
+msgstr "軌跡の値を *Calc Trail* に書きます. 新しい値が下です."
+
+#: lisp/calc.scm
+msgctxt "function:calc--record"
+msgid "Add VALUE to the trail, and return it."
+msgstr "VALUE を軌跡に足して返します."
 
 #: lisp/calc.scm
 msgctxt "function:calc--commit"
@@ -1376,6 +1401,101 @@ msgstr "スタックの一番上を, その正接に置き換える (度)."
 msgctxt "function:calc-pi"
 msgid "Push pi on the stack."
 msgstr "円周率をスタックに積む."
+
+#: lisp/calc.scm
+msgctxt "function:calc-derivative"
+msgid "Replace the top of the stack with its derivative with respect to a variable."
+msgstr "スタックの一番上を, ある変数で微分した式に置き換えます."
+
+#: lisp/calc.scm
+msgctxt "function:calc-expand-formula"
+msgid "Multiply out the products and the powers of the top of the stack."
+msgstr "スタックの一番上の積と累乗を展開します."
+
+#: lisp/calc.scm
+msgctxt "function:calc-simplify"
+msgid "Simplify the top of the stack."
+msgstr "スタックの一番上を整理します."
+
+#: lisp/calc.scm
+msgctxt "function:calc-simplify-units"
+msgid "Collect the units of the top of the stack."
+msgstr "スタックの一番上の単位をまとめます."
+
+#: lisp/calc.scm
+msgctxt "function:calc-convert-units"
+msgid "Convert the top of the stack to other units, read in the echo area."
+msgstr "スタックの一番上を, エコー領域で読んだ単位に変換します."
+
+#: lisp/calc.scm
+msgctxt "function:calc-convert-temperature"
+msgid "Convert the temperature at the top of the stack to degC, degF or K."
+msgstr "スタックの一番上の温度を, degC か degF か K に変換します."
+
+#: lisp/calc.scm
+msgctxt "function:calc-vector-sum"
+msgid "Add up the vector at the top of the stack."
+msgstr "スタックの一番上のベクトルを足し合わせます."
+
+#: lisp/calc.scm
+msgctxt "function:calc-vector-count"
+msgid "Count the elements of the vector at the top."
+msgstr "一番上のベクトルの要素を数えます."
+
+#: lisp/calc.scm
+msgctxt "function:calc-vector-mean"
+msgid "Take the mean of the vector at the top."
+msgstr "一番上のベクトルの平均を取ります."
+
+#: lisp/calc.scm
+msgctxt "function:calc-vector-max"
+msgid "Take the largest number of the vector at the top."
+msgstr "一番上のベクトルの最大の数を取ります."
+
+#: lisp/calc.scm
+msgctxt "function:calc-vector-min"
+msgid "Take the smallest number of the vector at the top."
+msgstr "一番上のベクトルの最小の数を取ります."
+
+#: lisp/calc.scm
+msgctxt "function:calc-pack"
+msgid "Make a vector of the values at the top of the stack, two or as many as the prefix argument says."
+msgstr "スタックの上の値からベクトルを作ります. 個数は 2 か, 前置引数で指定した数です."
+
+#: lisp/calc.scm
+msgctxt "function:calc--elements"
+msgid "Return the elements of VECTOR, written as [a, b]; a comma inside parentheses or brackets does not split."
+msgstr "[a, b] の形の VECTOR の要素を返します. 括弧の中のカンマでは分けません."
+
+#: lisp/calc.scm
+msgctxt "function:calc-unpack"
+msgid "Replace the vector at the top of the stack with its elements."
+msgstr "スタックの一番上のベクトルを, その要素に置き換えます."
+
+#: lisp/calc.scm
+msgctxt "function:calc-concat"
+msgid "Join the two values at the top of the stack into one vector."
+msgstr "スタックの上の 2 つの値を 1 つのベクトルにつなぎます."
+
+#: lisp/calc.scm
+msgctxt "function:calc-frac-mode"
+msgid "Toggle keeping a quotient of integers as a fraction, such as 1:3."
+msgstr "整数の割り算を 1:3 のような分数のままにするかを切り替えます."
+
+#: lisp/calc.scm
+msgctxt "function:calc-float"
+msgid "Turn the fraction at the top of the stack into a float."
+msgstr "スタックの一番上の分数を小数にします."
+
+#: lisp/calc.scm
+msgctxt "function:calc-fraction"
+msgid "Turn the float at the top of the stack into a fraction."
+msgstr "スタックの一番上の小数を分数にします."
+
+#: lisp/calc.scm
+msgctxt "function:calc-trail-display"
+msgid "Show the trail of the computed values in a window beside the Calculator, or close it."
+msgstr "計算した値の軌跡を Calculator の横のウィンドウに出すか, 閉じます."
 
 #: lisp/calc.scm
 msgctxt "function:calc-enter"
@@ -4718,13 +4838,13 @@ msgstr ""
 
 #: lisp/ediff.scm
 msgctxt "variable:ediff--buffers"
-msgid "The names of the two buffers being compared."
-msgstr "比べている 2 つのバッファの名前."
+msgid "The names of the buffers being compared: A, B and, if there is a third one, C (the merge buffer when merging)."
+msgstr "比べているバッファの名前: A, B と, 3 つ目があれば C (マージのときはマージのバッファ)."
 
 #: lisp/ediff.scm
 msgctxt "variable:ediff--differences"
-msgid "A list of (FIRST1 COUNT1 FIRST2 COUNT2): the lines of each difference, counted from 1."
-msgstr "各差分の行の (FIRST1 COUNT1 FIRST2 COUNT2) のリスト. 行は 1 から数える."
+msgid "The differences, each a list with the range (FIRST COUNT) of lines of each of `ediff--buffers'."
+msgstr "違いのリスト. それぞれは `ediff--buffers' ごとの行の範囲 (始め 行数) のリストです."
 
 #: lisp/ediff.scm
 msgctxt "variable:ediff--current"
@@ -4737,6 +4857,16 @@ msgid "The index of the difference that follows the point of comparison while no
 msgstr "どの差分も選んでいないときの, 比べている位置の次の差分の番号."
 
 #: lisp/ediff.scm
+msgctxt "variable:ediff--merging"
+msgid "Non-#f while merging: the third buffer is made from the other two."
+msgstr "マージの間は #f でない値です. 3 つ目のバッファは, ほかの 2 つから作ります."
+
+#: lisp/ediff.scm
+msgctxt "variable:ediff--names"
+msgid "The names of the buffers in the messages and the control panel."
+msgstr "メッセージと操作のウィンドウで使うバッファの名前."
+
+#: lisp/ediff.scm
 msgctxt "function:ediff--range"
 msgid "Return (LINE COUNT) for the range FIRST to LAST of a diff line of KIND, on the side that has no lines."
 msgstr "diff の行の KIND で行の無い側の, FIRST から LAST の範囲の (LINE COUNT) を返す."
@@ -4747,14 +4877,28 @@ msgid "Return the difference that the LINE of the output of diff stands for, or 
 msgstr "diff の出力の行 LINE が表す差分を返す. 無ければ #f."
 
 #: lisp/ediff.scm
+msgctxt "function:ediff--parse3"
+msgid ""
+"Return the differences in the OUTPUT of diff3, each as (WHICH RANGE1 RANGE2 RANGE3).\n"
+"WHICH is the number of the file that differs from the other two, or \"\" when all differ."
+msgstr ""
+"diff3 の OUTPUT の違いを, それぞれ (WHICH RANGE1 RANGE2 RANGE3) で返します.\n"
+"WHICH はほかの 2 つと違うファイルの番号で, 全て違うときは \"\" です."
+
+#: lisp/ediff.scm
 msgctxt "function:ediff--text"
 msgid "Return the contents of the buffer NAME."
 msgstr "バッファ NAME の中身を返す."
 
 #: lisp/ediff.scm
+msgctxt "function:ediff--run"
+msgid "Return the output of PROGRAM (diff or diff3) on the contents of the buffers NAMES."
+msgstr "バッファ NAMES の内容に PROGRAM (diff か diff3) を使い, 出力を返します."
+
+#: lisp/ediff.scm
 msgctxt "function:ediff--compute"
-msgid "Find the differences between the two buffers."
-msgstr "2 つのバッファの差分を調べる."
+msgid "Find the differences between the buffers."
+msgstr "バッファの間の違いを調べます."
 
 #: lisp/ediff.scm
 msgctxt "function:ediff--goto"
@@ -4763,8 +4907,8 @@ msgstr "バッファ NAME の行 LINE を, そのウィンドウのポイント�
 
 #: lisp/ediff.scm
 msgctxt "function:ediff--select"
-msgid "Select the difference of INDEX and show it in both buffers."
-msgstr "INDEX の差分を選んで, 両方のバッファに出す."
+msgid "Select the difference of INDEX and show it in the buffers."
+msgstr "INDEX の番号の違いを選び, バッファに出します."
 
 #: lisp/ediff.scm
 msgctxt "function:ediff-next-difference"
@@ -4782,9 +4926,29 @@ msgid "Return (START END) of the COUNT lines from the line LINE of the current b
 msgstr "今のバッファの行 LINE から COUNT 行の (START END) を返す."
 
 #: lisp/ediff.scm
+msgctxt "function:ediff--lines"
+msgid "Return the text of the RANGE (FIRST COUNT) of lines of the buffer NAME."
+msgstr "バッファ NAME の行の範囲 RANGE (始め 行数) の文字列を返します."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--replace"
+msgid "Replace the RANGE (FIRST COUNT) of lines of the buffer NAME with TEXT."
+msgstr "バッファ NAME の行の範囲 RANGE (始め 行数) を TEXT に置き換えます."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--line-count"
+msgid "Return the number of lines of TEXT, each ended by a newline."
+msgstr "改行で終わる行が並ぶ TEXT の行の数を返します."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--shift"
+msgid "Note that the merge buffer now has TEXT at the difference of INDEX."
+msgstr "マージのバッファの INDEX の番号の違いが TEXT になったことを覚えます."
+
+#: lisp/ediff.scm
 msgctxt "function:ediff--copy"
-msgid "Copy the current difference from the buffer of index FROM to the other one."
-msgstr "番号 FROM のバッファの今の差分を, もう一方に写す."
+msgid "Copy the current difference from the buffer of index FROM to the one of index TO."
+msgstr "今の違いを, 番号 FROM のバッファから番号 TO のバッファへ写します."
 
 #: lisp/ediff.scm
 msgctxt "function:ediff-copy-A-to-B"
@@ -4797,9 +4961,53 @@ msgid "Copy the current difference of the second buffer to the first one."
 msgstr "2 つ目のバッファの今の差分を 1 つ目に写す."
 
 #: lisp/ediff.scm
+msgctxt "function:ediff-copy-A-to-C"
+msgid "Copy the current difference of the first buffer to the third one."
+msgstr "1 つ目のバッファの今の違いを, 3 つ目に写します."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-copy-B-to-C"
+msgid "Copy the current difference of the second buffer to the third one."
+msgstr "2 つ目のバッファの今の違いを, 3 つ目に写します."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-copy-C-to-A"
+msgid "Copy the current difference of the third buffer to the first one."
+msgstr "3 つ目のバッファの今の違いを, 1 つ目に写します."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-copy-C-to-B"
+msgid "Copy the current difference of the third buffer to the second one."
+msgstr "3 つ目のバッファの今の違いを, 2 つ目に写します."
+
+#: lisp/ediff.scm
 msgctxt "function:ediff-quit"
-msgid "End the comparison and close the control panel."
-msgstr "比較を終えて, 操作のパネルを閉じる."
+msgid "End the comparison and close the control panel.  After merging, show the merge buffer."
+msgstr "比較を終えて, 操作のウィンドウを閉じます. マージの後は, マージのバッファを出します."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--setup"
+msgid ""
+"Show BUFFERS side by side over the control panel, with HELP in it and the KEYS bound.\n"
+"MERGING is non-#f when the third buffer is the merge buffer."
+msgstr ""
+"操作のウィンドウの上に BUFFERS を並べ, そこに HELP を出して KEYS を割り当てます.\n"
+"3 つ目のバッファがマージのバッファなら, MERGING は #f でない値です."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--check"
+msgid "Signal an error unless all the buffers NAMES exist."
+msgstr "NAMES のバッファが全て無ければ, エラーにします."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--read-buffers"
+msgid "Return ARGS, or read a buffer name for each of PROMPTS."
+msgstr "ARGS を返すか, PROMPTS のそれぞれについてバッファの名前を読みます."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--read-files"
+msgid "Return the buffers visiting the files ARGS, or those read for each of PROMPTS."
+msgstr "ファイル ARGS を訪れたバッファか, PROMPTS のそれぞれについて読んだファイルのバッファを返します."
 
 #: lisp/ediff.scm
 msgctxt "function:ediff-buffers"
@@ -4807,9 +5015,77 @@ msgid "Compare the buffers A and B side by side.  ARGS is optionally A and B."
 msgstr "バッファ A と B を左右に並べて比べる. ARGS は, 省略できる, A と B."
 
 #: lisp/ediff.scm
+msgctxt "function:ediff-buffers3"
+msgid "Compare the buffers A, B and C side by side.  ARGS is optionally A, B and C."
+msgstr "バッファ A, B, C を横に並べて比べます. ARGS は省略でき, A, B, C です."
+
+#: lisp/ediff.scm
 msgctxt "function:ediff-files"
 msgid "Compare the files A and B side by side.  ARGS is optionally A and B."
 msgstr "ファイル A と B を左右に並べて比べる. ARGS は, 省略できる, A と B."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-files3"
+msgid "Compare the files A, B and C side by side.  ARGS is optionally A, B and C."
+msgstr "ファイル A, B, C を横に並べて比べます. ARGS は省略でき, A, B, C です."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--combined"
+msgid "Return the text of a conflict between the texts A and B."
+msgstr "文字列 A と B の衝突を表す文字列を返します."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--plan"
+msgid ""
+"Return the differences between the buffers A and B, each as (RANGE-A RANGE-B TAKE).\n"
+"TAKE is a, b or both: what goes into the merge buffer.  With the buffer ANCESTOR, a change made\n"
+"on one side only is taken from that side."
+msgstr ""
+"バッファ A と B の違いを, それぞれ (RANGE-A RANGE-B TAKE) で返します.\n"
+"TAKE は a, b, both のどれかで, マージのバッファに入れる側です. バッファ ANCESTOR があれば,\n"
+"片側だけの変更は, その側を取ります."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--merge"
+msgid "Merge the buffers A and B into *ediff-merge*, using the buffer ANCESTOR if it is not #f."
+msgstr "バッファ A と B を *ediff-merge* にマージします. ANCESTOR が #f でなければ, そのバッファを使います."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-merge-buffers"
+msgid ""
+"Merge the buffers A and B into a new buffer.  Each difference holds both texts until one is taken.\n"
+"ARGS is optionally A and B."
+msgstr ""
+"バッファ A と B を新しいバッファにマージします. 違いは, どちらかを取るまで両方の文字列を持ちます.\n"
+"ARGS は省略でき, A と B です."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-merge-buffers-with-ancestor"
+msgid ""
+"Merge the buffers A and B, which both come from ANCESTOR, into a new buffer.\n"
+"A change made on one side only is taken from that side.  ARGS is optionally A, B and ANCESTOR."
+msgstr ""
+"共に ANCESTOR から作ったバッファ A と B を, 新しいバッファにマージします.\n"
+"片側だけの変更は, その側を取ります. ARGS は省略でき, A, B, ANCESTOR です."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-merge-files"
+msgid "Merge the files A and B, as `ediff-merge-buffers' does.  ARGS is optionally A and B."
+msgstr "`ediff-merge-buffers' と同じく, ファイル A と B をマージします. ARGS は省略でき, A と B です."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-merge-files-with-ancestor"
+msgid ""
+"Merge the files A and B with their ANCESTOR, as `ediff-merge-buffers-with-ancestor' does.\n"
+"ARGS is optionally A, B and ANCESTOR."
+msgstr ""
+"`ediff-merge-buffers-with-ancestor' と同じく, ファイル A と B を ANCESTOR を使ってマージします.\n"
+"ARGS は省略でき, A, B, ANCESTOR です."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff-merge"
+msgid "Merge two files.  ARGS is optionally the files."
+msgstr "2 つのファイルをマージします. ARGS は省略でき, ファイルです."
 
 #: lisp/ediff.scm
 msgctxt "function:ediff"
@@ -5576,9 +5852,29 @@ msgid "The width `eww' fills text to."
 msgstr "`eww' がテキストを詰める幅。"
 
 #: lisp/eww.scm
+msgctxt "variable:shr-inhibit-images"
+msgid "Non-nil means `eww' shows the alternative text instead of images."
+msgstr "nil でなければ, `eww' は画像の代わりに代替テキストを出します."
+
+#: lisp/eww.scm
+msgctxt "variable:shr-image-rows"
+msgid "The number of lines `eww' keeps for each image."
+msgstr "`eww' が画像ごとに取る行の数."
+
+#: lisp/eww.scm
+msgctxt "variable:shr-max-images"
+msgid "The largest number of images `eww' fetches for one page."
+msgstr "`eww' が 1 つのページで取る画像の数の上限."
+
+#: lisp/eww.scm
+msgctxt "variable:eww--image-files"
+msgid "An alist of the URLs of fetched images and their files."
+msgstr "取った画像の URL とファイルの連想リスト."
+
+#: lisp/eww.scm
 msgctxt "variable:eww--page"
-msgid "The page shown in *eww*: (URL TITLE TEXT LINKS)."
-msgstr "*eww* に出しているページ: (URL TITLE TEXT LINKS)。"
+msgid "The page shown in *eww*, a list: URL TITLE TEXT LINKS IMAGES FIELDS FORMS SOURCE VALUES."
+msgstr "*eww* に出しているページ. URL TITLE TEXT LINKS IMAGES FIELDS FORMS SOURCE VALUES のリストです."
 
 #: lisp/eww.scm
 msgctxt "variable:eww--back"
@@ -5596,9 +5892,34 @@ msgid "Return the URL for INPUT: a URL, a file name, a host name or words to sea
 msgstr "INPUT に当たる URL を返す。INPUT は URL、ファイル名、ホスト名、検索する語のどれか。"
 
 #: lisp/eww.scm
+msgctxt "function:eww--render"
+msgid "Return the page of URL from the HTML SOURCE, with VALUES in its fields."
+msgstr "HTML の SOURCE から URL のページを返します. 欄の値は VALUES です."
+
+#: lisp/eww.scm
 msgctxt "function:eww--fetch"
-msgid "Return the page of URL: (URL TITLE TEXT LINKS)."
-msgstr "URL のページを返す: (URL TITLE TEXT LINKS)。"
+msgid "Return the page of URL.  DATA is optionally what to send by POST."
+msgstr "URL のページを返します. DATA は省略でき, POST で送る内容です."
+
+#: lisp/eww.scm
+msgctxt "function:eww--image-extension"
+msgid "Return the file extension for an image of content TYPE at URL, or #f."
+msgstr "URL にある, 型 TYPE の画像のファイルの拡張子を返します. 無ければ #f です."
+
+#: lisp/eww.scm
+msgctxt "function:eww--image-file"
+msgid "Return the file holding the image at URL for the page at PAGE-URL, or #f."
+msgstr "PAGE-URL のページの, URL の画像を入れたファイルを返します. 無ければ #f です."
+
+#: lisp/eww.scm
+msgctxt "function:eww--show-images"
+msgid "Put the images of PAGE over the lines kept for them."
+msgstr "PAGE の画像を, 空けておいた行に重ねます."
+
+#: lisp/eww.scm
+msgctxt "function:eww--spots"
+msgid "Return the ranges of the links and the fields of PAGE, in the order of their positions."
+msgstr "PAGE のリンクと欄の範囲を, 位置の順に返します."
 
 #: lisp/eww.scm
 msgctxt "function:eww--show"
@@ -5609,6 +5930,11 @@ msgstr "PAGE を *eww* に出し、ポイントを POSITION に置く。"
 msgctxt "function:eww--visit"
 msgid "Fetch URL and show it, remembering the current page for `eww-back-url'."
 msgstr "URL を取って出し、今のページを `eww-back-url' 用に覚える。"
+
+#: lisp/eww.scm
+msgctxt "function:eww--go"
+msgid "Show PAGE, remembering the current page for `eww-back-url'."
+msgstr "PAGE を出し, 今のページは `eww-back-url' のために覚えます."
 
 #: lisp/eww.scm
 msgctxt "function:eww"
@@ -5641,13 +5967,53 @@ msgstr "ポイントのリンクの URL を開く。"
 
 #: lisp/eww.scm
 msgctxt "function:shr-next-link"
-msgid "Move to the next link."
-msgstr "次のリンクへ移る。"
+msgid "Move to the next link or field."
+msgstr "次のリンクか欄へ移ります."
 
 #: lisp/eww.scm
 msgctxt "function:shr-previous-link"
-msgid "Move to the previous link."
-msgstr "前のリンクへ移る。"
+msgid "Move to the previous link or field."
+msgstr "前のリンクか欄へ移ります."
+
+#: lisp/eww.scm
+msgctxt "function:eww--field-at-point"
+msgid "Return the index of the field at point, or #f."
+msgstr "ポイントの欄の番号を返します. 無ければ #f です."
+
+#: lisp/eww.scm
+msgctxt "function:eww--set-values"
+msgid "Give fields the values of CHANGES, a list of (INDEX STRING), and show the page again."
+msgstr "欄の値を CHANGES ((番号 文字列) のリスト) にして, ページを出し直します."
+
+#: lisp/eww.scm
+msgctxt "function:eww--toggle"
+msgid "Check or uncheck the box or the button numbered INDEX."
+msgstr "番号 INDEX のチェックボックスかラジオボタンを切り替えます."
+
+#: lisp/eww.scm
+msgctxt "function:eww--choose"
+msgid "Read one of the choices of the menu numbered INDEX."
+msgstr "番号 INDEX のメニューの選択肢を 1 つ読みます."
+
+#: lisp/eww.scm
+msgctxt "function:eww--form-data"
+msgid "Return what to send for the fields of FORM when the button numbered BUTTON is pressed."
+msgstr "番号 BUTTON のボタンを押したときに, FORM の欄が送る内容を返します."
+
+#: lisp/eww.scm
+msgctxt "function:eww--submit"
+msgid "Send the form numbered FORM, pressing the button numbered BUTTON."
+msgstr "番号 BUTTON のボタンを押して, 番号 FORM のフォームを送ります."
+
+#: lisp/eww.scm
+msgctxt "function:eww-submit"
+msgid "Submit the form of the field at point."
+msgstr "ポイントの欄のフォームを送ります."
+
+#: lisp/eww.scm
+msgctxt "function:eww-activate"
+msgid "Follow the link at point, or change or press the form field at point."
+msgstr "ポイントのリンクをたどるか, フォームの欄を変えるか押します."
 
 #: lisp/eww.scm
 msgctxt "function:eww-back-url"
@@ -13824,15 +14190,50 @@ msgid "Return true if a space is needed between the text before point and an ope
 msgstr "点の前の文字と, 開く区切りの間に, 空白が要るなら真を返す."
 
 #: lisp/paredit.scm
+msgctxt "function:paredit--sexps-end"
+msgid ""
+"Return the position after the COUNT S-expressions following point.\n"
+"With the raw prefix argument \\[universal-argument], COUNT is a list: all the rest of the list around point."
+msgstr ""
+"ポイントの後の COUNT 個の S 式の後の位置を返します.\n"
+"前置引数 \\[universal-argument] なら COUNT はリストで, ポイントを囲むリストの残り全てです."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--wrap"
+msgid "Wrap the COUNT S-expressions after point in the delimiters OPEN and CLOSE."
+msgstr "ポイントの後の COUNT 個の S 式を, OPEN と CLOSE の区切りで囲みます."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--open"
+msgid "Insert the pair of delimiters OPEN and CLOSE, or wrap as the prefix argument says."
+msgstr "区切りの組 OPEN と CLOSE を入れるか, 前置引数に従って囲みます."
+
+#: lisp/paredit.scm
 msgctxt "function:paredit-open-round"
 msgid ""
 "Insert a balanced pair of parentheses and put point between them.\n"
-"Insert just a `(' in a string or a comment.\n"
+"With a numeric argument N, wrap the N following S-expressions; with \\[universal-argument], all the\n"
+"rest of the list.  Insert just a `(' in a string or a comment.\n"
 "ARGS is ignored."
 msgstr ""
-"対の括弧を入れて, 間に点を置く.\n"
-"文字列とコメントの中では, `(' だけを入れる.\n"
-"ARGS は使わない."
+"丸括弧の組を入れ, 間にポイントを置きます.\n"
+"数の引数 N なら後の N 個の S 式を, \\[universal-argument] ならリストの残り全てを囲みます.\n"
+"文字列とコメントの中では `(' だけを入れます.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-open-square"
+msgid ""
+"Insert a balanced pair of square brackets, like `paredit-open-round'.\n"
+"ARGS is ignored."
+msgstr ""
+"`paredit-open-round' と同じく, 角括弧の組を入れます.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--close"
+msgid "Move past the closing delimiter of the list at point, or insert CLOSER where it is not code."
+msgstr "ポイントを囲むリストの閉じ区切りの後へ移ります. コードでない所では CLOSER を入れます."
 
 #: lisp/paredit.scm
 msgctxt "function:paredit-close-round"
@@ -13844,6 +14245,29 @@ msgstr ""
 "点のあるリストの閉じ括弧の後ろへ動き, その前の空白を消す.\n"
 "文字列とコメントの中では, `)' だけを入れる.\n"
 "ARGS は使わない."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-close-square"
+msgid ""
+"Move past the closing square bracket of the list at point, like `paredit-close-round'.\n"
+"ARGS is ignored."
+msgstr ""
+"`paredit-close-round' と同じく, ポイントを囲むリストの閉じ角括弧の後へ移ります.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-close-round-and-newline"
+msgid ""
+"Move past the closing parenthesis of the list at point and start a new indented line.\n"
+"ARGS is ignored."
+msgstr ""
+"ポイントを囲むリストの閉じ括弧の後へ移り, 字下げした新しい行を始めます.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--escaped-at?"
+msgid "Return true if the character at POS follows an odd number of backslashes."
+msgstr "POS の文字の前に奇数個のバックスラッシュがあれば, 真を返します."
 
 #: lisp/paredit.scm
 msgctxt "function:paredit-doublequote"
@@ -13858,21 +14282,27 @@ msgstr ""
 msgctxt "function:paredit-forward-delete"
 msgid ""
 "Delete the character after point; or an empty pair as a whole.\n"
-"Do not delete a delimiter of a pair that holds something.\n"
+"Do not delete a delimiter of a pair that holds something.  An escape in a string goes as a whole.\n"
+"With a prefix argument, delete characters as `delete-char' does.\n"
 "ARGS is ignored."
 msgstr ""
-"点の後ろの文字を消す. 空の対の区切りは, 対ごと消し, 中身のある対の区切りは消さない.\n"
-"ARGS は使わない."
+"ポイントの後の文字を消すか, 空の組は丸ごと消します.\n"
+"中身のある組の区切りは消しません. 文字列の中のエスケープは丸ごと消します.\n"
+"前置引数があれば, `delete-char' と同じく文字を消します.\n"
+"ARGS は使いません."
 
 #: lisp/paredit.scm
 msgctxt "function:paredit-backward-delete"
 msgid ""
 "Delete the character before point; or an empty pair as a whole.\n"
-"Move back over a delimiter of a pair that holds something.\n"
+"Move back over a delimiter of a pair that holds something.  An escape in a string goes as a whole.\n"
+"With a prefix argument, delete characters as `delete-char' does.\n"
 "ARGS is ignored."
 msgstr ""
-"点の前の文字を消す. 空の対の区切りは, 対ごと消し, 中身のある対の区切りは, 越えて戻る.\n"
-"ARGS は使わない."
+"ポイントの前の文字を消すか, 空の組は丸ごと消します.\n"
+"中身のある組の区切りは, 越えて戻ります. 文字列の中のエスケープは丸ごと消します.\n"
+"前置引数があれば, `delete-char' と同じく文字を消します.\n"
+"ARGS は使いません."
 
 #: lisp/paredit.scm
 msgctxt "function:paredit--kill-end"
@@ -13886,11 +14316,13 @@ msgctxt "function:paredit-kill"
 msgid ""
 "Kill a line as if with `kill-line', but respect delimiters.\n"
 "Kill the S-expressions up to the end of the line, and in a string, up to its end.\n"
+"With a prefix argument, kill lines as `kill-line' does.\n"
 "ARGS is ignored."
 msgstr ""
-"`kill-line' のように行を消すが, 区切りの対応を保つ:\n"
-"行末までの S 式を消し, 文字列の中では, その終わりまで消す.\n"
-"ARGS は使わない."
+"`kill-line' のように行を切り取りますが, 区切りの対応は保ちます.\n"
+"行の終わりまでの S 式を, 文字列の中では文字列の終わりまでを切り取ります.\n"
+"前置引数があれば, `kill-line' と同じく行を切り取ります.\n"
+"ARGS は使いません."
 
 #: lisp/paredit.scm
 msgctxt "function:paredit--enclosing"
@@ -13903,49 +14335,109 @@ msgid "Return the position of the closing delimiter of the list that starts at O
 msgstr "OPEN から始まるリストの, 閉じる区切りの位置を返す."
 
 #: lisp/paredit.scm
+msgctxt "function:paredit--repeat"
+msgid "Call STEP as many times as the numeric prefix argument says, once without one."
+msgstr "STEP を数の前置引数の回数だけ呼びます. 引数が無ければ 1 回です."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--forward-slurp-once"
+msgid "Do one step of `paredit-forward-slurp-sexp'."
+msgstr "`paredit-forward-slurp-sexp' を 1 回行います."
+
+#: lisp/paredit.scm
 msgctxt "function:paredit-forward-slurp-sexp"
 msgid ""
 "Add the S-expression after the list around point to the list: move its closing delimiter forward.\n"
+"With a numeric argument N, do it N times.\n"
 "ARGS is ignored."
 msgstr ""
-"点のまわりのリストの後ろの S 式を, リストに入れる: 閉じる区切りを前へ動かす.\n"
-"ARGS は使わない."
+"ポイントを囲むリストの後の S 式をリストに入れます (閉じ区切りを先へ動かします).\n"
+"数の引数 N なら N 回行います.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--forward-barf-once"
+msgid "Do one step of `paredit-forward-barf-sexp'."
+msgstr "`paredit-forward-barf-sexp' を 1 回行います."
 
 #: lisp/paredit.scm
 msgctxt "function:paredit-forward-barf-sexp"
 msgid ""
 "Remove the last S-expression of the list around point from the list: move its closing delimiter back.\n"
+"With a numeric argument N, do it N times.\n"
 "ARGS is ignored."
 msgstr ""
-"点のまわりのリストの最後の S 式を, リストから出す: 閉じる区切りを後ろへ戻す.\n"
-"ARGS は使わない."
+"ポイントを囲むリストの最後の S 式をリストから出します (閉じ区切りを手前へ動かします).\n"
+"数の引数 N なら N 回行います.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--backward-slurp-once"
+msgid "Do one step of `paredit-backward-slurp-sexp'."
+msgstr "`paredit-backward-slurp-sexp' を 1 回行います."
 
 #: lisp/paredit.scm
 msgctxt "function:paredit-backward-slurp-sexp"
 msgid ""
 "Add the S-expression before the list around point to the list: move its opening delimiter back.\n"
+"With a numeric argument N, do it N times.\n"
 "ARGS is ignored."
 msgstr ""
-"点のまわりのリストの前の S 式を, リストに入れる: 開く区切りを後ろへ戻す.\n"
-"ARGS は使わない."
+"ポイントを囲むリストの前の S 式をリストに入れます (開き区切りを手前へ動かします).\n"
+"数の引数 N なら N 回行います.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--backward-barf-once"
+msgid "Do one step of `paredit-backward-barf-sexp'."
+msgstr "`paredit-backward-barf-sexp' を 1 回行います."
 
 #: lisp/paredit.scm
 msgctxt "function:paredit-backward-barf-sexp"
 msgid ""
 "Remove the first S-expression of the list around point from the list: move its opening delimiter forward.\n"
+"With a numeric argument N, do it N times.\n"
 "ARGS is ignored."
 msgstr ""
-"点のまわりのリストの最初の S 式を, リストから出す: 開く区切りを前へ動かす.\n"
-"ARGS は使わない."
+"ポイントを囲むリストの最初の S 式をリストから出します (開き区切りを先へ動かします).\n"
+"数の引数 N なら N 回行います.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--splice"
+msgid "Remove the delimiters of the list (or the quotes of the string) around point."
+msgstr "ポイントを囲むリストの区切り (文字列なら引用符) を取ります."
 
 #: lisp/paredit.scm
 msgctxt "function:paredit-splice-sexp"
 msgid ""
 "Remove the delimiters of the list around point, keeping what is in it.\n"
+"With \\[universal-argument], first kill what precedes point in the list\n"
+"\\(`paredit-splice-sexp-killing-backward'); with a negative argument, what follows.\n"
 "ARGS is ignored."
 msgstr ""
-"点のまわりのリストの区切りを取り, 中身を残す.\n"
-"ARGS は使わない."
+"ポイントを囲むリストの区切りを取り, 中身は残します.\n"
+"\\[universal-argument] なら, 先にリストの中のポイントより前を切り取ります\n"
+"\\(`paredit-splice-sexp-killing-backward'). 負の引数なら, 後を切り取ります.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-splice-sexp-killing-backward"
+msgid ""
+"Kill what precedes point in the list around point, then splice the list.\n"
+"ARGS is ignored."
+msgstr ""
+"ポイントを囲むリストの中のポイントより前を切り取り, リストの区切りを取ります.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-splice-sexp-killing-forward"
+msgid ""
+"Kill what follows point in the list around point, then splice the list.\n"
+"ARGS is ignored."
+msgstr ""
+"ポイントを囲むリストの中のポイントより後を切り取り, リストの区切りを取ります.\n"
+"ARGS は使いません."
 
 #: lisp/paredit.scm
 msgctxt "function:paredit-raise-sexp"
@@ -13960,10 +14452,161 @@ msgstr ""
 msgctxt "function:paredit-wrap-round"
 msgid ""
 "Wrap the S-expression after point in a pair of parentheses; leave point after the open one.\n"
+"With a numeric argument N, wrap N S-expressions; with \\[universal-argument], all the rest of the list.\n"
 "ARGS is ignored."
 msgstr ""
-"点の後ろの S 式を, 対の括弧で囲む. 点は, 開く括弧の後ろに置く.\n"
-"ARGS は使わない."
+"ポイントの後の S 式を丸括弧で囲み, ポイントは開き括弧の後に置きます.\n"
+"数の引数 N なら N 個の S 式を, \\[universal-argument] ならリストの残り全てを囲みます.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--escape"
+msgid "Return TEXT with a backslash before each double quote and backslash."
+msgstr "TEXT の二重引用符とバックスラッシュの前にバックスラッシュを付けて返します."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-meta-doublequote"
+msgid ""
+"In a string, move past its closing quote; else wrap the S-expression after point in quotes.\n"
+"ARGS is ignored."
+msgstr ""
+"文字列の中では閉じ引用符の後へ移り, それ以外ではポイントの後の S 式を引用符で囲みます.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-convolute-sexp"
+msgid ""
+"Move the head of the list around point, up to point, around the list that holds that list.\n"
+"For example, `(let ((x 1)) (frob |a))' becomes `(frob (let ((x 1)) |a))'.\n"
+"ARGS is ignored."
+msgstr ""
+"ポイントを囲むリストの始めからポイントまでを, そのリストを含むリストの外側へ移します.\n"
+"例えば `(let ((x 1)) (frob |a))' は `(frob (let ((x 1)) |a))' になります.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-split-sexp"
+msgid ""
+"Split the list or the string around point into two at point.\n"
+"ARGS is ignored."
+msgstr ""
+"ポイントを囲むリストか文字列を, ポイントで 2 つに分けます.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-join-sexps"
+msgid ""
+"Join the lists or the strings before and after point into one.\n"
+"ARGS is ignored."
+msgstr ""
+"ポイントの前と後のリストか文字列を 1 つにつなぎます.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-backslash"
+msgid ""
+"Insert a backslash followed by the character to escape, read from the keyboard.\n"
+"Outside strings and comments, this writes a character literal.\n"
+"ARGS is ignored."
+msgstr ""
+"バックスラッシュと, キーボードから読んだエスケープする文字を入れます.\n"
+"文字列とコメントの外では, 文字のリテラルになります.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-semicolon"
+msgid ""
+"Insert a semicolon, moving code that it would comment out to the next line.\n"
+"ARGS is ignored."
+msgstr ""
+"セミコロンを入れます. コメントになってしまうコードは次の行へ移します.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-newline"
+msgid ""
+"Start a new indented line.\n"
+"ARGS is ignored."
+msgstr ""
+"字下げした新しい行を始めます.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-forward-kill-word"
+msgid ""
+"Kill a word forward, skipping over delimiters without deleting them.\n"
+"ARGS is ignored."
+msgstr ""
+"後の単語を切り取ります. 区切りは消さずに飛び越えます.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-backward-kill-word"
+msgid ""
+"Kill a word backward, skipping over delimiters without deleting them.\n"
+"ARGS is ignored."
+msgstr ""
+"前の単語を切り取ります. 区切りは消さずに飛び越えます.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit--move"
+msgid "Move over the S-expression in DIRECTION (1 or -1), or out of the list at its end."
+msgstr "DIRECTION (1 か -1) の向きに S 式を越えるか, リストの端では外へ出ます."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-forward"
+msgid ""
+"Move forward an S-expression, or out of the list at its end.\n"
+"ARGS is ignored."
+msgstr ""
+"S 式を 1 つ先へ進むか, リストの終わりでは外へ出ます.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-backward"
+msgid ""
+"Move backward an S-expression, or out of the list at its start.\n"
+"ARGS is ignored."
+msgstr ""
+"S 式を 1 つ戻るか, リストの始めでは外へ出ます.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-forward-up"
+msgid ""
+"Move forward out of the list around point.\n"
+"ARGS is ignored."
+msgstr ""
+"ポイントを囲むリストの外へ, 先に出ます.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-backward-up"
+msgid ""
+"Move backward out of the list around point.\n"
+"ARGS is ignored."
+msgstr ""
+"ポイントを囲むリストの外へ, 手前に出ます.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-forward-down"
+msgid ""
+"Move forward into the next list.\n"
+"ARGS is ignored."
+msgstr ""
+"次のリストの中へ進みます.\n"
+"ARGS は使いません."
+
+#: lisp/paredit.scm
+msgctxt "function:paredit-backward-down"
+msgid ""
+"Move backward into the previous list, to its end.\n"
+"ARGS is ignored."
+msgstr ""
+"前のリストの中の終わりへ戻ります.\n"
+"ARGS は使いません."
 
 #: lisp/paredit.scm
 msgctxt "variable:paredit--keys"
@@ -19416,6 +20059,16 @@ msgid "Return TEXT with the hiragana turned into katakana."
 msgstr "TEXT のひらがなを, カタカナにして返す."
 
 #: lisp/skk.scm
+msgctxt "variable:skk--hankaku-table"
+msgid "The half-width katakana of each character of `skk--hiragana-chars'."
+msgstr "`skk--hiragana-chars' の各文字の半角カタカナ."
+
+#: lisp/skk.scm
+msgctxt "function:skk--hankaku"
+msgid "Return TEXT with the hiragana turned into half-width katakana."
+msgstr "TEXT のひらがなを半角カタカナにして返します."
+
+#: lisp/skk.scm
 msgctxt "function:skk--romaji-prefix?"
 msgid "Return true if some romaji of the table starts with the string KEY."
 msgstr "表のローマ字のどれかが, 文字列 KEY で始まるなら真を返す."
@@ -19564,9 +20217,64 @@ msgid "Accept the text of the conversion: remove the mark ▽ or ▼, and rememb
 msgstr "変換の文字を確定する. 印の ▽ か ▼ を消し, 選んだ候補を覚える."
 
 #: lisp/skk.scm
+msgctxt "variable:skk-show-candidates-count"
+msgid "The number of candidates shown one by one in the buffer; the next ones are listed in the echo area."
+msgstr "バッファに 1 つずつ出す候補の数. その後の候補は, エコー領域に一覧で出します."
+
+#: lisp/skk.scm
+msgctxt "variable:skk--menu-keys"
+msgid "The keys that choose a candidate of the list in the echo area."
+msgstr "エコー領域の一覧の候補を選ぶキー."
+
+#: lisp/skk.scm
+msgctxt "function:skk--listing?"
+msgid "Return true while the candidates are listed in the echo area."
+msgstr "エコー領域に候補の一覧を出している間は, 真を返します."
+
+#: lisp/skk.scm
 msgctxt "function:skk--show-candidate"
-msgid "Show the candidate `skk--index' after ▼."
-msgstr "▼ の後に, 候補 `skk--index' を出す."
+msgid "Show the candidate `skk--index' after ▼, or list the candidates from there."
+msgstr "▼ の後に `skk--index' の候補を出すか, そこからの候補の一覧を出します."
+
+#: lisp/skk.scm
+msgctxt "function:skk--register"
+msgid "Read a new word for the reading, put it in the buffer and remember it."
+msgstr "読みの新しい語を読んで, バッファに入れて覚えます."
+
+#: lisp/skk.scm
+msgctxt "function:skk--delete-mark"
+msgid "Remove ▽ or ▼ and forget the conversion, without remembering a word."
+msgstr "▽ か ▼ を消し, 語を覚えずに変換をやめます."
+
+#: lisp/skk.scm
+msgctxt "function:skk--next-candidate"
+msgid "Show the next candidate or the next list; after the last one, register a word."
+msgstr "次の候補か次の一覧を出します. 最後の後は, 語を登録します."
+
+#: lisp/skk.scm
+msgctxt "function:skk--back-to-reading"
+msgid "Go back from ▼ to ▽ with the reading; the okurigana follows it as plain kana."
+msgstr "▼ から読みの ▽ に戻ります. 送りがなは, 後にかなで残します."
+
+#: lisp/skk.scm
+msgctxt "function:skk--previous-candidate"
+msgid "Show the previous candidate or list; before the first one, go back to the reading."
+msgstr "前の候補か一覧を出します. 最初の前は, 読みに戻ります."
+
+#: lisp/skk.scm
+msgctxt "function:skk--choose"
+msgid "Accept the candidate that KEY chooses in the list.  Return #f if KEY chooses none."
+msgstr "一覧の KEY が選ぶ候補を確定します. KEY がどれも選ばなければ #f を返します."
+
+#: lisp/skk.scm
+msgctxt "function:skk--purge"
+msgid "Delete the candidate that is shown from the dictionary of the user, after asking."
+msgstr "出ている候補を, 確かめてから利用者の辞書から消します."
+
+#: lisp/skk.scm
+msgctxt "function:skk--forget"
+msgid "Remove WORD from the candidates of READING in the dictionary of the user."
+msgstr "利用者の辞書の READING の候補から WORD を取り除きます."
 
 #: lisp/skk.scm
 msgctxt "function:skk--okuri-letter"
@@ -19629,6 +20337,33 @@ msgstr ""
 "ARGS は使わない."
 
 #: lisp/skk.scm
+msgctxt "function:skk--call-old"
+msgid "Run the command that KEY had before SKK, or else the command FALLBACK."
+msgstr "SKK の前に KEY に割り当てていたコマンドか, 無ければ FALLBACK を動かします."
+
+#: lisp/skk.scm
+msgctxt "function:skk-keyboard-quit"
+msgid ""
+"Cancel the conversion: from ▼ go back to the reading, from ▽ erase the reading.\n"
+"Without a conversion, run the command that C-g had before `skk-mode'.\n"
+"ARGS is ignored."
+msgstr ""
+"変換をやめます. ▼ からは読みに戻り, ▽ からは読みを消します.\n"
+"変換していなければ, `skk-mode' の前に C-g にあったコマンドを動かします.\n"
+"ARGS は使いません."
+
+#: lisp/skk.scm
+msgctxt "function:skk-toggle-hankaku"
+msgid ""
+"Turn the reading after ▽ into half-width katakana and accept it.\n"
+"Without a reading, run the command that C-q had before `skk-mode'.\n"
+"ARGS is ignored."
+msgstr ""
+"▽ の後の読みを半角カタカナにして確定します.\n"
+"読みが無ければ, `skk-mode' の前に C-q にあったコマンドを動かします.\n"
+"ARGS は使いません."
+
+#: lisp/skk.scm
 msgctxt "function:skk--readings"
 msgid ""
 "Return the readings of the dictionary of the user that start with PREFIX.\n"
@@ -19667,17 +20402,22 @@ msgid ""
 "Toggle SKK, a Japanese input method, in the current buffer.\n"
 "Type romaji for hiragana (a capital letter starts a reading, SPC converts it, x goes back to the previous candidate),\n"
 "l for the latin state, L for the full-width one, q to switch between hiragana and katakana, and C-j to accept\n"
-"a conversion (in the latin states, to go to the hiragana state).  A capital letter in a reading starts the\n"
+"a conversion (in the latin states, to go to the hiragana state).  From the fifth candidate on, they are\n"
+"listed in the echo area and a, s, d, f, j, k and l choose one.  X purges a word from the dictionary of the\n"
+"user, > makes a prefix or a suffix, C-q makes half-width katakana and C-g cancels.  A capital letter in a reading starts the\n"
 "okurigana, / starts an abbreviation, and TAB completes a reading.  The dictionaries are `skk-jisyo' and `skk-large-jisyo'.\n"
 "With a positive argument, turn it on; with zero or a negative one, turn it off.\n"
 "ARGS is optionally the argument that turns the mode on or off."
 msgstr ""
-"今のバッファで, 日本語入力の SKK を切り替える.\n"
-"ローマ字を打つとひらがなになる (大文字は読みの始め, SPC で変換, x で前の候補).\n"
-"l で英数, L で全角英数, q でひらがなとカタカナの切り替え, C-j で確定 (英数の状態では, ひらがなの状態に戻る).\n"
-"読みの途中の大文字は送り仮名の始め, / は略語の始め, TAB は読みの補完. 辞書は `skk-jisyo' と `skk-large-jisyo'.\n"
-"引数が正なら入れ, 0 か負なら切る.\n"
-"ARGS は, 省略できる, 入れるか切るかの引数."
+"今のバッファで, 日本語の入力の SKK を切り替えます.\n"
+"ローマ字でひらがなを入れます (大文字で読みを始め, SPC で変換, x で前の候補に戻る).\n"
+"l で英数の状態, L で全角英数, q でひらがなとカタカナの切り替え, C-j で変換の確定\n"
+"(英数の状態では, ひらがなの状態へ). 5 番目の候補からは\n"
+"エコー領域に一覧を出し, a, s, d, f, j, k, l で選びます. X は語を利用者の辞書から消し,\n"
+"> は接頭辞か接尾辞, C-q は半角カタカナ, C-g は取り消しです. 読みの中の大文字は送りがなの始め,\n"
+"/ は abbrev の始めで, TAB は読みを補完します. 辞書は `skk-jisyo' と `skk-large-jisyo' です.\n"
+"正の引数でオン, 0 か負の引数でオフにします.\n"
+"ARGS は省略でき, モードを切り替える引数です."
 
 #: lisp/sort.scm
 msgctxt "function:sort--split-lines"
@@ -22801,6 +23541,30 @@ msgid "Too few elements on stack"
 msgstr "スタックの要素が足りません"
 
 #: lisp/calc.scm
+msgid "Differentiate with respect to variable: "
+msgstr "微分する変数: "
+
+#: lisp/calc.scm
+msgid "New units: "
+msgstr "新しい単位: "
+
+#: lisp/calc.scm
+msgid "New temperature units: "
+msgstr "新しい温度の単位: "
+
+#: lisp/calc.scm
+msgid "Not a vector"
+msgstr "ベクトルではありません"
+
+#: lisp/calc.scm
+msgid "Fraction mode enabled"
+msgstr "分数モードをオンにしました"
+
+#: lisp/calc.scm
+msgid "Fraction mode disabled"
+msgstr "分数モードをオフにしました"
+
+#: lisp/calc.scm
 msgid "No further undo information"
 msgstr "これ以上、元に戻す情報がありません"
 
@@ -22825,7 +23589,7 @@ msgid "Copied %s to %s"
 msgstr "%s を %s にコピーしました"
 
 #: lisp/calc.scm
-msgid "+ - * / ^ %% \\ ! & n A Q F R L E S C T P  RET DEL TAB M-TAB  U D ' y q"
+msgid "+ - * / ^ %% \\ ! & n A Q F R L E S C T P | a u v m c t  RET DEL TAB M-TAB  U D ' y q"
 msgstr ""
 
 #: lisp/calc.scm
@@ -23545,32 +24309,20 @@ msgid "No difference selected"
 msgstr "差分を選んでいません"
 
 #: lisp/ediff.scm
+msgid "Difference %s copied to the merge buffer"
+msgstr "違い %s をマージのバッファに写しました"
+
+#: lisp/ediff.scm
 msgid "Difference copied"
 msgstr "差分を写しました"
-
-#: lisp/ediff.scm
-msgid "Buffer A to compare: "
-msgstr "比べるバッファ A: "
-
-#: lisp/ediff.scm
-msgid "Buffer B to compare: "
-msgstr "比べるバッファ B: "
-
-#: lisp/ediff.scm
-msgid "No such buffer"
-msgstr "そのバッファはありません"
 
 #: lisp/ediff.scm
 msgid "%s differences"
 msgstr "%s 個の差分"
 
 #: lisp/ediff.scm
-msgid "File A to compare: "
-msgstr "比べるファイル A: "
-
-#: lisp/ediff.scm
-msgid "File B to compare: "
-msgstr "比べるファイル B: "
+msgid "No such buffer"
+msgstr "そのバッファはありません"
 
 #: lisp/ediff.scm
 msgid "Buffer is not associated with a file"
@@ -23679,6 +24431,26 @@ msgstr "次のリンクはありません"
 #: lisp/eww.scm
 msgid "No previous link"
 msgstr "前のリンクはありません"
+
+#: lisp/eww.scm
+msgid "Select: "
+msgstr "選択: "
+
+#: lisp/eww.scm
+msgid "No such choice: %s"
+msgstr "選択肢がありません: %s"
+
+#: lisp/eww.scm
+msgid "No form at point"
+msgstr "ポイントにフォームがありません"
+
+#: lisp/eww.scm
+msgid "Password fields are not supported"
+msgstr "パスワードの欄には対応していません"
+
+#: lisp/eww.scm
+msgid "Value: "
+msgstr "値: "
 
 #: lisp/eww.scm
 msgid "No previous page"
@@ -24929,6 +25701,10 @@ msgid "Org buffer: "
 msgstr "Org のバッファ: "
 
 #: lisp/paredit.scm
+msgid "Nothing to wrap"
+msgstr "包むものがありません"
+
+#: lisp/paredit.scm
 msgid "No list to close"
 msgstr "閉じるリストがありません"
 
@@ -24945,8 +25721,16 @@ msgid "Nothing to barf"
 msgstr "吐き出すものがありません"
 
 #: lisp/paredit.scm
-msgid "Nothing to wrap"
-msgstr "包むものがありません"
+msgid "Not inside two lists"
+msgstr "2 つのリストの中ではありません"
+
+#: lisp/paredit.scm
+msgid "Nothing to join"
+msgstr "つなぐものがありません"
+
+#: lisp/paredit.scm
+msgid "Character to escape: "
+msgstr "エスケープする文字: "
 
 #: lisp/paredit.scm
 msgid "Paredit mode"
@@ -25547,6 +26331,10 @@ msgstr "%s は UTF-8 でないので, 何も足しません"
 #: lisp/skk.scm
 msgid "%s (%s/%s)"
 msgstr "%s (%s/%s)"
+
+#: lisp/skk.scm
+msgid "%s  [残り %s]"
+msgstr "%s  [残り %s]"
 
 #: lisp/skk.scm
 msgid "No completions"
@@ -26173,6 +26961,10 @@ msgid "Unknown function: %s"
 msgstr "不明な関数: %s"
 
 #: scheme/src/calc.rs
+msgid "Expected `%s'"
+msgstr "`%s' が必要です"
+
+#: scheme/src/calc.rs
 msgid "Unexpected `%s'"
 msgstr "余分な `%s' があります"
 
@@ -26629,19 +27421,25 @@ msgctxt "function:calc-eval"
 msgid ""
 "Evaluate the expression in STRING and return its value as a string.\n"
 "Integers are exact, other numbers have 12 significant digits, and angles are in degrees.\n"
-"The operators are + - * / % \\ ^ and !, with the precedence of Calc (`*' binds tighter than `/').\n"
+"The operators are + - * / % \\ ^ ! and =, with the precedence of Calc (`*' binds tighter than `/').\n"
+"Fractions are written 1:3, vectors [1, 2], and other names are variables.  The functions include\n"
+"deriv(E, X), expand(E), usimplify(E), uconvert(E, UNIT) and tconvert(E, UNIT).  With FRACTIONS\n"
+"non-nil, a quotient of integers is a fraction.\n"
 "\n"
-"(calc-eval STRING)\n"
+"(calc-eval STRING &optional FRACTIONS)\n"
 "\n"
-"Unlike Emacs, symbols, fractions, complex numbers, vectors, units and the other arguments are not supported."
+"Unlike Emacs, complex numbers and the other arguments are not supported."
 msgstr ""
-"STRING の式を計算し, 値を文字列で返す.\n"
-"整数は正確で, ほかの数は有効数字 12 桁, 角度は度.\n"
-"演算子は + - * / % \\ ^ と !. 優先順位は Calc と同じ (`*' は `/' より強く結び付く).\n"
+"STRING の式を評価して, 値を文字列で返します.\n"
+"整数は正確で, ほかの数は有効 12 桁, 角度は度です.\n"
+"演算子は + - * / % \\ ^ ! = で, 優先順位は Calc と同じです (`*' は `/' より強く結び付く).\n"
+"分数は 1:3, ベクトルは [1, 2] と書き, ほかの名前は変数です. 関数には\n"
+"deriv(E, X), expand(E), usimplify(E), uconvert(E, UNIT), tconvert(E, UNIT) などがあります.\n"
+"FRACTIONS が nil でなければ, 整数の割り算は分数です.\n"
 "\n"
-"(calc-eval STRING)\n"
+"(calc-eval STRING &optional FRACTIONS)\n"
 "\n"
-"Emacs と違い, 記号, 分数, 複素数, ベクトル, 単位, ほかの引数は使えない."
+"Emacs と違い, 複素数とほかの引数には対応していません."
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:call-shell-command"
@@ -26865,6 +27663,17 @@ msgstr ""
 "SWITCHES は, `ls' のスイッチの文字列 (-al, -alt のような語). 既定は \"-al\".\n"
 "\n"
 "(directory-listing DIRECTORY [SWITCHES])"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:display-images-p"
+msgid ""
+"Return t if this editor can show images.\n"
+"\n"
+"(display-images-p)"
+msgstr ""
+"このエディタが画像を出せれば t を返します.\n"
+"\n"
+"(display-images-p)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:editor-command-names"
@@ -28464,6 +29273,19 @@ msgstr ""
 "(set-buffer-display-setting NAME VALUE)"
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:set-buffer-images"
+msgid ""
+"Show images over the text of the current buffer.  IMAGES is a list of (START ROWS FILE): the image\n"
+"in FILE covers ROWS lines from the position START.  They go away when the text changes.\n"
+"\n"
+"(set-buffer-images IMAGES)"
+msgstr ""
+"今のバッファの本文に画像を重ねて出します. IMAGES は (START ROWS FILE) のリストで,\n"
+"FILE の画像は位置 START から ROWS 行を覆います. 本文が変わると消えます.\n"
+"\n"
+"(set-buffer-images IMAGES)"
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:set-buffer-minor-mode"
 msgid ""
 "Turn the minor mode NAME on (VALUE true) or off (VALUE false) in the current buffer only.\n"
@@ -28844,14 +29666,20 @@ msgstr ""
 msgctxt "function:shr--render"
 msgid ""
 "Render HTML as text filled to WIDTH, resolving relative links against BASE.\n"
-"Return (TITLE TEXT LINKS), where each link is (START END URL).\n"
+"Return (TITLE TEXT LINKS IMAGES FIELDS FORMS): a link is (START END URL), an image (START URL), a\n"
+"field (START END FORM KIND NAME VALUE CHECKED OPTIONS) and a form (ACTION METHOD).  With IMAGE-ROWS\n"
+"above 0, keep that many lines for each image instead of its alternative text.  VALUES is a list of\n"
+"(INDEX STRING), the values the user gave to fields.\n"
 "\n"
-"(shr--render HTML BASE WIDTH)"
+"(shr--render HTML BASE WIDTH &optional IMAGE-ROWS VALUES)"
 msgstr ""
-"HTML を幅 WIDTH に詰めたテキストにする。相対リンクは BASE から解く。\n"
-"(TITLE TEXT LINKS) を返す。リンクは (START END URL)。\n"
+"HTML を WIDTH に詰めたテキストにします. 相対リンクは BASE から解きます.\n"
+"(TITLE TEXT LINKS IMAGES FIELDS FORMS) を返します. リンクは (START END URL), 画像は (START URL),\n"
+"欄は (START END FORM KIND NAME VALUE CHECKED OPTIONS), フォームは (ACTION METHOD) です. IMAGE-ROWS が\n"
+"1 以上なら, 画像ごとに代替テキストの代わりにその行の数を空けます. VALUES は\n"
+"(INDEX STRING) のリストで, 利用者が欄に入れた値です.\n"
 "\n"
-"(shr--render HTML BASE WIDTH)"
+"(shr--render HTML BASE WIDTH &optional IMAGE-ROWS VALUES)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:spelling-clear"
@@ -29373,6 +30201,17 @@ msgstr ""
 "(up-list-position POSITION N)"
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:url-copy-file"
+msgid ""
+"Write what URL (http, https or file) holds to FILE, with the curl PROGRAM, and return its content type.\n"
+"\n"
+"(url-copy-file URL FILE PROGRAM)"
+msgstr ""
+"URL (http, https, file) の中身を curl の PROGRAM で FILE に書き, 中身の型を返します.\n"
+"\n"
+"(url-copy-file URL FILE PROGRAM)"
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:url-hexify-string"
 msgid ""
 "Return STRING with the characters that are not safe in a URL written as %XX.\n"
@@ -29387,12 +30226,14 @@ msgstr ""
 msgctxt "function:url-retrieve-internal"
 msgid ""
 "Fetch URL (http, https or file) with the curl PROGRAM and return (URL CONTENT-TYPE BODY).\n"
+"With DATA, send it by POST.\n"
 "\n"
-"(url-retrieve-internal URL PROGRAM)"
+"(url-retrieve-internal URL PROGRAM &optional DATA)"
 msgstr ""
-"URL (http、https、file) を curl の PROGRAM で取り、(URL CONTENT-TYPE BODY) を返す。\n"
+"URL (http, https, file) を curl の PROGRAM で取り, (URL CONTENT-TYPE BODY) を返します.\n"
+"DATA があれば, POST で送ります.\n"
 "\n"
-"(url-retrieve-internal URL PROGRAM)"
+"(url-retrieve-internal URL PROGRAM &optional DATA)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:verify-visited-file-modtime"
