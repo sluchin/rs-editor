@@ -43,9 +43,8 @@ impl Display {
     /// `buffer` を出す窓の設定: バッファだけの設定と, `whitespace-mode`, `visual-line-mode` を合わせる.
     /// `visual-line-mode` では, 行を切らずに折り返す.
     pub fn for_window(self, editor: &Editor, buffer: &Buffer) -> Display {
-        let mode = |name: &str| {
-            editor.global_mode(name) || buffer.minor_modes().iter().any(|m| m == name)
-        };
+        let mode =
+            |name: &str| editor.global_mode(name) || buffer.minor_modes().iter().any(|m| m == name);
         let local = self.for_buffer(buffer);
         let word_wrap = mode("visual-line");
         Display {

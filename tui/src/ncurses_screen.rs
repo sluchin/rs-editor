@@ -12,6 +12,8 @@ pub struct NcursesScreen {
     colors: bool,
     /// 端末が使える色の数.
     palette: i32,
+    /// `M-x term` の飾りの色の対の番号 (前景と背景の色ごと. 出てきたときに作る).
+    term_pairs: std::collections::HashMap<(i16, i16), i16>,
 }
 
 impl NcursesScreen {
@@ -36,6 +38,7 @@ impl NcursesScreen {
         Ok(NcursesScreen {
             colors,
             palette: if colors { COLORS() } else { 0 },
+            term_pairs: Default::default(),
         })
     }
 
@@ -106,6 +109,21 @@ impl NcursesScreen {
             }
         }
         true
+    }
+
+    /// 前景と背景の色の対の番号を返します (無ければ作る). 対を使い切ったら, 色を付けない.
+    fn term_pair(&mut self, color: i16, background: i16) -> i16 {
+        // `COLOR_PAIR` が表せる対の番号は, 255 まで
+        let next = TokenKind::ALL.len() as i16 + 1 + self.term_pairs.len() as i16;
+        if let Some(&pair) = self.term_pairs.get(&(color, background)) {
+            return pair;
+        }
+        if next > 255 || i32::from(next) >= COLOR_PAIRS() {
+            return 0;
+        }
+        init_pair(next, color, background);
+        self.term_pairs.insert((color, background), next);
+        next
     }
 
     /// ncurses を終えます.
@@ -180,22 +198,26 @@ impl Screen for NcursesScreen {
                 if cell.underline {
                     attron(A_UNDERLINE);
                 }
-                let style = cell
-                    .token
-                    .filter(|_| self.colors)
-                    .and_then(|kind| token_style(kind, self.palette).map(|style| (kind, style)));
-                if let Some((kind, style)) = style {
-                    attron(COLOR_PAIR(token_pair(kind)));
+                let style = cell.token.filter(|_| self.colors).and_then(|kind| {
+                    let style = token_style(kind, self.palette)?;
+                    let pair = match kind {
+                        TokenKind::Term(_) => self.term_pair(style.color, style.background),
+                        _ => token_pair(kind),
+                    };
+                    Some((pair, style))
+                });
+                if let Some((pair, style)) = style {
+                    attron(COLOR_PAIR(pair));
                     if style.bold {
                         attron(A_BOLD);
                     }
                 }
                 let _ = mvaddstr(y as i32, x as i32, &cell.ch.to_string());
-                if let Some((kind, style)) = style {
+                if let Some((pair, style)) = style {
                     if style.bold {
                         attroff(A_BOLD);
                     }
-                    attroff(COLOR_PAIR(token_pair(kind)));
+                    attroff(COLOR_PAIR(pair));
                 }
                 if cell.underline {
                     attroff(A_UNDERLINE);

@@ -7,7 +7,7 @@ use rseditor_core::editor::Editor;
 use rseditor_core::frame::FrameBuilder;
 
 /// 見えている行の字句 (行の番号ごと).
-type Rows = Vec<(usize, Vec<(usize, usize, &'static str)>)>;
+type Rows = Vec<(usize, Vec<(usize, usize, std::borrow::Cow<'static, str>)>)>;
 
 /// 窓の行と桁の数を決めた, 描く内容を作るもの.
 fn builder(editor: &Editor) -> FrameBuilder {

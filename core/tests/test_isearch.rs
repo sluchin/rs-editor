@@ -298,8 +298,11 @@ fn test_the_current_match_is_marked_during_the_search() {
     )
     .unwrap();
     assert_eq!(host.editor().current_buffer().current_match(), Some((0, 2)));
-    ev.eval_with("(set! isearch--success #f) (isearch--current-update)", &host)
-        .unwrap();
+    ev.eval_with(
+        "(set! isearch--success #f) (isearch--current-update)",
+        &host,
+    )
+    .unwrap();
     assert_eq!(host.editor().current_buffer().current_match(), None);
     *host.ui().keys.lock().unwrap() = ["a", "Enter"].iter().map(|k| k.to_string()).collect();
     ev.eval_with("(isearch-forward)", &host).unwrap();

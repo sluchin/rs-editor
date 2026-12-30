@@ -182,8 +182,11 @@ pub fn render_with(
                 let token = screen.tokens[x + left];
                 frame.cells[y0 + row][x0 + x] = Cell {
                     ch,
-                    reverse: screen.trailing[x + left] || token == Some(TokenKind::TermReverse),
-                    underline: screen.underline(x + left) || marked_lines.contains(&screen.line),
+                    reverse: screen.trailing[x + left]
+                        || matches!(token, Some(TokenKind::Term(style)) if style.reverse),
+                    underline: screen.underline(x + left)
+                        || marked_lines.contains(&screen.line)
+                        || matches!(token, Some(TokenKind::Term(style)) if style.underline),
                     token,
                 };
             }

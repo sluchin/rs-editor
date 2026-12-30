@@ -91,7 +91,7 @@ fn test_rows_carry_tokens_region_and_trailing_spaces() {
     let w = window(&mut editor, &mut frames);
     let row = &w.rows[0];
     assert_eq!(row.text, "const·a·=·1;··$");
-    assert!(row.tokens.contains(&(0, 5, "keyword")));
+    assert!(row.tokens.contains(&(0, 5, "keyword".into())));
     assert_eq!(row.trailing, [(12, 14)]);
     assert_eq!(row.region, [(6, 14)]);
     assert!(row.region_eol);

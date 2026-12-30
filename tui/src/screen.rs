@@ -1,6 +1,6 @@
 //! 画面 (端末) の窓口: 描くことと, キーを読むこと. ncurses の実装は `ncurses_screen.rs`, テストでは偽物を使う.
 
-use rseditor_core::highlight::TokenKind;
+use rseditor_core::highlight::{TermStyle, TokenKind};
 
 /// 画面の 1 マス.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -22,6 +22,8 @@ pub struct TokenStyle {
     pub color: i16,
     /// 太字か.
     pub bold: bool,
+    /// 背景の色の番号 (-1 は端末の色).
+    pub background: i16,
 }
 
 /// 字句の種類の, ncurses の色の対の番号 (1 から. `TokenKind::ALL` の位置 + 1).
@@ -50,6 +52,9 @@ pub const RICH_COLORS: i32 = 256;
 ///
 /// 色 (数値のように, 色を付けない種類は `None`).
 pub fn token_style(kind: TokenKind, colors: i32) -> Option<TokenStyle> {
+    if let TokenKind::Term(style) = kind {
+        return Some(term_style(style, colors));
+    }
     if colors >= RICH_COLORS {
         return rich_style(kind);
     }
@@ -63,29 +68,26 @@ pub fn token_style(kind: TokenKind, colors: i32) -> Option<TokenStyle> {
         TokenKind::RegexpGroup => (2, true),
         TokenKind::VariableName | TokenKind::DocValue => (3, true),
         TokenKind::DocType => (4, false),
-        TokenKind::Number | TokenKind::TermReverse => return None,
-        _ => return Some(term_style(kind)),
+        TokenKind::Number | TokenKind::Term(_) => return None,
     };
-    Some(TokenStyle { color, bold })
+    Some(TokenStyle {
+        color,
+        bold,
+        background: -1,
+    })
 }
 
-/// `M-x term` の端末の色 (ncurses の基本の 8 色の番号).
-fn term_style(kind: TokenKind) -> TokenStyle {
-    let color = match kind {
-        TokenKind::TermBlack => 0,
-        TokenKind::TermRed => 1,
-        TokenKind::TermGreen => 2,
-        TokenKind::TermYellow => 3,
-        TokenKind::TermBlue => 4,
-        TokenKind::TermMagenta => 5,
-        TokenKind::TermCyan => 6,
-        TokenKind::TermWhite => 7,
-        // 残りは太字だけ (色は変えない)
-        _ => -1,
+/// `M-x term` の端末の色. 256 色に満たない端末では, 8 色にする.
+fn term_style(style: TermStyle, colors: i32) -> TokenStyle {
+    let number = |color: Option<u8>| {
+        color.map_or(-1, |n| {
+            i16::from(if colors >= RICH_COLORS { n } else { n % 8 })
+        })
     };
     TokenStyle {
-        color,
-        bold: kind == TokenKind::TermBold,
+        color: number(style.fg),
+        bold: style.bold,
+        background: number(style.bg),
     }
 }
 
@@ -115,10 +117,13 @@ fn rich_style(kind: TokenKind) -> Option<TokenStyle> {
         TokenKind::DocTag => (103, false),
         TokenKind::DocType => (67, false),
         TokenKind::DocValue => (94, false),
-        TokenKind::Number | TokenKind::TermReverse => return None,
-        _ => return Some(term_style(kind)),
+        TokenKind::Number | TokenKind::Term(_) => return None,
     };
-    Some(TokenStyle { color, bold })
+    Some(TokenStyle {
+        color,
+        bold,
+        background: -1,
+    })
 }
 
 impl Cell {

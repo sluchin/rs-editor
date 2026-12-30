@@ -374,47 +374,6 @@
   font-size: 0.55em;
 }
 
-.code-editor-container .cm-tok-term-black {
-  color: #4d4d4d;
-}
-
-.code-editor-container .cm-tok-term-red {
-  color: #cd0000;
-}
-
-.code-editor-container .cm-tok-term-green {
-  color: #00a000;
-}
-
-.code-editor-container .cm-tok-term-yellow {
-  color: #b58900;
-}
-
-.code-editor-container .cm-tok-term-blue {
-  color: #1e6fd9;
-}
-
-.code-editor-container .cm-tok-term-magenta {
-  color: #cd00cd;
-}
-
-.code-editor-container .cm-tok-term-cyan {
-  color: #00999f;
-}
-
-.code-editor-container .cm-tok-term-white {
-  color: #8a8a8a;
-}
-
-.code-editor-container .cm-tok-term-bold {
-  font-weight: bold;
-}
-
-.code-editor-container .cm-tok-term-reverse {
-  color: Canvas;
-  background-color: CanvasText;
-}
-
 /* ウィンドウの本文 */
 .screen-view {
   position: relative;

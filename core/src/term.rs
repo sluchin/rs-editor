@@ -5,7 +5,7 @@ use unicode_width::UnicodeWidthChar;
 use vte::{Params, Parser, Perform};
 
 use crate::buffer::Buffer;
-use crate::highlight::{Span, TokenKind};
+use crate::highlight::{Span, TermStyle, TokenKind};
 
 /// 全角の文字の, 後ろのマス.
 const WIDE: char = '\0';
@@ -25,34 +25,15 @@ const BLANK: Cell = Cell {
     face: None,
 };
 
-/// 文字の飾り (SGR).
-#[derive(Debug, Default, Clone, Copy)]
-struct Pen {
-    color: Option<u8>,
-    bold: bool,
-    reverse: bool,
+/// 真の色に近い, xterm の 256 色 (6 段の色の立方体) の番号.
+fn cube(r: u16, g: u16, b: u16) -> u8 {
+    let level = |value: u16| (value.min(255) * 5 + 127) / 255;
+    (16 + 36 * level(r) + 6 * level(g) + level(b)) as u8
 }
 
-impl Pen {
-    fn face(self) -> Option<TokenKind> {
-        const COLORS: [TokenKind; 8] = [
-            TokenKind::TermBlack,
-            TokenKind::TermRed,
-            TokenKind::TermGreen,
-            TokenKind::TermYellow,
-            TokenKind::TermBlue,
-            TokenKind::TermMagenta,
-            TokenKind::TermCyan,
-            TokenKind::TermWhite,
-        ];
-        if self.reverse {
-            Some(TokenKind::TermReverse)
-        } else if let Some(color) = self.color {
-            Some(COLORS[usize::from(color % 8)])
-        } else {
-            self.bold.then_some(TokenKind::TermBold)
-        }
-    }
+/// 飾りのある文字の face (無ければ `None`).
+fn face(pen: TermStyle) -> Option<TokenKind> {
+    (pen != TermStyle::default()).then_some(TokenKind::Term(pen))
 }
 
 /// カーソルの位置と, 次の文字で折り返すか.
@@ -118,8 +99,8 @@ struct Grid {
     cols: usize,
     cells: Vec<Vec<Cell>>,
     cursor: Cursor,
-    saved: (Cursor, Pen),
-    pen: Pen,
+    saved: (Cursor, TermStyle),
+    pen: TermStyle,
     /// 流れる範囲 (始めと終わりの行. 終わりも含む).
     region: (usize, usize),
     /// 代わりの画面を使っている間の, 元の画面とカーソル.
@@ -147,7 +128,7 @@ impl Grid {
             cells: vec![blank_row(cols); rows],
             cursor: Cursor::default(),
             saved: Default::default(),
-            pen: Pen::default(),
+            pen: TermStyle::default(),
             region: (0, rows - 1),
             main: None,
             scrolled: Text::default(),
@@ -263,24 +244,33 @@ impl Grid {
         while let Some(value) = values.next() {
             let low = (value % 10) as u8;
             match value {
-                0 => self.pen = Pen::default(),
+                0 => self.pen = TermStyle::default(),
                 1 => self.pen.bold = true,
+                4 => self.pen.underline = true,
                 7 => self.pen.reverse = true,
                 22 => self.pen.bold = false,
+                24 => self.pen.underline = false,
                 27 => self.pen.reverse = false,
-                30..=37 | 90..=97 => self.pen.color = Some(low),
-                39 => self.pen.color = None,
-                // 256 色と真の色は, 8 色のうちにあるものだけ色を付ける
+                30..=37 => self.pen.fg = Some(low),
+                90..=97 => self.pen.fg = Some(low + 8),
+                39 => self.pen.fg = None,
+                40..=47 => self.pen.bg = Some(low),
+                100..=107 => self.pen.bg = Some(low + 8),
+                49 => self.pen.bg = None,
+                // 256 色 (`38;5;N`) と, 真の色 (`38;2;R;G;B`. 近い 256 色にする)
                 38 | 48 => {
                     let color = match values.next() {
-                        Some(5) => values.next().filter(|n| *n < 16).map(|n| (n % 8) as u8),
-                        _ => {
-                            values.nth(2);
-                            None
+                        Some(5) => values.next().and_then(|n| u8::try_from(n).ok()),
+                        Some(2) => {
+                            let mut next = || values.next().unwrap_or(0);
+                            Some(cube(next(), next(), next()))
                         }
+                        _ => None,
                     };
                     if value == 38 {
-                        self.pen.color = color;
+                        self.pen.fg = color;
+                    } else {
+                        self.pen.bg = color;
                     }
                 }
                 _ => {}
@@ -328,7 +318,7 @@ impl Perform for Grid {
             self.line_feed();
         }
         let Cursor { row, col, .. } = self.cursor;
-        let face = self.pen.face();
+        let face = face(self.pen);
         self.cells[row][col] = Cell { ch: c, face };
         if width == 2 {
             self.cells[row][col + 1] = Cell { ch: WIDE, face };

@@ -16,6 +16,7 @@ import {
 import { emacsKey } from '../lib/keys'
 import type { Input, RowFrame, WindowFrame } from '../lib/session'
 import '../styles/CodeEditor.css'
+import '../styles/TermColors.css'
 
 /** 画面 (App) から, ウィンドウを測る窓口. */
 export interface WindowHandle {

@@ -84,9 +84,11 @@ pub struct Evaluator {
 /// BODY を評価し, `CHILD-hook` を実行します. `CHILD-hook` は, まだ無ければ空で定義します.
 fn derived_mode_form(args: &[Value], env: &Env) -> Result<Value, Error> {
     let [Value::Symbol(child), parent, Value::String(label), rest @ ..] = args else {
-        return Err("define-derived-mode expects a name, a parent and a mode line string"
-            .to_string()
-            .into());
+        return Err(
+            "define-derived-mode expects a name, a parent and a mode line string"
+                .to_string()
+                .into(),
+        );
     };
     let parent = match parent {
         Value::Symbol(parent) if parent != "nil" => Some(parent.clone()),
@@ -110,7 +112,9 @@ fn derived_mode_form(args: &[Value], env: &Env) -> Result<Value, Error> {
         symbol("define-command"),
         list(vec![symbol(child)]),
         Value::String(doc),
-        list(vec![symbol(parent.as_deref().unwrap_or("fundamental-mode"))]),
+        list(vec![symbol(
+            parent.as_deref().unwrap_or("fundamental-mode"),
+        )]),
         list(vec![
             symbol("derived-mode--enter"),
             quoted(child),
@@ -124,7 +128,11 @@ fn derived_mode_form(args: &[Value], env: &Env) -> Result<Value, Error> {
     let mut form = vec![symbol("begin")];
     // 初期設定ファイルが先に足したフックは, 消さない
     if env.get(&hook).is_none() {
-        form.push(list(vec![symbol("define"), symbol(&hook), list(vec![symbol("quote"), list(vec![])])]));
+        form.push(list(vec![
+            symbol("define"),
+            symbol(&hook),
+            list(vec![symbol("quote"), list(vec![])]),
+        ]));
     }
     form.push(list(command));
     Ok(list(form))
@@ -719,12 +727,10 @@ impl<'a> Machine<'a> {
         let value = eval_atom(expr, env);
         match (&value, expr) {
             // バッファごとの値がある表示の設定は, その値を返す (無ければ, 全体の値)
-            (Ok(global), Value::Symbol(name)) if is_display_setting(name) => {
-                Ok(self
-                    .host
-                    .call("buffer-display-setting", vec![expr.clone(), global.clone()])
-                    .unwrap_or_else(|_| global.clone()))
-            }
+            (Ok(global), Value::Symbol(name)) if is_display_setting(name) => Ok(self
+                .host
+                .call("buffer-display-setting", vec![expr.clone(), global.clone()])
+                .unwrap_or_else(|_| global.clone())),
             (Err(_), Value::Symbol(name)) if name == "major-mode" => {
                 self.host.call("major-mode-name", vec![])
             }
@@ -734,9 +740,7 @@ impl<'a> Machine<'a> {
             // Emacs の `default-directory`: 今のバッファのディレクトリ (無ければ, 起動したディレクトリ)
             (Err(_), Value::Symbol(name)) if name == "default-directory" => {
                 // Lisp で決めた値は, そのまま返す
-                if let Ok(Value::String(dir)) =
-                    self.host.call("buffer-default-directory", vec![])
-                {
+                if let Ok(Value::String(dir)) = self.host.call("buffer-default-directory", vec![]) {
                     return Ok(Value::String(dir));
                 }
                 let dir = self

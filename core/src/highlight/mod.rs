@@ -18,6 +18,21 @@ mod typescript;
 
 pub use lang::{Language, LanguageSpec};
 
+/// `M-x term` の端末の文字の飾り (SGR). 色は, xterm の 256 色の番号.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct TermStyle {
+    /// 前景の色.
+    pub fg: Option<u8>,
+    /// 背景の色.
+    pub bg: Option<u8>,
+    /// 太字か.
+    pub bold: bool,
+    /// 下線を引くか.
+    pub underline: bool,
+    /// 前景と背景を入れ替えるか.
+    pub reverse: bool,
+}
+
 /// 字句の種類 (括弧内は, Emacs の face).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TokenKind {
@@ -55,31 +70,13 @@ pub enum TokenKind {
     DocType,
     /// JSDoc のタグの値 (引数の名前など. `typescript-jsdoc-value`).
     DocValue,
-    /// `M-x term` の端末の飾り (Black).
-    TermBlack,
-    /// `M-x term` の端末の飾り (Red).
-    TermRed,
-    /// `M-x term` の端末の飾り (Green).
-    TermGreen,
-    /// `M-x term` の端末の飾り (Yellow).
-    TermYellow,
-    /// `M-x term` の端末の飾り (Blue).
-    TermBlue,
-    /// `M-x term` の端末の飾り (Magenta).
-    TermMagenta,
-    /// `M-x term` の端末の飾り (Cyan).
-    TermCyan,
-    /// `M-x term` の端末の飾り (White).
-    TermWhite,
-    /// `M-x term` の端末の飾り (Bold).
-    TermBold,
-    /// `M-x term` の端末の飾り (Reverse).
-    TermReverse,
+    /// `M-x term` の端末の文字の飾り.
+    Term(TermStyle),
 }
 
 impl TokenKind {
-    /// 全ての種類 (番号を付けて使うため).
-    pub const ALL: [TokenKind; 27] = [
+    /// 端末の飾りを除く, 全ての種類 (番号を付けて使うため).
+    pub const ALL: [TokenKind; 17] = [
         TokenKind::Comment,
         TokenKind::CommentDelimiter,
         TokenKind::DocComment,
@@ -97,17 +94,41 @@ impl TokenKind {
         TokenKind::DocTag,
         TokenKind::DocType,
         TokenKind::DocValue,
-        TokenKind::TermBlack,
-        TokenKind::TermRed,
-        TokenKind::TermGreen,
-        TokenKind::TermYellow,
-        TokenKind::TermBlue,
-        TokenKind::TermMagenta,
-        TokenKind::TermCyan,
-        TokenKind::TermWhite,
-        TokenKind::TermBold,
-        TokenKind::TermReverse,
     ];
+
+    /// 画面のアプリが付ける CSS のクラス (`cm-tok-` の後ろ). 端末の飾りは, 色と飾りのクラスも並べる.
+    pub fn css_class(self) -> std::borrow::Cow<'static, str> {
+        let TokenKind::Term(style) = self else {
+            return self.name().into();
+        };
+        // 反転は, 前景と背景を入れ替える (指定の無い方は, `term-reverse` の色)
+        let (fg, bg) = if style.reverse {
+            (style.bg, style.fg)
+        } else {
+            (style.fg, style.bg)
+        };
+        let mut class = "term".to_string();
+        let mut add = |name: String| {
+            class.push(' ');
+            class.push_str(&name);
+        };
+        if style.reverse {
+            add("term-reverse".to_string());
+        }
+        if style.bold {
+            add("term-bold".to_string());
+        }
+        if style.underline {
+            add("term-underline".to_string());
+        }
+        if let Some(n) = fg {
+            add(format!("term-fg-{n}"));
+        }
+        if let Some(n) = bg {
+            add(format!("term-bg-{n}"));
+        }
+        class.into()
+    }
 
     /// 画面に渡す名前 (CSS のクラス名と, Lisp の記号に使う).
     pub fn name(self) -> &'static str {
@@ -129,16 +150,7 @@ impl TokenKind {
             TokenKind::DocTag => "doc-tag",
             TokenKind::DocType => "doc-type",
             TokenKind::DocValue => "doc-value",
-            TokenKind::TermBlack => "term-black",
-            TokenKind::TermRed => "term-red",
-            TokenKind::TermGreen => "term-green",
-            TokenKind::TermYellow => "term-yellow",
-            TokenKind::TermBlue => "term-blue",
-            TokenKind::TermMagenta => "term-magenta",
-            TokenKind::TermCyan => "term-cyan",
-            TokenKind::TermWhite => "term-white",
-            TokenKind::TermBold => "term-bold",
-            TokenKind::TermReverse => "term-reverse",
+            TokenKind::Term(_) => "term",
         }
     }
 }

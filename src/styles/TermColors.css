@@ -1,0 +1,2062 @@
+/* `M-x term` の端末の色 (xterm の 256 色). */
+
+.code-editor-container .cm-tok-term.term-reverse {
+  color: Canvas;
+  background-color: CanvasText;
+}
+
+.code-editor-container .cm-tok-term.term-bold {
+  font-weight: bold;
+}
+
+.code-editor-container .cm-tok-term.term-underline {
+  text-decoration: underline;
+}
+
+.code-editor-container .cm-tok-term.term-fg-0 {
+  color: #4d4d4d;
+}
+
+.code-editor-container .cm-tok-term.term-bg-0 {
+  background-color: #4d4d4d;
+}
+
+.code-editor-container .cm-tok-term.term-fg-1 {
+  color: #cd0000;
+}
+
+.code-editor-container .cm-tok-term.term-bg-1 {
+  background-color: #cd0000;
+}
+
+.code-editor-container .cm-tok-term.term-fg-2 {
+  color: #00a000;
+}
+
+.code-editor-container .cm-tok-term.term-bg-2 {
+  background-color: #00a000;
+}
+
+.code-editor-container .cm-tok-term.term-fg-3 {
+  color: #b58900;
+}
+
+.code-editor-container .cm-tok-term.term-bg-3 {
+  background-color: #b58900;
+}
+
+.code-editor-container .cm-tok-term.term-fg-4 {
+  color: #1e6fd9;
+}
+
+.code-editor-container .cm-tok-term.term-bg-4 {
+  background-color: #1e6fd9;
+}
+
+.code-editor-container .cm-tok-term.term-fg-5 {
+  color: #cd00cd;
+}
+
+.code-editor-container .cm-tok-term.term-bg-5 {
+  background-color: #cd00cd;
+}
+
+.code-editor-container .cm-tok-term.term-fg-6 {
+  color: #00999f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-6 {
+  background-color: #00999f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-7 {
+  color: #8a8a8a;
+}
+
+.code-editor-container .cm-tok-term.term-bg-7 {
+  background-color: #8a8a8a;
+}
+
+.code-editor-container .cm-tok-term.term-fg-8 {
+  color: #7f7f7f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-8 {
+  background-color: #7f7f7f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-9 {
+  color: #ff3030;
+}
+
+.code-editor-container .cm-tok-term.term-bg-9 {
+  background-color: #ff3030;
+}
+
+.code-editor-container .cm-tok-term.term-fg-10 {
+  color: #20c020;
+}
+
+.code-editor-container .cm-tok-term.term-bg-10 {
+  background-color: #20c020;
+}
+
+.code-editor-container .cm-tok-term.term-fg-11 {
+  color: #d7a800;
+}
+
+.code-editor-container .cm-tok-term.term-bg-11 {
+  background-color: #d7a800;
+}
+
+.code-editor-container .cm-tok-term.term-fg-12 {
+  color: #5c9dff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-12 {
+  background-color: #5c9dff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-13 {
+  color: #ff40ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-13 {
+  background-color: #ff40ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-14 {
+  color: #20c8d0;
+}
+
+.code-editor-container .cm-tok-term.term-bg-14 {
+  background-color: #20c8d0;
+}
+
+.code-editor-container .cm-tok-term.term-fg-15 {
+  color: #c8c8c8;
+}
+
+.code-editor-container .cm-tok-term.term-bg-15 {
+  background-color: #c8c8c8;
+}
+
+.code-editor-container .cm-tok-term.term-fg-16 {
+  color: #000000;
+}
+
+.code-editor-container .cm-tok-term.term-bg-16 {
+  background-color: #000000;
+}
+
+.code-editor-container .cm-tok-term.term-fg-17 {
+  color: #00005f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-17 {
+  background-color: #00005f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-18 {
+  color: #000087;
+}
+
+.code-editor-container .cm-tok-term.term-bg-18 {
+  background-color: #000087;
+}
+
+.code-editor-container .cm-tok-term.term-fg-19 {
+  color: #0000af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-19 {
+  background-color: #0000af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-20 {
+  color: #0000d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-20 {
+  background-color: #0000d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-21 {
+  color: #0000ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-21 {
+  background-color: #0000ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-22 {
+  color: #005f00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-22 {
+  background-color: #005f00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-23 {
+  color: #005f5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-23 {
+  background-color: #005f5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-24 {
+  color: #005f87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-24 {
+  background-color: #005f87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-25 {
+  color: #005faf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-25 {
+  background-color: #005faf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-26 {
+  color: #005fd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-26 {
+  background-color: #005fd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-27 {
+  color: #005fff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-27 {
+  background-color: #005fff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-28 {
+  color: #008700;
+}
+
+.code-editor-container .cm-tok-term.term-bg-28 {
+  background-color: #008700;
+}
+
+.code-editor-container .cm-tok-term.term-fg-29 {
+  color: #00875f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-29 {
+  background-color: #00875f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-30 {
+  color: #008787;
+}
+
+.code-editor-container .cm-tok-term.term-bg-30 {
+  background-color: #008787;
+}
+
+.code-editor-container .cm-tok-term.term-fg-31 {
+  color: #0087af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-31 {
+  background-color: #0087af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-32 {
+  color: #0087d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-32 {
+  background-color: #0087d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-33 {
+  color: #0087ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-33 {
+  background-color: #0087ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-34 {
+  color: #00af00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-34 {
+  background-color: #00af00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-35 {
+  color: #00af5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-35 {
+  background-color: #00af5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-36 {
+  color: #00af87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-36 {
+  background-color: #00af87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-37 {
+  color: #00afaf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-37 {
+  background-color: #00afaf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-38 {
+  color: #00afd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-38 {
+  background-color: #00afd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-39 {
+  color: #00afff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-39 {
+  background-color: #00afff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-40 {
+  color: #00d700;
+}
+
+.code-editor-container .cm-tok-term.term-bg-40 {
+  background-color: #00d700;
+}
+
+.code-editor-container .cm-tok-term.term-fg-41 {
+  color: #00d75f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-41 {
+  background-color: #00d75f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-42 {
+  color: #00d787;
+}
+
+.code-editor-container .cm-tok-term.term-bg-42 {
+  background-color: #00d787;
+}
+
+.code-editor-container .cm-tok-term.term-fg-43 {
+  color: #00d7af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-43 {
+  background-color: #00d7af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-44 {
+  color: #00d7d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-44 {
+  background-color: #00d7d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-45 {
+  color: #00d7ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-45 {
+  background-color: #00d7ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-46 {
+  color: #00ff00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-46 {
+  background-color: #00ff00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-47 {
+  color: #00ff5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-47 {
+  background-color: #00ff5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-48 {
+  color: #00ff87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-48 {
+  background-color: #00ff87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-49 {
+  color: #00ffaf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-49 {
+  background-color: #00ffaf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-50 {
+  color: #00ffd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-50 {
+  background-color: #00ffd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-51 {
+  color: #00ffff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-51 {
+  background-color: #00ffff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-52 {
+  color: #5f0000;
+}
+
+.code-editor-container .cm-tok-term.term-bg-52 {
+  background-color: #5f0000;
+}
+
+.code-editor-container .cm-tok-term.term-fg-53 {
+  color: #5f005f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-53 {
+  background-color: #5f005f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-54 {
+  color: #5f0087;
+}
+
+.code-editor-container .cm-tok-term.term-bg-54 {
+  background-color: #5f0087;
+}
+
+.code-editor-container .cm-tok-term.term-fg-55 {
+  color: #5f00af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-55 {
+  background-color: #5f00af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-56 {
+  color: #5f00d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-56 {
+  background-color: #5f00d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-57 {
+  color: #5f00ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-57 {
+  background-color: #5f00ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-58 {
+  color: #5f5f00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-58 {
+  background-color: #5f5f00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-59 {
+  color: #5f5f5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-59 {
+  background-color: #5f5f5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-60 {
+  color: #5f5f87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-60 {
+  background-color: #5f5f87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-61 {
+  color: #5f5faf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-61 {
+  background-color: #5f5faf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-62 {
+  color: #5f5fd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-62 {
+  background-color: #5f5fd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-63 {
+  color: #5f5fff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-63 {
+  background-color: #5f5fff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-64 {
+  color: #5f8700;
+}
+
+.code-editor-container .cm-tok-term.term-bg-64 {
+  background-color: #5f8700;
+}
+
+.code-editor-container .cm-tok-term.term-fg-65 {
+  color: #5f875f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-65 {
+  background-color: #5f875f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-66 {
+  color: #5f8787;
+}
+
+.code-editor-container .cm-tok-term.term-bg-66 {
+  background-color: #5f8787;
+}
+
+.code-editor-container .cm-tok-term.term-fg-67 {
+  color: #5f87af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-67 {
+  background-color: #5f87af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-68 {
+  color: #5f87d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-68 {
+  background-color: #5f87d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-69 {
+  color: #5f87ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-69 {
+  background-color: #5f87ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-70 {
+  color: #5faf00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-70 {
+  background-color: #5faf00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-71 {
+  color: #5faf5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-71 {
+  background-color: #5faf5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-72 {
+  color: #5faf87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-72 {
+  background-color: #5faf87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-73 {
+  color: #5fafaf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-73 {
+  background-color: #5fafaf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-74 {
+  color: #5fafd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-74 {
+  background-color: #5fafd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-75 {
+  color: #5fafff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-75 {
+  background-color: #5fafff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-76 {
+  color: #5fd700;
+}
+
+.code-editor-container .cm-tok-term.term-bg-76 {
+  background-color: #5fd700;
+}
+
+.code-editor-container .cm-tok-term.term-fg-77 {
+  color: #5fd75f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-77 {
+  background-color: #5fd75f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-78 {
+  color: #5fd787;
+}
+
+.code-editor-container .cm-tok-term.term-bg-78 {
+  background-color: #5fd787;
+}
+
+.code-editor-container .cm-tok-term.term-fg-79 {
+  color: #5fd7af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-79 {
+  background-color: #5fd7af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-80 {
+  color: #5fd7d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-80 {
+  background-color: #5fd7d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-81 {
+  color: #5fd7ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-81 {
+  background-color: #5fd7ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-82 {
+  color: #5fff00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-82 {
+  background-color: #5fff00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-83 {
+  color: #5fff5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-83 {
+  background-color: #5fff5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-84 {
+  color: #5fff87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-84 {
+  background-color: #5fff87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-85 {
+  color: #5fffaf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-85 {
+  background-color: #5fffaf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-86 {
+  color: #5fffd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-86 {
+  background-color: #5fffd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-87 {
+  color: #5fffff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-87 {
+  background-color: #5fffff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-88 {
+  color: #870000;
+}
+
+.code-editor-container .cm-tok-term.term-bg-88 {
+  background-color: #870000;
+}
+
+.code-editor-container .cm-tok-term.term-fg-89 {
+  color: #87005f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-89 {
+  background-color: #87005f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-90 {
+  color: #870087;
+}
+
+.code-editor-container .cm-tok-term.term-bg-90 {
+  background-color: #870087;
+}
+
+.code-editor-container .cm-tok-term.term-fg-91 {
+  color: #8700af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-91 {
+  background-color: #8700af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-92 {
+  color: #8700d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-92 {
+  background-color: #8700d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-93 {
+  color: #8700ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-93 {
+  background-color: #8700ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-94 {
+  color: #875f00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-94 {
+  background-color: #875f00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-95 {
+  color: #875f5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-95 {
+  background-color: #875f5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-96 {
+  color: #875f87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-96 {
+  background-color: #875f87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-97 {
+  color: #875faf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-97 {
+  background-color: #875faf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-98 {
+  color: #875fd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-98 {
+  background-color: #875fd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-99 {
+  color: #875fff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-99 {
+  background-color: #875fff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-100 {
+  color: #878700;
+}
+
+.code-editor-container .cm-tok-term.term-bg-100 {
+  background-color: #878700;
+}
+
+.code-editor-container .cm-tok-term.term-fg-101 {
+  color: #87875f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-101 {
+  background-color: #87875f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-102 {
+  color: #878787;
+}
+
+.code-editor-container .cm-tok-term.term-bg-102 {
+  background-color: #878787;
+}
+
+.code-editor-container .cm-tok-term.term-fg-103 {
+  color: #8787af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-103 {
+  background-color: #8787af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-104 {
+  color: #8787d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-104 {
+  background-color: #8787d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-105 {
+  color: #8787ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-105 {
+  background-color: #8787ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-106 {
+  color: #87af00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-106 {
+  background-color: #87af00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-107 {
+  color: #87af5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-107 {
+  background-color: #87af5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-108 {
+  color: #87af87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-108 {
+  background-color: #87af87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-109 {
+  color: #87afaf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-109 {
+  background-color: #87afaf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-110 {
+  color: #87afd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-110 {
+  background-color: #87afd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-111 {
+  color: #87afff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-111 {
+  background-color: #87afff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-112 {
+  color: #87d700;
+}
+
+.code-editor-container .cm-tok-term.term-bg-112 {
+  background-color: #87d700;
+}
+
+.code-editor-container .cm-tok-term.term-fg-113 {
+  color: #87d75f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-113 {
+  background-color: #87d75f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-114 {
+  color: #87d787;
+}
+
+.code-editor-container .cm-tok-term.term-bg-114 {
+  background-color: #87d787;
+}
+
+.code-editor-container .cm-tok-term.term-fg-115 {
+  color: #87d7af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-115 {
+  background-color: #87d7af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-116 {
+  color: #87d7d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-116 {
+  background-color: #87d7d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-117 {
+  color: #87d7ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-117 {
+  background-color: #87d7ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-118 {
+  color: #87ff00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-118 {
+  background-color: #87ff00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-119 {
+  color: #87ff5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-119 {
+  background-color: #87ff5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-120 {
+  color: #87ff87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-120 {
+  background-color: #87ff87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-121 {
+  color: #87ffaf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-121 {
+  background-color: #87ffaf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-122 {
+  color: #87ffd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-122 {
+  background-color: #87ffd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-123 {
+  color: #87ffff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-123 {
+  background-color: #87ffff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-124 {
+  color: #af0000;
+}
+
+.code-editor-container .cm-tok-term.term-bg-124 {
+  background-color: #af0000;
+}
+
+.code-editor-container .cm-tok-term.term-fg-125 {
+  color: #af005f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-125 {
+  background-color: #af005f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-126 {
+  color: #af0087;
+}
+
+.code-editor-container .cm-tok-term.term-bg-126 {
+  background-color: #af0087;
+}
+
+.code-editor-container .cm-tok-term.term-fg-127 {
+  color: #af00af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-127 {
+  background-color: #af00af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-128 {
+  color: #af00d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-128 {
+  background-color: #af00d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-129 {
+  color: #af00ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-129 {
+  background-color: #af00ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-130 {
+  color: #af5f00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-130 {
+  background-color: #af5f00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-131 {
+  color: #af5f5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-131 {
+  background-color: #af5f5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-132 {
+  color: #af5f87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-132 {
+  background-color: #af5f87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-133 {
+  color: #af5faf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-133 {
+  background-color: #af5faf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-134 {
+  color: #af5fd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-134 {
+  background-color: #af5fd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-135 {
+  color: #af5fff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-135 {
+  background-color: #af5fff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-136 {
+  color: #af8700;
+}
+
+.code-editor-container .cm-tok-term.term-bg-136 {
+  background-color: #af8700;
+}
+
+.code-editor-container .cm-tok-term.term-fg-137 {
+  color: #af875f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-137 {
+  background-color: #af875f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-138 {
+  color: #af8787;
+}
+
+.code-editor-container .cm-tok-term.term-bg-138 {
+  background-color: #af8787;
+}
+
+.code-editor-container .cm-tok-term.term-fg-139 {
+  color: #af87af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-139 {
+  background-color: #af87af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-140 {
+  color: #af87d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-140 {
+  background-color: #af87d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-141 {
+  color: #af87ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-141 {
+  background-color: #af87ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-142 {
+  color: #afaf00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-142 {
+  background-color: #afaf00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-143 {
+  color: #afaf5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-143 {
+  background-color: #afaf5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-144 {
+  color: #afaf87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-144 {
+  background-color: #afaf87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-145 {
+  color: #afafaf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-145 {
+  background-color: #afafaf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-146 {
+  color: #afafd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-146 {
+  background-color: #afafd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-147 {
+  color: #afafff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-147 {
+  background-color: #afafff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-148 {
+  color: #afd700;
+}
+
+.code-editor-container .cm-tok-term.term-bg-148 {
+  background-color: #afd700;
+}
+
+.code-editor-container .cm-tok-term.term-fg-149 {
+  color: #afd75f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-149 {
+  background-color: #afd75f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-150 {
+  color: #afd787;
+}
+
+.code-editor-container .cm-tok-term.term-bg-150 {
+  background-color: #afd787;
+}
+
+.code-editor-container .cm-tok-term.term-fg-151 {
+  color: #afd7af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-151 {
+  background-color: #afd7af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-152 {
+  color: #afd7d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-152 {
+  background-color: #afd7d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-153 {
+  color: #afd7ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-153 {
+  background-color: #afd7ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-154 {
+  color: #afff00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-154 {
+  background-color: #afff00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-155 {
+  color: #afff5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-155 {
+  background-color: #afff5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-156 {
+  color: #afff87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-156 {
+  background-color: #afff87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-157 {
+  color: #afffaf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-157 {
+  background-color: #afffaf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-158 {
+  color: #afffd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-158 {
+  background-color: #afffd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-159 {
+  color: #afffff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-159 {
+  background-color: #afffff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-160 {
+  color: #d70000;
+}
+
+.code-editor-container .cm-tok-term.term-bg-160 {
+  background-color: #d70000;
+}
+
+.code-editor-container .cm-tok-term.term-fg-161 {
+  color: #d7005f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-161 {
+  background-color: #d7005f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-162 {
+  color: #d70087;
+}
+
+.code-editor-container .cm-tok-term.term-bg-162 {
+  background-color: #d70087;
+}
+
+.code-editor-container .cm-tok-term.term-fg-163 {
+  color: #d700af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-163 {
+  background-color: #d700af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-164 {
+  color: #d700d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-164 {
+  background-color: #d700d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-165 {
+  color: #d700ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-165 {
+  background-color: #d700ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-166 {
+  color: #d75f00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-166 {
+  background-color: #d75f00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-167 {
+  color: #d75f5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-167 {
+  background-color: #d75f5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-168 {
+  color: #d75f87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-168 {
+  background-color: #d75f87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-169 {
+  color: #d75faf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-169 {
+  background-color: #d75faf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-170 {
+  color: #d75fd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-170 {
+  background-color: #d75fd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-171 {
+  color: #d75fff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-171 {
+  background-color: #d75fff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-172 {
+  color: #d78700;
+}
+
+.code-editor-container .cm-tok-term.term-bg-172 {
+  background-color: #d78700;
+}
+
+.code-editor-container .cm-tok-term.term-fg-173 {
+  color: #d7875f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-173 {
+  background-color: #d7875f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-174 {
+  color: #d78787;
+}
+
+.code-editor-container .cm-tok-term.term-bg-174 {
+  background-color: #d78787;
+}
+
+.code-editor-container .cm-tok-term.term-fg-175 {
+  color: #d787af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-175 {
+  background-color: #d787af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-176 {
+  color: #d787d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-176 {
+  background-color: #d787d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-177 {
+  color: #d787ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-177 {
+  background-color: #d787ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-178 {
+  color: #d7af00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-178 {
+  background-color: #d7af00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-179 {
+  color: #d7af5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-179 {
+  background-color: #d7af5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-180 {
+  color: #d7af87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-180 {
+  background-color: #d7af87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-181 {
+  color: #d7afaf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-181 {
+  background-color: #d7afaf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-182 {
+  color: #d7afd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-182 {
+  background-color: #d7afd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-183 {
+  color: #d7afff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-183 {
+  background-color: #d7afff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-184 {
+  color: #d7d700;
+}
+
+.code-editor-container .cm-tok-term.term-bg-184 {
+  background-color: #d7d700;
+}
+
+.code-editor-container .cm-tok-term.term-fg-185 {
+  color: #d7d75f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-185 {
+  background-color: #d7d75f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-186 {
+  color: #d7d787;
+}
+
+.code-editor-container .cm-tok-term.term-bg-186 {
+  background-color: #d7d787;
+}
+
+.code-editor-container .cm-tok-term.term-fg-187 {
+  color: #d7d7af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-187 {
+  background-color: #d7d7af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-188 {
+  color: #d7d7d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-188 {
+  background-color: #d7d7d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-189 {
+  color: #d7d7ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-189 {
+  background-color: #d7d7ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-190 {
+  color: #d7ff00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-190 {
+  background-color: #d7ff00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-191 {
+  color: #d7ff5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-191 {
+  background-color: #d7ff5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-192 {
+  color: #d7ff87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-192 {
+  background-color: #d7ff87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-193 {
+  color: #d7ffaf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-193 {
+  background-color: #d7ffaf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-194 {
+  color: #d7ffd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-194 {
+  background-color: #d7ffd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-195 {
+  color: #d7ffff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-195 {
+  background-color: #d7ffff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-196 {
+  color: #ff0000;
+}
+
+.code-editor-container .cm-tok-term.term-bg-196 {
+  background-color: #ff0000;
+}
+
+.code-editor-container .cm-tok-term.term-fg-197 {
+  color: #ff005f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-197 {
+  background-color: #ff005f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-198 {
+  color: #ff0087;
+}
+
+.code-editor-container .cm-tok-term.term-bg-198 {
+  background-color: #ff0087;
+}
+
+.code-editor-container .cm-tok-term.term-fg-199 {
+  color: #ff00af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-199 {
+  background-color: #ff00af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-200 {
+  color: #ff00d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-200 {
+  background-color: #ff00d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-201 {
+  color: #ff00ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-201 {
+  background-color: #ff00ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-202 {
+  color: #ff5f00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-202 {
+  background-color: #ff5f00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-203 {
+  color: #ff5f5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-203 {
+  background-color: #ff5f5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-204 {
+  color: #ff5f87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-204 {
+  background-color: #ff5f87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-205 {
+  color: #ff5faf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-205 {
+  background-color: #ff5faf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-206 {
+  color: #ff5fd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-206 {
+  background-color: #ff5fd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-207 {
+  color: #ff5fff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-207 {
+  background-color: #ff5fff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-208 {
+  color: #ff8700;
+}
+
+.code-editor-container .cm-tok-term.term-bg-208 {
+  background-color: #ff8700;
+}
+
+.code-editor-container .cm-tok-term.term-fg-209 {
+  color: #ff875f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-209 {
+  background-color: #ff875f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-210 {
+  color: #ff8787;
+}
+
+.code-editor-container .cm-tok-term.term-bg-210 {
+  background-color: #ff8787;
+}
+
+.code-editor-container .cm-tok-term.term-fg-211 {
+  color: #ff87af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-211 {
+  background-color: #ff87af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-212 {
+  color: #ff87d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-212 {
+  background-color: #ff87d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-213 {
+  color: #ff87ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-213 {
+  background-color: #ff87ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-214 {
+  color: #ffaf00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-214 {
+  background-color: #ffaf00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-215 {
+  color: #ffaf5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-215 {
+  background-color: #ffaf5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-216 {
+  color: #ffaf87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-216 {
+  background-color: #ffaf87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-217 {
+  color: #ffafaf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-217 {
+  background-color: #ffafaf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-218 {
+  color: #ffafd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-218 {
+  background-color: #ffafd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-219 {
+  color: #ffafff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-219 {
+  background-color: #ffafff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-220 {
+  color: #ffd700;
+}
+
+.code-editor-container .cm-tok-term.term-bg-220 {
+  background-color: #ffd700;
+}
+
+.code-editor-container .cm-tok-term.term-fg-221 {
+  color: #ffd75f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-221 {
+  background-color: #ffd75f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-222 {
+  color: #ffd787;
+}
+
+.code-editor-container .cm-tok-term.term-bg-222 {
+  background-color: #ffd787;
+}
+
+.code-editor-container .cm-tok-term.term-fg-223 {
+  color: #ffd7af;
+}
+
+.code-editor-container .cm-tok-term.term-bg-223 {
+  background-color: #ffd7af;
+}
+
+.code-editor-container .cm-tok-term.term-fg-224 {
+  color: #ffd7d7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-224 {
+  background-color: #ffd7d7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-225 {
+  color: #ffd7ff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-225 {
+  background-color: #ffd7ff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-226 {
+  color: #ffff00;
+}
+
+.code-editor-container .cm-tok-term.term-bg-226 {
+  background-color: #ffff00;
+}
+
+.code-editor-container .cm-tok-term.term-fg-227 {
+  color: #ffff5f;
+}
+
+.code-editor-container .cm-tok-term.term-bg-227 {
+  background-color: #ffff5f;
+}
+
+.code-editor-container .cm-tok-term.term-fg-228 {
+  color: #ffff87;
+}
+
+.code-editor-container .cm-tok-term.term-bg-228 {
+  background-color: #ffff87;
+}
+
+.code-editor-container .cm-tok-term.term-fg-229 {
+  color: #ffffaf;
+}
+
+.code-editor-container .cm-tok-term.term-bg-229 {
+  background-color: #ffffaf;
+}
+
+.code-editor-container .cm-tok-term.term-fg-230 {
+  color: #ffffd7;
+}
+
+.code-editor-container .cm-tok-term.term-bg-230 {
+  background-color: #ffffd7;
+}
+
+.code-editor-container .cm-tok-term.term-fg-231 {
+  color: #ffffff;
+}
+
+.code-editor-container .cm-tok-term.term-bg-231 {
+  background-color: #ffffff;
+}
+
+.code-editor-container .cm-tok-term.term-fg-232 {
+  color: #080808;
+}
+
+.code-editor-container .cm-tok-term.term-bg-232 {
+  background-color: #080808;
+}
+
+.code-editor-container .cm-tok-term.term-fg-233 {
+  color: #121212;
+}
+
+.code-editor-container .cm-tok-term.term-bg-233 {
+  background-color: #121212;
+}
+
+.code-editor-container .cm-tok-term.term-fg-234 {
+  color: #1c1c1c;
+}
+
+.code-editor-container .cm-tok-term.term-bg-234 {
+  background-color: #1c1c1c;
+}
+
+.code-editor-container .cm-tok-term.term-fg-235 {
+  color: #262626;
+}
+
+.code-editor-container .cm-tok-term.term-bg-235 {
+  background-color: #262626;
+}
+
+.code-editor-container .cm-tok-term.term-fg-236 {
+  color: #303030;
+}
+
+.code-editor-container .cm-tok-term.term-bg-236 {
+  background-color: #303030;
+}
+
+.code-editor-container .cm-tok-term.term-fg-237 {
+  color: #3a3a3a;
+}
+
+.code-editor-container .cm-tok-term.term-bg-237 {
+  background-color: #3a3a3a;
+}
+
+.code-editor-container .cm-tok-term.term-fg-238 {
+  color: #444444;
+}
+
+.code-editor-container .cm-tok-term.term-bg-238 {
+  background-color: #444444;
+}
+
+.code-editor-container .cm-tok-term.term-fg-239 {
+  color: #4e4e4e;
+}
+
+.code-editor-container .cm-tok-term.term-bg-239 {
+  background-color: #4e4e4e;
+}
+
+.code-editor-container .cm-tok-term.term-fg-240 {
+  color: #585858;
+}
+
+.code-editor-container .cm-tok-term.term-bg-240 {
+  background-color: #585858;
+}
+
+.code-editor-container .cm-tok-term.term-fg-241 {
+  color: #626262;
+}
+
+.code-editor-container .cm-tok-term.term-bg-241 {
+  background-color: #626262;
+}
+
+.code-editor-container .cm-tok-term.term-fg-242 {
+  color: #6c6c6c;
+}
+
+.code-editor-container .cm-tok-term.term-bg-242 {
+  background-color: #6c6c6c;
+}
+
+.code-editor-container .cm-tok-term.term-fg-243 {
+  color: #767676;
+}
+
+.code-editor-container .cm-tok-term.term-bg-243 {
+  background-color: #767676;
+}
+
+.code-editor-container .cm-tok-term.term-fg-244 {
+  color: #808080;
+}
+
+.code-editor-container .cm-tok-term.term-bg-244 {
+  background-color: #808080;
+}
+
+.code-editor-container .cm-tok-term.term-fg-245 {
+  color: #8a8a8a;
+}
+
+.code-editor-container .cm-tok-term.term-bg-245 {
+  background-color: #8a8a8a;
+}
+
+.code-editor-container .cm-tok-term.term-fg-246 {
+  color: #949494;
+}
+
+.code-editor-container .cm-tok-term.term-bg-246 {
+  background-color: #949494;
+}
+
+.code-editor-container .cm-tok-term.term-fg-247 {
+  color: #9e9e9e;
+}
+
+.code-editor-container .cm-tok-term.term-bg-247 {
+  background-color: #9e9e9e;
+}
+
+.code-editor-container .cm-tok-term.term-fg-248 {
+  color: #a8a8a8;
+}
+
+.code-editor-container .cm-tok-term.term-bg-248 {
+  background-color: #a8a8a8;
+}
+
+.code-editor-container .cm-tok-term.term-fg-249 {
+  color: #b2b2b2;
+}
+
+.code-editor-container .cm-tok-term.term-bg-249 {
+  background-color: #b2b2b2;
+}
+
+.code-editor-container .cm-tok-term.term-fg-250 {
+  color: #bcbcbc;
+}
+
+.code-editor-container .cm-tok-term.term-bg-250 {
+  background-color: #bcbcbc;
+}
+
+.code-editor-container .cm-tok-term.term-fg-251 {
+  color: #c6c6c6;
+}
+
+.code-editor-container .cm-tok-term.term-bg-251 {
+  background-color: #c6c6c6;
+}
+
+.code-editor-container .cm-tok-term.term-fg-252 {
+  color: #d0d0d0;
+}
+
+.code-editor-container .cm-tok-term.term-bg-252 {
+  background-color: #d0d0d0;
+}
+
+.code-editor-container .cm-tok-term.term-fg-253 {
+  color: #dadada;
+}
+
+.code-editor-container .cm-tok-term.term-bg-253 {
+  background-color: #dadada;
+}
+
+.code-editor-container .cm-tok-term.term-fg-254 {
+  color: #e4e4e4;
+}
+
+.code-editor-container .cm-tok-term.term-bg-254 {
+  background-color: #e4e4e4;
+}
+
+.code-editor-container .cm-tok-term.term-fg-255 {
+  color: #eeeeee;
+}
+
+.code-editor-container .cm-tok-term.term-bg-255 {
+  background-color: #eeeeee;
+}

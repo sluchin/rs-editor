@@ -45,7 +45,9 @@ fn test_view_line_keys_scroll_the_window() {
     fx.app.draw();
     assert_eq!(fx.screen()[0].trim_end(), "line 4");
     // d と u は, 半画面
-    let half: usize = eval(&fx, "(quotient (window-body-height) 2)").parse().unwrap();
+    let half: usize = eval(&fx, "(quotient (window-body-height) 2)")
+        .parse()
+        .unwrap();
     fx.press("d");
     fx.app.draw();
     assert_eq!(fx.screen()[0].trim_end(), format!("line {}", 4 + half));
@@ -120,16 +122,40 @@ fn test_define_derived_mode() {
         &fx,
         "(define-derived-mode my-mode text-mode \"Mine\" \"My mode.\" (set! log (cons 'body log)))",
     );
-    eval(&fx, "(add-hook 'my-mode-hook (lambda () (set! log (cons 'hook log))))");
+    eval(
+        &fx,
+        "(add-hook 'my-mode-hook (lambda () (set! log (cons 'hook log))))",
+    );
     eval(&fx, "(my-mode)");
-    assert_eq!(eval(&fx, "(list major-mode (derived-mode-p 'text-mode) (reverse log))"), "(my-mode text-mode (body hook))");
+    assert_eq!(
+        eval(
+            &fx,
+            "(list major-mode (derived-mode-p 'text-mode) (reverse log))"
+        ),
+        "(my-mode text-mode (body hook))"
+    );
     fx.app.draw();
     assert!(fx.screen()[10].contains("(Mine)"), "{:?}", fx.screen());
     // 孫は親のモードを通り, docstring と本体は省ける. 親の無いモードも作れる
-    eval(&fx, "(define-derived-mode sub-mode my-mode \"Sub\") (sub-mode)");
-    assert_eq!(eval(&fx, "(list (derived-mode-p 'text-mode) (documentation 'sub-mode))"), "(text-mode \"Major mode derived from `my-mode'.\")");
-    eval(&fx, "(define-derived-mode bare-mode #f \"Bare\") (bare-mode)");
-    assert_eq!(eval(&fx, "(list major-mode (derived-mode-p 'text-mode))"), "(bare-mode #f)");
+    eval(
+        &fx,
+        "(define-derived-mode sub-mode my-mode \"Sub\") (sub-mode)",
+    );
+    assert_eq!(
+        eval(
+            &fx,
+            "(list (derived-mode-p 'text-mode) (documentation 'sub-mode))"
+        ),
+        "(text-mode \"Major mode derived from `my-mode'.\")"
+    );
+    eval(
+        &fx,
+        "(define-derived-mode bare-mode #f \"Bare\") (bare-mode)",
+    );
+    assert_eq!(
+        eval(&fx, "(list major-mode (derived-mode-p 'text-mode))"),
+        "(bare-mode #f)"
+    );
     // ほかのモードにすれば, 派生の名前は残らない
     eval(&fx, "(prog-mode)");
     assert_eq!(eval(&fx, "major-mode"), "prog-mode");
@@ -139,12 +165,30 @@ fn test_define_derived_mode() {
 #[test]
 fn test_visual_line_mode_wraps_at_words_and_moves_by_screen_lines() {
     let mut fx = Fixture::sized(12, 12, &[]).unwrap();
-    eval(&fx, "(insert \"alpha bravo charlie delta\\nabcdefghijklmnop\") (goto-char 1)");
+    eval(
+        &fx,
+        "(insert \"alpha bravo charlie delta\\nabcdefghijklmnop\") (goto-char 1)",
+    );
     eval(&fx, "(visual-line-mode 1)");
     fx.app.draw();
-    let rows = |fx: &Fixture| fx.screen()[..6].iter().map(|r| r.trim_end().to_string()).collect::<Vec<_>>();
+    let rows = |fx: &Fixture| {
+        fx.screen()[..6]
+            .iter()
+            .map(|r| r.trim_end().to_string())
+            .collect::<Vec<_>>()
+    };
     // 語の切れ目で折り返し, 長い語は文字で折り返す
-    assert_eq!(rows(&fx), ["alpha bravo", "charlie", "delta", "abcdefghijkl", "mnop", ""]);
+    assert_eq!(
+        rows(&fx),
+        [
+            "alpha bravo",
+            "charlie",
+            "delta",
+            "abcdefghijkl",
+            "mnop",
+            ""
+        ]
+    );
     let point = |fx: &Fixture| fx.point();
     fx.press("C-f C-f C-n");
     assert_eq!(point(&fx), 14);

@@ -9,6 +9,7 @@ use serde::Serialize;
 
 use crate::buffer::Buffer;
 use crate::editor::{Editor, WindowConfiguration};
+use crate::highlight::TokenKind;
 use crate::mode::ModeInfo;
 use crate::view::{
     keep_point_visible, place_top, scroll_amount, scrolled_top, window_rows, Display, ScreenRow,
@@ -56,7 +57,7 @@ pub struct RowFrame {
     /// 出す文字 (タブは空白に, 制御文字は `^X` にしたもの).
     pub text: String,
     /// 字句 (始め, 終わり, 種類の名前).
-    pub tokens: Vec<(usize, usize, &'static str)>,
+    pub tokens: Vec<(usize, usize, std::borrow::Cow<'static, str>)>,
     /// 強調する正規表現 (`highlight-regexp`) の範囲と, face の名前 (後の強調が後ろ. 空の名前は, 下線).
     pub faces: Vec<(usize, usize, Vec<String>)>,
     /// 下線の範囲 (綴りの誤りの語).
@@ -680,10 +681,7 @@ fn row_frame(row: &ScreenRow, left: usize, cols: usize, marks: &RowMarks) -> Row
             .map(|(from, to, _)| (from, to))
             .collect()
     };
-    let kinds: Vec<Option<&'static str>> = cells
-        .iter()
-        .map(|&x| row.tokens[x].map(|k| k.name()))
-        .collect();
+    let kinds: Vec<Option<TokenKind>> = cells.iter().map(|&x| row.tokens[x]).collect();
     let region = marks.region;
     let bits: Vec<u64> = cells.iter().map(|&x| row.faces[x]).collect();
     let faces = runs(&bits)
@@ -715,7 +713,7 @@ fn row_frame(row: &ScreenRow, left: usize, cols: usize, marks: &RowMarks) -> Row
         text,
         tokens: runs(&kinds)
             .into_iter()
-            .filter_map(|(from, to, kind)| kind.map(|kind| (from, to, kind)))
+            .filter_map(|(from, to, kind)| kind.map(|kind| (from, to, kind.css_class())))
             .collect(),
         faces,
         underline: flags(&|x| row.misspelled[x]),

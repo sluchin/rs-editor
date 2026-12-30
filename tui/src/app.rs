@@ -169,9 +169,7 @@ impl App {
             // シェルが動いている間は, 出力をすぐに出せるように, 短く待つ
             let running = {
                 let editor = &self.host().editor();
-                editor.processes.is_running()
-                    || editor.acp.is_running()
-                    || editor.background_work
+                editor.processes.is_running() || editor.acp.is_running() || editor.background_work
             };
             let tick = if running {
                 SHELL_TICK

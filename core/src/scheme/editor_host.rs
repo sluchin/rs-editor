@@ -792,8 +792,8 @@ impl<U: Host> EditorHost<U> {
                     Some(Value::Number(n)) if *n >= 1.0 => *n as usize,
                     _ => return Err(format!("{op}: the width must be positive").into()),
                 };
-                let word = ed.global_mode("visual-line")
-                    || ed.current_buffer().minor_mode("visual-line");
+                let word =
+                    ed.global_mode("visual-line") || ed.current_buffer().minor_mode("visual-line");
                 let b = ed.current_buffer();
                 let line = b.line_of_position(b.point());
                 // Lisp の位置は 1 から

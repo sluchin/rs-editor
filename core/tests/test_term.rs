@@ -1,5 +1,5 @@
 use rseditor_core::buffer::Buffer;
-use rseditor_core::highlight::TokenKind;
+use rseditor_core::highlight::{TermStyle, TokenKind};
 use rseditor_core::term::{encode_key, TermBuffer, Terminal};
 
 fn screen(data: &str) -> (String, usize) {
@@ -100,14 +100,28 @@ fn test_colors() {
         .iter()
         .map(|s| (s.start, s.end, s.kind))
         .collect();
+    let style = |fg, bg, bold, underline, reverse| {
+        TokenKind::Term(TermStyle {
+            fg,
+            bg,
+            bold,
+            underline,
+            reverse,
+        })
+    };
+    let fg = |n| style(Some(n), None, false, false, false);
     assert_eq!(
         spans,
         [
-            (0, 1, TokenKind::TermRed),
-            (1, 2, TokenKind::TermGreen),
-            (2, 3, TokenKind::TermBold),
-            (4, 5, TokenKind::TermReverse),
-            (5, 6, TokenKind::TermBlue),
+            (0, 1, fg(1)),
+            (1, 2, style(Some(10), None, true, false, false)),
+            (2, 3, style(None, None, true, false, false)),
+            (4, 5, style(None, None, false, false, true)),
+            (5, 6, fg(4)),
+            (6, 7, fg(200)),
+            (7, 8, fg(16)),
+            (8, 9, style(Some(16), Some(1), false, false, false)),
+            (9, 10, style(None, None, false, true, false)),
         ]
     );
     assert_eq!(text.len(), 10);
@@ -225,21 +239,30 @@ fn test_buffer_shows_the_terminal() {
 }
 
 #[test]
-fn test_names_of_the_terminal_faces() {
-    let names: Vec<&str> = TokenKind::ALL[17..].iter().map(|k| k.name()).collect();
+fn test_classes_of_the_terminal_faces() {
+    let class = |style: TermStyle| TokenKind::Term(style).css_class().into_owned();
+    let style = TermStyle {
+        fg: Some(1),
+        bg: Some(200),
+        bold: true,
+        underline: true,
+        reverse: false,
+    };
+    assert_eq!(TokenKind::Term(style).name(), "term");
     assert_eq!(
-        names,
-        [
-            "term-black",
-            "term-red",
-            "term-green",
-            "term-yellow",
-            "term-blue",
-            "term-magenta",
-            "term-cyan",
-            "term-white",
-            "term-bold",
-            "term-reverse"
-        ]
+        class(style),
+        "term term-bold term-underline term-fg-1 term-bg-200"
     );
+    // 反転は, 前景と背景を入れ替える
+    assert_eq!(
+        class(TermStyle {
+            reverse: true,
+            bg: None,
+            bold: false,
+            underline: false,
+            ..style
+        }),
+        "term term-reverse term-bg-1"
+    );
+    assert_eq!(TokenKind::Keyword.css_class(), "keyword");
 }
