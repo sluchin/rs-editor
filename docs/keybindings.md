@@ -812,9 +812,10 @@ line mode では、出力は書き換えられません。末尾の行をバッ�
 | キー | コマンド | 説明 |
 | :--- | :--- | :--- |
 | `RET` | agent-shell-submit | 入力を送る。見出しの上では、中身を開閉する |
+| `M-RET` | agent-shell-submit-override | 作業中の回に指示を足す |
 | `C-j` | newline | 入力の中で改行する |
 | `C-c C-c` | agent-shell-interrupt | 確認してから、作業を中断する |
-| `TAB` / `S-TAB` | agent-shell-next-item / agent-shell-previous-item | 次または前のプロンプト、見出し、ボタンに移る |
+| `TAB` / `S-TAB` | agent-shell-next-item / agent-shell-previous-item | 次または前のプロンプト、見出し、ボタンに移る。入力の `/` と `@` の後の `TAB` は補完 |
 | `n` / `p` | 同上 | 入力の外では移動し、入力の中では文字を打つ |
 | `C-TAB` | agent-shell-cycle-session-mode | 次のモードに変える |
 | `C-c C-m` | agent-shell-set-session-mode | モードを選ぶ |
@@ -831,7 +832,7 @@ line mode では、出力は書き換えられません。末尾の行をバッ�
 | `C-c C-c` | 断って、作業を中断する |
 | `v` | 差分を `*agent-shell-diff*` に出す (`y` で許可、`C-c C-c` で断る、`q` で閉じる) |
 
-`M-x agent-shell-send-region` は、リージョン (無ければ今の行) を、ファイルと行番号を付けて入力に入れます。
+`M-x agent-shell-send-region` は、リージョン (無ければ今の行) を、ファイルと行番号を付けて入力に入れます。そのほかのコマンドは [エージェントのマニュアル](agent.md) にあります。
 
 ## ターミナル
 

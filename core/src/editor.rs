@@ -428,11 +428,9 @@ impl Editor {
             .iter()
             .position(|b| b.name() == name)
             .ok_or_else(|| format!("No such buffer: {name}"))?;
-        let removed = self.buffers.remove(index);
+        self.buffers.remove(index);
         self.processes.kill(name);
-        if removed.major_mode() == "agent-shell-mode" {
-            self.acp.stop();
-        }
+        self.acp.stop(name);
         self.created.retain(|n| n != name);
         if self.buffers.is_empty() {
             self.buffers.push(Buffer::new(SCRATCH));

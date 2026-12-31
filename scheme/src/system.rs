@@ -1347,6 +1347,10 @@ fn format_time_string(name: &str, args: &[Value]) -> Result<Value, Error> {
 /// 秒数. 読めない日付は [`Err`].
 fn date_to_time(date: &str) -> Result<f64, Error> {
     let date = date.trim();
+    // 時差の付いた ISO 8601 (RFC 3339)
+    if let Ok(time) = chrono::DateTime::parse_from_rfc3339(date) {
+        return Ok(time.timestamp() as f64);
+    }
     let time = NaiveDateTime::parse_from_str(date, "%Y-%m-%d %H:%M:%S")
         .or_else(|_| NaiveDateTime::parse_from_str(date, "%Y-%m-%d %H:%M"))
         .or_else(|_| {

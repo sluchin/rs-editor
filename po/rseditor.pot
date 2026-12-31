@@ -244,6 +244,98 @@ msgctxt "function:add-change-log-entry-other-window"
 msgid "Add an entry to the change log for the current file and definition, in another window."
 msgstr ""
 
+#: lisp/agent-shell-markdown.scm
+msgctxt "variable:agent-shell-render-markdown"
+msgid "Non-nil means the messages of agents are shown without the marks of Markdown, in colors."
+msgstr ""
+
+#: lisp/agent-shell-markdown.scm
+msgctxt "function:agent-shell--markdown-line"
+msgid "Return (TEXT SPANS) of LINE, shown at AT."
+msgstr ""
+
+#: lisp/agent-shell-markdown.scm
+msgctxt "function:agent-shell--markdown"
+msgid "Return (PLAIN SPANS): TEXT without the marks of Markdown, and the colors, each (START END FACE)."
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell--project-files"
+msgid "Return the files of DIRECTORY, those that git knows of if it is a repository."
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell--completion"
+msgid "Return (START END CANDIDATES) for the `/command' or `@file' before point, or #f."
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell--complete"
+msgid "Complete the `/command' or `@file' before point and return #t, or return #f."
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-prompt-compose"
+msgid "Write a prompt in a buffer of its own.  An active region starts it."
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-compose-send"
+msgid "Send the composed prompt to the shell, or queue it while the agent is busy."
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-compose-cancel"
+msgid "Close the composed prompt without sending it."
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell--interactions"
+msgid "Return the texts of the prompts of SHELL with their answers, oldest first."
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell--view-show"
+msgid "Show the interaction INDEX of the viewed shell."
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-viewport"
+msgid "Read the interactions of the shell one at a time, the latest first."
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-viewport-next"
+msgid "Show the next interaction."
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-viewport-previous"
+msgid "Show the previous interaction."
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-viewport-reply"
+msgid "Compose a reply to the shell that is read."
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-viewport-quit"
+msgid "Return to the shell."
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell--error-context"
+msgid "Return the message of the error on this line and the line it points at, or #f."
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-send-dwim"
+msgid ""
+"Put into the agent input what suits the place.\n"
+"That is the region, the error on the line of a compilation or grep buffer, or the current line."
+msgstr ""
+
 #: lisp/agent-shell.scm
 msgctxt "variable:agent-shell-anthropic-claude-acp-command"
 msgid "Command that runs the Claude agent, split at spaces; \"gemini --acp\" runs Gemini CLI."
@@ -252,6 +344,53 @@ msgstr ""
 #: lisp/agent-shell.scm
 msgctxt "variable:agent-shell-anthropic-default-session-mode-id"
 msgid "Mode to put a new session into.  The empty string keeps the mode the agent starts in."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-google-gemini-acp-command"
+msgid "Command that runs Gemini CLI as an agent, split at spaces."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-google-authentication"
+msgid ""
+"Method that Gemini CLI authenticates with.\n"
+"It is \"oauth-personal\", \"gemini-api-key\" or \"vertex-ai\".  The empty string does not\n"
+"authenticate and uses the login of the CLI."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-agent-configs"
+msgid ""
+"Agents that a shell can run, each (ID NAME PROMPT COMMAND AUTH META).\n"
+"COMMAND is split at spaces.  AUTH is the method of `authenticate' or \"\", and META the JSON\n"
+"sent as `_meta' of a new session or \"\".  The commands of claude-code and gemini-cli are\n"
+"`agent-shell-anthropic-claude-acp-command' and `agent-shell-google-gemini-acp-command', and\n"
+"gemini-cli authenticates with `agent-shell-google-authentication'."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-preferred-agent-config"
+msgid "ID of the agent that `agent-shell' starts, or #f to ask."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-file-system-access"
+msgid ""
+"Non-nil means agents may read and write files through the editor.\n"
+"They read the unsaved text of buffers, and write only under the directory of their session."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-show-busy-indicator"
+msgid "Non-nil means the mode line shows a moving indicator while the agent works."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-busy-indicator-frames"
+msgid ""
+"Frames of the busy indicator.\n"
+"It is `wide', `circle', `wave', `dots-block', `dots-round' or a list of strings."
 msgstr ""
 
 #: lisp/agent-shell.scm
@@ -285,6 +424,21 @@ msgid "Non-nil means a new shell starts with a welcome message."
 msgstr ""
 
 #: lisp/agent-shell.scm
+msgctxt "function:agent-shell--save"
+msgid "Keep the state of the loaded shell in `agent-shell--states'."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--select"
+msgid "Load the state of the shell buffer NAME."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--keeping"
+msgid "Call THUNK, which may read from the minibuffer, and load the same shell again."
+msgstr ""
+
+#: lisp/agent-shell.scm
 msgctxt "function:agent-shell--drop-prefix"
 msgid "Return LINES without the leading lines they share with OTHER."
 msgstr ""
@@ -297,6 +451,11 @@ msgstr ""
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell--diff-text"
 msgid "Return the text showing DIFF, a list (PATH OLD NEW)."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--diff-faces"
+msgid "Return the colors of the lines of DIFFS in BODY, shown at START with each line INDENTed."
 msgstr ""
 
 #: lisp/agent-shell.scm
@@ -390,25 +549,118 @@ msgid "Return (GROUP MEMBER) for the member ID, or #f."
 msgstr ""
 
 #: lisp/agent-shell.scm
+msgctxt "function:agent-shell--message-data"
+msgid "Return (RAW TEXT SPANS): the message RAW and how it is shown."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--welcome-message"
+msgid "Return the welcome message of the loaded shell: the art, how to get help and the news."
+msgstr ""
+
+#: lisp/agent-shell.scm
 msgctxt "function:agent-shell--setup"
 msgid "Make the current buffer a shell for a session in DIRECTORY."
 msgstr ""
 
 #: lisp/agent-shell.scm
+msgctxt "function:agent-shell--start-agent"
+msgid "Start the agent of the loaded shell, which is the current buffer."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--drop-dead"
+msgid "Forget the shells whose buffers were killed, and stop their agents."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--create"
+msgid "Create a shell of the agent ID for a session in DIRECTORY and return its buffer name."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--existing"
+msgid ""
+"Return the name of the shell to reuse for the current buffer, or #f.\n"
+"That is the current shell, else the latest one of the project."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--read-agent"
+msgid "Ask for an agent and return its ID."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--ensure-agent"
+msgid "Load the shell NAME, start its agent unless it runs, and return NAME."
+msgstr ""
+
+#: lisp/agent-shell.scm
 msgctxt "function:agent-shell--shell-buffer"
-msgid "Make sure that the shell buffer exists and that its agent runs.  Return its name."
+msgid "Make sure that a shell buffer exists and that its agent runs.  Return its name."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--new"
+msgid "Start a new shell of the agent ID and switch to it."
 msgstr ""
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell"
 msgid ""
 "Start or switch to an agent shell.\n"
-"The session starts in the directory of the current buffer."
+"The session starts in the directory of the current buffer.  A project keeps its shell; use\n"
+"`agent-shell-new-shell' for another one."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-new-shell"
+msgid "Start a new shell of an agent chosen in the minibuffer."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-anthropic-start-claude-code"
+msgid "Start a new Claude shell."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-google-start-gemini"
+msgid "Start a new Gemini CLI shell."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-openai-start-codex"
+msgid "Start a new Codex shell."
 msgstr ""
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell--send"
 msgid "Put TEXT into the transcript and send it to the agent."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--clear"
+msgid "Remove the transcript, keeping the session."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--help"
+msgid "Return the keys and the commands of agent shells."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--local-command"
+msgid "Run TEXT if it is a command of the shell itself and return #t."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--take-input"
+msgid "Return the input and clear it, or signal why it cannot be sent."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--submit-with"
+msgid "Send the input, calling BUSY with it while the agent works."
 msgstr ""
 
 #: lisp/agent-shell.scm
@@ -420,7 +672,12 @@ msgstr ""
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell-submit-override"
-msgid "Steer the running turn with the input.  No agent supports it yet."
+msgid "Add the input to the running turn, or queue it if the agent cannot take it."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--steered"
+msgid "Handle OUTCOME of the prompt TEXT that was added to the running turn."
 msgstr ""
 
 #: lisp/agent-shell.scm
@@ -451,6 +708,11 @@ msgstr ""
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell-permission-view"
 msgid "Show the changes that the agent asks to make."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--unified-diff"
+msgid "Return DIFF, a list (PATH OLD NEW), as a unified diff."
 msgstr ""
 
 #: lisp/agent-shell.scm
@@ -490,7 +752,9 @@ msgstr ""
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell-next-item"
-msgid "Move to the next prompt, block or button."
+msgid ""
+"Move to the next prompt, block or button.\n"
+"In the input, after `/' or `@', complete a command of the agent or a file."
 msgstr ""
 
 #: lisp/agent-shell.scm
@@ -529,13 +793,33 @@ msgid "Return the cost of USAGE, rounded up to the next cent."
 msgstr ""
 
 #: lisp/agent-shell.scm
+msgctxt "function:agent-shell--reset-time"
+msgid "Return the RFC 3339 time RESETS in the local time, or \"\"."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--meter-row"
+msgid "Return the line of METER, a list (NAME PERCENT RESETS-AT STATUS DESCRIPTION)."
+msgstr ""
+
+#: lisp/agent-shell.scm
 msgctxt "function:agent-shell-usage-multiline-format"
-msgid "Return USAGE as a table of the context and the cost."
+msgid "Return USAGE as a table of the context, the cost and the limits of the plan."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--quota-indicator"
+msgid "Return the fullest limit of the plan for the mode line, or #f."
 msgstr ""
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell--update-mode-line"
 msgid "Show the model, the thought level, the session mode and the usage in the mode line."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--animate"
+msgid "Advance the busy indicator of the loaded shell.  Return #t if the mode line changed."
 msgstr ""
 
 #: lisp/agent-shell.scm
@@ -606,13 +890,43 @@ msgid "Put the region, or else the current line, with its file and line numbers 
 msgstr ""
 
 #: lisp/agent-shell.scm
+msgctxt "function:agent-shell--insert-context"
+msgid "Put CONTEXT into the input of the shell of the current buffer."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--file-text"
+msgid "Return the text of the file PATH, taken from its buffer if it is visited, or #f."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--lines-from"
+msgid "Return LIMIT lines of TEXT starting at LINE, the whole of it without both."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--write-file"
+msgid "Put CONTENT into the buffer of the file PATH and save it."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--answer-file"
+msgid "Answer the file request TOKEN of PATH with the text that THUNK returns, or with its error."
+msgstr ""
+
+#: lisp/agent-shell.scm
 msgctxt "function:agent-shell--handle"
 msgid "Show EVENT of the agent in the current buffer."
 msgstr ""
 
 #: lisp/agent-shell.scm
+msgctxt "function:agent-shell--tick-shell"
+msgid "Show what the agent of the shell NAME sent.  Return the number of changes."
+msgstr ""
+
+#: lisp/agent-shell.scm
 msgctxt "function:agent-shell-tick"
-msgid "Show what the agent sent.  Return the number of events."
+msgid "Show what the agents sent.  Return the number of changes."
 msgstr ""
 
 #: lisp/autorevert.scm
@@ -19947,6 +20261,46 @@ msgid ""
 "ARGS is optionally the function name."
 msgstr ""
 
+#: lisp/agent-shell-viewport.scm
+msgid "Send with C-c C-c, cancel with C-c C-k"
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgid "No prompt given"
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgid "No shell to send to"
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgid "The shell is gone"
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgid "No interaction yet"
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgid "%s/%s  n: next, p: previous, r: reply, q: quit"
+msgstr ""
+
+#: lisp/agent-shell-viewport.scm
+msgid "No agent shell"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Unknown agent: %s"
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Authenticating..."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgid "Start new agent: "
+msgstr ""
+
 #: lisp/agent-shell.scm
 msgid "Not in an agent shell"
 msgstr ""
@@ -19956,15 +20310,7 @@ msgid "%s"
 msgstr ""
 
 #: lisp/agent-shell.scm
-msgid "No prompt given"
-msgstr ""
-
-#: lisp/agent-shell.scm
 msgid "Starting agent, please wait"
-msgstr ""
-
-#: lisp/agent-shell.scm
-msgid "This agent does not support steering"
 msgstr ""
 
 #: lisp/agent-shell.scm
@@ -23482,6 +23828,14 @@ msgid "Assertion failed"
 msgstr ""
 
 #: core/src/acp.rs
+msgid "This agent does not support steering"
+msgstr ""
+
+#: core/src/acp.rs
+msgid "No turn is running"
+msgstr ""
+
+#: core/src/acp.rs
 msgid "The agent is still working"
 msgstr ""
 
@@ -23702,6 +24056,14 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:acp--commands"
+msgid ""
+"Return the commands of the agent, each (NAME DESCRIPTION).\n"
+"\n"
+"(acp--commands)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:acp--config-options"
 msgid ""
 "Return the config options of the session, each (ID NAME DESCRIPTION CATEGORY TYPE VALUE VALUES LEGACY).\n"
@@ -23727,6 +24089,14 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:acp--quota"
+msgid ""
+"Return the limits of the plan, each (NAME PERCENT RESETS-AT STATUS DESCRIPTION).\n"
+"\n"
+"(acp--quota)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:acp--read"
 msgid ""
 "Take what the agent sent, as a list of events, each a list starting with its type.\n"
@@ -23735,11 +24105,20 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:acp--respond-file"
+msgid ""
+"Answer the file request TOKEN.  With OK non-nil TEXT is the content read; otherwise it is the\n"
+"message of the error CODE.\n"
+"\n"
+"(acp--respond-file TOKEN OK TEXT &optional CODE)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:acp--running-p"
 msgid ""
-"Return #t if the agent runs.\n"
+"Return t if the agent of BUFFER, by default of the current buffer, runs.\n"
 "\n"
-"(acp--running-p)"
+"(acp--running-p &optional BUFFER)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
@@ -23761,17 +24140,35 @@ msgstr ""
 #: scheme/src/builtin_docs.rs
 msgctxt "function:acp--start-agent"
 msgid ""
-"Start the agent COMMAND for a session in DIRECTORY, in MODE.\n"
+"Start the agent of the current buffer: run COMMAND with its session in DIRECTORY and put it in MODE.\n"
+"AUTH is the method of `authenticate' or \"\", FILES is non-nil to serve the file requests, and META\n"
+"is the JSON to send as `_meta' of a new session or \"\".\n"
 "\n"
-"(acp--start-agent command directory mode)"
+"(acp--start-agent COMMAND DIRECTORY MODE AUTH FILES META)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--steer"
+msgid ""
+"Add PROMPT to the turn that is running.\n"
+"\n"
+"(acp--steer PROMPT)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--steering-p"
+msgid ""
+"Return t if the agent accepts a prompt added to a running turn.\n"
+"\n"
+"(acp--steering-p)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:acp--stop"
 msgid ""
-"End the agent.\n"
+"Stop the agent of BUFFER, by default of the current buffer.\n"
 "\n"
-"(acp--stop)"
+"(acp--stop &optional BUFFER)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

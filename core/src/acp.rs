@@ -113,6 +113,42 @@ pub enum Event {
     Log(String),
     /// エージェントが終了した (標準エラー出力の終わり).
     Exit(String),
+    /// `fs/read_text_file` の頼み (返事の番号, パス, 始めの行, 行の数).
+    ReadFile(u64, String, Option<u64>, Option<u64>),
+    /// `fs/write_text_file` の頼み (返事の番号, パス, 中身).
+    WriteFile(u64, String, String),
+    /// 応答の途中に足した指示の結果 (`injected`, `promptRequired` など. 失敗は `failed`) と, 指示.
+    Steered(String, String),
+}
+
+/// エージェントのコマンド (`/名前`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SlashCommand {
+    pub name: String,
+    pub description: String,
+}
+
+/// 契約の利用枠の 1 行.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Meter {
+    pub name: String,
+    pub used_percent: Option<f64>,
+    /// 元に戻る時刻 (RFC 3339).
+    pub resets_at: String,
+    /// `ok`, `warning`, `exceeded` など.
+    pub status: String,
+    pub description: String,
+}
+
+/// セッションの始め方.
+#[derive(Debug, Clone, Default)]
+pub struct Options {
+    /// `authenticate` の方法の番号 (空なら, 認証しない).
+    pub auth: String,
+    /// `fs/read_text_file` と `fs/write_text_file` を受けるか.
+    pub files: bool,
+    /// `session/new` の `_meta` (JSON. 空なら, 送らない).
+    pub meta: String,
 }
 
 /// 端末の制御の文字は, 表示しない.
@@ -282,14 +318,109 @@ pub struct Protocol {
     switching: HashMap<u64, Switch>,
     tools: HashMap<String, Tool>,
     asks: VecDeque<Ask>,
+    how: Options,
+    /// 応答を待っている `authenticate` の番号.
+    authenticating: Option<u64>,
+    /// `authenticate` の方法 (番号と名前).
+    auth_methods: Vec<(String, String)>,
+    /// 応答の途中に指示を足せるか.
+    steering: bool,
+    /// 応答を待っている, 足した指示 (番号と指示).
+    steers: HashMap<u64, String>,
+    commands: Vec<SlashCommand>,
+    quota: Vec<Meter>,
+    /// エージェントが `quota/status` に答えるか.
+    has_quota: bool,
+    /// 応答を待っている `quota/status` の番号.
+    quota_request: Option<u64>,
+    /// 返事を待たせているファイルの頼み (こちらの番号, 頼みの番号, 読みか).
+    files: HashMap<u64, (Json, bool)>,
     pub out: Vec<String>,
     pub events: Vec<Event>,
+}
+
+/// 利用枠の知らせ (`quota/status_update`) を, 行にします.
+fn meters(params: &Json) -> Vec<Meter> {
+    let mut meters = Vec::new();
+    for pool in items(params, "pools") {
+        let label = |value: &Json, id: &str| {
+            let label = field(value, "label");
+            if label.is_empty() {
+                field(value, id)
+            } else {
+                label
+            }
+        };
+        let rows = items(pool, "meters");
+        if rows.is_empty() {
+            let description = field(pool, "description");
+            if !description.is_empty() {
+                meters.push(Meter {
+                    name: label(pool, "poolId"),
+                    description,
+                    ..Meter::default()
+                });
+            }
+        }
+        for meter in rows {
+            let name = if field(pool, "poolId") == "plan" {
+                label(meter, "meterId")
+            } else if rows.len() == 1 {
+                label(pool, "poolId")
+            } else {
+                format!("{}, {}", label(pool, "poolId"), label(meter, "meterId"))
+            };
+            meters.push(Meter {
+                name,
+                used_percent: meter.get("usedPercent").and_then(Json::as_f64),
+                resets_at: field(meter, "resetsAt"),
+                status: field(meter, "status"),
+                description: String::new(),
+            });
+        }
+    }
+    meters
+}
+
+/// `path` が `directory` の中か (リンクをたどった先で比べる. まだ無いファイルは, ある親で比べる).
+#[must_use]
+pub fn inside(directory: &str, path: &str) -> bool {
+    let path = Path::new(path);
+    if !path.is_absolute()
+        || path
+            .components()
+            .any(|c| matches!(c, std::path::Component::ParentDir))
+    {
+        return false;
+    }
+    let real = |path: &Path| {
+        path.ancestors()
+            .find_map(|a| a.canonicalize().ok().map(|c| (a.to_path_buf(), c)))
+            .map(|(a, c)| c.join(path.strip_prefix(a).unwrap_or(Path::new(""))))
+    };
+    // 壊れたリンクは, 先が分からない
+    let dangling = path.symlink_metadata().is_ok() && path.canonicalize().is_err();
+    match (real(Path::new(directory)), real(path)) {
+        (Some(directory), Some(path)) => !dangling && path.starts_with(directory),
+        _ => false,
+    }
 }
 
 impl Protocol {
     /// `directory` のセッションを始めます. `mode` があれば, そのモードに切り替えます.
     #[must_use]
     pub fn new(directory: &str, mode: &str) -> Self {
+        Self::with_options(directory, mode, Options::default())
+    }
+
+    /// [`Protocol::new`] と同じです. 認証やファイルの扱いを指定できます.
+    #[must_use]
+    pub fn with_options(directory: &str, mode: &str, how: Options) -> Self {
+        let capabilities = if how.files {
+            json!({"fs": {"readTextFile": true, "writeTextFile": true}})
+        } else {
+            json!({})
+        };
         let mut protocol = Self {
             directory: directory.to_string(),
             mode: mode.to_string(),
@@ -306,6 +437,16 @@ impl Protocol {
             switching: HashMap::new(),
             tools: HashMap::new(),
             asks: VecDeque::new(),
+            how,
+            authenticating: None,
+            auth_methods: Vec::new(),
+            steering: false,
+            steers: HashMap::new(),
+            commands: Vec::new(),
+            quota: Vec::new(),
+            has_quota: false,
+            quota_request: None,
+            files: HashMap::new(),
             out: Vec::new(),
             events: Vec::new(),
         };
@@ -314,7 +455,7 @@ impl Protocol {
             "initialize",
             &json!({
                 "protocolVersion": 1,
-                "clientCapabilities": {},
+                "clientCapabilities": capabilities,
                 "clientInfo": {"name": "rseditor", "version": env!("CARGO_PKG_VERSION")},
             }),
         );
@@ -349,6 +490,115 @@ impl Protocol {
     #[must_use]
     pub fn usage(&self) -> &Usage {
         &self.usage
+    }
+
+    /// エージェントのコマンド.
+    #[must_use]
+    pub fn commands(&self) -> &[SlashCommand] {
+        &self.commands
+    }
+
+    /// 契約の利用枠 (知らされていなければ空).
+    #[must_use]
+    pub fn quota(&self) -> &[Meter] {
+        &self.quota
+    }
+
+    /// 応答の途中に指示を足せるか.
+    #[must_use]
+    pub fn steering(&self) -> bool {
+        self.steering
+    }
+
+    /// 動いている応答に, 指示を足します (`_session/steering`). 結果は [`Event::Steered`].
+    ///
+    /// # Errors
+    ///
+    /// エージェントが対応していないか, 応答が動いていないとき.
+    pub fn steer(&mut self, text: &str) -> Result<(), String> {
+        if !self.steering {
+            return Err("This agent does not support steering".to_string());
+        }
+        if self.prompt.is_none() {
+            return Err("No turn is running".to_string());
+        }
+        let id = self.take_id();
+        self.steers.insert(id, text.to_string());
+        let params = json!({
+            "sessionId": self.session,
+            "prompt": [{"type": "text", "text": text}],
+            "_meta": {"steering": {"idleBehavior": "promptRequired"}},
+        });
+        self.request(id, "_session/steering", &params);
+        Ok(())
+    }
+
+    /// ファイルの頼み `token` に返事をします. 読みは中身を, 書きは空の文字列を返す.
+    ///
+    /// # Errors
+    ///
+    /// その番号の頼みが無いとき.
+    pub fn respond_file(
+        &mut self,
+        token: u64,
+        result: Result<String, (i64, String)>,
+    ) -> Result<(), String> {
+        let (id, read) = self
+            .files
+            .remove(&token)
+            .ok_or("No such file request is waiting")?;
+        let message = match result {
+            Ok(content) if read => {
+                json!({"jsonrpc": "2.0", "id": id, "result": {"content": content}})
+            }
+            Ok(_) => json!({"jsonrpc": "2.0", "id": id, "result": null}),
+            Err((code, message)) => {
+                let error = json!({"code": code, "message": message});
+                json!({"jsonrpc": "2.0", "id": id, "error": error})
+            }
+        };
+        self.send(&message);
+        Ok(())
+    }
+
+    fn take_id(&mut self) -> u64 {
+        let id = self.next_id;
+        self.next_id += 1;
+        id
+    }
+
+    fn new_session(&mut self) {
+        let mut params = json!({"cwd": self.directory, "mcpServers": []});
+        if let Ok(meta) = serde_json::from_str::<Json>(&self.how.meta) {
+            params["_meta"] = meta;
+        }
+        self.request(NEW_SESSION, "session/new", &params);
+    }
+
+    /// エージェントからの, ファイルの頼み.
+    fn file_request(&mut self, id: Json, method: &str, params: &Json) {
+        let read = method == "fs/read_text_file";
+        let path = field(params, "path");
+        if !self.how.files || (!read && !inside(&self.directory, &path)) {
+            let (code, message) = if self.how.files {
+                (-32603, format!("Not inside the session directory: {path}"))
+            } else {
+                (-32601, format!("Unsupported: {method}"))
+            };
+            let error = json!({"code": code, "message": message});
+            self.send(&json!({"jsonrpc": "2.0", "id": id, "error": error}));
+            return;
+        }
+        let token = self.take_id();
+        self.files.insert(token, (id, read));
+        let number = |key| params.get(key).and_then(Json::as_u64);
+        self.events.push(if read {
+            Event::ReadFile(token, path, number("line"), number("limit"))
+        } else {
+            // 中身は, 制御の文字も含めて, そのまま書く
+            let content = params.get("content").and_then(Json::as_str).unwrap_or("");
+            Event::WriteFile(token, path, content.to_string())
+        });
     }
 
     /// 応答を待っているか.
@@ -518,6 +768,13 @@ impl Protocol {
                 self.update(params.get("update").unwrap_or(&Json::Null));
             }
             (Some("session/request_permission"), Some(id)) => self.ask(id.clone(), &params),
+            (Some(method @ ("fs/read_text_file" | "fs/write_text_file")), Some(id)) => {
+                self.file_request(id.clone(), method, &params);
+            }
+            (Some("quota/status_update"), None) => {
+                self.quota = meters(&params);
+                self.events.push(Event::Status);
+            }
             (Some(method), Some(id)) => {
                 let error = json!({"code": -32601, "message": format!("Unsupported: {method}")});
                 self.send(&json!({"jsonrpc": "2.0", "id": id, "error": error}));
@@ -541,14 +798,63 @@ impl Protocol {
             }
             return;
         }
+        if self.quota_request == Some(id) {
+            self.quota_request = None;
+            // 答えられなくても, 利用者には知らせない
+            if error.is_none() {
+                self.quota = meters(result);
+                self.events.push(Event::Status);
+            }
+            return;
+        }
+        if let Some(text) = self.steers.remove(&id) {
+            let outcome = match error {
+                Some(_) => "failed".to_string(),
+                None => field(result, "outcome"),
+            };
+            self.events.push(Event::Steered(outcome, text));
+            return;
+        }
         if let Some(error) = &error {
-            self.events.push(Event::Error(error.clone()));
+            let mut error = error.clone();
+            // 認証が要るときは, 選べる方法を添える
+            if id == NEW_SESSION && !self.auth_methods.is_empty() {
+                let methods: Vec<String> = self
+                    .auth_methods
+                    .iter()
+                    .map(|(id, name)| format!("{id} ({name})"))
+                    .collect();
+                error = format!("{error}\nAuthentication methods: {}", methods.join(", "));
+            }
+            self.events.push(Event::Error(error));
+        }
+        if self.authenticating == Some(id) {
+            self.authenticating = None;
+            if error.is_none() {
+                self.new_session();
+            } else {
+                self.queued = None;
+            }
+            return;
         }
         match id {
             INITIALIZE | NEW_SESSION if error.is_some() => self.queued = None,
             INITIALIZE => {
-                let params = json!({"cwd": self.directory, "mcpServers": []});
-                self.request(NEW_SESSION, "session/new", &params);
+                let steering = result.pointer("/_meta/steering/supported");
+                self.steering = steering.and_then(Json::as_bool) == Some(true);
+                self.has_quota = result.pointer("/agentCapabilities/quota").is_some();
+                self.auth_methods = items(result, "authMethods")
+                    .iter()
+                    .map(|method| (field(method, "id"), field(method, "name")))
+                    .collect();
+                if self.how.auth.is_empty() {
+                    self.new_session();
+                } else {
+                    let id = self.take_id();
+                    self.authenticating = Some(id);
+                    let params = json!({"methodId": self.how.auth});
+                    self.request(id, "authenticate", &params);
+                }
             }
             NEW_SESSION => self.started(result),
             SET_MODE => {
@@ -619,6 +925,11 @@ impl Protocol {
     fn become_ready(&mut self) {
         self.ready = true;
         self.events.push(Event::Ready(self.current_mode.clone()));
+        if self.has_quota {
+            let id = self.take_id();
+            self.quota_request = Some(id);
+            self.request(id, "quota/status", &json!({}));
+        }
         if let Some(text) = self.queued.take() {
             self.send_prompt(&text);
         }
@@ -642,6 +953,15 @@ impl Protocol {
                     .map(|entry| (field(entry, "status"), field(entry, "content")))
                     .collect();
                 self.events.push(Event::Plan(entries));
+            }
+            "available_commands_update" => {
+                self.commands = items(update, "availableCommands")
+                    .iter()
+                    .map(|command| SlashCommand {
+                        name: field(command, "name"),
+                        description: field(command, "description"),
+                    })
+                    .collect();
             }
             "current_mode_update" => {
                 self.current_mode = field(update, "currentModeId");
@@ -719,6 +1039,12 @@ impl Client {
 
 impl Drop for Client {
     fn drop(&mut self) {
+        // エージェントは, 子のプロセスで動くことがある (`gemini` など). グループごと終了する
+        #[cfg(unix)]
+        let _ = Command::new("kill")
+            .args(["-s", "KILL", "--", &format!("-{}", self.child.id())])
+            .stderr(Stdio::null())
+            .status();
         let _ = self.child.kill();
         let _ = self.child.wait();
     }
@@ -751,14 +1077,15 @@ fn push(pending: &Mutex<Pending>, wake: Option<&Wake>, add: impl FnOnce(&mut Pen
     }
 }
 
-/// エージェントの状態. エディタの写しは, 同じエージェントを指す (シェルと同じ).
+/// エージェントの状態. エージェントは, シェルのバッファの名前 (`key`) ごとに動かす.
+/// エディタの写しは, 同じエージェントを指す (シェルと同じ).
 #[derive(Debug, Default, Clone)]
 pub struct AcpState {
-    client: Option<Arc<Mutex<Client>>>,
+    clients: HashMap<String, Arc<Mutex<Client>>>,
 }
 
 impl AcpState {
-    /// エージェントを起動します. 動いていれば, 終了させて置き換えます.
+    /// `key` のエージェントを起動します. 動いていれば, 終了させて置き換えます.
     ///
     /// # Arguments
     ///
@@ -772,20 +1099,26 @@ impl AcpState {
     /// 起動できないとき.
     pub fn start(
         &mut self,
+        key: &str,
         command: &str,
         directory: &str,
         mode: &str,
+        how: Options,
         wake: Option<Wake>,
     ) -> Result<(), String> {
         let mut words = command.split_whitespace();
         let program = words.next().ok_or("The agent command is empty")?;
-        self.client = None;
-        let mut child = Command::new(find_program(program))
+        self.clients.remove(key);
+        let mut agent = Command::new(find_program(program));
+        agent
             .args(words)
             .current_dir(Path::new(directory))
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
+            .stderr(Stdio::piped());
+        #[cfg(unix)]
+        std::os::unix::process::CommandExt::process_group(&mut agent, 0);
+        let mut child = agent
             .spawn()
             .map_err(|error| format!("{program}: {error}"))?;
         let pending = Arc::new(Mutex::new(Pending::default()));
@@ -827,31 +1160,39 @@ impl AcpState {
             input,
             pending,
             tail: String::new(),
-            protocol: Protocol::new(directory, mode),
+            protocol: Protocol::with_options(directory, mode, how),
         };
         client.flush();
-        self.client = Some(Arc::new(Mutex::new(client)));
+        self.clients
+            .insert(key.to_string(), Arc::new(Mutex::new(client)));
         Ok(())
     }
 
-    /// エージェントが動いているか.
+    /// どれかのエージェントが動いているか.
     #[must_use]
     pub fn is_running(&self) -> bool {
-        self.client.is_some()
+        !self.clients.is_empty()
     }
 
-    /// プロトコルを操作して, 送る行を書きます.
+    /// `key` のエージェントが動いているか.
+    #[must_use]
+    pub fn running(&self, key: &str) -> bool {
+        self.clients.contains_key(key)
+    }
+
+    /// `key` のエージェントのプロトコルを操作して, 送る行を書きます.
     ///
     /// # Errors
     ///
     /// エージェントが動いていないか, 操作できないとき.
     pub fn with<T>(
         &mut self,
+        key: &str,
         operate: impl FnOnce(&mut Protocol) -> Result<T, String>,
     ) -> Result<T, String> {
         let mut client = self
-            .client
-            .as_ref()
+            .clients
+            .get(key)
             .ok_or("No agent is running")?
             .lock_recover();
         let result = operate(&mut client.protocol);
@@ -859,9 +1200,9 @@ impl AcpState {
         result
     }
 
-    /// 溜まった出力を読み, 出来事を返します.
-    pub fn take(&mut self) -> Vec<Event> {
-        let Some(shared) = self.client.clone() else {
+    /// `key` のエージェントの溜まった出力を読み, 出来事を返します.
+    pub fn take(&mut self, key: &str) -> Vec<Event> {
+        let Some(shared) = self.clients.get(key).cloned() else {
             return Vec::new();
         };
         let mut client = shared.lock_recover();
@@ -889,13 +1230,13 @@ impl AcpState {
         let mut events = std::mem::take(&mut client.protocol.events);
         if exited {
             events.push(Event::Exit(client.tail.trim().to_string()));
-            self.client = None;
+            self.clients.remove(key);
         }
         events
     }
 
-    /// エージェントを終了させます.
-    pub fn stop(&mut self) {
-        self.client = None;
+    /// `key` のエージェントを終了させます.
+    pub fn stop(&mut self, key: &str) {
+        self.clients.remove(key);
     }
 }

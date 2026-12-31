@@ -26,6 +26,10 @@ npm install -g --prefix "$HOME/.local" @agentclientprotocol/claude-agent-acp
 
 改行は `C-j` で入れます。プロンプトより前の記録は書き換えられません。
 
+同じプロジェクトで `M-x agent-shell` をもう一度実行すると、前のシェルに切り替わります。
+
+`help` と打って `RET` を押すと、キーとコマンドの一覧が出ます。`clear` は、セッションを残したまま記録を消します。
+
 始めの案内を出さないようにするには、次のように設定します。
 
 ```scheme
@@ -115,7 +119,7 @@ Claude>
 | `C-c C-c` | 断って、作業を中断する |
 | `v` | 変更の内容を見る |
 
-`v` を押すと、バッファ `*agent-shell-diff*` に、消える行 (`-`) と増える行 (`+`) が出ます。このバッファでは、次のキーを使います。
+`v` を押すと、バッファ `*agent-shell-diff*` に、消える行 (`-`) と増える行 (`+`) が `diff-mode` の色で出ます。このバッファでは、次のキーを使います。
 
 | キー | 動き |
 | :--- | :--- |
@@ -130,6 +134,43 @@ Claude>
 エージェントの作業中に `RET` で送った指示は、順番を待ちます。エコー領域には、作業中の指示が `active`、待っている指示が `queued` として出ます。
 
 作業が正常に終わると、待っている指示を 1 つにまとめて送ります。中断したときは、続けて送るかどうかを聞きます。それ以外の理由で止まったときは、送らずに残します。残った指示は、次の作業が正常に終わったときに送ります。
+
+## 作業中の指示の追加
+
+作業中に `M-RET` で送ると、順番を待たずに、作業中の回へ指示を足します。エージェントが対応していないときは、`RET` と同じように順番を待ちます。Claude のアダプタは対応しています。
+
+## 作業中の表示
+
+エージェントの作業中は、モード行の右に動く印が出ます。画面のアプリでは、1 秒ごとに変わります。
+
+```scheme
+(set! agent-shell-busy-indicator-frames 'circle) ; 'wide (初期値), 'wave, 'dots-block, 'dots-round, 文字列の一覧
+(set! agent-shell-show-busy-indicator #f)        ; 出さない
+```
+
+## 補完
+
+入力の中で、次の語を打ってから `TAB` を押すと補完します。
+
+| 入力 | 候補 |
+| :--- | :--- |
+| 行の初めの `/` | エージェントのコマンド |
+| `@` | プロジェクトのファイル (git のリポジトリなら、git の知っているファイル) |
+
+## 返事の表示
+
+返事の Markdown は、見出し、太字、インラインコード、コードブロック、リンクの記号を取って、色を付けて出します。記号のまま出すには、次のように設定します。
+
+```scheme
+(set! agent-shell-render-markdown #f)
+```
+
+## やり取りを読む、指示を書く
+
+| コマンド | 内容 |
+| :--- | :--- |
+| `M-x agent-shell-viewport` | やり取りを 1 つずつ読む (`n` 次、`p` 前、`r` 返事、`q` 終了) |
+| `M-x agent-shell-prompt-compose` | 専用のバッファで指示を書く (`C-c C-c` 送る、`C-c C-k` やめる) |
 
 ## 中断
 
@@ -199,43 +240,80 @@ Cost     $8.91
 | `agent-shell-show-context-usage-indicator` | `'detailed` (初期値) は使用量と割合、`#t` は 1 文字の棒、`#f` は出さない |
 | `agent-shell-show-cost-indicator` | `#t` は費用を出す (初期値は `#f`) |
 
-契約プランの利用枠 (5 時間と週の上限) は出ません。
+契約プランの利用枠 (5 時間と週の上限など) を知らせるエージェントでは、最も埋まった枠がモード行に出ます。`M-x agent-shell-show-usage` は、すべての枠と、元に戻る時刻も出します。
+
+```text
+5-hour limit  25.0% ██░░░░░░  resets 12-31 15:10
+
+Weekly limit  70.0% ██████░░  resets 01-02 16:00
+```
 
 ## ファイル
 
-エージェントは、エディタを通さずにファイルを読み書きします。
+エージェントによって、ファイルの扱い方が違います。
 
-- 指示を送る前に `C-x s` でバッファを保存します。保存していない変更は、エージェントには見えません。
-- エージェントが変えたファイルをバッファに自動で読み直すには、`M-x global-auto-revert-mode` を使います。
+| 扱い方 | エージェントの例 | 内容 |
+| :--- | :--- | :--- |
+| エディタを通す | Gemini CLI | 保存していないバッファの内容を読む。書いたファイルは、バッファに入れて保存する |
+| 直接読み書きする | Claude のアダプタ | 保存していない変更は見えない |
 
-`M-x agent-shell-send-region` は、リージョン (無ければ今の行) を、ファイルの名前と行番号を付けて入力に入れます。
+エディタを通す書き込みは、セッションのディレクトリの中に限ります。エディタを通さないようにするには、次のように設定します。
+
+```scheme
+(set! agent-shell-file-system-access #f)
+```
+
+Claude を使うときは、次のようにします。
+
+- 指示を送る前に `C-x s` でバッファを保存します。
+- 変えられたファイルをバッファに自動で読み直すには、`M-x global-auto-revert-mode` を使います。
+
+次のコマンドは、ファイルの内容を入力に入れます。
+
+| コマンド | 入れるもの |
+| :--- | :--- |
+| `M-x agent-shell-send-region` | リージョン (無ければ今の行) と、ファイルの名前と行番号 |
+| `M-x agent-shell-send-dwim` | リージョン。コンパイルや grep の結果の行では、エラーの文と、指している行。どちらでもなければ今の行 |
 
 ## 終了
 
-バッファ `Claude @ プロジェクト名` を `C-x k` で閉じると、エージェントが終了します。エージェントが先に終了したときは `Agent exited` と出ます。次の指示を `RET` で送ると起動し直すので、起動を待ってからもう一度 `RET` を押します。
+シェルのバッファを `C-x k` で閉じると、そのエージェントが終了します。エージェントが先に終了したときは `Agent exited` と出ます。次の指示を `RET` で送ると起動し直すので、起動を待ってからもう一度 `RET` を押します。
 
-## 別のエージェント
+## 別のエージェントと、複数のシェル
 
-ACP に対応する別のエージェントは、初期設定ファイル `~/.rseditor` でコマンドを指定します。
+シェルは、いくつでも同時に使えます。
+
+| コマンド | 内容 |
+| :--- | :--- |
+| `M-x agent-shell-new-shell` | エージェントを選んで、新しいシェルを始める |
+| `M-x agent-shell-anthropic-start-claude-code` | 新しい Claude のシェル |
+| `M-x agent-shell-google-start-gemini` | 新しい Gemini CLI のシェル |
+| `M-x agent-shell-openai-start-codex` | 新しい Codex のシェル |
+
+`M-x agent-shell` が始めるエージェントは、次のように変えます。`#f` にすると、毎回聞きます。
 
 ```scheme
-(set! agent-shell-anthropic-claude-acp-command "gemini --acp")
+(set! agent-shell-preferred-agent-config "gemini-cli")
 ```
 
-コマンドを変えても、バッファの名前とプロンプトは `Claude` のままです。Gemini CLI での動作は確かめていません。
+エージェントの一覧は、変数 `agent-shell-agent-configs` にあります (Claude、Gemini CLI、Codex、Cursor、Copilot、Goose、OpenCode、Qwen Code など)。各エージェントのコマンドは、別にインストールしてください。動作を確かめたのは、Claude のアダプタと Gemini CLI です。
 
-## 制限
+Claude と Gemini CLI のコマンドは、次の変数で変えます。
 
-agent-shell の次の機能はありません。
+```scheme
+(set! agent-shell-anthropic-claude-acp-command "claude-agent-acp")
+(set! agent-shell-google-gemini-acp-command "gemini --acp")
+```
 
-- 複数のエージェントの同時の実行
-- 作業中の軌道修正 (`M-RET`)
-- 契約プランの利用枠の表示
-- 作業中を示す動く表示
-- 指示 `help` と、始めの案内のお知らせ
-- 応答の Markdown の装飾
-- viewport
-- スラッシュコマンドの補完
+## 認証
+
+認証は、各エージェントのコマンドで済ませておきます。`Authentication methods:` と出たときは、そのエージェントでログインしてください。
+
+Gemini CLI は、CLI のログインを使います。エディタから認証するときは、次のように方法を指定します。ブラウザでのログインを待つ間は、応答がありません。
+
+```scheme
+(set! agent-shell-google-authentication "oauth-personal") ; "gemini-api-key", "vertex-ai"
+```
 
 ## 困ったとき
 

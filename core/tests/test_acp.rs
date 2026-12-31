@@ -5,7 +5,7 @@
 mod screen;
 use screen::{answer, message, name, press, setup, text, Ui};
 
-use rseditor_core::acp::{AcpState, ConfigOption, Diff, Event, Protocol, Usage};
+use rseditor_core::acp::{inside, AcpState, ConfigOption, Diff, Event, Options, Protocol, Usage};
 use rseditor_core::command_loop::CommandLoop;
 #[cfg(unix)]
 use rseditor_core::server::Wake;
@@ -400,13 +400,24 @@ fn test_cancel_before_the_session_and_set_mode() {
 fn test_state_without_an_agent() {
     let mut state = AcpState::default();
     assert!(!state.is_running());
-    assert!(state.take().is_empty());
-    assert!(state.with(|p| Ok(p.busy())).is_err());
-    assert!(state.start(" ", "/", "", None).is_err());
+    assert!(state.take("a").is_empty());
+    assert!(state.with("a", |p| Ok(p.busy())).is_err());
     assert!(state
-        .start("rseditor-no-such-agent", "/", "", None)
+        .start("a", " ", "/", "", Options::default(), None)
         .is_err());
-    assert!(state.start("/no/such/agent", "/", "", None).is_err());
+    assert!(state
+        .start(
+            "a",
+            "rseditor-no-such-agent",
+            "/",
+            "",
+            Options::default(),
+            None
+        )
+        .is_err());
+    assert!(state
+        .start("a", "/no/such/agent", "/", "", Options::default(), None)
+        .is_err());
 }
 
 /// 出来事を, `done` になるまで取り込む.
@@ -497,9 +508,6 @@ fn test_agent_session_in_the_editor() {
         commands.host().editor().current_buffer().mode_info().name,
         "Claude"
     );
-    press(&mut commands, "M-RET");
-    assert_eq!(message(&commands), "This agent does not support steering");
-
     tick_until_eval(&mut commands, "agent-shell--ready");
     commands.eval("(insert \"fix it\")").unwrap();
     press(&mut commands, "RET");
@@ -536,7 +544,10 @@ fn test_agent_session_in_the_editor() {
     press(&mut commands, "S-TAB");
     press(&mut commands, "v");
     assert_eq!(name(&commands), "*agent-shell-diff*");
-    assert_eq!(text(&commands), "a.txt\n-old\n+new\n+2\n+3\n+4\n");
+    assert_eq!(
+        text(&commands),
+        "--- a.txt\n+++ a.txt\n@@ -1 +1 @@\n-old\n+new\n+2\n+3\n+4\n"
+    );
     press(&mut commands, "q");
     commands
         .eval(&format!("(switch-to-buffer \"{shell}\")"))
@@ -644,8 +655,9 @@ fn test_model_thought_level_and_usage() {
     commands.eval("(agent-shell)").unwrap();
     let welcome = text(&commands);
     assert!(welcome.starts_with("\n\n      ██████╗ ██╗"), "{welcome}");
+    assert!(welcome.contains("\n\n       WELCOME\n\n       Type help"));
     assert!(
-        welcome.ends_with("\n\n       WELCOME\n\nClaude> "),
+        welcome.ends_with("https://github.com/sponsors/xenodium\n\nClaude> "),
         "{welcome}"
     );
     tick_until_eval(&mut commands, "agent-shell--ready");
@@ -754,17 +766,19 @@ fn test_long_stderr_and_closed_input() {
     .unwrap();
     let mut state = AcpState::default();
     let command = format!("sh {}", script.display());
-    state.start(&command, "/", "", None).unwrap();
+    state
+        .start("a", &command, "/", "", Options::default(), None)
+        .unwrap();
     std::thread::sleep(std::time::Duration::from_millis(100));
     state
-        .with(|p| {
+        .with("a", |p| {
             p.receive(r#"{"id":0,"result":{}}"#);
             Ok(())
         })
         .unwrap();
     let mut exit = None;
     for _ in 0..500 {
-        for event in state.take() {
+        for event in state.take("a") {
             if let Event::Exit(tail) = event {
                 exit = Some(tail);
             }
@@ -791,7 +805,9 @@ fn test_wake_on_output_and_exit() {
     }));
     let mut state = AcpState::default();
     let command = format!("sh {}", script.display());
-    state.start(&command, "/", "", Some(wake)).unwrap();
+    state
+        .start("a", &command, "/", "", Options::default(), Some(wake))
+        .unwrap();
     // 出力と終了の 2 回
     for _ in 0..2 {
         woken
@@ -808,6 +824,7 @@ fn test_activity_groups() {
         .eval(
             r#"(get-buffer-create "shell") (switch-to-buffer "shell") (set! agent-shell--buffer "shell")
                (set! agent-shell-show-welcome-message #f) (agent-shell--setup "/")
+               (set! agent-shell--states (list (agent-shell--state)))
                (define (tool id kind status paths)
                  (agent-shell--handle
                   (list "tool" id (string-append "Title " id) kind status "" "" ""
@@ -949,4 +966,584 @@ fn test_prompt_error_and_interrupt() {
     press(&mut commands, "RET");
     press(&mut commands, "C-c C-c");
     tick_until_eval(&mut commands, "(not agent-shell--active-prompt)");
+}
+
+fn options(auth: &str, files: bool, meta: &str) -> Options {
+    Options {
+        auth: auth.to_string(),
+        files,
+        meta: meta.to_string(),
+    }
+}
+
+#[test]
+fn test_authenticate_and_session_meta() {
+    let how = options("login", true, r#"{"a":1}"#);
+    let mut protocol = Protocol::with_options("/work", "", how.clone());
+    let out = sent(&mut protocol);
+    assert_eq!(
+        out[0]["params"]["clientCapabilities"]["fs"],
+        json!({"readTextFile": true, "writeTextFile": true})
+    );
+    receive(&mut protocol, &json!({"id": 0, "result": {}}));
+    let out = sent(&mut protocol);
+    assert_eq!(out[0]["method"], "authenticate");
+    assert_eq!(out[0]["params"]["methodId"], "login");
+    receive(&mut protocol, &json!({"id": out[0]["id"], "result": {}}));
+    let out = sent(&mut protocol);
+    assert_eq!(out[0]["method"], "session/new");
+    assert_eq!(out[0]["params"]["_meta"], json!({"a": 1}));
+
+    // 認証できなければ, 待っていた指示を捨てる
+    let mut protocol = Protocol::with_options("/work", "", how);
+    protocol.prompt("hello").unwrap();
+    receive(&mut protocol, &json!({"id": 0, "result": {}}));
+    let id = sent(&mut protocol).pop().unwrap()["id"].clone();
+    receive(
+        &mut protocol,
+        &json!({"id": id, "error": {"message": "denied"}}),
+    );
+    assert!(sent(&mut protocol).is_empty());
+    assert_eq!(events(&mut protocol), [Event::Error("denied".to_string())]);
+
+    // session/new の失敗には, 認証の方法を添える
+    let mut protocol = Protocol::new("/work", "");
+    receive(
+        &mut protocol,
+        &json!({"id": 0, "result": {"authMethods": [{"id": "x", "name": "X login"}]}}),
+    );
+    receive(
+        &mut protocol,
+        &json!({"id": 1, "error": {"message": "auth required"}}),
+    );
+    assert_eq!(
+        events(&mut protocol),
+        [Event::Error(
+            "auth required\nAuthentication methods: x (X login)".to_string()
+        )]
+    );
+}
+
+#[test]
+fn test_steering() {
+    let mut protocol = ready("");
+    assert!(!protocol.steering());
+    assert!(protocol.steer("more").is_err());
+
+    let mut protocol = Protocol::new("/work", "");
+    receive(
+        &mut protocol,
+        &json!({"id": 0, "result": {"_meta": {"steering": {"supported": true}}}}),
+    );
+    receive(
+        &mut protocol,
+        &json!({"id": 1, "result": {"sessionId": "s"}}),
+    );
+    assert!(protocol.steering());
+    assert!(protocol.steer("early").is_err());
+    protocol.prompt("go").unwrap();
+    sent(&mut protocol);
+    events(&mut protocol);
+    for (reply, outcome) in [
+        (json!({"result": {"outcome": "injected"}}), "injected"),
+        (json!({"error": {"message": "no"}}), "failed"),
+    ] {
+        protocol.steer("more").unwrap();
+        let out = sent(&mut protocol).pop().unwrap();
+        assert_eq!(out["method"], "_session/steering");
+        assert_eq!(out["params"]["prompt"][0]["text"], "more");
+        let mut reply = reply;
+        reply["id"] = out["id"].clone();
+        receive(&mut protocol, &reply);
+        assert_eq!(
+            events(&mut protocol),
+            [Event::Steered(outcome.to_string(), "more".to_string())]
+        );
+    }
+}
+
+#[test]
+fn test_commands_and_quota() {
+    let mut protocol = Protocol::new("/work", "");
+    receive(
+        &mut protocol,
+        &json!({"id": 0, "result": {"agentCapabilities": {"quota": {}}}}),
+    );
+    receive(
+        &mut protocol,
+        &json!({"id": 1, "result": {"sessionId": "s"}}),
+    );
+    let request = sent(&mut protocol).pop().unwrap();
+    assert_eq!(request["method"], "quota/status");
+    update(
+        &mut protocol,
+        &json!({"sessionUpdate": "available_commands_update",
+                "availableCommands": [{"name": "init", "description": "Start"}]}),
+    );
+    assert_eq!(protocol.commands()[0].name, "init");
+    events(&mut protocol);
+    let pools = json!({"pools": [
+        {"poolId": "plan", "label": "Plan usage", "meters": [
+            {"meterId": "five_hour", "label": "5-hour limit", "usedPercent": 5.5,
+             "resetsAt": "2026-12-31T01:00:00Z"}]},
+        {"poolId": "one", "label": "Extra", "meters": [{"meterId": "m", "usedPercent": 1}]},
+        {"poolId": "two", "meters": [{"meterId": "a"}, {"meterId": "b", "label": "B"}]},
+        {"poolId": "note", "description": "Unlimited", "meters": []},
+        {"poolId": "empty", "meters": []},
+    ]});
+    receive(
+        &mut protocol,
+        &json!({"id": request["id"], "result": pools}),
+    );
+    assert_eq!(events(&mut protocol), [Event::Status]);
+    let names: Vec<&str> = protocol.quota().iter().map(|m| m.name.as_str()).collect();
+    assert_eq!(names, ["5-hour limit", "Extra", "two, a", "two, B", "note"]);
+    assert_eq!(protocol.quota()[0].used_percent, Some(5.5));
+    assert_eq!(protocol.quota()[4].description, "Unlimited");
+    receive(
+        &mut protocol,
+        &json!({"method": "quota/status_update", "params": {"pools": []}}),
+    );
+    assert!(protocol.quota().is_empty());
+    assert_eq!(events(&mut protocol), [Event::Status]);
+
+    // quota/status に答えられなくても, 知らせない
+    let mut protocol = Protocol::new("/work", "");
+    receive(
+        &mut protocol,
+        &json!({"id": 0, "result": {"agentCapabilities": {"quota": {}}}}),
+    );
+    receive(
+        &mut protocol,
+        &json!({"id": 1, "result": {"sessionId": "s"}}),
+    );
+    let id = sent(&mut protocol).pop().unwrap()["id"].clone();
+    events(&mut protocol);
+    receive(
+        &mut protocol,
+        &json!({"id": id, "error": {"message": "no"}}),
+    );
+    assert!(events(&mut protocol).is_empty());
+}
+
+#[test]
+fn test_file_requests() {
+    let dir = tempfile::tempdir().unwrap();
+    let work = dir.path().to_str().unwrap();
+    let file = format!("{work}/a.txt");
+    let mut protocol = Protocol::with_options(work, "", options("", true, ""));
+    sent(&mut protocol);
+    let request = |protocol: &mut Protocol, method: &str, params: Value| {
+        receive(
+            protocol,
+            &json!({"id": 9, "method": method, "params": params}),
+        );
+    };
+    request(
+        &mut protocol,
+        "fs/read_text_file",
+        json!({"path": "/etc/hosts", "line": 2, "limit": 3}),
+    );
+    let Some(Event::ReadFile(token, path, line, limit)) = events(&mut protocol).pop() else {
+        panic!("no read request");
+    };
+    assert_eq!(
+        (path.as_str(), line, limit),
+        ("/etc/hosts", Some(2), Some(3))
+    );
+    protocol.respond_file(token, Ok("x".to_string())).unwrap();
+    assert_eq!(sent(&mut protocol)[0]["result"]["content"], "x");
+    assert!(protocol.respond_file(token, Ok(String::new())).is_err());
+
+    request(
+        &mut protocol,
+        "fs/write_text_file",
+        json!({"path": file, "content": "a\tb\n"}),
+    );
+    let Some(Event::WriteFile(token, _, content)) = events(&mut protocol).pop() else {
+        panic!("no write request");
+    };
+    assert_eq!(content, "a\tb\n");
+    protocol.respond_file(token, Ok(String::new())).unwrap();
+    assert!(sent(&mut protocol)[0]["result"].is_null());
+
+    request(
+        &mut protocol,
+        "fs/write_text_file",
+        json!({"path": file, "content": ""}),
+    );
+    let Some(Event::WriteFile(token, ..)) = events(&mut protocol).pop() else {
+        panic!("no write request");
+    };
+    protocol
+        .respond_file(token, Err((-32002, "gone".to_string())))
+        .unwrap();
+    assert_eq!(sent(&mut protocol)[0]["error"]["code"], -32002);
+
+    // ディレクトリの外には書けない
+    request(
+        &mut protocol,
+        "fs/write_text_file",
+        json!({"path": "/etc/hosts", "content": ""}),
+    );
+    assert!(events(&mut protocol).is_empty());
+    assert_eq!(sent(&mut protocol)[0]["error"]["code"], -32603);
+}
+
+#[test]
+fn test_inside_the_session_directory() {
+    let dir = tempfile::tempdir().unwrap();
+    let work = dir.path().join("work");
+    std::fs::create_dir(&work).unwrap();
+    let work = work.to_str().unwrap();
+    assert!(inside(work, &format!("{work}/new/a.txt")));
+    assert!(!inside(work, "a.txt"));
+    assert!(!inside(work, &format!("{work}/../a.txt")));
+    assert!(!inside(work, "/etc/hosts"));
+    #[cfg(unix)]
+    {
+        std::os::unix::fs::symlink(dir.path(), format!("{work}/out")).unwrap();
+        std::os::unix::fs::symlink("/no/such/file", format!("{work}/broken")).unwrap();
+        assert!(!inside(work, &format!("{work}/out/a.txt")));
+        assert!(!inside(work, &format!("{work}/broken")));
+    }
+}
+
+/// 途中の指示, ファイルの読み書き, コマンド, 利用枠を持つ偽のエージェント. 受けた行は `log` に残す.
+#[cfg(unix)]
+const FULL_AGENT: &str = r##"
+say() { printf '%s\n' "$1"; }
+while read -r line; do
+  printf '%s\n' "$line" >> "$PWD/log"
+  id=${line#*'"id":'}; id=${id%%,*}; id=${id%%\}*}
+  case "$line" in
+    *'"method":"initialize"'*) say '{"id":0,"result":{"agentCapabilities":{"quota":{}},"_meta":{"steering":{"supported":true}}}}' ;;
+    *'"method":"session/new"'*)
+      say '{"id":1,"result":{"sessionId":"s"}}'
+      say '{"method":"session/update","params":{"update":{"sessionUpdate":"available_commands_update","availableCommands":[{"name":"review","description":"Review"}]}}}' ;;
+    *'"method":"quota/status"'*) say '{"id":'"$id"',"result":{"pools":[{"poolId":"plan","meters":[{"meterId":"five_hour","label":"5-hour limit","usedPercent":25,"resetsAt":"2026-12-31T01:00:00Z"},{"meterId":"week","label":"Weekly limit","usedPercent":70,"resetsAt":"bad"}]},{"poolId":"note","description":"Unlimited","meters":[]}]}}' ;;
+    *'"method":"_session/steering"'*)
+      case "$line" in
+        *'"text":"inj"'*) say '{"id":'"$id"',"result":{"outcome":"injected"}}' ;;
+        *'"text":"req"'*) say '{"id":'"$id"',"result":{"outcome":"promptRequired"}}' ;;
+        *) say '{"id":'"$id"',"error":{"message":"no"}}' ;;
+      esac ;;
+    *'"method":"session/cancel"'*) say '{"id":'"$turn"',"result":{"stopReason":"cancelled"}}' ;;
+    *'"method":"session/prompt"'*)
+      turn=$id
+      case "$line" in
+        *'"text":"files"'*)
+          say '{"id":60,"method":"fs/read_text_file","params":{"path":"'"$PWD"'/a.txt","line":2,"limit":1}}'
+          say '{"id":61,"method":"fs/read_text_file","params":{"path":"'"$PWD"'/none"}}'
+          say '{"id":62,"method":"fs/write_text_file","params":{"path":"'"$PWD"'/sub/new.txt","content":"made\n"}}'
+          say '{"id":63,"method":"fs/write_text_file","params":{"path":"'"$PWD"'/a.txt/x","content":""}}'
+          say '{"id":'"$turn"',"result":{"stopReason":"end_turn"}}' ;;
+        *'"text":"md"'*)
+          say '{"method":"session/update","params":{"update":{"sessionUpdate":"agent_message_chunk","content":{"text":"# Head\nUse `ls` and **bold** [doc](http://x)\n```sh\necho\n"}}}}'
+          say '{"method":"session/update","params":{"update":{"sessionUpdate":"agent_message_chunk","content":{"text":"```\n"}}}}'
+          say '{"method":"session/update","params":{"update":{"sessionUpdate":"tool_call","toolCallId":"e","title":"Edit","kind":"edit","status":"completed","content":[{"type":"diff","path":"a.txt","oldText":"one","newText":"two"}]}}}'
+          say '{"id":'"$turn"',"result":{"stopReason":"end_turn"}}' ;;
+        *'"text":"wait'*) ;;
+        *) say '{"id":'"$turn"',"result":{"stopReason":"end_turn"}}' ;;
+      esac ;;
+  esac
+done
+"##;
+
+#[cfg(unix)]
+fn full(dir: &std::path::Path) -> CommandLoop<Ui> {
+    let script = dir.join("full.sh");
+    std::fs::write(&script, FULL_AGENT).unwrap();
+    std::fs::create_dir(dir.join(".git")).unwrap();
+    std::fs::write(dir.join("a.txt"), "one\ntwo\nthree\n").unwrap();
+    let mut commands = setup();
+    eval(
+        &mut commands,
+        &format!(
+            "(set! agent-shell-anthropic-claude-acp-command \"sh {}\")
+             (set! agent-shell-show-welcome-message #f)
+             (find-file \"{}/a.txt\")",
+            script.display(),
+            dir.display()
+        ),
+    );
+    commands
+}
+
+#[cfg(unix)]
+fn eval(commands: &mut CommandLoop<Ui>, form: &str) -> String {
+    commands
+        .eval(form)
+        .unwrap_or_else(|e| panic!("{form}: {e}"))
+}
+
+/// 入力を打って, `key` を押す.
+#[cfg(unix)]
+fn submit(commands: &mut CommandLoop<Ui>, input: &str, key: &str) {
+    eval(
+        commands,
+        &format!("(goto-char (point-max)) (insert \"{input}\")"),
+    );
+    press(commands, key);
+}
+
+#[cfg(unix)]
+#[test]
+fn test_help_clear_and_steering() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut commands = full(dir.path());
+    eval(&mut commands, "(agent-shell)");
+    tick_until_eval(&mut commands, "agent-shell--ready");
+
+    submit(&mut commands, "help", "RET");
+    let shown = text(&commands);
+    assert!(
+        shown.contains("Commands: help, clear.")
+            && shown.contains("  RET       agent-shell-submit"),
+        "{shown}"
+    );
+    submit(&mut commands, "clear", "RET");
+    assert_eq!(text(&commands), "Claude> ");
+
+    // 動いていないときの M-RET は, RET と同じ
+    submit(&mut commands, "hi", "M-RET");
+    tick_until_eval(&mut commands, "(not (acp--busy-p))");
+    submit(&mut commands, "wait", "RET");
+    submit(&mut commands, "inj", "M-RET");
+    tick_until(&mut commands, |t| t.contains("Claude> inj\n\n"));
+    submit(&mut commands, "req", "M-RET");
+    for _ in 0..500 {
+        eval(&mut commands, "(agent-shell-tick)");
+        if message(&commands).contains("queued  req") {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert!(message(&commands).contains("queued  req"));
+    // 断られたら, 知らせて割り込む
+    eval(&mut commands, "(set! agent-shell-confirm-interrupt #f)");
+    answer(&commands, &["n"]);
+    submit(&mut commands, "no", "M-RET");
+    let shown = tick_until(&mut commands, |t| t.contains("Cancelled"));
+    assert!(shown.contains("Note: Steered prompt declined."), "{shown}");
+}
+
+#[cfg(unix)]
+#[test]
+fn test_files_quota_and_busy_indicator() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut commands = full(dir.path());
+    // 保存していない内容を読ませる
+    eval(&mut commands, "(goto-char (point-max)) (insert \"four\")");
+    eval(&mut commands, "(agent-shell)");
+    tick_until_eval(&mut commands, "agent-shell--ready");
+    tick_until_eval(&mut commands, "(pair? (acp--quota))");
+    let mode = mode_line(&commands);
+    assert!(mode.contains("Weekly limit 70%"), "{mode}");
+    eval(&mut commands, "(agent-shell-show-usage)");
+    let shown = message(&commands);
+    assert!(
+        shown.contains("5-hour limit  25.0% ██░░░░░░  resets ")
+            && shown.contains("Weekly limit  70.0% ██████░░\n")
+            && shown.contains("note  Unlimited"),
+        "{shown}"
+    );
+
+    submit(&mut commands, "files", "RET");
+    let log = dir.path().join("log");
+    let written = |needle: &str| std::fs::read_to_string(&log).unwrap().contains(needle);
+    for _ in 0..500 {
+        eval(&mut commands, "(agent-shell-tick)");
+        if written("\"id\":63") {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    let lines = std::fs::read_to_string(&log).unwrap();
+    assert!(lines.contains(r#""content":"two""#), "{lines}");
+    assert!(lines.contains("-32002"), "{lines}");
+    assert!(
+        lines.contains(r#""id":63,"jsonrpc":"2.0""#) || lines.contains("-32603"),
+        "{lines}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(dir.path().join("sub/new.txt")).unwrap(),
+        "made\n"
+    );
+
+    // 待ちの表示は, 動いている間だけ
+    submit(&mut commands, "wait", "RET");
+    tick_until_eval(&mut commands, "(number? agent-shell--busy-frame)");
+    for frames in ["'circle", "'wave", "'dots-block", "'dots-round", "'(\"*\")"] {
+        eval(
+            &mut commands,
+            &format!(
+                "(set! agent-shell-busy-indicator-frames {frames}) (agent-shell--update-mode-line)"
+            ),
+        );
+    }
+    assert!(mode_line(&commands).ends_with('*'));
+    eval(
+        &mut commands,
+        "(set! agent-shell-confirm-interrupt #f) (agent-shell-interrupt)",
+    );
+    tick_until(&mut commands, |t| t.contains("Cancelled"));
+    tick_until_eval(&mut commands, "(not agent-shell--busy-frame)");
+}
+
+#[cfg(unix)]
+#[test]
+fn test_markdown_diff_viewport_and_compose() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut commands = full(dir.path());
+    eval(&mut commands, "(agent-shell)");
+    let shell = name(&commands);
+    tick_until_eval(&mut commands, "agent-shell--ready");
+    submit(&mut commands, "md", "RET");
+    let shown = tick_until(&mut commands, |t| t.contains("▶ Edited a file"));
+    assert!(
+        shown.contains("Head\nUse ls and bold doc (http://x)\necho\n\n"),
+        "{shown}"
+    );
+    eval(
+        &mut commands,
+        "(goto-char 1) (search-forward \"▶ Edited\") (beginning-of-line)",
+    );
+    press(&mut commands, "RET");
+    eval(&mut commands, "(search-forward \"▶ ✓\")");
+    press(&mut commands, "RET");
+    assert!(
+        text(&commands).contains("-one\n  +two"),
+        "{}",
+        text(&commands)
+    );
+    eval(&mut commands, "(set! agent-shell-render-markdown #f)");
+    assert_eq!(
+        eval(&mut commands, "(car (agent-shell--markdown \"# a\"))"),
+        "\"# a\""
+    );
+
+    submit(&mut commands, "second", "RET");
+    tick_until_eval(&mut commands, "(not (acp--busy-p))");
+    eval(&mut commands, "(agent-shell-viewport)");
+    assert_eq!(name(&commands), "*agent-shell viewport*");
+    assert_eq!(text(&commands), "Claude> second\n");
+    press(&mut commands, "p");
+    assert!(text(&commands).starts_with("Claude> md\n"));
+    press(&mut commands, "n");
+    assert_eq!(text(&commands), "Claude> second\n");
+    press(&mut commands, "r");
+    assert_eq!(name(&commands), "*agent-shell compose*");
+    press(&mut commands, "C-c C-k");
+    eval(
+        &mut commands,
+        &format!("(switch-to-buffer \"{shell}\") (agent-shell-viewport)"),
+    );
+    press(&mut commands, "q");
+    assert_eq!(name(&commands), shell);
+
+    eval(&mut commands, "(agent-shell-prompt-compose)");
+    press(&mut commands, "C-c C-c");
+    assert_eq!(message(&commands), "No prompt given");
+    eval(&mut commands, "(insert \"composed\")");
+    press(&mut commands, "C-c C-c");
+    assert_eq!(name(&commands), shell);
+    tick_until(&mut commands, |t| t.contains("Claude> composed\n\n"));
+}
+
+#[cfg(unix)]
+#[test]
+fn test_completion_and_send_dwim() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut commands = full(dir.path());
+    eval(&mut commands, "(agent-shell)");
+    let shell = name(&commands);
+    tick_until_eval(&mut commands, "agent-shell--ready");
+    tick_until_eval(&mut commands, "(pair? (acp--commands))");
+    submit(&mut commands, "/rev", "TAB");
+    assert!(
+        text(&commands).ends_with("Claude> /review"),
+        "{}",
+        text(&commands)
+    );
+    // `.git` が壊れていて git が使えないときは, ディレクトリの一覧
+    eval(&mut commands, "(agent-shell--clear-input)");
+    submit(&mut commands, "see @a.t", "TAB");
+    assert!(
+        text(&commands).ends_with("see @a.txt"),
+        "{}",
+        text(&commands)
+    );
+    eval(&mut commands, "(agent-shell--clear-input)");
+
+    eval(
+        &mut commands,
+        "(find-file \"a.txt\") (goto-char 1) (agent-shell-send-dwim)",
+    );
+    assert!(text(&commands).contains("a.txt:1\n\n```\none\n```\n"));
+    eval(
+        &mut commands,
+        &format!(
+            "(get-buffer-create \"*grep*\") (switch-to-buffer \"*grep*\")
+             (insert \"{}/a.txt:2: boom\")
+             (compile--set-source \"*grep*\" \"/\" 1 (point-max))
+             (goto-char 1) (agent-shell-send-dwim)",
+            dir.path().display()
+        ),
+    );
+    assert_eq!(name(&commands), shell);
+    let shown = text(&commands);
+    assert!(
+        shown.contains("a.txt:2\n\nError: ") && shown.contains("\n```\ntwo\n```\n"),
+        "{shown}"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn test_several_shells_and_agents() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut commands = full(dir.path());
+    let script = dir.path().join("full.sh");
+    eval(&mut commands, "(agent-shell)");
+    let first = name(&commands);
+    tick_until_eval(&mut commands, "agent-shell--ready");
+    submit(&mut commands, "one", "RET");
+    tick_until_eval(&mut commands, "(not (acp--busy-p))");
+    eval(
+        &mut commands,
+        &format!(
+            "(set! agent-shell-google-gemini-acp-command \"sh {}\")
+             (set! agent-shell-google-authentication \"\")
+             (agent-shell-google-start-gemini)",
+            script.display()
+        ),
+    );
+    let second = name(&commands);
+    assert!(second.starts_with("Gemini @ "), "{second}");
+    assert_eq!(text(&commands), "Gemini> ");
+    tick_until_eval(&mut commands, "agent-shell--ready");
+    // そのシェルの中では, そのシェルを使う
+    eval(&mut commands, "(agent-shell)");
+    assert_eq!(name(&commands), second);
+    eval(&mut commands, &format!("(switch-to-buffer \"{first}\")"));
+    submit(&mut commands, "again", "RET");
+    tick_until_eval(&mut commands, "(not (acp--busy-p))");
+    assert!(text(&commands).contains("Claude> one\n\nClaude> again\n\n"));
+
+    answer(&commands, &["Claude"]);
+    eval(&mut commands, "(agent-shell-new-shell)");
+    assert_eq!(name(&commands), format!("{first}<2>"));
+    eval(&mut commands, "(agent-shell-anthropic-start-claude-code)");
+    assert_eq!(name(&commands), format!("{first}<3>"));
+    // 閉じたシェルは忘れて, そのエージェントを止める
+    eval(
+        &mut commands,
+        &format!("(kill-buffer \"{second}\") (agent-shell-tick)"),
+    );
+    assert_eq!(eval(&mut commands, "(length agent-shell--states)"), "3");
+    assert_eq!(
+        eval(&mut commands, &format!("(acp--running-p \"{second}\")")),
+        "#f"
+    );
 }

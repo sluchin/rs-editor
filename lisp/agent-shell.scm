@@ -9,8 +9,10 @@
 ;;
 ;; acp.el 0.21.1 に当たる通信は核 (`core/src/acp.rs`) が受け持つ.
 ;; 移したのは, 入力と送信, 割り込み, 順番待ち, 許可を聞く枠, ツールと思考の折りたたみ,
-;; モデル, 思考の深さ, 設定の項目, 使用量, 続いたツールと思考のまとめ, 始めの案内, 状態の色.
-;; エージェントは 1 つだけ動かせる.
+;; モデル, 思考の深さ, 設定の項目, 使用量と利用枠, 続いたツールと思考のまとめ, 始めの案内, 状態の色,
+;; 応答の途中の指示, 認証, ファイルの読み書き, help と clear, エージェントごとの設定.
+;; Markdown の表示は agent-shell-markdown.scm, 全画面の表示と入力の補完は agent-shell-viewport.scm.
+;; バッファごとの変数が無いので, シェルごとの状態は `agent-shell--states' に入れ替えて持つ.
 ;; 画面の上の行 (header line) が無いので, その内容はモード行に出す.
 
 (define agent-shell-anthropic-claude-acp-command "claude-agent-acp"
@@ -18,6 +20,64 @@
 
 (define agent-shell-anthropic-default-session-mode-id ""
   "Mode to put a new session into.  The empty string keeps the mode the agent starts in.")
+
+(define agent-shell-google-gemini-acp-command "gemini --acp"
+  "Command that runs Gemini CLI as an agent, split at spaces.")
+
+(define agent-shell-google-authentication ""
+  "Method that Gemini CLI authenticates with.
+It is \"oauth-personal\", \"gemini-api-key\" or \"vertex-ai\".  The empty string does not
+authenticate and uses the login of the CLI.")
+
+;; (ID 名前 プロンプト コマンド 認証の方法 session/new の _meta)
+(define agent-shell-agent-configs
+  '(("claude-code" "Claude" "Claude> " "claude-agent-acp" ""
+     "{\"claudeCode\":{\"options\":{\"thinking\":{\"type\":\"adaptive\",\"display\":\"summarized\"}}}}")
+    ("gemini-cli" "Gemini" "Gemini> " "gemini --acp" "" "")
+    ("codex" "Codex" "Codex> " "codex-acp" "" "")
+    ("antigravity" "Antigravity" "Antigravity> " "agy acp" "" "")
+    ("auggie" "Auggie" "Auggie> " "auggie --acp" "" "")
+    ("cline" "Cline" "Cline> " "cline --acp" "" "")
+    ("codebuddy" "CodeBuddy" "CodeBuddy> " "codebuddy --acp" "" "")
+    ("command-code" "Command Code" "cmd> " "command-code acp" "" "")
+    ("copilot" "Copilot" "Copilot> " "copilot --acp" "" "")
+    ("cursor" "Cursor" "Cursor> " "agent acp" "cursor_login" "")
+    ("deepseek" "DeepSeek" "DeepSeek> " "dsh --profile acp" "" "")
+    ("devin" "Devin" "Devin> " "devin acp" "devin-browser" "")
+    ("droid" "Droid" "Droid> " "droid exec --output-format acp" "" "")
+    ("goose" "Goose" "Goose> " "goose acp" "" "")
+    ("grok-build" "Grok" "Grok> " "grok agent stdio" "cached_token" "")
+    ("hermes" "Hermes" "Hermes> " "hermes acp" "" "")
+    ("junie" "Junie" "Junie> " "junie --acp true" "" "")
+    ("kimi" "Kimi" "Kimi> " "kimi acp" "" "")
+    ("kiro" "Kiro" "Kiro> " "kiro-cli acp" "" "")
+    ("maki" "Maki" "Maki> " "maki acp" "" "")
+    ("mistral-vibe" "Mistral Vibe" "Vibe> " "vibe-acp" "" "")
+    ("omp" "OMP" "OMP> " "omp acp" "" "")
+    ("openclaw" "OpenClaw" "OpenClaw> " "openclaw acp" "" "")
+    ("opencode" "OpenCode" "OpenCode> " "opencode acp" "" "")
+    ("pi" "Pi" "Pi> " "pi-acp" "" "")
+    ("qoder" "Qoder" "Qoder> " "qoder --acp" "" "")
+    ("qwen-code" "Qwen Code" "qwen> " "qwen --experimental-acp" "qwen-oauth" ""))
+  "Agents that a shell can run, each (ID NAME PROMPT COMMAND AUTH META).
+COMMAND is split at spaces.  AUTH is the method of `authenticate' or \"\", and META the JSON
+sent as `_meta' of a new session or \"\".  The commands of claude-code and gemini-cli are
+`agent-shell-anthropic-claude-acp-command' and `agent-shell-google-gemini-acp-command', and
+gemini-cli authenticates with `agent-shell-google-authentication'.")
+
+(define agent-shell-preferred-agent-config "claude-code"
+  "ID of the agent that `agent-shell' starts, or #f to ask.")
+
+(define agent-shell-file-system-access #t
+  "Non-nil means agents may read and write files through the editor.
+They read the unsaved text of buffers, and write only under the directory of their session.")
+
+(define agent-shell-show-busy-indicator #t
+  "Non-nil means the mode line shows a moving indicator while the agent works.")
+
+(define agent-shell-busy-indicator-frames 'wide
+  "Frames of the busy indicator.
+It is `wide', `circle', `wave', `dots-block', `dots-round' or a list of strings.")
 
 (define agent-shell-confirm-interrupt #t
   "Non-nil means `agent-shell-interrupt' asks before it interrupts.")
@@ -39,7 +99,9 @@
 
 (define agent-shell--prompt "Claude> ")
 
+;; 読み込んでいるシェルの状態. ほかのシェルの状態は `agent-shell--states' にある
 (define agent-shell--buffer #f)
+(define agent-shell--config "claude-code")
 (define agent-shell--directory "")
 ;; 生きているプロンプトと, 入力の始まりの印
 (define agent-shell--prompt-marker #f)
@@ -57,6 +119,66 @@
 (define agent-shell--active-prompt #f)
 ;; 古い順
 (define agent-shell--pending-prompts '())
+;; モード行の待ちの表示の, 何番目か
+(define agent-shell--busy-frame #f)
+
+;; 新しく使った順の (バッファの名前 状態...)
+(define agent-shell--states '())
+
+(define (agent-shell--state)
+  (list agent-shell--buffer agent-shell--config agent-shell--directory agent-shell--prompt
+        agent-shell--prompt-marker agent-shell--input-marker agent-shell--fragments
+        agent-shell--counter agent-shell--open-group agent-shell--ready agent-shell--mode-id
+        agent-shell--change-message agent-shell--failure-message agent-shell--active-prompt
+        agent-shell--pending-prompts agent-shell--busy-frame))
+
+(define (agent-shell--load state)
+  (define (take)
+    (let ((value (car state)))
+      (set! state (cdr state))
+      value))
+  (set! agent-shell--buffer (take))
+  (set! agent-shell--config (take))
+  (set! agent-shell--directory (take))
+  (set! agent-shell--prompt (take))
+  (set! agent-shell--prompt-marker (take))
+  (set! agent-shell--input-marker (take))
+  (set! agent-shell--fragments (take))
+  (set! agent-shell--counter (take))
+  (set! agent-shell--open-group (take))
+  (set! agent-shell--ready (take))
+  (set! agent-shell--mode-id (take))
+  (set! agent-shell--change-message (take))
+  (set! agent-shell--failure-message (take))
+  (set! agent-shell--active-prompt (take))
+  (set! agent-shell--pending-prompts (take))
+  (set! agent-shell--busy-frame (take)))
+
+(define (agent-shell--save)
+  "Keep the state of the loaded shell in `agent-shell--states'."
+  (when agent-shell--buffer
+    (set! agent-shell--states
+          (map (lambda (state)
+                 (if (equal? (car state) agent-shell--buffer) (agent-shell--state) state))
+               agent-shell--states))))
+
+(define (agent-shell--select name)
+  "Load the state of the shell buffer NAME."
+  (unless (equal? name agent-shell--buffer)
+    (let ((state (assoc name agent-shell--states)))
+      (when state
+        (agent-shell--save)
+        (agent-shell--load state)))))
+
+(define (agent-shell--keeping thunk)
+  "Call THUNK, which may read from the minibuffer, and load the same shell again."
+  (let ((name agent-shell--buffer))
+    (let ((result (thunk)))
+      (agent-shell--select name)
+      result)))
+
+(define (agent-shell--config-entry id)
+  (or (assoc id agent-shell-agent-configs) (user-error "Unknown agent: %s" id)))
 
 (define agent-shell--keys
   '(("RET" agent-shell-submit) ("M-RET" agent-shell-submit-override) ("C-j" newline)
@@ -156,6 +278,26 @@
              (map agent-shell--diff-text (list-ref tool 7)))
      "\n\n")))
 
+(define (agent-shell--diff-faces start indent body diffs)
+  "Return the colors of the lines of DIFFS in BODY, shown at START with each line INDENTed."
+  (let ((paths (map car diffs)))
+    (let loop ((lines (split-string body "\n")) (at start) (inside #f) (spans '()))
+      (if (null? lines)
+          (reverse spans)
+          (let* ((line (car lines))
+                 (length (string-length line))
+                 (from (if (= length 0) at (+ at indent)))
+                 (mark (and inside (> length 0) (substring line 0 1)))
+                 (face (cond ((equal? mark "+") "term-green")
+                             ((equal? mark "-") "term-red")
+                             (else #f))))
+            (loop (cdr lines)
+                  (+ from length 1)
+                  (cond ((member line paths) #t)
+                        ((= length 0) #f)
+                        (else inside))
+                  (if face (cons (list from (+ from length) face) spans) spans)))))))
+
 ;;; 許可を聞く枠
 
 (define agent-shell--permission-choices
@@ -230,6 +372,7 @@
                                (string-append (agent-shell--status-icon (car entry)) " " (cadr entry)))
                              data)
                         "\n"))
+          ((eq? kind 'message) (cadr data))
           (else (string-trim data)))))
 
 (define (agent-shell--indent text)
@@ -370,8 +513,14 @@
     (define (span from to face) (list (+ start from) (+ start to) face))
     (cond ((eq? kind 'tool)
            (let ((name (agent-shell--short-kind-label (agent-shell--tool-call-kind data))))
-             (list (span 2 3 (agent-shell--status-face (list-ref data 3)))
-                   (span 4 (+ 4 (string-length name)) "constant"))))
+             (append
+              (list (span 2 3 (agent-shell--status-face (list-ref data 3)))
+                    (span 4 (+ 4 (string-length name)) "constant"))
+              (if (and (agent-shell--expanded fragment) (pair? (list-ref data 7)))
+                  ;; ツールはまとまりの中にあるので, 行は 2 字下がる
+                  (agent-shell--diff-faces (+ start (string-length header) 2) 2
+                                           (agent-shell--tool-body data) (list-ref data 7))
+                  '()))))
           ((eq? kind 'thought) (list (span 2 (string-length header) "constant")))
           ((eq? kind 'group)
            (if (agent-shell--group-title data)
@@ -403,6 +552,9 @@
           ((eq? kind 'welcome)
            (let ((end (string-search "WELCOME" (agent-shell--data fragment))))
              (list (list start (+ start end) "term-red"))))
+          ((eq? kind 'message)
+           (map (lambda (span) (list (+ start (car span)) (+ start (cadr span)) (caddr span)))
+                (caddr (agent-shell--data fragment))))
           ((eq? kind 'permission)
            (let* ((title "⚠ Tool Permission ⚠")
                   (at (+ start (string-search title (agent-shell--render fragment)))))
@@ -563,13 +715,20 @@
                                     (string-append (agent-shell--data last) text))
         (agent-shell--add-member (list (agent-shell--new-id "chunk") 'thought #f 0 #f text)))))
 
+(define (agent-shell--message-data raw)
+  "Return (RAW TEXT SPANS): the message RAW and how it is shown."
+  (cons raw (agent-shell--markdown (string-trim raw))))
+
 (define (agent-shell--message text)
   (let ((last (agent-shell--last-fragment)))
     (if (and last (eq? (agent-shell--kind last) 'message))
-        (agent-shell--update (car last) #t (string-append (agent-shell--data last) text))
+        (agent-shell--update
+         (car last) #t
+         (agent-shell--message-data (string-append (car (agent-shell--data last)) text)))
         (begin
           (agent-shell--collapse-open-group)
-          (agent-shell--add (agent-shell--new-id "chunk") 'message #t text)))))
+          (agent-shell--add (agent-shell--new-id "chunk") 'message #t
+                            (agent-shell--message-data text))))))
 
 ;;; 始めの案内
 
@@ -589,10 +748,31 @@
      "  ╚═════╝  ╚═════╝  ╚═════╝  ╚══════╝")
    "\n"))
 
-(define (agent-shell-anthropic--claude-code-welcome-message)
-  (string-append "\n\n"
-                 (agent-shell--indent (agent-shell--indent agent-shell-anthropic--claude-code-ascii-art))
-                 "\n\n       WELCOME\n\n"))
+(define agent-shell--news
+  '(("2026-12-19" "agent-shell 1.0" "https://xenodium.com/agent-shell-1-0")
+    ("2026-11-19" "agent-shell 0.98" "https://xenodium.com/agent-shell-0-98")
+    ("2026-10-13" "agent-shell 0.87" "https://xenodium.com/agent-shell-0-87")))
+
+(define (agent-shell--welcome-message)
+  "Return the welcome message of the loaded shell: the art, how to get help and the news."
+  (string-append
+   "\n\n"
+   (if (equal? agent-shell--config "claude-code")
+       (string-append
+        (agent-shell--indent (agent-shell--indent agent-shell-anthropic--claude-code-ascii-art))
+        "\n\n")
+       "")
+   "       WELCOME\n\n"
+   "       Type help and press RET for details.\n\n"
+   "       NEWS\n\n"
+   (string-join (map (lambda (news)
+                       (string-append "       " (car news) "  " (cadr news)
+                                      "\n                   " (caddr news)))
+                     agent-shell--news)
+                "\n")
+   "\n\n       FUNDING\n\n"
+   "       Consider ✨sponsoring✨ the author of agent-shell (or ask your employer to).\n"
+   "       https://github.com/sponsors/xenodium\n\n"))
 
 ;;; セッション
 
@@ -620,9 +800,13 @@
   (set-buffer-directory directory)
   (set! agent-shell--directory directory)
   (set! agent-shell--fragments '())
+  (set! agent-shell--counter 0)
   (set! agent-shell--pending-prompts '())
   (set! agent-shell--active-prompt #f)
   (set! agent-shell--open-group #f)
+  (set! agent-shell--busy-frame #f)
+  (set! agent-shell--ready #f)
+  (set! agent-shell--mode-id "")
   (goto-char (point-max))
   (set! agent-shell--prompt-marker (point-marker))
   (insert agent-shell--prompt)
@@ -630,39 +814,131 @@
   (marker-set agent-shell--prompt-marker (point-min))
   (if agent-shell-show-welcome-message
       (begin
-        (agent-shell--add "welcome" 'welcome #t (agent-shell-anthropic--claude-code-welcome-message))
+        (agent-shell--add "welcome" 'welcome #t (agent-shell--welcome-message))
         (goto-char (point-max)))
       (agent-shell--refresh)))
 
+(define (agent-shell--command config)
+  (cond ((equal? (car config) "claude-code") agent-shell-anthropic-claude-acp-command)
+        ((equal? (car config) "gemini-cli") agent-shell-google-gemini-acp-command)
+        (else (list-ref config 3))))
+
 (define (agent-shell--start-agent)
+  "Start the agent of the loaded shell, which is the current buffer."
   (set! agent-shell--ready #f)
   (set! agent-shell--mode-id "")
-  (acp--start-agent agent-shell-anthropic-claude-acp-command
-                    agent-shell--directory
-                    agent-shell-anthropic-default-session-mode-id))
+  (let* ((config (agent-shell--config-entry agent-shell--config))
+         (auth (if (equal? (car config) "gemini-cli")
+                   agent-shell-google-authentication
+                   (list-ref config 4))))
+    (acp--start-agent (agent-shell--command config)
+                      agent-shell--directory
+                      (if (equal? (car config) "claude-code")
+                          agent-shell-anthropic-default-session-mode-id
+                          "")
+                      auth
+                      agent-shell-file-system-access
+                      (list-ref config 5))
+    (unless (equal? auth "") (message "Authenticating..."))))
+
+(define (agent-shell--drop-dead)
+  "Forget the shells whose buffers were killed, and stop their agents."
+  (set! agent-shell--states
+        (filter (lambda (state)
+                  (or (get-buffer (car state))
+                      (begin (acp--stop (car state))
+                             (when (equal? (car state) agent-shell--buffer)
+                               (set! agent-shell--buffer #f))
+                             #f)))
+                agent-shell--states)))
+
+(define (agent-shell--directory-of-current)
+  (expand-file-name (compile--default-directory)))
+
+(define (agent-shell--create id directory)
+  "Create a shell of the agent ID for a session in DIRECTORY and return its buffer name."
+  (let* ((config (agent-shell--config-entry id))
+         (name (generate-new-buffer-name
+                (string-append (cadr config) " @ " (agent-shell--project-name directory)))))
+    (agent-shell--save)
+    (get-buffer-create name)
+    (set! agent-shell--buffer name)
+    (set! agent-shell--config id)
+    (set! agent-shell--prompt (caddr config))
+    (with-current-buffer name (agent-shell--setup directory))
+    (set! agent-shell--states (cons (agent-shell--state) agent-shell--states))
+    name))
+
+(define (agent-shell--existing)
+  "Return the name of the shell to reuse for the current buffer, or #f.
+That is the current shell, else the latest one of the project."
+  (agent-shell--drop-dead)
+  (if (assoc (buffer-name) agent-shell--states)
+      (buffer-name)
+      (let* ((project (agent-shell--project-name (agent-shell--directory-of-current)))
+             (same (filter (lambda (state)
+                             (equal? (agent-shell--project-name (caddr state)) project))
+                           (begin (agent-shell--save) agent-shell--states))))
+        (and (pair? same) (car (car same))))))
+
+(define (agent-shell--read-agent)
+  "Ask for an agent and return its ID."
+  (let* ((names (map cadr agent-shell-agent-configs))
+         (name (completing-read "Start new agent: " names #f #t))
+         (found (filter (lambda (config) (equal? (cadr config) name)) agent-shell-agent-configs)))
+    (if (null? found) (user-error "Unknown agent: %s" name))
+    (car (car found))))
+
+(define (agent-shell--ensure-agent name)
+  "Load the shell NAME, start its agent unless it runs, and return NAME."
+  (agent-shell--select name)
+  (unless (acp--running-p name)
+    (with-current-buffer name (agent-shell--start-agent)))
+  name)
 
 (define (agent-shell--shell-buffer)
-  "Make sure that the shell buffer exists and that its agent runs.  Return its name."
-  (unless (and agent-shell--buffer (get-buffer agent-shell--buffer))
-    (let* ((directory (expand-file-name (compile--default-directory)))
-           (name (string-append "Claude @ " (agent-shell--project-name directory))))
-      (acp--stop)
-      (get-buffer-create name)
-      (set! agent-shell--buffer name)
-      (with-current-buffer name (agent-shell--setup directory))))
-  (unless (acp--running-p)
-    (with-current-buffer agent-shell--buffer (agent-shell--start-agent)))
-  agent-shell--buffer)
+  "Make sure that a shell buffer exists and that its agent runs.  Return its name."
+  (agent-shell--ensure-agent
+   (or (agent-shell--existing)
+       (agent-shell--create (or agent-shell-preferred-agent-config (agent-shell--read-agent))
+                            (agent-shell--directory-of-current)))))
+
+(define (agent-shell--show name)
+  (switch-to-buffer name)
+  (goto-char (point-max)))
+
+(define (agent-shell--new id)
+  "Start a new shell of the agent ID and switch to it."
+  (agent-shell--drop-dead)
+  (agent-shell--show
+   (agent-shell--ensure-agent (agent-shell--create id (agent-shell--directory-of-current)))))
 
 (define-command (agent-shell)
   "Start or switch to an agent shell.
-The session starts in the directory of the current buffer."
-  (switch-to-buffer (agent-shell--shell-buffer))
-  (goto-char (point-max)))
+The session starts in the directory of the current buffer.  A project keeps its shell; use
+`agent-shell-new-shell' for another one."
+  (agent-shell--show (agent-shell--shell-buffer)))
+
+(define-command (agent-shell-new-shell)
+  "Start a new shell of an agent chosen in the minibuffer."
+  (agent-shell--new (agent-shell--read-agent)))
+
+(define-command (agent-shell-anthropic-start-claude-code)
+  "Start a new Claude shell."
+  (agent-shell--new "claude-code"))
+
+(define-command (agent-shell-google-start-gemini)
+  "Start a new Gemini CLI shell."
+  (agent-shell--new "gemini-cli"))
+
+(define-command (agent-shell-openai-start-codex)
+  "Start a new Codex shell."
+  (agent-shell--new "codex"))
 
 (define (agent-shell--check-buffer)
-  (unless (equal? (buffer-name) agent-shell--buffer)
-    (user-error "Not in an agent shell")))
+  (unless (assoc (buffer-name) agent-shell--states)
+    (user-error "Not in an agent shell"))
+  (agent-shell--select (buffer-name)))
 
 (define (agent-shell--send text)
   "Put TEXT into the transcript and send it to the agent."
@@ -681,34 +957,92 @@ The session starts in the directory of the current buffer."
                  agent-shell--pending-prompts))
     "\n")))
 
+(define (agent-shell--clear)
+  "Remove the transcript, keeping the session."
+  (for-each (lambda (fragment) (agent-shell--remove (car fragment))) agent-shell--fragments)
+  (set! agent-shell--open-group #f))
+
+(define (agent-shell--help)
+  "Return the keys and the commands of agent shells."
+  (define (row key command)
+    (string-append "  " key (substring "          " (min 9 (string-length key)) 10)
+                   (symbol->string command)))
+  (string-join
+   (append
+    (list "Commands: help, clear.  Type / for the commands of the agent and @ for a file,"
+          "then press TAB."
+          "")
+    (map (lambda (binding) (row (car binding) (cadr binding))) agent-shell--keys)
+    (list ""
+          "  M-x agent-shell-new-shell, agent-shell-prompt-compose, agent-shell-viewport,"
+          "  agent-shell-send-dwim, agent-shell-show-usage"))
+   "\n"))
+
+(define (agent-shell--local-command text)
+  "Run TEXT if it is a command of the shell itself and return #t."
+  (cond ((member text '("help" "clear"))
+         (agent-shell--clear-input)
+         (goto-char (point-max))
+         (if (equal? text "clear")
+             (agent-shell--clear)
+             (begin
+               (agent-shell--collapse-open-group)
+               (agent-shell--add (agent-shell--new-id "input") 'input #t text)
+               (agent-shell--block (agent-shell--help))))
+         (goto-char (point-max))
+         #t)
+        (else #f)))
+
+(define (agent-shell--queue text)
+  (set! agent-shell--pending-prompts (append agent-shell--pending-prompts (list text)))
+  (agent-shell--echo-queue))
+
+(define (agent-shell--take-input)
+  "Return the input and clear it, or signal why it cannot be sent."
+  (let ((text (string-trim (agent-shell--input))))
+    (cond ((not (acp--running-p))
+           (agent-shell--start-agent)
+           (user-error "Starting agent, please wait"))
+          ((not agent-shell--ready) (user-error "Starting agent, please wait")))
+    (agent-shell--clear-input)
+    (goto-char (point-max))
+    text))
+
+(define (agent-shell--submit-with busy)
+  "Send the input, calling BUSY with it while the agent works."
+  (let ((text (string-trim (agent-shell--input))))
+    (cond ((equal? text "")
+           (if (acp--busy-p) (user-error "No prompt given") (goto-char (point-max))))
+          ((agent-shell--local-command text) #f)
+          (else
+           (let ((text (agent-shell--take-input)))
+             (if (acp--busy-p) (busy text) (agent-shell--send text)))))))
+
 (define-command (agent-shell-submit)
   "Submit the input to the agent, or queue it while the agent is busy.
 On the header of a block, show or hide its body instead."
   (agent-shell--check-buffer)
-  (let ((header (agent-shell--header-at-point)))
-    (if header
-        (agent-shell-ui-toggle-fragment)
-        (let ((text (string-trim (agent-shell--input))))
-          (cond ((equal? text "")
-                 (if (acp--busy-p) (user-error "No prompt given") (goto-char (point-max))))
-                ((not (acp--running-p))
-                 (agent-shell--start-agent)
-                 (user-error "Starting agent, please wait"))
-                ((not agent-shell--ready) (user-error "Starting agent, please wait"))
-                (else
-                 (agent-shell--clear-input)
-                 (goto-char (point-max))
-                 (if (acp--busy-p)
-                     (begin
-                       (set! agent-shell--pending-prompts
-                             (append agent-shell--pending-prompts (list text)))
-                       (agent-shell--echo-queue))
-                     (agent-shell--send text))))))))
+  (if (agent-shell--header-at-point)
+      (agent-shell-ui-toggle-fragment)
+      (agent-shell--submit-with agent-shell--queue)))
 
 (define-command (agent-shell-submit-override)
-  "Steer the running turn with the input.  No agent supports it yet."
+  "Add the input to the running turn, or queue it if the agent cannot take it."
   (agent-shell--check-buffer)
-  (user-error "This agent does not support steering"))
+  (agent-shell--submit-with
+   (lambda (text)
+     (if (acp--steering-p) (acp--steer text) (agent-shell--queue text)))))
+
+(define (agent-shell--steered outcome text)
+  "Handle OUTCOME of the prompt TEXT that was added to the running turn."
+  (cond ((member outcome '("injected" "startedNewTurn"))
+         (agent-shell--collapse-open-group)
+         (agent-shell--add (agent-shell--new-id "input") 'input #t text))
+        ((equal? outcome "promptRequired")
+         (if (acp--busy-p) (agent-shell--queue text) (agent-shell--send text)))
+        (else
+         (agent-shell--block "Note: Steered prompt declined.")
+         (agent-shell--interrupt #t))))
 
 (define (agent-shell--process-queue)
   "Submit all the pending prompts, merged into one, keeping the input."
@@ -744,13 +1078,16 @@ On the header of a block, show or hide its body instead."
          (agent-shell--block (agent-shell--stop-reason reason))
          (cond ((null? agent-shell--pending-prompts) #f)
                ((not (equal? reason "cancelled")) (agent-shell--echo-queue))
-               ((y-or-n-p (format "%s\n\nContinue?" (agent-shell--queue-summary)))
+               ((agent-shell--keeping
+                 (lambda ()
+                   (y-or-n-p (format "%s\n\nContinue?" (agent-shell--queue-summary)))))
                 (agent-shell--process-queue))
                (else (agent-shell--echo-queue))))))
 
 (define (agent-shell--interrupt force)
   (when (and (acp--running-p)
-             (or force (not agent-shell-confirm-interrupt) (y-or-n-p "Interrupt?")))
+             (or force (not agent-shell-confirm-interrupt)
+                 (agent-shell--keeping (lambda () (y-or-n-p "Interrupt?")))))
     (agent-shell--remove "permission")
     (acp--cancel)))
 
@@ -800,20 +1137,37 @@ On the header of a block, show or hide its body instead."
      (let ((diffs (list-ref (car (agent-shell--data (agent-shell--fragment "permission"))) 7)))
        (when (null? diffs) (user-error "No changes to view"))
        (get-buffer-create "*agent-shell-diff*")
+       (set! agent-shell--diff-shell agent-shell--buffer)
        (with-current-buffer "*agent-shell-diff*"
          (set-inhibit-read-only #t)
+         (set-buffer-read-only #f)
          (erase-buffer)
-         (insert (string-join (map agent-shell--diff-text diffs) "\n\n") "\n")
+         (insert (string-join (map agent-shell--unified-diff diffs) "\n") "\n")
          (set-inhibit-read-only #f)
-         (put-read-only-text (point-min) (point-max))
+         (diff-mode)
          (local-set-key "y" 'agent-shell-diff-accept-all)
          (local-set-key "C-c C-c" 'agent-shell-diff-reject-all)
          (local-set-key "q" 'agent-shell-diff-quit)
          (goto-char (point-min)))
        (switch-to-buffer-other-window "*agent-shell-diff*")))))
 
+(define agent-shell--diff-shell #f)
+
+(define (agent-shell--unified-diff diff)
+  "Return DIFF, a list (PATH OLD NEW), as a unified diff."
+  (let ((old (agent-shell--lines (cadr diff)))
+        (new (agent-shell--lines (caddr diff))))
+    (string-join
+     (append (list (string-append "--- " (car diff))
+                   (string-append "+++ " (car diff))
+                   "@@ -1 +1 @@")
+             (map (lambda (line) (string-append "-" line)) (agent-shell--changed-lines old new))
+             (map (lambda (line) (string-append "+" line)) (agent-shell--changed-lines new old)))
+     "\n")))
+
 (define (agent-shell--diff-answer kind)
-  (switch-to-buffer agent-shell--buffer)
+  (switch-to-buffer agent-shell--diff-shell)
+  (agent-shell--select agent-shell--diff-shell)
   (kill-buffer "*agent-shell-diff*")
   (unless (agent-shell--fragment "permission") (user-error "No permission is being asked"))
   (agent-shell--answer kind))
@@ -895,9 +1249,10 @@ On the header of a block, show or hide its body instead."
        (begin (insert (format "%s" last-command-event)) #t)))
 
 (define-command (agent-shell-next-item)
-  "Move to the next prompt, block or button."
+  "Move to the next prompt, block or button.
+In the input, after `/' or `@', complete a command of the agent or a file."
   (agent-shell--check-buffer)
-  (unless (agent-shell--typing)
+  (unless (or (agent-shell--typing) (agent-shell--complete))
     (agent-shell--move (filter (lambda (position) (> position (point))) (agent-shell--items)))))
 
 (define-command (agent-shell-previous-item)
@@ -998,8 +1353,24 @@ On the header of a block, show or hide its body instead."
 (define (agent-shell--usage-cost-p usage)
   (and (list-ref usage 2) (> (list-ref usage 2) 0)))
 
+(define (agent-shell--reset-time resets)
+  "Return the RFC 3339 time RESETS in the local time, or \"\"."
+  (condition-case nil
+      (format-time-string "%m-%d %H:%M" (date-to-time resets))
+    (error "")))
+
+(define (agent-shell--meter-row meter)
+  "Return the line of METER, a list (NAME PERCENT RESETS-AT STATUS DESCRIPTION)."
+  (let ((percent (cadr meter))
+        (reset (agent-shell--reset-time (caddr meter))))
+    (if percent
+        (string-append (car meter) "  " (agent-shell--usage-percent percent) " "
+                       (agent-shell--usage-bar percent)
+                       (if (equal? reset "") "" (string-append "  resets " reset)))
+        (string-append (car meter) "  " (list-ref meter 4)))))
+
 (define (agent-shell-usage-multiline-format usage)
-  "Return USAGE as a table of the context and the cost."
+  "Return USAGE as a table of the context, the cost and the limits of the plan."
   (let ((context (agent-shell--usage-context usage)))
     (string-join
      (append
@@ -1011,8 +1382,19 @@ On the header of a block, show or hide its body instead."
           '())
       (if (agent-shell--usage-cost-p usage)
           (list (string-append (if context "Cost     " "Cost  ") (agent-shell--format-cost usage)))
-          '()))
+          '())
+      (map agent-shell--meter-row (acp--quota)))
      "\n\n")))
+
+(define (agent-shell--quota-indicator)
+  "Return the fullest limit of the plan for the mode line, or #f."
+  (let loop ((meters (acp--quota)) (most #f))
+    (cond ((pair? meters)
+           (let ((percent (cadr (car meters))))
+             (loop (cdr meters)
+                   (if (and percent (or (not most) (> percent (cadr most)))) (car meters) most))))
+          (most (format "%s %d%%" (car most) (agent-shell--round (cadr most))))
+          (else #f))))
 
 (define (agent-shell--context-usage-indicator usage)
   (let ((context (agent-shell--usage-context usage)))
@@ -1028,6 +1410,11 @@ On the header of a block, show or hide its body instead."
 
 (define (agent-shell--update-mode-line)
   "Show the model, the thought level, the session mode and the usage in the mode line."
+  (if (acp--running-p)
+      (agent-shell--show-mode-line)
+      (set-mode-line-info "")))
+
+(define (agent-shell--show-mode-line)
   (let* ((usage (acp--usage))
          (mode (agent-shell--current-mode-id))
          (more (agent-shell--more-config-option-count))
@@ -1039,16 +1426,47 @@ On the header of a block, show or hide its body instead."
                               (agent-shell--context-usage-indicator usage)
                               (and agent-shell-show-cost-indicator
                                    (agent-shell--usage-cost-p usage)
-                                   (agent-shell--format-cost usage))))))
+                                   (agent-shell--format-cost usage))
+                              (agent-shell--quota-indicator)))))
     (set-mode-line-info
      (string-append (string-join (map (lambda (part) (string-append "➤ " part)) parts) " ")
-                    (if (> more 0) (format " (+%s)" more) "")))))
+                    (if (> more 0) (format " (+%s)" more) "")
+                    (if agent-shell--busy-frame
+                        (string-append " " (agent-shell--busy-string agent-shell--busy-frame))
+                        "")))))
+
+;;; 待ちの表示
+
+(define (agent-shell--busy-frames)
+  (let ((frames agent-shell-busy-indicator-frames))
+    (cond ((pair? frames) frames)
+          ((eq? frames 'circle) '("◴" "◷" "◶" "◵"))
+          ((eq? frames 'wave) '("▁" "▂" "▃" "▄" "▅" "▆" "▇" "█" "▇" "▆" "▅" "▄" "▃" "▂"))
+          ((eq? frames 'dots-block) '("⣷" "⣯" "⣟" "⡿" "⢿" "⣻" "⣽" "⣾"))
+          ((eq? frames 'dots-round) '("⠋" "⠙" "⠹" "⠸" "⠼" "⠴" "⠦" "⠧" "⠇" "⠏"))
+          (else '("░   " "░░  " "░░░ " "░░░░" "░░░ " "░░  " "░   " "    ")))))
+
+(define (agent-shell--busy-string n)
+  (let ((frames (agent-shell--busy-frames)))
+    (list-ref frames (remainder n (length frames)))))
+
+(define (agent-shell--animate)
+  "Advance the busy indicator of the loaded shell.  Return #t if the mode line changed."
+  (let ((frame (and agent-shell-show-busy-indicator
+                    (acp--busy-p)
+                    (quotient (* (current-time) 10) 1))))
+    (cond ((equal? frame agent-shell--busy-frame) #f)
+          (else
+           (set! agent-shell--busy-frame frame)
+           (agent-shell--update-mode-line)
+           #t))))
 
 (define-command (agent-shell-show-usage)
   "Show the usage of the session in the echo area."
   (agent-shell--check-buffer)
   (let ((usage (acp--usage)))
-    (unless (agent-shell--usage-context usage) (user-error "Usage not available"))
+    (unless (or (agent-shell--usage-context usage) (pair? (acp--quota)))
+      (user-error "Usage not available"))
     (message "\n%s\n" (agent-shell-usage-multiline-format usage))))
 
 ;;; 切り替え
@@ -1203,9 +1621,51 @@ the change, ALREADY when the value is the current one, and MISSING without the o
          (context (string-append source ":" (number->string first)
                                  (if (> last first) (string-append "-" (number->string last)) "")
                                  "\n\n```\n" text "\n```\n")))
-    (switch-to-buffer-other-window (agent-shell--shell-buffer))
-    (goto-char (point-max))
-    (insert context)))
+    (agent-shell--insert-context context)))
+
+(define (agent-shell--insert-context context)
+  "Put CONTEXT into the input of the shell of the current buffer."
+  (switch-to-buffer-other-window (agent-shell--shell-buffer))
+  (goto-char (point-max))
+  (insert context))
+
+;;; ファイルの読み書き
+
+(define (agent-shell--file-text path)
+  "Return the text of the file PATH, taken from its buffer if it is visited, or #f."
+  (let ((buffer (find-buffer-visiting path)))
+    (cond (buffer (with-current-buffer buffer (buffer-substring (point-min) (point-max))))
+          ((file-exists? path) (read-file-string path))
+          (else #f))))
+
+(define (agent-shell--lines-from text line limit)
+  "Return LIMIT lines of TEXT starting at LINE, the whole of it without both."
+  (if (not (or line limit))
+      text
+      (let loop ((lines (split-string text "\n")) (skip (- (or line 1) 1)) (count 0) (taken '()))
+        (cond ((or (null? lines) (and limit (= count limit)))
+               (string-join (reverse taken) "\n"))
+              ((> skip 0) (loop (cdr lines) (- skip 1) count taken))
+              (else (loop (cdr lines) 0 (+ count 1) (cons (car lines) taken)))))))
+
+(define (agent-shell--write-file path content)
+  "Put CONTENT into the buffer of the file PATH and save it."
+  (make-directory (file-name-directory path))
+  (with-current-buffer (find-file-noselect path)
+    (let ((position (point)))
+      (erase-buffer)
+      (insert content)
+      (goto-char (min position (point-max))))
+    (basic-save-buffer)))
+
+(define (agent-shell--answer-file token path thunk)
+  "Answer the file request TOKEN of PATH with the text that THUNK returns, or with its error."
+  (condition-case err
+      (let ((text (thunk)))
+        (if text
+            (acp--respond-file token #t text)
+            (acp--respond-file token #f (string-append "Resource not found (ENOENT): " path) -32002)))
+    (error (acp--respond-file token #f (error-message-string err)))))
 
 ;;; 出来事
 
@@ -1257,25 +1717,52 @@ the change, ALREADY when the value is the current one, and MISSING without the o
            (agent-shell--turn-end (car args)))
           ((equal? type "error") (agent-shell--block (string-append "Error: " (car args))))
           ((equal? type "log") (agent-shell--log (car args)))
+          ((equal? type "steered") (agent-shell--steered (car args) (cadr args)))
+          ((equal? type "read-file")
+           (agent-shell--answer-file
+            (car args) (cadr args)
+            (lambda ()
+              (let ((text (agent-shell--file-text (cadr args))))
+                (cond (text (agent-shell--lines-from text (caddr args) (list-ref args 3)))
+                      ;; Gemini CLI (0.66) は, ACP のエラーから「ファイルが無い」と分からず,
+                      ;; 新しいファイルを作れなくなる. 空の内容を返すと, 作れる
+                      ((equal? agent-shell--config "gemini-cli") "")
+                      (else #f))))))
+          ((equal? type "write-file")
+           (agent-shell--answer-file
+            (car args) (cadr args)
+            (lambda () (agent-shell--write-file (cadr args) (caddr args)) "")))
           ((equal? type "exit")
            (agent-shell--remove "permission")
            (set! agent-shell--ready #f)
            (set! agent-shell--active-prompt #f)
            (set! agent-shell--pending-prompts '())
+           (set! agent-shell--busy-frame #f)
            (set-mode-line-info "")
            (agent-shell--collapse-open-group)
            (agent-shell--block (if (equal? (car args) "")
                                    "Agent exited"
                                    (string-append "Agent exited\n" (car args))))))))
 
+(define (agent-shell--tick-shell name)
+  "Show what the agent of the shell NAME sent.  Return the number of changes."
+  (agent-shell--select name)
+  (with-current-buffer name
+    (let ((events (acp--read)))
+      (for-each (lambda (event)
+                  ;; 問いの間に, ほかのシェルを読み込んでいることがある
+                  (agent-shell--select name)
+                  (agent-shell--handle event))
+                events)
+      (+ (length events) (if (agent-shell--animate) 1 0)))))
+
 (define (agent-shell-tick)
-  "Show what the agent sent.  Return the number of events."
-  (let ((events (acp--read)))
-    (cond ((null? events) 0)
-          ((and agent-shell--buffer (get-buffer agent-shell--buffer))
-           (with-current-buffer agent-shell--buffer (for-each agent-shell--handle events))
-           (length events))
-          (else (acp--stop) 0))))
+  "Show what the agents sent.  Return the number of changes."
+  (agent-shell--drop-dead)
+  (let loop ((names (map car agent-shell--states)) (count 0))
+    (if (null? names)
+        count
+        (loop (cdr names) (+ count (agent-shell--tick-shell (car names)))))))
 
 (provide 'agent-shell)
 

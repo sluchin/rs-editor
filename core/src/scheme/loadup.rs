@@ -175,6 +175,14 @@ pub const EDITOR_FILES: &[(&str, &str)] = &[
         "lisp/agent-shell.scm",
         include_str!("../../../lisp/agent-shell.scm"),
     ),
+    (
+        "lisp/agent-shell-markdown.scm",
+        include_str!("../../../lisp/agent-shell-markdown.scm"),
+    ),
+    (
+        "lisp/agent-shell-viewport.scm",
+        include_str!("../../../lisp/agent-shell-viewport.scm"),
+    ),
     ("lisp/lookup.scm", include_str!("../../../lisp/lookup.scm")),
     ("lisp/cscope.scm", include_str!("../../../lisp/cscope.scm")),
     ("lisp/custom.scm", include_str!("../../../lisp/custom.scm")),

@@ -313,6 +313,100 @@ msgctxt "function:add-change-log-entry-other-window"
 msgid "Add an entry to the change log for the current file and definition, in another window."
 msgstr "今のファイルと定義の項目を, 別のウィンドウの変更の記録に足す."
 
+#: lisp/agent-shell-markdown.scm
+msgctxt "variable:agent-shell-render-markdown"
+msgid "Non-nil means the messages of agents are shown without the marks of Markdown, in colors."
+msgstr "非 nil なら, エージェントの返事を, Markdown の記号を取って色を付けて出す."
+
+#: lisp/agent-shell-markdown.scm
+msgctxt "function:agent-shell--markdown-line"
+msgid "Return (TEXT SPANS) of LINE, shown at AT."
+msgstr "AT の位置に出す LINE の (TEXT SPANS) を返す."
+
+#: lisp/agent-shell-markdown.scm
+msgctxt "function:agent-shell--markdown"
+msgid "Return (PLAIN SPANS): TEXT without the marks of Markdown, and the colors, each (START END FACE)."
+msgstr "(PLAIN SPANS) を返す. PLAIN は Markdown の記号を取った TEXT, SPANS は色 (START END FACE) の一覧."
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell--project-files"
+msgid "Return the files of DIRECTORY, those that git knows of if it is a repository."
+msgstr "DIRECTORY のファイルを返す. リポジトリなら, git の知っているファイルを返す."
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell--completion"
+msgid "Return (START END CANDIDATES) for the `/command' or `@file' before point, or #f."
+msgstr "ポイントの前の `/コマンド' か `@ファイル' の (START END CANDIDATES) を返す. 無ければ #f."
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell--complete"
+msgid "Complete the `/command' or `@file' before point and return #t, or return #f."
+msgstr "ポイントの前の `/コマンド' か `@ファイル' を補完して #t を返す. 無ければ #f を返す."
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-prompt-compose"
+msgid "Write a prompt in a buffer of its own.  An active region starts it."
+msgstr "専用のバッファで指示を書く. 有効なリージョンがあれば, その内容から始める."
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-compose-send"
+msgid "Send the composed prompt to the shell, or queue it while the agent is busy."
+msgstr "書いた指示をシェルに送る. エージェントが作業中なら, 順番を待たせる."
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-compose-cancel"
+msgid "Close the composed prompt without sending it."
+msgstr "書いた指示を送らずに閉じる."
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell--interactions"
+msgid "Return the texts of the prompts of SHELL with their answers, oldest first."
+msgstr "SHELL の指示と, その返事の本文を, 古い順に返す."
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell--view-show"
+msgid "Show the interaction INDEX of the viewed shell."
+msgstr "読んでいるシェルの, INDEX 番目のやり取りを出す."
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-viewport"
+msgid "Read the interactions of the shell one at a time, the latest first."
+msgstr "シェルのやり取りを 1 つずつ読む. 最新のものから出す."
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-viewport-next"
+msgid "Show the next interaction."
+msgstr "次のやり取りを出す."
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-viewport-previous"
+msgid "Show the previous interaction."
+msgstr "前のやり取りを出す."
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-viewport-reply"
+msgid "Compose a reply to the shell that is read."
+msgstr "読んでいるシェルへの返事を書く."
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-viewport-quit"
+msgid "Return to the shell."
+msgstr "シェルに戻る."
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell--error-context"
+msgid "Return the message of the error on this line and the line it points at, or #f."
+msgstr "この行のエラーの文と, それが指す行を返す. 無ければ #f."
+
+#: lisp/agent-shell-viewport.scm
+msgctxt "function:agent-shell-send-dwim"
+msgid ""
+"Put into the agent input what suits the place.\n"
+"That is the region, the error on the line of a compilation or grep buffer, or the current line."
+msgstr ""
+"場面に合うものをエージェントの入力に入れる.\n"
+"リージョン, コンパイルや grep のバッファの行のエラー, どちらでもなければ今の行."
+
 #: lisp/agent-shell.scm
 msgctxt "variable:agent-shell-anthropic-claude-acp-command"
 msgid "Command that runs the Claude agent, split at spaces; \"gemini --acp\" runs Gemini CLI."
@@ -322,6 +416,65 @@ msgstr "Claude のエージェントを動かすコマンド. 空白で分ける
 msgctxt "variable:agent-shell-anthropic-default-session-mode-id"
 msgid "Mode to put a new session into.  The empty string keeps the mode the agent starts in."
 msgstr "新しいセッションのモード. 空文字列なら, エージェントが始めるときのモードのまま."
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-google-gemini-acp-command"
+msgid "Command that runs Gemini CLI as an agent, split at spaces."
+msgstr "Gemini CLI をエージェントとして動かすコマンド. 空白で区切る."
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-google-authentication"
+msgid ""
+"Method that Gemini CLI authenticates with.\n"
+"It is \"oauth-personal\", \"gemini-api-key\" or \"vertex-ai\".  The empty string does not\n"
+"authenticate and uses the login of the CLI."
+msgstr ""
+"Gemini CLI が認証する方法.\n"
+"\"oauth-personal\", \"gemini-api-key\", \"vertex-ai\" のいずれか. 空の文字列なら認証せず,\n"
+"CLI のログインを使う."
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-agent-configs"
+msgid ""
+"Agents that a shell can run, each (ID NAME PROMPT COMMAND AUTH META).\n"
+"COMMAND is split at spaces.  AUTH is the method of `authenticate' or \"\", and META the JSON\n"
+"sent as `_meta' of a new session or \"\".  The commands of claude-code and gemini-cli are\n"
+"`agent-shell-anthropic-claude-acp-command' and `agent-shell-google-gemini-acp-command', and\n"
+"gemini-cli authenticates with `agent-shell-google-authentication'."
+msgstr ""
+"シェルで動かせるエージェント. それぞれは (ID NAME PROMPT COMMAND AUTH META).\n"
+"COMMAND は空白で区切る. AUTH は `authenticate' の方法か \"\", META は新しいセッションの `_meta'\n"
+"として送る JSON か \"\". claude-code と gemini-cli のコマンドは\n"
+"`agent-shell-anthropic-claude-acp-command' と `agent-shell-google-gemini-acp-command' で決め,\n"
+"gemini-cli は `agent-shell-google-authentication' の方法で認証する."
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-preferred-agent-config"
+msgid "ID of the agent that `agent-shell' starts, or #f to ask."
+msgstr "`agent-shell' が始めるエージェントの ID. #f なら聞く."
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-file-system-access"
+msgid ""
+"Non-nil means agents may read and write files through the editor.\n"
+"They read the unsaved text of buffers, and write only under the directory of their session."
+msgstr ""
+"非 nil なら, エージェントはエディタを通してファイルを読み書きできる.\n"
+"バッファの保存していない本文も読む. 書き込みは, セッションのディレクトリの下に限る."
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-show-busy-indicator"
+msgid "Non-nil means the mode line shows a moving indicator while the agent works."
+msgstr "非 nil なら, エージェントが作業している間, モード行に動く印を出す."
+
+#: lisp/agent-shell.scm
+msgctxt "variable:agent-shell-busy-indicator-frames"
+msgid ""
+"Frames of the busy indicator.\n"
+"It is `wide', `circle', `wave', `dots-block', `dots-round' or a list of strings."
+msgstr ""
+"待ちの表示のコマ.\n"
+"`wide', `circle', `wave', `dots-block', `dots-round' か, 文字列の一覧."
 
 #: lisp/agent-shell.scm
 msgctxt "variable:agent-shell-confirm-interrupt"
@@ -359,6 +512,21 @@ msgid "Non-nil means a new shell starts with a welcome message."
 msgstr "non-nil なら、新しいシェルは始めの案内を出して始まる。"
 
 #: lisp/agent-shell.scm
+msgctxt "function:agent-shell--save"
+msgid "Keep the state of the loaded shell in `agent-shell--states'."
+msgstr "読み込んでいるシェルの状態を `agent-shell--states' に残す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--select"
+msgid "Load the state of the shell buffer NAME."
+msgstr "シェルのバッファ NAME の状態を読み込む."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--keeping"
+msgid "Call THUNK, which may read from the minibuffer, and load the same shell again."
+msgstr "ミニバッファで読むかもしれない THUNK を呼び, 同じシェルを読み込み直す."
+
+#: lisp/agent-shell.scm
 msgctxt "function:agent-shell--drop-prefix"
 msgid "Return LINES without the leading lines they share with OTHER."
 msgstr "LINES から, OTHER と同じ先頭の行を除いて返す."
@@ -372,6 +540,11 @@ msgstr "FROM の行のうち, OTHER と同じ先頭と末尾を除いたもの�
 msgctxt "function:agent-shell--diff-text"
 msgid "Return the text showing DIFF, a list (PATH OLD NEW)."
 msgstr "(PATH OLD NEW) の DIFF を表す文章を返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--diff-faces"
+msgid "Return the colors of the lines of DIFFS in BODY, shown at START with each line INDENTed."
+msgstr "BODY の中の DIFFS の行の色を返す. BODY は START の位置に, 各行を INDENT だけ下げて出る."
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell--permission-buttons"
@@ -464,28 +637,124 @@ msgid "Return (GROUP MEMBER) for the member ID, or #f."
 msgstr "項目 ID の (まとまり 項目) を返す。無ければ #f。"
 
 #: lisp/agent-shell.scm
+msgctxt "function:agent-shell--message-data"
+msgid "Return (RAW TEXT SPANS): the message RAW and how it is shown."
+msgstr "(RAW TEXT SPANS) を返す. 返事の元の文 RAW と, その表示."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--welcome-message"
+msgid "Return the welcome message of the loaded shell: the art, how to get help and the news."
+msgstr "読み込んでいるシェルの始めの案内を返す. 絵, 使い方の調べ方, お知らせ."
+
+#: lisp/agent-shell.scm
 msgctxt "function:agent-shell--setup"
 msgid "Make the current buffer a shell for a session in DIRECTORY."
 msgstr "今のバッファを, DIRECTORY のセッションのシェルにする."
 
 #: lisp/agent-shell.scm
+msgctxt "function:agent-shell--start-agent"
+msgid "Start the agent of the loaded shell, which is the current buffer."
+msgstr "今のバッファである, 読み込んでいるシェルのエージェントを起動する."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--drop-dead"
+msgid "Forget the shells whose buffers were killed, and stop their agents."
+msgstr "バッファが削除されたシェルを忘れ, そのエージェントを終了する."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--create"
+msgid "Create a shell of the agent ID for a session in DIRECTORY and return its buffer name."
+msgstr "DIRECTORY のセッションのために, エージェント ID のシェルを作り, バッファの名前を返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--existing"
+msgid ""
+"Return the name of the shell to reuse for the current buffer, or #f.\n"
+"That is the current shell, else the latest one of the project."
+msgstr ""
+"今のバッファで使い回すシェルの名前を返す. 無ければ #f.\n"
+"今のシェル, それが無ければプロジェクトの最後のシェル."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--read-agent"
+msgid "Ask for an agent and return its ID."
+msgstr "エージェントを聞いて, ID を返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--ensure-agent"
+msgid "Load the shell NAME, start its agent unless it runs, and return NAME."
+msgstr "シェル NAME を読み込み, 動いていなければエージェントを起動して, NAME を返す."
+
+#: lisp/agent-shell.scm
 msgctxt "function:agent-shell--shell-buffer"
-msgid "Make sure that the shell buffer exists and that its agent runs.  Return its name."
+msgid "Make sure that a shell buffer exists and that its agent runs.  Return its name."
 msgstr "シェルのバッファがあり, エージェントが動いているようにする. バッファの名前を返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--new"
+msgid "Start a new shell of the agent ID and switch to it."
+msgstr "エージェント ID の新しいシェルを始めて, 切り替える."
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell"
 msgid ""
 "Start or switch to an agent shell.\n"
-"The session starts in the directory of the current buffer."
+"The session starts in the directory of the current buffer.  A project keeps its shell; use\n"
+"`agent-shell-new-shell' for another one."
 msgstr ""
 "エージェントのシェルを始めるか, 切り替える.\n"
-"セッションは, 今のバッファのディレクトリで始める."
+"セッションは, 今のバッファのディレクトリで始める. プロジェクトのシェルは使い回す. 別のシェルは\n"
+"`agent-shell-new-shell' で始める."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-new-shell"
+msgid "Start a new shell of an agent chosen in the minibuffer."
+msgstr "ミニバッファで選んだエージェントの, 新しいシェルを始める."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-anthropic-start-claude-code"
+msgid "Start a new Claude shell."
+msgstr "新しい Claude のシェルを始める."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-google-start-gemini"
+msgid "Start a new Gemini CLI shell."
+msgstr "新しい Gemini CLI のシェルを始める."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell-openai-start-codex"
+msgid "Start a new Codex shell."
+msgstr "新しい Codex のシェルを始める."
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell--send"
 msgid "Put TEXT into the transcript and send it to the agent."
 msgstr "TEXT を記録に入れて, エージェントに送る."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--clear"
+msgid "Remove the transcript, keeping the session."
+msgstr "セッションを残したまま, 記録を消す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--help"
+msgid "Return the keys and the commands of agent shells."
+msgstr "エージェントのシェルのキーとコマンドを返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--local-command"
+msgid "Run TEXT if it is a command of the shell itself and return #t."
+msgstr "TEXT がシェル自身のコマンドなら, 実行して #t を返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--take-input"
+msgid "Return the input and clear it, or signal why it cannot be sent."
+msgstr "入力を返して消す. 送れないときは, 理由を知らせる."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--submit-with"
+msgid "Send the input, calling BUSY with it while the agent works."
+msgstr "入力を送る. エージェントが作業中なら, 入力を渡して BUSY を呼ぶ."
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell-submit"
@@ -498,8 +767,13 @@ msgstr ""
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell-submit-override"
-msgid "Steer the running turn with the input.  No agent supports it yet."
-msgstr "動いている回を, 入力で軌道修正する. 対応するエージェントはまだ無い."
+msgid "Add the input to the running turn, or queue it if the agent cannot take it."
+msgstr "動いている回に入力を足す. エージェントが受けられなければ, 順番を待たせる."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--steered"
+msgid "Handle OUTCOME of the prompt TEXT that was added to the running turn."
+msgstr "動いている回に足した指示 TEXT の結果 OUTCOME を扱う."
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell--process-queue"
@@ -530,6 +804,11 @@ msgstr "エージェントが聞くことを, これからも許可する."
 msgctxt "function:agent-shell-permission-view"
 msgid "Show the changes that the agent asks to make."
 msgstr "エージェントが求める変更を表示する."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--unified-diff"
+msgid "Return DIFF, a list (PATH OLD NEW), as a unified diff."
+msgstr "DIFF (PATH OLD NEW) を unified diff にして返す."
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell-diff-accept-all"
@@ -568,8 +847,12 @@ msgstr "プロンプトで n か p を打ったときは, 文字を入れて #t 
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell-next-item"
-msgid "Move to the next prompt, block or button."
-msgstr "次のプロンプト, ブロック, ボタンに移る."
+msgid ""
+"Move to the next prompt, block or button.\n"
+"In the input, after `/' or `@', complete a command of the agent or a file."
+msgstr ""
+"次のプロンプト, ブロック, ボタンに移る.\n"
+"入力の中で, `/' や `@' の後は, エージェントのコマンドやファイルを補完する."
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell-previous-item"
@@ -607,14 +890,34 @@ msgid "Return the cost of USAGE, rounded up to the next cent."
 msgstr "USAGE の費用を, 1 セント単位に切り上げて返す."
 
 #: lisp/agent-shell.scm
+msgctxt "function:agent-shell--reset-time"
+msgid "Return the RFC 3339 time RESETS in the local time, or \"\"."
+msgstr "RFC 3339 の時刻 RESETS を現地の時刻にして返す. できなければ \"\"."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--meter-row"
+msgid "Return the line of METER, a list (NAME PERCENT RESETS-AT STATUS DESCRIPTION)."
+msgstr "METER (NAME PERCENT RESETS-AT STATUS DESCRIPTION) の行を返す."
+
+#: lisp/agent-shell.scm
 msgctxt "function:agent-shell-usage-multiline-format"
-msgid "Return USAGE as a table of the context and the cost."
-msgstr "USAGE を, コンテキストと費用の表にして返す."
+msgid "Return USAGE as a table of the context, the cost and the limits of the plan."
+msgstr "USAGE を, コンテキスト, 費用, 契約の利用枠の表にして返す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--quota-indicator"
+msgid "Return the fullest limit of the plan for the mode line, or #f."
+msgstr "モード行に出す, 最も埋まった利用枠を返す. 無ければ #f."
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell--update-mode-line"
 msgid "Show the model, the thought level, the session mode and the usage in the mode line."
 msgstr "モデル, 思考の深さ, モード, 使用量をモード行に出す."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--animate"
+msgid "Advance the busy indicator of the loaded shell.  Return #t if the mode line changed."
+msgstr "読み込んでいるシェルの待ちの表示を進める. モード行が変われば #t を返す."
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell-show-usage"
@@ -691,14 +994,44 @@ msgid "Put the region, or else the current line, with its file and line numbers 
 msgstr "リージョン (無ければ今の行) を, ファイルの名前と行番号を付けて, エージェントの入力に入れる."
 
 #: lisp/agent-shell.scm
+msgctxt "function:agent-shell--insert-context"
+msgid "Put CONTEXT into the input of the shell of the current buffer."
+msgstr "今のバッファのシェルの入力に CONTEXT を入れる."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--file-text"
+msgid "Return the text of the file PATH, taken from its buffer if it is visited, or #f."
+msgstr "ファイル PATH の本文を返す. 開いていればバッファから取る. 無ければ #f."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--lines-from"
+msgid "Return LIMIT lines of TEXT starting at LINE, the whole of it without both."
+msgstr "TEXT の LINE 行目から LIMIT 行を返す. どちらも無ければ全体."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--write-file"
+msgid "Put CONTENT into the buffer of the file PATH and save it."
+msgstr "ファイル PATH のバッファに CONTENT を入れて保存する."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--answer-file"
+msgid "Answer the file request TOKEN of PATH with the text that THUNK returns, or with its error."
+msgstr "ファイルの頼み TOKEN に, THUNK の返す本文か, そのエラーを返事する."
+
+#: lisp/agent-shell.scm
 msgctxt "function:agent-shell--handle"
 msgid "Show EVENT of the agent in the current buffer."
 msgstr "エージェントの EVENT を, 今のバッファに出す."
 
 #: lisp/agent-shell.scm
+msgctxt "function:agent-shell--tick-shell"
+msgid "Show what the agent of the shell NAME sent.  Return the number of changes."
+msgstr "シェル NAME のエージェントが送ったものを出す. 変化の数を返す."
+
+#: lisp/agent-shell.scm
 msgctxt "function:agent-shell-tick"
-msgid "Show what the agent sent.  Return the number of events."
-msgstr "エージェントが送ったものを出す. 出来事の数を返す."
+msgid "Show what the agents sent.  Return the number of changes."
+msgstr "エージェントが送ったものを出す. 変化の数を返す."
 
 #: lisp/autorevert.scm
 msgctxt "variable:auto-revert-interval"
@@ -23324,6 +23657,46 @@ msgstr ""
 "対話では, 関数の名前をミニバッファで聞く.\n"
 "ARGS は省略でき, 関数の名前を渡す."
 
+#: lisp/agent-shell-viewport.scm
+msgid "Send with C-c C-c, cancel with C-c C-k"
+msgstr "C-c C-c で送る. C-c C-k でやめる"
+
+#: lisp/agent-shell-viewport.scm
+msgid "No prompt given"
+msgstr "プロンプトがありません"
+
+#: lisp/agent-shell-viewport.scm
+msgid "No shell to send to"
+msgstr "送り先のシェルが無い"
+
+#: lisp/agent-shell-viewport.scm
+msgid "The shell is gone"
+msgstr "シェルはもう無い"
+
+#: lisp/agent-shell-viewport.scm
+msgid "No interaction yet"
+msgstr "やり取りはまだ無い"
+
+#: lisp/agent-shell-viewport.scm
+msgid "%s/%s  n: next, p: previous, r: reply, q: quit"
+msgstr "%s/%s  n: 次, p: 前, r: 返事, q: 終了"
+
+#: lisp/agent-shell-viewport.scm
+msgid "No agent shell"
+msgstr "エージェントのシェルが無い"
+
+#: lisp/agent-shell.scm
+msgid "Unknown agent: %s"
+msgstr "知らないエージェントです: %s"
+
+#: lisp/agent-shell.scm
+msgid "Authenticating..."
+msgstr "認証しています..."
+
+#: lisp/agent-shell.scm
+msgid "Start new agent: "
+msgstr "始めるエージェント: "
+
 #: lisp/agent-shell.scm
 msgid "Not in an agent shell"
 msgstr "エージェントのシェルではありません"
@@ -23333,16 +23706,8 @@ msgid "%s"
 msgstr "%s"
 
 #: lisp/agent-shell.scm
-msgid "No prompt given"
-msgstr "プロンプトがありません"
-
-#: lisp/agent-shell.scm
 msgid "Starting agent, please wait"
 msgstr "エージェントを始めています. お待ちください"
-
-#: lisp/agent-shell.scm
-msgid "This agent does not support steering"
-msgstr "このエージェントは軌道修正に対応していません"
 
 #: lisp/agent-shell.scm
 msgid "Interrupt?"
@@ -26861,6 +27226,14 @@ msgid "Assertion failed"
 msgstr "表明に失敗しました"
 
 #: core/src/acp.rs
+msgid "This agent does not support steering"
+msgstr "このエージェントは軌道修正に対応していません"
+
+#: core/src/acp.rs
+msgid "No turn is running"
+msgstr "動いている回が無い"
+
+#: core/src/acp.rs
 msgid "The agent is still working"
 msgstr "エージェントはまだ作業中です"
 
@@ -27090,6 +27463,17 @@ msgstr ""
 "(acp--cancel)"
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:acp--commands"
+msgid ""
+"Return the commands of the agent, each (NAME DESCRIPTION).\n"
+"\n"
+"(acp--commands)"
+msgstr ""
+"エージェントのコマンドを返す. それぞれは (NAME DESCRIPTION).\n"
+"\n"
+"(acp--commands)"
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:acp--config-options"
 msgid ""
 "Return the config options of the session, each (ID NAME DESCRIPTION CATEGORY TYPE VALUE VALUES LEGACY).\n"
@@ -27125,6 +27509,17 @@ msgstr ""
 "(acp--prompt text)"
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:acp--quota"
+msgid ""
+"Return the limits of the plan, each (NAME PERCENT RESETS-AT STATUS DESCRIPTION).\n"
+"\n"
+"(acp--quota)"
+msgstr ""
+"契約の利用枠を返す. それぞれは (NAME PERCENT RESETS-AT STATUS DESCRIPTION).\n"
+"\n"
+"(acp--quota)"
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:acp--read"
 msgid ""
 "Take what the agent sent, as a list of events, each a list starting with its type.\n"
@@ -27136,15 +27531,28 @@ msgstr ""
 "(acp--read)"
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:acp--respond-file"
+msgid ""
+"Answer the file request TOKEN.  With OK non-nil TEXT is the content read; otherwise it is the\n"
+"message of the error CODE.\n"
+"\n"
+"(acp--respond-file TOKEN OK TEXT &optional CODE)"
+msgstr ""
+"ファイルの頼み TOKEN に返事をする. OK が真なら TEXT は読んだ本文, そうでなければ\n"
+"エラー CODE の文.\n"
+"\n"
+"(acp--respond-file TOKEN OK TEXT &optional CODE)"
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:acp--running-p"
 msgid ""
-"Return #t if the agent runs.\n"
+"Return t if the agent of BUFFER, by default of the current buffer, runs.\n"
 "\n"
-"(acp--running-p)"
+"(acp--running-p &optional BUFFER)"
 msgstr ""
-"エージェントが動いていれば, #t を返す.\n"
+"BUFFER (省くと今のバッファ) のエージェントが動いていれば, t を返す.\n"
 "\n"
-"(acp--running-p)"
+"(acp--running-p &optional BUFFER)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:acp--set-config-option"
@@ -27171,24 +27579,50 @@ msgstr ""
 #: scheme/src/builtin_docs.rs
 msgctxt "function:acp--start-agent"
 msgid ""
-"Start the agent COMMAND for a session in DIRECTORY, in MODE.\n"
+"Start the agent of the current buffer: run COMMAND with its session in DIRECTORY and put it in MODE.\n"
+"AUTH is the method of `authenticate' or \"\", FILES is non-nil to serve the file requests, and META\n"
+"is the JSON to send as `_meta' of a new session or \"\".\n"
 "\n"
-"(acp--start-agent command directory mode)"
+"(acp--start-agent COMMAND DIRECTORY MODE AUTH FILES META)"
 msgstr ""
-"DIRECTORY のセッションのために, エージェント COMMAND を MODE で起動する.\n"
+"今のバッファのエージェントを起動する. COMMAND を DIRECTORY のセッションで動かし, MODE にする.\n"
+"AUTH は `authenticate' の方法か \"\", FILES が真ならファイルの頼みを受け, META は新しいセッションの\n"
+"`_meta' として送る JSON か \"\".\n"
 "\n"
-"(acp--start-agent command directory mode)"
+"(acp--start-agent COMMAND DIRECTORY MODE AUTH FILES META)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--steer"
+msgid ""
+"Add PROMPT to the turn that is running.\n"
+"\n"
+"(acp--steer PROMPT)"
+msgstr ""
+"動いている回に PROMPT を足す.\n"
+"\n"
+"(acp--steer PROMPT)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:acp--steering-p"
+msgid ""
+"Return t if the agent accepts a prompt added to a running turn.\n"
+"\n"
+"(acp--steering-p)"
+msgstr ""
+"動いている回に指示を足せるエージェントなら, t を返す.\n"
+"\n"
+"(acp--steering-p)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:acp--stop"
 msgid ""
-"End the agent.\n"
+"Stop the agent of BUFFER, by default of the current buffer.\n"
 "\n"
-"(acp--stop)"
+"(acp--stop &optional BUFFER)"
 msgstr ""
-"エージェントを終了する.\n"
+"BUFFER (省くと今のバッファ) のエージェントを終了する.\n"
 "\n"
-"(acp--stop)"
+"(acp--stop &optional BUFFER)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:acp--usage"

@@ -1425,72 +1425,37 @@ impl<U: Host> EditorHost<U> {
                 return Ok(Some(Value::Nil));
             }
             "acp--start-agent" => {
+                // (acp--start-agent COMMAND DIRECTORY MODE AUTH FILES META)
                 let (command, directory) = (text(op, args, 0)?, text(op, args, 1)?);
+                let how = acp::Options {
+                    auth: text(op, args, 3)?.to_string(),
+                    files: args.get(4).is_some_and(Value::is_true),
+                    meta: text(op, args, 5)?.to_string(),
+                };
                 let wake = ed.server.wake.clone();
-                ed.acp.start(command, directory, text(op, args, 2)?, wake)?;
+                let key = ed.current_buffer_name().to_string();
+                let mode = text(op, args, 2)?;
+                ed.acp.start(&key, command, directory, mode, how, wake)?;
                 return Ok(Some(Value::Nil));
-            }
-            "acp--prompt" => {
-                let prompt = text(op, args, 0)?;
-                ed.acp.with(|p| p.prompt(prompt))?;
-                return Ok(Some(Value::Nil));
-            }
-            "acp--cancel" => {
-                ed.acp.with(|p| {
-                    p.cancel();
-                    Ok(())
-                })?;
-                return Ok(Some(Value::Nil));
-            }
-            "acp--answer" => {
-                let kind = text(op, args, 0)?;
-                ed.acp.with(|p| p.answer(kind))?;
-                return Ok(Some(Value::Nil));
-            }
-            "acp--set-mode" => {
-                let mode = text(op, args, 0)?;
-                ed.acp.with(|p| p.set_mode(mode))?;
-                return Ok(Some(Value::Nil));
-            }
-            "acp--modes" => {
-                let modes = ed.acp.with(|p| Ok(p.modes().to_vec()))?;
-                let modes = modes.into_iter().map(|m| vec![m.id, m.name, m.description]);
-                return Ok(Some(rows(modes)));
-            }
-            "acp--config-options" => {
-                let options = ed.acp.with(|p| Ok(p.options())).unwrap_or_default();
-                let options: Vec<Value> = options.into_iter().map(config_option).collect();
-                return Ok(Some(Value::List(options.into())));
-            }
-            "acp--set-config-option" => {
-                let (option, value) = (text(op, args, 0)?, text(op, args, 1)?);
-                ed.acp.with(|p| p.set_option(option, value))?;
-                return Ok(Some(Value::Nil));
-            }
-            "acp--usage" => {
-                let usage = ed.acp.with(|p| Ok(p.usage().clone())).unwrap_or_default();
-                let number = |n: Option<f64>| n.map_or(Value::Boolean(false), Value::Number);
-                let items = vec![
-                    number(usage.used),
-                    number(usage.size),
-                    number(usage.cost),
-                    Value::String(usage.currency),
-                ];
-                return Ok(Some(Value::List(items.into())));
-            }
-            "acp--read" => {
-                let events: Vec<Value> = ed.acp.take().into_iter().map(acp_event).collect();
-                return Ok(Some(Value::List(events.into())));
             }
             "acp--stop" => {
-                ed.acp.stop();
+                // (acp--stop &optional BUFFER)
+                let key = match args.first() {
+                    Some(Value::String(buffer)) => buffer.to_string(),
+                    _ => ed.current_buffer_name().to_string(),
+                };
+                ed.acp.stop(&key);
                 return Ok(Some(Value::Nil));
             }
-            "acp--running-p" => return Ok(Some(Value::Boolean(ed.acp.is_running()))),
-            "acp--busy-p" => {
-                let busy = ed.acp.with(|p| Ok(p.busy())).unwrap_or(false);
-                return Ok(Some(Value::Boolean(busy)));
+            "acp--running-p" => {
+                // (acp--running-p &optional BUFFER)
+                let running = match args.first() {
+                    Some(Value::String(buffer)) => ed.acp.running(buffer),
+                    _ => ed.acp.running(ed.current_buffer_name()),
+                };
+                return Ok(Some(Value::Boolean(running)));
             }
+            _ if op.starts_with("acp--") => return acp_op(ed, op, args).map(Some),
             "shell--read" => {
                 let taken = ed.processes.take().into_iter().map(|output| {
                     let mark = output.mark.map(|m| Value::Number(m as f64));
@@ -2581,6 +2546,105 @@ fn rows(items: impl IntoIterator<Item = Vec<String>>) -> Value {
     Value::List(items.into_iter().map(strings).collect::<Vec<_>>().into())
 }
 
+/// 今のバッファのエージェントへの操作 (`acp--`).
+fn acp_op(ed: &mut Editor, op: &str, args: &[Value]) -> Result<Value, Error> {
+    let key = ed.current_buffer_name().to_string();
+    let list = |items: Vec<Value>| Value::List(items.into());
+    let number = |n: Option<f64>| n.map_or(Value::Boolean(false), Value::Number);
+    Ok(match op {
+        "acp--prompt" => {
+            let prompt = text(op, args, 0)?;
+            ed.acp.with(&key, |p| p.prompt(prompt))?;
+            Value::Nil
+        }
+        "acp--steer" => {
+            let prompt = text(op, args, 0)?;
+            ed.acp.with(&key, |p| p.steer(prompt))?;
+            Value::Nil
+        }
+        "acp--steering-p" => {
+            let steering = ed.acp.with(&key, |p| Ok(p.steering()));
+            Value::Boolean(steering.unwrap_or(false))
+        }
+        "acp--cancel" => {
+            ed.acp.with(&key, |p| {
+                p.cancel();
+                Ok(())
+            })?;
+            Value::Nil
+        }
+        "acp--answer" => {
+            let kind = text(op, args, 0)?;
+            ed.acp.with(&key, |p| p.answer(kind))?;
+            Value::Nil
+        }
+        "acp--set-mode" => {
+            let mode = text(op, args, 0)?;
+            ed.acp.with(&key, |p| p.set_mode(mode))?;
+            Value::Nil
+        }
+        "acp--modes" => {
+            let modes = ed.acp.with(&key, |p| Ok(p.modes().to_vec()))?;
+            rows(modes.into_iter().map(|m| vec![m.id, m.name, m.description]))
+        }
+        "acp--config-options" => {
+            let options = ed.acp.with(&key, |p| Ok(p.options())).unwrap_or_default();
+            list(options.into_iter().map(config_option).collect())
+        }
+        "acp--set-config-option" => {
+            let (option, value) = (text(op, args, 0)?, text(op, args, 1)?);
+            ed.acp.with(&key, |p| p.set_option(option, value))?;
+            Value::Nil
+        }
+        "acp--usage" => {
+            let usage = ed.acp.with(&key, |p| Ok(p.usage().clone()));
+            let usage = usage.unwrap_or_default();
+            list(vec![
+                number(usage.used),
+                number(usage.size),
+                number(usage.cost),
+                Value::String(usage.currency),
+            ])
+        }
+        "acp--commands" => {
+            let commands = ed.acp.with(&key, |p| Ok(p.commands().to_vec()));
+            let commands = commands.unwrap_or_default().into_iter();
+            rows(commands.map(|c| vec![c.name, c.description]))
+        }
+        "acp--quota" => {
+            let quota = ed.acp.with(&key, |p| Ok(p.quota().to_vec()));
+            let meters = quota.unwrap_or_default().into_iter().map(|m| {
+                list(vec![
+                    Value::String(m.name),
+                    number(m.used_percent),
+                    Value::String(m.resets_at),
+                    Value::String(m.status),
+                    Value::String(m.description),
+                ])
+            });
+            list(meters.collect())
+        }
+        "acp--respond-file" => {
+            // (acp--respond-file TOKEN OK TEXT &optional CODE)
+            let token = int(op, args, 0)?.max(0) as u64;
+            let answer = text(op, args, 2)?.to_string();
+            let result = if args.get(1).is_some_and(Value::is_true) {
+                Ok(answer)
+            } else {
+                Err((int(op, args, 3).unwrap_or(-32603), answer))
+            };
+            ed.acp.with(&key, |p| p.respond_file(token, result))?;
+            Value::Nil
+        }
+        "acp--read" => list(ed.acp.take(&key).into_iter().map(acp_event).collect()),
+        "acp--busy-p" => {
+            let busy = ed.acp.with(&key, |p| Ok(p.busy())).unwrap_or(false);
+            Value::Boolean(busy)
+        }
+        _ => return Err(format!("{op}: unknown operation").into()),
+    })
+}
+
 /// ACP の出来事を, (種類 引数...) の形にします.
 /// (ID 題名 種類 状態 コマンド 説明 出力 差分)
 fn tool_fields(tool: acp::Tool) -> Vec<Value> {
@@ -2648,6 +2712,29 @@ fn acp_event(event: acp::Event) -> Value {
         acp::Event::Error(text) => ("error", vec![Value::String(text)]),
         acp::Event::Log(text) => ("log", vec![Value::String(text)]),
         acp::Event::Exit(text) => ("exit", vec![Value::String(text)]),
+        acp::Event::ReadFile(token, path, line, limit) => {
+            let number =
+                |n: Option<u64>| n.map_or(Value::Boolean(false), |n| Value::Number(n as f64));
+            let fields = vec![
+                Value::Number(token as f64),
+                Value::String(path),
+                number(line),
+                number(limit),
+            ];
+            ("read-file", fields)
+        }
+        acp::Event::WriteFile(token, path, content) => (
+            "write-file",
+            vec![
+                Value::Number(token as f64),
+                Value::String(path),
+                Value::String(content),
+            ],
+        ),
+        acp::Event::Steered(outcome, prompt) => (
+            "steered",
+            vec![Value::String(outcome), Value::String(prompt)],
+        ),
     };
     let mut items = vec![Value::String(kind.to_string())];
     items.extend(args);
