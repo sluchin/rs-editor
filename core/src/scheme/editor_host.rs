@@ -1289,6 +1289,30 @@ impl<U: Host> EditorHost<U> {
                 ed.server.running = Some(Arc::new(server));
                 return Ok(Some(Value::String(path.to_string_lossy().into_owned())));
             }
+            "mcp--listen" => {
+                let path = crate::mcp::socket_path(text(op, args, 0)?);
+                ed.mcp.running = None;
+                let server = crate::mcp::McpServer::start(&path, ed.server.wake.clone())?;
+                ed.mcp.running = Some(Arc::new(server));
+                return Ok(Some(Value::String(path.to_string_lossy().into_owned())));
+            }
+            "mcp--close" => {
+                ed.mcp.running = None;
+                return Ok(Some(Value::Nil));
+            }
+            "mcp--next" => {
+                let next = crate::mcp::next_file(ed);
+                return Ok(Some(next.map_or(Value::Boolean(false), |(file, line)| {
+                    let line = line.map_or(Value::Boolean(false), |n| Value::Number(n as f64));
+                    Value::List(vec![Value::String(file), line].into())
+                })));
+            }
+            "mcp--reply" => {
+                let message = text(op, args, 1)?.to_string();
+                let ok = args.first().is_some_and(Value::is_non_nil);
+                crate::mcp::opened(ed, if ok { Ok(message) } else { Err(message) });
+                return Ok(Some(Value::Nil));
+            }
             "server--close" => {
                 ed.server.running = None;
                 return Ok(Some(Value::Nil));

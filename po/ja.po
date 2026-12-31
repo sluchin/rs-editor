@@ -11728,6 +11728,39 @@ msgctxt "function:markdown--find-file-hook"
 msgid "Turn on Markdown mode if the visited file is a Markdown file.  This is called from `find-file-hook'."
 msgstr "訪れたファイルが Markdown なら, Markdown モードにする. `find-file-hook' から呼ぶ."
 
+#: lisp/mcp.scm
+msgctxt "variable:mcp-server-name"
+msgid ""
+"The name of the MCP server, or the path of its socket.\n"
+"Set it before `mcp-server-start'.  `rseditor --mcp' takes it as an argument."
+msgstr ""
+"MCP サーバーの名前か, そのソケットのパス.\n"
+"`mcp-server-start' の前に設定する. `rseditor --mcp' には引数で渡す."
+
+#: lisp/mcp.scm
+msgctxt "function:mcp-server-start"
+msgid ""
+"Let MCP clients open files and read the buffers and the selection of this editor.\n"
+"A client runs `rseditor --mcp', for example after `claude mcp add rseditor -- rseditor --mcp'."
+msgstr ""
+"MCP のクライアントが, このエディタでファイルを開き, バッファと選んでいる範囲を読めるようにする.\n"
+"クライアントは `rseditor --mcp' を起動する. 例えば `claude mcp add rseditor -- rseditor --mcp' の後."
+
+#: lisp/mcp.scm
+msgctxt "function:mcp-server-stop"
+msgid "Stop the MCP server."
+msgstr "MCP サーバーを止める."
+
+#: lisp/mcp.scm
+msgctxt "function:mcp--open"
+msgid "Show FILE, at LINE if it is a number, and tell the client that asked for it."
+msgstr "FILE を表示し, LINE が数ならその行へ移り, 頼んだクライアントに知らせる."
+
+#: lisp/mcp.scm
+msgctxt "function:mcp-server-tick"
+msgid "Answer the requests of MCP clients.  Return how many files were opened."
+msgstr "MCP のクライアントの頼みに答える. 開いたファイルの数を返す."
+
 #: lisp/message.scm
 msgctxt "variable:sendmail-program"
 msgid "The program that sends mail; it reads the recipients from the message (the -t option)."
@@ -25717,6 +25750,14 @@ msgstr "すでに最上位です"
 msgid "Already at the lowest level"
 msgstr "すでに最下位です"
 
+#: lisp/mcp.scm
+msgid "MCP server started: %s"
+msgstr "MCP サーバーを始めました: %s"
+
+#: lisp/mcp.scm
+msgid "MCP server stopped"
+msgstr "MCP サーバーを止めました"
+
 #: lisp/message.scm
 msgid "Unsent message being composed; erase it? "
 msgstr "未送信のメッセージを作成中です。消しますか? "
@@ -27337,6 +27378,18 @@ msgstr "すでにキーボードマクロを定義中です"
 msgid "Not defining kbd macro"
 msgstr "キーボードマクロを定義中ではありません"
 
+#: core/src/mcp.rs
+msgid "Invalid token"
+msgstr "トークンが違います"
+
+#: core/src/mcp.rs
+msgid "The editor closed the connection"
+msgstr "エディタが接続を閉じました"
+
+#: core/src/mcp.rs
+msgid "There is an existing server, named %s"
+msgstr "%s のサーバーが, もう動いています"
+
 #: core/src/paragraph.rs
 msgid "Invalid search bound (wrong side of point)"
 msgstr "検索の範囲が正しくありません (ポイントの反対側です)"
@@ -27368,10 +27421,6 @@ msgstr "文字クラスの名前が正しくありません: %s"
 #: core/src/search.rs
 msgid "Invalid ISO C character class: %s"
 msgstr "ISO C の文字クラスが正しくありません: %s"
-
-#: core/src/server.rs
-msgid "There is an existing server, named %s"
-msgstr "%s のサーバーが, もう動いています"
 
 #: core/src/sexp.rs
 msgid "At top level"
@@ -29173,6 +29222,52 @@ msgstr ""
 "(match-data)\n"
 "\n"
 "Emacs と違い, 引数 INTEGERS, REUSE, RESEAT は使えない."
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:mcp--close"
+msgid ""
+"Stop the MCP server.\n"
+"\n"
+"(mcp--close)"
+msgstr ""
+"MCP サーバーを止める.\n"
+"\n"
+"(mcp--close)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:mcp--listen"
+msgid ""
+"Start the MCP server on the socket NAME, a name or a path, and return the path.\n"
+"\n"
+"(mcp--listen NAME)"
+msgstr ""
+"ソケット NAME (名前かパス) で MCP サーバーを始め, パスを返す.\n"
+"\n"
+"(mcp--listen NAME)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:mcp--next"
+msgid ""
+"Answer the calls of the MCP clients, and return (FILE LINE) for a file that has to be opened,\n"
+"or #f if there is none.\n"
+"\n"
+"(mcp--next)"
+msgstr ""
+"MCP のクライアントの呼び出しに答え, 開くファイルがあれば (FILE LINE) を,\n"
+"無ければ #f を返す.\n"
+"\n"
+"(mcp--next)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:mcp--reply"
+msgid ""
+"Tell the MCP client that waits for a file whether it was opened (OK), with MESSAGE.\n"
+"\n"
+"(mcp--reply OK MESSAGE)"
+msgstr ""
+"ファイルを待つ MCP のクライアントに, 開けたか (OK) と MESSAGE を知らせる.\n"
+"\n"
+"(mcp--reply OK MESSAGE)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:message-log"

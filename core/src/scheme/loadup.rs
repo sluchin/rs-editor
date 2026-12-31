@@ -187,6 +187,7 @@ pub const EDITOR_FILES: &[(&str, &str)] = &[
         "lisp/agent-terminal.scm",
         include_str!("../../../lisp/agent-terminal.scm"),
     ),
+    ("lisp/mcp.scm", include_str!("../../../lisp/mcp.scm")),
     ("lisp/lookup.scm", include_str!("../../../lisp/lookup.scm")),
     ("lisp/cscope.scm", include_str!("../../../lisp/cscope.scm")),
     ("lisp/custom.scm", include_str!("../../../lisp/custom.scm")),

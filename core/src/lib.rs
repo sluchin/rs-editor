@@ -22,6 +22,7 @@ pub mod kbd_macro;
 pub mod keymap;
 pub mod kill_ring;
 pub mod line_edit;
+pub mod mcp;
 pub mod mode;
 pub mod paragraph;
 pub mod paren;

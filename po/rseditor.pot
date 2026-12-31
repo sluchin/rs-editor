@@ -10275,6 +10275,35 @@ msgctxt "function:markdown--find-file-hook"
 msgid "Turn on Markdown mode if the visited file is a Markdown file.  This is called from `find-file-hook'."
 msgstr ""
 
+#: lisp/mcp.scm
+msgctxt "variable:mcp-server-name"
+msgid ""
+"The name of the MCP server, or the path of its socket.\n"
+"Set it before `mcp-server-start'.  `rseditor --mcp' takes it as an argument."
+msgstr ""
+
+#: lisp/mcp.scm
+msgctxt "function:mcp-server-start"
+msgid ""
+"Let MCP clients open files and read the buffers and the selection of this editor.\n"
+"A client runs `rseditor --mcp', for example after `claude mcp add rseditor -- rseditor --mcp'."
+msgstr ""
+
+#: lisp/mcp.scm
+msgctxt "function:mcp-server-stop"
+msgid "Stop the MCP server."
+msgstr ""
+
+#: lisp/mcp.scm
+msgctxt "function:mcp--open"
+msgid "Show FILE, at LINE if it is a number, and tell the client that asked for it."
+msgstr ""
+
+#: lisp/mcp.scm
+msgctxt "function:mcp-server-tick"
+msgid "Answer the requests of MCP clients.  Return how many files were opened."
+msgstr ""
+
 #: lisp/message.scm
 msgctxt "variable:sendmail-program"
 msgid "The program that sends mail; it reads the recipients from the message (the -t option)."
@@ -22317,6 +22346,14 @@ msgstr ""
 msgid "Already at the lowest level"
 msgstr ""
 
+#: lisp/mcp.scm
+msgid "MCP server started: %s"
+msgstr ""
+
+#: lisp/mcp.scm
+msgid "MCP server stopped"
+msgstr ""
+
 #: lisp/message.scm
 msgid "Unsent message being composed; erase it? "
 msgstr ""
@@ -23937,6 +23974,18 @@ msgstr ""
 msgid "Not defining kbd macro"
 msgstr ""
 
+#: core/src/mcp.rs
+msgid "Invalid token"
+msgstr ""
+
+#: core/src/mcp.rs
+msgid "The editor closed the connection"
+msgstr ""
+
+#: core/src/mcp.rs
+msgid "There is an existing server, named %s"
+msgstr ""
+
 #: core/src/paragraph.rs
 msgid "Invalid search bound (wrong side of point)"
 msgstr ""
@@ -23967,10 +24016,6 @@ msgstr ""
 
 #: core/src/search.rs
 msgid "Invalid ISO C character class: %s"
-msgstr ""
-
-#: core/src/server.rs
-msgid "There is an existing server, named %s"
 msgstr ""
 
 #: core/src/sexp.rs
@@ -25279,6 +25324,39 @@ msgid ""
 "(match-data)\n"
 "\n"
 "Unlike Emacs, the arguments INTEGERS, REUSE, RESEAT are not supported."
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:mcp--close"
+msgid ""
+"Stop the MCP server.\n"
+"\n"
+"(mcp--close)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:mcp--listen"
+msgid ""
+"Start the MCP server on the socket NAME, a name or a path, and return the path.\n"
+"\n"
+"(mcp--listen NAME)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:mcp--next"
+msgid ""
+"Answer the calls of the MCP clients, and return (FILE LINE) for a file that has to be opened,\n"
+"or #f if there is none.\n"
+"\n"
+"(mcp--next)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:mcp--reply"
+msgid ""
+"Tell the MCP client that waits for a file whether it was opened (OK), with MESSAGE.\n"
+"\n"
+"(mcp--reply OK MESSAGE)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

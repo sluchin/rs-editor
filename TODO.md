@@ -812,10 +812,10 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 
 - [x] Scheme のインタプリタを独立させる: クレート `scheme/` (`rseditor-scheme`)。エディタの操作は `Host` の trait に頼む。核につなぐ `editor_host.rs` と `loadup.rs` は `core/src/scheme/` に置く。
 - [x] エディタの左の余白に、最後のコミットから変わった行の印を出す (`lisp/diff-hl.scm`。GNU ELPA の diff-hl に当たる。画面のアプリだけ)。`C-x v ]` / `C-x v [` で、変わった所へ移る。
-- [ ] AI エージェントとの連携 (案。調べてから決める)。(1) `auto-revert-mode` (済み): エージェントが書き換えたファイルを読み直す。(2) (済み) 下のターミナルか `M-x term` で `claude` を動かし、リージョン、ファイルのパス、エラーの行をそこへ送る (`M-x agent-terminal-send-dwim`、`agent-terminal-send-file`)。(3) rs-editor を MCP サーバにする (`open_file`、`get_buffers`、`get_selection`、`eval`。自分の端末だけに開き、トークンで守る。Claude Code の IDE の仕組みに合わせられるかは未確認)。(4) ACP のクライアントにして、チャットのバッファを持つ (下の「ACP のクライアント」)。
+- [x] AI エージェントとの連携。(1) `auto-revert-mode` (済み): エージェントが書き換えたファイルを読み直す。(2) (済み) 下のターミナルか `M-x term` で `claude` を動かし、リージョン、ファイルのパス、エラーの行をそこへ送る (`M-x agent-terminal-send-dwim`、`agent-terminal-send-file`)。(3) (済み) rs-editor を MCP サーバにする (`M-x mcp-server-start` と `rseditor --mcp`。`open_file`、`get_buffers`、`get_selection` だけで、`eval` は公開しない。Claude Code の IDE の仕組みには合わせていない)。(4) ACP のクライアントにして、チャットのバッファを持つ (下の「ACP のクライアント」)。
 - [ ] w3m のように、Web のページをエディタの中で見る機能を、Tauri の webview で作れるか検討する。
 
-(3) と Web のページの表示は、調査の結果で仕様を決める。
+Web のページの表示は、調査の結果で仕様を決める。
 
 #### ACP のクライアント
 

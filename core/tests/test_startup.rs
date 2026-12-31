@@ -516,11 +516,9 @@ fn test_help_lists_only_options_that_are_read() {
     // バッチモードの引数は, `rseditor_tui::batch` が読む
     let (start, rest) = help.split_once("\nBatch mode:\n").unwrap();
     let (_, end) = rest.split_once("\nOther options:\n").unwrap();
-    for line in start
-        .lines()
-        .chain(end.lines())
-        .filter(|line| line.starts_with('-') && !line.starts_with("--client"))
-    {
+    for line in start.lines().chain(end.lines()).filter(|line| {
+        line.starts_with('-') && !line.starts_with("--client") && !line.starts_with("--mcp")
+    }) {
         // 説明の前まで (空白 2 つか, 長い名前では 1 つ) の, `-` で始まる語が, 引数の名前
         let names = line.split("  ").next().unwrap();
         for name in names

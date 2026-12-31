@@ -230,7 +230,7 @@ impl App {
     /// `flyspell-mode` のバッファの新しい語も確かめ, サーバーへの頼みに答えます.
     pub fn auto_revert(&mut self) {
         let _ = self.commands.eval(
-            "(auto-revert-tick) (flyspell-tick) (server-tick) (shell-tick) (agent-shell-tick)",
+            "(auto-revert-tick) (flyspell-tick) (server-tick) (mcp-server-tick) (shell-tick) (agent-shell-tick)",
         );
     }
 

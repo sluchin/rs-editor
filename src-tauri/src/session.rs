@@ -826,7 +826,7 @@ impl<F: Front> Session<F> {
     /// 最後のコミットから変わった行の印 (`diff-hl-mode`) も付け直し, `flyspell-mode` の新しい語を確かめます. どれかが変わったら描きます.
     pub fn auto_revert(&mut self) {
         let reverted = self.commands.eval(
-            "(+ (auto-revert-tick) (diff-hl-tick) (flyspell-tick) (server-tick) (shell-tick) (agent-shell-tick))",
+            "(+ (auto-revert-tick) (diff-hl-tick) (flyspell-tick) (server-tick) (mcp-server-tick) (shell-tick) (agent-shell-tick))",
         );
         if reverted.is_ok_and(|count| count != "0") {
             self.host().ui().send_frame();
@@ -899,9 +899,9 @@ impl<F: Front> Session<F> {
                 state.others.clear();
             }
             Input::Focus => {}
-            Input::Server => {
-                self.eval_showing_error("(server-tick) (shell-tick) (agent-shell-tick)")
-            }
+            Input::Server => self.eval_showing_error(
+                "(server-tick) (mcp-server-tick) (shell-tick) (agent-shell-tick)",
+            ),
             Input::CloseWindow => {
                 let frame = self.host().editor().selected_frame();
                 self.close_frame(&frame);

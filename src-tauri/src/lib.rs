@@ -58,6 +58,9 @@ pub fn run() {
         let version = env!("CARGO_PKG_VERSION");
         std::process::exit(rseditor_core::client::run_process(&args[1..], version));
     }
+    if args.first().is_some_and(|arg| arg == "--mcp") {
+        std::process::exit(rseditor_core::mcp::run_process(&args[1..]));
+    }
     if rseditor_core::startup::wants_terminal(&args) {
         std::process::exit(run_in_terminal(&args));
     }

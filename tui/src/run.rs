@@ -18,6 +18,9 @@ use crate::ncurses_screen::NcursesScreen;
 pub fn run(program: &str, args: &[String]) -> i32 {
     // 画面のアプリからは, `rseditor` の名前で呼ばれる
     let window = program == "rseditor";
+    if args.first().is_some_and(|arg| arg == "--mcp") {
+        return rseditor_core::mcp::run_process(&args[1..]);
+    }
     let information = startup::parse(args).ok().and_then(|options| {
         startup::information(&options, program, env!("CARGO_PKG_VERSION"), window)
     });

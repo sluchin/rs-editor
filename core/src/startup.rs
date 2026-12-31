@@ -244,6 +244,8 @@ Client:
 
 --client [OPTIONS] FILE...  visit FILE in the running rseditor
                               (see --client --help)
+--mcp [NAME]                let an MCP client use the running rseditor
+                              (start it there with M-x mcp-server-start)
 ";
 
 /// `--help` の, バッチモードの部分.

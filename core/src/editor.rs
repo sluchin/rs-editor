@@ -10,6 +10,7 @@ use crate::acp::AcpState;
 use crate::buffer::{Buffer, Groups};
 use crate::kbd_macro::KbdMacro;
 use crate::kill_ring::KillRing;
+use crate::mcp::McpState;
 use crate::process::ProcessState;
 use crate::server::ServerState;
 use crate::spell::SpellTable;
@@ -90,6 +91,8 @@ pub struct Editor {
     pub spelling: SpellTable,
     /// ほかのプログラムの頼みを受けるサーバー (`server-start`).
     pub server: ServerState,
+    /// `M-x mcp-server-start` のサーバー.
+    pub mcp: McpState,
     /// `M-x shell` のシェル.
     pub processes: ProcessState,
     /// 入力の合間に進める仕事 (裏で動く `grep`) があるか. ターミナルは, ある間は短く待つ.
@@ -174,6 +177,7 @@ impl Editor {
             display_created: BTreeMap::new(),
             spelling: SpellTable::default(),
             server: ServerState::default(),
+            mcp: McpState::default(),
             processes: ProcessState::default(),
             background_work: false,
             displays_images: false,
