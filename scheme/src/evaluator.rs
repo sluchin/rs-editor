@@ -7,6 +7,7 @@
 //! - 末尾の呼び出しは, 深さを使いません. それ以外の入れ子は, [`MAX_DEPTH`] までです.
 
 use crate::error::Error;
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 
@@ -1297,18 +1298,21 @@ impl<'a> Machine<'a> {
     /// 定義した名前, または失敗の内容.
     fn define_value(&mut self, args: &[Value], env: &Env) -> Result<String, Error> {
         // `(define (name . args) ...)` の形は, ドット対で読まれている
-        let dotted;
         let args = match args {
-            [target @ Value::Pair(_), body @ ..] => {
-                let signature = target.syntax_items().unwrap_or_default().into_owned();
-                dotted = std::iter::once(Value::List(signature.into()))
-                    .chain(body.iter().cloned())
-                    .collect::<Vec<_>>();
-                &dotted
-            }
-            _ => args,
+            [target @ Value::Pair(_), body @ ..] => Cow::Owned(
+                std::iter::once(Value::List(
+                    target
+                        .syntax_items()
+                        .unwrap_or_default()
+                        .into_owned()
+                        .into(),
+                ))
+                .chain(body.iter().cloned())
+                .collect(),
+            ),
+            _ => Cow::Borrowed(args),
         };
-        match args {
+        match &*args {
             [Value::Symbol(name), rest @ ..] if rest.len() <= 2 => {
                 // 3 つ目は, docstring (Emacs の defvar と同じ)
                 if let Some(doc) = rest.get(1) {

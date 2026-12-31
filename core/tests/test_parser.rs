@@ -268,3 +268,24 @@ fn dotted_pairs_behave_like_emacs() {
     assert_eq!(eval("(equal (chain 200000 'z) (chain 200000 'z))"), "#t");
     assert!(eval("(cons (lambda () 1) 2)").ends_with(" . 2)"));
 }
+
+#[test]
+fn dotted_pairs_in_other_places() {
+    let evaluator = rseditor_core::scheme::evaluator::Evaluator::new();
+    let eval = |code: &str| evaluator.eval(code).unwrap();
+    // 手続きを持つ鎖を変数に入れて, 環境の後始末がたどる
+    eval("(define p (cons (lambda () 1) (cons (lambda () 2) 3)))");
+    assert!(eval("p").ends_with(" . 3)"));
+    // ドット対の形のパターンに足りない式と, ドットの無いパターンにドット対の式は, 当たらない
+    eval("(define-syntax m (syntax-rules () ((_ (a b . c)) 'dot) ((_ (a b c)) 'three) ((_ x) 'other)))");
+    assert_eq!(
+        eval("(list (m (1)) (m (1 2 . 3)) (m (1 . 2)))"),
+        "(other dot other)"
+    );
+    eval("(define-syntax n (syntax-rules () ((_ (a b c)) 'three) ((_ x) 'other)))");
+    assert_eq!(eval("(n (1 . 2))"), "other");
+    // 鎖の後ろを, ほかでも使っていれば, そこは残る
+    let tail = Value::cons(Value::Number(2.0), Value::Number(3.0));
+    drop(Value::cons(Value::Number(1.0), tail.clone()));
+    assert_eq!(tail.to_string(), "(2 . 3)");
+}

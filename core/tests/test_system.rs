@@ -1185,6 +1185,13 @@ fn test_read_string_passes_the_history_variable_and_position() {
             "read-string \"P: \" \"\" \"my-list\" () nil 2",
         ]
     );
+    // Emacs の `(名前 . 位置)` の形も
+    ev.eval_with("(read-string \"P: \" #f '(my-list . 3))", &editor)
+        .unwrap();
+    assert_eq!(
+        editor.calls().last().unwrap(),
+        "read-string \"P: \" \"\" \"my-list\" () nil 3"
+    );
     assert_eq!(
         ev.eval_with("(read-string \"P: \" #f '(my-ring x))", &editor)
             .unwrap_err(),

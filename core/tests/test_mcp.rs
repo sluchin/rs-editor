@@ -200,3 +200,30 @@ fn test_tools_use_the_editor() {
     assert!(!socket.exists());
     assert_eq!(eval("(mcp-server-tick)".to_string()), "0");
 }
+
+#[test]
+fn test_request_after_the_server_stopped() {
+    let dir = tempfile::tempdir().unwrap();
+    let socket = dir.path().join("mcp");
+    let server = McpServer::start(&socket, None).unwrap();
+    let token = std::fs::read_to_string(mcp::token_path(&socket)).unwrap();
+    let mut stream = UnixStream::connect(&socket).unwrap();
+    std::thread::sleep(Duration::from_millis(50));
+    drop(server);
+    std::thread::sleep(Duration::from_millis(50));
+    let request = json!({"token": token, "tool": "get_buffers"});
+    writeln!(stream, "{request}").unwrap();
+    let mut reply = String::new();
+    BufReader::new(stream).read_line(&mut reply).unwrap();
+    assert_eq!(reply, "");
+}
+
+#[test]
+fn test_run_returns_the_exit_status() {
+    let args = ["/no/such/socket".to_string()];
+    let mut output = Vec::new();
+    let ping = json!({"jsonrpc": "2.0", "id": 1, "method": "ping"}).to_string();
+    assert_eq!(mcp::run_with(&args, ping.as_bytes(), &mut output), 0);
+    assert!(!output.is_empty());
+    assert_eq!(mcp::run_with(&[], &b"\xff\n"[..], &mut output), 1);
+}

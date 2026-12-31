@@ -120,7 +120,8 @@ impl McpServer {
                 .map_err(failure)?;
         }
         if std::fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_socket()) {
-            std::fs::remove_file(path).map_err(failure)?;
+            // 消せなければ, 下の `bind` が失敗する
+            let _ = std::fs::remove_file(path);
         }
         let mut random = [0u8; 32];
         std::fs::File::open("/dev/urandom")
@@ -355,9 +356,25 @@ pub fn socket_path(name: &str) -> PathBuf {
 /// # Returns
 ///
 /// 終了コード.
+#[cfg(not(tarpaulin_include))]
 pub fn run_process(args: &[String]) -> i32 {
+    run_with(args, std::io::stdin().lock(), std::io::stdout().lock())
+}
+
+/// [`run_process`] の, 入出力を渡す形.
+///
+/// # Arguments
+///
+/// * `args` - `--mcp` の後の引数 (始めがサーバーの名前).
+/// * `input` - クライアントからの入力.
+/// * `output` - クライアントへの出力.
+///
+/// # Returns
+///
+/// 終了コード.
+pub fn run_with(args: &[String], input: impl BufRead, output: impl Write) -> i32 {
     let socket = socket_path(args.first().map_or("mcp", String::as_str));
-    match serve_stdio(std::io::stdin().lock(), std::io::stdout().lock(), &socket) {
+    match serve_stdio(input, output, &socket) {
         Ok(()) => 0,
         Err(error) => {
             eprintln!("rseditor: {error}");
