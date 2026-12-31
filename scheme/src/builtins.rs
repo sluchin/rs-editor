@@ -386,7 +386,9 @@ fn bi_not_and_null(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Resu
         "string?" => matches!(v, Value::String(_)),
         "procedure?" => matches!(v, Value::Function(_) | Value::Lambda(_)),
         "null?" => matches!(&v, Value::List(items) if items.is_empty()),
-        "pair?" => matches!(&v, Value::List(items) if !items.is_empty()),
+        "pair?" => {
+            matches!(&v, Value::List(items) if !items.is_empty()) || matches!(v, Value::Pair(_))
+        }
         _ => matches!(v, Value::List(_)),
     }))
 }
@@ -422,6 +424,11 @@ fn bi_eq_and_eqv(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result
 fn bi_car_and_cdr(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
     let [v] = fixed::<1>(name, args)?;
     match v {
+        Value::Pair(pair) => Ok(if name == "car" {
+            pair.car.clone()
+        } else {
+            pair.cdr.clone()
+        }),
         Value::List(items) if !items.is_empty() => Ok(if name == "car" {
             items[0].clone()
         } else {
@@ -473,14 +480,9 @@ fn bi_caar_and_cadr(machine: &mut Machine, name: &str, args: Vec<Value>) -> Resu
 ///
 /// 結果, または失敗の内容.
 fn bi_cons(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
+    // 配列の前の空きに置く (前へ足していくループが, 長さの 2 乗にならないように)
     let [head, tail] = fixed::<2>(name, args)?;
-    match tail {
-        // 配列の前の空きに置く (前へ足していくループが, 長さの 2 乗にならないように)
-        Value::List(items) => Ok(Value::List(items.cons(head))),
-        _ => Err("cons expects a list as the second argument"
-            .to_string()
-            .into()),
-    }
+    Ok(Value::cons(head, tail))
 }
 
 /// `(list ...)`: 組み込みの手続きです (動きは本体を見る).
@@ -530,11 +532,24 @@ fn bi_length(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Val
 ///
 /// 結果, または失敗の内容.
 fn bi_append(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
+    // Emacs と同じく, 最後の引数は何でもよく, 結果の終わりになる
+    let Some((last, rest)) = args.split_last() else {
+        return Ok(Value::List(Vec::new().into()));
+    };
     let mut result = Vec::new();
-    for v in &args {
+    for v in rest {
         result.extend(list(name, v)?.iter().cloned());
     }
-    Ok(Value::List(result.into()))
+    if let Value::List(items) = last {
+        result.extend(items.iter().cloned());
+        return Ok(Value::List(result.into()));
+    }
+    if result.is_empty() {
+        return Ok(last.clone());
+    }
+    Ok(result
+        .into_iter()
+        .rfold(last.clone(), |tail, head| Value::cons(head, tail)))
 }
 
 /// `(reverse ...)`: 組み込みの手続きです (動きは本体を見る).
@@ -714,6 +729,11 @@ fn bi_assoc(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Valu
         match item {
             Value::List(pair) if !pair.is_empty() => {
                 if pair[0] == key {
+                    return Ok(item.clone());
+                }
+            }
+            Value::Pair(pair) => {
+                if pair.car == key {
                     return Ok(item.clone());
                 }
             }
@@ -2586,6 +2606,7 @@ fn completing_read(machine: &mut Machine, args: Vec<Value>) -> Result<Value, Err
     for item in items.iter() {
         let label = match item {
             Value::List(pair) if !pair.is_empty() => &pair[0],
+            Value::Pair(pair) => &pair.car,
             other => other,
         };
         let label = match label {
@@ -2717,6 +2738,8 @@ fn history_arguments(
 ) -> Result<Vec<Value>, Error> {
     let (history, position) = match history {
         Some(Value::List(pair)) if pair.len() == 2 => (Some(&pair[0]), number(name, &pair[1])?),
+        // Emacs の `(HISTVAR . HISTPOS)`
+        Some(Value::Pair(pair)) => (Some(&pair.car), number(name, &pair.cdr)?),
         other => (other, 0.0),
     };
     let history = match history {

@@ -80,7 +80,7 @@ impl Macro {
             .iter()
             .map(|rule| match items(rule) {
                 // パターンの始め (マクロの名前の所) は, 比べない
-                Some([pattern, template]) => match items(pattern) {
+                Some([pattern, template]) => match pattern.syntax_items().as_deref() {
                     Some([_, rest @ ..]) => Ok((rest.to_vec(), template.clone())),
                     _ => Err(invalid()),
                 },
@@ -124,6 +124,35 @@ impl Macro {
 
     /// パターンの並びと, 式の並びを比べます.
     fn match_list(&self, pattern: &[Value], forms: &[Value], bindings: &mut Bindings) -> bool {
+        // 呼び出しがドット対の形なら, `.` の前の式と, 終わりの値に分ける
+        let (items, end) = match forms {
+            [items @ .., dot, end] if is_symbol(dot, ".") => (items, Some(end)),
+            _ => (forms, None),
+        };
+        // `(a . rest)`: `rest` は, 残りの全ての式のリスト (ドット対の形なら, 終わりの値まで)
+        if let [before @ .., dot, rest] = pattern {
+            if is_symbol(dot, ".") {
+                let count = if before.iter().any(|p| is_symbol(p, "...")) {
+                    items.len()
+                } else {
+                    before.len()
+                };
+                if items.len() < count || !self.match_list(before, &items[..count], bindings) {
+                    return false;
+                }
+                let empty = Value::List(Vec::new().into());
+                let value = items[count..]
+                    .iter()
+                    .rfold(end.cloned().unwrap_or(empty), |tail, head| {
+                        Value::cons(head.clone(), tail)
+                    });
+                return self.match_one(rest, &value, bindings);
+            }
+        }
+        // ドットの無いパターンは, ドット対の形に当たらない
+        if end.is_some() {
+            return false;
+        }
         let Some(dots) = pattern.iter().position(|p| is_symbol(p, "...")) else {
             return pattern.len() == forms.len()
                 && pattern
@@ -172,6 +201,10 @@ impl Macro {
                 true
             }
             Value::List(p) => items(form).is_some_and(|f| self.match_list(p, f, bindings)),
+            Value::Pair(_) => pattern.syntax_items().is_some_and(|p| {
+                form.syntax_items()
+                    .is_some_and(|f| self.match_list(&p, &f, bindings))
+            }),
             constant => constant == form,
         }
     }
@@ -182,7 +215,13 @@ impl Macro {
             Value::Symbol(s) if s != "..." && s != "_" && !self.literals.contains(s) => {
                 vec![s.clone()]
             }
-            Value::List(p) => p.iter().flat_map(|p| self.variables(p)).collect(),
+            Value::List(_) | Value::Pair(_) => pattern
+                .syntax_items()
+                .unwrap_or_default()
+                .iter()
+                .filter(|p| !is_symbol(p, "."))
+                .flat_map(|p| self.variables(p))
+                .collect(),
             _ => Vec::new(),
         }
     }
@@ -209,7 +248,11 @@ fn binders(
         match head.as_str() {
             "quote" => return,
             "lambda" => match second {
-                Value::List(params) => params.iter().for_each(&mut bind),
+                Value::List(_) | Value::Pair(_) => second
+                    .syntax_items()
+                    .unwrap_or_default()
+                    .iter()
+                    .for_each(&mut bind),
                 rest_param => bind(rest_param),
             },
             "let" | "let*" | "letrec" | "do" => {
@@ -266,6 +309,18 @@ fn instantiate(
                 }
             }
             Ok(Value::List(result.into()))
+        }
+        Value::Pair(_) => {
+            // `.` の前は, リストとして作り (`...` も使える), 終わりの値を `cdr` にする
+            let mut prefix = template.syntax_items().unwrap_or_default().into_owned();
+            let tail = prefix.pop().unwrap_or(Value::Nil);
+            prefix.pop();
+            let mut result = instantiate(&tail, bindings, renames)?;
+            let head = instantiate(&Value::List(prefix.into()), bindings, renames)?;
+            for item in items(&head).unwrap_or_default().iter().rev() {
+                result = Value::cons(item.clone(), result);
+            }
+            Ok(result)
         }
         constant => Ok(constant.clone()),
     }

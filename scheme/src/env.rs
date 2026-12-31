@@ -216,6 +216,14 @@ impl Env {
 fn push_envs(value: &Value, envs: &mut Vec<Env>) {
     match value {
         Value::Lambda(lambda) => envs.push(lambda.env.clone()),
+        Value::Pair(_) => {
+            let mut rest = value;
+            while let Value::Pair(pair) = rest {
+                push_envs(&pair.car, envs);
+                rest = &pair.cdr;
+            }
+            push_envs(rest, envs);
+        }
         Value::List(items) => {
             for item in items.iter() {
                 push_envs(item, envs);

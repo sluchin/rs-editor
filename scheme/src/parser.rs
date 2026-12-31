@@ -148,6 +148,18 @@ impl Parser {
         }
 
         self.advance(')');
+        // `(a . b)`: 終わりから 2 番目が記号 `.` なら, 最後の値を `cdr` にする
+        // (そのほかの位置の `.` は, 記号のまま. `lambda` の引数の誤りなどは, 評価のときに知らせる)
+        match items.as_slice() {
+            [_, .., Value::Symbol(dot), _] if dot == "." => {
+                let tail = items.pop().unwrap_or(Value::Nil);
+                items.pop();
+                return Ok(items
+                    .into_iter()
+                    .rfold(tail, |tail, head| Value::cons(head, tail)));
+            }
+            _ => {}
+        }
         Ok(Value::List(items.into()))
     }
 

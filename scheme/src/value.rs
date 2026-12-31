@@ -1,5 +1,6 @@
 //! Scheme の値 ([`Value`]) と, `lambda` で作った手続き ([`Lambda`]).
 
+use std::borrow::Cow;
 use std::cell::UnsafeCell;
 use std::fmt;
 use std::mem::MaybeUninit;
@@ -21,8 +22,10 @@ pub enum Value {
     Symbol(String),
     /// 文字列.
     String(String),
-    /// リスト (ドット対は扱わない). 写すときは, 要素を写さず, 参照を増やすだけ (評価のたびに, 式の木を写さないように).
+    /// リスト. 写すときは, 要素を写さず, 参照を増やすだけ (評価のたびに, 式の木を写さないように).
     List(List),
+    /// ドット対 (`cdr` がリストでないコンス). `cdr` がリストのコンスは, [`Value::List`] にする ([`Value::cons`]).
+    Pair(Arc<Pair>),
     /// 組み込みの手続き (名前で引く).
     Function(String),
     /// `lambda` で作った手続き.
@@ -220,6 +223,28 @@ impl FromIterator<Value> for List {
     }
 }
 
+/// ドット対の中身.
+#[derive(Debug)]
+pub struct Pair {
+    /// 始めの値.
+    pub car: Value,
+    /// 残りの値 (空のリストでも, ほかのリストでもない).
+    pub cdr: Value,
+}
+
+impl Drop for Pair {
+    // 長い鎖を, 再帰せずに放す (スタックがあふれないように)
+    fn drop(&mut self) {
+        let mut next = std::mem::replace(&mut self.cdr, Value::Nil);
+        while let Value::Pair(pair) = next {
+            next = match Arc::into_inner(pair) {
+                Some(mut pair) => std::mem::replace(&mut pair.cdr, Value::Nil),
+                None => break,
+            };
+        }
+    }
+}
+
 /// `lambda` で作った手続き.
 pub struct Lambda {
     /// `define` で付けた名前.
@@ -256,6 +281,47 @@ impl fmt::Debug for Lambda {
 }
 
 impl Value {
+    /// コンス (`cons`) を作ります. `tail` がリストか nil (`#f`) ならリスト, そうでなければドット対です.
+    ///
+    /// # Arguments
+    ///
+    /// * `head` - 始めの値.
+    /// * `tail` - 残りの値.
+    pub fn cons(head: Value, tail: Value) -> Value {
+        match tail {
+            Value::List(items) => Value::List(items.cons(head)),
+            Value::Nil | Value::Boolean(false) => Value::List([head].into()),
+            tail => Value::Pair(Arc::new(Pair {
+                car: head,
+                cdr: tail,
+            })),
+        }
+    }
+
+    /// コードとして読むときの要素を返します. ドット対の並びは, 読んだとおりの `(a b . c)` の形
+    /// (終わりの値の前に, 記号 `.` を置く) にします.
+    ///
+    /// # Returns
+    ///
+    /// 要素. リストでもドット対でもなければ [`None`].
+    pub fn syntax_items(&self) -> Option<Cow<'_, [Value]>> {
+        match self {
+            Value::List(items) => Some(Cow::Borrowed(items)),
+            Value::Pair(_) => {
+                let mut items = Vec::new();
+                let mut rest = self;
+                while let Value::Pair(pair) = rest {
+                    items.push(pair.car.clone());
+                    rest = &pair.cdr;
+                }
+                items.push(Value::Symbol(".".to_string()));
+                items.push(rest.clone());
+                Some(Cow::Owned(items))
+            }
+            _ => None,
+        }
+    }
+
     /// 文字列は引用符を付けずに, ほかは [`Display`](fmt::Display) で表します (`display` と `format` の `%s`).
     ///
     /// # Returns
@@ -319,6 +385,15 @@ impl fmt::Display for Value {
                 }
                 write!(f, ")")
             }
+            Value::Pair(pair) => {
+                write!(f, "({}", pair.car)?;
+                let mut rest = &pair.cdr;
+                while let Value::Pair(next) = rest {
+                    write!(f, " {}", next.car)?;
+                    rest = &next.cdr;
+                }
+                write!(f, " . {rest})")
+            }
             Value::Function(name) => write!(f, "#<procedure:{}>", name),
             Value::Lambda(lambda) => match &lambda.name {
                 Some(name) => write!(f, "#<procedure:{}>", name),
@@ -337,6 +412,18 @@ impl PartialEq for Value {
             (Value::Symbol(a), Value::Symbol(b)) => a == b,
             (Value::String(a), Value::String(b)) => a == b,
             (Value::List(a), Value::List(b)) => a == b,
+            (Value::Pair(a), Value::Pair(b)) => {
+                let (mut a, mut b) = (a, b);
+                loop {
+                    if a.car != b.car {
+                        return false;
+                    }
+                    match (&a.cdr, &b.cdr) {
+                        (Value::Pair(x), Value::Pair(y)) => (a, b) = (x, y),
+                        (x, y) => return x == y,
+                    }
+                }
+            }
             (Value::Function(a), Value::Function(b)) => a == b,
             (Value::Lambda(a), Value::Lambda(b)) => Arc::ptr_eq(a, b),
             _ => false,

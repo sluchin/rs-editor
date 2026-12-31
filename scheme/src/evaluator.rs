@@ -714,7 +714,7 @@ impl<'a> Machine<'a> {
     /// 値. 失敗した場合 (入れ子が深すぎる場合も) は, その内容の [`Err`].
     pub(crate) fn eval(&mut self, expr: &Value, env: &Env) -> Result<Value, Error> {
         // リストでない式は, その場で値にする (式を写さない)
-        if !matches!(expr, Value::List(_)) {
+        if !matches!(expr, Value::List(_) | Value::Pair(_)) {
             return self.atom(expr, env);
         }
         if self.depth >= MAX_DEPTH {
@@ -835,6 +835,8 @@ impl<'a> Machine<'a> {
     fn eval_step(&mut self, expr: &Value, env: &Env) -> Result<Step, Error> {
         let items = match expr {
             Value::List(items) if !items.is_empty() => items.clone(),
+            // ドット対は, 式でない
+            Value::Pair(_) => return Err(Error::new("invalid-function", vec![expr.clone()])),
             atom => return self.atom(atom, env).map(Step::Done),
         };
         let special = match &items[0] {
@@ -1294,6 +1296,18 @@ impl<'a> Machine<'a> {
     ///
     /// 定義した名前, または失敗の内容.
     fn define_value(&mut self, args: &[Value], env: &Env) -> Result<String, Error> {
+        // `(define (name . args) ...)` の形は, ドット対で読まれている
+        let dotted;
+        let args = match args {
+            [target @ Value::Pair(_), body @ ..] => {
+                let signature = target.syntax_items().unwrap_or_default().into_owned();
+                dotted = std::iter::once(Value::List(signature.into()))
+                    .chain(body.iter().cloned())
+                    .collect::<Vec<_>>();
+                &dotted
+            }
+            _ => args,
+        };
         match args {
             [Value::Symbol(name), rest @ ..] if rest.len() <= 2 => {
                 // 3 つ目は, docstring (Emacs の defvar と同じ)
@@ -1440,9 +1454,9 @@ pub(crate) fn make_lambda(
     body: &[Value],
     env: &Env,
 ) -> Result<Value, Error> {
-    let (names, rest) = match params {
-        Value::Symbol(rest) => (vec![], Some(rest.clone())),
-        Value::List(items) => {
+    let (names, rest) = match (params, params.syntax_items()) {
+        (Value::Symbol(rest), _) => (vec![], Some(rest.clone())),
+        (_, Some(items)) => {
             let mut names = Vec::new();
             let mut rest = None;
             let mut iter = items.iter();

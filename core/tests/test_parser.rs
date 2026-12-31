@@ -92,13 +92,9 @@ fn parses_quote_and_dots() {
         Value::List(
             vec![
                 Value::Symbol("quote".to_string()),
-                Value::List(
-                    vec![
-                        Value::Symbol("a".to_string()),
-                        Value::Symbol(".".to_string()),
-                        Value::Symbol("b".to_string()),
-                    ]
-                    .into()
+                Value::cons(
+                    Value::Symbol("a".to_string()),
+                    Value::Symbol("b".to_string())
                 ),
             ]
             .into()
@@ -215,4 +211,60 @@ fn load_errors_name_the_file_and_line() {
         let error = evaluator.eval(&format!("(load \"{path}\")")).unwrap_err();
         assert!(error.to_string().contains(expected), "{error}");
     }
+}
+
+#[test]
+fn dotted_pairs_behave_like_emacs() {
+    let evaluator = rseditor_core::scheme::evaluator::Evaluator::new();
+    let eval = |code: &str| evaluator.eval(code).unwrap();
+    for (code, expected) in [
+        ("(cons 1 2)", "(1 . 2)"),
+        ("(cons 1 (cons 2 3))", "(1 2 . 3)"),
+        ("(cons 1 #f)", "(1)"),
+        ("'(a . b)", "(a . b)"),
+        ("'(a . (b c))", "(a b c)"),
+        ("'(a . (b . c))", "(a b . c)"),
+        ("(car '(1 . 2))", "1"),
+        ("(cdr '(1 . 2))", "2"),
+        ("(cdr '(1 2 . 3))", "(2 . 3)"),
+        ("(pair? (cons 1 2))", "#t"),
+        ("(list? (cons 1 2))", "#f"),
+        ("(equal (cons 1 (cons 2 3)) '(1 2 . 3))", "#t"),
+        ("(equal '(1 . 2) '(1 . 3))", "#f"),
+        ("(equal '(1 . 2) '(2 . 2))", "#f"),
+        ("(equal '(1 2 . 3) '(1 . 3))", "#f"),
+        ("(cdr (assoc 'b '((a . 1) (b . 2))))", "2"),
+        ("(append '(1) 2)", "(1 . 2)"),
+        ("(append '() 2)", "2"),
+        ("(append '(1) '(2) '())", "(1 2)"),
+        ("(append)", "()"),
+        ("((lambda (a . r) (list a r)) 1 2 3)", "(1 (2 3))"),
+        ("(define (f a b . r) r) (f 1 2 3)", "f\n(3)"),
+        ("(define (g . r) r) (g 1)", "g\n(1)"),
+        (
+            "(define-syntax m (syntax-rules () ((_ (a . b)) '(b a . a)))) (m (1 2 3))",
+            "m\n((2 3) 1 . 1)",
+        ),
+        (
+            "(define-syntax n (syntax-rules () ((_ (a ... . z)) '(z a ... . z)) ((_ (a b)) 'two) ((_ x) 'other))) (list (n (1 2 . 3)) (n (1 2)))",
+            "n\n((3 1 2 . 3) (() 1 2))",
+        ),
+        (
+            "(define-syntax p (syntax-rules () ((_ x . y) '(y . x)))) (p 1 2 3)",
+            "p\n((2 3) . 1)",
+        ),
+        (
+            "(define-syntax q (syntax-rules () ((_ x y) (lambda (x . y) y)))) ((q a b) 1 2)",
+            "q\n(2)",
+        ),
+    ] {
+        assert_eq!(eval(code), expected, "{code}");
+    }
+    for bad in ["(eval '(car . 1))", "(length (cons 1 2))", "((cons 1 2))"] {
+        assert!(evaluator.eval(bad).is_err(), "{bad}");
+    }
+    // 長い鎖も, スタックを使い切らずに, 比べて放せる
+    eval("(define (chain n acc) (if (= n 0) acc (chain (- n 1) (cons n acc))))");
+    assert_eq!(eval("(equal (chain 200000 'z) (chain 200000 'z))"), "#t");
+    assert!(eval("(cons (lambda () 1) 2)").ends_with(" . 2)"));
 }

@@ -962,7 +962,6 @@ fn test_evaluator_reports_the_errors() {
         ("(modulo 1 0)", "Arithmetic error"),
         ("(zero? 'a)", "Wrong type argument: number-or-marker-p, a"),
         ("(car 1)", "Wrong type argument: listp, 1"),
-        ("(cons 1 2)", "cons expects a list as the second argument"),
         ("(length 1)", "Wrong type argument: sequencep, 1"),
         ("(list-ref '(1) 1)", "Args out of range: (1), 1"),
         ("(list-ref '(1) -1)", "Wrong type argument: integerp, -1"),
