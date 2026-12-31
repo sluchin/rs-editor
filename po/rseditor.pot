@@ -378,7 +378,8 @@ msgstr ""
 msgctxt "variable:agent-shell-file-system-access"
 msgid ""
 "Non-nil means agents may read and write files through the editor.\n"
-"They read the unsaved text of buffers, and write only under the directory of their session."
+"They read the unsaved text of buffers.  They read and write only under the directory of their\n"
+"session; the symbol `read-anywhere' lets them read all the files."
 msgstr ""
 
 #: lisp/agent-shell.scm
@@ -431,6 +432,11 @@ msgstr ""
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell--select"
 msgid "Load the state of the shell buffer NAME."
+msgstr ""
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--renamed"
+msgid "Keep the state of the shell buffer OLD, which is now called NEW."
 msgstr ""
 
 #: lisp/agent-shell.scm
@@ -4905,6 +4911,28 @@ msgid "Insert TEXT at the end of the buffer, and start the input after it."
 msgstr ""
 
 #: lisp/eshell.scm
+msgctxt "function:eshell--derive"
+msgid "Return CONTEXT with another OUTPUT, ARGUMENTS and ALIASES."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--guarded"
+msgid ""
+"Call THUNK, and give its errors to the pipeline that CONTEXT belongs to.\n"
+"A command that waited for a program goes on from `shell-tick', outside the handlers it began in."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--cell"
+msgid "Return a procedure that returns the name of the buffer NAME, also after it is renamed."
+msgstr ""
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--renamed"
+msgid "Keep the state of the Eshell buffer OLD, which is now called NEW."
+msgstr ""
+
+#: lisp/eshell.scm
 msgctxt "function:eshell--write"
 msgid "Write TEXT to the destination of CONTEXT: a procedure, or the Eshell buffer."
 msgstr ""
@@ -4974,7 +5002,9 @@ msgstr ""
 
 #: lisp/eshell.scm
 msgctxt "function:eshell--tree"
-msgid "Return PREFIX and the prefixes of all the directories below it, relative to BASE."
+msgid ""
+"Return PREFIX and the prefixes of all the directories below it, relative to BASE.\n"
+"Symbolic links are not followed, because they may lead back to a directory above."
 msgstr ""
 
 #: lisp/eshell.scm
@@ -16926,6 +16956,11 @@ msgid ""
 msgstr ""
 
 #: lisp/simple.scm
+msgctxt "function:simple--rename-buffer"
+msgid "Rename the current buffer to NEWNAME (UNIQUE as `rename-buffer'), with the state kept by its name."
+msgstr ""
+
+#: lisp/simple.scm
 msgctxt "function:rename-buffer"
 msgid ""
 "Change current buffer's name to NEWNAME (a string).\n"
@@ -18000,6 +18035,26 @@ msgctxt "function:funcall"
 msgid ""
 "Call FUNCTION with the remaining arguments.\n"
 "ARGUMENTS are passed to FUNCTION."
+msgstr ""
+
+#: lisp/subr.scm
+msgctxt "variable:idle--errors"
+msgid "The messages of the errors that `idle--call' has already shown."
+msgstr ""
+
+#: lisp/subr.scm
+msgctxt "function:idle--call"
+msgid ""
+"Call FUNCTION and return its value.\n"
+"If it fails, show each different error only once, because the work is repeated every second.\n"
+"Then return the number of messages shown."
+msgstr ""
+
+#: lisp/subr.scm
+msgctxt "function:idle-tick"
+msgid ""
+"Call each of FUNCTIONS, which return the number of their changes, and return the sum.\n"
+"An error in one of them does not keep the others from running."
 msgstr ""
 
 #: lisp/subr.scm
@@ -24307,6 +24362,16 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:append-file-string"
+msgid ""
+"Append STRING to the file FILENAME, creating it if needed.\n"
+"\n"
+"The old contents are not read, so they need not be UTF-8.\n"
+"\n"
+"(append-file-string FILENAME STRING)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:assoc"
 msgid ""
 "Return non-nil if KEY is equal to the car of an element of ALIST.\n"
@@ -24819,6 +24884,14 @@ msgid ""
 "Return the modification time of FILENAME, in seconds since the epoch.\n"
 "\n"
 "(file-modification-time FILENAME)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:file-symlink-p"
+msgid ""
+"Return the target of FILENAME, a string, if it is a symbolic link, else #f.\n"
+"\n"
+"(file-symlink-p FILENAME)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

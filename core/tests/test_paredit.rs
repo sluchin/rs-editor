@@ -425,3 +425,12 @@ fn test_paredit_keys_with_the_mode_off() {
         assert_eq!(run(&commands, before, command), after, "{command} {before}");
     }
 }
+
+#[test]
+fn test_paredit_newline_evaluates_in_lisp_interaction_mode() {
+    let commands = setup();
+    put(&commands, "(+ 1 2)");
+    eval(&commands, "(lisp-interaction-mode)");
+    eval(&commands, "(paredit-newline)");
+    assert_eq!(shown(&commands), "(+ 1 2)\n3\n|");
+}

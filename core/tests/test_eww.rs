@@ -27,6 +27,7 @@ fn serve() -> String {
                 "/image" => ("image/png", b"png"),
                 "/bare" => ("", b"<p>bare</p>"),
                 "/plain" => ("", b"plain"),
+                "/x[a]={b,c}" => ("text/plain", b"brackets"),
                 "/local" => ("text/html", b"<a href=\"file:///etc/hostname\">f</a> <a href=\"ftp://x/\">g</a> <a href=\"mailto:a@b.example?subject=x\">m</a>"),
                 _ => ("text/html; charset=utf-8", b"<title>Root</title><a href=\"/json\">data</a> and <a href=\"/latin\">latin</a>"),
             };
@@ -193,4 +194,12 @@ fn test_render_line_breaks_and_argument_errors() {
     assert!(commands.eval("(shr--render \"\" \"\" \"x\")").is_err());
     commands.eval("(set-link-faces 1)").unwrap();
     assert!(commands.eval("(set-link-faces (list 1))").is_err());
+}
+
+#[test]
+fn test_brackets_and_braces_in_a_url_are_sent_as_they_are() {
+    let root = serve();
+    let mut commands = setup();
+    visit(&mut commands, &format!("{root}/x[a]={{b,c}}"));
+    assert_eq!(text(&commands), "brackets");
 }

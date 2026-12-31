@@ -53,10 +53,10 @@ fn test_scrolling_keeps_the_cursor_visible() {
     editor.current_buffer_mut().insert(&text);
     let mut tops = BTreeMap::new();
     render(&editor, &mut tops, 6, 10, "", None);
-    assert!(tops[&1] > 0);
+    assert!(tops[&1].line > 0);
     editor.current_buffer_mut().set_point(0);
     let frame = render(&editor, &mut tops, 6, 10, "", None);
-    assert_eq!(tops[&1], 0);
+    assert_eq!(tops[&1].line, 0);
     assert_eq!(frame.line(0), "line0");
     // 折り返した行が多くても, カーソルの行が見える
     let long = format!("{}\nx", "a".repeat(40));
@@ -335,7 +335,7 @@ fn test_narrowed_buffer_shows_only_the_accessible_part() {
     let frame = render(&editor, &mut tops, 6, 20, "", None);
     // 始めと終わりが行の途中: 見える範囲だけを出す. 窓の上の行は, 見える範囲の最初の行
     assert_eq!(&frame.lines()[..3], ["e", "two", ""]);
-    assert_eq!(tops.values().copied().collect::<Vec<_>>(), [1]);
+    assert_eq!(tops.values().map(|top| top.line).collect::<Vec<_>>(), [1]);
     assert_eq!(frame.cursor, (1, 3));
 }
 

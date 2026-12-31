@@ -162,3 +162,15 @@ fn test_scroll_selected_moves_by_a_screen_also_when_lines_are_truncated() {
     let err = frames.scroll_selected(&mut editor, None, true).unwrap_err();
     assert_eq!(err, "Beginning of buffer");
 }
+
+#[test]
+fn test_scroll_selected_goes_through_wrapped_lines() {
+    let (mut editor, mut frames) = setup(&format!("{}\n", "0123456789".repeat(8)).repeat(3), 6, 10);
+    let mut tops = Vec::new();
+    while frames.scroll_selected(&mut editor, None, false).is_ok() {
+        let w = window(&mut editor, &mut frames);
+        tops.push((w.rows[0].line, w.rows[0].wrap));
+        assert!(w.cursor.is_some());
+    }
+    assert_eq!(tops, [(0, 4), (1, 0), (1, 4), (2, 0), (2, 4)]);
+}

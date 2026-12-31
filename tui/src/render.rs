@@ -7,7 +7,7 @@ use rseditor_core::editor::Editor;
 use rseditor_core::highlight::TokenKind;
 use rseditor_core::scheme::builtins::char_width;
 pub use rseditor_core::view::Display;
-use rseditor_core::view::{place_top, window_rows};
+use rseditor_core::view::{place_top, window_rows, Pane, Top};
 use rseditor_core::window::FULL;
 
 use crate::screen::{Cell, Frame};
@@ -67,7 +67,7 @@ pub fn tab_rows(editor: &Editor, rows: usize) -> usize {
 /// * `minibuffer` - 入力を読んでいるときの, ミニバッファ.
 pub fn render(
     editor: &Editor,
-    tops: &mut BTreeMap<usize, usize>,
+    tops: &mut BTreeMap<usize, Top>,
     rows: usize,
     cols: usize,
     echo: &str,
@@ -87,7 +87,7 @@ pub fn render(
 /// 出し方の設定を使って, 画面を作ります (引数は [`render`] と同じ. `display` は出し方の設定).
 pub fn render_with(
     editor: &Editor,
-    tops: &mut BTreeMap<usize, usize>,
+    tops: &mut BTreeMap<usize, Top>,
     rows: usize,
     cols: usize,
     echo: &str,
@@ -150,19 +150,24 @@ pub fn render_with(
         let is_selected = rect.id == selected;
         // shell と端末の出力は, 選んでいないウィンドウでも追いかける
         let follow = is_selected || rseditor_core::view::follows_output(buffer);
-        let top = tops.entry(rect.id).or_insert(0);
-        *top = place_top(buffer, *top, text_rows, wrap_width, display, follow);
+        let pane = Pane {
+            rows: text_rows,
+            width: wrap_width,
+            display,
+        };
+        let top = tops.entry(rect.id).or_default();
+        *top = place_top(buffer, *top, &pane, follow);
         // 見えている行 (一番上から, 窓の行の数まで) を, バッファに知らせる (規則の色を, そこだけに付けるため)
         let frame_name = editor.selected_frame();
         let name = editor.window_buffer(rect.id).unwrap_or_default();
         buffer.retain_shown(|frame, window| {
             frame != frame_name || editor.window_buffer(window) == Some(name)
         });
-        let last = (*top + text_rows).min(buffer.line_count());
+        let last = (top.line + text_rows).min(buffer.line_count());
         buffer.show_range(
             &frame_name,
             rect.id,
-            buffer.line_start_position(*top),
+            buffer.line_start_position(top.line),
             buffer.line_start_position(last),
         );
         let arrow_line = buffer
@@ -174,7 +179,7 @@ pub fn render_with(
             .map(|pos| buffer.line_of_position(pos))
             .collect();
         let misspellings = editor.misspellings(buffer);
-        let shown = window_rows(buffer, &misspellings, *top, text_rows, wrap_width, display);
+        let shown = window_rows(buffer, &misspellings, *top, &pane);
         for (row, screen) in shown.rows.iter().enumerate() {
             for (x, &ch) in screen.cells.iter().skip(left).enumerate().take(width) {
                 // 幅の広い文字の, 後ろ半分から出すときは, 空白にする

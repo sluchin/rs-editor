@@ -457,10 +457,12 @@ msgstr "`agent-shell' が始めるエージェントの ID. #f なら聞く."
 msgctxt "variable:agent-shell-file-system-access"
 msgid ""
 "Non-nil means agents may read and write files through the editor.\n"
-"They read the unsaved text of buffers, and write only under the directory of their session."
+"They read the unsaved text of buffers.  They read and write only under the directory of their\n"
+"session; the symbol `read-anywhere' lets them read all the files."
 msgstr ""
-"非 nil なら, エージェントはエディタを通してファイルを読み書きできる.\n"
-"バッファの保存していない本文も読む. 書き込みは, セッションのディレクトリの下に限る."
+"nil 以外なら, エージェントは, エディタを通してファイルを読み書きできる.\n"
+"バッファの, 保存していない本文を読む. 読み書きできるのは, セッションのディレクトリの中だけ.\n"
+"シンボル `read-anywhere' なら, 全てのファイルを読める."
 
 #: lisp/agent-shell.scm
 msgctxt "variable:agent-shell-show-busy-indicator"
@@ -520,6 +522,11 @@ msgstr "読み込んでいるシェルの状態を `agent-shell--states' に残�
 msgctxt "function:agent-shell--select"
 msgid "Load the state of the shell buffer NAME."
 msgstr "シェルのバッファ NAME の状態を読み込む."
+
+#: lisp/agent-shell.scm
+msgctxt "function:agent-shell--renamed"
+msgid "Keep the state of the shell buffer OLD, which is now called NEW."
+msgstr "NEW に名前を変えたシェルのバッファ OLD の状態を引き継ぐ."
 
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell--keeping"
@@ -5631,6 +5638,30 @@ msgid "Insert TEXT at the end of the buffer, and start the input after it."
 msgstr "TEXT をバッファの終わりに挿入して、その後ろから入力を始める。"
 
 #: lisp/eshell.scm
+msgctxt "function:eshell--derive"
+msgid "Return CONTEXT with another OUTPUT, ARGUMENTS and ALIASES."
+msgstr "CONTEXT の OUTPUT, ARGUMENTS, ALIASES を替えたものを返す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--guarded"
+msgid ""
+"Call THUNK, and give its errors to the pipeline that CONTEXT belongs to.\n"
+"A command that waited for a program goes on from `shell-tick', outside the handlers it began in."
+msgstr ""
+"THUNK を呼び, そのエラーを, CONTEXT の属するパイプラインに渡す.\n"
+"プログラムを待ったコマンドは, 始めたときのエラーの受け手の外で, `shell-tick' から続きを行うため."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--cell"
+msgid "Return a procedure that returns the name of the buffer NAME, also after it is renamed."
+msgstr "バッファ NAME の名前を返す手続きを返す. 名前を変えた後は, 新しい名前を返す."
+
+#: lisp/eshell.scm
+msgctxt "function:eshell--renamed"
+msgid "Keep the state of the Eshell buffer OLD, which is now called NEW."
+msgstr "NEW に名前を変えた Eshell のバッファ OLD の状態を引き継ぐ."
+
+#: lisp/eshell.scm
 msgctxt "function:eshell--write"
 msgid "Write TEXT to the destination of CONTEXT: a procedure, or the Eshell buffer."
 msgstr "TEXT を CONTEXT の出力先 (手続きか, Eshell のバッファ) に書く."
@@ -5708,8 +5739,12 @@ msgstr "DIRECTORY の中の REGEXP に合う名前を返す. . で始まる名�
 
 #: lisp/eshell.scm
 msgctxt "function:eshell--tree"
-msgid "Return PREFIX and the prefixes of all the directories below it, relative to BASE."
-msgstr "BASE からの相対で, PREFIX とその下の全ディレクトリの接頭辞を返す."
+msgid ""
+"Return PREFIX and the prefixes of all the directories below it, relative to BASE.\n"
+"Symbolic links are not followed, because they may lead back to a directory above."
+msgstr ""
+"PREFIX と, その下の全てのディレクトリの接頭辞を, BASE からの相対で返す.\n"
+"上のディレクトリに戻ることがあるので, シンボリックリンクはたどらない."
 
 #: lisp/eshell.scm
 msgctxt "function:eshell--glob"
@@ -19737,6 +19772,11 @@ msgstr ""
 "ARGS は省略でき, コマンド, 出力先のバッファを, この順に渡す."
 
 #: lisp/simple.scm
+msgctxt "function:simple--rename-buffer"
+msgid "Rename the current buffer to NEWNAME (UNIQUE as `rename-buffer'), with the state kept by its name."
+msgstr "今のバッファの名前を NEWNAME に変え (UNIQUE は `rename-buffer' と同じ), 名前で覚えている状態を引き継ぐ."
+
+#: lisp/simple.scm
 msgctxt "function:rename-buffer"
 msgid ""
 "Change current buffer's name to NEWNAME (a string).\n"
@@ -21029,6 +21069,31 @@ msgid ""
 msgstr ""
 "FUNCTION を, 残りの引数で呼ぶ.\n"
 "ARGUMENTS は FUNCTION に渡す."
+
+#: lisp/subr.scm
+msgctxt "variable:idle--errors"
+msgid "The messages of the errors that `idle--call' has already shown."
+msgstr "`idle--call' がもう出したエラーのメッセージ."
+
+#: lisp/subr.scm
+msgctxt "function:idle--call"
+msgid ""
+"Call FUNCTION and return its value.\n"
+"If it fails, show each different error only once, because the work is repeated every second.\n"
+"Then return the number of messages shown."
+msgstr ""
+"FUNCTION を呼び, その値を返す.\n"
+"毎秒くり返す仕事なので, 失敗したら, 違うエラーごとに 1 度だけ出す.\n"
+"そのときは, 出したメッセージの数を返す."
+
+#: lisp/subr.scm
+msgctxt "function:idle-tick"
+msgid ""
+"Call each of FUNCTIONS, which return the number of their changes, and return the sum.\n"
+"An error in one of them does not keep the others from running."
+msgstr ""
+"変えた数を返す FUNCTIONS を順に呼び, 合計を返す.\n"
+"1 つがエラーになっても, ほかは動かす."
 
 #: lisp/subr.scm
 msgctxt "variable:kill-emacs-hook"
@@ -27780,6 +27845,21 @@ msgstr ""
 "(all-key-bindings)"
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:append-file-string"
+msgid ""
+"Append STRING to the file FILENAME, creating it if needed.\n"
+"\n"
+"The old contents are not read, so they need not be UTF-8.\n"
+"\n"
+"(append-file-string FILENAME STRING)"
+msgstr ""
+"ファイル FILENAME の終わりに STRING を足す. 無ければ作る.\n"
+"\n"
+"前の中身は読まないので, UTF-8 でなくてもよい.\n"
+"\n"
+"(append-file-string FILENAME STRING)"
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:assoc"
 msgid ""
 "Return non-nil if KEY is equal to the car of an element of ALIST.\n"
@@ -28510,6 +28590,17 @@ msgstr ""
 "FILENAME の更新時刻を, エポックからの秒数で返す.\n"
 "\n"
 "(file-modification-time FILENAME)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:file-symlink-p"
+msgid ""
+"Return the target of FILENAME, a string, if it is a symbolic link, else #f.\n"
+"\n"
+"(file-symlink-p FILENAME)"
+msgstr ""
+"FILENAME がシンボリックリンクなら指す先 (文字列) を, そうでなければ #f を返す.\n"
+"\n"
+"(file-symlink-p FILENAME)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:files--buffer-backed-up-p"

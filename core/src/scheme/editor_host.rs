@@ -1454,6 +1454,7 @@ impl<U: Host> EditorHost<U> {
                 let how = acp::Options {
                     auth: text(op, args, 3)?.to_string(),
                     files: args.get(4).is_some_and(Value::is_true),
+                    read_anywhere: matches!(args.get(4), Some(Value::Symbol(s)) if s == "read-anywhere"),
                     meta: text(op, args, 5)?.to_string(),
                 };
                 let wake = ed.server.wake.clone();

@@ -122,4 +122,14 @@ describe('UpdateNotice', () => {
     await act(async () => {})
     expect(mocks.findUpdate).not.toHaveBeenCalled()
   })
+
+  it('「更新を確認」で調べられなければ知らせ, 閉じられること', async () => {
+    mocks.findUpdate.mockRejectedValue(new Error('offline'))
+    const { rerender } = render(<UpdateNotice enabled={false} checkRequest={0} />)
+    rerender(<UpdateNotice enabled={false} checkRequest={1} />)
+    await act(async () => {})
+    expect(screen.getByRole('status').textContent).toContain('更新を確認できませんでした')
+    fireEvent.click(screen.getByText('閉じる'))
+    expect(screen.queryByRole('status')).toBeNull()
+  })
 })

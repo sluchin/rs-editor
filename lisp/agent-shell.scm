@@ -70,7 +70,8 @@ gemini-cli authenticates with `agent-shell-google-authentication'.")
 
 (define agent-shell-file-system-access #t
   "Non-nil means agents may read and write files through the editor.
-They read the unsaved text of buffers, and write only under the directory of their session.")
+They read the unsaved text of buffers.  They read and write only under the directory of their
+session; the symbol `read-anywhere' lets them read all the files.")
 
 (define agent-shell-show-busy-indicator #t
   "Non-nil means the mode line shows a moving indicator while the agent works.")
@@ -169,6 +170,15 @@ It is `wide', `circle', `wave', `dots-block', `dots-round' or a list of strings.
       (when state
         (agent-shell--save)
         (agent-shell--load state)))))
+
+(define (agent-shell--renamed old new)
+  "Keep the state of the shell buffer OLD, which is now called NEW."
+  (define (renamed name) (if (equal? name old) new name))
+  (set! agent-shell--buffer (renamed agent-shell--buffer))
+  (set! agent-shell--states
+        (map (lambda (state) (cons (renamed (car state)) (cdr state))) agent-shell--states))
+  (set! agent-shell--compose-shell (renamed agent-shell--compose-shell))
+  (set! agent-shell--view-shell (renamed agent-shell--view-shell)))
 
 (define (agent-shell--keeping thunk)
   "Call THUNK, which may read from the minibuffer, and load the same shell again."

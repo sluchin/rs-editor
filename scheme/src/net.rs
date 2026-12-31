@@ -94,7 +94,9 @@ fn curl(program: &str, url: &str, limit: &str) -> Result<Command, Error> {
     };
     let mut command = Command::new(program);
     command
+        // `--globoff`: URL の `[` と `{` を, 範囲や一覧とみなさない
         .args(["--silent", "--show-error", "--location", "--compressed"])
+        .arg("--globoff")
         .args(["--max-time", "30", "--max-filesize", limit])
         .args(["--proto", protocols, "--proto-redir", "=http,https"])
         .args(["--user-agent", "rseditor"]);

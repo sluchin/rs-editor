@@ -311,3 +311,28 @@ fn test_underline_and_background_are_turned_off() {
         ]
     );
 }
+
+#[test]
+fn test_overwriting_half_of_a_wide_character_blanks_the_other_half() {
+    for (data, shown) in [
+        ("あいう\x1b[1;1Ha", "a いう"),
+        ("あいう\x1b[1;2Hb", " bいう"),
+        ("あいう\x1b[1;2Hえ", " え う"),
+        // 消す, 詰める, 空ける
+        ("あいう\x1b[1;2H\x1b[X", "  いう"),
+        ("あいう\x1b[1;4H\x1b[1K", "    う"),
+        ("あいう\x1b[1;2H\x1b[P", " いう"),
+        ("あいう\x1b[1;1H\x1b[P", " いう"),
+        ("あいう\x1b[1;2H\x1b[@", "   いう"),
+    ] {
+        assert_eq!(text(data), shown, "{data:?}");
+    }
+    // 右の端から押し出されるか, 狭くして切れる文字
+    let mut term = Terminal::new(2, 4);
+    term.feed("あい\x1b[1;1H\x1b[@");
+    assert_eq!(term.screen().0.text, " あ");
+    let mut term = Terminal::new(2, 4);
+    term.feed("あい\r");
+    term.resize(2, 3);
+    assert_eq!(term.screen().0.text, "あ");
+}

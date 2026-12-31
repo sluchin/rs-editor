@@ -168,6 +168,30 @@ B is the second string."
 ARGUMENTS are passed to FUNCTION."
   (apply function arguments))
 
+;;; 入力を待つ間の仕事
+
+(define idle--errors '()
+  "The messages of the errors that `idle--call' has already shown.")
+
+(define (idle--call function)
+  "Call FUNCTION and return its value.
+If it fails, show each different error only once, because the work is repeated every second.
+Then return the number of messages shown."
+  (condition-case e
+      (function)
+    (error
+     (let ((text (error-message-string e)))
+       (cond ((member text idle--errors) 0)
+             (else
+              (set! idle--errors (cons text idle--errors))
+              (message "%s" text)
+              1))))))
+
+(define (idle-tick . functions)
+  "Call each of FUNCTIONS, which return the number of their changes, and return the sum.
+An error in one of them does not keep the others from running."
+  (apply + (map idle--call functions)))
+
 (define kill-emacs-hook '()
   "Hook run by `kill-emacs' before the editor exits.")
 

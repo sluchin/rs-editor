@@ -354,6 +354,7 @@ impl Editor {
         };
         self.current_buffer_mut().set_name(&new);
         self.processes.rename(&old, &new);
+        self.acp.rename(&old, &new);
         self.current = new.clone();
         self.created.iter_mut().for_each(rename);
         self.window_buffers.values_mut().for_each(rename);

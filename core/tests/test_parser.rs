@@ -220,7 +220,9 @@ fn dotted_pairs_behave_like_emacs() {
     for (code, expected) in [
         ("(cons 1 2)", "(1 . 2)"),
         ("(cons 1 (cons 2 3))", "(1 2 . 3)"),
-        ("(cons 1 #f)", "(1)"),
+        ("(cons 1 #f)", "(1 . #f)"),
+        ("(cdr '(1 . #f))", "#f"),
+        ("(append '(1) #f)", "(1)"),
         ("'(a . b)", "(a . b)"),
         ("'(a . (b c))", "(a b c)"),
         ("'(a . (b . c))", "(a b . c)"),

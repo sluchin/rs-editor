@@ -281,7 +281,8 @@ impl fmt::Debug for Lambda {
 }
 
 impl Value {
-    /// コンス (`cons`) を作ります. `tail` がリストか nil (`#f`) ならリスト, そうでなければドット対です.
+    /// コンス (`cons`) を作ります. `tail` がリストか nil ならリスト, そうでなければドット対です
+    /// (`#f` も, 値として残す).
     ///
     /// # Arguments
     ///
@@ -290,7 +291,7 @@ impl Value {
     pub fn cons(head: Value, tail: Value) -> Value {
         match tail {
             Value::List(items) => Value::List(items.cons(head)),
-            Value::Nil | Value::Boolean(false) => Value::List([head].into()),
+            Value::Nil => Value::List([head].into()),
             tail => Value::Pair(Arc::new(Pair {
                 car: head,
                 cdr: tail,

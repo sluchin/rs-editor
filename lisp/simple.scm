@@ -3349,7 +3349,18 @@ ARGS is optionally the command and the output buffer."
 
 ;;; Buffers
 
-(define simple--rename-buffer rename-buffer)
+(define simple--rename-buffer-op rename-buffer)
+
+(define (simple--rename-buffer newname unique)
+  "Rename the current buffer to NEWNAME (UNIQUE as `rename-buffer'), with the state kept by its name."
+  (let* ((old (buffer-name))
+         (new (simple--rename-buffer-op newname unique)))
+    ;; 読み込んでいないことがある (`uniquify' と同じ)
+    (when (fboundp 'eshell--renamed)
+      (eshell--renamed old new))
+    (when (fboundp 'agent-shell--renamed)
+      (agent-shell--renamed old new))
+    new))
 
 (define-command (rename-buffer . args)
   "Change current buffer's name to NEWNAME (a string).

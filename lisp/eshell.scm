@@ -25,6 +25,8 @@
 (define eshell--last-status '())
 (define eshell--last-argument '())
 (define eshell--output-starts '())
+;; 名前を変えても, 今の名前を返す手続き
+(define eshell--cells '())
 
 ;; `export` などで決めた変数の (名前 値) (値が #f なら消したもの) と, 別名の (名前 定義)
 (define eshell--variables '())
@@ -213,12 +215,48 @@ QUOTED is #t inside double quotes."
   (insert text)
   (marker-set (eshell--input-mark) (point-max)))
 
-;; CONTEXT は (出力先 位置引数 展開中の別名 バッファの名前). 出力先が #f なら eshell のバッファ
+;; CONTEXT は (出力先 位置引数 展開中の別名 バッファの名前を返す手続き エラーの受け手). 出力先が #f なら eshell のバッファ
 (define (eshell--context output arguments aliases name)
-  (list output arguments aliases name))
+  (list output arguments aliases (eshell--cell name) (lambda (thunk) (thunk))))
+
+(define (eshell--derive context output arguments aliases)
+  "Return CONTEXT with another OUTPUT, ARGUMENTS and ALIASES."
+  (append (list output arguments aliases) (cdr (cddr context))))
 
 (define (eshell--name context)
-  (list-ref context 3))
+  ((list-ref context 3)))
+
+(define (eshell--guarded context thunk)
+  "Call THUNK, and give its errors to the pipeline that CONTEXT belongs to.
+A command that waited for a program goes on from `shell-tick', outside the handlers it began in."
+  ((list-ref context 4) thunk))
+
+(define (eshell--cell name)
+  "Return a procedure that returns the name of the buffer NAME, also after it is renamed."
+  (or (eshell--get eshell--cells name)
+      (let ((cell (lambda new
+                    (when (pair? new) (set! name (car new)))
+                    name)))
+        (set! eshell--cells (eshell--put eshell--cells name cell))
+        cell)))
+
+(define (eshell--renamed old new)
+  "Keep the state of the Eshell buffer OLD, which is now called NEW."
+  (define (rename alist)
+    (let ((entry (assoc old alist)))
+      (if entry
+          (eshell--put (eshell--remove alist old) new (cadr entry))
+          alist)))
+  (let ((cell (eshell--get eshell--cells old)))
+    (when cell (cell new)))
+  (set! eshell--cells (rename eshell--cells))
+  (set! eshell--previous-directories (rename eshell--previous-directories))
+  (set! eshell--continuations (rename eshell--continuations))
+  (set! eshell--last-status (rename eshell--last-status))
+  (set! eshell--last-argument (rename eshell--last-argument))
+  (set! eshell--output-starts (rename eshell--output-starts))
+  (when (equal? eshell--recenter old)
+    (set! eshell--recenter new)))
 
 (define (eshell--write context text)
   "Write TEXT to the destination of CONTEXT: a procedure, or the Eshell buffer."
@@ -302,10 +340,10 @@ CONTEXT says where the command runs and writes."
         (else
          (let ((output ""))
            (eshell--line (cadr part)
-                         (eshell--context (lambda (text) (set! output (string-append output text)))
-                                          (cadr context)
-                                          (caddr context)
-                                          (eshell--name context))
+                         (eshell--derive context
+                                         (lambda (text) (set! output (string-append output text)))
+                                         (cadr context)
+                                         (caddr context))
                          (lambda ()
                            (let ((lines (split-string output "\n")))
                              ;; 最後の改行のあとの空の行は除く
@@ -415,13 +453,15 @@ CONTEXT says where the command runs and writes."
       '()))
 
 (define (eshell--tree base prefix)
-  "Return PREFIX and the prefixes of all the directories below it, relative to BASE."
+  "Return PREFIX and the prefixes of all the directories below it, relative to BASE.
+Symbolic links are not followed, because they may lead back to a directory above."
   (cons prefix
         (apply append '()
                (map (lambda (name)
-                      (let ((path (string-append prefix name "/")))
-                        (if (file-directory? (expand-file-name path base))
-                            (eshell--tree base path)
+                      (let ((path (string-append prefix name)))
+                        (if (and (file-directory? (expand-file-name path base))
+                                 (not (file-symlink-p (expand-file-name path base))))
+                            (eshell--tree base (string-append path "/"))
                             '())))
                     (eshell--entries (expand-file-name (if (equal? prefix "") "." prefix) base) "" #f)))))
 
@@ -509,7 +549,7 @@ CONTEXT says where the command runs and writes."
                             ((and (equal? connector "&&") failed) (next))
                             ((and (equal? connector "||") (not failed)) (next))
                             (else (eshell--pipeline (cadr item) context next)))))
-                  done)))
+                  (lambda () (eshell--guarded context done)))))
 
 (define (eshell--split-tokens tokens operators)
   "Split TOKENS at OPERATORS into a list of (OPERATOR-BEFORE TOKENS)."
@@ -632,25 +672,32 @@ CONTEXT says where the command runs and writes."
 (define (eshell--pipeline tokens context done)
   "Run the commands of TOKENS, connected by `|', then call DONE.
 CONTEXT says where the command runs and writes."
-  (let ((started #f))
+  (let ((finished #f))
+    (define (finish)
+      (set! finished #t)
+      (done))
     (define (fail e)
       (eshell--error context (eshell--message e))
-      (unless started
+      (unless finished
         (eshell--set-status context 1)
-        (done)))
-    (condition-case e
-        (eshell--map (map cadr (eshell--split-tokens tokens '("|")))
-                     (lambda (command next) (eshell--stage context command next))
-                     (lambda (stages)
-                       (set! started #t)
-                       (let ((arguments (caddr (car (reverse stages)))))
-                         (when (pair? arguments)
-                           (set! eshell--last-argument
-                                 (eshell--put eshell--last-argument (eshell--name context)
-                                              (car (reverse arguments))))))
-                       (unless (eshell--visual context stages done)
-                         (eshell--stages context stages #f done))))
-      (error (fail e)))))
+        (finish)))
+    (define (guard thunk)
+      (condition-case e
+          (thunk)
+        (error (fail e))))
+    (let ((context (list (car context) (cadr context) (caddr context) (list-ref context 3) guard)))
+      (guard
+       (lambda ()
+         (eshell--map (map cadr (eshell--split-tokens tokens '("|")))
+                      (lambda (command next) (eshell--stage context command next))
+                      (lambda (stages)
+                        (let ((arguments (caddr (car (reverse stages)))))
+                          (when (pair? arguments)
+                            (set! eshell--last-argument
+                                  (eshell--put eshell--last-argument (eshell--name context)
+                                               (car (reverse arguments))))))
+                        (unless (eshell--visual context stages finish)
+                          (eshell--stages context stages #f finish)))))))))
 
 (define (eshell--visual context stages done)
   "Run `man' or `diff' of two files in its own buffer, if STAGES is only that; else return #f.
@@ -697,11 +744,11 @@ CONTEXT says where the command runs and writes."
           ((equal? target "/dev/null") #f)
           (else
            (condition-case e
-               (let* ((file (expand-file-name target (eshell--current-directory)))
-                      (old (if (and (not (member operator '(">" "&>"))) (file-exists? file))
-                               (read-file-string file)
-                               "")))
-                 (write-file-string file (string-append old text)))
+               (let ((file (expand-file-name target (eshell--current-directory))))
+                 (if (member operator '(">" "&>"))
+                     (write-file-string file text)
+                     ;; 前の中身は読まない (UTF-8 でないファイルにも足せるように)
+                     (append-file-string file text)))
              (error (eshell--error context (eshell--message e))
                     (eshell--set-status context 1)))))))
 
@@ -723,8 +770,9 @@ DONE is called at the end."
                 (output ""))
            (eshell--internal
             (if collect
-                (eshell--context (lambda (text) (set! output (string-append output text)))
-                                 (cadr context) (caddr context) (eshell--name context))
+                (eshell--derive context
+                                (lambda (text) (set! output (string-append output text)))
+                                (cadr context) (caddr context))
                 context)
             stage
             (lambda ()
@@ -802,7 +850,10 @@ DONE is called at the end."
              (eshell--start (expand-file-name (eshell--directory))
                             (eshell--script context stages input-file output-file))
              (shell--set-mark (eshell--input-mark))
-             (set! eshell--continuations (eshell--put eshell--continuations name finish)))
+             (set! eshell--continuations
+                   (eshell--put eshell--continuations name
+                                (lambda (status)
+                                  (eshell--guarded context (lambda () (finish status)))))))
          (error (eshell--error context (eshell--message e))
                 (finish 1)))))))
 
@@ -855,8 +906,8 @@ CONTEXT says where the command runs and writes."
                             done))
              ((eq? kind 'alias)
               (eshell--line (eshell--get eshell--aliases name)
-                            (eshell--context (car context) arguments
-                                             (cons name (caddr context)) (eshell--name context))
+                            (eshell--derive context (car context) arguments
+                                            (cons name (caddr context)))
                             done))
              ((eq? kind 'control) (eshell--run-control context name (list-ref stage 5) done))
              ((eq? kind 'builtin)
@@ -1042,8 +1093,7 @@ DONE is called at the end."
                     (expand-file-name (car arguments) (eshell--current-directory))))
          (text (and file (file-exists? file) (read-file-string file))))
     (cond (text
-           (let ((inner (eshell--context (car context) (cdr arguments) (caddr context)
-                                         (eshell--name context))))
+           (let ((inner (eshell--derive context (car context) (cdr arguments) (caddr context))))
              (eshell--set-status context 0)
              (eshell--each (split-string text "\n")
                            (lambda (line next) (eshell--line line inner next))
@@ -1269,6 +1319,7 @@ EXITED means that it has finished, with the exit status STATUS."
     (goto-char (if (>= point start) (+ point (string-length output)) point))
     (when exited
       (let* ((name (buffer-name))
+             (cell (eshell--cell name))
              (continuation (eshell--get eshell--continuations name))
              (input (buffer-substring (marker-position mark) (point-max))))
         (set! eshell--continuations (eshell--remove eshell--continuations name))
@@ -1278,9 +1329,9 @@ EXITED means that it has finished, with the exit status STATUS."
         (when continuation
           (continuation (or status 0)))
         ;; 残りの行で, 別のバッファに移ったり, このバッファを消したりする
-        (eshell--in name (lambda ()
-                           (goto-char (point-max))
-                           (insert input)))))))
+        (eshell--in (cell) (lambda ()
+                             (goto-char (point-max))
+                             (insert input)))))))
 
 (define-command (eshell-send-input . args)
   "Run the input after the prompt, or send it to the running command.
@@ -1321,7 +1372,7 @@ ARGS is ignored."
            (unless (equal? (string-trim line) "")
              (eshell--add-history line))
            (eshell--line line context
-                         (lambda () (eshell--in name eshell--prompt)))))))
+                         (lambda () (eshell--in (eshell--name context) eshell--prompt)))))))
 
 (define-command (eshell-previous-input . args)
   "Replace the input with the previous line of the history.

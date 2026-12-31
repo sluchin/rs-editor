@@ -187,9 +187,20 @@ impl Grid {
         }
     }
 
+    /// 桁 `col` が幅の広い文字の途中なら, その文字を空白にする (片側だけを書き換えても, 残りの半分が残らないように).
+    fn split(&mut self, row: usize, col: usize) {
+        let line = &mut self.cells[row];
+        if line.get(col).is_some_and(|cell| cell.ch == WIDE) {
+            line[col - 1].ch = ' ';
+            line[col].ch = ' ';
+        }
+    }
+
     /// 行の `from` から `to` の前までを空にする.
     fn erase(&mut self, row: usize, from: usize, to: usize) {
         let to = to.min(self.cols);
+        self.split(row, from.min(to));
+        self.split(row, to);
         self.cells[row][from.min(to)..to].fill(BLANK);
     }
 
@@ -281,7 +292,13 @@ impl Grid {
     fn resize(&mut self, rows: usize, cols: usize) {
         let (rows, cols) = (rows.max(2), cols.max(2));
         let fit = |cells: &mut Vec<Vec<Cell>>| {
-            cells.iter_mut().for_each(|row| row.resize(cols, BLANK));
+            for row in cells.iter_mut() {
+                // 端で切れる幅の広い文字は, 空白にする
+                if row.get(cols).is_some_and(|cell| cell.ch == WIDE) {
+                    row[cols - 1].ch = ' ';
+                }
+                row.resize(cols, BLANK);
+            }
             cells.resize(rows, blank_row(cols));
         };
         // 低くするときは, カーソルが残るように, 上の行を流し出す
@@ -319,6 +336,8 @@ impl Perform for Grid {
         }
         let Cursor { row, col, .. } = self.cursor;
         let face = face(self.pen);
+        self.split(row, col);
+        self.split(row, col + width);
         self.cells[row][col] = Cell { ch: c, face };
         if width == 2 {
             self.cells[row][col + 1] = Cell { ch: WIDE, face };
@@ -378,11 +397,15 @@ impl Perform for Grid {
             },
             'X' => self.erase(row, col, col + n),
             'P' => {
+                self.split(row, col);
+                self.split(row, col + n);
                 let line = &mut self.cells[row];
                 line.drain(col..(col + n).min(line.len()));
                 line.resize(self.cols, BLANK);
             }
             '@' => {
+                self.split(row, col);
+                self.split(row, self.cols - n.min(self.cols - col));
                 let line = &mut self.cells[row];
                 for _ in 0..n.min(self.cols - col) {
                     line.insert(col, BLANK);

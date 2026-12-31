@@ -139,13 +139,16 @@ IGNORED is the exit status."
 (define (shell-tick)
   "Insert the pending output of the shells into their buffers.  Return the number of buffers changed."
   (let ((pending (shell--read)))
+    ;; 1 つのバッファで失敗しても, 読み終えたほかのバッファの出力は失わない
     (for-each (lambda (entry)
-                (with-current-buffer (car entry)
-                  (case (major-mode-name)
-                    ((eshell-mode) (apply eshell--insert-output (cddr entry)))
-                    ((term-mode) (apply term--insert-output (cddr entry)))
-                    ((compilation-mode) (apply compilation--insert-output (cddr entry)))
-                    (else (apply shell--insert-output (cdr entry))))))
+                (idle--call
+                 (lambda ()
+                   (with-current-buffer (car entry)
+                     (case (major-mode-name)
+                       ((eshell-mode) (apply eshell--insert-output (cddr entry)))
+                       ((term-mode) (apply term--insert-output (cddr entry)))
+                       ((compilation-mode) (apply compilation--insert-output (cddr entry)))
+                       (else (apply shell--insert-output (cdr entry))))))))
               pending)
     ;; ウィンドウの大きさが変わっていれば, 端末の大きさを合わせる
     (when (term--running-p) (term--fit))

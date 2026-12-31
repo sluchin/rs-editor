@@ -5,6 +5,7 @@ use std::path::Path;
 use std::sync::Mutex;
 
 use rseditor_core::scheme::builtins::parse_font;
+use rseditor_core::scheme::evaluator::Evaluator;
 use rseditor_core::scheme::host::Host;
 use rseditor_core::scheme::system::expand_file_name;
 use rseditor_core::scheme::value::Value;
@@ -1252,4 +1253,28 @@ fn test_slashed_turns_backslashes_into_slashes_only_on_windows() {
     // Unix では、バックスラッシュは名前の文字
     assert_eq!(slashed("a\\b".to_string(), false), "a\\b");
     assert_eq!(path_string(std::path::Path::new("/tmp/a")), "/tmp/a");
+}
+
+#[cfg(unix)]
+#[test]
+fn test_file_symlink_p_and_append_file_string() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = |name: &str| dir.path().join(name).to_str().unwrap().to_string();
+    std::os::unix::fs::symlink("a", path("link")).unwrap();
+    let evaluator = Evaluator::new();
+    let eval = |code: String| evaluator.eval(&code);
+    assert_eq!(
+        eval(format!("(file-symlink-p {:?})", path("link"))).unwrap(),
+        "\"a\""
+    );
+    assert_eq!(
+        eval(format!("(file-symlink-p {:?})", path("a"))).unwrap(),
+        "#f"
+    );
+    std::fs::write(path("a"), b"\xff").unwrap();
+    eval(format!("(append-file-string {:?} \"b\")", path("a"))).unwrap();
+    eval(format!("(append-file-string {:?} \"c\")", path("new/c"))).unwrap();
+    assert_eq!(std::fs::read(path("a")).unwrap(), b"\xffb");
+    assert_eq!(std::fs::read(path("new/c")).unwrap(), b"c");
+    assert!(eval(format!("(append-file-string {:?} \"b\")", dir.path())).is_err());
 }

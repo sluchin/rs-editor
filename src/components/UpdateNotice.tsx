@@ -32,6 +32,8 @@ export default function UpdateNotice({
   const [phase, setPhase] = useState<Phase>('idle')
   // 「更新を確認」で調べて, 新しいリリースが無かったか (一時的に知らせる)
   const [upToDate, setUpToDate] = useState(false)
+  // 「更新を確認」で調べられなかったか (ネットワークにつながらないなど)
+  const [checkFailed, setCheckFailed] = useState(false)
   const requested = useRef(checkRequest)
 
   useEffect(() => {
@@ -54,13 +56,17 @@ export default function UpdateNotice({
     if (checkRequest === requested.current) return
     requested.current = checkRequest
     setUpToDate(false)
+    setCheckFailed(false)
     getVersion()
       .then((version) => findUpdate(version, Date.now(), true))
       .then((found) => {
         setUpdate(found)
         setUpToDate(found === null)
       })
-      .catch((e) => log.debug('update check failed', e))
+      .catch((e) => {
+        log.debug('update check failed', e)
+        setCheckFailed(true)
+      })
   }, [checkRequest])
 
   const download = () => {
@@ -74,12 +80,18 @@ export default function UpdateNotice({
   }
 
   if (update === null) {
-    // 「更新を確認」で調べて, 新しいリリースが無かったときだけ, 一時的に知らせる
-    if (!upToDate) return null
+    // 「更新を確認」で調べて, 新しいリリースが無いか, 調べられなかったときだけ, 一時的に知らせる
+    if (!upToDate && !checkFailed) return null
     return (
       <div role="status" className="update-notice">
-        <span>{t('No updates found')}</span>
-        <button type="button" onClick={() => setUpToDate(false)}>
+        <span>{checkFailed ? t('Could not check for updates') : t('No updates found')}</span>
+        <button
+          type="button"
+          onClick={() => {
+            setUpToDate(false)
+            setCheckFailed(false)
+          }}
+        >
           {t('Close')}
         </button>
       </div>

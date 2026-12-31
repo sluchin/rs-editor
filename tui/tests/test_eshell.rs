@@ -382,3 +382,80 @@ fn test_eshell_shows_diff_and_man_in_their_own_buffers() {
     run(&mut fx, "man ls");
     assert_eq!(fx.app.eval("(buffer-name)").unwrap(), "\"*eshell*\"");
 }
+
+#[test]
+fn test_eshell_goes_on_after_an_error_behind_a_program() {
+    let (mut fx, _dir) = setup();
+    let error = "(wrong-type-argument listp 1)\n";
+    for line in [
+        "echo ${sleep 0.05} $(car 1)",
+        "echo ${echo a} $(car 1)",
+        "if {sleep 0.05} {echo $(car 1)}",
+        "while {sleep 0.05; echo $(car 1)} {echo b}",
+        "echo a | cat; echo ${sleep 0.05} $(car 1)",
+    ] {
+        assert!(run(&mut fx, line).ends_with(error), "{line}");
+        assert_eq!(run(&mut fx, "echo ok"), "ok\n", "{line}");
+    }
+    // 失敗の後の `||` は続ける
+    let output = run(&mut fx, "echo ${sleep 0.05} $(car 1) || echo next");
+    assert_eq!(output, format!("{error}next\n"));
+}
+
+#[test]
+fn test_eshell_prompts_again_after_the_buffer_is_renamed() {
+    let (mut fx, _dir) = setup();
+    type_text(&mut fx, "sleep 0.1; echo done");
+    fx.press("RET");
+    fx.app.eval("(rename-buffer \"renamed\")").unwrap();
+    wait(&fx, " $ ");
+    assert!(fx.text().contains("\ndone\n"), "{}", fx.text());
+    assert_eq!(run(&mut fx, "false"), "");
+    assert_eq!(run(&mut fx, "echo $?"), "1\n");
+    // 状態は, 新しい名前へ移る
+    fx.app.eval("(rename-buffer \"again\")").unwrap();
+    assert_eq!(run(&mut fx, "echo $_"), "1\n");
+    // `clear` の位置合わせは, 次のプロンプトまで残る
+    type_text(&mut fx, "clear; sleep 0.1");
+    fx.press("RET");
+    fx.app.eval("(rename-buffer \"cleared\")").unwrap();
+    assert_eq!(fx.app.eval("eshell--recenter").unwrap(), "\"cleared\"");
+    let start = std::time::Instant::now();
+    while fx.app.eval("eshell--recenter").unwrap() != "#f" {
+        assert!(start.elapsed().as_secs() < 10, "{}", fx.text());
+        std::thread::sleep(Duration::from_millis(20));
+        fx.app.eval("(shell-tick)").unwrap();
+    }
+}
+
+#[test]
+fn test_eshell_tree_does_not_follow_links_and_appends_bytes() {
+    let (mut fx, dir) = setup();
+    for name in ["l1", "l2"] {
+        std::os::unix::fs::symlink(".", dir.path().join(name)).unwrap();
+    }
+    std::fs::write(dir.path().join("sub/x"), "").unwrap();
+    assert_eq!(run(&mut fx, "echo **/x"), "sub/x\n");
+    // UTF-8 でないファイルにも足せる
+    let file = dir.path().join("bytes");
+    std::fs::write(&file, b"\xff\n").unwrap();
+    assert_eq!(run(&mut fx, "echo hi >> bytes"), "");
+    assert_eq!(std::fs::read(&file).unwrap(), b"\xff\nhi\n");
+}
+
+#[test]
+fn test_an_error_in_one_idle_task_does_not_stop_the_others() {
+    let (fx, _dir) = setup();
+    fx.app
+        .eval(
+            "(begin (define ran 0) (define (bad) (car 1)) (define (good) (set! ran (+ ran 1)) 2))",
+        )
+        .unwrap();
+    assert_eq!(fx.app.eval("(idle-tick bad good)").unwrap(), "3");
+    assert!(fx.app.message().contains("listp"), "{}", fx.app.message());
+    // 同じエラーは, 1 度だけ出す
+    fx.app.eval("(message \"other\")").unwrap();
+    assert_eq!(fx.app.eval("(idle-tick bad good)").unwrap(), "2");
+    assert_eq!(fx.app.message(), "other");
+    assert_eq!(fx.app.eval("ran").unwrap(), "2");
+}

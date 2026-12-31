@@ -12,7 +12,8 @@ use crate::editor::{Editor, WindowConfiguration};
 use crate::highlight::TokenKind;
 use crate::mode::ModeInfo;
 use crate::view::{
-    keep_point_visible, place_top, scroll_amount, scrolled_top, window_rows, Display, ScreenRow,
+    keep_point_visible, place_top, scroll_amount, scrolled_top, wheeled_top, window_rows, Display,
+    Pane, ScreenRow, Top,
 };
 use crate::window::FULL;
 
@@ -276,11 +277,32 @@ struct Screens {
     /// 本文の桁の数.
     widths: HashMap<WindowKey, usize>,
     /// 一番上の行.
-    tops: HashMap<WindowKey, usize>,
+    tops: HashMap<WindowKey, Top>,
     /// 前に作った見えている行と, 横にずらした桁 (押した所の位置を求めるため).
     shown: HashMap<WindowKey, (Vec<ScreenRow>, usize)>,
     /// 出し方の設定 (`truncate-lines` と `selective-display`).
     display: Display,
+}
+
+impl Screens {
+    /// ウィンドウの一番上の行 (知らなければ, 本文の始め).
+    fn top(&self, key: &WindowKey) -> Top {
+        self.tops.get(key).copied().unwrap_or_default()
+    }
+
+    /// ウィンドウの大きさと, バッファ `buffer` の出し方.
+    fn pane(&self, editor: &Editor, key: &WindowKey, buffer: &Buffer) -> Pane {
+        let display = self.display.for_window(editor, buffer);
+        Pane {
+            rows: self.heights.get(key).copied().unwrap_or(20),
+            width: if display.truncate_lines {
+                usize::MAX / 2
+            } else {
+                self.widths.get(key).copied().unwrap_or(80).max(1)
+            },
+            display,
+        }
+    }
 }
 
 /// 描く内容を作るもの (フレームごとに, 前に本文の全体を送ったバッファを覚える).
@@ -308,7 +330,7 @@ impl FrameBuilder {
     /// ウィンドウの一番上の行 (前に描いたとき. 知らなければ 0).
     pub fn top_line(&self, frame: &str, window: usize) -> usize {
         let key = (frame.to_string(), window);
-        self.screens.tops.get(&key).copied().unwrap_or(0)
+        self.screens.top(&key).line
     }
 
     /// 選んでいるウィンドウで, カーソルの行を, 上から `row` 行目 (負なら下から. `None` は真ん中) にします (`recenter`).
@@ -323,23 +345,24 @@ impl FrameBuilder {
         .min(height - 1);
         let buffer = editor.current_buffer();
         let line = buffer.line_of_position(buffer.point());
-        self.screens.tops.insert(key, line.saturating_sub(row));
+        self.screens
+            .tops
+            .insert(key, Top::line(line.saturating_sub(row)));
     }
 
     /// ウィンドウ `window` を, `lines` 行スクロールします (正なら下の行へ). カーソルが見えなくなれば,
     /// 見えている行に動かします (Emacs のホイールと同じ).
     pub fn scroll(&mut self, editor: &mut Editor, window: usize, lines: i64) {
         let key = (editor.selected_frame(), window);
-        let height = self.screens.heights.get(&key).copied().unwrap_or(20).max(1);
         let Some(name) = editor.window_buffer(window).map(str::to_string) else {
             return;
         };
-        let buffer = editor.get_buffer_mut(&name).expect("window buffer");
-        let top = self.screens.tops.get(&key).copied().unwrap_or(0);
-        let last = buffer.line_count().saturating_sub(1);
-        let top = top.saturating_add_signed(lines as isize).min(last);
+        let buffer = editor.get_buffer(&name).expect("window buffer");
+        let pane = self.screens.pane(editor, &key, buffer);
+        let top = wheeled_top(buffer, self.screens.top(&key), &pane, lines);
         self.screens.tops.insert(key, top);
-        keep_point_visible(buffer, top, height);
+        let buffer = editor.get_buffer_mut(&name).expect("window buffer");
+        keep_point_visible(buffer, top, &pane);
     }
 
     /// 選んでいるウィンドウを, `scroll-up` (`down` なら `scroll-down`) の引数 `arg` の分だけスクロールします.
@@ -355,23 +378,14 @@ impl FrameBuilder {
         down: bool,
     ) -> Result<(), String> {
         let key = (editor.selected_frame(), editor.selected_window());
-        let height = self.screens.heights.get(&key).copied().unwrap_or(20).max(1);
-        let display = self
-            .screens
-            .display
-            .for_window(editor, editor.current_buffer());
-        let width = if display.truncate_lines {
-            usize::MAX / 2
-        } else {
-            self.screens.widths.get(&key).copied().unwrap_or(80).max(1)
-        };
-        let top = self.screens.tops.get(&key).copied().unwrap_or(0);
+        let pane = self.screens.pane(editor, &key, editor.current_buffer());
         let buffer = editor.current_buffer_mut();
         // まだ描いていなければ, 描くときと同じに, カーソルの行が見えるように直してから動かす
-        let top = place_top(buffer, top, height, width, display, true);
-        let top = scrolled_top(buffer, top, height, scroll_amount(arg, height, down))?;
+        let top = place_top(buffer, self.screens.top(&key), &pane, true);
+        let lines = scroll_amount(arg, pane.rows.max(1), down);
+        let top = scrolled_top(buffer, top, &pane, lines)?;
         self.screens.tops.insert(key, top);
-        keep_point_visible(buffer, top, height);
+        keep_point_visible(buffer, top, &pane);
         Ok(())
     }
 
@@ -607,35 +621,26 @@ fn screen_rows(
 ) -> ShownRows {
     let key = (view.name.clone(), id);
     let buffer = editor.get_buffer(name).expect("window buffer");
-    let text_rows = screens.heights.get(&key).copied().unwrap_or(20);
     let cols = screens.widths.get(&key).copied().unwrap_or(80).max(1);
-    let display = screens.display.for_window(editor, buffer);
+    let pane = screens.pane(editor, &key, buffer);
     // 切る設定なら, 行は折り返さず, 横にずらした桁 (`window-hscroll`) から出す
-    let (wrap_width, left) = if display.truncate_lines {
-        (usize::MAX / 2, editor.window_hscroll(id))
+    let left = if pane.display.truncate_lines {
+        editor.window_hscroll(id)
     } else {
-        (cols, 0)
+        0
     };
     // 選んでいる窓と, shell と端末の出力は, カーソルを追いかける
     let follow = id == view.windows.selected || crate::view::follows_output(buffer);
-    let top = screens.tops.get(&key).copied().unwrap_or(0);
-    let top = place_top(buffer, top, text_rows, wrap_width, display, follow);
+    let top = place_top(buffer, screens.top(&key), &pane, follow);
     screens.tops.insert(key.clone(), top);
-    let last = (top + text_rows).min(buffer.line_count());
+    let last = (top.line + pane.rows).min(buffer.line_count());
     buffer.show_range(
         &view.name,
         id,
-        buffer.line_start_position(top),
+        buffer.line_start_position(top.line),
         buffer.line_start_position(last),
     );
-    let shown = window_rows(
-        buffer,
-        &editor.misspellings(buffer),
-        top,
-        text_rows,
-        wrap_width,
-        display,
-    );
+    let shown = window_rows(buffer, &editor.misspellings(buffer), top, &pane);
     let marks = RowMarks::new(editor, buffer, id == view.windows.selected);
     let rows = shown
         .rows
@@ -651,7 +656,7 @@ fn screen_rows(
         (row, chars)
     });
     screens.shown.insert(key, (shown.rows, left));
-    (rows, cursor, top)
+    (rows, cursor, top.line)
 }
 
 /// 同じ値が続く範囲 (始め, 終わり, 値).

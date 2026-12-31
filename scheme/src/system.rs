@@ -5,6 +5,7 @@
 use crate::error::Error;
 use std::collections::HashMap;
 use std::hash::{BuildHasher, Hasher};
+use std::io::Write;
 use std::path::{Component, Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -58,7 +59,9 @@ pub fn register(registry: &mut Registry) {
         "file-exists?" => sys_file_exists_and_file_directory,
         "file-directory?" => sys_file_exists_and_file_directory,
         "read-file-string" => sys_read_file_string,
+        "file-symlink-p" => sys_file_symlink_p,
         "write-file-string" => sys_write_file_string,
+        "append-file-string" => sys_write_file_string,
         "make-directory" => sys_make_directory,
         "directory-listing" => sys_directory_listing,
         "make-temp-file" => sys_make_temp_file,
@@ -199,6 +202,28 @@ fn sys_file_exists_and_file_directory(
     })
 }
 
+/// `(file-symlink-p PATH)`: シンボリックリンクなら, 指す先の名前を, そうでなければ `#f` を返します.
+///
+/// # Arguments
+///
+/// * `machine` - 評価.
+/// * `name` - 手続きの名前.
+/// * `args` - 引数.
+///
+/// # Returns
+///
+/// 結果, または失敗の内容.
+fn sys_file_symlink_p(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
+    fixed::<1>(name, args).and_then(|args| {
+        let path = expand_args(machine, name, &args)?;
+        Ok(
+            std::fs::read_link(path).map_or(Value::Boolean(false), |target| {
+                Value::String(path_string(&target))
+            }),
+        )
+    })
+}
+
 /// `(read-file-string PATH)`: ファイルの中身を文字列で返します.
 ///
 /// # Arguments
@@ -246,8 +271,17 @@ fn sys_write_file_string(
             std::fs::create_dir_all(dir)
                 .map_err(|e| Error::from(format!("{}: {}", dir.display(), e)))?;
         }
-        write_atomic(&path, text.as_bytes())
-            .map_err(|e| Error::from(format!("{}: {}", path.display(), e)))?;
+        let written = if name == "append-file-string" {
+            // 前の中身は読まない (UTF-8 でないファイルにも足せるように)
+            std::fs::OpenOptions::new()
+                .append(true)
+                .create(true)
+                .open(&path)
+                .and_then(|mut file| file.write_all(text.as_bytes()))
+        } else {
+            write_atomic(&path, text.as_bytes())
+        };
+        written.map_err(|e| Error::from(format!("{}: {}", path.display(), e)))?;
         Ok(Value::Nil)
     })
 }

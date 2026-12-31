@@ -147,6 +147,8 @@ pub struct Options {
     pub auth: String,
     /// `fs/read_text_file` と `fs/write_text_file` を受けるか.
     pub files: bool,
+    /// `fs/read_text_file` で, セッションのディレクトリの外も読ませるか.
+    pub read_anywhere: bool,
     /// `session/new` の `_meta` (JSON. 空なら, 送らない).
     pub meta: String,
 }
@@ -578,7 +580,8 @@ impl Protocol {
     fn file_request(&mut self, id: Json, method: &str, params: &Json) {
         let read = method == "fs/read_text_file";
         let path = field(params, "path");
-        if !self.how.files || (!read && !inside(&self.directory, &path)) {
+        let anywhere = read && self.how.read_anywhere;
+        if !self.how.files || (!anywhere && !inside(&self.directory, &path)) {
             let (code, message) = if self.how.files {
                 (-32603, format!("Not inside the session directory: {path}"))
             } else {
@@ -1232,6 +1235,13 @@ impl AcpState {
             self.clients.remove(key);
         }
         events
+    }
+
+    /// バッファの名前を変えたときに, エージェントも付け替えます.
+    pub fn rename(&mut self, old: &str, new: &str) {
+        if let Some(client) = self.clients.remove(old) {
+            self.clients.insert(new.to_string(), client);
+        }
     }
 
     /// `key` のエージェントを終了させます.

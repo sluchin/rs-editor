@@ -424,53 +424,156 @@ pub fn follows_output(buffer: &Buffer) -> bool {
     ["Shell", "EShell", "Term"].contains(&buffer.mode_info().name.as_str())
 }
 
+/// 窓の一番上に出す, 画面の行.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Top {
+    /// バッファの行 (隠れた改行でつながった行の, 始めの行).
+    pub line: usize,
+    /// その行の, 折り返した何行目から出すか (0 から).
+    pub row: usize,
+}
+
+impl Top {
+    /// 行 `line` の始め.
+    pub fn line(line: usize) -> Self {
+        Top { line, row: 0 }
+    }
+}
+
+/// 窓の, 本文の大きさと出し方.
+#[derive(Debug, Clone, Copy)]
+pub struct Pane {
+    /// 本文の行の数.
+    pub rows: usize,
+    /// 折り返す幅 (切る設定なら, とても大きな数).
+    pub width: usize,
+    /// 出し方の設定.
+    pub display: Display,
+}
+
+impl Pane {
+    /// 行 `line` から始まる行を折り返した, 画面の行の数 (出さない行は 0).
+    fn count(&self, buffer: &Buffer, line: usize) -> usize {
+        rows_for(&visual_line(buffer, line).text, self.width, self.display).len()
+    }
+
+    /// 一番上の行を, 今の本文と幅に合わせる (絞り込んでいれば, 見える範囲の最初の行から).
+    fn normalize(&self, buffer: &Buffer, top: Top) -> Top {
+        let line = visual_start(buffer, top.line.max(buffer.first_line()));
+        if line != top.line || top.row == 0 {
+            return Top::line(line);
+        }
+        let row = top.row.min(self.count(buffer, line).saturating_sub(1));
+        Top { line, row }
+    }
+
+    /// 一番上の行を, 画面の `lines` 行だけ動かす (正なら後ろへ). 本文の始めと終わりで止まる.
+    fn step(&self, buffer: &Buffer, top: Top, lines: i64) -> Top {
+        let Top { mut line, mut row } = self.normalize(buffer, top);
+        let mut left = lines.unsigned_abs() as usize;
+        if lines > 0 {
+            let last = visual_start(buffer, buffer.line_of_position(buffer.zv()));
+            loop {
+                let count = self.count(buffer, line);
+                if row + left < count {
+                    return Top {
+                        line,
+                        row: row + left,
+                    };
+                }
+                if line >= last {
+                    return Top {
+                        line: last,
+                        row: count.saturating_sub(1),
+                    };
+                }
+                left -= count - row;
+                (line, row) = (visual_line(buffer, line).next, 0);
+            }
+        }
+        while left > row {
+            if line <= buffer.first_line() {
+                return Top::line(line);
+            }
+            left -= row;
+            line = visual_start(buffer, line - 1);
+            row = self.count(buffer, line);
+        }
+        Top {
+            line,
+            row: row - left,
+        }
+    }
+
+    /// 一番上の行 `top` から本文の終わりまでが, 窓に収まるか.
+    fn shows_end(&self, buffer: &Buffer, top: Top) -> bool {
+        let last = buffer.line_of_position(buffer.zv());
+        let (mut line, mut shown) = (top.line, 0);
+        while line <= last && shown <= self.rows + top.row {
+            let visual = visual_line(buffer, line);
+            shown += rows_for(&visual.text, self.width, self.display).len();
+            line = visual.next;
+        }
+        shown <= self.rows + top.row
+    }
+}
+
+/// カーソルのある, 画面の行.
+fn point_row(buffer: &Buffer, pane: &Pane) -> Top {
+    let line = visual_start(buffer, buffer.line_of_position(buffer.point()));
+    let visual = visual_line(buffer, line);
+    let (row, _) = cursor_cell(&visual, pane.width, pane.display.word_wrap);
+    // 幅ちょうどで終わる行の終わりでは, `cursor_cell` は無い行を指すので, 最後の行にする
+    let last = pane.count(buffer, line).saturating_sub(1);
+    Top {
+        line,
+        row: row.min(last),
+    }
+}
+
 /// 窓の一番上の行を決めます. 絞り込んでいれば, 見える範囲の最初の行から. `follow` なら, カーソルの行が見えるように直す.
 ///
 /// # Arguments
 ///
 /// * `buffer` - バッファ.
 /// * `top` - 前の一番上の行.
-/// * `text_rows` - 窓の, 本文の行の数.
-/// * `wrap_width` - 折り返す幅 (切る設定なら, とても大きな数).
-/// * `display` - 出し方の設定.
+/// * `pane` - 窓の大きさと出し方.
 /// * `follow` - カーソルを追いかけるか (選んでいる窓と, shell と端末の出力).
 ///
 /// # Returns
 ///
-/// 一番上の行 (画面の行の, 始めの行).
-pub fn place_top(
-    buffer: &Buffer,
-    top: usize,
-    text_rows: usize,
-    wrap_width: usize,
-    display: Display,
-    follow: bool,
-) -> usize {
-    let top = top.max(buffer.first_line());
+/// 一番上の行.
+pub fn place_top(buffer: &Buffer, top: Top, pane: &Pane, follow: bool) -> Top {
+    let top = pane.normalize(buffer, top);
     if !follow {
-        return visual_start(buffer, top);
+        return top;
     }
-    let point_line = buffer.line_of_position(buffer.point());
-    // カーソルのある画面の行 (隠れた改行でつながった行は, 1 行)
-    let point_start = visual_start(buffer, point_line);
-    let point_visual = visual_line(buffer, point_start);
-    // カーソルの行が見えるように, 一番上の行を直す
-    let mut top = visual_start(buffer, top.min(point_start));
-    let (in_line, _) = cursor_cell(&point_visual, wrap_width, display.word_wrap);
-    let fits = |top: usize| -> bool {
-        let mut above = 0;
-        let mut line = top;
-        while line < point_start {
-            let visual = visual_line(buffer, line);
-            above += rows_for(&visual.text, wrap_width, display).len();
-            line = visual.next;
-        }
-        above + in_line < text_rows
+    let point = point_row(buffer, pane);
+    // 窓より高い行では, カーソルのある画面の行が一番下に来るまで, 行の途中から出す
+    let row = (point.row + 1).saturating_sub(pane.rows.max(1));
+    let mut placed = Top {
+        line: point.line,
+        row,
     };
-    while top < point_start && !fits(top) {
-        top = visual_line(buffer, top).next;
+    if point.line == top.line {
+        let visible = row <= top.row && top.row <= point.row;
+        return if visible { top } else { placed };
     }
-    top
+    if row > 0 || point.line < top.line {
+        return placed;
+    }
+    // カーソルの行から前へ, 窓に収まるだけさかのぼる (前の一番上の行に届けば, 動かさない)
+    let mut above = point.row;
+    while placed.line > top.line {
+        let line = visual_start(buffer, placed.line - 1);
+        let hidden = if line == top.line { top.row } else { 0 };
+        above += pane.count(buffer, line).saturating_sub(hidden);
+        if above >= pane.rows {
+            break;
+        }
+        placed = Top { line, row: hidden };
+    }
+    placed
 }
 
 /// 窓の見えている行を作ります.
@@ -480,24 +583,25 @@ pub fn place_top(
 /// * `buffer` - バッファ.
 /// * `misspellings` - 綴りの誤りの語の範囲 (文字の位置. 下線を引く).
 /// * `top` - 一番上の行 ([`place_top`]).
-/// * `text_rows` - 窓の, 本文の行の数.
-/// * `wrap_width` - 折り返す幅 (切る設定なら, とても大きな数).
-/// * `display` - 出し方の設定.
+/// * `pane` - 窓の大きさと出し方.
 pub fn window_rows(
     buffer: &Buffer,
     misspellings: &[(usize, usize)],
-    top: usize,
-    text_rows: usize,
-    wrap_width: usize,
-    display: Display,
+    top: Top,
+    pane: &Pane,
 ) -> WindowRows {
+    let Pane {
+        rows: text_rows,
+        width: wrap_width,
+        display,
+    } = *pane;
     let point_start = visual_start(buffer, buffer.line_of_position(buffer.point()));
     let word = display.word_wrap;
     let (in_cursor_row, cursor_col) =
         cursor_cell(&visual_line(buffer, point_start), wrap_width, word);
     let mut rows = Vec::new();
     let mut cursor = None;
-    let mut line = top;
+    let mut line = top.line;
     while rows.len() < text_rows && line < buffer.line_count() {
         let visual = visual_line(buffer, line);
         let text = &visual.text;
@@ -531,7 +635,8 @@ pub fn window_rows(
             Vec::new()
         };
         let count = cell_rows.len();
-        for (i, cells) in cell_rows.into_iter().enumerate() {
+        let above = if line == top.line { top.row } else { 0 };
+        for (i, cells) in cell_rows.into_iter().enumerate().skip(above) {
             if rows.len() >= text_rows {
                 break;
             }
@@ -608,36 +713,42 @@ pub fn scroll_amount(arg: Option<&crate::scheme::value::Value>, height: usize, d
     }
 }
 
-/// 窓の一番上の行 `top` を, `lines` 行動かした行を返します (`scroll-up` と `scroll-down`).
+/// 窓の一番上の行 `top` を, 画面の `lines` 行だけ動かします (`scroll-up` と `scroll-down`).
 ///
 /// # Errors
 ///
 /// 後ろへ動かすのに, 本文の終わりがもう見えていれば `End of buffer`. 前へ動かすのに, 一番上の行が
 /// 見える範囲の始めなら `Beginning of buffer` (Emacs と同じ).
-pub fn scrolled_top(
-    buffer: &Buffer,
-    top: usize,
-    height: usize,
-    lines: i64,
-) -> Result<usize, String> {
-    let last = buffer.line_of_position(buffer.zv());
-    if lines > 0 && top + height > last {
+pub fn scrolled_top(buffer: &Buffer, top: Top, pane: &Pane, lines: i64) -> Result<Top, String> {
+    if lines > 0 && pane.shows_end(buffer, top) {
         return Err("End of buffer".to_string());
     }
-    if lines < 0 && top <= buffer.first_line() {
+    if lines < 0 && top <= Top::line(buffer.first_line()) {
         return Err("Beginning of buffer".to_string());
     }
-    Ok(top
-        .saturating_add_signed(lines as isize)
-        .clamp(buffer.first_line(), last))
+    Ok(pane.step(buffer, top, lines))
 }
 
-/// カーソルが, 一番上の行が `top` で `height` 行の窓の外なら, 見えている一番上か一番下の行の始めへ動かします.
-pub fn keep_point_visible(buffer: &mut Buffer, top: usize, height: usize) {
-    let line = buffer.line_of_position(buffer.point());
-    if line < top {
-        buffer.set_point(buffer.line_start_position(top));
-    } else if line >= top + height.max(1) {
-        buffer.set_point(buffer.line_start_position(top + height.max(1) - 1));
-    }
+/// ホイールで, 窓の一番上の行 `top` を, 画面の `lines` 行だけ動かします (本文の始めと終わりで止まる).
+pub fn wheeled_top(buffer: &Buffer, top: Top, pane: &Pane, lines: i64) -> Top {
+    pane.step(buffer, top, lines)
+}
+
+/// カーソルが窓の外なら, 見えている一番上か一番下の, 画面の行の始めへ動かします.
+pub fn keep_point_visible(buffer: &mut Buffer, top: Top, pane: &Pane) {
+    let point = point_row(buffer, pane);
+    let bottom = pane.step(buffer, top, pane.rows.max(1) as i64 - 1);
+    let row = if point < top {
+        top
+    } else if point > bottom {
+        bottom
+    } else {
+        return;
+    };
+    let visual = visual_line(buffer, row.line);
+    let starts = wrap_starts(&visual.text, pane.width, pane.display.word_wrap);
+    let start = row.row.checked_sub(1).map_or(0, |i| starts[i]);
+    // 位置の無い文字 (`...` など) から始まる行では, 次の本文の文字
+    let position = visual.positions[start..].iter().flatten().next();
+    buffer.set_point(position.copied().unwrap_or(visual.end));
 }

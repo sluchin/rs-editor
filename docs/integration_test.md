@@ -129,6 +129,9 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-358 | `M-x eshell` | `for i in a b {echo $i} \| tr a-z A-Z` RET、`false \|\| echo no` RET、`ls > #<buffer out>` RET、`C-x b out` RET | `A` と `B`、`no` が出る。`out` のバッファに一覧がある |
 | IT-359 | `M-x eshell` | `cat` のあとにファイル名の先頭を打って TAB、RET、`!!` RET、`M-r` で `cat` RET | 名前が補完される。同じ行がもう一度実行される。入力に `cat` の行が入る |
 | IT-360 | `M-x eshell` | `alias ll 'ls -l $*'` RET、エディタを起動し直して `M-x eshell`、`ll` RET、`clear` RET、`C-c M-o` | 別名と履歴が残る。`clear` でプロンプトがウィンドウの上に来て、`C-c M-o` で前の出力が消える |
+| IT-397 | `M-x eshell` | `echo ${sleep 1} $(car 1)` RET、続けて `echo ok` RET | エラーが出た後にプロンプトが出る。`ok` が出る |
+| IT-398 | `M-x eshell` | `sleep 5; echo done` RET と打ち、終わる前に `M-x` `rename-buffer` RET `sh2` RET | `sh2` のバッファに `done` とプロンプトが出る。続けてコマンドを実行できる |
+| IT-399 | `ln -s . ~/work/code/loop` と `printf '\377\n' > ~/work/bytes` を実行し、`M-x eshell` | `cd ~/work/code` RET、`echo **/*.rs` RET、`echo hi >> ~/work/bytes` RET | `color.rs` だけが出る (リンクはたどらない)。`xxd ~/work/bytes` が `ff0a 6869 0a` になる |
 | IT-361 | `M-x term` RET RET | `ls --color` RET、`vim` でファイルを開いて書き換え、`:wq`、`less` で長いファイルを見て `q` | `*terminal*` の下のモード行は `(Term)`。色が付く。`vim` と `less` はウィンドウいっぱいに出て、矢印キーで動き、終わると元の画面に戻る |
 | IT-362 | `M-x term` | `sleep 100` RET、`C-c C-c`、`C-c 2`、`stty size` RET、ウィンドウの幅を変えて `stty size` RET | 割り込まれてプロンプトが出る。2 つに分かれる。端末の行数と桁数がウィンドウに合う |
 | IT-363 | `M-x term` | `C-c C-j`、`echo abc` RET、`M-p`、`C-c C-k`、日本語を IME で入力して RET、`exit` RET | line mode で行を編集して送れる。char mode で日本語がそのまま送られる。`Process terminal finished` と出る |
@@ -168,9 +171,12 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-379 | `claude-agent-acp` にログインしている。`.git` のあるプロジェクトのファイルを開いている | `M-x agent-shell` を実行し、`help` を送る。指示を 1 つ送り、作業中に `M-RET` で指示を足す。`M-x agent-shell-show-usage` を実行する | 一覧が出る。作業中はモード行に印が動く。足した指示が記録に出る。利用枠と戻る時刻が出る |
 | IT-380 | `gemini` にログインしている | `M-x agent-shell-google-start-gemini` を実行し、ファイルを 1 つ読んで新しいファイルを作るように指示する。許可の枠で `v` を押してから `y` を押す。シェルを `C-x k` で閉じる | `Gemini>` のシェルが開く。差分が色付きで出る。ファイルが作られる。`pgrep -f "gemini --acp"` に何も残らない |
 | IT-381 | Claude のシェルを 2 つ開いている (`M-x agent-shell-new-shell`) | 両方に指示を送る | それぞれのシェルに、自分の返事だけが出る |
+| IT-401 | エージェントのシェルで指示を送り、返事の途中 | `M-x` `rename-buffer` RET `agent2` RET。返事が済んだら、もう 1 つ指示を送る | `agent2` に返事の続きが出る。エージェントは止まらず、次の指示にも返事がある |
+| IT-402 | `gemini` にログインしている。プロジェクトのディレクトリで `M-x agent-shell-google-start-gemini` | プロジェクトの外のファイルをエディタを通して読むように指示する。`(set! agent-shell-file-system-access 'read-anywhere)` を評価し、シェルを開き直して同じ指示を送る | 初めは読み取りが断られる。`read-anywhere` では読める。外への書き込みは、どちらでも断られる |
 | IT-382 | エージェントのシェルで返事がある | 入力で `/` と `@` の後に `TAB` を押す。`M-x agent-shell-viewport` で `p`、`n`、`r`、`q` を押す | コマンドとファイルが補完できる。やり取りが 1 つずつ出て、返事を書ける |
 | IT-383 | 画面の下のターミナルで `claude` を起動している | ファイルで複数の行のリージョンを選び、`M-x agent-terminal-send-dwim`、続けて `M-x agent-terminal-send-file` を実行する | ファイル名、行番号、内容が、送信されずに `claude` の入力に入る。ターミナルにフォーカスが移る |
 | IT-393 | `M-x term` で `claude` を起動している (`rseditor -nw` でも) | 別のバッファで `M-x agent-terminal-send-dwim`。`*terminal*` を閉じて `rseditor -nw` でもう一度実行する | `Sent to *terminal*` と出て、送信されずに `claude` の入力に入る。閉じた後の端末版では `Start the agent with M-x term first` と出る |
+| IT-400 | `M-x term` RET RET | `printf 'あいう\ra\n'` RET | `a いう` と出る (幅の広い文字の半分は残らない) |
 | IT-384 | 制御文字を含むファイルを開いている (`C-q C-a` で入れる) | 画面のアプリとターミナル版で表示する | `^A` が、`escape-glyph` の色で出る |
 | IT-385 | `rseditor` を開き、`claude mcp add rseditor -- rseditor --mcp` を実行している | `M-x mcp-server-start` のあと、`claude` で「`a.txt` の 2 行目を開いて」と頼む | エディタが `a.txt` を開き、2 行目に移る |
 | IT-386 | 上の続き | エディタで範囲を選び、`claude` で「選んでいる範囲を説明して」と頼む | 選んでいる文、ファイル、行が伝わる |
@@ -289,6 +295,9 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-144 | `.org` のファイルを開いた (`(require 'org)` を初期設定に書く) | 見出しで `TAB` | 見出しの下が閉じ、もう一度で開く。見出しの色が付く |
 | IT-145 | 読み取り専用のバッファ (`*Messages*`) | `C-k` | `Buffer is read-only: #<buffer *Messages*>` と出て、消えない |
 | IT-392 | `.scm` のファイルで、コメントの行を含む複数の行のリージョンを選んだ | `M-x comment-region`。もう一度選んで `M-x uncomment-region` を 2 回 | 全ての行に `;;` が付く (コメントの行にも重ねる)。外すたびに 1 段ずつ消える |
+| IT-394 | `seq 1 10000 > ~/work/lines.txt` で作ったファイルを開いた | `M->`、`M-<` | 待たずに、末尾と先頭に移る |
+| IT-395 | 画面より長い 1 行のファイル (`python3 -c "print('0123456789' * 500)" > ~/work/long.txt`) を開いた | `C-v` を繰り返し、`M-v` で戻る。マウスのホイールでも動かす | 行の途中の画面の行から表示され、飛ばさずに進んで戻る。カーソルは見えている画面の行にある |
+| IT-396 | `*scratch*` | `M-:` `(cons 'a #f)` RET、`M-x` `paredit-newline` を `(+ 1 2)` の後ろで実行する | `(a . #f)` と出る。式の次の行に `3` が出る |
 
 ### 4.14 ファイル
 
@@ -385,6 +394,7 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | --- | --- | --- | --- |
 | IT-290 | 最新のリリースより古い版で、ネットワークにつながる | 起動する | 新しい版の知らせが出る。「リリースのページを開く」でブラウザーが開く。「閉じる」を押すと、同じ版は次の起動でも知らせない |
 | IT-291 | 同上 | 「≡」のメニューの「更新の通知」のチェックを外して、起動し直す | 知らせが出ない |
+| IT-403 | ネットワークを切る | 「≡」のメニューの「更新を確認」を選ぶ | 「更新を確認できませんでした」と出る。「閉じる」で消える |
 | IT-318 | `deb` で入れた、最新のリリースより古い署名付きの版 | 知らせの「更新する」を押し、終わったら `C-x C-c` | 「終了するときに入れ替えます」と出る。終了のときに管理者のパスワードを聞き、次の起動で新しい版になる |
 | IT-319 | 同上。保存していないバッファがある | 「更新する」を押し、`C-x C-c` で終了をやめる | 入れ替えは起きず、編集中の本文が残る |
 
@@ -491,6 +501,7 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-365 | IT-364 の続き | 画像の途中が一番上になるまで 1 行ずつスクロールし、戻す | 画像が行と一緒に動き、下の部分が正しく出る |
 | IT-366 | 同上 | `TAB` で欄を移り、入力欄で `RET` を押して `abc` を `xyz` に直して RET、チェックボックスで `RET`、メニューで `RET` `two` RET、`Go` で `RET` | 欄の表示が `xyz`、`[X]`、`[two]` に変わる。送ると `result` が出る。サーバーの記録に `q=xyz&c=on&s=two` が出る |
 | IT-367 | 同上 | `l`、`M-x` `eww` で同じページを `rseditor -nw` でも開く | 前のページに、入力した値が残っている。端末では、画像の代わりに `pic` が出る |
+| IT-404 | `~/work/web/` に `a[1].txt` (中身は `brackets`) を置き、サーバーを動かした | `M-x` `eww` RET `http://localhost:8000/a[1].txt` RET | `brackets` が出る |
 | IT-368 | 起動直後 | `M-x` `calc` RET、`'` `2 m + 30 cm` RET、`u s`、`'` `1 in` RET、`u c` `cm` RET | `2.3 m` と `2.54 cm` が出る |
 | IT-369 | 同上 | `'` `x^3` RET、`a d` `x` RET、`'` `(x + 1)^2` RET、`a x`、`t d` | `3 x^2` と `x^2 + 2 x + 1` が出る。`t d` で横のウィンドウに計算した値が並ぶ |
 | IT-370 | 同上 | `m f`、`1` RET `3` RET `/` | `1:3` が出る |

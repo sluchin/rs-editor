@@ -501,7 +501,7 @@ ARGS is ignored."
   "Start a new indented line.
 ARGS is ignored."
   (cond ((paredit--on) (newline-and-indent-op indent-tabs-mode))
-        ((equal? (major-mode-name) "lisp-interaction-mode") (eval-print-last-sexp))
+        ((eq? (major-mode-name) 'lisp-interaction-mode) (eval-print-last-sexp))
         (else (newline)))
   #f)
 

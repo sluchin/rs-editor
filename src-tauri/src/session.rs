@@ -826,7 +826,7 @@ impl<F: Front> Session<F> {
     /// 最後のコミットから変わった行の印 (`diff-hl-mode`) も付け直し, `flyspell-mode` の新しい語を確かめます. どれかが変わったら描きます.
     pub fn auto_revert(&mut self) {
         let reverted = self.commands.eval(
-            "(+ (auto-revert-tick) (diff-hl-tick) (flyspell-tick) (server-tick) (mcp-server-tick) (shell-tick) (agent-shell-tick))",
+            "(idle-tick auto-revert-tick diff-hl-tick flyspell-tick server-tick mcp-server-tick shell-tick agent-shell-tick)",
         );
         if reverted.is_ok_and(|count| count != "0") {
             self.host().ui().send_frame();

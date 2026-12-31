@@ -27,6 +27,7 @@ const JA: Catalog = {
   'Notify about updates': '更新の通知',
   'Check for updates': '更新を確認',
   'No updates found': '新しい版はありません',
+  'Could not check for updates': '更新を確認できませんでした',
   'Set as project root': 'プロジェクトルートに設定',
   'Parent directory': '1 つ上のディレクトリ',
   'No terminal: open it and start the agent first':

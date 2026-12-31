@@ -20,7 +20,7 @@ pub use rseditor_core::command_loop::{printable, read_key_name};
 use rseditor_core::keymap::{buffer_keymap, lookup_in, Keymap, Lookup};
 use rseditor_core::line_edit::{line_edit, Edited, Line, LineState};
 use rseditor_core::sync::LockExt;
-use rseditor_core::view::{keep_point_visible, place_top, scroll_amount, scrolled_top};
+use rseditor_core::view::{keep_point_visible, place_top, scroll_amount, scrolled_top, Pane, Top};
 
 /// 画面とその状態.
 pub struct UiState {
@@ -29,7 +29,7 @@ pub struct UiState {
     /// エコー領域の文字.
     pub message: String,
     /// ウィンドウごとの, 画面の一番上の行.
-    pub tops: BTreeMap<usize, usize>,
+    pub tops: BTreeMap<usize, Top>,
     /// 終わるか (`kill-emacs`).
     pub quit: bool,
     /// 画面の出し方の設定.
@@ -625,8 +625,7 @@ impl Host for UiHost {
                 let top = state
                     .tops
                     .get(&editor.selected_window())
-                    .copied()
-                    .unwrap_or(0);
+                    .map_or(0, |top| top.line);
                 // 行の番号は, 窓の一番上の行から. 負の数は一番下の行から数える
                 let row = match args.first() {
                     Some(Value::Number(n)) if *n >= 0.0 => *n as usize,
@@ -654,14 +653,19 @@ impl Host for UiHost {
                     body_width(&editor, &state).max(1)
                 };
                 let window = editor.selected_window();
-                let top = state.tops.get(&window).copied().unwrap_or(0);
+                let top = state.tops.get(&window).copied().unwrap_or_default();
                 let lines = scroll_amount(args.first(), height, op == "scroll-down");
                 let buffer = editor.current_buffer_mut();
                 // まだ描いていなければ, 描くときと同じに, カーソルの行が見えるように直してから動かす
-                let top = place_top(buffer, top, height, width, display, true);
-                let top = scrolled_top(buffer, top, height, lines)?;
+                let pane = Pane {
+                    rows: height,
+                    width,
+                    display,
+                };
+                let top = place_top(buffer, top, &pane, true);
+                let top = scrolled_top(buffer, top, &pane, lines)?;
                 state.tops.insert(window, top);
-                keep_point_visible(buffer, top, height);
+                keep_point_visible(buffer, top, &pane);
                 Ok(Value::Nil)
             }
             "recenter" => {
@@ -679,9 +683,10 @@ impl Host for UiHost {
                 let line = editor
                     .current_buffer()
                     .line_of_position(editor.current_buffer().point());
-                state
-                    .tops
-                    .insert(editor.selected_window(), line.saturating_sub(row));
+                state.tops.insert(
+                    editor.selected_window(),
+                    Top::line(line.saturating_sub(row)),
+                );
                 Ok(Value::Nil)
             }
             "frame--suspend" => {

@@ -547,6 +547,10 @@ fn bi_append(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Val
     if result.is_empty() {
         return Ok(last.clone());
     }
+    // `#f` は, Emacs の nil と同じく, 空のリストとして足す
+    if matches!(last, Value::Boolean(false)) {
+        return Ok(Value::List(result.into()));
+    }
     Ok(result
         .into_iter()
         .rfold(last.clone(), |tail, head| Value::cons(head, tail)))

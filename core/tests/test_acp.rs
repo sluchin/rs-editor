@@ -972,6 +972,7 @@ fn options(auth: &str, files: bool, meta: &str) -> Options {
     Options {
         auth: auth.to_string(),
         files,
+        read_anywhere: false,
         meta: meta.to_string(),
     }
 }
@@ -1142,14 +1143,14 @@ fn test_file_requests() {
     request(
         &mut protocol,
         "fs/read_text_file",
-        json!({"path": "/etc/hosts", "line": 2, "limit": 3}),
+        json!({"path": file, "line": 2, "limit": 3}),
     );
     let Some(Event::ReadFile(token, path, line, limit)) = events(&mut protocol).pop() else {
         panic!("no read request");
     };
     assert_eq!(
         (path.as_str(), line, limit),
-        ("/etc/hosts", Some(2), Some(3))
+        (file.as_str(), Some(2), Some(3))
     );
     protocol.respond_file(token, Ok("x".to_string())).unwrap();
     assert_eq!(sent(&mut protocol)[0]["result"]["content"], "x");
@@ -1180,7 +1181,22 @@ fn test_file_requests() {
         .unwrap();
     assert_eq!(sent(&mut protocol)[0]["error"]["code"], -32002);
 
-    // ディレクトリの外には書けない
+    // ディレクトリの外は読めない (`read_anywhere` なら読める). 書くことは, いつもできない
+    let outside = json!({"path": "/etc/hosts", "line": 2, "limit": 3});
+    request(&mut protocol, "fs/read_text_file", outside.clone());
+    assert!(events(&mut protocol).is_empty());
+    assert_eq!(sent(&mut protocol)[0]["error"]["code"], -32603);
+    let how = Options {
+        read_anywhere: true,
+        ..options("", true, "")
+    };
+    let mut protocol = Protocol::with_options(work, "", how);
+    sent(&mut protocol);
+    request(&mut protocol, "fs/read_text_file", outside);
+    assert!(matches!(
+        events(&mut protocol).pop(),
+        Some(Event::ReadFile(..))
+    ));
     request(
         &mut protocol,
         "fs/write_text_file",
@@ -1616,4 +1632,29 @@ fn test_send_to_the_agent_in_a_terminal() {
         shown.contains("^[[200~") && shown.contains("a.txt:1"),
         "{shown}"
     );
+}
+
+#[cfg(unix)]
+#[test]
+fn test_renaming_the_shell_keeps_the_agent() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut commands = full(dir.path());
+    eval(
+        &mut commands,
+        "(set! agent-shell-file-system-access 'read-anywhere)",
+    );
+    eval(&mut commands, "(agent-shell)");
+    tick_until_eval(&mut commands, "agent-shell--ready");
+    eval(&mut commands, "(rename-buffer \"renamed\")");
+    eval(&mut commands, "(agent-shell-tick)");
+    assert_eq!(eval(&mut commands, "(acp--running-p)"), "#t");
+    // 新しい名前のバッファで, 続けて使える
+    submit(&mut commands, "wait", "RET");
+    tick_until_eval(&mut commands, "(acp--busy-p)");
+    // ほかのバッファの名前を変えても, 変わらない
+    eval(
+        &mut commands,
+        "(with-current-buffer (get-buffer-create \"other\") (rename-buffer \"another\"))",
+    );
+    assert_eq!(eval(&mut commands, "agent-shell--buffer"), "\"renamed\"");
 }
