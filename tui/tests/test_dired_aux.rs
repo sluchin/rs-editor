@@ -96,12 +96,16 @@ fn test_links_are_made_and_marked() {
         std::fs::read_link(dir.join("rel")).unwrap(),
         Path::new("b.txt")
     );
-    // 作った行に, H, S, Y の印が付く
+    // 作った行に印が付く. Emacs と同じく, symlink は Y, 相対パスの link は S
     let text = fx.text();
-    assert!(
-        text.contains("H -rw") && text.contains("S lrw") && text.contains("Y lrw"),
-        "{text}"
-    );
+    assert!(text.contains("H -rw"), "{text}");
+    for (mark, name) in [("Y lrw", " sym -> "), ("S lrw", " rel -> ")] {
+        assert!(
+            text.lines()
+                .any(|line| line.contains(mark) && line.contains(name)),
+            "{mark} {name}: {text}"
+        );
+    }
     // 失敗は, エラー (すでにある名前)
     fx.app.eval("(dired-goto-file \"a.txt\")").unwrap();
     feed_line(&fx, "hard");

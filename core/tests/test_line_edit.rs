@@ -149,3 +149,28 @@ fn test_prefix_argument() {
     assert_eq!(line_edit("x", &Line::default(), &mut ring), None);
     assert_eq!(line_edit("5", &Line::default(), &mut ring), None);
 }
+
+#[test]
+fn test_substitute_file_name_drops_what_is_before_a_new_root() {
+    use rseditor_core::line_edit::substitute_file_name;
+    for (input, expected) in [
+        ("~/work", "~/work"),
+        ("~/~/work", "~/work"),
+        ("/home/a//etc/hosts", "/etc/hosts"),
+        ("src/~/x", "~/x"),
+        ("", ""),
+    ] {
+        assert_eq!(substitute_file_name(input), expected, "{input}");
+    }
+}
+
+#[test]
+fn test_completions_code_quotes_the_candidates() {
+    use rseditor_core::line_edit::{completions_code, COMPLETIONS_HIDE};
+    assert_eq!(completions_code(&[], None, 80), COMPLETIONS_HIDE);
+    let items = ["a\"b".to_string(), "c\\d\ne".to_string()];
+    assert_eq!(
+        completions_code(&items, Some(1), 40),
+        "(if (fboundp 'completion--list-show) (completion--list-show '(\"a\\\"b\" \"c\\\\d\\ne\") 1 40))"
+    );
+}

@@ -116,7 +116,13 @@ impl<U: Host> Host for EditorHost<U> {
         eval: &dyn Fn(&str) -> Result<String, Error>,
     ) -> Result<Value, Error> {
         // 問いは、画面が受け持つ (エディタは、受け持たない)
-        self.ui.call_waiting(op, args, eval)
+        let value = self.ui.call_waiting(op, args, eval)?;
+        Ok(match value {
+            Value::String(input) if op == "read-file-name" => {
+                Value::String(crate::line_edit::substitute_file_name(&input).to_string())
+            }
+            value => value,
+        })
     }
 
     fn call(&self, op: &str, args: Vec<Value>) -> Result<Value, Error> {
@@ -2346,6 +2352,7 @@ impl<U: Host> EditorHost<U> {
                 .to_string(),
             ),
             "major-mode-name" => Value::Symbol(b.major_mode()),
+            "mode-name" => Value::String(b.mode_line_name()),
             // Emacs の `default-directory`: dired なら, そのディレクトリ. ファイルを訪れていれば, そのディレクトリ. 無ければ #f
             // Emacs の `buffer-display-time`: 最後にウィンドウに出した時刻 (エポックからの秒. 無ければ #f)
             "buffer-display-time-internal" => b

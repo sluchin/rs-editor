@@ -166,7 +166,9 @@ impl NcursesScreen {
                 10 | 13 => "RET".to_string(),
                 27 => "ESC".to_string(),
                 32 => "SPC".to_string(),
-                127 | 8 => "DEL".to_string(),
+                127 => "DEL".to_string(),
+                // Emacs の端末と同じく, `^H` は `C-h` (ヘルプ)
+                8 => "C-h".to_string(),
                 1..=26 => format!("C-{}", (code as u8 + 96) as char),
                 28 => "C-\\".to_string(),
                 29 => "C-]".to_string(),
@@ -304,6 +306,25 @@ impl Screen for NcursesScreen {
                 timeout(25);
                 let next = get_wch();
                 timeout(-1);
+                // terminfo に無い修飾キー (tmux の中の `C-<right>` など) は, 列を自分で読む
+                if let Some(WchResult::Char(intro @ (0x4f | 0x5b))) = next {
+                    let mut sequence = String::new();
+                    timeout(25);
+                    while let Some(WchResult::Char(c)) = get_wch() {
+                        sequence.extend(char::from_u32(c));
+                        if !matches!(c, 0x30..=0x39 | 0x3b) {
+                            break;
+                        }
+                    }
+                    timeout(-1);
+                    if sequence.is_empty() {
+                        return Some(format!("M-{}", intro as u8 as char));
+                    }
+                    match decode_sequence(&sequence) {
+                        Some(key) => return Some(key),
+                        None => continue,
+                    }
+                }
                 return match next.and_then(Self::describe) {
                     // Meta と Control を重ねたキーは, Emacs の書き方 (`C-M-x`) にする
                     Some(next) if !next.is_empty() => Some(match next.strip_prefix("C-") {
@@ -316,4 +337,36 @@ impl Screen for NcursesScreen {
             return Some(key);
         }
     }
+}
+
+/// `ESC [` か `ESC O` に続く文字の列 (xterm の機能キー. `1;5C` など) を, Emacs の書き方にします.
+///
+/// # Returns
+///
+/// キー. 知らない列なら `None`.
+pub fn decode_sequence(sequence: &str) -> Option<String> {
+    let mut chars = sequence.chars();
+    let last = chars.next_back()?;
+    let mut numbers = chars.as_str().split(';').map(|n| n.parse::<u32>().ok());
+    let number = numbers.next().flatten();
+    // 修飾キーは, 1 に Shift (1), Meta (2), Control (4) を足した数
+    let modifiers = numbers.next().flatten().unwrap_or(1).checked_sub(1)?;
+    let name = match (last, number) {
+        ('A', _) => "up",
+        ('B', _) => "down",
+        ('C', _) => "right",
+        ('D', _) => "left",
+        ('H', _) | ('~', Some(1 | 7)) => "home",
+        ('F', _) | ('~', Some(4 | 8)) => "end",
+        ('~', Some(3)) => "delete",
+        ('~', Some(5)) => "prior",
+        ('~', Some(6)) => "next",
+        _ => return None,
+    };
+    let prefix: String = [(4, "C-"), (2, "M-"), (1, "S-")]
+        .iter()
+        .filter(|(bit, _)| modifiers & bit != 0)
+        .map(|(_, text)| *text)
+        .collect();
+    Some(format!("{prefix}<{name}>"))
 }

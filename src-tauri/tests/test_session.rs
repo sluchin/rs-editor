@@ -119,6 +119,10 @@ fn test_startup_buffers() {
     assert_eq!(editor.current_buffer().text(), SCRATCH_TEXT);
     assert!(!editor.current_buffer().modified());
     assert!(editor.get_buffer(MESSAGES_BUFFER).unwrap().read_only());
+    assert_eq!(
+        editor.current_buffer().major_mode(),
+        "lisp-interaction-mode"
+    );
 }
 
 #[test]
@@ -1592,4 +1596,15 @@ fn test_frame_marks_the_current_isearch_match() {
     // やめると, 消える
     session.eval("(set-current-match #f)").unwrap();
     assert!(faces(&front).is_empty());
+}
+
+#[test]
+fn test_command_errors_are_logged_but_key_echoes_are_not() {
+    let (mut session, _) = setup();
+    key(&mut session, "C-x C-g");
+    key(&mut session, "<f2>");
+    let log = session
+        .eval("(with-current-buffer \"*Messages*\" (buffer-string))")
+        .unwrap();
+    assert_eq!(log, "\"Quit\\n<f2> is undefined\\n\"");
 }

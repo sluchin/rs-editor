@@ -22112,6 +22112,11 @@ msgid "Return the absolute directory of the current buffer."
 msgstr "今のバッファのディレクトリを絶対パスで返す."
 
 #: lisp/vc.scm
+msgctxt "function:vc--abbreviate"
+msgid "Return DIRECTORY with the home directory written as ~."
+msgstr "DIRECTORY の, ホームのディレクトリを ~ にして返します."
+
+#: lisp/vc.scm
 msgctxt "function:vc--root"
 msgid "Return the root of the Git repository of DIRECTORY, ending with a slash, or #f."
 msgstr "DIRECTORY の Git リポジトリの根 (末尾はスラッシュ) を返す. 無ければ #f."
@@ -22418,10 +22423,12 @@ msgstr "ポイントの行の (STATE FILE) を返す. 無ければエラー."
 msgctxt "function:vc-dir"
 msgid ""
 "Show the status of the files of the repository of DIRECTORY in *vc-dir*.\n"
+"Interactively, read the directory in the minibuffer.\n"
 "ARGS is optionally the directory."
 msgstr ""
-"DIRECTORY のリポジトリのファイルの状態を *vc-dir* に出す.\n"
-"ARGS は, 省略できる, ディレクトリ."
+"DIRECTORY のリポジトリのファイルの状態を *vc-dir* に出します.\n"
+"対話的に呼ぶと, ディレクトリをミニバッファで読みます.\n"
+"ARGS には, ディレクトリを指定できます."
 
 #: lisp/vc.scm
 msgctxt "function:vc-dir-root"
@@ -24836,6 +24843,10 @@ msgid "Difference copied"
 msgstr "差分を写しました"
 
 #: lisp/ediff.scm
+msgid "Quit this Ediff session? "
+msgstr "この Ediff を終えますか? "
+
+#: lisp/ediff.scm
 msgid "%s differences"
 msgstr "%s 個の差分"
 
@@ -27086,6 +27097,10 @@ msgstr "版 (既定は HEAD): "
 #: lisp/vc.scm
 msgid "Ignoring %s"
 msgstr "%s を無視します"
+
+#: lisp/vc.scm
+msgid "VC status for directory: "
+msgstr "版管理の状態を出すディレクトリ: "
 
 #: lisp/view.scm
 msgid "View file: "
@@ -29370,6 +29385,17 @@ msgstr ""
 "`*Messages*' のログの文字列を返す.\n"
 "\n"
 "(message-log)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:mode-name"
+msgid ""
+"Return the name of the major mode of the current buffer, as the mode line shows it.\n"
+"\n"
+"(mode-name)"
+msgstr ""
+"今のバッファのメジャーモードの名前を, モードラインに出す形で返します.\n"
+"\n"
+"(mode-name)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:modulo"

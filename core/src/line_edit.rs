@@ -255,3 +255,52 @@ pub fn line_edit(key: &str, line: &Line, kill_ring: &mut KillRing) -> Option<Edi
         killed,
     })
 }
+
+/// 補完の候補のウィンドウを閉じる Lisp (Lisp の側が読み込まれていない評価器では, 何もしない).
+pub const COMPLETIONS_HIDE: &str = "(if (fboundp 'completion--list-hide) (completion--list-hide))";
+
+/// 文字列を, Lisp の文字列の書き方にします.
+pub fn lisp_string(text: &str) -> String {
+    let mut out = String::from("\"");
+    for c in text.chars() {
+        match c {
+            '\\' => out.push_str("\\\\"),
+            '"' => out.push_str("\\\""),
+            '\n' => out.push_str("\\n"),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// 補完の候補を `*Completions*` に出す (空なら閉じる) Lisp.
+///
+/// # Arguments
+///
+/// * `items` - 候補.
+/// * `selected` - 選んでいる候補の位置.
+/// * `width` - ウィンドウの幅 (文字の数).
+pub fn completions_code(items: &[String], selected: Option<usize>, width: usize) -> String {
+    if items.is_empty() {
+        return COMPLETIONS_HIDE.to_string();
+    }
+    let list: Vec<String> = items.iter().map(|item| lisp_string(item)).collect();
+    let selected = selected.map_or(-1, |n| n as i64);
+    format!(
+        "(if (fboundp 'completion--list-show) (completion--list-show '({}) {selected} {width}))",
+        list.join(" ")
+    )
+}
+
+/// ファイル名の入力の, `//` と `/~` より前を捨てます (Emacs の `substitute-in-file-name` と同じ.
+/// 既定のディレクトリの後ろに `~/` や `/` から打ち始めたとき).
+pub fn substitute_file_name(input: &str) -> &str {
+    let mut start = 0;
+    for (i, pair) in input.as_bytes().windows(2).enumerate() {
+        if pair == b"//" || pair == b"/~" {
+            start = i + 1;
+        }
+    }
+    &input[start..]
+}

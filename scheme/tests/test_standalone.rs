@@ -57,3 +57,12 @@ fn test_a_host_answers_the_editor_operations() {
     assert_eq!(evaluator.eval("c").unwrap(), "42");
     assert!(evaluator.load_files(&[("d.scm", "(")], &Point).is_err());
 }
+
+#[test]
+fn test_cons_on_the_empty_list_makes_a_list() {
+    use rseditor_scheme::value::Value;
+    assert_eq!(
+        Value::cons(Value::Boolean(false), Value::Nil),
+        Value::List([Value::Boolean(false)].into())
+    );
+}

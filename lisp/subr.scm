@@ -123,7 +123,10 @@ TYPE is a symbol or a list of symbols that says what the warning is about.
 MESSAGE is the text.  The optional LEVEL (a symbol: debug, warning or error) is warning by default;
 a debug warning is only added to the buffer, the other levels also show it in another window.
 REST is optionally the severity level."
-  (let ((level (if (pair? rest) (car rest) 'warning))
+  (let ((level (case (if (pair? rest) (car rest) 'warning)
+                 ((error :error emergency :emergency) 'error)
+                 ((debug :debug) 'debug)
+                 (else 'warning)))
         (kind (if (pair? type) (car type) type)))
     (with-current-buffer (get-buffer-create "*Warnings*")
       (goto-char (point-max))

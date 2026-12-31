@@ -41,7 +41,7 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 
 | 番号 | 事前の状態 | 操作 | 期待する結果 |
 | --- | --- | --- | --- |
-| IT-001 | 初期設定ファイルが正しい | アプリを `--no-splash` を付けて起動する (以降の項目も同じ) | `*scratch*` が出る。モードラインは `-:--- *scratch* [1/2]` で、`Lisp Interaction` と出る |
+| IT-001 | 初期設定ファイルが正しい | アプリを `--no-splash` を付けて起動する (以降の項目も同じ) | `*scratch*` が出る。モードラインは `-:--- *scratch* [1/2]` で、`Lisp Interaction` と出る (端末版は `[1/2]` を出さない) |
 | IT-002 | 同上 | `C-x C-b` | 一覧に `*scratch*` と `*Messages*` が出る |
 | IT-003 | 初期設定ファイルに、存在しないファイルの `load` を書く | アプリを起動する | 画面下に `Error:` が出る。`C-x b` `*Warnings*` RET で、`Error (initialization): An error occurred while loading the init file: …` が出る |
 | IT-004 | `~/.rseditor` が無い | アプリを起動する | エラーなく起動する。`*Warnings*` のバッファは作られない (`C-x C-b` の一覧に無い) |
@@ -75,11 +75,11 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 
 | 番号 | 事前の状態 | 操作 | 期待する結果 |
 | --- | --- | --- | --- |
-| IT-030 | 起動直後 | `M-x` `bogus` RET、`C-x b` `*Messages*` RET | `Undefined command: bogus` が 1 行ある。モードラインは `-:%%- *Messages*` |
+| IT-030 | 起動直後 | `M-:` `(message "bogus")` RET、`M-x` `bogus` RET、`C-g`、`C-x b` `*Messages*` RET | `M-x` は `[No match]` を出してミニバッファに残り、`C-g` でやめる。`*Messages*` に `bogus` の行と `Quit` の行がある。モードラインは `-:%%- *Messages*` |
 | IT-031 | IT-030 の後 | 文字を打つ | 入らない (読み取り専用) |
-| IT-032 | `C-x 3` で窓を分け、右の窓に `*Messages*` を出し、左の窓に戻る | `M-x` `bogus2` RET | 右の窓の `*Messages*` に、すぐ `Undefined command: bogus2` が足される |
+| IT-032 | `C-x 3` で窓を分け、右の窓に `*Messages*` を出し、左の窓に戻る | `M-:` `(message "bogus2")` RET | 右の窓の `*Messages*` に、すぐ `bogus2` の行が足される |
 | IT-033 | `a.txt` を開いて変更した | `C-x C-s` | 画面下に `Wrote …`。`*Messages*` にも同じ行が足される |
-| IT-034 | `*Messages*` を `C-x k` で消した | `M-x` `bogus` RET | `*Messages*` が作り直され、その行だけがある |
+| IT-034 | `*Messages*` を `C-x k` で消した | `M-:` `(message "bogus3")` RET | `*Messages*` が作り直され、`bogus3` の行がある |
 | IT-035 | 起動直後 | `M-:` `(display-warning 'test "hello" 'error)` RET | 別の窓に `*Warnings*` が出て、`Error (test): hello` がある。`C-x o` で移れる |
 | IT-036 | IT-035 の後 | `M-:` `(display-warning 'test "quiet" 'debug)` RET | 窓は増えず、`*Warnings*` に `Debug (test): quiet` が足される |
 | IT-037 | 起動直後 | `C-h e` | 別の窓に `*Messages*` が出る |
@@ -143,7 +143,7 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-185 | `/usr/local/share/rseditor/site-lisp/site-start.scm` に `(define site-loaded 1)` を置く | `rseditor` と、`rseditor --no-site-file` と、`rseditor -Q` を、それぞれ起動して、`M-: site-loaded` | 引数なしでは `1` と出る。`--no-site-file` と `-Q` では、未定義のエラーになる |
 | IT-186 | ほかの利用者のホームに `.rseditor` がある | `rseditor --user その利用者` | その利用者の初期設定ファイルを読む (`user-init-file` で確かめる) |
 | IT-187 | `M-x` に `kill` と入力して Tab を押し、候補の一覧を出す | `M-<down>` を 2 回、`M-<up>`、`RET` | 選んだ候補が反転して出る。`RET` で、その候補が入力に入り、一覧が消える (確定はしない)。もう一度 `RET` で実行する |
-| IT-188 | `M-x` に `f-f` と入力して Tab を押す | 結果を見る | `find-file` に補完される。複数に当たる入力 (`f-c` など) は、入力のまま一覧を出す |
+| IT-188 | `M-x` に `f-f` と入力して Tab を押す | 結果を見る | `find-file` に補完される。複数に当たる入力 (`k-r` など) は、入力のまま一覧を出す |
 | IT-189 | `LANG=ja_JP.UTF-8` で起動し、`C-h f` に `find-file` を入力する | `*Help*` で `e` を 2 回押す | 初めは訳した説明が出る。1 回目で元の英語の説明に、2 回目で訳した説明に戻り、エコー領域に知らせが出る |
 | IT-190 | `*scratch*` で `M-x paredit-mode` を入れ、`(` `a` `SPC` `b` と打つ | `)` を打つ。`C-b` を 2 回押して、`M-s` | `(` で `()` が入り、`)` で閉じ括弧の後ろへ動く。`M-s` でリストの括弧が取れ、中身が残る。`DEL` は、空の `()` なら対ごと、中身があれば括弧を越えるだけ |
 | IT-191 | 見出し (`#` から `###`)、強調、`` `code` ``、リンク、リストを書いた `.md` のファイルを開く | `C-c C-n`、`C-c C-f`、`C-c C-u`、`C-c C--` | モードラインに Markdown と出る。見出しが色と太字で出る (レベルごとに色が違う)。キーで見出しの間を動き、`C-c C--` で `#` が 1 つ減る |
@@ -192,10 +192,10 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 
 | 番号 | 事前の状態 | 操作 | 期待する結果 |
 | --- | --- | --- | --- |
-| IT-060 | `~/work/src/main.rs` がある | `M-x` `grep` RET | `In directory:` と聞く。既定は `~/` |
+| IT-060 | `~/work/src/main.rs` がある | `M-x` `grep` RET、パターンに `fn` RET | `Run grep (regexp):` に続けて `In directory:` と聞く。既定は `~/` |
 | IT-061 | IT-060 の続き | `~/w` と打って Tab | `~/work/` に補完される (`~/` で始まる名前の補完) |
 | IT-062 | IT-061 の続き | `~/work/s` Tab | `~/work/s` から `~/work/sub/`、`~/work/src/` の候補になる |
-| IT-063 | IT-060 の続き | `~/work/src/` RET、パターンに `fn` RET | `*grep*` が出て、`main.rs:1:fn main() {}` と `main.rs:2:fn helper() {}` が出る |
+| IT-063 | IT-062 の続き | `~/work/src/` RET | `*grep*` が出て、`main.rs:1:fn main() {}` と `main.rs:2:fn helper() {}` が出る |
 | IT-064 | IT-063 の後 | `*grep*` で 1 行目に移って RET | `main.rs` が開き、1 行目にカーソルがある |
 | IT-065 | IT-063 の後 | `M-g n`、`M-g p` | 次と前の一致へ移る。最後の次は `Moved past last grep hit`、最初の前は `Moved back before first grep hit` と出る |
 | IT-066 | 一致が無いパターンで `grep` | 実行 | `*grep*` に `no matches` が出る |
@@ -226,7 +226,7 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-085 | `a.txt` を開いている | `M-x` `dired-jump` RET | `a.txt` のあるディレクトリの dired が開く |
 | IT-220 | `~/work` の dired で、`a.txt` の行 | `M` `600` RET、`M-x` `revert-buffer` RET | `a.txt` の行の権限が `-rw-------` になる |
 | IT-221 | 同上 | `T` `202601011200` RET | `a.txt` の日付が `Jan  1 12:00` (または `2026`) に変わる |
-| IT-222 | 同上 | `S` `~/work/ln` RET (`S` は大文字) | `ln -> ...a.txt` の行が足され、行の左に `S` の印が付く。`H` は、同じ中身の別の名前 (ハードリンク) を、`Y` は、相対パスのリンクを作る |
+| IT-222 | 同上 | `S` `~/work/ln` RET (`S` は大文字) | `ln -> ...a.txt` の行が足され、行の左に `Y` の印が付く。`H` は、同じ中身の別の名前 (ハードリンク) を、`Y` は、相対パスのリンクを作る (印は `S`) |
 | IT-223 | `a.txt` と `b.txt` に `m` で印を付ける | `!` `wc -c` RET、`!` `cat *` RET | 1 つ目は、ファイルごとに動き、結果が `*Shell Command Output*` に出る。2 つ目は `*` が全ての名前になり、1 回だけ動いて、2 つのファイルの中身が続けて出る |
 | IT-224 | `a.txt` の行 | `=` `b.txt` RET、`y`、`s`、もう一度 `s` | `=` で `*Diff*` が出る (同じなら `No differences found`)。`y` で `a.txt: ASCII text`。`s` で日付の新しい順に、もう一度で名前順に戻る |
 | IT-225 | `a.txt` に `* c` | `m` で印を付け、`* c` `*` `D` | 印が `*` から `D` に変わる。`% g` `note` RET で、中身に `note` を含むファイルに印が付く。`* N` で `1 marked file (5 total size)` |
@@ -266,7 +266,7 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | 番号 | 事前の状態 | 操作 | 期待する結果 |
 | --- | --- | --- | --- |
 | IT-120 | `*scratch*` | `(+ 1 2)` と書いて `C-x C-e` | 画面下に `3` が出る。`*Messages*` にも `3` が足される |
-| IT-121 | 同上 | `M-:` `(car 1)` RET | `Error:` で始まる文が出る。アプリは動き続ける |
+| IT-121 | 同上 | `M-:` `(car 1)` RET | `Wrong type argument: listp, 1` と出る。アプリは動き続ける |
 | IT-122 | 同上 | `M-:` `(define-command (hi) (message "hi"))` RET、`M-x` `hi` RET | `hi` が出る |
 | IT-123 | `*scratch*` | `(read-string "Name: ")` を `C-x C-e` で評価し、答えを入力 | ミニバッファで聞き、答えが返る。`C-g` で `Quit` |
 | IT-388 | `*scratch*` | `M-:` `(cdr (cons 1 2))` RET、`M-:` `(assoc 'b '((a . 1) (b . 2)))` RET | `2` と `(b . 2)` が出る |
@@ -386,7 +386,7 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-281 | 同上 | `C-x v v`、メッセージを書いて `C-c C-c` | `*vc-log*` が出て、コミットできる。`Committed` と出る |
 | IT-282 | コミットがある | `C-x v l`、`RET`、`C-x v g` | 履歴の一覧とコミットの中身が出る。`C-x v g` で行ごとのコミットが出る |
 | IT-283 | 書き換えたファイルと未追跡のファイルがある | `C-x v d` `~/work/repo` RET、`m`、`v` | `*vc-dir*` に状態が出て、印を付けたファイルをコミットできる |
-| IT-284 | `r.txt` を書き換えた | `M-x` `ediff-revision` RET、`n`、`a` または `b`、`q` | 2 つのバッファと操作の一覧が出る。差分へ移り、写せる。`q` で終わる |
+| IT-284 | `r.txt` を書き換えた | `M-x` `ediff-revision` RET、`n`、`a` または `b`、`q` | 2 つのバッファと操作の一覧が出る。差分へ移り、写せる。`q` は `Quit this Ediff session? (y or n)` と聞き、`y` で終わる |
 
 ### 4.21 更新の通知
 
@@ -505,8 +505,8 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-368 | 起動直後 | `M-x` `calc` RET、`'` `2 m + 30 cm` RET、`u s`、`'` `1 in` RET、`u c` `cm` RET | `2.3 m` と `2.54 cm` が出る |
 | IT-369 | 同上 | `'` `x^3` RET、`a d` `x` RET、`'` `(x + 1)^2` RET、`a x`、`t d` | `3 x^2` と `x^2 + 2 x + 1` が出る。`t d` で横のウィンドウに計算した値が並ぶ |
 | IT-370 | 同上 | `m f`、`1` RET `3` RET `/` | `1:3` が出る |
-| IT-371 | 3 つのファイル (元、変更 A、変更 B) がある | `M-x` `ediff-files3` RET で 3 つを選び、`n`、`a` `b`、`q` | 3 つのバッファが横に並び、違いが色で出る。`a` `b` で今の違いが 1 つ目から 2 つ目へ写る |
-| IT-372 | 同上 | `M-x` `ediff-merge-files-with-ancestor` RET で A、B、元を選び、`n`、`a`、`q` | 片側だけの変更は自動で取り込まれ、両方で変えた所は両方の文字列が出る。`a` で A の側になり、`q` でマージの結果が出る |
+| IT-371 | 3 つのファイル (元、変更 A、変更 B) がある | `M-x` `ediff-files3` RET で 3 つを選び、`n`、`a` `b`、`q` | 3 つのバッファが横に並び、違いが色で出る。`a` `b` で今の違いが 1 つ目から 2 つ目へ写る。`q` は確認のあと終わる |
+| IT-372 | 同上 | `M-x` `ediff-merge-files-with-ancestor` RET で A、B、元を選び、`n`、`a`、`q` | 片側だけの変更は自動で取り込まれ、両方で変えた所は両方の文字列が出る。`a` で A の側になり、`q`、`y` でマージの結果が出る |
 | IT-373 | `.scm` のファイルで `M-x` `paredit-mode` | `(a) b` の `a` の後ろで `C-<right>`、続けて `M-s` | `(a b)` になり、次に `a b` になる |
 | IT-374 | SKK の辞書があり、候補が 5 つ以上ある読み | `C-\`、`Kou` のように読みを打ち、`SPC` を 5 回、`a` | 5 番目からはエコー領域に一覧が出て、`a` で先頭の候補が確定する |
 | IT-375 | 起動直後 | `M-x` `compile` RET `sleep 5; echo done` RET と打ち、終わる前に別のバッファで文字を打つ | 待たずに文字が入る。終わると `*compilation*` に `done` と終了の文が出る |

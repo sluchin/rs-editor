@@ -36,6 +36,9 @@ pub fn prefix_numeric_value(arg: Option<PrefixArg>) -> i64 {
     }
 }
 
+/// メッセージを残すバッファの名前.
+pub const MESSAGES_BUFFER: &str = "*Messages*";
+
 /// エディタ.
 #[derive(Debug, Clone)]
 pub struct Editor {
@@ -318,6 +321,21 @@ impl Editor {
             n += 1;
         }
         candidate
+    }
+
+    /// *Messages* の終わりに 1 行書きます (無ければ読み取り専用で作る).
+    pub fn append_message(&mut self, message: &str) {
+        let buffer = self.get_buffer_create(MESSAGES_BUFFER);
+        buffer.set_read_only(false);
+        let point = buffer.point();
+        let end = buffer.len();
+        buffer.set_point(end);
+        buffer.insert(&format!("{message}\n"));
+        if point != end {
+            buffer.set_point(point);
+        }
+        buffer.set_modified(false);
+        buffer.set_read_only(true);
     }
 
     /// 今のバッファの名前を変えます (Emacs の `rename-buffer`).

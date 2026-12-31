@@ -6,6 +6,7 @@
 
 use rseditor_core::command_loop::minibuffer_changed;
 use rseditor_core::error::Error;
+use rseditor_core::line_edit::{completions_code, lisp_string, COMPLETIONS_HIDE};
 use std::collections::{HashMap, VecDeque};
 use std::path::Path;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
@@ -31,7 +32,7 @@ pub const SCRATCH_TEXT: &str =
 ";
 
 /// メッセージを書き溜めるバッファの名前 (Emacs と同じ).
-pub const MESSAGES_BUFFER: &str = "*Messages*";
+pub use rseditor_core::editor::MESSAGES_BUFFER;
 
 /// 覚えておく最近のキーの数 (Emacs の `recent-keys` と同じ).
 const RECENT_KEYS_MAX: usize = 300;
@@ -384,17 +385,7 @@ impl<F: Front> SessionUi<F> {
 
 /// *Messages* の終わりに 1 行書きます (無ければ読み取り専用で作る).
 pub fn append_message(editor: &mut Editor, message: &str) {
-    let buffer = editor.get_buffer_create(MESSAGES_BUFFER);
-    buffer.set_read_only(false);
-    let point = buffer.point();
-    let end = buffer.len();
-    buffer.set_point(end);
-    buffer.insert(&format!("{message}\n"));
-    if point != end {
-        buffer.set_point(point);
-    }
-    buffer.set_modified(false);
-    buffer.set_read_only(true);
+    editor.append_message(message);
 }
 
 /// クリック (見えている行の `row` 行目の `column` 文字目) で, ウィンドウを選び, カーソルを動かします.
@@ -435,43 +426,6 @@ fn click(
         }
         buffer.set_point(pos);
     }
-}
-
-/// 補完の候補のウィンドウを閉じる Lisp (Lisp の側が読み込まれていない評価器では, 何もしない).
-const COMPLETIONS_HIDE: &str = "(if (fboundp 'completion--list-hide) (completion--list-hide))";
-
-/// 文字列を, Lisp の文字列の書き方にします.
-fn lisp_string(text: &str) -> String {
-    let mut out = String::from("\"");
-    for c in text.chars() {
-        match c {
-            '\\' => out.push_str("\\\\"),
-            '"' => out.push_str("\\\""),
-            '\n' => out.push_str("\\n"),
-            c => out.push(c),
-        }
-    }
-    out.push('"');
-    out
-}
-
-/// 補完の候補を `*Completions*` に出す (空なら閉じる) Lisp.
-///
-/// # Arguments
-///
-/// * `items` - 候補.
-/// * `selected` - 選んでいる候補の位置.
-/// * `width` - ウィンドウの幅 (文字の数).
-fn completions_code(items: &[String], selected: Option<usize>, width: usize) -> String {
-    if items.is_empty() {
-        return COMPLETIONS_HIDE.to_string();
-    }
-    let list: Vec<String> = items.iter().map(|item| lisp_string(item)).collect();
-    let selected = selected.map_or(-1, |n| n as i64);
-    format!(
-        "(if (fboundp 'completion--list-show) (completion--list-show '({}) {selected} {width}))",
-        list.join(" ")
-    )
 }
 
 impl<F: Front> SessionUi<F> {
@@ -686,8 +640,17 @@ impl<F: Front> Host for SessionUi<F> {
 }
 
 impl<F: Front> LoopUi for SessionUi<F> {
-    fn say(&self, text: &str) {
+    fn echo(&self, text: &str) {
         self.state().message = text.to_string();
+    }
+
+    fn say(&self, text: &str) {
+        // コマンドの失敗の文 (`Quit` など) も, Emacs と同じく *Messages* に残す (空の文は, 消すだけ)
+        if text.is_empty() {
+            self.echo(text);
+        } else {
+            self.show_message(text);
+        }
     }
 
     fn stop_macro(&self) {
@@ -733,6 +696,8 @@ impl<F: Front> Session<F> {
         scratch.insert(SCRATCH_TEXT);
         scratch.set_modified(false);
         scratch.set_dialect(Dialect::Scheme);
+        // 方言を決めるとモードの名前が消えるので, 後で付ける (`C-j` の評価は, このモードのキー)
+        scratch.set_mode_name("lisp-interaction-mode");
         let messages = editor.get_buffer_create(MESSAGES_BUFFER);
         messages.set_read_only(true);
         let editor = Arc::new(Mutex::new(editor));

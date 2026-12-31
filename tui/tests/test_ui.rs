@@ -99,10 +99,10 @@ fn test_completing_read_partial_completion() {
     fx.feed("f - c TAB RET");
     assert_eq!(fx.app.eval(ask).unwrap(), "\"forward-char\"");
     assert_eq!(fx.app.message(), "[Sole completion]");
-    // 複数に当たれば, 入力のまま候補を出す
+    // 複数に当たれば, 入力のまま候補の一覧 (*Completions*) を出す
     fx.feed("f - f TAB RET");
     assert_eq!(fx.app.eval(ask).unwrap(), "\"f-f\"");
-    assert_eq!(fx.app.message(), "find-file fill-file");
+    assert_eq!(fx.app.message(), "");
     // 区切りが違えば, 当たらない
     fx.feed("f _ f TAB RET");
     assert_eq!(fx.app.eval(ask).unwrap(), "\"f_f\"");
@@ -183,18 +183,24 @@ fn test_kill_buffer_command() {
     // 既定は今のバッファ. 書き換えていなければ, すぐ消す
     fx.feed("RET");
     fx.press("C-x k");
-    assert_eq!(fx.app.host().editor().buffer_list(), vec!["*scratch*"]);
-    // 書き換えたファイルのバッファは, 聞いてから消す. no なら, やめる
+    assert_eq!(
+        fx.app.host().editor().buffer_list(),
+        vec!["*scratch*", "*Messages*"]
+    );
+    // 書き換えたファイルのバッファは, 聞いてから消す. no なら, 何も言わずに残す
     fx.feed(&format!("{} RET", keys_of(path.to_str().unwrap())));
     fx.press("C-x C-f");
     fx.press("x");
     fx.feed("RET n o RET");
     fx.press("C-x k");
-    assert_eq!(fx.app.message(), "Quit");
-    assert_eq!(fx.app.host().editor().buffer_list().len(), 2);
+    assert_ne!(fx.app.message(), "Quit");
+    assert_eq!(fx.app.host().editor().buffer_list().len(), 3);
     fx.feed("RET y e s RET");
     fx.press("C-x k");
-    assert_eq!(fx.app.host().editor().buffer_list(), vec!["*scratch*"]);
+    assert_eq!(
+        fx.app.host().editor().buffer_list(),
+        vec!["*scratch*", "*Messages*"]
+    );
 }
 
 #[test]
@@ -360,4 +366,137 @@ fn test_recenter_top_bottom_cycles_and_scroll_takes_arguments() {
     assert_eq!(top(&mut fx), "l09");
     fx.press("C-u 2 M-v");
     assert_eq!(top(&mut fx), "l07");
+}
+
+#[test]
+fn test_scrolling_a_wrapped_line_uses_the_drawn_width() {
+    let mut fx = Fixture::sized(8, 20, &[]).unwrap();
+    // 1 行に, 画面より長い本文 (20 桁で 1 つずつ折り返す)
+    let line: String = (0..30).map(|i| format!("{i:<20}")).collect();
+    fx.app.eval(&format!("(insert \"{line}\")")).unwrap();
+    fx.press("M-<");
+    fx.app.draw();
+    fx.press("C-v");
+    fx.app.draw();
+    assert_eq!(fx.screen()[0].trim_end(), "4");
+    fx.press("C-v");
+    fx.app.draw();
+    assert_eq!(fx.screen()[0].trim_end(), "8");
+}
+
+#[test]
+fn test_messages_are_logged_but_key_echoes_are_not() {
+    let mut fx = Fixture::new();
+    fx.app.eval("(message \"hello\")").unwrap();
+    fx.app.eval("(message \"\")").unwrap();
+    fx.press("C-x");
+    assert_eq!(fx.app.message(), "C-x-");
+    fx.press("C-g");
+    let log = fx
+        .app
+        .eval("(with-current-buffer \"*Messages*\" (list (buffer-string) (buffer-read-only)))")
+        .unwrap();
+    assert_eq!(log, "(\"hello\\nQuit\\n\" #t)");
+}
+
+#[test]
+fn test_completion_list_of_the_minibuffer() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("alpha.txt"), "").unwrap();
+    std::fs::write(dir.path().join("alps.txt"), "").unwrap();
+    std::fs::create_dir(dir.path().join("alpine")).unwrap();
+    let base = dir.path().to_str().unwrap();
+    let fx = Fixture::new();
+    // 見せた候補を覚える
+    fx.app
+        .eval(
+            "(define shown '()) (define (completion--list-show items . _) (set! shown items)) \
+             (define (completion--list-hide) (set! shown (cons 'hidden shown)))",
+        )
+        .unwrap();
+    // それ以上補完できないときに, 名前だけの一覧を出し, 答えたら閉じる
+    fx.feed(&format!("{} TAB RET", keys_of(&format!("{base}/alp"))));
+    fx.app.eval("(read-file-name \"File: \")").unwrap();
+    assert_eq!(
+        fx.app.eval("shown").unwrap(),
+        "(hidden \"alpha.txt\" \"alpine/\" \"alps.txt\")"
+    );
+    // 入力が変わったら閉じる
+    fx.feed("a TAB x RET");
+    fx.app
+        .eval("(completing-read \"Pick: \" '(\"apple\" \"avocado\"))")
+        .unwrap();
+    assert_eq!(
+        fx.app.eval("shown").unwrap(),
+        "(hidden \"apple\" \"avocado\")"
+    );
+}
+
+#[test]
+fn test_file_name_after_the_default_directory() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(dir.path().join("only.txt"), "").unwrap();
+    let base = dir.path().to_str().unwrap();
+    let fx = Fixture::new();
+    // 既定の入力の後ろに, `/` から打ち直す
+    fx.feed(&format!("{} TAB RET", keys_of(&format!("{base}/on"))));
+    assert_eq!(
+        fx.app
+            .eval("(read-file-name \"File: \" \"/tmp/\")")
+            .unwrap(),
+        format!("\"{base}/only.txt\"")
+    );
+    // `~/` はホームのディレクトリから補完し, 書き方は変えない
+    fx.feed("~ / TAB RET");
+    let answer = fx.app.eval("(read-file-name \"File: \" \"x/\")").unwrap();
+    assert!(answer.starts_with("\"~/"), "{answer}");
+}
+
+#[test]
+fn test_line_numbers_are_drawn() {
+    let fx = Fixture::sized(8, 20, &[]).unwrap();
+    fx.app.eval("(insert \"one\\ntwo\")").unwrap();
+    fx.app.eval("(display-line-numbers-mode 1)").unwrap();
+    fx.app.draw();
+    assert_eq!(fx.screen()[0].trim_end(), "  1 one");
+    assert_eq!(fx.screen()[1].trim_end(), "  2 two");
+    assert_eq!(fx.cursor(), (1, 7));
+    // 番号の分, 折り返しは早くなる
+    fx.app.eval("(insert \"0123456789abcdefg\")").unwrap();
+    fx.app.draw();
+    assert_eq!(fx.screen()[1].trim_end(), "  2 two0123456789abc");
+    assert_eq!(fx.screen()[2].trim_end(), "    defg");
+    // 番号を出せないほど狭ければ, 出さない
+    let narrow = Fixture::sized(6, 3, &[]).unwrap();
+    narrow.app.eval("(insert \"ab\")").unwrap();
+    narrow.app.eval("(display-line-numbers-mode 1)").unwrap();
+    narrow.app.draw();
+    assert_eq!(narrow.screen()[0].trim_end(), "ab");
+}
+
+#[test]
+fn test_modified_keys_of_terminals() {
+    use rseditor_tui::ncurses_screen::decode_sequence;
+    for (sequence, key) in [
+        ("1;5C", "C-<right>"),
+        ("1;3D", "M-<left>"),
+        ("1;2A", "S-<up>"),
+        ("1;8B", "C-M-S-<down>"),
+        ("H", "<home>"),
+        ("F", "<end>"),
+        ("1~", "<home>"),
+        ("4~", "<end>"),
+        ("3;5~", "C-<delete>"),
+        ("5~", "<prior>"),
+        ("6~", "<next>"),
+    ] {
+        assert_eq!(
+            decode_sequence(sequence).as_deref(),
+            Some(key),
+            "{sequence}"
+        );
+    }
+    for unknown in ["", "Z", "99~", "1;0C"] {
+        assert_eq!(decode_sequence(unknown), None, "{unknown}");
+    }
 }

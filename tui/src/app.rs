@@ -38,7 +38,11 @@ impl App {
     ///
     /// 基本のコマンドを読めないとき.
     pub fn new(screen: Box<dyn Screen>, files: &[String]) -> Result<Self, Error> {
-        let editor = Arc::new(Mutex::new(Editor::new()));
+        let mut editor = Editor::new();
+        editor
+            .get_buffer_create(rseditor_core::editor::MESSAGES_BUFFER)
+            .set_read_only(true);
+        let editor = Arc::new(Mutex::new(editor));
         let keymap = Arc::new(Mutex::new(Keymap::default()));
         let state = Arc::new(Mutex::new(UiState {
             screen,
@@ -87,7 +91,7 @@ impl App {
     /// 前のセッションのバッファを戻します (`desktop-save-mode`). 初期設定ファイルのあとで呼びます.
     pub fn restore_desktop(&self, options: &rseditor_core::startup::Options) {
         if let Some(error) = rseditor_core::startup::restore_desktop(&self.commands, options) {
-            self.state.lock_recover().message = error;
+            self.show_error(error);
         }
     }
 
@@ -104,8 +108,14 @@ impl App {
     /// 初期設定ファイルを読みます. 失敗したら, `*Warnings*` とエコー領域に出します.
     pub fn load_init(&self, path: Option<&std::path::Path>) {
         if let Some(error) = rseditor_core::startup::load_init(&self.commands, path) {
-            self.state.lock_recover().message = error;
+            self.show_error(error);
         }
+    }
+
+    /// エコー領域に出し, *Messages* にも書きます.
+    fn show_error(&self, error: String) {
+        self.host().editor().append_message(&error);
+        self.state.lock_recover().message = error;
     }
 
     /// Scheme を評価します (初期設定ファイルを読むときなど).

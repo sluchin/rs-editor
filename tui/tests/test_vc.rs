@@ -373,6 +373,8 @@ fn test_ediff_merge_with_and_without_an_ancestor() {
     fx.press("n b n a n b");
     assert_eq!(body(&fx, "*ediff-merge*"), "\"1\\n2\\n3\\n4\\n5!\\n\"");
     fx.press("p a");
+    // `q` は, 聞いてから終える
+    fx.feed("y");
     fx.press("q");
     assert_eq!(eval(&fx, "(buffer-name)"), "\"*ediff-merge*\"");
     assert_eq!(eval(&fx, "(length (window-screen-list))"), "1");

@@ -183,6 +183,7 @@ pub static DOCS: &[(&str, &str)] = &[
     ("mcp--next", "Answer the calls of the MCP clients, and return (FILE LINE) for a file that has to be opened,\nor #f if there is none.\n\n(mcp--next)"),
     ("mcp--reply", "Tell the MCP client that waits for a file whether it was opened (OK), with MESSAGE.\n\n(mcp--reply OK MESSAGE)"),
     ("message-log", "Return the text of the `*Messages*' log.\n\n(message-log)"),
+    ("mode-name", "Return the name of the major mode of the current buffer, as the mode line shows it.\n\n(mode-name)"),
     ("modulo", "Return the remainder of N1 divided by N2, with the sign of N2.\n\n(modulo N1 N2)"),
     ("move-to-column", "Move point to column COLUMN in the current line.\n\n(move-to-column column)\n\nUnlike Emacs, the argument FORCE is not supported."),
     ("newline-and-indent-op", "Internal helper of `newline'.  Insert a newline and indent the new line, like `electric-indent-mode'.\n\n(newline-and-indent-op INDENT-TABS-MODE)"),

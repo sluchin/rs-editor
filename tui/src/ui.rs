@@ -18,7 +18,9 @@ use crate::screen::Screen;
 use rseditor_core::command_loop::LoopUi;
 pub use rseditor_core::command_loop::{printable, read_key_name};
 use rseditor_core::keymap::{buffer_keymap, lookup_in, Keymap, Lookup};
-use rseditor_core::line_edit::{line_edit, Edited, Line, LineState};
+use rseditor_core::line_edit::{
+    completions_code, line_edit, substitute_file_name, Edited, Line, LineState,
+};
 use rseditor_core::sync::LockExt;
 use rseditor_core::view::{keep_point_visible, place_top, scroll_amount, scrolled_top, Pane, Top};
 
@@ -193,17 +195,29 @@ impl UiHost {
         completion: Completion,
         history: &HistoryArgs,
     ) -> Result<String, Error> {
-        self.read_line_watching(prompt, initial, completion, history, &|_| {})
+        let watch = Watch {
+            changed: &|_| {},
+            list: &|_| {},
+        };
+        self.read_line_watching(prompt, initial, completion, history, &watch)
     }
 
-    /// ミニバッファで 1 行を読みます. 入力が変わるたびに, `changed` を呼ぶ.
+    /// エコー領域に出し, *Messages* にも書きます (空の文は, 書かない).
+    fn show_message(&self, message: &str) {
+        self.state().message = message.to_string();
+        if !message.is_empty() {
+            self.editor.lock_recover().append_message(message);
+        }
+    }
+
+    /// ミニバッファで 1 行を読みます. 入力が変わるたびと, 候補の一覧を出すときに, `watch` を呼ぶ.
     fn read_line_watching(
         &self,
         prompt: &str,
         initial: &str,
         completion: Completion,
         history: &HistoryArgs,
-        changed: &dyn Fn(&str),
+        watch: &Watch,
     ) -> Result<String, Error> {
         let mut input: Vec<char> = initial.chars().collect();
         let mut cursor = input.len();
@@ -226,7 +240,11 @@ impl UiHost {
         loop {
             let text: String = input.iter().collect();
             if told.as_ref() != Some(&text) {
-                changed(&text);
+                (watch.changed)(&text);
+                // 入力が変わったら, 前の候補の一覧は閉じる
+                if told.is_some() {
+                    (watch.list)(&[]);
+                }
                 told = Some(text.clone());
             }
             self.draw(Some(&Minibuffer {
@@ -279,7 +297,17 @@ impl UiHost {
                     }
                 }
                 "TAB" => {
-                    let (completed, shown) = complete(&text, &completion);
+                    let (completed, mut shown, matches) = complete(&text, &completion);
+                    // それ以上補完できず, 候補が複数なら, *Completions* に出す
+                    if completed == text && matches.len() > 1 {
+                        // ファイル名は, Emacs と同じく, ディレクトリを除いて出す
+                        let names: Vec<String> = match completion {
+                            Completion::Files => matches.iter().map(|m| base_name(m)).collect(),
+                            _ => matches,
+                        };
+                        (watch.list)(&names);
+                        shown = String::new();
+                    }
                     input = completed.chars().collect();
                     cursor = input.len();
                     self.state().message = shown;
@@ -385,14 +413,22 @@ fn partial_match(input: &str, candidate: &str) -> bool {
             })
 }
 
+/// ミニバッファの入力を見守る手続き.
+struct Watch<'a> {
+    /// 入力が変わった.
+    changed: &'a dyn Fn(&str),
+    /// 候補の一覧を出す (空なら閉じる).
+    list: &'a dyn Fn(&[String]),
+}
+
 /// 入力を補完します. 前方一致する候補が無ければ, `partial-completion` で探します.
 ///
 /// # Returns
 ///
 /// 補完した入力と, エコー領域に出す文字.
-fn complete(input: &str, completion: &Completion) -> (String, String) {
+fn complete(input: &str, completion: &Completion) -> (String, String, Vec<String>) {
     let candidates: Vec<String> = match completion {
-        Completion::None => return (input.to_string(), String::new()),
+        Completion::None => return (input.to_string(), String::new(), Vec::new()),
         Completion::Candidates(items) => {
             let prefixed: Vec<String> = items
                 .iter()
@@ -407,11 +443,11 @@ fn complete(input: &str, completion: &Completion) -> (String, String) {
                     .collect();
                 if partial.len() != 1 {
                     return match partial.len() {
-                        0 => (input.to_string(), "[No match]".to_string()),
+                        0 => (input.to_string(), "[No match]".to_string(), partial),
                         _ => {
                             let shown: Vec<&str> =
                                 partial.iter().take(8).map(String::as_str).collect();
-                            (input.to_string(), shown.join(" "))
+                            (input.to_string(), shown.join(" "), partial)
                         }
                     };
                 }
@@ -420,17 +456,33 @@ fn complete(input: &str, completion: &Completion) -> (String, String) {
                 prefixed
             }
         }
-        Completion::Files => file_candidates(input),
+        Completion::Files => file_candidates(substitute_file_name(input)),
+    };
+    // ファイル名の `//` と `/~` より前は, 残したまま補完する
+    let kept = match completion {
+        Completion::Files => &input[..input.len() - substitute_file_name(input).len()],
+        _ => "",
     };
     match candidates.len() {
-        0 => (input.to_string(), "[No match]".to_string()),
-        1 => (candidates[0].clone(), "[Sole completion]".to_string()),
+        0 => (input.to_string(), "[No match]".to_string(), candidates),
+        1 => (
+            format!("{kept}{}", candidates[0]),
+            "[Sole completion]".to_string(),
+            candidates,
+        ),
         _ => {
-            let prefix = common_prefix(&candidates);
+            let prefix = format!("{kept}{}", common_prefix(&candidates));
             let shown: Vec<&str> = candidates.iter().take(8).map(String::as_str).collect();
-            (prefix, shown.join(" "))
+            let shown = shown.join(" ");
+            (prefix, shown, candidates)
         }
     }
+}
+
+/// パスの, 最後の名前 (ディレクトリは, 後ろの `/` を付けたまま).
+fn base_name(path: &str) -> String {
+    let start = path.trim_end_matches('/').rfind('/').map_or(0, |i| i + 1);
+    path[start..].to_string()
 }
 
 /// ファイルの名前の補完の候補 (ディレクトリには `/` を付ける).
@@ -439,7 +491,13 @@ fn file_candidates(input: &str) -> Vec<String> {
         Some(i) => (&input[..=i], &input[i + 1..]),
         None => ("", input),
     };
-    let listing = std::fs::read_dir(if dir.is_empty() { "." } else { dir });
+    // `~/` はホームのディレクトリを読む (入力の書き方は変えない)
+    let read = match (dir.strip_prefix("~/"), std::env::var_os("HOME")) {
+        (Some(rest), Some(home)) => std::path::Path::new(&home).join(rest),
+        _ if dir.is_empty() => std::path::PathBuf::from("."),
+        _ => std::path::PathBuf::from(dir),
+    };
+    let listing = std::fs::read_dir(read);
     let mut found: Vec<String> = listing
         .into_iter()
         .flatten()
@@ -463,45 +521,38 @@ pub(crate) fn text(args: &[Value], i: usize) -> String {
     }
 }
 
-impl Host for UiHost {
-    fn call_waiting(
+impl UiHost {
+    /// ミニバッファで答えを読む手続き (`read-string`, `read-file-name`, `completing-read`).
+    /// `eval` は, 候補の一覧と, 入力の変化の知らせに使う.
+    fn ask(
         &self,
         op: &str,
-        args: Vec<Value>,
+        args: &[Value],
         eval: &dyn Fn(&str) -> Result<String, Error>,
     ) -> Result<Value, Error> {
-        if op != "read-string" {
-            return self.call(op, args);
-        }
-        self.read_line_watching(
-            &text(&args, 0),
-            &text(&args, 1),
-            Completion::None,
-            &HistoryArgs::from_args(&args, 2),
-            &|input| {
-                if let Err(e) = eval(&minibuffer_changed(input)) {
-                    self.state().message = e.to_string();
-                }
-            },
-        )
-        .map(Value::String)
-    }
-
-    fn call(&self, op: &str, args: Vec<Value>) -> Result<Value, Error> {
-        match op {
-            "message" => {
-                self.state().message = text(&args, 0);
-                Ok(Value::Nil)
+        let run = |code: &str| {
+            if let Err(e) = eval(code) {
+                self.state().message = e.to_string();
             }
-            "read-file-name" => self
-                .read_line(
-                    &text(&args, 0),
-                    &text(&args, 1),
-                    Completion::Files,
-                    &HistoryArgs::from_args(&args, 2),
-                )
-                .map(Value::String),
-            "completing-read" => {
+        };
+        // 入力が変わったことは, `read-string` だけが知らせる
+        let changed = |input: &str| {
+            if op == "read-string" {
+                run(&minibuffer_changed(input));
+            }
+        };
+        let listed = std::cell::Cell::new(false);
+        let list = |items: &[String]| {
+            if !items.is_empty() || listed.get() {
+                let width = self.state().screen.size().1;
+                run(&completions_code(items, None, width));
+                listed.set(!items.is_empty());
+            }
+        };
+        let (initial, completion, history) = match op {
+            "read-string" => (1, Completion::None, HistoryArgs::from_args(args, 2)),
+            "read-file-name" => (1, Completion::Files, HistoryArgs::from_args(args, 2)),
+            _ => {
                 let candidates = match args.get(1) {
                     Some(Value::List(items)) => items
                         .iter()
@@ -512,14 +563,50 @@ impl Host for UiHost {
                         .collect(),
                     _ => Vec::new(),
                 };
-                self.read_line(
-                    &text(&args, 0),
-                    &text(&args, 2),
+                (
+                    2,
                     Completion::Candidates(candidates),
-                    &HistoryArgs::named("minibuffer", Vec::new()),
+                    HistoryArgs::named("minibuffer", Vec::new()),
                 )
-                .map(Value::String)
             }
+        };
+        let answer = self.read_line_watching(
+            &text(args, 0),
+            &text(args, initial),
+            completion,
+            &history,
+            &Watch {
+                changed: &changed,
+                list: &list,
+            },
+        );
+        // 答えたら, 一覧を閉じる
+        list(&[]);
+        answer.map(Value::String)
+    }
+}
+
+impl Host for UiHost {
+    fn call_waiting(
+        &self,
+        op: &str,
+        args: Vec<Value>,
+        eval: &dyn Fn(&str) -> Result<String, Error>,
+    ) -> Result<Value, Error> {
+        match op {
+            "read-string" | "read-file-name" | "completing-read" => self.ask(op, &args, eval),
+            _ => self.call(op, args),
+        }
+    }
+
+    fn call(&self, op: &str, args: Vec<Value>) -> Result<Value, Error> {
+        match op {
+            "message" => {
+                self.show_message(&text(&args, 0));
+                Ok(Value::Nil)
+            }
+            // 評価できない呼び出しでは, 候補の一覧は出さない
+            "read-file-name" | "completing-read" => self.ask(op, &args, &|_| Ok(String::new())),
             "read-key" => {
                 self.state().message = String::new();
                 self.draw(Some(&Minibuffer {
@@ -645,14 +732,17 @@ impl Host for UiHost {
             "scroll-up" | "scroll-down" => {
                 let mut editor = self.editor.lock_recover();
                 let mut state = self.state();
-                let height = body_height(&editor, &state);
                 let display = state.display.for_window(&editor, editor.current_buffer());
+                let window = editor.selected_window();
+                // 描くときと同じ大きさで数える (違うと, 描くときに一番上の行が戻る)
+                let (rows, cols) = state.screen.size();
+                let (height, width) =
+                    crate::render::text_area(&editor, window, rows, cols).unwrap_or((1, 1));
                 let width = if display.truncate_lines {
                     usize::MAX / 2
                 } else {
-                    body_width(&editor, &state).max(1)
+                    width
                 };
-                let window = editor.selected_window();
                 let top = state.tops.get(&window).copied().unwrap_or_default();
                 let lines = scroll_amount(args.first(), height, op == "scroll-down");
                 let buffer = editor.current_buffer_mut();
@@ -755,8 +845,12 @@ impl Host for UiHost {
 }
 
 impl LoopUi for UiHost {
-    fn say(&self, text: &str) {
+    fn echo(&self, text: &str) {
         self.state().message = text.to_string();
+    }
+
+    fn say(&self, text: &str) {
+        self.show_message(text);
     }
 
     fn stop_macro(&self) {

@@ -31,6 +31,11 @@ pub trait LoopUi {
     /// エコー領域に出します (空ならエコー領域を消す).
     fn say(&self, text: &str);
 
+    /// 打ちかけのキーや前置引数を, エコー領域に出します (Emacs と同じく, *Messages* には残さない).
+    fn echo(&self, text: &str) {
+        self.say(text);
+    }
+
     /// 動かしているキーボードマクロを止めます (コマンドが失敗したとき).
     fn stop_macro(&self);
 
@@ -296,7 +301,7 @@ impl<U: Host + LoopUi> CommandLoop<U> {
             }
             _ => return,
         };
-        self.say(&text);
+        self.host.ui().echo(&text);
     }
 
     /// Lisp で割り当てたキー (`global-set-key`) を, キーの割り当てに写します.
@@ -338,7 +343,7 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         match lookup {
             Lookup::Prefix => {
                 let shown = self.pending.lock_recover().join(" ");
-                self.say(&format!("{shown}-"));
+                self.host.ui().echo(&format!("{shown}-"));
             }
             Lookup::Command(command) => {
                 // コマンドを呼んだキーの並びを, `this-command-keys-list` で見られるようにする

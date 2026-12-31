@@ -46,13 +46,13 @@ ARGS is ignored."
 When operating on just the current file, you specify the new name.
 When operating on multiple or marked files, you specify a directory.
 ARGS is ignored."
-  (dired--transfer "Symlink" "Symlink %s to: " (dired-aux--ln "ln -s") (dired-aux--keep "S") #f))
+  (dired--transfer "Symlink" "Symlink %s to: " (dired-aux--ln "ln -s") (dired-aux--keep "Y") #f))
 
 (define-command (dired-do-relsymlink . args)
   "Relative symlink all marked (or next ARG) files into a directory.
 Otherwise make a relative symbolic link to the current file.
 ARGS is ignored."
-  (dired--transfer "RelSymLink" "RelSymLink %s to: " (dired-aux--ln "ln -sr") (dired-aux--keep "Y") #f))
+  (dired--transfer "RelSymLink" "RelSymLink %s to: " (dired-aux--ln "ln -sr") (dired-aux--keep "S") #f))
 
 ;;; 属性
 
@@ -825,13 +825,13 @@ ARGS is optionally the prefix argument."
   "Symlink selected files whose names match REGEXP to NEWNAME.
 See `dired-do-rename-regexp' for more info.
 ARGS is optionally the prefix argument."
-  (dired-aux--regexp-command "SymLink" "SymLink" (dired-aux--ln "ln -s") "S" args))
+  (dired-aux--regexp-command "SymLink" "SymLink" (dired-aux--ln "ln -s") "Y" args))
 
 (define-command (dired-do-relsymlink-regexp . args)
   "RelSymlink all marked files containing REGEXP to NEWNAME.
 See `dired-do-rename-regexp' for more info.
 ARGS is optionally the prefix argument."
-  (dired-aux--regexp-command "RelSymLink" "RelSymLink" (dired-aux--ln "ln -sr") "Y" args))
+  (dired-aux--regexp-command "RelSymLink" "RelSymLink" (dired-aux--ln "ln -sr") "S" args))
 
 (define (dired-aux--rename-with function operation arg)
   "Rename the marked (or next ARG) files, the new name made by FUNCTION from the non-directory part.

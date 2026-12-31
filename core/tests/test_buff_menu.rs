@@ -47,6 +47,12 @@ fn test_list_buffers_matches_emacs() {
         &host,
     )
     .unwrap();
+    // Emacs の `--batch` の `*scratch*` は, Fundamental
+    ev.eval_with(
+        "(with-current-buffer \"*scratch*\" (set-major-mode-name 'fundamental-mode))",
+        &host,
+    )
+    .unwrap();
     // `big` を最後に並べる (Emacs と同じ順)
     ev.eval_with("(kill-buffer \"big\")", &host).unwrap();
     host.editor()
@@ -54,6 +60,10 @@ fn test_list_buffers_matches_emacs() {
         .load(&"x".repeat(1_234_567));
     let text = list(&ev, &host, "(list-buffers-noselect)");
     assert_eq!(text, include_str!("buffers.txt"));
+    // カーソルは, 最初のバッファの行 (Emacs と同じ)
+    let editor = host.editor();
+    let listed = editor.get_buffer("*Buffer List*").unwrap();
+    assert_eq!(listed.line_of_position(listed.point()), 1);
 }
 
 #[test]
@@ -125,8 +135,11 @@ fn test_buffer_menu_commands_select_the_buffer_of_the_line() {
         .unwrap();
     ev.eval_with("(list-buffers-noselect)", &host).unwrap();
     // 見出しの行では, バッファが無い
-    ev.eval_with("(switch-to-buffer \"*Buffer List*\")", &host)
-        .unwrap();
+    ev.eval_with(
+        "(switch-to-buffer \"*Buffer List*\") (goto-char (point-min))",
+        &host,
+    )
+    .unwrap();
     let err = ev
         .eval_with("(Buffer-menu-this-window)", &host)
         .unwrap_err();

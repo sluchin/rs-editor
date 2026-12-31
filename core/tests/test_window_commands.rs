@@ -405,7 +405,8 @@ fn test_kill_buffer_asks_for_the_name_and_for_a_modified_file() {
         path.display()
     );
     let check = format!("{code} (list (and (get-buffer \"a.txt\") #t))");
-    assert_eq!(eval_with(&["a.txt", "no"], &check), "error: Quit");
+    // no なら, 何も言わずに残す
+    assert_eq!(eval_with(&["a.txt", "no"], &check), "(#t)");
     assert_eq!(eval_with(&["a.txt", "yes"], &check), "(#f)");
     std::fs::remove_dir_all(&dir).unwrap();
 }
@@ -427,6 +428,14 @@ fn test_display_warning_writes_the_warnings_buffer() {
              (list (length (window-screen-list)) (with-current-buffer \"*Warnings*\" (buffer-substring 1 (point-max))))"
         ),
         "(1 \"Debug (x): quiet\\n\")"
+    );
+    // Emacs と同じく, 重さは `:error` のようなキーワードでも指定できる
+    assert_eq!(
+        eval(
+            "(display-warning 'a \"x\" :error) (display-warning 'b \"y\" :debug) (display-warning 'c \"z\" :warning) \
+             (display-warning 'd \"w\" :emergency) (with-current-buffer \"*Warnings*\" (buffer-substring 1 (point-max)))"
+        ),
+        "\"Error (a): x\\nDebug (b): y\\nWarning (c): z\\nError (d): w\\n\""
     );
 }
 

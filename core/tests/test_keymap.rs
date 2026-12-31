@@ -138,3 +138,13 @@ fn test_default_keys_of_existing_commands() {
         );
     }
 }
+
+#[test]
+fn test_f1_is_a_help_prefix() {
+    use rseditor_core::keymap::{Keymap, Lookup};
+    let keys: Vec<String> = ["<f1>", "f"].map(String::from).to_vec();
+    assert_eq!(
+        Keymap::default().lookup(&keys),
+        Lookup::Command("describe-function".to_string())
+    );
+}

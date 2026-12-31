@@ -427,6 +427,10 @@ impl Default for Keymap {
         };
         for (keys, command) in DEFAULT {
             keymap.bind(keys, command);
+            // `<f1>` は `C-h` と同じ (Emacs の `help-char` と `help-event-list`)
+            if let Some(rest) = keys.strip_prefix("C-h ") {
+                keymap.bind(&format!("<f1> {rest}"), command);
+            }
         }
         keymap
     }

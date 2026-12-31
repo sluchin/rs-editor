@@ -32,12 +32,6 @@ This editor has no header line, so the titles are the first line of the buffer."
         (string-append fill text " ")
         (string-append text fill " "))))
 
-(define (buff-menu--mode-name dialect)
-  (case dialect
-    ((scheme) "Scheme")
-    ((elisp) "ELisp")
-    (else "Fundamental")))
-
 (define (buff-menu--file-name file)
   "Replace the home directory in FILE with ~."
   (let ((home (expand-file-name "~")))
@@ -49,14 +43,14 @@ This editor has no header line, so the titles are the first line of the buffer."
   "Return the line of the Buffer Menu for the buffer NAME (OLD is the buffer the command was run in)."
   (let ((file (buffer-file-name name))
         (size (with-current-buffer name (buffer-size)))
-        (dialect (with-current-buffer name (syntax-dialect))))
+        (mode (with-current-buffer name (mode-name))))
     (string-append (if (equal? name old) "." " ")
                    (if (with-current-buffer name (buffer-read-only)) "%" " ")
                    (if (buffer-modified-p name) "*" " ")
                    " "
                    (buff-menu--column name Buffer-menu-name-width #f)
                    (buff-menu--column (number->string size) Buffer-menu-size-width #t)
-                   (buff-menu--column (buff-menu--mode-name dialect) Buffer-menu-mode-width #f)
+                   (buff-menu--column mode Buffer-menu-mode-width #f)
                    (if file (buff-menu--file-name file) "")
                    "\n")))
 
@@ -82,6 +76,9 @@ ARGS is optionally the flag to list only file buffers."
     (set! Buffer-menu--names names)
     (insert (string-append " C R M Buffer    Size Mode File \n" (apply string-append rows)))
     (goto-char (point-min))
+    ;; Emacs と同じく, 最初のバッファの行から始める
+    (unless (null? names)
+      (forward-line 1))
     (set-buffer-modified-p #f)
     (set-buffer-read-only #t)
     (for-each (lambda (binding) (local-set-key (car binding) (cadr binding)))

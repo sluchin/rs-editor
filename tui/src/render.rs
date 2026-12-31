@@ -45,6 +45,45 @@ fn mode_line(buffer: &Buffer, line_number: bool, width: usize) -> String {
     format!("{text}{}", "-".repeat(width.saturating_sub(used)))
 }
 
+/// 行番号を出す桁の数 (`display-line-numbers-mode` でなければ 0).
+fn number_width(editor: &Editor, buffer: &Buffer) -> usize {
+    const MODE: &str = "display-line-numbers";
+    if !editor.global_mode(MODE) && !buffer.minor_modes().iter().any(|m| m == MODE) {
+        return 0;
+    }
+    // 番号の前後に 1 桁ずつ空ける. 番号は少なくとも 2 桁 (Emacs と同じ)
+    buffer.line_count().to_string().len().max(2) + 2
+}
+
+/// 本文を折り返す桁の数と, 行番号の桁の数.
+fn columns(editor: &Editor, buffer: &Buffer, width: usize) -> (usize, usize) {
+    let numbers = number_width(editor, buffer);
+    if numbers < width {
+        (width - numbers, numbers)
+    } else {
+        (width, 0)
+    }
+}
+
+/// ウィンドウ `id` の, 本文の行の数と桁の数を返します (描くときと同じ大きさ. スクロールに使う).
+///
+/// # Returns
+///
+/// 行の数と桁の数. ウィンドウが無いか小さすぎれば `None`.
+pub fn text_area(editor: &Editor, id: usize, rows: usize, cols: usize) -> Option<(usize, usize)> {
+    let top_rows = tab_rows(editor, rows);
+    let body_rows = rows.saturating_sub(1 + top_rows);
+    let rect = editor
+        .layout()
+        .rects(FULL)
+        .into_iter()
+        .find(|r| r.id == id)?;
+    let width = to_cells(rect.left + rect.width, cols) - to_cells(rect.left, cols);
+    let height = to_cells(rect.top + rect.height, body_rows) - to_cells(rect.top, body_rows);
+    let buffer = editor.get_buffer(editor.window_buffer(id)?)?;
+    (height > 1 && width > 0).then(|| (height - 1, columns(editor, buffer, width).0))
+}
+
 /// 窓の枠の位置 (割合 %) を, 画面のマスにします.
 fn to_cells(percent: f64, total: usize) -> usize {
     (percent / 100.0 * total as f64).round() as usize
@@ -141,11 +180,12 @@ pub fn render_with(
             .get_buffer(editor.window_buffer(rect.id).unwrap())
             .unwrap();
         let display = display.for_window(editor, buffer);
+        let (text_width, numbers) = columns(editor, buffer, width);
         // 切る設定なら, 行は折り返さず, 横にずらした桁 (`window-hscroll`) から出す
         let (wrap_width, left) = if display.truncate_lines {
             (usize::MAX / 2, editor.window_hscroll(rect.id))
         } else {
-            (width, 0)
+            (text_width, 0)
         };
         let is_selected = rect.id == selected;
         // shell と端末の出力は, 選んでいないウィンドウでも追いかける
@@ -180,7 +220,16 @@ pub fn render_with(
             .collect();
         let misspellings = editor.misspellings(buffer);
         let shown = window_rows(buffer, &misspellings, *top, &pane);
+        // 本文は, 行番号の右に出す
+        let edge = x0;
+        let (x0, width) = (x0 + numbers, width - numbers);
         for (row, screen) in shown.rows.iter().enumerate() {
+            if numbers > 0 && screen.wrap == 0 {
+                let number = format!(" {:>w$} ", screen.line + 1, w = numbers - 2);
+                for (x, ch) in number.chars().enumerate() {
+                    frame.cells[y0 + row][edge + x].ch = ch;
+                }
+            }
             for (x, &ch) in screen.cells.iter().skip(left).enumerate().take(width) {
                 // 幅の広い文字の, 後ろ半分から出すときは, 空白にする
                 let ch = if x == 0 && ch == '\0' { ' ' } else { ch };
@@ -210,6 +259,7 @@ pub fn render_with(
             // 切った行では, 窓の端より先のカーソルは, 端に置く
             cursor = (y0 + row, x0 + col.saturating_sub(left).min(width - 1));
         }
+        let (x0, width) = (edge, width + numbers);
         for (x, ch) in mode_line(buffer, editor.global_mode("line-number"), width)
             .chars()
             .take(width)

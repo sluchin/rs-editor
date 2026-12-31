@@ -43,6 +43,13 @@ INPUT is optionally the standard input."
   "Return the absolute directory of the current buffer."
   (expand-file-name (dired--default-directory)))
 
+(define (vc--abbreviate directory)
+  "Return DIRECTORY with the home directory written as ~."
+  (let ((home (expand-file-name "~")))
+    (if (string-prefix? (string-append home "/") directory)
+        (string-append "~" (substring directory (string-length home)))
+        directory)))
+
 (define (vc--root directory)
   "Return the root of the Git repository of DIRECTORY, ending with a slash, or #f."
   (let ((result (vc--git-status directory (list "rev-parse" "--show-toplevel"))))
@@ -464,7 +471,7 @@ ARGS is optionally the start and the end."
         (let ((line (line-number-at-pos)))
           (set-buffer-read-only #f)
           (erase-buffer)
-          (insert "VC backend : Git\nWorking dir: " vc--dir-root
+          (insert "VC backend : Git\nWorking dir: " (vc--abbreviate vc--dir-root)
                   "\nBranch     : " (if branch branch "none (detached)")
                   "\nStash      : " (if (null? stash) "Nothing stashed" (number->string (length stash)))
                   "\n\n")
@@ -487,8 +494,13 @@ ARGS is optionally the start and the end."
 
 (define-command (vc-dir . args)
   "Show the status of the files of the repository of DIRECTORY in *vc-dir*.
+Interactively, read the directory in the minibuffer.
 ARGS is optionally the directory."
-  (let ((root (or (vc--root (if (pair? args) (car args) (vc--directory)))
+  (let ((root (or (vc--root (if (pair? args)
+                                (car args)
+                                (expand-file-name
+                                 (read-file-name "VC status for directory: "
+                                                 (dired--default-directory)))))
                   (error "Not in a Git repository"))))
     (set! vc--dir-root root)
     (set! vc--dir-marked '())

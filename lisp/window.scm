@@ -346,14 +346,16 @@ ARGS is optionally the buffer name."
       (let* ((asked (completing-read (format "Kill buffer (default %s): " (buffer-name))
                                      (buffer-list)))
              (name (if (equal? asked "") (buffer-name) asked)))
-        (when (and (not (emacs-lock--locked-p name))
-                   (buffer-file-name name)
-                   (buffer-modified-p name)
-                   (not (yes-or-no-p (format "Buffer %s modified; kill anyway? " name))))
-          (signal 'quit '()))
-        (unless (emacs-lock--locked-p name)
-          (with-current-buffer name (set-buffer-modified-p #f)))
-        (window--kill-buffer-with-hook name))))
+        ;; 消さないと答えたら, 何も言わずにやめる (Emacs と同じ)
+        (if (and (not (emacs-lock--locked-p name))
+                 (buffer-file-name name)
+                 (buffer-modified-p name)
+                 (not (yes-or-no-p (format "Buffer %s modified; kill anyway? " name))))
+            #f
+            (begin
+              (unless (emacs-lock--locked-p name)
+                (with-current-buffer name (set-buffer-modified-p #f)))
+              (window--kill-buffer-with-hook name))))))
 
 (define-command (kill-buffer-and-window . args)
   "Kill the current buffer and delete the selected window.

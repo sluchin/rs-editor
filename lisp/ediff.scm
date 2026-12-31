@@ -198,12 +198,13 @@ WHICH is the number of the file that differs from the other two, or \"\" when al
 
 (define-command (ediff-quit)
   "End the comparison and close the control panel.  After merging, show the merge buffer."
-  (let ((merged (and ediff--merging (caddr ediff--buffers))))
-    (delete-window (selected-window))
-    (kill-buffer "*Ediff Control Panel*")
-    (when merged
-      (delete-other-windows)
-      (switch-to-buffer merged))))
+  (when (y-or-n-p "Quit this Ediff session? ")
+    (let ((merged (and ediff--merging (caddr ediff--buffers))))
+      (delete-window (selected-window))
+      (kill-buffer "*Ediff Control Panel*")
+      (when merged
+        (delete-other-windows)
+        (switch-to-buffer merged)))))
 
 (define (ediff--setup buffers merging help keys)
   "Show BUFFERS side by side over the control panel, with HELP in it and the KEYS bound.

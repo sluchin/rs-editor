@@ -18971,6 +18971,11 @@ msgid "Return the absolute directory of the current buffer."
 msgstr ""
 
 #: lisp/vc.scm
+msgctxt "function:vc--abbreviate"
+msgid "Return DIRECTORY with the home directory written as ~."
+msgstr ""
+
+#: lisp/vc.scm
 msgctxt "function:vc--root"
 msgid "Return the root of the Git repository of DIRECTORY, ending with a slash, or #f."
 msgstr ""
@@ -19273,6 +19278,7 @@ msgstr ""
 msgctxt "function:vc-dir"
 msgid ""
 "Show the status of the files of the repository of DIRECTORY in *vc-dir*.\n"
+"Interactively, read the directory in the minibuffer.\n"
 "ARGS is optionally the directory."
 msgstr ""
 
@@ -21419,6 +21425,10 @@ msgstr ""
 
 #: lisp/ediff.scm
 msgid "Difference copied"
+msgstr ""
+
+#: lisp/ediff.scm
+msgid "Quit this Ediff session? "
 msgstr ""
 
 #: lisp/ediff.scm
@@ -23673,6 +23683,10 @@ msgstr ""
 msgid "Ignoring %s"
 msgstr ""
 
+#: lisp/vc.scm
+msgid "VC status for directory: "
+msgstr ""
+
 #: lisp/view.scm
 msgid "View file: "
 msgstr ""
@@ -25438,6 +25452,14 @@ msgid ""
 "Return the text of the `*Messages*' log.\n"
 "\n"
 "(message-log)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:mode-name"
+msgid ""
+"Return the name of the major mode of the current buffer, as the mode line shows it.\n"
+"\n"
+"(mode-name)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

@@ -329,7 +329,7 @@ fn test_opening_files_from_the_arguments() {
     assert_eq!(fx.text(), "from b");
     assert_eq!(
         fx.app.host().editor().buffer_list(),
-        vec!["b.txt", "a.txt", "*scratch*"]
+        vec!["b.txt", "a.txt", "*scratch*", "*Messages*"]
     );
     // 開けないものは, 始められない
     let bad = dir.path().join("bad.bin");
@@ -1365,8 +1365,8 @@ fn test_scroll_other_window_and_move_to_window_line() {
     assert_eq!(fx.app.eval("(move-to-window-line 99)").unwrap(), "9");
     // C-M-v: 次の窓を進める
     fx.press("M-< C-x 2 C-M-v");
-    // 窓の点は, バッファごと (窓ごとではない)
-    assert_eq!(fx.point(), 9);
+    // 下の窓の本文は 4 行なので, 2 行進む. 窓の点は, バッファごと (窓ごとではない)
+    assert_eq!(fx.point(), 6);
     fx.press("C-x o M-<");
     fx.press("C-x o");
     fx.press("M-<end> M-<home>");
