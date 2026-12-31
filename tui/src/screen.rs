@@ -68,6 +68,7 @@ pub fn token_style(kind: TokenKind, colors: i32) -> Option<TokenStyle> {
         TokenKind::RegexpGroup => (2, true),
         TokenKind::VariableName | TokenKind::DocValue => (3, true),
         TokenKind::DocType => (4, false),
+        TokenKind::EscapeGlyph => (6, false),
         TokenKind::Number | TokenKind::Term(_) => return None,
     };
     Some(TokenStyle {
@@ -117,6 +118,8 @@ fn rich_style(kind: TokenKind) -> Option<TokenStyle> {
         TokenKind::DocTag => (103, false),
         TokenKind::DocType => (67, false),
         TokenKind::DocValue => (94, false),
+        // cyan (256 色では, 明るい Cyan1)
+        TokenKind::EscapeGlyph => (51, false),
         TokenKind::Number | TokenKind::Term(_) => return None,
     };
     Some(TokenStyle {

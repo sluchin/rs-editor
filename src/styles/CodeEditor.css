@@ -189,6 +189,10 @@
   color: var(--font-lock-string);
 }
 
+.code-editor-container .cm-tok-escape-glyph {
+  color: var(--escape-glyph);
+}
+
 .markdown-viewer-body .cm-tok-keyword,
 .code-editor-container .cm-tok-keyword {
   color: var(--font-lock-keyword);

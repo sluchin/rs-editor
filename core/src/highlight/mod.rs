@@ -70,13 +70,15 @@ pub enum TokenKind {
     DocType,
     /// JSDoc のタグの値 (引数の名前など. `typescript-jsdoc-value`).
     DocValue,
+    /// `^X` の形で出す制御文字 (`escape-glyph`).
+    EscapeGlyph,
     /// `M-x term` の端末の文字の飾り.
     Term(TermStyle),
 }
 
 impl TokenKind {
     /// 端末の飾りを除く, 全ての種類 (番号を付けて使うため).
-    pub const ALL: [TokenKind; 17] = [
+    pub const ALL: [TokenKind; 18] = [
         TokenKind::Comment,
         TokenKind::CommentDelimiter,
         TokenKind::DocComment,
@@ -94,6 +96,7 @@ impl TokenKind {
         TokenKind::DocTag,
         TokenKind::DocType,
         TokenKind::DocValue,
+        TokenKind::EscapeGlyph,
     ];
 
     /// `set-link-faces` の face の名前の種類. `name` の名前のほかに, 端末の色 (`term-red` など) と
@@ -153,6 +156,7 @@ impl TokenKind {
     pub fn name(self) -> &'static str {
         match self {
             TokenKind::Comment => "comment",
+            TokenKind::EscapeGlyph => "escape-glyph",
             TokenKind::CommentDelimiter => "comment-delimiter",
             TokenKind::DocComment => "doc",
             TokenKind::String => "string",

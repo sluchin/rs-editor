@@ -183,14 +183,18 @@ fn wrap_marks(line: &str, width: usize, word: bool, spans: &[(usize, usize)]) ->
     })
 }
 
-/// `wrap` と同じに折り返して, マスごとに, 字句の種類を返します.
+/// `wrap` と同じに折り返して, マスごとに, 字句の種類を返します. `^X` にする制御文字は, `escape-glyph`.
 fn wrap_tokens(
     line: &str,
     width: usize,
     word: bool,
     spans: &[(usize, usize, TokenKind)],
 ) -> Vec<Vec<Option<TokenKind>>> {
+    let control: Vec<bool> = line.chars().map(|c| c != '\t' && c.is_control()).collect();
     wrap_values(line, width, word, |i| {
+        if control[i] {
+            return Some(TokenKind::EscapeGlyph);
+        }
         spans
             .iter()
             .find(|&&(from, to, _)| from <= i && i < to)

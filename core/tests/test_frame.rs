@@ -241,3 +241,18 @@ fn test_a_killed_buffer_is_replaced_in_the_other_frames() {
     let frames = FrameBuilder::new().build_all(&mut editor, "");
     assert_eq!(frames[1].1.windows[0].buffer, "b");
 }
+
+#[test]
+fn test_control_characters_are_colored_as_escape_glyphs() {
+    let mut editor = Editor::new();
+    let mut frames = FrameBuilder::new();
+    editor.current_buffer_mut().insert("a\u{1}\tb\u{7f}");
+    let row = rows(&mut editor, &mut frames).remove(0);
+    assert_eq!(row.text, "a^A     b^?");
+    let tokens: Vec<(usize, usize, &str)> = row
+        .tokens
+        .iter()
+        .map(|(from, to, class)| (*from, *to, class.as_ref()))
+        .collect();
+    assert_eq!(tokens, [(1, 3, "escape-glyph"), (9, 11, "escape-glyph")]);
+}

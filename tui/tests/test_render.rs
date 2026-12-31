@@ -470,7 +470,9 @@ fn test_token_styles_and_color_pairs() {
     );
     // 対の番号は, 1 から, 種類ごとに違う
     let pairs: Vec<i16> = TokenKind::ALL.iter().map(|k| token_pair(*k)).collect();
-    assert_eq!(pairs, (1..=17).collect::<Vec<i16>>());
+    assert_eq!(pairs, (1..=18).collect::<Vec<i16>>());
+    let color = |colors| token_style(TokenKind::EscapeGlyph, colors).unwrap().color;
+    assert_eq!((color(8), color(256)), (6, 51));
     // 端末の飾りは, 前景と背景の色を持つ. 8 色の端末では, 8 色にする
     let style = TokenKind::Term(TermStyle {
         fg: Some(9),
