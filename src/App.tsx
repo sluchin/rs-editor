@@ -21,6 +21,8 @@ import {
   saveTerminalVisible,
 } from './lib/terminalState'
 import TerminalPanel from './components/TerminalPanel'
+import { writeTerminal } from './lib/terminalApi'
+import { t } from './lib/i18n'
 import TabBar from './components/TabBar'
 import MarkdownViewer from './components/MarkdownViewer'
 import AppMenu from './components/AppMenu'
@@ -327,6 +329,16 @@ function App() {
           return null
         })
       }
+      // 下のターミナルの, 選んでいるタブに, 文字列を送る (`agent-terminal-send-dwim` など)
+      case 'terminal-send':
+        if (terminalIds.length === 0) {
+          return Promise.reject(new Error(t('No terminal: open it and start the agent first')))
+        }
+        return writeTerminal(terminals.active, String(args[0])).then(() => {
+          setTerminalVisible(true)
+          setTerminalFocus((n) => n + 1)
+          return null
+        })
       // クリップボード (Emacs の gui-set-selection, gui-selection-value). 使えなければ, 何もしない (nil)
       case 'gui-set-selection':
         return Promise.resolve()

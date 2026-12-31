@@ -400,10 +400,9 @@ pub fn inside(directory: &str, path: &str) -> bool {
     };
     // 壊れたリンクは, 先が分からない
     let dangling = path.symlink_metadata().is_ok() && path.canonicalize().is_err();
-    match (real(Path::new(directory)), real(path)) {
-        (Some(directory), Some(path)) => !dangling && path.starts_with(directory),
-        _ => false,
-    }
+    real(Path::new(directory))
+        .zip(real(path))
+        .is_some_and(|(directory, path)| !dangling && path.starts_with(directory))
 }
 
 impl Protocol {

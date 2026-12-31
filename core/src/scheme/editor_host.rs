@@ -1440,19 +1440,13 @@ impl<U: Host> EditorHost<U> {
             }
             "acp--stop" => {
                 // (acp--stop &optional BUFFER)
-                let key = match args.first() {
-                    Some(Value::String(buffer)) => buffer.to_string(),
-                    _ => ed.current_buffer_name().to_string(),
-                };
+                let key = buffer_or_current(ed, args);
                 ed.acp.stop(&key);
                 return Ok(Some(Value::Nil));
             }
             "acp--running-p" => {
                 // (acp--running-p &optional BUFFER)
-                let running = match args.first() {
-                    Some(Value::String(buffer)) => ed.acp.running(buffer),
-                    _ => ed.acp.running(ed.current_buffer_name()),
-                };
+                let running = ed.acp.running(&buffer_or_current(ed, args));
                 return Ok(Some(Value::Boolean(running)));
             }
             _ if op.starts_with("acp--") => return acp_op(ed, op, args).map(Some),
@@ -2546,6 +2540,15 @@ fn rows(items: impl IntoIterator<Item = Vec<String>>) -> Value {
     Value::List(items.into_iter().map(strings).collect::<Vec<_>>().into())
 }
 
+/// 省ける引数のバッファの名前. 無ければ, 今のバッファ.
+fn buffer_or_current(ed: &Editor, args: &[Value]) -> String {
+    let name = args.first().and_then(|value| match value {
+        Value::String(buffer) => Some(buffer.to_string()),
+        _ => None,
+    });
+    name.unwrap_or_else(|| ed.current_buffer_name().to_string())
+}
+
 /// 今のバッファのエージェントへの操作 (`acp--`).
 fn acp_op(ed: &mut Editor, op: &str, args: &[Value]) -> Result<Value, Error> {
     let key = ed.current_buffer_name().to_string();
@@ -2637,11 +2640,11 @@ fn acp_op(ed: &mut Editor, op: &str, args: &[Value]) -> Result<Value, Error> {
             Value::Nil
         }
         "acp--read" => list(ed.acp.take(&key).into_iter().map(acp_event).collect()),
-        "acp--busy-p" => {
+        // 残りは `acp--busy-p`
+        _ => {
             let busy = ed.acp.with(&key, |p| Ok(p.busy())).unwrap_or(false);
             Value::Boolean(busy)
         }
-        _ => return Err(format!("{op}: unknown operation").into()),
     })
 }
 

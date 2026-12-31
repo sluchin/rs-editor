@@ -885,6 +885,11 @@ msgid "Change one of the config options of the session."
 msgstr ""
 
 #: lisp/agent-shell.scm
+msgctxt "function:agent-shell--region-context"
+msgid "Return the region, or else the current line, with its file and line numbers."
+msgstr ""
+
+#: lisp/agent-shell.scm
 msgctxt "function:agent-shell-send-region"
 msgid "Put the region, or else the current line, with its file and line numbers into the agent input."
 msgstr ""
@@ -927,6 +932,28 @@ msgstr ""
 #: lisp/agent-shell.scm
 msgctxt "function:agent-shell-tick"
 msgid "Show what the agents sent.  Return the number of changes."
+msgstr ""
+
+#: lisp/agent-terminal.scm
+msgctxt "function:agent-terminal--paste"
+msgid "Return TEXT as a bracketed paste, so that its newlines do not submit it."
+msgstr ""
+
+#: lisp/agent-terminal.scm
+msgctxt "function:agent-terminal--send"
+msgid "Send TEXT to the agent in the terminal."
+msgstr ""
+
+#: lisp/agent-terminal.scm
+msgctxt "function:agent-terminal-send-dwim"
+msgid ""
+"Send to the agent in the terminal what suits the place.\n"
+"That is the region, the error on the line of a compilation or grep buffer, or the current line."
+msgstr ""
+
+#: lisp/agent-terminal.scm
+msgctxt "function:agent-terminal-send-file"
+msgid "Send the name of the current file to the agent in the terminal."
 msgstr ""
 
 #: lisp/autorevert.scm
@@ -20443,6 +20470,18 @@ msgstr ""
 msgid "%s: %s"
 msgstr ""
 
+#: lisp/agent-terminal.scm
+msgid "Sent to *terminal*"
+msgstr ""
+
+#: lisp/agent-terminal.scm
+msgid "Start the agent with M-x term first"
+msgstr ""
+
+#: lisp/agent-terminal.scm
+msgid "This buffer is not visiting a file"
+msgstr ""
+
 #: lisp/autorevert.scm
 msgid "Auto-Revert mode"
 msgstr ""
@@ -21601,10 +21640,6 @@ msgstr ""
 
 #: lisp/files.scm
 msgid "Auto-save file %s not current"
-msgstr ""
-
-#: lisp/files.scm
-msgid "This buffer is not visiting a file"
 msgstr ""
 
 #: lisp/files.scm
@@ -26216,6 +26251,14 @@ msgid ""
 "Return the size of the text area of the selected window, as (LINES COLUMNS).\n"
 "\n"
 "(term--window-size)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:terminal-send"
+msgid ""
+"Send STRING to the current tab of the terminal at the bottom of the screen.\n"
+"\n"
+"(terminal-send STRING)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

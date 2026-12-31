@@ -300,6 +300,7 @@ LAZY true: the text is read-only after the first change of its line (the change 
     ("term--start", "Run PROGRAM (the shell of SHELL if empty) in DIRECTORY in a terminal of ROWS lines by\nCOLUMNS columns, shown in the current buffer.\n\n(term--start DIRECTORY PROGRAM ROWS COLUMNS)"),
     ("term--take-input", "Delete the input of line mode of the current terminal and return it.\n\n(term--take-input)"),
     ("term--window-size", "Return the size of the text area of the selected window, as (LINES COLUMNS).\n\n(term--window-size)"),
+    ("terminal-send", "Send STRING to the current tab of the terminal at the bottom of the screen.\n\n(terminal-send STRING)"),
     ("terpri", "Output a newline to stream PRINTCHARFUN.\n\n(terpri [printcharfun])\n\nUnlike Emacs, the argument ENSURE is not supported."),
     ("text-scale--amount", "Return the number of steps by which the text of the current buffer is scaled.\n\n(text-scale--amount)"),
     ("text-scale--set", "Scale the text of the current buffer by AMOUNT steps.\n\n(text-scale--set amount)"),

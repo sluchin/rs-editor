@@ -742,6 +742,16 @@ describe('App (画面だけの操作)', () => {
     expect(view.queryByTestId('terminal')).toBeNull()
   })
 
+  it('terminal-send は、下のターミナルの選んでいるタブに送り、ターミナルが無ければ断ること', async () => {
+    localStorage.clear()
+    const view = await setup()
+    expect((await request('terminal-send', ['text'])).error).toContain('ターミナルがありません')
+    fireEvent.click(view.getByLabelText('メニュー'))
+    fireEvent.click(view.getByText('ターミナル表示'))
+    expect((await request('terminal-send', ['text'])).error).toBeNull()
+    expect(mockedInvoke).toHaveBeenCalledWith('write_terminal', { id: 1, data: 'text' })
+  })
+
   it('メニューのチェックは、project-tree のコマンドを送り、ツリーを出すと、チェックが付くこと', async () => {
     const view = await setup()
     fireEvent.click(view.getByLabelText('メニュー'))

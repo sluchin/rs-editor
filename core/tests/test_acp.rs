@@ -1547,3 +1547,71 @@ fn test_several_shells_and_agents() {
         "#f"
     );
 }
+
+#[test]
+fn test_unknown_requests_are_refused() {
+    let mut protocol = ready("");
+    receive(
+        &mut protocol,
+        &json!({"id": 7, "method": "terminal/create"}),
+    );
+    let out = sent(&mut protocol);
+    assert_eq!(out[0]["id"], 7);
+    assert_eq!(out[0]["error"]["code"], -32601);
+}
+
+#[test]
+fn test_stop_without_a_buffer_name() {
+    let commands = setup();
+    commands.eval("(acp--stop)").unwrap();
+    assert_eq!(commands.eval("(acp--running-p)").unwrap(), "#f");
+}
+
+#[cfg(unix)]
+#[test]
+fn test_send_to_the_agent_in_a_terminal() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("a.txt");
+    std::fs::write(&file, "one\n").unwrap();
+    let mut commands = setup();
+    let send = format!(
+        "(find-file \"{}\") (agent-terminal-send-file)",
+        file.display()
+    );
+    // 端末の画面では, M-x term が要る
+    let outside = commands.eval(&format!("(set! project-tree-in-window #t) {send}"));
+    assert!(outside.unwrap_err().contains("M-x term"));
+    // 画面のアプリでは, 下のターミナルに頼む
+    let outside = commands.eval("(set! project-tree-in-window #f) (agent-terminal-send-file)");
+    assert!(outside.unwrap_err().contains("terminal-send"));
+    assert!(commands
+        .eval("(get-buffer-create \"x\") (switch-to-buffer \"x\") (agent-terminal-send-file)")
+        .is_err());
+
+    // M-x term が動いていれば, そこへ, 貼り付けとして送る
+    let script = dir.path().join("echo.sh");
+    std::fs::write(&script, "#!/bin/sh\nexec cat -v\n").unwrap();
+    std::fs::set_permissions(&script, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    eval(&mut commands, &format!("(term \"{}\")", script.display()));
+    eval(
+        &mut commands,
+        &format!(
+            "(find-file \"{}\") (agent-terminal-send-dwim)",
+            file.display()
+        ),
+    );
+    assert_eq!(message(&commands), "Sent to *terminal*");
+    eval(&mut commands, "(switch-to-buffer \"*terminal*\")");
+    for _ in 0..500 {
+        eval(&mut commands, "(shell-tick)");
+        if text(&commands).contains("a.txt:1") {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    let shown = text(&commands);
+    assert!(
+        shown.contains("^[[200~") && shown.contains("a.txt:1"),
+        "{shown}"
+    );
+}

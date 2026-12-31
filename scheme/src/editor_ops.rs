@@ -384,6 +384,7 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ("text-scale--amount", &[], 0),
     ("text-scale--set", &[Kind::Number], 1),
     ("toggle-project-tree", &[Kind::Any, Kind::Any], 0),
+    ("terminal-send", &[Kind::Text], 1),
     ("gui-set-selection", &[Kind::Text], 1),
     ("gui-selection-value", &[], 0),
 ];

@@ -1606,8 +1606,8 @@ the change, ALREADY when the value is the current one, and MISSING without the o
        (string-append label ": " (car choice))
        (translate-message "Failed to change config option")))))
 
-(define-command (agent-shell-send-region)
-  "Put the region, or else the current line, with its file and line numbers into the agent input."
+(define (agent-shell--region-context)
+  "Return the region, or else the current line, with its file and line numbers."
   (let* ((region (region-active-p))
          (start (if region (region-beginning) (line-beginning-position)))
          (end (if region (region-end) (line-end-position)))
@@ -1617,11 +1617,14 @@ the change, ALREADY when the value is the current one, and MISSING without the o
          (text (buffer-substring
                 start
                 (if (and (> end start) (equal? (buffer-substring (- end 1) end) "\n")) (- end 1) end)))
-         (source (or (buffer-file-name) (buffer-name)))
-         (context (string-append source ":" (number->string first)
-                                 (if (> last first) (string-append "-" (number->string last)) "")
-                                 "\n\n```\n" text "\n```\n")))
-    (agent-shell--insert-context context)))
+         (source (or (buffer-file-name) (buffer-name))))
+    (string-append source ":" (number->string first)
+                   (if (> last first) (string-append "-" (number->string last)) "")
+                   "\n\n```\n" text "\n```\n")))
+
+(define-command (agent-shell-send-region)
+  "Put the region, or else the current line, with its file and line numbers into the agent input."
+  (agent-shell--insert-context (agent-shell--region-context)))
 
 (define (agent-shell--insert-context context)
   "Put CONTEXT into the input of the shell of the current buffer."

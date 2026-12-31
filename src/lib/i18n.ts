@@ -29,6 +29,8 @@ const JA: Catalog = {
   'No updates found': '新しい版はありません',
   'Set as project root': 'プロジェクトルートに設定',
   'Parent directory': '1 つ上のディレクトリ',
+  'No terminal: open it and start the agent first':
+    'ターミナルがありません。開いて、エージェントを起動してください',
   'Open file': 'ファイルを開く',
   'Open new tab': 'タブを開く',
   'Start logging': 'ログを開始',

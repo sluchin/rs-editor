@@ -34,7 +34,12 @@ const FRAME_WINDOW: &str = "frame-";
 const WINDOW_SIZE: (f64, f64) = (1200.0, 800.0);
 
 /// 始めのウィンドウにだけ頼む操作.
-const MAIN_OPS: [&str; 3] = ["project-root", "toggle-project-tree", "kill-emacs"];
+const MAIN_OPS: [&str; 4] = [
+    "project-root",
+    "toggle-project-tree",
+    "terminal-send",
+    "kill-emacs",
+];
 
 /// 全てのウィンドウに当てる操作 (色とフォント). 新しいウィンドウにも, 開いたときに当てる.
 const STYLE_OPS: [&str; 4] = [

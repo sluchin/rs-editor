@@ -989,6 +989,11 @@ msgid "Change one of the config options of the session."
 msgstr "セッションの設定の項目を 1 つ変える."
 
 #: lisp/agent-shell.scm
+msgctxt "function:agent-shell--region-context"
+msgid "Return the region, or else the current line, with its file and line numbers."
+msgstr "リージョンか今の行を, ファイル名と行番号を付けて返す."
+
+#: lisp/agent-shell.scm
 msgctxt "function:agent-shell-send-region"
 msgid "Put the region, or else the current line, with its file and line numbers into the agent input."
 msgstr "リージョン (無ければ今の行) を, ファイルの名前と行番号を付けて, エージェントの入力に入れる."
@@ -1032,6 +1037,30 @@ msgstr "シェル NAME のエージェントが送ったものを出す. 変化�
 msgctxt "function:agent-shell-tick"
 msgid "Show what the agents sent.  Return the number of changes."
 msgstr "エージェントが送ったものを出す. 変化の数を返す."
+
+#: lisp/agent-terminal.scm
+msgctxt "function:agent-terminal--paste"
+msgid "Return TEXT as a bracketed paste, so that its newlines do not submit it."
+msgstr "改行で送信されないように, TEXT を bracketed paste にして返す."
+
+#: lisp/agent-terminal.scm
+msgctxt "function:agent-terminal--send"
+msgid "Send TEXT to the agent in the terminal."
+msgstr "端末で動くエージェントに TEXT を送る."
+
+#: lisp/agent-terminal.scm
+msgctxt "function:agent-terminal-send-dwim"
+msgid ""
+"Send to the agent in the terminal what suits the place.\n"
+"That is the region, the error on the line of a compilation or grep buffer, or the current line."
+msgstr ""
+"場面に合うものを, 端末で動くエージェントに送る.\n"
+"リージョン, コンパイルや grep のバッファの行のエラー, どちらでもなければ今の行."
+
+#: lisp/agent-terminal.scm
+msgctxt "function:agent-terminal-send-file"
+msgid "Send the name of the current file to the agent in the terminal."
+msgstr "今のファイルの名前を, 端末で動くエージェントに送る."
 
 #: lisp/autorevert.scm
 msgctxt "variable:auto-revert-interval"
@@ -23841,6 +23870,18 @@ msgstr "設定の項目を変えられません"
 msgid "%s: %s"
 msgstr "%s: %s"
 
+#: lisp/agent-terminal.scm
+msgid "Sent to *terminal*"
+msgstr "*terminal* に送りました"
+
+#: lisp/agent-terminal.scm
+msgid "Start the agent with M-x term first"
+msgstr "先に M-x term でエージェントを起動してください"
+
+#: lisp/agent-terminal.scm
+msgid "This buffer is not visiting a file"
+msgstr "このバッファはファイルを訪れていません"
+
 #: lisp/autorevert.scm
 msgid "Auto-Revert mode"
 msgstr "Auto-Revert モード"
@@ -25000,10 +25041,6 @@ msgstr "自動保存のファイル %s はありません"
 #: lisp/files.scm
 msgid "Auto-save file %s not current"
 msgstr "自動保存のファイル %s は最新ではありません"
-
-#: lisp/files.scm
-msgid "This buffer is not visiting a file"
-msgstr "このバッファはファイルを訪れていません"
 
 #: lisp/files.scm
 msgid "You set `auto-save-list-file-prefix' to disable making session files"
@@ -30522,6 +30559,17 @@ msgstr ""
 "選択中のウィンドウの本文の大きさを (行数 桁数) で返す。\n"
 "\n"
 "(term--window-size)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:terminal-send"
+msgid ""
+"Send STRING to the current tab of the terminal at the bottom of the screen.\n"
+"\n"
+"(terminal-send STRING)"
+msgstr ""
+"画面の下のターミナルの選んでいるタブに STRING を送る.\n"
+"\n"
+"(terminal-send STRING)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:terpri"
