@@ -1565,6 +1565,8 @@ fn test_stop_without_a_buffer_name() {
     let commands = setup();
     commands.eval("(acp--stop)").unwrap();
     assert_eq!(commands.eval("(acp--running-p)").unwrap(), "#f");
+    // 文字列でない引数は, 今のバッファにする
+    assert_eq!(commands.eval("(acp--running-p #f)").unwrap(), "#f");
 }
 
 #[cfg(unix)]
