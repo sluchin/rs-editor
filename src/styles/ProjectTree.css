@@ -29,6 +29,7 @@
   white-space: nowrap;
 }
 
+.project-tree-up,
 .project-tree-refresh,
 .project-tree-add {
   border: none;
@@ -36,6 +37,11 @@
   color: inherit;
   cursor: pointer;
   font-size: 14px;
+}
+
+.project-tree-up:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .project-tree-body {

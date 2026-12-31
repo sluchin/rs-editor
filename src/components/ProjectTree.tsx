@@ -2,6 +2,7 @@
  * サイドバーの, プロジェクトのファイルのツリー (VS Code のエクスプローラーのように, 左に出す).
  *
  * ディレクトリは, 開いたときに読みます (開くたびに読み直す). `.git` は出しません.
+ * 見出しの「↑」か `^` で, 根を 1 つ上のディレクトリにします.
  * 右の端を引くか, `{` と `}` で, 幅を変えます. `a` (ファイル), `A` (ディレクトリ), `r`, `d` で, 作る, 名前を変える, 消す.
  */
 
@@ -53,7 +54,7 @@ interface ProjectTreeProps {
   deletePath: (path: string) => Promise<void>
   /** 増えるたびに, キーで動かすために, フォーカスをツリーへ移す. */
   focusSignal?: number
-  /** 右クリックのメニューで, ディレクトリをプロジェクトの根に決めたときに呼びます. */
+  /** ディレクトリをプロジェクトの根に決めた (右クリックのメニュー, または 1 つ上へ) ときに呼びます. */
   onSetRoot: (path: string) => void
 }
 
@@ -218,11 +219,22 @@ export default function ProjectTree({
     void loadStatus()
   }, [loadStatus, statusSignal])
 
-  // 根が変わったら, 読み直す
+  // キーで動かす行 (パス)
+  const [cursor, setCursor] = useState<string | null>(null)
+
+  // 根が変わったら, 読み直す. 1 つ上へ移ったときは, 元の根を開いたままにする
+  const previousRoot = useRef(root)
   useEffect(() => {
+    const previous = previousRoot.current
+    previousRoot.current = root
+    const child = previous !== root && parentOf(previous) === root ? previous : null
     setEntries({})
-    setExpanded(new Set())
+    setExpanded(new Set(child ? [child] : []))
     void load(root)
+    if (child) {
+      setCursor(child)
+      void load(child)
+    }
   }, [root, load])
 
   // 今のファイルまでのディレクトリを開く (VS Code の Reveal. ファイルを切り替えるたびに行う)
@@ -247,8 +259,6 @@ export default function ProjectTree({
     body.current?.querySelector('.project-tree-current')?.scrollIntoView?.({ block: 'nearest' })
   }, [currentFile, entries, expanded])
 
-  // キーで動かす行 (パス)
-  const [cursor, setCursor] = useState<string | null>(null)
   const container = useRef<HTMLDivElement>(null)
 
   // 頼まれたら, フォーカスを移す (行は, 今のファイルから始める)
@@ -339,6 +349,9 @@ export default function ProjectTree({
         if (!row) break
         if (row.isDirectory && expanded.has(row.path)) toggle(row.path)
         else if (row.parent !== root) setCursor(row.parent)
+        break
+      case '^':
+        goUp()
         break
       case 'g':
         refresh()
@@ -483,6 +496,11 @@ export default function ProjectTree({
     setExpanded(next)
   }
 
+  /** 根を, 1 つ上のディレクトリにします (`/` では何もしない). */
+  const goUp = () => {
+    if (root !== '/') onSetRoot(parentOf(root))
+  }
+
   /**
    * 根と, 開いているディレクトリを, 読み直します.
    */
@@ -569,6 +587,14 @@ export default function ProjectTree({
           {baseName(root).toUpperCase()}
         </span>
         <span>
+          <button
+            className="project-tree-up"
+            title={t('Parent directory')}
+            disabled={root === '/'}
+            onClick={goUp}
+          >
+            ↑
+          </button>
           <button
             className="project-tree-add"
             title={t('New file')}

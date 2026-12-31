@@ -519,6 +519,30 @@ describe('ProjectTree', () => {
     expect(view.queryByRole('menu')).toBeNull()
   })
 
+  it('「↑」と ^ で根を 1 つ上にし、元の根を開いたままにすること', async () => {
+    const listDirectory = vi.fn(async (path: string) =>
+      path === '/p/src/' ? ['a.rs'] : path === '/p/' ? ['src/'] : ['p/'],
+    )
+    const onSetRoot = vi.fn()
+    const props = { ...ops, listDirectory, onSetRoot, currentFile: null, onOpenFile: vi.fn() }
+    const view = render(<ProjectTree {...props} root="/p/src" />)
+    await act(async () => {})
+    fireEvent.click(view.getByTitle('1 つ上のディレクトリ'))
+    expect(onSetRoot).toHaveBeenLastCalledWith('/p')
+    view.rerender(<ProjectTree {...props} root="/p" />)
+    await act(async () => {})
+    expect(view.getByText('a.rs')).not.toBeNull()
+    expect(view.container.querySelector('.project-tree-cursor')?.textContent).toContain('src')
+    fireEvent.keyDown(view.getByLabelText('プロジェクト'), { key: '^' })
+    expect(onSetRoot).toHaveBeenLastCalledWith('/')
+    view.rerender(<ProjectTree {...props} root="/" />)
+    await act(async () => {})
+    onSetRoot.mockClear()
+    expect((view.getByTitle('1 つ上のディレクトリ') as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.keyDown(view.getByLabelText('プロジェクト'), { key: '^' })
+    expect(onSetRoot).not.toHaveBeenCalled()
+  })
+
   it('名前の種類で、色のクラスを付けること (隠す名前、拡張子の種類、種類の無い名前)', async () => {
     const files = ['.env', 'a.RS', 'b.md', 'c.json', 'd.png', 'Makefile', 'e.unknown']
     const listDirectory = vi.fn(async () => ['.cache/', 'src/', ...files])
