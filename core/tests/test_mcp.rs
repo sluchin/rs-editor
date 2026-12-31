@@ -227,3 +227,13 @@ fn test_run_returns_the_exit_status() {
     assert!(!output.is_empty());
     assert_eq!(mcp::run_with(&[], &b"\xff\n"[..], &mut output), 1);
 }
+
+#[test]
+fn test_socket_left_by_a_crashed_editor_is_replaced() {
+    let dir = tempfile::tempdir().unwrap();
+    let socket = dir.path().join("mcp");
+    drop(std::os::unix::net::UnixListener::bind(&socket).unwrap());
+    assert!(socket.exists());
+    let server = McpServer::start(&socket, None).unwrap();
+    assert!(UnixStream::connect(server.path()).is_ok());
+}

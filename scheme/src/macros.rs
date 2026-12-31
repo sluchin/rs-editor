@@ -149,10 +149,6 @@ impl Macro {
                 return self.match_one(rest, &value, bindings);
             }
         }
-        // ドットの無いパターンは, ドット対の形に当たらない
-        if end.is_some() {
-            return false;
-        }
         let Some(dots) = pattern.iter().position(|p| is_symbol(p, "...")) else {
             return pattern.len() == forms.len()
                 && pattern
