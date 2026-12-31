@@ -6,7 +6,7 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 ## 1. 目的と範囲
 
 - 目的は、画面を Rust の核につなぎ替えた作り (`docs/core_migration.md`。画面は核の frame を描き、キーと文字を核に送るだけ) で、エディタが実際のアプリで動くことを確かめること。
-- 範囲は、起動、編集と表示 (キー、IME、マウス、ウィンドウ、スクロール、色付け)、ファイル (自動保存、バックアップ、フック)、バッファ、ヘルプ、`M-x grep`、`list-buffers`、dired、ブックマーク、ミニバッファの補完、`*Messages*` と `*Warnings*`、バージョン管理、ターミナルのアプリ、速さ。
+- 範囲は、起動、編集と表示 (キー、IME、マウス、ウィンドウ、スクロール、色付け)、ファイル (自動保存、バックアップ、フック)、バッファ、ヘルプ、`M-x grep`、`list-buffers`、dired、ブックマーク、ミニバッファの補完、`*Messages*` と `*Warnings*`、バージョン管理、ターミナルのアプリ、eww の画像とフォーム、Calculator、速さ。
 - 範囲外は、字下げ、移動、検索、矩形など、コマンドの結果を Emacs の結果と自動で比べている機能 (`core/tests/` が確かめる)。ここでは、画面に出ることだけを確かめる。
 
 ## 2. 試験の環境
@@ -447,6 +447,44 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-341 | rseditor が動いていない | `rseditor --daemon`、`rseditor --client a.txt` | `--daemon` はウィンドウを出さずに戻る。`--client` でウィンドウが出る |
 | IT-342 | IT-341 の続き | ウィンドウを閉じ、もう一度 `rseditor --client a.txt` | 閉じるとクライアントが終わり、2 度目もすぐにウィンドウが出る |
 | IT-343 | 同上 | `rseditor --client -e '(kill-emacs)'` | デーモンが終わり、ソケットが消える |
+
+### 4.28 画像とフォーム、計算、比較と編集
+
+4.28 の eww の項目には、次のページを用意する。`~/work/web/` に画像 `pic.png` (任意の PNG) と、次の 2 つのファイルを置き、そのディレクトリで `python3 -m http.server 8000` を動かす。
+
+`index.html`:
+
+```html
+<p>before</p><img src="pic.png" alt="pic"><p>after</p>
+<form action="result.html">
+<input name="q" value="abc"> <input type="checkbox" name="c">
+<select name="s"><option>one</option><option>two</option></select>
+<input type="submit" value="Go">
+</form>
+```
+
+`result.html`:
+
+```html
+<p>result</p>
+```
+
+| 番号 | 事前の状態 | 操作 | 期待する結果 |
+| --- | --- | --- | --- |
+| IT-364 | 上のサーバーを動かした | `M-x` `eww` RET `http://localhost:8000/` RET | `before` と `after` の間に画像が出て、本文の文字に重ならない。画像は縦横の比を保つ |
+| IT-365 | IT-364 の続き | 画像の途中が一番上になるまで 1 行ずつスクロールし、戻す | 画像が行と一緒に動き、下の部分が正しく出る |
+| IT-366 | 同上 | `TAB` で欄を移り、入力欄で `RET` を押して `abc` を `xyz` に直して RET、チェックボックスで `RET`、メニューで `RET` `two` RET、`Go` で `RET` | 欄の表示が `xyz`、`[X]`、`[two]` に変わる。送ると `result` が出る。サーバーの記録に `q=xyz&c=on&s=two` が出る |
+| IT-367 | 同上 | `l`、`M-x` `eww` で同じページを `rseditor -nw` でも開く | 前のページに、入力した値が残っている。端末では、画像の代わりに `pic` が出る |
+| IT-368 | 起動直後 | `M-x` `calc` RET、`'` `2 m + 30 cm` RET、`u s`、`'` `1 in` RET、`u c` `cm` RET | `2.3 m` と `2.54 cm` が出る |
+| IT-369 | 同上 | `'` `x^3` RET、`a d` `x` RET、`'` `(x + 1)^2` RET、`a x`、`t d` | `3 x^2` と `x^2 + 2 x + 1` が出る。`t d` で横のウィンドウに計算した値が並ぶ |
+| IT-370 | 同上 | `m f`、`1` RET `3` RET `/` | `1:3` が出る |
+| IT-371 | 3 つのファイル (元、変更 A、変更 B) がある | `M-x` `ediff-files3` RET で 3 つを選び、`n`、`a` `b`、`q` | 3 つのバッファが横に並び、違いが色で出る。`a` `b` で今の違いが 1 つ目から 2 つ目へ写る |
+| IT-372 | 同上 | `M-x` `ediff-merge-files-with-ancestor` RET で A、B、元を選び、`n`、`a`、`q` | 片側だけの変更は自動で取り込まれ、両方で変えた所は両方の文字列が出る。`a` で A の側になり、`q` でマージの結果が出る |
+| IT-373 | `.scm` のファイルで `M-x` `paredit-mode` | `(a) b` の `a` の後ろで `C-<right>`、続けて `M-s` | `(a b)` になり、次に `a b` になる |
+| IT-374 | SKK の辞書があり、候補が 5 つ以上ある読み | `C-\`、`Kou` のように読みを打ち、`SPC` を 5 回、`a` | 5 番目からはエコー領域に一覧が出て、`a` で先頭の候補が確定する |
+| IT-375 | 起動直後 | `M-x` `compile` RET `sleep 5; echo done` RET と打ち、終わる前に別のバッファで文字を打つ | 待たずに文字が入る。終わると `*compilation*` に `done` と終了の文が出る |
+| IT-376 | `M-x term` RET RET | `printf '\033[38;5;208;4morange\033[0m \033[44mblue\033[0m\n'` RET | `orange` が橙色の下線付き、`blue` が青い背景で出る |
+| IT-377 | ウィンドウを 3 つに分け、別々のファイルを開いた | `M-x` `desktop-save` RET RET、起動し直して `M-x` `desktop-read` RET | 同じ分け方と、同じファイルの並びに戻る |
 
 ## 5. 結果の記録
 
