@@ -397,6 +397,24 @@ describe('ScreenView', () => {
     restore()
   })
 
+  it('ツリーやターミナルのフォーカスは取り返さず, 問いの間は押してもフォーカスを移さないこと', () => {
+    const owner = document.createElement('div')
+    owner.className = 'project-tree'
+    owner.tabIndex = -1
+    document.body.appendChild(owner)
+    const onInput = vi.fn()
+    const view = render(
+      <ScreenView frame={windowFrame()} active={false} asking={false} onInput={onInput} />,
+    )
+    owner.focus()
+    view.rerender(<ScreenView frame={windowFrame()} active asking={false} onInput={onInput} />)
+    expect(document.activeElement).toBe(owner)
+    view.rerender(<ScreenView frame={windowFrame()} active asking onInput={onInput} />)
+    fireEvent.mouseDown(view.container.firstChild as Element, { clientX: 1, clientY: 1 })
+    expect(document.activeElement).toBe(owner)
+    owner.remove()
+  })
+
   it('行が無ければ, 押しても送らないこと. ドラッグの途中で行が無くなっても, 送らないこと', () => {
     const { view, onInput } = setup(windowFrame({ rows: [], cursor: null }))
     const box = view.container.firstChild as Element

@@ -45,6 +45,11 @@
   background: rgb(248 81 73 / 25%);
 }
 
+/* ediff の, 選んでいる違い */
+.code-editor-container .cm-face-ediff-current {
+  background: rgb(227 160 8 / 40%);
+}
+
 /* Org mode の face (Lisp の highlight-regexp の face. Emacs の既定と同じ色) */
 .code-editor-container .cm-face-org-level-1 {
   color: var(--font-lock-function-name);
@@ -464,6 +469,11 @@
 /* eww の画像. 核が空けた行の上に重ねる */
 .screen-view .sv-line.sv-image-line {
   position: relative;
+}
+
+/* 画像は代替テキストの所に出す (Emacs と同じく, 読めたら文字は見せない) */
+.screen-view .sv-line.sv-image-line[data-image] > span:not(.sv-number, .sv-cursor) {
+  visibility: hidden;
 }
 
 .screen-view .sv-image {

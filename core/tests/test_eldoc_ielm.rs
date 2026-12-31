@@ -18,7 +18,7 @@ struct Ui {
 
 impl Host for Ui {
     fn call(&self, op: &str, args: Vec<Value>) -> Result<Value, rseditor_core::error::Error> {
-        if op == "message" {
+        if op == "message" || op == "eldoc--show" {
             if let Some(Value::String(text)) = args.first() {
                 self.messages.lock().unwrap().push(text.clone());
             }
@@ -71,9 +71,9 @@ fn test_eldoc_shows_the_arguments_of_the_function_at_point() {
         eval(&commands, "(eldoc--string)"),
         "\"(buffer-minor-mode-p NAME)\""
     );
-    // 使い方の行が無い手続きは, 出さない
+    // 使い方の行が無い手続きは, 説明の 1 行目を出す
     eval(&commands, "(erase-buffer) (insert \"(car \")");
-    assert_eq!(eval(&commands, "(eldoc--string)"), "#f");
+    assert!(eval(&commands, "(eldoc--string)").starts_with("\"(car ...): "));
     // 関数でない所と, 呼び出しの外では, 出さない
     eval(
         &commands,
@@ -91,7 +91,7 @@ fn test_eldoc_shows_the_arguments_of_the_function_at_point() {
 }
 
 #[test]
-fn test_eldoc_mode_shows_once_after_a_command() {
+fn test_eldoc_mode_shows_after_every_command() {
     let commands = setup();
     eval(
         &commands,
@@ -101,11 +101,11 @@ fn test_eldoc_mode_shows_once_after_a_command() {
     eval(&commands, "(run-hooks 'post-command-hook)");
     eval(&commands, "(run-hooks 'post-command-hook)");
     let messages = commands.host().ui().messages.lock().unwrap().clone();
-    assert_eq!(messages, vec!["(my-fn A B)".to_string()]);
+    assert_eq!(messages, vec!["(my-fn A B)".to_string(); 2]);
     // 切ると, 出さない
     assert_eq!(eval(&commands, "(eldoc-mode 0)"), "#f");
     eval(&commands, "(run-hooks 'post-command-hook)");
-    assert_eq!(commands.host().ui().messages.lock().unwrap().len(), 1);
+    assert_eq!(commands.host().ui().messages.lock().unwrap().len(), 2);
     assert_eq!(eval(&commands, "(eldoc-mode)"), "#t");
 }
 

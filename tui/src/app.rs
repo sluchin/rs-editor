@@ -47,6 +47,7 @@ impl App {
         let state = Arc::new(Mutex::new(UiState {
             screen,
             message: String::new(),
+            echoed: false,
             tops: BTreeMap::new(),
             quit: false,
             display: Display::default(),
@@ -254,6 +255,7 @@ impl App {
 
     /// キーを 1 つ処理します.
     pub fn handle_key(&mut self, key: &str) {
+        self.state.lock_recover().echoed = false;
         self.commands.handle_key(key);
     }
 }

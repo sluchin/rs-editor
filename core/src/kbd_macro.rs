@@ -1,6 +1,10 @@
 //! キーボードマクロ (Emacs の `macro.c`. `C-x (`, `C-x )`, `C-x e`). 打ったキーを覚え, 後で同じキーを打ったことにします.
 //! キーを読む画面が, 打ったキーを [`KbdMacro::record`] で渡し, 覚えたキーを打ち直します.
 
+/// マクロを 1 つずつ動かすとき (`kmacro-step-edit-macro`) に, コマンドの間に挟む印のキー.
+/// コマンドの途中でキーを読むもの (ミニバッファなど) は, 飛ばす.
+pub const STEP_KEY: &str = "C-M-S-<f12>";
+
 /// キーボードマクロの状態.
 #[derive(Debug, Clone, Default)]
 pub struct KbdMacro {

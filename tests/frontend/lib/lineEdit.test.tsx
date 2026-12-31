@@ -72,12 +72,16 @@ describe('行の編集', () => {
   })
 
   it('貼るときはクリップボードを読み, 使えなくても続けること', async () => {
-    vi.mocked(invoke).mockResolvedValue({ text: 'x', cursor: 1, last: NO_EDIT, killed: null })
+    // アプリ側で読めないとき (null) は, WebView で読む
+    vi.mocked(invoke).mockImplementation(async (command) =>
+      command === 'read_clipboard' ? null : { text: 'x', cursor: 1, last: NO_EDIT, killed: null },
+    )
+    const sent = () => vi.mocked(invoke).mock.calls.filter((c) => c[0] === 'minibuffer_edit')
     await editLine(inputWith('', 0), 'C-y', NO_EDIT)
-    expect(vi.mocked(invoke).mock.calls[0][1]).toMatchObject({ edit: { clipboard: 'clip' } })
+    expect(sent()[0][1]).toMatchObject({ edit: { clipboard: 'clip' } })
     readText.mockRejectedValueOnce(new Error('denied'))
     await editLine(inputWith('', 0), 'C-y', NO_EDIT)
-    expect(vi.mocked(invoke).mock.calls[1][1]).toMatchObject({ edit: { clipboard: null } })
+    expect(sent()[1][1]).toMatchObject({ edit: { clipboard: null } })
     expect(writeText).not.toHaveBeenCalled()
     // 書けなくても, 失敗にしない
     writeText.mockRejectedValueOnce(new Error('denied'))

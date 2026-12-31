@@ -118,6 +118,7 @@ pub fn run() {
             commands::rename_path,
             commands::delete_path,
             commands::home_dir,
+            commands::read_clipboard,
             commands::ui_language,
             commands::project_root,
             commands::git_status,

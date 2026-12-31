@@ -16,6 +16,7 @@ use std::time::Duration;
 use rseditor_core::command_loop::{read_key_name, CommandLoop, LoopUi};
 use rseditor_core::editor::Editor;
 use rseditor_core::frame::{Frame, FrameBuilder};
+use rseditor_core::kbd_macro::STEP_KEY;
 use rseditor_core::keymap::{buffer_keymap, lookup_in, Keymap, Lookup};
 use rseditor_core::scheme::editor_host::EditorHost;
 use rseditor_core::scheme::host::Host;
@@ -202,6 +203,8 @@ fn default_completions_width() -> usize {
 struct State {
     /// エコー領域の文字.
     message: String,
+    /// 今の入力で, エコー領域に何か出したか (出していなければ, `eldoc` が前の文を替えてよい).
+    echoed: bool,
     /// 最近のキー (古いものから).
     recent_keys: VecDeque<String>,
     /// 打ったことにするキー (キーボードマクロ).
@@ -296,7 +299,11 @@ impl<F: Front> SessionUi<F> {
 
     /// エコー領域に出し, *Messages* にも書きます (空の文は, 書かない).
     fn show_message(&self, message: &str) {
-        self.state().message = message.to_string();
+        {
+            let mut state = self.state();
+            state.message = message.to_string();
+            state.echoed |= !message.is_empty();
+        }
         if !message.is_empty() {
             append_message(&mut self.editor.lock_recover(), message);
         }
@@ -499,7 +506,7 @@ impl<F: Front> Host for SessionUi<F> {
             "read-key" => {
                 let allow_quit = text(&args, 1) == "allow-quit";
                 let from_macro = if self.state().executing_macro {
-                    self.pop_macro_key()
+                    std::iter::from_fn(|| self.pop_macro_key()).find(|key| key != STEP_KEY)
                 } else {
                     None
                 };
@@ -519,6 +526,14 @@ impl<F: Front> Host for SessionUi<F> {
                     return Err(Error::bare("quit"));
                 }
                 Ok(Value::String(read_key_name(&key)))
+            }
+            // eldoc: コマンドが何も出していないときだけ出し, *Messages* には残さない
+            "eldoc--show" => {
+                let mut state = self.state();
+                if !state.echoed {
+                    state.message = text(&args, 0);
+                }
+                Ok(Value::Nil)
             }
             "execute-kbd-macro" => {
                 let keys: Vec<String> = match args.first() {
@@ -552,6 +567,15 @@ impl<F: Front> Host for SessionUi<F> {
                 let state = self.state();
                 let executing = state.executing_macro && !state.macro_suspended;
                 Ok(Value::Boolean(executing))
+            }
+            "kbd-macro--take" => {
+                let keys = self
+                    .state()
+                    .macro_keys
+                    .drain(..)
+                    .map(Value::String)
+                    .collect();
+                Ok(Value::List(keys))
             }
             "kbd-macro--suspend" => {
                 let flag = args.first().is_some_and(Value::is_true);
@@ -641,7 +665,10 @@ impl<F: Front> Host for SessionUi<F> {
 
 impl<F: Front> LoopUi for SessionUi<F> {
     fn echo(&self, text: &str) {
-        self.state().message = text.to_string();
+        let mut state = self.state();
+        state.message = text.to_string();
+        // 空の文は消すだけなので, 出したことにしない
+        state.echoed |= !text.is_empty();
     }
 
     fn say(&self, text: &str) {
@@ -800,6 +827,12 @@ impl<F: Front> Session<F> {
 
     /// 入力を 1 つ処理して描く内容を送ります.
     pub fn handle(&mut self, input: Input) {
+        // 押した所へ動くのと, メニューのコマンドも, 新しい入力
+        let typed = matches!(input, Input::Text { .. });
+        let pointed = matches!(input, Input::Click { .. } | Input::Command { .. });
+        if typed || pointed {
+            self.host().ui().state().echoed = false;
+        }
         match input {
             Input::Key { key } => {
                 self.host().ui().note_key(&key);
@@ -934,6 +967,7 @@ impl<F: Front> Session<F> {
         if key == "C-g" {
             self.host().ui().clear_interrupt();
         }
+        self.host().ui().state().echoed = false;
         let from_macro = self.host().ui().state().executing_macro;
         if self.commands.at_command_start() {
             self.host().editor().kbd_macro.begin_command();

@@ -179,7 +179,8 @@ Such a line is \"find-file is an interactive Lisp function in `files.scm'.\""
                 ("e" help-toggle-original) ("SPC" scroll-up-command) ("DEL" scroll-down-command)
                 ("<" beginning-of-buffer) (">" end-of-buffer)))
     (switch-to-buffer buffer)
-    (display-buffer "*Help*" 1)))
+    ;; *Help* のウィンドウでリンクをたどったときは, そのウィンドウのまま
+    (unless (equal? buffer "*Help*") (display-buffer "*Help*" 1))))
 
 (define (help-show text . source)
   "Show TEXT in the *Help* buffer, in another window.

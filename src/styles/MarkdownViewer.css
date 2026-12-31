@@ -77,6 +77,12 @@
   background: transparent;
 }
 
+/* 全体の余白を消しているので, 箇条書きの印が入る幅を戻す */
+.markdown-viewer-body ul,
+.markdown-viewer-body ol {
+  padding-left: 2em;
+}
+
 .markdown-viewer-body blockquote {
   margin-left: 0;
   padding-left: 12px;

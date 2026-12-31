@@ -129,3 +129,19 @@ fn test_shown_ranges_of_windows_that_no_longer_show_the_buffer_are_forgotten() {
     assert_eq!(all(&editor), 400);
     assert!(editor.current_buffer().token_spans().len() < 400);
 }
+
+#[test]
+fn test_folded_lines_keep_their_tokens_and_faces() {
+    let mut editor = Editor::new();
+    let b = editor.current_buffer_mut();
+    b.load("int a;\nint b;\nint c;\n");
+    b.set_mode_name("c-mode");
+    let mut frames = builder(&editor);
+    let unfolded = frames.build(&mut editor, "").windows.remove(0);
+    // 1 行目の終わりから, 2 行目の終わりまでを隠す
+    editor.current_buffer_mut().set_invisible(6, 13, true, true);
+    let folded = frames.build(&mut editor, "").windows.remove(0);
+    assert_eq!(folded.rows[0].text, "int a;...");
+    assert_eq!(folded.rows[0].tokens, unfolded.rows[0].tokens);
+    assert_eq!(folded.rows[1].tokens, unfolded.rows[2].tokens);
+}

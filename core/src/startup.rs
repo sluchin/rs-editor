@@ -527,6 +527,10 @@ pub fn apply_options<U: Host + LoopUi>(commands: &CommandLoop<U>, options: &Opti
         global.define("server-name", Value::String(name.clone()));
     }
     global.define("init-file-debug", Value::Boolean(options.debug_init));
+    // Emacs と同じく, `-q` では `init-file-user` が偽 (保存した設定も読まない)
+    if options.no_init_file {
+        global.define("init-file-user", Value::Boolean(false));
+    }
     if options.seccomp {
         let _ = commands.eval(
             "(display-warning 'initialization \"The option --seccomp is not supported: system calls are not filtered\" 'warning)",
@@ -647,10 +651,26 @@ pub fn load_init<U: Host + LoopUi>(
     path: Option<&Path>,
 ) -> Option<String> {
     let failure = load_init_file(commands, path);
-    // 保存した設定 (`custom-file`) は, 初期設定ファイルのあとで読む. `-q` では読まない
-    let custom = path.and_then(|_| commands.eval("(custom--load)").err());
+    // 保存した設定 (`custom-file`) は, 初期設定ファイルのあとで読む (初期設定ファイルが無くても). `-q` では読まない
+    let custom = loads_user_settings(commands)
+        .then(|| commands.eval("(custom--load)").err())
+        .flatten();
     commands.sync_lisp_keys();
     failure.or_else(|| custom.map(|error| init_error_text(&error, false)))
+}
+
+/// 利用者の設定 (保存した設定と ibuffer の絞り込み) を読むかを返します.
+///
+/// # Arguments
+///
+/// * `commands` - コマンドループ.
+///
+/// # Returns
+///
+/// `-q` (`-Q`) で起動していなければ `true`.
+fn loads_user_settings<U: Host + LoopUi>(commands: &CommandLoop<U>) -> bool {
+    let user = commands.evaluator().global().get("init-file-user");
+    user.is_none_or(|value| value.is_non_nil())
 }
 
 /// 初期設定ファイルだけを読みます ([`load_init`] の中身).
@@ -668,7 +688,7 @@ fn load_init_file<U: Host + LoopUi>(
     path: Option<&Path>,
 ) -> Option<String> {
     // 保存した ibuffer の絞り込みは, 初期設定ファイルより先に読む (初期設定ファイルで上書きできる)
-    if path.is_some() {
+    if loads_user_settings(commands) {
         // 読めなくても, 起動は続ける
         let _ = commands.eval("(ibuffer--load-saved \"~/.rseditor.d/ibuffer\")");
     }

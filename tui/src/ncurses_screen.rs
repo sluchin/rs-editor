@@ -31,6 +31,8 @@ impl NcursesScreen {
         let _ = setlocale(LcCategory::all, "");
         Self::open(device)?;
         raw();
+        // RET (CR) を改行 (LF) に変えない (`C-j` と区別する)
+        nonl();
         noecho();
         keypad(stdscr(), true);
         set_escdelay(25);
@@ -163,7 +165,7 @@ impl NcursesScreen {
             WchResult::Char(code) => Some(match code {
                 0 => "C-SPC".to_string(),
                 9 => "TAB".to_string(),
-                10 | 13 => "RET".to_string(),
+                13 => "RET".to_string(),
                 27 => "ESC".to_string(),
                 32 => "SPC".to_string(),
                 127 => "DEL".to_string(),

@@ -1977,6 +1977,29 @@ fn test_dired_buffer_is_read_only_and_has_its_own_keys() {
 }
 
 #[test]
+fn test_saved_settings_load_without_an_init_file_unless_quick() {
+    let dir = tempfile::tempdir().unwrap();
+    let custom = dir.path().join("custom.scm");
+    std::fs::write(&custom, "(define saved-probe 7)").unwrap();
+    let set = format!("(set! custom-file {:?})", custom.to_string_lossy());
+
+    let fx = Fixture::new();
+    fx.app.eval(&set).unwrap();
+    fx.app.load_init(None);
+    assert_eq!(fx.app.eval("saved-probe").unwrap(), "7");
+
+    // -q では読まない
+    let fx = Fixture::new();
+    fx.app.apply_startup(&rseditor_core::startup::Options {
+        no_init_file: true,
+        ..Default::default()
+    });
+    fx.app.eval(&set).unwrap();
+    fx.app.load_init(None);
+    assert!(fx.app.eval("saved-probe").is_err());
+}
+
+#[test]
 fn test_startup_options_and_the_init_file() {
     let dir = tempfile::tempdir().unwrap();
     let init = dir.path().join("init.scm");
@@ -2103,4 +2126,207 @@ fn test_m_x_suggests_the_key_binding() {
     fx.feed("f o r w a r d - c h a r RET");
     fx.press("M-x");
     assert!(!fx.app.message().starts_with("You can run"));
+}
+
+#[test]
+fn test_step_edit_macro_runs_each_command_before_the_next_question() {
+    let mut fx = Fixture::new();
+    fx.feed("C-x ( a b c C-x )");
+    fx.feed("C-x C-k SPC y n y");
+    fx.app.run();
+    assert_eq!(fx.text(), "abcac");
+}
+
+#[test]
+fn test_step_edit_macro_goes_on_after_a_prompt() {
+    let mut fx = Fixture::new();
+    // ミニバッファとキーを読むコマンドは, マクロの続きのキーを読む. その後で, 次を聞く
+    fx.feed("C-x ( M-x n e w l i n e RET C-q x b c C-x )");
+    fx.feed("C-x C-k SPC y y n y");
+    fx.app.run();
+    assert_eq!(fx.text(), "\nxbc\nxc");
+}
+
+#[test]
+fn test_binding_a_macro_keeps_the_keys_that_type_text() {
+    let mut fx = Fixture::new();
+    // 数字と大文字は, C-x C-k の後ろのキー
+    fx.feed("C-x ( z C-x ) C-x C-k b 1 1 C-x C-k 1");
+    fx.app.run();
+    assert_eq!(fx.text(), "z1z");
+    // 文字を打つキーは, 聞いてから
+    fx.feed("C-x C-k b a n o RET a");
+    fx.app.run();
+    assert_eq!(fx.text(), "z1za");
+    fx.feed("C-x C-k b Z C-x C-k Z");
+    fx.app.run();
+    assert_eq!(fx.text(), "z1zaz");
+}
+
+#[test]
+fn test_control_j_accepts_the_minibuffer_input() {
+    let mut fx = Fixture::new();
+    fx.press("a b C-a");
+    fx.feed("M-x f o r w a r d - c h a r C-j");
+    fx.app.run();
+    assert_eq!(fx.point(), 1);
+}
+
+#[test]
+fn test_eldoc_shows_without_logging_and_messages_keeps_its_read_only_state() {
+    let mut fx = Fixture::new();
+    fx.app
+        .eval("(begin (eldoc-mode 1) (define (my-fn a b) a))")
+        .unwrap();
+    fx.press("( m y - f n SPC 1");
+    assert_eq!(fx.app.message(), "(my-fn A B)");
+    let log = "(with-current-buffer \"*Messages*\" (buffer-string))";
+    assert!(!fx.app.eval(log).unwrap().contains("(my-fn A B)"));
+    // 前のコマンドの文が残っていても出し, 呼び出しの外に出ると消す
+    fx.app.eval("(message \"old\")").unwrap();
+    fx.press("2");
+    assert_eq!(fx.app.message(), "(my-fn A B)");
+    fx.press(")");
+    assert_eq!(fx.app.message(), "");
+    fx.press("C-b");
+    // ほかのコマンドの出した文は, 上書きしない
+    fx.press("C-SPC");
+    assert_eq!(fx.app.message(), "Mark set");
+    // 使い方の行の無い組み込みは, 説明の 1 行目を出す
+    fx.press("C-e RET ( s t r i n g - j o i n SPC");
+    assert!(fx.app.message().starts_with("(string-join ...): "));
+    // 読み取り専用を外した *Messages* は, 行を足しても外れたまま
+    fx.app
+        .eval("(with-current-buffer \"*Messages*\" (read-only-mode -1))")
+        .unwrap();
+    fx.app.eval("(message \"x\")").unwrap();
+    let read_only = "(with-current-buffer \"*Messages*\" (buffer-read-only))";
+    assert_eq!(fx.app.eval(read_only).unwrap(), "#f");
+}
+
+#[test]
+fn test_help_for_help_reads_the_option() {
+    let mut fx = Fixture::new();
+    fx.feed("C-h ? q a");
+    fx.app.run();
+    // `q` はヘルプをやめて, 本文に入らない
+    assert_eq!(fx.text(), "a");
+    let windows = "(length (window-list))";
+    assert_eq!(fx.app.eval(windows).unwrap(), "1");
+    fx.feed("C-h ? SPC DEL w f o r w a r d - c h a r RET");
+    fx.app.run();
+    assert_eq!(fx.app.message(), "forward-char is on C-f, <right>");
+}
+
+#[test]
+fn test_swapping_and_deleting_macros_shows_the_last_one() {
+    let mut fx = Fixture::new();
+    fx.feed("C-x ( a C-x ) C-x ( b C-x ) C-x C-k C-t");
+    fx.app.run();
+    assert_eq!(fx.app.message(), "Keyboard macro: a");
+    fx.press("C-x C-k C-d");
+    assert_eq!(fx.app.message(), "Keyboard macro: b");
+    // 束ねるキーは, 押して指定する
+    fx.feed("C-x C-k b C-c m");
+    fx.app.run();
+    assert_eq!(fx.app.message(), "Bound C-c m to C-c m");
+    fx.feed("C-c m");
+    fx.app.run();
+    assert_eq!(fx.text(), "abb");
+}
+
+#[test]
+fn test_window_detaches_to_a_tab_and_help_links_stay_in_the_window() {
+    let mut fx = Fixture::new();
+    let windows = "(length (window-list))";
+    fx.press("C-x 2 C-x w ^ t");
+    assert_eq!(fx.app.eval(windows).unwrap(), "1");
+    assert_eq!(fx.app.eval("(length tab-bar--tabs)").unwrap(), "2");
+
+    fx.app
+        .eval("(begin (tab-close) (delete-other-windows) (describe-function 'car))")
+        .unwrap();
+    fx.app
+        .eval("(begin (other-window 1) (describe-function 'cdr))")
+        .unwrap();
+    assert_eq!(fx.app.eval(windows).unwrap(), "2");
+    let shown =
+        "(length (filter (lambda (w) (equal? (window-buffer w) \"*Help*\")) (window-list)))";
+    assert_eq!(fx.app.eval(shown).unwrap(), "1");
+}
+
+#[test]
+fn test_ediff_colors_the_differences() {
+    let fx = Fixture::new();
+    let eval = |code: &str| fx.app.eval(code).unwrap();
+    eval(
+        "(begin (switch-to-buffer \"a\") (insert \"x\\ny\\n\") \
+                (switch-to-buffer \"b\") (insert \"x\\nz\\n\") (ediff-buffers \"a\" \"b\"))",
+    );
+    let faces = |name: &str| {
+        let editor = fx.app.host().editor();
+        editor.get_buffer(name).unwrap().range_faces().to_vec()
+    };
+    assert_eq!(faces("a"), vec![(2, 4, "diff-removed".to_string())]);
+    assert_eq!(faces("b"), vec![(2, 4, "diff-added".to_string())]);
+    eval("(ediff-next-difference)");
+    assert_eq!(faces("b"), vec![(2, 4, "ediff-current".to_string())]);
+    eval("(ediff-copy-A-to-B)");
+    assert_eq!(faces("b"), vec![]);
+    // `q` で終えなくても, 操作のバッファを消すか, 別の比較を始めると, 色は消える
+    let compare =
+        "(begin (with-current-buffer \"b\" (insert \"w\\n\")) (ediff-buffers \"a\" \"b\"))";
+    eval(compare);
+    assert_eq!(faces("b").len(), 1);
+    eval("(kill-buffer \"*Ediff Control Panel*\")");
+    assert_eq!(faces("b"), vec![]);
+    eval(compare);
+    eval("(begin (with-current-buffer (get-buffer-create \"c\") (insert \"q\\n\")) (get-buffer-create \"d\") (ediff-buffers \"c\" \"d\"))");
+    assert_eq!(faces("b"), vec![]);
+}
+
+#[test]
+fn test_completions_can_be_chosen_with_meta_arrows() {
+    let mut fx = Fixture::new();
+    fx.press("a b C-a");
+    // forward-c の候補を出して, 下へ 1 つ, 上へ 1 つ, もう一度下へ動かして選ぶ
+    fx.feed("M-x f o r w a r d - TAB M-<down> M-<down> M-<up> RET RET");
+    fx.app.run();
+    assert_eq!(fx.point(), 1);
+}
+
+#[test]
+fn test_info_follows_menu_entries() {
+    let dir = tempfile::tempdir().unwrap();
+    let sep = '\u{1f}';
+    let write = |name: &str, text: String| std::fs::write(dir.path().join(name), text).unwrap();
+    write(
+        "dir",
+        format!("{sep}\nFile: dir,\tNode: Top\n\n* Menu:\n\n* Probe: (probe).\tThe probe.\n"),
+    );
+    write(
+        "probe",
+        format!(
+            "{sep}\nFile: probe,\tNode: Top\n\n* Menu:\n\n* Second::\n\n\
+             {sep}\nFile: probe,\tNode: Second,\tUp: Top\n\nhere\n"
+        ),
+    );
+    let mut fx = Fixture::new();
+    let set = format!(
+        "(begin (set! Info-directory-list (list {:?})) (info) (search-forward \"* Probe\"))",
+        dir.path().to_string_lossy()
+    );
+    fx.app.eval(&set).unwrap();
+    let line = "(buffer-substring (line-beginning-position) (line-end-position))";
+    // RET は, その行の項目のマニュアルへ
+    fx.press("RET");
+    assert!(fx
+        .app
+        .eval("(buffer-string)")
+        .unwrap()
+        .contains("Node: Second"));
+    // m は, 名前を読んで節へ
+    fx.feed("m S e c o n d RET");
+    fx.app.run();
+    assert!(fx.app.eval(line).unwrap().contains("Node: Second"));
 }

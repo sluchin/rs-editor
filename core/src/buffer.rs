@@ -92,6 +92,8 @@ pub struct Buffer {
     line_changes_key: Option<(u64, String)>,
     /// 文字の大きさの段 (Emacs の `text-scale-mode-amount`. 0 は元の大きさ).
     text_scale: i32,
+    /// 範囲に付けた色 (始め, 終わり, face. `set-range-faces`). 書き換えに合わせて動く.
+    range_faces: Vec<(usize, usize, String)>,
     /// バッファだけで入れている副モード (`visual-line`, `overwrite` など).
     minor_modes: BTreeSet<String>,
     /// このバッファだけの出し方の設定.
@@ -381,6 +383,7 @@ impl Buffer {
             line_changes: Vec::new(),
             line_changes_key: None,
             text_scale: 0,
+            range_faces: Vec::new(),
             minor_modes: BTreeSet::new(),
             local_display: Default::default(),
             mark_ring: Vec::new(),
@@ -666,6 +669,31 @@ impl Buffer {
             .collect();
         self.line_changes_key = key.map(|key| (self.version(), key));
         self.line_changes() != before
+    }
+
+    /// 範囲に色を付けます (前に付けた範囲は, 置き換える).
+    ///
+    /// # Arguments
+    ///
+    /// * `faces` - 始め, 終わり, face.
+    pub fn set_range_faces(&mut self, faces: Vec<(usize, usize, String)>) {
+        self.range_faces = faces;
+    }
+
+    /// 色を付けた範囲 (始め, 終わり, face).
+    pub fn range_faces(&self) -> &[(usize, usize, String)] {
+        &self.range_faces
+    }
+
+    /// 色を付けた範囲の face の名前 (重ねず, 始めに出た順).
+    pub fn range_face_names(&self) -> Vec<&str> {
+        let mut names: Vec<&str> = Vec::new();
+        for (_, _, face) in &self.range_faces {
+            if !names.contains(&face.as_str()) {
+                names.push(face);
+            }
+        }
+        names
     }
 
     /// 本文に重ねて出す画像を決めます (`(始まりの位置, 行の数, ファイル)`). 本文を書き換えると, 出さなくなる.
@@ -1781,6 +1809,14 @@ impl Buffer {
         // 入れた文字は見える (Emacs の `insert` は, 性質を引き継がない). 範囲の中に入れたら, 範囲を 2 つに分ける
         // 表示の置き換えは, 書き換えた所より前のものだけ残す
         self.previews.retain(|p| p.1 <= pos);
+        for (from, to, _) in &mut self.range_faces {
+            if *from >= pos {
+                *from += len;
+            }
+            if *to > pos {
+                *to += len;
+            }
+        }
         self.invisible = std::mem::take(&mut self.invisible)
             .into_iter()
             .flat_map(|(from, to, e)| {
@@ -1833,6 +1869,10 @@ impl Buffer {
         }
         self.markers.iter_mut().flatten().for_each(shift);
         self.previews.retain(|p| p.1 <= from);
+        for (range_from, range_to, _) in &mut self.range_faces {
+            shift(range_from);
+            shift(range_to);
+        }
         for range in self
             .read_only_text
             .iter_mut()

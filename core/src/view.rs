@@ -605,9 +605,32 @@ pub fn window_rows(
     while rows.len() < text_rows && line < buffer.line_count() {
         let visual = visual_line(buffer, line);
         let text = &visual.text;
-        // 隠した文字を除いた行は, 強調や字句の位置が合わないので, 使わない
-        let wrong = || {
-            let start = buffer.line_start_position(line);
+        let positions = wrap_values(text, wrap_width, word, |i| visual.positions[i]);
+        // 隠した文字を除いた行は, つながった行の強調と字句を, 画面の行の文字の位置に直す
+        let (spans, token_spans) = if visual.changed {
+            let mut spans = Vec::new();
+            let mut tokens = Vec::new();
+            for l in line..visual.next.min(buffer.line_count()) {
+                let start = buffer.line_start_position(l);
+                let shown = &visual.positions;
+                spans.extend(shown_spans(&buffer.highlighted_spans(l), start, shown));
+                tokens.extend(shown_spans(&buffer.line_token_spans(l), start, shown));
+            }
+            (spans, tokens)
+        } else {
+            (
+                buffer.highlighted_spans(line),
+                buffer.line_token_spans(line),
+            )
+        };
+        let start = buffer.line_start_position(line);
+        let wrong = if visual.changed {
+            let all: Vec<_> = misspellings.iter().map(|&(a, z)| (a, z, ())).collect();
+            shown_spans(&all, 0, &visual.positions)
+                .into_iter()
+                .map(|(a, z, ())| (a, z))
+                .collect()
+        } else {
             let end = start + text.chars().count();
             let first = misspellings.partition_point(|&(_, to)| to <= start);
             misspellings[first..]
@@ -616,17 +639,9 @@ pub fn window_rows(
                 .map(|&(from, to)| (from - start, to - start))
                 .collect::<Vec<_>>()
         };
-        let positions = wrap_values(text, wrap_width, word, |i| visual.positions[i]);
-        let (faces, marks, tokens) = if visual.changed {
-            (Vec::new(), Vec::new(), Vec::new())
-        } else {
-            let spans = buffer.highlighted_spans(line);
-            (
-                wrap_values(text, wrap_width, word, |i| face_bits(&spans, i)),
-                wrap_marks(text, wrap_width, word, &wrong()),
-                wrap_tokens(text, wrap_width, word, &buffer.line_token_spans(line)),
-            )
-        };
+        let faces = wrap_values(text, wrap_width, word, |i| face_bits(&spans, i));
+        let marks = wrap_marks(text, wrap_width, word, &wrong);
+        let tokens = wrap_tokens(text, wrap_width, word, &token_spans);
         let mut cell_rows = rows_for(text, wrap_width, display);
         let trailing = if display.whitespace && !cell_rows.is_empty() {
             let newline = visual.next < buffer.line_count();
@@ -680,6 +695,33 @@ pub fn window_rows(
         line = visual.next;
     }
     WindowRows { rows, cursor }
+}
+
+/// 行の中の範囲を, 隠した文字を除いた画面の行の, 文字の位置の範囲に直します.
+///
+/// # Arguments
+///
+/// * `spans` - 行の中の範囲 (始め, 終わり, 値).
+/// * `start` - 行の始めの位置.
+/// * `positions` - 画面の行の文字ごとの, バッファの位置.
+///
+/// # Returns
+///
+/// 見えている文字がある範囲.
+fn shown_spans<T: Copy>(
+    spans: &[(usize, usize, T)],
+    start: usize,
+    positions: &[Option<usize>],
+) -> Vec<(usize, usize, T)> {
+    spans
+        .iter()
+        .filter_map(|&(from, to, value)| {
+            let inside = |p: &Option<usize>| p.is_some_and(|p| start + from <= p && p < start + to);
+            let first = positions.iter().position(inside)?;
+            let last = positions.iter().rposition(inside)?;
+            Some((first, last + 1, value))
+        })
+        .collect()
 }
 
 /// `scroll-up` と `scroll-down` の引数 (前置引数そのもの) を, スクロールする行の数にします. 省けば

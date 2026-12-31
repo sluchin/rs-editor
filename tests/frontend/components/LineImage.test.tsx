@@ -17,6 +17,8 @@ describe('LineImage', () => {
     expect(image.getAttribute('src')).toBe('data:image/png;base64,AA==')
     expect(image.style.top).toBe('-100%')
     expect(image.style.height).toBe('400%')
+    // 画像の出た行に印が付く
+    expect(first.container.hasAttribute('data-image')).toBe(true)
     const second = render(<LineImage file="/tmp/a.png" index={0} rows={4} />)
     expect(second.container.querySelector('img')).not.toBeNull()
     expect(readImage).toHaveBeenCalledTimes(1)
@@ -24,6 +26,7 @@ describe('LineImage', () => {
     vi.mocked(readImage).mockReturnValueOnce(new Promise(() => undefined))
     first.rerender(<LineImage file="/tmp/d.png" index={0} rows={4} />)
     expect(first.container.querySelector('img')).toBeNull()
+    expect(first.container.hasAttribute('data-image')).toBe(false)
   })
 
   it('shows nothing when the file cannot be read, or after it is gone', async () => {

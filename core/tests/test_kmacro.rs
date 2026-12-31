@@ -20,6 +20,8 @@ struct Ui {
     answer: Mutex<bool>,
     /// `read-key` が返すキー (先頭から).
     keys: Mutex<Vec<String>>,
+    /// 打ったことにして, まだ読まれていないキー.
+    queue: Mutex<Vec<Value>>,
 }
 
 impl Host for Ui {
@@ -29,6 +31,9 @@ impl Host for Ui {
                 .lock()
                 .unwrap()
                 .push((args[0].to_string(), args[1].to_string()));
+            if let Value::List(keys) = &args[0] {
+                *self.queue.lock().unwrap() = keys.iter().cloned().collect();
+            }
         }
         match op {
             "executing-kbd-macro-p" => Ok(Value::Boolean(*self.executing.lock().unwrap())),
@@ -41,6 +46,7 @@ impl Host for Ui {
                     keys.remove(0)
                 }))
             }
+            "kbd-macro--take" => Ok(Value::List(self.queue.lock().unwrap().drain(..).collect())),
             "key-binding" => Ok(Value::Boolean(args[0].to_string() == "\"C-x\"")),
             "kbd-macro--ask" => Ok(Value::Boolean(*self.answer.lock().unwrap())),
             _ => Ok(Value::Nil),
@@ -251,25 +257,35 @@ fn test_step_edit_macro_asks_before_each_command() {
         ),
         "((\"C-a\") (\"C-x\" \"C-f\") (\"a\") (\"C-x\"))"
     );
+    // 動いたキーの列. 印のキーまで読んだら, 次を聞く
     let steps = |answers: &[&str]| {
         eval(
             &commands,
             "(set! last-kbd-macro '(\"C-a\" \"a\" \"C-e\" \"b\"))",
         );
         let ui = commands.host().ui();
-        ui.executed.lock().unwrap().clear();
         *ui.keys.lock().unwrap() = answers.iter().map(|k| (*k).to_string()).collect();
         eval(&commands, "(kmacro-step-edit-macro)");
-        ui.executed
-            .lock()
-            .unwrap()
-            .iter()
-            .map(|(keys, _)| keys.clone())
-            .collect::<Vec<_>>()
-            .join(",")
+        let mut run = Vec::new();
+        loop {
+            let key = {
+                let mut queue = ui.queue.lock().unwrap();
+                if queue.is_empty() {
+                    return run.join(" ");
+                }
+                queue.remove(0).to_string().replace('"', "")
+            };
+            if key == rseditor_core::kbd_macro::STEP_KEY {
+                eval(&commands, "(kmacro-step-next)");
+            } else {
+                run.push(key);
+            }
+        }
     };
-    assert_eq!(steps(&[" ", "n", "y", "q"]), "(\"C-a\"),(\"C-e\")");
-    assert_eq!(steps(&["n", "!"]), "(\"a\"),(\"C-e\"),(\"b\")");
+    assert_eq!(steps(&[" ", "n", "y", "q"]), "C-a C-e");
+    assert_eq!(steps(&["n", "!"]), "a C-e b");
+    // 最後のコマンドを飛ばす
+    assert_eq!(steps(&["y", "n", "n", "n"]), "C-a");
     // 答えが尽きると止まる
     assert_eq!(steps(&[]), "");
 }

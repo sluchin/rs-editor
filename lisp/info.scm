@@ -1,7 +1,7 @@
 ;;; info.scm --- read Info manuals -*- scheme -*-
 
 ;; Emacs の info.el に当たるものの, 簡単な版. マニュアル (`.info` か `.info.gz`) の全ての節を, 1 つのバッファ `*info*` に出す.
-;; `n`, `p`, `u` は, 次, 前, 上の節の見出しへ動く. `m`, `f` と, 索引の検索 (`i`) は無い. 探すときは, isearch を使う.
+;; `n`, `p`, `u` は, 次, 前, 上の節の見出しへ動く. `m` と `RET` はメニューをたどる. `f` と, 索引の検索 (`i`) は無い. 探すときは, isearch を使う.
 
 (define Info-directory-list '("/usr/share/info" "/usr/local/share/info")
   "List of directories to search for Info files.")
@@ -64,11 +64,81 @@
   "Go to the superior node of this Info node."
   (info--goto "Up"))
 
+(define info--menu-regexp "^\\* ([^:\n]+):(?::|[ \t\n]+(?:\\(([^)\n]+)\\))?([^.,\t\n]*)[.,\t\n])"
+  "A menu entry: \"* NODE::\" or \"* NAME: (MANUAL)NODE.\".")
+
+(define (info--menu-target text)
+  "Return (MANUAL NODE) for the menu entry at the start of TEXT, or #f.  MANUAL is #f for this manual."
+  (let ((found (regexp-match info--menu-regexp text)))
+    (and found
+         (let ((name (car (cdr found)))
+               (manual (car (cdr (cdr found))))
+               (node (car (cdr (cdr (cdr found))))))
+           (cond ((not node) (list #f name))
+                 ((and manual (not (equal? manual ""))) (list manual node))
+                 (else (list #f node)))))))
+
+(define (info--goto-node node)
+  "Move to the header of NODE."
+  (let ((start (point)))
+    (goto-char (point-min))
+    (if (re-search-forward (string-append info--header-regexp (regexp-quote node) "\\(,\\|\t\\|$\\)") #f #t)
+        (goto-char (line-beginning-position))
+        (begin (goto-char start)
+               (user-error "No such node: %s" node)))))
+
+(define (info--follow target)
+  "Go to TARGET, a list (MANUAL NODE) of a menu entry."
+  (let ((manual (car target)) (node (cadr target)))
+    (when manual (info--show manual #f))
+    (unless (equal? node "") (info--goto-node node))))
+
+(define-command (Info-follow-nearest-node . args)
+  "Follow the menu entry of the line at point.
+ARGS is ignored."
+  (let ((target (info--menu-target
+                 (buffer-substring (line-beginning-position) (min (point-max) (+ (line-end-position) 80))))))
+    (unless target (user-error "No menu item on this line"))
+    (info--follow target))
+  #f)
+
+(define (info--menu-entries)
+  "Return the menu entries of the node at point as a list of (NAME TARGET)."
+  (save-excursion
+    (end-of-line)
+    (unless (re-search-backward info--header-regexp #f #t)
+      (goto-char (point-min))
+      (re-search-forward info--header-regexp #f #t))
+    (forward-line 1)
+    (let* ((start (point))
+           (end (if (re-search-forward info--header-regexp #f #t) (line-beginning-position) (point-max))))
+      (let loop ((lines (split-string (buffer-substring start end) "\n")) (found '()))
+        (if (null? lines)
+            (reverse found)
+            (let* ((line (car lines))
+                   (text (if (pair? (cdr lines)) (string-append line "\n" (car (cdr lines))) line))
+                   (target (and (string-prefix? "* " line) (info--menu-target text)))
+                   (name (and target (cadr (regexp-match info--menu-regexp text)))))
+              (loop (cdr lines) (if target (cons (list name target) found) found))))))))
+
+(define-command (Info-menu . args)
+  "Go to the node of a menu entry of this node, read with completion.
+ARGS is optionally the name of the entry."
+  (let ((entries (info--menu-entries)))
+    (when (null? entries) (user-error "No menu in this node"))
+    (let* ((name (if (pair? args) (car args) (completing-read "Menu item: " (map car entries))))
+           (entry (assoc name entries)))
+      (unless entry (user-error "No such item in menu"))
+      (info--follow (cadr entry))))
+  #f)
+
 (define (info--set-keys)
   "Bind the keys of an Info buffer in the current buffer."
   (local-set-key "n" 'Info-next)
   (local-set-key "p" 'Info-prev)
   (local-set-key "u" 'Info-up)
+  (local-set-key "m" 'Info-menu)
+  (local-set-key "RET" 'Info-follow-nearest-node)
   (local-set-key "q" 'quit-window))
 
 (define (info--show manual other-window)

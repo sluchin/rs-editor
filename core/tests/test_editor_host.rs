@@ -1175,3 +1175,22 @@ fn test_frame_publish_checks_the_frames() {
     run("(frame--publish #f 3)").unwrap();
     assert_eq!(editor.editor().selected_frame(), "F1");
 }
+
+#[test]
+fn test_set_range_faces_skips_malformed_ranges_and_follows_edits() {
+    let (evaluator, host) = setup();
+    let eval = |code: &str| evaluator.eval_with(code, &host).unwrap();
+    eval("(erase-buffer)");
+    eval("(insert \"abcdef\")");
+    let faces = || host.editor().current_buffer().range_faces().to_vec();
+    // リストでないもの, 数でない位置, 文字列でない face は, 除く
+    eval("(set-range-faces '(1 (a 2 \"x\") (1 2 3) (3 5 \"x\")))");
+    assert_eq!(faces(), [(2, 4, "x".to_string())]);
+    // 前に入れると動き, 中を消すと縮む
+    eval("(goto-char 1)");
+    eval("(insert \"zz\")");
+    eval("(delete-region 5 6)");
+    assert_eq!(faces(), [(4, 5, "x".to_string())]);
+    eval("(set-range-faces #f)");
+    assert_eq!(faces(), []);
+}

@@ -64,10 +64,13 @@ export async function completeFileName(
   input: string,
   list: (dir: string) => Promise<string[]>,
 ): Promise<Completion> {
-  const dir = input.slice(0, input.lastIndexOf('/') + 1)
+  // `//` と `/~` より前は使わずに補完し, 入力には残す (Emacs の `substitute-in-file-name`)
+  const start = Math.max(input.lastIndexOf('//'), input.lastIndexOf('/~')) + 1
+  const path = input.slice(start)
+  const dir = path.slice(0, path.lastIndexOf('/') + 1)
   const names = await list(dir).catch(() => [])
-  const { value, matches } = complete(input.slice(dir.length), names)
-  return { value: dir + value, matches }
+  const { value, matches } = complete(path.slice(dir.length), names)
+  return { value: input.slice(0, start) + dir + value, matches }
 }
 
 /** 補完の候補を出すバッファの名前 (Emacs の `*Completions*`). */

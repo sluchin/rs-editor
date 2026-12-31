@@ -1923,6 +1923,33 @@ impl<U: Host> EditorHost<U> {
                 };
                 Value::Nil
             }
+            "set-range-faces" => {
+                // (set-range-faces ((START END FACE) ...)). 位置は 1 から数える
+                let b = ed.current_buffer_mut();
+                let limit = b.len();
+                let position = |value: &Value| match value {
+                    Value::Number(n) => Some((*n as usize).saturating_sub(1).min(limit)),
+                    _ => None,
+                };
+                let range = |item: &Value| {
+                    let Value::List(item) = item else {
+                        return None;
+                    };
+                    let mut parts = item.iter();
+                    let from = position(parts.next()?)?;
+                    let to = position(parts.next()?)?;
+                    let Value::String(face) = parts.next()? else {
+                        return None;
+                    };
+                    Some((from, to, face.clone()))
+                };
+                let faces = match args.first() {
+                    Some(Value::List(items)) => items.iter().filter_map(range).collect(),
+                    _ => Vec::new(),
+                };
+                b.set_range_faces(faces);
+                Value::Nil
+            }
             "display-images-p" => Value::Boolean(ed.displays_images),
             "set-buffer-images" => {
                 // (set-buffer-images ((START ROWS FILE) ...))

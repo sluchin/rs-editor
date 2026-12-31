@@ -9,9 +9,12 @@ use rseditor_core::command_loop::CommandLoop;
 /// calendar を開いて, 日付に移る.
 fn open(year: &str, month: &str, day: &str) -> CommandLoop<Ui> {
     let mut commands = setup();
-    answer(&commands, &[year, month, day]);
     commands.execute("calendar");
-    press(&mut commands, "g d");
+    // 今日の月から見えている日付へ移ると, 月の並びが変わらない. 今日によらないように, 遠くへ移ってから
+    for date in [["1900", "January", "1"], [year, month, day]] {
+        answer(&commands, &date);
+        press(&mut commands, "g d");
+    }
     commands
 }
 

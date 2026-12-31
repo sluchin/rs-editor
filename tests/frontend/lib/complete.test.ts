@@ -20,6 +20,13 @@ describe('complete', () => {
 })
 
 describe('completeFileName', () => {
+  it('~/ や / から打ち直したときは, その前を使わずに補完し, 入力には残すこと', async () => {
+    const list = vi.fn(async (dir: string) => (dir === '~/' ? ['work/'] : ['etc/']))
+    expect((await completeFileName('~/~/w', list)).value).toBe('~/~/work/')
+    expect((await completeFileName('~//e', list)).value).toBe('~//etc/')
+    expect(list.mock.calls.map((c) => c[0])).toEqual(['~/', '/'])
+  })
+
   it('最後の / の後ろを, そのディレクトリの中の名前で補完すること', async () => {
     const list = vi.fn(async (dir: string) =>
       dir === '/home/u/' ? ['.emacs', 'src/', 'scheme.scm', 'scratch/'] : [],

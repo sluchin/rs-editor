@@ -331,6 +331,16 @@ impl Buffer {
                 );
             }
         }
+        // 範囲に付けた色は, isearch の次の番号
+        let names = self.range_face_names();
+        let start = self.line_start_position(line);
+        let end = start + text.chars().count();
+        for (from, to, face) in self.range_faces() {
+            let (from, to) = ((*from).max(start), (*to).min(end));
+            if let (true, Some(n)) = (from < to, names.iter().position(|name| name == face)) {
+                spans.push((from - start, to - start, self.highlights().len() + 1 + n));
+            }
+        }
         if let Some((from, to)) = self.current_match() {
             let start = self.line_start_position(line);
             let end = start + text.chars().count();

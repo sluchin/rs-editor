@@ -46,6 +46,8 @@ pub struct WindowFrame {
     pub line: usize,
     /// カーソルの桁 (行の始めからの文字の数. 0 から数える).
     pub column: usize,
+    /// モードラインに出す, 見えている所 (`All`, `Top`, `Bot`, 割合).
+    pub position: String,
 }
 
 /// 窓の, 画面の 1 行 (自前の表示のため. 位置は, 全て `text` の文字の位置).
@@ -143,6 +145,7 @@ impl RowMarks {
                 .iter()
                 .map(|h| h.face.clone())
                 .chain(std::iter::once("isearch".to_string()))
+                .chain(buffer.range_face_names().into_iter().map(str::to_string))
                 .collect(),
             arrow: buffer
                 .overlay_arrow()
@@ -266,8 +269,8 @@ type Sent = HashMap<String, u64>;
 /// ウィンドウ (フレームの名前と, ウィンドウの番号).
 type WindowKey = (String, usize);
 
-/// ウィンドウの見えている行, カーソル (行の番号と, その行の文字の位置), 一番上の行.
-type ShownRows = (Vec<RowFrame>, Option<(usize, usize)>, usize);
+/// ウィンドウの見えている行, カーソル (行の番号と, その行の文字の位置), 一番上の行, 見えている所の名前.
+type ShownRows = (Vec<RowFrame>, Option<(usize, usize)>, usize, String);
 
 /// 自前の表示のための, ウィンドウごとの覚え.
 #[derive(Debug, Default)]
@@ -586,8 +589,10 @@ fn view_frame(
                 line: buffer.line_of_position(buffer.point()) + 1,
                 column: buffer.point()
                     - buffer.line_start_position(buffer.line_of_position(buffer.point())),
+                position: "All".to_string(),
             };
-            if let Some((rows, cursor, top_line)) = shown.remove(&r.id) {
+            if let Some((rows, cursor, top_line, position)) = shown.remove(&r.id) {
+                frame.position = position;
                 frame.rows = rows;
                 frame.cursor = cursor;
                 frame.top_line = top_line;
@@ -655,8 +660,39 @@ fn screen_rows(
             .count();
         (row, chars)
     });
+    let position = position_name(buffer, &shown.rows);
     screens.shown.insert(key, (shown.rows, left));
-    (rows, cursor, top.line)
+    (rows, cursor, top.line, position)
+}
+
+/// 見えている所の名前を返します (Emacs のモードラインの `%p` に当たる).
+///
+/// # Arguments
+///
+/// * `buffer` - バッファ.
+/// * `rows` - 見えている行.
+///
+/// # Returns
+///
+/// 全て見えていれば `All`, 始めが見えていれば `Top`, 終わりが見えていれば `Bot`, ほかは上の割合.
+fn position_name(buffer: &Buffer, rows: &[ScreenRow]) -> String {
+    // 行を出せないほど低い窓は, 全て見えている扱い
+    let top = rows
+        .first()
+        .is_none_or(|row| row.line == 0 && row.wrap == 0);
+    // 折り返した行は, 最後まで出ていれば. 閉じた見出しの行は, 隠れた行も含む
+    let bottom = rows
+        .last()
+        .is_none_or(|row| row.last && row.end >= buffer.zv());
+    match (top, bottom) {
+        (true, true) => "All".to_string(),
+        (true, false) => "Top".to_string(),
+        (false, true) => "Bot".to_string(),
+        (false, false) => {
+            let start = buffer.line_start_position(rows[0].line);
+            format!("{}%", start * 100 / buffer.len().max(1))
+        }
+    }
 }
 
 /// 同じ値が続く範囲 (始め, 終わり, 値).

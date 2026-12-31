@@ -26,6 +26,10 @@ tauri-plugin-updater = "2"
 [target.'cfg(unix)'.dependencies]
 rseditor-tui = { path = "../tui" }
 
+# クリップボードの読み取り (WebView は, キーの操作から遅れた読み取りを拒む)
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.19"
+
 [features]
 default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]

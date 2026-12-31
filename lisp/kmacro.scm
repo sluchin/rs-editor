@@ -64,7 +64,8 @@ ARGS is ignored."
   (kmacro--check-ring)
   (let ((head (kmacro--head)) (second (car kmacro-ring)))
     (set! kmacro-ring (cons head (cdr kmacro-ring)))
-    (kmacro--install second))
+    (kmacro--install second)
+    (message "Keyboard macro: %s" (kmacro--describe)))
   #f)
 
 (define-command (kmacro-delete-ring-head . args)
@@ -74,6 +75,7 @@ ARGS is ignored."
       (set! last-kbd-macro #f)
       (begin (kmacro--install (car kmacro-ring))
              (set! kmacro-ring (cdr kmacro-ring))))
+  (message "Keyboard macro: %s" (kmacro--describe))
   #f)
 
 (define-command (kmacro-call-ring-2nd . args)
@@ -123,12 +125,27 @@ ARGS is optionally the format."
     (set! kmacro-counter-format (if (equal? format-string "") "%d" format-string)))
   #f)
 
+(define (kmacro--read-binding)
+  "Read the key to bind the last macro to.  A digit or a capital letter stands for that key after C-x C-k."
+  (let* ((key (help--read-key-sequence "Bind last macro to key: "))
+         (char (= (string-length key) 1))
+         (reserved (and char (or (string->number key)
+                                 (and (equal? key (upcase key)) (not (equal? key (downcase key)))))))
+         (old (if (or char (equal? key "SPC")) "self-insert-command" (key-binding key))))
+    (cond (reserved (string-append "C-x C-k " key))
+          ((or (not (string? old))
+               (string-prefix? "kmacro-macro-" old)
+               (yes-or-no-p (format "%s runs command %s.  Bind anyway? " key old)))
+           key)
+          (else (user-error "Canceled")))))
+
 (define-command (kmacro-bind-to-key . args)
   "Bind the last keyboard macro to a key (the argument, or asked for), for all buffers.
+When asked for, a digit or a capital letter binds that key after C-x C-k.
 ARGS is optionally the key."
   (if (not last-kbd-macro)
       (error "No keyboard macro defined")
-      (let ((key (if (null? args) (read-string "Bind last macro to key (for example C-c a): ") (car args)))
+      (let ((key (if (null? args) (kmacro--read-binding) (car args)))
             (name (begin (set! kmacro--bound (+ kmacro--bound 1))
                          (string->symbol (format "kmacro-macro-%d" kmacro--bound)))))
         (eval (list 'define-command (list name)
@@ -234,26 +251,46 @@ A sequence grows while the keymap says that it is only the beginning of a longer
                  (loop (cdr rest) next all)
                  (loop (cdr rest) '() (cons next all))))))))
 
+;; `execute-kbd-macro' はキーを打ったことにするだけなので, コマンドのキーの間に印のキーを挟んでおき,
+;; 印のキーをコマンドとして読んだときに次を聞く (すぐに聞くと, 問いがマクロのキーを読む).
+;; コマンドの途中の問い (ミニバッファなど) は, 印のキーを飛ばして, 続きのキーを答えとして読む (core/src/kbd_macro.rs の STEP_KEY)
+(define kmacro--step-key "C-M-S-<f12>")
+(global-set-key kmacro--step-key 'kmacro-step-next)
+
+(define (kmacro--join-steps steps)
+  "Return the keys of STEPS, a list of key sequences, in one list with `kmacro--step-key' between them."
+  (if (null? steps)
+      '()
+      (apply append (car steps) (map (lambda (step) (cons kmacro--step-key step)) (cdr steps)))))
+
+(define (kmacro--step keys)
+  "Ask about the first command of KEYS (see `kmacro--join-steps'), until one is run or none is left."
+  (let split ((rest keys) (step '()))
+    (cond ((and (pair? rest) (not (equal? (car rest) kmacro--step-key)))
+           (split (cdr rest) (cons (car rest) step)))
+          ((pair? step)
+           (let* ((step (reverse step))
+                  (answer (read-key (string-append "Next: " (string-join step " ")
+                                                   "  (SPC run, n skip, ! rest, q stop) ")
+                                    #t)))
+             (cond ((or (equal? answer " ") (equal? answer "y"))
+                    (execute-kbd-macro (append step rest) 1))
+                   ((equal? answer "!")
+                    (execute-kbd-macro (append step (filter (lambda (key) (not (equal? key kmacro--step-key))) rest)) 1))
+                   ((equal? answer "n")
+                    (unless (null? rest) (split (cdr rest) '())))
+                   (else (message "Stepping stopped"))))))))
+
+(define-command (kmacro-step-next . args)
+  "Ask about the next command while `kmacro-step-edit-macro' runs.
+ARGS is ignored."
+  (kmacro--step (kbd-macro--take))
+  #f)
+
 (define-command (kmacro-step-edit-macro . args)
   "Run the last keyboard macro one command at a time, asking before each one.
 SPC or `y' runs the command, `n' skips it, `!' runs all the rest, and `q' or C-g stops.
 ARGS is ignored."
   (unless last-kbd-macro (error "No keyboard macro defined"))
-  (let loop ((steps (kmacro--commands last-kbd-macro)) (all #f))
-    (unless (null? steps)
-      (let* ((step (car steps))
-             (answer (if all
-                         "y"
-                         (read-key (string-append "Next: " (string-join step " ")
-                                                  "  (SPC run, n skip, ! rest, q stop) ")
-                                   #t))))
-        (cond ((or (equal? answer " ") (equal? answer "y"))
-               (execute-kbd-macro step 1)
-               (loop (cdr steps) all))
-              ((equal? answer "!")
-               (execute-kbd-macro step 1)
-               (loop (cdr steps) #t))
-              ((equal? answer "n")
-               (loop (cdr steps) all))
-              (else (message "Stepping stopped"))))))
+  (kmacro--step (kmacro--join-steps (kmacro--commands last-kbd-macro)))
   #f)

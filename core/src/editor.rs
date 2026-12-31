@@ -323,9 +323,11 @@ impl Editor {
         candidate
     }
 
-    /// *Messages* の終わりに 1 行書きます (無ければ読み取り専用で作る).
+    /// *Messages* の終わりに 1 行書きます (無ければ読み取り専用で作る. 利用者が外した読み取り専用は, 戻さない).
     pub fn append_message(&mut self, message: &str) {
+        let is_new = self.get_buffer(MESSAGES_BUFFER).is_none();
         let buffer = self.get_buffer_create(MESSAGES_BUFFER);
+        let read_only = is_new || buffer.read_only();
         buffer.set_read_only(false);
         let point = buffer.point();
         let end = buffer.len();
@@ -335,7 +337,7 @@ impl Editor {
             buffer.set_point(point);
         }
         buffer.set_modified(false);
-        buffer.set_read_only(true);
+        buffer.set_read_only(read_only);
     }
 
     /// 今のバッファの名前を変えます (Emacs の `rename-buffer`).

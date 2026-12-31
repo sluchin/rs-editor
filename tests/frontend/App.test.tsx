@@ -645,6 +645,8 @@ describe('App (問い)', () => {
     pointAt(1)
     fireEvent.mouseDown(box(1))
     expect(minibufferInput(view).value).toBe('kill-')
+    // 問いの間は, 押した所を送らない
+    expect(clicks()).toBe(0)
     // 候補の所を押すと、入力に入れる. 問いの間は、*Completions* のウィンドウを選ばない (押した所を送らない)
     completions([row('kill-line  kill-word', { line: 4 })])
     pointAt(1)
@@ -1033,6 +1035,23 @@ describe('App (画面だけの操作)', () => {
     act(() => (terminalProps.current?.onLeave as () => void)())
     expect(document.activeElement).toBe(document.body)
     field.remove()
+  })
+
+  it('ツリーが使わない, 修飾キーの付くキーは, エディタに送ってフォーカスを戻すこと', async () => {
+    const view = await setup()
+    await request('toggle-project-tree', ['focus'])
+    const tree = view.container.querySelector('.project-tree') as HTMLElement
+    await vi.waitFor(() => expect(document.activeElement).toBe(tree))
+    const keys = () => inputs().filter((i) => (i as { kind: string }).kind === 'key')
+    // ツリーが使うキーと, 修飾キーの無いキー, 修飾キーだけは, 送らない
+    fireEvent.keyDown(tree, { key: 'n', ctrlKey: true })
+    fireEvent.keyDown(tree, { key: 'z' })
+    fireEvent.keyDown(tree, { key: 'Control', ctrlKey: true })
+    expect(keys()).toEqual([])
+    expect(document.activeElement).toBe(tree)
+    fireEvent.keyDown(tree, { key: 'x', ctrlKey: true })
+    expect(keys()).toEqual([{ kind: 'key', key: 'C-x' }])
+    expect(document.activeElement).not.toBe(tree)
   })
 
   it('前にターミナルを出していたら、起動のときに出し、前の高さにすること', async () => {

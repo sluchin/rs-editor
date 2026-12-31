@@ -17,6 +17,7 @@ use crate::render::{render_with, Display, Minibuffer};
 use crate::screen::Screen;
 use rseditor_core::command_loop::LoopUi;
 pub use rseditor_core::command_loop::{printable, read_key_name};
+use rseditor_core::kbd_macro::STEP_KEY;
 use rseditor_core::keymap::{buffer_keymap, lookup_in, Keymap, Lookup};
 use rseditor_core::line_edit::{
     completions_code, line_edit, substitute_file_name, Edited, Line, LineState,
@@ -30,6 +31,8 @@ pub struct UiState {
     pub screen: Box<dyn Screen>,
     /// エコー領域の文字.
     pub message: String,
+    /// 今のキーで, エコー領域に何か出したか (出していなければ, `eldoc` が前の文を替えてよい).
+    pub echoed: bool,
     /// ウィンドウごとの, 画面の一番上の行.
     pub tops: BTreeMap<usize, Top>,
     /// 終わるか (`kill-emacs`).
@@ -179,7 +182,12 @@ impl UiHost {
 
     /// キーを読みます. 入力が終わっていたら失敗にする.
     fn read_key(&self) -> Result<String, Error> {
-        let (key, from_screen) = next_key(&self.state).ok_or_else(|| Error::bare("quit"))?;
+        let (key, from_screen) = loop {
+            let read = next_key(&self.state).ok_or_else(|| Error::bare("quit"))?;
+            if read.0 != STEP_KEY {
+                break read;
+            }
+        };
         if from_screen && !self.state().macro_suspended {
             // 画面から読んだキーは, マクロを覚えているなら覚える
             self.editor.lock_recover().kbd_macro.record(&key);
@@ -197,14 +205,18 @@ impl UiHost {
     ) -> Result<String, Error> {
         let watch = Watch {
             changed: &|_| {},
-            list: &|_| {},
+            list: &|_, _| {},
         };
         self.read_line_watching(prompt, initial, completion, history, &watch)
     }
 
     /// エコー領域に出し, *Messages* にも書きます (空の文は, 書かない).
     fn show_message(&self, message: &str) {
-        self.state().message = message.to_string();
+        {
+            let mut state = self.state();
+            state.message = message.to_string();
+            state.echoed |= !message.is_empty();
+        }
         if !message.is_empty() {
             self.editor.lock_recover().append_message(message);
         }
@@ -237,13 +249,18 @@ impl UiHost {
         let mut state = LineState::starting(initial);
         // 入力が変わるたびに知らせる (始めの入力も)
         let mut told = None;
+        // *Completions* に出している候補と, その前に残す部分, 選んでいる位置
+        let mut candidates: Vec<String> = Vec::new();
+        let mut base = String::new();
+        let mut selected: Option<usize> = None;
         loop {
             let text: String = input.iter().collect();
             if told.as_ref() != Some(&text) {
                 (watch.changed)(&text);
                 // 入力が変わったら, 前の候補の一覧は閉じる
                 if told.is_some() {
-                    (watch.list)(&[]);
+                    (watch.list)(&[], None);
+                    candidates.clear();
                 }
                 told = Some(text.clone());
             }
@@ -261,8 +278,30 @@ impl UiHost {
             };
             // 前置引数があれば, `DEL` と文字も行の編集
             let prefixed = !state.prefix.is_empty();
+            // 候補の一覧を出しているとき: `M-<down>` `M-<up>` (`M-v` も) で選び, `RET` か `M-RET` で入力に入れる
+            if !candidates.is_empty() {
+                let count = candidates.len();
+                let moved = match key.as_str() {
+                    "M-<down>" => Some(selected.map_or(0, |n| (n + 1) % count)),
+                    "M-<up>" | "M-v" => Some(selected.filter(|&n| n > 0).unwrap_or(count) - 1),
+                    _ => None,
+                };
+                if moved.is_some() {
+                    selected = moved;
+                    (watch.list)(&candidates, selected);
+                    continue;
+                }
+                if matches!(key.as_str(), "RET" | "M-RET") {
+                    if let Some(n) = selected.take() {
+                        input = format!("{base}{}", candidates[n]).chars().collect();
+                        cursor = input.len();
+                        continue;
+                    }
+                }
+            }
             match key.as_str() {
-                "RET" => {
+                // `C-j` も入力を確定する (Emacs の `exit-minibuffer`)
+                "RET" | "C-j" => {
                     if !history.name.is_empty() && history.items.is_none() {
                         add_to_history(
                             self.state()
@@ -305,8 +344,19 @@ impl UiHost {
                             Completion::Files => matches.iter().map(|m| base_name(m)).collect(),
                             _ => matches,
                         };
-                        (watch.list)(&names);
+                        (watch.list)(&names, None);
+                        base = match completion {
+                            // ファイル名は, 最後の `/` の後ろを, 候補で置き換える
+                            Completion::Files => {
+                                completed[..completed.rfind('/').map_or(0, |i| i + 1)].to_string()
+                            }
+                            _ => String::new(),
+                        };
+                        candidates = names;
+                        selected = None;
                         shown = String::new();
+                        // 一覧は, この入力のもの
+                        told = Some(completed.clone());
                     }
                     input = completed.chars().collect();
                     cursor = input.len();
@@ -418,7 +468,7 @@ struct Watch<'a> {
     /// 入力が変わった.
     changed: &'a dyn Fn(&str),
     /// 候補の一覧を出す (空なら閉じる).
-    list: &'a dyn Fn(&[String]),
+    list: &'a dyn Fn(&[String], Option<usize>),
 }
 
 /// 入力を補完します. 前方一致する候補が無ければ, `partial-completion` で探します.
@@ -542,10 +592,10 @@ impl UiHost {
             }
         };
         let listed = std::cell::Cell::new(false);
-        let list = |items: &[String]| {
+        let list = |items: &[String], selected: Option<usize>| {
             if !items.is_empty() || listed.get() {
                 let width = self.state().screen.size().1;
-                run(&completions_code(items, None, width));
+                run(&completions_code(items, selected, width));
                 listed.set(!items.is_empty());
             }
         };
@@ -581,7 +631,7 @@ impl UiHost {
             },
         );
         // 答えたら, 一覧を閉じる
-        list(&[]);
+        list(&[], None);
         answer.map(Value::String)
     }
 }
@@ -621,6 +671,14 @@ impl Host for UiHost {
                 }
                 Ok(Value::String(read_key_name(&key)))
             }
+            // eldoc: コマンドが何も出していないときだけ出し, *Messages* には残さない
+            "eldoc--show" => {
+                let mut state = self.state();
+                if !state.echoed {
+                    state.message = text(&args, 0);
+                }
+                Ok(Value::Nil)
+            }
             "execute-kbd-macro" => {
                 let keys: Vec<String> = match args.first() {
                     Some(Value::List(items)) => items
@@ -658,6 +716,15 @@ impl Host for UiHost {
                 Ok(Value::Boolean(
                     state.executing_macro && !state.macro_suspended,
                 ))
+            }
+            "kbd-macro--take" => {
+                let keys = self
+                    .state()
+                    .macro_keys
+                    .drain(..)
+                    .map(Value::String)
+                    .collect();
+                Ok(Value::List(keys))
             }
             "kbd-macro--suspend" => {
                 let flag = args.first().is_some_and(Value::is_true);
@@ -846,7 +913,10 @@ impl Host for UiHost {
 
 impl LoopUi for UiHost {
     fn echo(&self, text: &str) {
-        self.state().message = text.to_string();
+        let mut state = self.state();
+        state.message = text.to_string();
+        // 空の文は消すだけなので, 出したことにしない
+        state.echoed |= !text.is_empty();
     }
 
     fn say(&self, text: &str) {

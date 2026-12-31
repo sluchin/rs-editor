@@ -473,12 +473,15 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         globals.define("self-insert-text", Value::String(text.clone()));
         // 入れる前 (delete-selection-mode, overwrite-mode) と, 入れた後 (electric-pair-mode, auto-fill-mode) のフック
         self.amalgamate("self-insert-command");
+        // 文字を入れるのもコマンドなので, コマンドの前後のフックを走らせる
+        self.run_command_hook("pre-command-hook");
         self.run_command_hook("pre-self-insert-hook");
         let outcome = self
             .host
             .call("insert", vec![Value::String(text)])
             .map(|_| ());
         self.run_command_hook("post-self-insert-hook");
+        self.run_command_hook("post-command-hook");
         self.finish("self-insert-command", outcome);
     }
 

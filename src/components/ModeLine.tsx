@@ -36,6 +36,8 @@ interface ModeLineProps {
   cursor: CursorInfo
   /** メジャーモードの名前. 省くと `Scheme`. */
   mode?: string
+  /** 見えている所 (`All`, `Top`, `Bot`, 割合). 省くと `All`. */
+  place?: string
   /** モードの前に出す版管理の状態 (`Git-main` など). */
   vc?: string
   /** モードの後に足す文字. */
@@ -64,6 +66,7 @@ export default function ModeLine({
   readOnly = false,
   cursor,
   mode = 'Scheme',
+  place = 'All',
   info = '',
   vc = '',
   lineNumber = true,
@@ -81,7 +84,7 @@ export default function ModeLine({
   return (
     <div className={active ? 'mode-line' : 'mode-line mode-line-inactive'}>
       -:{status}- {bufferName}
-      {bufferIndicator} All {position ? `${position} ` : ''}
+      {bufferIndicator} {place} {position ? `${position} ` : ''}
       {vc ? `${vc} ` : ''}({mode}){info ? ` ${info}` : ''}
     </div>
   )

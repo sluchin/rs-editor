@@ -24,7 +24,13 @@ pub struct Minibuffer<'a> {
 
 /// モードラインの文字 (`line-number-mode` が入っていれば, 行を出す).
 fn mode_line(buffer: &Buffer, line_number: bool, width: usize) -> String {
-    let flag = if buffer.modified() { "**" } else { "--" };
+    // 読み取り専用は `%%` (書き換えていれば `%*`)
+    let flag = match (buffer.read_only(), buffer.modified()) {
+        (true, true) => "%*",
+        (true, false) => "%%",
+        (false, true) => "**",
+        (false, false) => "--",
+    };
     let mode = buffer.mode_line_name();
     let line = buffer.line_of_position(buffer.point()) + 1;
     let place = if line_number {

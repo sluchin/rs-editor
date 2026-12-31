@@ -222,19 +222,23 @@ ARGS is optionally ARG."
     (set-window-configuration windows)
     #f))
 
-(define-command (tab-window-detach)
-  "Move the selected window to a new frame."
+(define (window--detach new-place)
+  "Delete the selected window, call NEW-PLACE, and show the buffer of the window there."
   (when (= (length (window-list)) 1)
     (error "Attempt to detach the sole window"))
   (let ((name (buffer-name)))
     (delete-window)
-    (frame--new)
+    (new-place)
     (switch-to-buffer name)
     #f))
 
+(define-command (tab-window-detach)
+  "Move the selected window to a new tab."
+  (window--detach tab-new))
+
 (define-command (tear-off-window)
   "Move the selected window to a new frame."
-  (tab-window-detach))
+  (window--detach frame--new))
 
 (global-set-key "C-x 5 2" 'make-frame-command)
 (global-set-key "C-x 5 c" 'clone-frame)

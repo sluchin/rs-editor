@@ -7,9 +7,6 @@
 (define eldoc--on #f
   "True while `eldoc-mode' is on.")
 
-(define eldoc--last #f
-  "The text that eldoc showed last, so that it is not shown again and again.")
-
 (define (eldoc--lisp-buffer-p)
   "Return true if the current buffer is in a Lisp mode."
   (member (symbol->string (major-mode-name))
@@ -27,12 +24,15 @@
     (error #f)))
 
 (define (eldoc--usage function)
-  "Return the usage line (the last line of the documentation, such as \"(car LIST)\") of FUNCTION, or #f."
+  "Return the usage line (the last line of the documentation, such as \"(car LIST)\") of FUNCTION, or #f.
+Without such a line, return \"(FUNCTION ...): \" and the first line of the documentation."
   (let* ((doc (documentation function))
          (lines (and (string? doc) (split-string doc "\n")))
          (last-line (and lines (pair? lines) (car (reverse lines)))))
-    (and last-line (string-match (format "^(%s[ )]" (regexp-quote (symbol->string function))) last-line)
-         last-line)))
+    (cond ((not last-line) #f)
+          ((string-match (format "^(%s[ )]" (regexp-quote (symbol->string function))) last-line) last-line)
+          ;; Emacs の docstring を借りている組み込みには, 使い方の行が無い
+          (else (format "(%s ...): %s" function (car lines))))))
 
 (define (eldoc--string)
   "Return the text for eldoc at point (the arguments of the function being called), or #f.
@@ -46,11 +46,10 @@ A Lisp function shows its arguments; a built-in one shows the usage line of its 
 
 (define (eldoc--post-command)
   "Show the arguments of the function at point in the echo area, for `eldoc-mode'."
+  ;; コマンドが何か出していれば, `eldoc--show' は何もしない. 前のコマンドの文は, 使い方で置き換える
   (when eldoc--on
-    (let ((text (eldoc--string)))
-      (when (and text (not (equal? text eldoc--last)))
-        (message "%s" text))
-      (set! eldoc--last text))))
+    ;; 呼び出しの外では, 空にして前の使い方を消す
+    (eldoc--show (or (eldoc--string) ""))))
 
 (define-command (eldoc-mode . args)
   "Toggle Eldoc mode: in a Lisp buffer, show the arguments of the function at point in the echo area.
@@ -61,7 +60,6 @@ ARGS is optionally the argument that turns the mode on or off."
          (mode (simple--mode-arg args))
          (on (if (eq? mode 'toggle) (not eldoc--on) (= mode 1))))
     (set! eldoc--on on)
-    (set! eldoc--last #f)
     (if on
         (add-hook 'post-command-hook 'eldoc--post-command)
         (remove-hook 'post-command-hook 'eldoc--post-command))

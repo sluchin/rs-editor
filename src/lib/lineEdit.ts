@@ -4,6 +4,7 @@
  */
 
 import { invoke } from '@tauri-apps/api/core'
+import { readClipboard } from './clipboard'
 
 /** 直前の編集. 続けて切った文字はまとめ, `M-y` は `C-y` の後だけ効きます. */
 export type LastEdit = { kind: 'other' } | { kind: 'kill' } | { kind: 'yank'; start: number }
@@ -113,12 +114,7 @@ export async function editLine(
 ): Promise<{ text: string; changed: boolean; last: LineState } | null> {
   const text = input.value
   // クリップボードは, 貼るときだけ読む (使えなければ, kill-ring だけ)
-  const clipboard =
-    key === 'C-y'
-      ? await Promise.resolve()
-          .then(() => navigator.clipboard.readText())
-          .catch(() => null)
-      : null
+  const clipboard = key === 'C-y' ? await readClipboard() : null
   // 核は文字で数え, 入力欄は UTF-16 で数える
   const cursor = Array.from(text.slice(0, input.selectionStart as number)).length
   const reply = await invoke<LineReply | null>('minibuffer_edit', {

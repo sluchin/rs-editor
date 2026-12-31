@@ -262,6 +262,27 @@ pub fn home_dir() -> Result<String, String> {
         .ok_or_else(|| "No home directory".to_string())
 }
 
+/// クリップボードの文字を返します. WebKitGTK は画面からの読み取りを拒むので, GTK で読みます.
+///
+/// # Returns
+///
+/// 文字. 文字が無いとき, Linux でないときは `None` (画面は WebView で読む).
+// GTK とディスプレイが要るため, カバレッジの対象外にする.
+#[cfg(not(tarpaulin_include))]
+#[tauri::command]
+pub fn read_clipboard() -> Option<String> {
+    #[cfg(target_os = "linux")]
+    {
+        gtk::Clipboard::get(&gtk::gdk::SELECTION_CLIPBOARD)
+            .wait_for_text()
+            .map(|text| text.to_string())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        None
+    }
+}
+
 /// プロジェクトの根 (`.git` のある, 上のディレクトリ. 無ければそのディレクトリ) を返します.
 ///
 /// # Arguments

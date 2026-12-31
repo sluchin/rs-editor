@@ -793,7 +793,11 @@ ARGS is optionally the regexp."
         (else (let ((regexps (highlighted-regexps)))
                 (if (null? regexps)
                     (message "No highlighted regexps")
-                    (hi-lock--unhighlight (completing-read "Regexp to unhighlight: " regexps #f)))))))
+                    ;; 空のまま RET なら, 最後に加えた強調を消す (Emacs の既定値)
+                    (let* ((latest (car (reverse regexps)))
+                           (read (completing-read (format "Regexp to unhighlight (default %s): " latest)
+                                                  regexps #f)))
+                      (hi-lock--unhighlight (if (equal? read "") latest read))))))))
 
 (define-command (highlight-phrase . args)
   "Highlight each match of PHRASE, in which any run of white space matches any other.

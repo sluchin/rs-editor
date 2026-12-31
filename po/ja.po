@@ -5275,6 +5275,26 @@ msgid "Show the line LINE of the buffer NAME at point in its window."
 msgstr "バッファ NAME の行 LINE を, そのウィンドウのポイントに出す."
 
 #: lisp/ediff.scm
+msgctxt "function:ediff--paint"
+msgid "Color the differences in the buffers, and the selected one more strongly."
+msgstr "バッファの違いに色を付ける. 選んでいる違いは, 強い色にする."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--unpaint"
+msgid "Remove the colors of the differences from the buffers that are left."
+msgstr "残っているバッファから, 違いの色を消す."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--begin"
+msgid "Make BUFFERS the ones being compared, without the colors of a comparison that was not ended."
+msgstr "BUFFERS を比べるバッファにする. 終えていない比較の色は消す."
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--panel-killed"
+msgid "Remove the colors when the control panel is killed.  For use on `kill-buffer-hook'."
+msgstr "操作のバッファを消すときに, 色を消す. `kill-buffer-hook' に使う."
+
+#: lisp/ediff.scm
 msgctxt "function:ediff--select"
 msgid "Select the difference of INDEX and show it in the buffers."
 msgstr "INDEX の番号の違いを選び, バッファに出します."
@@ -5472,11 +5492,6 @@ msgid "True while `eldoc-mode' is on."
 msgstr "eldoc-mode が入っているあいだ真."
 
 #: lisp/eldoc.scm
-msgctxt "variable:eldoc--last"
-msgid "The text that eldoc showed last, so that it is not shown again and again."
-msgstr "eldoc が最後に出した文字 (同じものを何度も出さないために覚える)."
-
-#: lisp/eldoc.scm
 msgctxt "function:eldoc--lisp-buffer-p"
 msgid "Return true if the current buffer is in a Lisp mode."
 msgstr "今のバッファが Lisp のモードなら真を返す."
@@ -5488,8 +5503,12 @@ msgstr "点のまわりの呼び出しが呼ぶ関数の記号を返す. 無け�
 
 #: lisp/eldoc.scm
 msgctxt "function:eldoc--usage"
-msgid "Return the usage line (the last line of the documentation, such as \"(car LIST)\") of FUNCTION, or #f."
-msgstr "FUNCTION の使い方の行 (説明の最後の行. `(car LIST)' のようなもの) を返す. 無ければ偽."
+msgid ""
+"Return the usage line (the last line of the documentation, such as \"(car LIST)\") of FUNCTION, or #f.\n"
+"Without such a line, return \"(FUNCTION ...): \" and the first line of the documentation."
+msgstr ""
+"FUNCTION の使い方の行 (説明の最後の行. `(car LIST)' のようなもの) を返す. 無ければ偽.\n"
+"その行が無ければ, \"(FUNCTION ...): \" と, 説明の 1 行目を返す."
 
 #: lisp/eldoc.scm
 msgctxt "function:eldoc--string"
@@ -7297,9 +7316,14 @@ msgid "Move the current tab to a new frame."
 msgstr "今のタブを新しいフレームへ移す."
 
 #: lisp/frames.scm
+msgctxt "function:window--detach"
+msgid "Delete the selected window, call NEW-PLACE, and show the buffer of the window there."
+msgstr "選んでいるウィンドウを消し, NEW-PLACE を呼んで, そこにそのバッファを出す."
+
+#: lisp/frames.scm
 msgctxt "function:tab-window-detach"
-msgid "Move the selected window to a new frame."
-msgstr "選んでいるウィンドウを新しいフレームへ移す."
+msgid "Move the selected window to a new tab."
+msgstr "選んでいるウィンドウを新しいタブへ移す."
 
 #: lisp/frames.scm
 msgctxt "function:tear-off-window"
@@ -7748,14 +7772,21 @@ msgstr ""
 "ARGS は使わない."
 
 #: lisp/help.scm
+msgctxt "function:help--for-help-read"
+msgid "Read a Help option and run it.  `q' quits and restores the window configuration WINDOWS."
+msgstr "ヘルプの選択肢を読んで実行する. `q' はやめて, ウィンドウの設定 WINDOWS に戻す."
+
+#: lisp/help.scm
 msgctxt "function:help-for-help"
 msgid ""
 "You have typed \\[help-for-help], the help character.  Type a Help option.\n"
-"The options are listed in the *Help* buffer.\n"
+"The options are listed in the *Help* buffer.  Called from a key, read one:\n"
+"`q' quits, SPC and DEL scroll, and the other keys run the help command on C-h.\n"
 "ARGS is ignored."
 msgstr ""
 "\\[help-for-help] は, ヘルプの文字です. ヘルプの選択肢を打ってください.\n"
-"選択肢は *Help* バッファに出る.\n"
+"選択肢は *Help* バッファに出る. キーから呼ぶと, 1 つ読む:\n"
+"`q' はやめる. SPC と DEL はスクロールし, ほかのキーは C-h のヘルプのコマンドを動かす.\n"
 "ARGS は使わない."
 
 #: lisp/help.scm
@@ -10474,6 +10505,49 @@ msgid "Go to the superior node of this Info node."
 msgstr "この Info の節の, 上の節へ行く."
 
 #: lisp/info.scm
+msgctxt "variable:info--menu-regexp"
+msgid "A menu entry: \"* NODE::\" or \"* NAME: (MANUAL)NODE.\"."
+msgstr "メニューの項目: \"* NODE::\" か \"* NAME: (MANUAL)NODE.\"."
+
+#: lisp/info.scm
+msgctxt "function:info--menu-target"
+msgid "Return (MANUAL NODE) for the menu entry at the start of TEXT, or #f.  MANUAL is #f for this manual."
+msgstr "TEXT の始めのメニューの項目の (MANUAL NODE) を返す. 無ければ #f. このマニュアルなら MANUAL は #f."
+
+#: lisp/info.scm
+msgctxt "function:info--goto-node"
+msgid "Move to the header of NODE."
+msgstr "NODE の見出しの行へ移る."
+
+#: lisp/info.scm
+msgctxt "function:info--follow"
+msgid "Go to TARGET, a list (MANUAL NODE) of a menu entry."
+msgstr "メニューの項目の TARGET (MANUAL NODE のリスト) へ移る."
+
+#: lisp/info.scm
+msgctxt "function:Info-follow-nearest-node"
+msgid ""
+"Follow the menu entry of the line at point.\n"
+"ARGS is ignored."
+msgstr ""
+"カーソルの行のメニューの項目をたどる.\n"
+"ARGS は使わない."
+
+#: lisp/info.scm
+msgctxt "function:info--menu-entries"
+msgid "Return the menu entries of the node at point as a list of (NAME TARGET)."
+msgstr "カーソルの節のメニューの項目を, (NAME TARGET) のリストで返す."
+
+#: lisp/info.scm
+msgctxt "function:Info-menu"
+msgid ""
+"Go to the node of a menu entry of this node, read with completion.\n"
+"ARGS is optionally the name of the entry."
+msgstr ""
+"この節のメニューの項目を補完で読み, その節へ移る.\n"
+"ARGS は, 省けるが, 項目の名前."
+
+#: lisp/info.scm
 msgctxt "function:info--set-keys"
 msgid "Bind the keys of an Info buffer in the current buffer."
 msgstr "今のバッファに, Info のバッファのキーを割り当てる."
@@ -11369,12 +11443,19 @@ msgstr ""
 "ARGS は省略でき, 書式を渡す."
 
 #: lisp/kmacro.scm
+msgctxt "function:kmacro--read-binding"
+msgid "Read the key to bind the last macro to.  A digit or a capital letter stands for that key after C-x C-k."
+msgstr "最後のマクロを割り当てるキーを読む. 数字と大文字は, C-x C-k の後ろのそのキーを表す."
+
+#: lisp/kmacro.scm
 msgctxt "function:kmacro-bind-to-key"
 msgid ""
 "Bind the last keyboard macro to a key (the argument, or asked for), for all buffers.\n"
+"When asked for, a digit or a capital letter binds that key after C-x C-k.\n"
 "ARGS is optionally the key."
 msgstr ""
 "最後のキーボードマクロを, 全てのバッファで, キー (引数, または聞いたもの) に割り当てる.\n"
+"聞いたときの数字と大文字は, C-x C-k の後ろのそのキーに割り当てる.\n"
 "ARGS は省略でき, キーを渡す."
 
 #: lisp/kmacro.scm
@@ -11465,6 +11546,25 @@ msgid ""
 msgstr ""
 "KEYS (キーのリスト) を, 1 つのコマンドごとのキーの並びに分ける.\n"
 "キーマップが, もっと長い並びの始まりだけだと言う間は, 並びを伸ばす."
+
+#: lisp/kmacro.scm
+msgctxt "function:kmacro--join-steps"
+msgid "Return the keys of STEPS, a list of key sequences, in one list with `kmacro--step-key' between them."
+msgstr "キーの列のリスト STEPS のキーを, 間に `kmacro--step-key' を挟んで, 1 つのリストで返す."
+
+#: lisp/kmacro.scm
+msgctxt "function:kmacro--step"
+msgid "Ask about the first command of KEYS (see `kmacro--join-steps'), until one is run or none is left."
+msgstr "KEYS (`kmacro--join-steps' を参照) の始めのコマンドを聞く. 1 つ動かすか, 無くなるまで繰り返す."
+
+#: lisp/kmacro.scm
+msgctxt "function:kmacro-step-next"
+msgid ""
+"Ask about the next command while `kmacro-step-edit-macro' runs.\n"
+"ARGS is ignored."
+msgstr ""
+"`kmacro-step-edit-macro' の途中で, 次のコマンドを聞く.\n"
+"ARGS は使わない."
 
 #: lisp/kmacro.scm
 msgctxt "function:kmacro-step-edit-macro"
@@ -25266,6 +25366,14 @@ msgstr "%s は、どのキーにもありません"
 msgid "%s is on %s"
 msgstr "%s は %s にあります"
 
+#: lisp/help.scm
+msgid "Type a Help option (q to quit): "
+msgstr "ヘルプの選択肢 (q でやめる): "
+
+#: lisp/help.scm
+msgid "C-h %s is undefined"
+msgstr "C-h %s は割り当てられていません"
+
 #: lisp/hippie-exp.scm
 msgid "No expansion found"
 msgstr "展開が見つかりません"
@@ -25639,6 +25747,22 @@ msgid "No such node: %s"
 msgstr "そのような節はありません: %s"
 
 #: lisp/info.scm
+msgid "No menu item on this line"
+msgstr "この行にメニューの項目はありません"
+
+#: lisp/info.scm
+msgid "No menu in this node"
+msgstr "この節にメニューはありません"
+
+#: lisp/info.scm
+msgid "Menu item: "
+msgstr "メニューの項目: "
+
+#: lisp/info.scm
+msgid "No such item in menu"
+msgstr "メニューにその項目はありません"
+
+#: lisp/info.scm
 msgid "Info file %s not found"
 msgstr "Info のファイル %s が見つかりません"
 
@@ -25757,10 +25881,6 @@ msgstr "マクロのカウンターに足す数: "
 #: lisp/kmacro.scm
 msgid "Macro Counter Format: "
 msgstr "マクロのカウンターの書式: "
-
-#: lisp/kmacro.scm
-msgid "Bind last macro to key (for example C-c a): "
-msgstr "最後のマクロを割り当てるキー (例: C-c a): "
 
 #: lisp/kmacro.scm
 msgid "Bound %s to %s"
@@ -26457,10 +26577,6 @@ msgstr "強調する正規表現: "
 #: lisp/replace.scm
 msgid "No highlighted regexps"
 msgstr "強調した正規表現がありません"
-
-#: lisp/replace.scm
-msgid "Regexp to unhighlight: "
-msgstr "強調をやめる正規表現: "
 
 #: lisp/replace.scm
 msgid "Phrase to highlight: "
@@ -28332,6 +28448,17 @@ msgstr ""
 "(editor-command-names)"
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:eldoc--show"
+msgid ""
+"Show TEXT in the echo area unless this command showed a message, without logging it in `*Messages*'.\n"
+"\n"
+"(eldoc--show TEXT)"
+msgstr ""
+"このコマンドが何も出していなければ, TEXT をエコー領域に出す. `*Messages*' には記録しない.\n"
+"\n"
+"(eldoc--show TEXT)"
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:emoji-names"
 msgid ""
 "Return the list of (NAME EMOJI) of the emoji characters.\n"
@@ -29045,6 +29172,17 @@ msgstr ""
 "前の FLAG を返す.\n"
 "\n"
 "(kbd-macro--suspend FLAG)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:kbd-macro--take"
+msgid ""
+"Take the keys left of the keyboard macro being executed, and return them as a list.\n"
+"\n"
+"(kbd-macro--take)"
+msgstr ""
+"動かしているキーボードマクロの残りのキーを取り出し, リストで返す.\n"
+"\n"
+"(kbd-macro--take)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:kbd-macro-defining-p"
@@ -30217,6 +30355,19 @@ msgstr ""
 "今のバッファで, OVERLAYS の (FROM TO STRING) ごとに, 本文を書き換えずに, FROM から TO の本文の代わりに STRING を出す.\n"
 "\n"
 "(set-preview-overlays overlays)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:set-range-faces"
+msgid ""
+"Color the ranges of the current buffer, replacing the ranges colored before.\n"
+"RANGES is a list of (START END FACE); they move with the text.\n"
+"\n"
+"(set-range-faces RANGES)"
+msgstr ""
+"今のバッファの範囲に色を付ける. 前に付けた範囲は置き換える.\n"
+"RANGES は (START END FACE) のリストで, 本文と一緒に動く.\n"
+"\n"
+"(set-range-faces RANGES)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:set-rectangle-mark"

@@ -174,3 +174,34 @@ fn test_scroll_selected_goes_through_wrapped_lines() {
     }
     assert_eq!(tops, [(0, 4), (1, 0), (1, 4), (2, 0), (2, 4)]);
 }
+
+#[test]
+fn test_window_frame_names_the_shown_part_of_the_buffer() {
+    let mut editor = Editor::new();
+    let text: String = (0..100).map(|n| format!("{n}\n")).collect();
+    editor.current_buffer_mut().load(&text);
+    let mut frames = FrameBuilder::new();
+    let (frame, id) = (editor.selected_frame(), editor.selected_window());
+    frames.set_heights(&frame, &[(id, 10)]);
+    let mut position = |editor: &mut Editor, line: usize| {
+        let pos = editor.current_buffer().line_start_position(line);
+        editor.current_buffer_mut().set_point(pos);
+        frames.scroll(editor, id, line as i64);
+        frames.build(editor, "").windows.remove(0).position
+    };
+    assert_eq!(position(&mut editor, 0), "Top");
+    assert!(position(&mut editor, 50).ends_with('%'));
+    assert_eq!(position(&mut editor, 100), "Bot");
+}
+
+#[test]
+fn test_position_counts_folded_text_and_cut_lines() {
+    // 改行で終わらない本文の終わりを隠しても, 全て見えている
+    let (mut editor, mut frames) = setup("a\nbb\ncc", 10, 5);
+    assert_eq!(window(&mut editor, &mut frames).position, "All");
+    editor.current_buffer_mut().set_invisible(4, 7, true, true);
+    assert_eq!(window(&mut editor, &mut frames).position, "All");
+    // 折り返した最後の行が途中までなら, 終わりは見えていない
+    let (mut editor, mut frames) = setup(&"0123456789".repeat(8), 4, 10);
+    assert_eq!(window(&mut editor, &mut frames).position, "Top");
+}

@@ -99,6 +99,9 @@ function segments(row: RowFrame): Segment[] {
   return out
 }
 
+/** 自分でキーを受ける所 (ここにフォーカスがあれば, ウィンドウは取り返さない). */
+const OWN_FOCUS = '.project-tree, .terminal-panel, [role="dialog"]'
+
 /**
  * 画面の行の, 行全体の CSS のクラスを返します.
  *
@@ -178,7 +181,9 @@ export default function ScreenView({
       // カーソルから右端まで (変換中の文字が, 入力欄の中に収まるように)
       field.style.width = `${Math.max(16, base.right - place.left - 8)}px`
     }
-    if (active && !asking && document.activeElement !== field) field.focus()
+    // ツリー, ターミナル, ダイアログにフォーカスがあるときは, 取り返さない
+    const elsewhere = document.activeElement?.closest(OWN_FOCUS)
+    if (active && !asking && !elsewhere && document.activeElement !== field) field.focus()
   })
 
   useImperativeHandle(handle, () => ({
@@ -300,7 +305,8 @@ export default function ScreenView({
       }}
       onMouseDown={(event) => {
         event.preventDefault()
-        input.current?.focus()
+        // 問いの間は, フォーカスを問いの欄に残す (移すと, 答えるキーが届かなくなる)
+        if (!asking) input.current?.focus()
         const cell = cellAt(event.clientX, event.clientY)
         anchor.current = cell
         last.current = cell

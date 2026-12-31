@@ -820,6 +820,37 @@ fn test_kbd_macro_query_with_prefix_enters_a_recursive_edit() {
 }
 
 #[test]
+fn test_step_edit_macro_goes_on_after_a_command_that_reads_a_key() {
+    let (mut session, front) = setup();
+    let answer = |keys: &str| {
+        let keys = keys.split(' ').map(|key| Value::String(key.into()));
+        front.answers.lock().unwrap().extend(keys);
+    };
+    session.eval("(erase-buffer)").unwrap();
+    session
+        .eval("(set! last-kbd-macro '(\"C-q\" \"x\" \"b\" \"c\"))")
+        .unwrap();
+    // C-q は, 印のキーを飛ばして, マクロの x を読む
+    answer("y n y");
+    key(&mut session, "C-x C-k SPC");
+    assert_eq!(text(&session), "xc");
+}
+
+#[test]
+fn test_eldoc_replaces_the_old_message_after_a_click() {
+    let (mut session, front) = setup();
+    session
+        .eval("(begin (define (my-fn a b) a) (insert \"(my-fn 1)\") (eldoc-mode 1))")
+        .unwrap();
+    key(&mut session, "C-SPC");
+    assert_eq!(last(&front).message, "Mark set");
+    session.handle(Input::Command {
+        name: "backward-char".to_string(),
+    });
+    assert_eq!(last(&front).message, "(my-fn A B)");
+}
+
+#[test]
 fn test_tabs_are_closed_by_number() {
     let (mut session, front) = setup();
     key(&mut session, "C-x t 2");

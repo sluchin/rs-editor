@@ -92,6 +92,41 @@ WHICH is the number of the file that differs from the other two, or \"\" when al
         (recenter)
         (select-window control)))))
 
+(define (ediff--paint)
+  "Color the differences in the buffers, and the selected one more strongly."
+  (let loop ((names ediff--buffers) (n 0))
+    (unless (null? names)
+      (with-current-buffer (car names)
+        (let each ((rest ediff--differences) (i 0) (ranges '()))
+          (if (null? rest)
+              (set-range-faces (reverse ranges))
+              (let* ((region (apply ediff--region-of (list-ref (car rest) n)))
+                     (face (cond ((= i ediff--current) "ediff-current")
+                                 ((= n 0) "diff-removed")
+                                 (else "diff-added"))))
+                (each (cdr rest) (+ i 1)
+                      (cons (list (car region) (cadr region) face) ranges))))))
+      (loop (cdr names) (+ n 1)))))
+
+(define (ediff--unpaint)
+  "Remove the colors of the differences from the buffers that are left."
+  (for-each (lambda (name)
+              (when (get-buffer name)
+                (with-current-buffer name (set-range-faces '()))))
+            ediff--buffers))
+
+(define (ediff--begin buffers)
+  "Make BUFFERS the ones being compared, without the colors of a comparison that was not ended."
+  (ediff--unpaint)
+  (set! ediff--buffers buffers))
+
+(define (ediff--panel-killed)
+  "Remove the colors when the control panel is killed.  For use on `kill-buffer-hook'."
+  (when (equal? (buffer-name) "*Ediff Control Panel*")
+    (ediff--unpaint)))
+
+(add-hook 'kill-buffer-hook 'ediff--panel-killed)
+
 (define (ediff--select index)
   "Select the difference of INDEX and show it in the buffers."
   (if (or (< index 0) (>= index (length ediff--differences)))
@@ -100,6 +135,7 @@ WHICH is the number of the file that differs from the other two, or \"\" when al
         (set! ediff--current index)
         (for-each (lambda (name range) (ediff--goto name (car range)))
                   ediff--buffers (list-ref ediff--differences index))
+        (ediff--paint)
         (message "Difference %s of %s" (+ index 1) (length ediff--differences)))))
 
 (define-command (ediff-next-difference)
@@ -170,7 +206,8 @@ WHICH is the number of the file that differs from the other two, or \"\" when al
           ;; the copied difference is gone: none is selected until n or p
           (set! ediff--after ediff--current)
           (set! ediff--current -1)
-          (message "Difference copied")))))
+          (message "Difference copied"))))
+  (ediff--paint))
 
 (define-command (ediff-copy-A-to-B)
   "Copy the current difference of the first buffer to the second one."
@@ -209,7 +246,7 @@ WHICH is the number of the file that differs from the other two, or \"\" when al
 (define (ediff--setup buffers merging help keys)
   "Show BUFFERS side by side over the control panel, with HELP in it and the KEYS bound.
 MERGING is non-#f when the third buffer is the merge buffer."
-  (set! ediff--buffers buffers)
+  (ediff--begin buffers)
   (set! ediff--merging merging)
   (set! ediff--current -1)
   (set! ediff--after 0)
@@ -230,6 +267,7 @@ MERGING is non-#f when the third buffer is the merge buffer."
   (for-each (lambda (binding) (local-set-key (car binding) (cadr binding)))
             (append '(("n" ediff-next-difference) ("p" ediff-previous-difference) ("q" ediff-quit))
                     keys))
+  (ediff--paint)
   (message "%s differences" (length ediff--differences)))
 
 (define (ediff--check names)
@@ -249,15 +287,15 @@ MERGING is non-#f when the third buffer is the merge buffer."
 
 (define-command (ediff-buffers . args)
   "Compare the buffers A and B side by side.  ARGS is optionally A and B."
-  (set! ediff--buffers (ediff--read-buffers args '("Buffer A to compare: " "Buffer B to compare: ")))
+  (ediff--begin (ediff--read-buffers args '("Buffer A to compare: " "Buffer B to compare: ")))
   (ediff--compute)
   (ediff--setup ediff--buffers #f "n: next  p: previous  a: copy A to B  b: copy B to A  q: quit"
                 '(("a" ediff-copy-A-to-B) ("b" ediff-copy-B-to-A))))
 
 (define-command (ediff-buffers3 . args)
   "Compare the buffers A, B and C side by side.  ARGS is optionally A, B and C."
-  (set! ediff--buffers (ediff--read-buffers args '("Buffer A to compare: " "Buffer B to compare: "
-                                                   "Buffer C to compare: ")))
+  (ediff--begin (ediff--read-buffers args '("Buffer A to compare: " "Buffer B to compare: "
+                                            "Buffer C to compare: ")))
   (ediff--compute)
   (ediff--setup ediff--buffers #f
                 "n: next  p: previous  ab ac ba bc ca cb: copy from one buffer to another  q: quit"

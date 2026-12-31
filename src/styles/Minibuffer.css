@@ -3,7 +3,12 @@
 .minibuffer {
   position: relative;
   flex: 0 0 auto;
-  height: 22px;
+  /* 長いメッセージは, Emacs のエコー領域のように折り返して広げる (モードラインに重ねない) */
+  min-height: 22px;
+  max-height: 25vh;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   padding: 2px 8px;

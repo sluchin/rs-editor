@@ -4567,6 +4567,26 @@ msgid "Show the line LINE of the buffer NAME at point in its window."
 msgstr ""
 
 #: lisp/ediff.scm
+msgctxt "function:ediff--paint"
+msgid "Color the differences in the buffers, and the selected one more strongly."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--unpaint"
+msgid "Remove the colors of the differences from the buffers that are left."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--begin"
+msgid "Make BUFFERS the ones being compared, without the colors of a comparison that was not ended."
+msgstr ""
+
+#: lisp/ediff.scm
+msgctxt "function:ediff--panel-killed"
+msgid "Remove the colors when the control panel is killed.  For use on `kill-buffer-hook'."
+msgstr ""
+
+#: lisp/ediff.scm
 msgctxt "function:ediff--select"
 msgid "Select the difference of INDEX and show it in the buffers."
 msgstr ""
@@ -4753,11 +4773,6 @@ msgid "True while `eldoc-mode' is on."
 msgstr ""
 
 #: lisp/eldoc.scm
-msgctxt "variable:eldoc--last"
-msgid "The text that eldoc showed last, so that it is not shown again and again."
-msgstr ""
-
-#: lisp/eldoc.scm
 msgctxt "function:eldoc--lisp-buffer-p"
 msgid "Return true if the current buffer is in a Lisp mode."
 msgstr ""
@@ -4769,7 +4784,9 @@ msgstr ""
 
 #: lisp/eldoc.scm
 msgctxt "function:eldoc--usage"
-msgid "Return the usage line (the last line of the documentation, such as \"(car LIST)\") of FUNCTION, or #f."
+msgid ""
+"Return the usage line (the last line of the documentation, such as \"(car LIST)\") of FUNCTION, or #f.\n"
+"Without such a line, return \"(FUNCTION ...): \" and the first line of the documentation."
 msgstr ""
 
 #: lisp/eldoc.scm
@@ -6308,8 +6325,13 @@ msgid "Move the current tab to a new frame."
 msgstr ""
 
 #: lisp/frames.scm
+msgctxt "function:window--detach"
+msgid "Delete the selected window, call NEW-PLACE, and show the buffer of the window there."
+msgstr ""
+
+#: lisp/frames.scm
 msgctxt "function:tab-window-detach"
-msgid "Move the selected window to a new frame."
+msgid "Move the selected window to a new tab."
 msgstr ""
 
 #: lisp/frames.scm
@@ -6690,10 +6712,16 @@ msgid ""
 msgstr ""
 
 #: lisp/help.scm
+msgctxt "function:help--for-help-read"
+msgid "Read a Help option and run it.  `q' quits and restores the window configuration WINDOWS."
+msgstr ""
+
+#: lisp/help.scm
 msgctxt "function:help-for-help"
 msgid ""
 "You have typed \\[help-for-help], the help character.  Type a Help option.\n"
-"The options are listed in the *Help* buffer.\n"
+"The options are listed in the *Help* buffer.  Called from a key, read one:\n"
+"`q' quits, SPC and DEL scroll, and the other keys run the help command on C-h.\n"
 "ARGS is ignored."
 msgstr ""
 
@@ -9208,6 +9236,45 @@ msgid "Go to the superior node of this Info node."
 msgstr ""
 
 #: lisp/info.scm
+msgctxt "variable:info--menu-regexp"
+msgid "A menu entry: \"* NODE::\" or \"* NAME: (MANUAL)NODE.\"."
+msgstr ""
+
+#: lisp/info.scm
+msgctxt "function:info--menu-target"
+msgid "Return (MANUAL NODE) for the menu entry at the start of TEXT, or #f.  MANUAL is #f for this manual."
+msgstr ""
+
+#: lisp/info.scm
+msgctxt "function:info--goto-node"
+msgid "Move to the header of NODE."
+msgstr ""
+
+#: lisp/info.scm
+msgctxt "function:info--follow"
+msgid "Go to TARGET, a list (MANUAL NODE) of a menu entry."
+msgstr ""
+
+#: lisp/info.scm
+msgctxt "function:Info-follow-nearest-node"
+msgid ""
+"Follow the menu entry of the line at point.\n"
+"ARGS is ignored."
+msgstr ""
+
+#: lisp/info.scm
+msgctxt "function:info--menu-entries"
+msgid "Return the menu entries of the node at point as a list of (NAME TARGET)."
+msgstr ""
+
+#: lisp/info.scm
+msgctxt "function:Info-menu"
+msgid ""
+"Go to the node of a menu entry of this node, read with completion.\n"
+"ARGS is optionally the name of the entry."
+msgstr ""
+
+#: lisp/info.scm
 msgctxt "function:info--set-keys"
 msgid "Bind the keys of an Info buffer in the current buffer."
 msgstr ""
@@ -9975,9 +10042,15 @@ msgid ""
 msgstr ""
 
 #: lisp/kmacro.scm
+msgctxt "function:kmacro--read-binding"
+msgid "Read the key to bind the last macro to.  A digit or a capital letter stands for that key after C-x C-k."
+msgstr ""
+
+#: lisp/kmacro.scm
 msgctxt "function:kmacro-bind-to-key"
 msgid ""
 "Bind the last keyboard macro to a key (the argument, or asked for), for all buffers.\n"
+"When asked for, a digit or a capital letter binds that key after C-x C-k.\n"
 "ARGS is optionally the key."
 msgstr ""
 
@@ -10047,6 +10120,23 @@ msgctxt "function:kmacro--commands"
 msgid ""
 "Split KEYS, a list of keys, into the key sequences of one command each.\n"
 "A sequence grows while the keymap says that it is only the beginning of a longer one."
+msgstr ""
+
+#: lisp/kmacro.scm
+msgctxt "function:kmacro--join-steps"
+msgid "Return the keys of STEPS, a list of key sequences, in one list with `kmacro--step-key' between them."
+msgstr ""
+
+#: lisp/kmacro.scm
+msgctxt "function:kmacro--step"
+msgid "Ask about the first command of KEYS (see `kmacro--join-steps'), until one is run or none is left."
+msgstr ""
+
+#: lisp/kmacro.scm
+msgctxt "function:kmacro-step-next"
+msgid ""
+"Ask about the next command while `kmacro-step-edit-macro' runs.\n"
+"ARGS is ignored."
 msgstr ""
 
 #: lisp/kmacro.scm
@@ -21851,6 +21941,14 @@ msgstr ""
 msgid "%s is on %s"
 msgstr ""
 
+#: lisp/help.scm
+msgid "Type a Help option (q to quit): "
+msgstr ""
+
+#: lisp/help.scm
+msgid "C-h %s is undefined"
+msgstr ""
+
 #: lisp/hippie-exp.scm
 msgid "No expansion found"
 msgstr ""
@@ -22224,6 +22322,22 @@ msgid "No such node: %s"
 msgstr ""
 
 #: lisp/info.scm
+msgid "No menu item on this line"
+msgstr ""
+
+#: lisp/info.scm
+msgid "No menu in this node"
+msgstr ""
+
+#: lisp/info.scm
+msgid "Menu item: "
+msgstr ""
+
+#: lisp/info.scm
+msgid "No such item in menu"
+msgstr ""
+
+#: lisp/info.scm
 msgid "Info file %s not found"
 msgstr ""
 
@@ -22341,10 +22455,6 @@ msgstr ""
 
 #: lisp/kmacro.scm
 msgid "Macro Counter Format: "
-msgstr ""
-
-#: lisp/kmacro.scm
-msgid "Bind last macro to key (for example C-c a): "
 msgstr ""
 
 #: lisp/kmacro.scm
@@ -23041,10 +23151,6 @@ msgstr ""
 
 #: lisp/replace.scm
 msgid "No highlighted regexps"
-msgstr ""
-
-#: lisp/replace.scm
-msgid "Regexp to unhighlight: "
 msgstr ""
 
 #: lisp/replace.scm
@@ -24702,6 +24808,14 @@ msgid ""
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
+msgctxt "function:eldoc--show"
+msgid ""
+"Show TEXT in the echo area unless this command showed a message, without logging it in `*Messages*'.\n"
+"\n"
+"(eldoc--show TEXT)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
 msgctxt "function:emoji-names"
 msgid ""
 "Return the list of (NAME EMOJI) of the emoji characters.\n"
@@ -25212,6 +25326,14 @@ msgid ""
 "meanwhile. Return the previous FLAG.\n"
 "\n"
 "(kbd-macro--suspend FLAG)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:kbd-macro--take"
+msgid ""
+"Take the keys left of the keyboard macro being executed, and return them as a list.\n"
+"\n"
+"(kbd-macro--take)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs
@@ -26038,6 +26160,15 @@ msgid ""
 "Show each (FROM TO STRING) of OVERLAYS in the current buffer: STRING in place of the text from FROM to TO, without changing the buffer.\n"
 "\n"
 "(set-preview-overlays overlays)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:set-range-faces"
+msgid ""
+"Color the ranges of the current buffer, replacing the ranges colored before.\n"
+"RANGES is a list of (START END FACE); they move with the text.\n"
+"\n"
+"(set-range-faces RANGES)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

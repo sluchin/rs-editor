@@ -185,7 +185,10 @@ ARGS is optionally the symbol."
                                                          (format "%s %s" prompt (string-join keys ""))))))))
            (joined (string-join keys " "))
            (binding (key-binding joined)))
-      (if (eq? binding #t) (loop keys) joined))))
+      ;; `C-c` は, 割り当てが無くても接頭キー (Emacs の `mode-specific-map`)
+      (if (or (eq? binding #t) (and (equal? joined "C-c") (not (string? binding))))
+          (loop keys)
+          joined))))
 
 (define (help--key-command keys)
   "Return the name of the command KEYS (a string such as \"C-x C-f\") runs, or #f."
@@ -299,11 +302,29 @@ C-a         Information about rseditor.
 C-q         Toggle the short help of the common help commands.
 ")
 
+(define (help--for-help-read windows)
+  "Read a Help option and run it.  `q' quits and restores the window configuration WINDOWS."
+  (let loop ()
+    (let ((key (help--key-name (read-key "Type a Help option (q to quit): " #t))))
+      (cond ((member key '("q" "C-g" "c-g")) (set-window-configuration windows))
+            ((member key '("SPC" "C-v")) (scroll-other-window) (loop))
+            ((member key '("DEL" "M-v")) (scroll-other-window '-) (loop))
+            (else
+             (let ((command (key-binding (string-append "C-h " key))))
+               (set-window-configuration windows)
+               (if (string? command)
+                   (call-interactively (string->symbol command))
+                   (message "C-h %s is undefined" key))))))))
+
 (define-command (help-for-help . args)
   "You have typed \\[help-for-help], the help character.  Type a Help option.
-The options are listed in the *Help* buffer.
+The options are listed in the *Help* buffer.  Called from a key, read one:
+`q' quits, SPC and DEL scroll, and the other keys run the help command on C-h.
 ARGS is ignored."
-  (help-show help--for-help-text)
+  (let ((windows (current-window-configuration)))
+    (help-show help--for-help-text)
+    (when simple--interactive
+      (help--for-help-read windows)))
   #f)
 
 (define-command (about-rseditor . args)

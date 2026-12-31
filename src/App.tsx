@@ -41,6 +41,7 @@ import {
   projectRoot,
   renamePath,
 } from './lib/fileOps'
+import { readClipboard } from './lib/clipboard'
 import { HISTORY_LENGTH, addToHistory } from './lib/history'
 import { emacsKey } from './lib/keys'
 import { fileDirectory } from './lib/paths'
@@ -348,9 +349,7 @@ function App() {
             () => null,
           )
       case 'gui-selection-value':
-        return Promise.resolve()
-          .then(() => navigator.clipboard.readText())
-          .catch(() => null)
+        return readClipboard()
       // 全ての文字の大きさ (global-text-scale-adjust). 1 段は 5%
       case 'frame--set-text-scale':
         root.style.setProperty('--global-text-scale', String(1 + Number(args[0]) * 0.05))
@@ -403,12 +402,19 @@ function App() {
     }
   }, [])
 
-  // ウィンドウのフォーカスが外れていても (モードラインを押したときなど), キーをエディタに送る
+  // ウィンドウのフォーカスが外れていても (モードラインを押したときなど), キーをエディタに送る.
+  // プロジェクトツリーが使わなかった, 修飾キーの付くキー (C-x など) も送り, フォーカスをエディタに戻す
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.target !== document.body) return
+      const target = event.target as Element
+      const fromTree =
+        target.matches?.('.project-tree') === true &&
+        !event.defaultPrevented &&
+        (event.ctrlKey || event.altKey)
+      if (target !== document.body && !fromTree) return
       const key = emacsKey(event)
       if (key === null) return
+      if (fromTree) (target as HTMLElement).blur()
       event.preventDefault()
       void sendInput({ kind: 'key', key })
     }
@@ -666,6 +672,8 @@ function App() {
                         if (text !== null) setPicked((last) => ({ text, n: (last?.n ?? 0) + 1 }))
                         return
                       }
+                      // 問いの間は, 押しても選ぶウィンドウを変えない (答えた後のコマンドは, 元のウィンドウで動く)
+                      if (question !== null && input.kind !== 'scroll') return
                       send(input)
                     }}
                     handle={(handle) => {
@@ -678,6 +686,7 @@ function App() {
                     modified={b.modified}
                     readOnly={b.read_only}
                     cursor={{ line: w.line, column: w.column + 1 }}
+                    place={w.position}
                     mode={modeName(b.mode.name, b.text_scale)}
                     vc={b.vc_mode}
                     info={b.mode_line_info}

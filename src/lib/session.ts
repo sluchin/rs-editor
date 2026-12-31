@@ -33,6 +33,8 @@ export interface WindowFrame {
   cursor: [number, number] | null
   /** 一番上の行 (バッファの行の番号. 0 から). */
   top_line: number
+  /** モードラインに出す, 見えている所 (`All`, `Top`, `Bot`, 割合). */
+  position?: string
   /** バッファの行の数 (行番号の幅を決める). */
   lines: number
   /** カーソルの行 (1 から数える). */
