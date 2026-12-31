@@ -306,14 +306,14 @@ fn test_load() {
     fs::write(&broken, "(define").unwrap();
     assert_eq!(
         ev.eval(&format!("(load {})", quoted(&broken))).unwrap_err(),
-        format!("{}: Unclosed list", broken.display())
+        format!("{}:1: Unclosed list", broken.display())
     );
     let failing = dir.path().join("failing.sl");
     fs::write(&failing, "(car 1)").unwrap();
     assert_eq!(
         ev.eval(&format!("(load {})", quoted(&failing)))
             .unwrap_err(),
-        format!("{}: Wrong type argument: listp, 1", failing.display())
+        format!("{}:1: Wrong type argument: listp, 1", failing.display())
     );
     // 失敗の後は, 読み込んでいるファイルのディレクトリを忘れる
     assert_eq!(

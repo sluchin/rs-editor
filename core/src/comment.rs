@@ -124,6 +124,19 @@ pub fn comment_region(
     pos: usize,
     config: &Config,
 ) -> Plan {
+    set_region_comment(lines, from, to, pos, config, None)
+}
+
+/// [`comment_region`] と同じです. `add` が真ならコメントを付け (Emacs の `comment-region`), 偽なら外します
+/// (`uncomment-region`). 無ければ, 全ての行がコメントのときだけ外します.
+pub fn set_region_comment(
+    lines: &[Vec<char>],
+    from: usize,
+    to: usize,
+    pos: usize,
+    config: &Config,
+    add: Option<bool>,
+) -> Plan {
     let starts = line_starts(lines);
     let line_of = |p: usize| starts.partition_point(|&s| s <= p);
     let end = line_of(to);
@@ -135,9 +148,10 @@ pub fn comment_region(
         && targets
             .iter()
             .all(|n| line_comment(&lines[n - 1]).is_some());
-    let edits: Vec<Edit> = if all_comments {
+    let edits: Vec<Edit> = if !add.unwrap_or(!all_comments) {
         targets
             .iter()
+            .filter(|n| line_comment(&lines[*n - 1]).is_some())
             .map(|n| {
                 let (indent, len) = line_comment(&lines[n - 1]).unwrap_or_default();
                 Edit {

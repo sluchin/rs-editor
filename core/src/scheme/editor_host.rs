@@ -2170,7 +2170,8 @@ impl<U: Host> EditorHost<U> {
             | "plain-newline-and-indent-op"
             | "fill-paragraph-op"
             | "comment-dwim-op"
-            | "comment-region-op" => {
+            | "comment-region-op"
+            | "comment-force-op" => {
                 let tabs = args.last().is_some_and(Value::is_non_nil);
                 let config = IndentConfig {
                     dialect: b.dialect(),
@@ -2208,6 +2209,14 @@ impl<U: Host> EditorHost<U> {
                         pos(op, args, 1)?,
                         point,
                         &config,
+                    ),
+                    "comment-force-op" => comment::set_region_comment(
+                        &lines,
+                        pos(op, args, 0)?,
+                        pos(op, args, 1)?,
+                        point,
+                        &config,
+                        Some(args.get(2).is_some_and(Value::is_true)),
                     ),
                     "indent-for-tab-op" => indent::indent_for_tab(&lines, point, &config),
                     "indent-region-op" => indent::indent_region(

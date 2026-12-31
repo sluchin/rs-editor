@@ -17559,6 +17559,21 @@ msgstr ""
 "ARGS は使わない."
 
 #: lisp/simple.scm
+msgctxt "function:comment--region-lines"
+msgid "Add, with ADD, or remove the comments of the lines of the region."
+msgstr "リージョンの行のコメントを, ADD なら付け, そうでなければ外す."
+
+#: lisp/simple.scm
+msgctxt "function:comment-region"
+msgid "Comment each line of the region, even a line that is already a comment."
+msgstr "リージョンの各行をコメントにする. すでにコメントの行も対象."
+
+#: lisp/simple.scm
+msgctxt "function:uncomment-region"
+msgid "Remove the comment from each line of the region."
+msgstr "リージョンの各行のコメントを外す."
+
+#: lisp/simple.scm
 msgctxt "function:comment-set-column"
 msgid ""
 "Set the comment column to the argument, or to the current column.\n"
@@ -26439,6 +26454,10 @@ msgid "fill-prefix canceled"
 msgstr "fill-prefix を取り消しました"
 
 #: lisp/simple.scm
+msgid "The mark is not set now, so there is no region"
+msgstr "今はマークがないので、リージョンがありません"
+
+#: lisp/simple.scm
 msgid "Comment column set to %d"
 msgstr "コメントの桁を %d にしました"
 
@@ -26645,10 +26664,6 @@ msgstr "対応しない括弧か引用符があります"
 #: lisp/simple.scm
 msgid "No recursive edit is in progress"
 msgstr "再帰編集は、行われていません"
-
-#: lisp/simple.scm
-msgid "The mark is not set now, so there is no region"
-msgstr "今はマークがないので、リージョンがありません"
 
 #: lisp/simple.scm
 msgid "Shell command on region: "
@@ -27455,6 +27470,10 @@ msgid "Invalid boolean"
 msgstr "真偽の値が正しくありません"
 
 #: scheme/src/parser.rs
+msgid "Unclosed comment"
+msgstr "コメントが閉じていません"
+
+#: scheme/src/parser.rs
 msgid "Unexpected character: %s"
 msgstr "予期しない文字です: %s"
 
@@ -27987,6 +28006,17 @@ msgstr ""
 "`comment-dwim' の内部の手続き.\n"
 "\n"
 "(comment-dwim-op MARK COLUMN INDENT-TABS-MODE)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:comment-force-op"
+msgid ""
+"Internal helper of `comment-region' and `uncomment-region'.\n"
+"\n"
+"(comment-force-op FROM TO ADD INDENT-TABS-MODE)"
+msgstr ""
+"`comment-region' と `uncomment-region' の内部の補助.\n"
+"\n"
+"(comment-force-op FROM TO ADD INDENT-TABS-MODE)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:comment-region-op"

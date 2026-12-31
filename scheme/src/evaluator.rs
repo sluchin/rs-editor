@@ -289,6 +289,21 @@ impl Evaluator {
         })
     }
 
+    /// ファイルの中身を評価します. 失敗には, 失敗した式 (読めないときは, 誤りのある式) の始まる行を添えます.
+    ///
+    /// # Arguments
+    ///
+    /// * `code` - ファイルの中身.
+    /// * `host` - エディタ.
+    ///
+    /// # Errors
+    ///
+    /// 読めないとき, 評価が失敗したときは, 行の番号 (1 から) と失敗の内容.
+    pub fn eval_file(&self, code: &str, host: &dyn Host) -> Result<(), (usize, Error)> {
+        self.run(host, |machine| Ok(machine.eval_located(code, &self.global)))
+            .map_err(|error| (1, error))?
+    }
+
     /// Lisp のファイルを順に読みます (定義したファイルも覚える).
     ///
     /// # Arguments
@@ -557,6 +572,27 @@ impl Evaluator {
                 .join()
                 .unwrap_or_else(|_| Err("The evaluator crashed".to_string().into()))
         })
+    }
+}
+
+impl Machine<'_> {
+    /// ファイルの中身を, 式ごとに評価します ([`Evaluator::eval_file`] と `load`).
+    ///
+    /// # Arguments
+    ///
+    /// * `code` - ファイルの中身.
+    /// * `env` - 環境.
+    ///
+    /// # Errors
+    ///
+    /// 読めないとき, 評価が失敗したときは, 式の始まる行と失敗の内容.
+    pub(crate) fn eval_located(&mut self, code: &str, env: &Env) -> Result<(), (usize, Error)> {
+        let values = Parser::new(code)
+            .parse_located()
+            .map_err(|(line, e)| (line, Error::from(e)))?;
+        values
+            .iter()
+            .try_for_each(|(line, value)| self.eval(value, env).map(|_| ()).map_err(|e| (*line, e)))
     }
 }
 

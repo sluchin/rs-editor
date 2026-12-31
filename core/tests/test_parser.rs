@@ -162,3 +162,57 @@ fn errors_on_too_deep_nesting() {
         .join()
         .unwrap();
 }
+
+#[test]
+fn skips_block_and_datum_comments() {
+    let code = "#| a #| nested |# b |# 1 #;(skip (this)) 2 (a #;b c #;d) #;e";
+    let values = Parser::new(code).parse().unwrap();
+    assert_eq!(values, Parser::new("1 2 (a c)").parse().unwrap(),);
+    assert_eq!(
+        Parser::new("#;1 2").parse_first().unwrap(),
+        Some(Value::Number(2.0))
+    );
+    assert_eq!(Parser::new("#| only |#").parse_first().unwrap(), None);
+    for bad in ["#| open", "#| #| |#", "#;", "(a #|", "1 #;)", "'#| x"] {
+        assert!(Parser::new(bad).parse().is_err(), "{bad}");
+    }
+    assert!(Parser::new("#|").parse_first().is_err());
+}
+
+#[test]
+fn reports_the_line_of_each_form() {
+    let code = "; a\n\n(a\n b) #| c\n |# d\n";
+    let values = Parser::new(code).parse_located().unwrap();
+    assert_eq!(values.iter().map(|(l, _)| *l).collect::<Vec<_>>(), [3, 5]);
+    for (code, line) in [
+        ("1\n(a \"b", 2),
+        ("1\n\n#| open\n\n", 3),
+        ("1\n#;\n", 2),
+        ("x\n)\n", 2),
+    ] {
+        assert_eq!(
+            Parser::new(code).parse_located().unwrap_err().0,
+            line,
+            "{code}"
+        );
+    }
+}
+
+#[test]
+fn load_errors_name_the_file_and_line() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("bad.scm");
+    let path = file.display().to_string().replace('\\', "/");
+    let evaluator = rseditor_core::scheme::evaluator::Evaluator::new();
+    for (code, expected) in [
+        (
+            "(define a 1)\n\n(car\n 5)",
+            "bad.scm:3: Wrong type argument",
+        ),
+        ("1\n(a \"b", "bad.scm:2: Unclosed string"),
+    ] {
+        std::fs::write(&file, code).unwrap();
+        let error = evaluator.eval(&format!("(load \"{path}\")")).unwrap_err();
+        assert!(error.to_string().contains(expected), "{error}");
+    }
+}

@@ -216,6 +216,11 @@ const SPECS: &[(&str, &[Kind], usize)] = &[
     ),
     ("comment-dwim-op", &[Kind::Any, Kind::Number, Kind::Any], 3),
     (
+        "comment-force-op",
+        &[Kind::Number, Kind::Number, Kind::Any, Kind::Any],
+        4,
+    ),
+    (
         "comment-region-op",
         &[Kind::Number, Kind::Number, Kind::Any],
         3,

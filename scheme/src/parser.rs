@@ -34,7 +34,7 @@ impl Parser {
         }
     }
 
-    /// コードの全ての式を読み込みます. 空白とコメント (`;` から行末まで) は読み飛ばします.
+    /// コードの全ての式を読み込みます. 空白とコメントは読み飛ばします.
     ///
     /// # Returns
     ///
@@ -42,7 +42,7 @@ impl Parser {
     pub fn parse(&mut self) -> Result<Vec<Value>, String> {
         let mut values = Vec::new();
         while self.pos < self.input.len() {
-            self.skip_whitespace();
+            self.skip_whitespace()?;
             if self.pos >= self.input.len() {
                 break;
             }
@@ -51,13 +51,37 @@ impl Parser {
         Ok(values)
     }
 
+    /// [`Parser::parse`] と同じですが, 式に, 始まる行の番号 (1 から) を付けます.
+    ///
+    /// # Returns
+    ///
+    /// 行と式の組 (先頭から順). 書き方が誤っている場合は, 誤りのある式の始まる行と, その内容の [`Err`].
+    pub fn parse_located(&mut self) -> Result<Vec<(usize, Value)>, (usize, String)> {
+        let mut values = Vec::new();
+        let (mut line, mut counted) = (1, 0);
+        loop {
+            let skipped = self.skip_whitespace();
+            line += self.input[counted..self.pos.min(self.input.len())]
+                .iter()
+                .filter(|c| **c == '\n')
+                .count();
+            counted = self.pos;
+            skipped.map_err(|e| (line, e))?;
+            if self.pos >= self.input.len() {
+                return Ok(values);
+            }
+            let value = self.parse_value().map_err(|e| (line, e))?;
+            values.push((line, value));
+        }
+    }
+
     /// 始めの式だけを読み込みます (後ろは読まない. Emacs の, 文字列を渡した `read`).
     ///
     /// # Returns
     ///
     /// 読み込んだ式. 式が無ければ `None`. 書き方が誤っている場合は, その内容の [`Err`].
     pub fn parse_first(&mut self) -> Result<Option<Value>, String> {
-        self.skip_whitespace();
+        self.skip_whitespace()?;
         if self.pos >= self.input.len() {
             return Ok(None);
         }
@@ -85,7 +109,7 @@ impl Parser {
     ///
     /// 読み込んだ式. 入力が終わっているか, 式を始められない文字の場合は [`Err`].
     fn parse_nested(&mut self) -> Result<Value, String> {
-        self.skip_whitespace();
+        self.skip_whitespace()?;
         let c = self
             .current()
             .ok_or_else(|| "Unexpected end of input".to_string())?;
@@ -113,14 +137,14 @@ impl Parser {
     fn parse_list(&mut self) -> Result<Value, String> {
         self.advance('(');
         let mut items = Vec::new();
-        self.skip_whitespace();
+        self.skip_whitespace()?;
 
         while self.current() != Some(')') {
             if self.current().is_none() {
                 return Err("Unclosed list".to_string());
             }
             items.push(self.parse_value()?);
-            self.skip_whitespace();
+            self.skip_whitespace()?;
         }
 
         self.advance(')');
@@ -220,18 +244,58 @@ impl Parser {
         }
     }
 
-    /// 空白とコメント (`;` から行末まで) を読み飛ばします.
-    fn skip_whitespace(&mut self) {
-        while self
-            .current()
-            .is_some_and(|c| c.is_whitespace() || c == ';')
-        {
-            if self.current() == Some(';') {
-                while self.current() != Some('\n') && self.current().is_some() {
-                    self.pos += 1;
+    /// 空白とコメント (`;` から行末まで, 入れ子にできる `#|` から `|#` まで, 次の式を読み飛ばす `#;`) を読み飛ばします.
+    ///
+    /// # Returns
+    ///
+    /// `#|` を閉じていないか, `#;` の後の式の書き方が誤っている場合は [`Err`].
+    fn skip_whitespace(&mut self) -> Result<(), String> {
+        loop {
+            match (self.current(), self.input.get(self.pos + 1)) {
+                (Some(c), _) if c.is_whitespace() => self.pos += 1,
+                (Some(';'), _) => {
+                    while self.current() != Some('\n') && self.current().is_some() {
+                        self.pos += 1;
+                    }
                 }
-            } else {
-                self.pos += 1;
+                (Some('#'), Some('|')) => {
+                    let start = self.pos;
+                    // 閉じていなければ, コメントの始まりを失敗の場所にする
+                    self.skip_block_comment()
+                        .inspect_err(|_| self.pos = start)?;
+                }
+                (Some('#'), Some(';')) => {
+                    let start = self.pos;
+                    self.pos += 2;
+                    self.parse_value().inspect_err(|_| self.pos = start)?;
+                }
+                _ => return Ok(()),
+            }
+        }
+    }
+
+    /// `#|` から, 対になる `|#` までを読み飛ばします.
+    ///
+    /// # Returns
+    ///
+    /// 閉じていない場合は [`Err`].
+    fn skip_block_comment(&mut self) -> Result<(), String> {
+        let mut depth = 0usize;
+        loop {
+            match (self.current(), self.input.get(self.pos + 1)) {
+                (Some('#'), Some('|')) => {
+                    depth += 1;
+                    self.pos += 2;
+                }
+                (Some('|'), Some('#')) => {
+                    depth -= 1;
+                    self.pos += 2;
+                    if depth == 0 {
+                        return Ok(());
+                    }
+                }
+                (Some(_), _) => self.pos += 1,
+                (None, _) => return Err("Unclosed comment".to_string()),
             }
         }
     }

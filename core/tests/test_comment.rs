@@ -1,6 +1,11 @@
 //! `comment-dwim` (`M-;`) のテスト. 期待値は, `emacs -Q --batch` の scheme-mode で, `comment-dwim` を動かした結果.
 //! 本文の全ての位置からの比べは `core/tests/lisp.json` (`test_lisp.rs`) で行うので, ここでは, リージョンと, 空白だけの行を試す.
 
+#[cfg(unix)]
+#[path = "common/loop.rs"]
+#[allow(dead_code)]
+mod screen;
+
 use rseditor_core::comment::{comment_dwim, comment_region};
 use rseditor_core::indent::{Config, Plan};
 use rseditor_core::syntax::Dialect;
@@ -114,4 +119,29 @@ fn test_code_line_keeps_trailing_space_and_double_semicolons() {
     // 式の後ろの `;;` のコメントは, 動かさず, コメントの文字の後ろへ動く
     assert_eq!(dwim("(a) ;; x", None, 4), ("(a) ;; x".to_string(), 7));
     assert_eq!(dwim("(a) ;; x", None, 0), ("(a) ;; x".to_string(), 7));
+}
+
+#[cfg(unix)]
+#[test]
+fn test_comment_region_and_uncomment_region_commands() {
+    let mut commands = screen::setup();
+    let eval = |commands: &mut rseditor_core::command_loop::CommandLoop<screen::Ui>, form: &str| {
+        commands.eval(form).unwrap()
+    };
+    eval(
+        &mut commands,
+        "(set-syntax-dialect 'scheme) (insert \"(a)\\n;; b\\n\") (set-mark 1) (goto-char (point-max))",
+    );
+    eval(&mut commands, "(comment-region)");
+    assert_eq!(screen::text(&commands), ";; (a)\n;; ;; b\n");
+    eval(
+        &mut commands,
+        "(set-mark 1) (goto-char (point-max)) (uncomment-region)",
+    );
+    assert_eq!(screen::text(&commands), "(a)\n;; b\n");
+    eval(
+        &mut commands,
+        "(set-mark 1) (goto-char (point-max)) (uncomment-region)",
+    );
+    assert_eq!(screen::text(&commands), "(a)\nb\n");
 }

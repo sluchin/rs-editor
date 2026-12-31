@@ -679,6 +679,8 @@ M-: でプロンプト"Eval: "を表示
 | `mark-symbol`、`mark-word*`、`mark-string` | ポイントの所のシンボル、単語、文字列を選ぶ |
 | `delete-mark-ring`、`clear-mark-ring` | マークの履歴を消す |
 | `comment-or-uncomment-region` | リージョンのコメントを付け外しする |
+| `comment-region` | リージョンの行をコメントにする |
+| `uncomment-region` | リージョンの行のコメントを外す |
 | `other-window-or-split` | 次のウィンドウへ移る (1 つなら分ける) |
 | `open-junk-file` | 時刻の名前の試し書きのファイルを開く |
 | `goto-last-change` | 最後に変更した所へ移る (繰り返すと前の変更へ) |

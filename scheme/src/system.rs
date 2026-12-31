@@ -15,7 +15,6 @@ use regex::Regex;
 use crate::atomic::write_atomic;
 use crate::builtins::{fixed, index, number, string};
 use crate::evaluator::Machine;
-use crate::parser::Parser;
 use crate::register;
 use crate::registry::Registry;
 use crate::value::Value;
@@ -1067,20 +1066,15 @@ fn load_file(machine: &mut Machine, path: &Path) -> Result<Value, Error> {
     log::info!("Loading {}", path.display());
     let code = std::fs::read_to_string(&path)
         .map_err(|e| Error::from(format!("{}: {}", path.display(), e)))?;
-    let values = Parser::new(&code)
-        .parse()
-        .map_err(|e| Error::from(format!("{}: {}", path.display(), e)))?;
     machine
         .load_dirs
         .push(path.parent().map(Path::to_path_buf).unwrap_or_default());
     machine.load_files.push(path.to_string_lossy().into_owned());
     let global = machine.evaluator.global().clone();
-    let result = values
-        .iter()
-        .try_for_each(|value| machine.eval(value, &global).map(|_| ()));
+    let result = machine.eval_located(&code, &global);
     machine.load_dirs.pop();
     machine.load_files.pop();
-    result.map_err(|e| Error::from(format!("{}: {}", path.display(), e)))?;
+    result.map_err(|(line, e)| Error::from(format!("{}:{line}: {e}", path.display())))?;
     // Emacs と同じく、読んだことを `*Messages*` に残す
     let _ = machine.host.call(
         "message",

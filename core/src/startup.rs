@@ -681,9 +681,14 @@ fn load_init_file<U: Host + LoopUi>(
         "user-init-file",
         Value::String(crate::scheme::system::path_string(path)),
     );
+    // 失敗の文は, ファイルのパスの後に, `:行: 内容` を続ける (読めないファイルは, `: 内容`)
     let outcome = std::fs::read_to_string(path)
-        .map_err(|e| e.to_string())
-        .and_then(|code| commands.eval(&code).map_err(|e| init_error_text(&e, debug)));
+        .map_err(|e| format!(" {e}"))
+        .and_then(|code| {
+            commands
+                .eval_file(&code)
+                .map_err(|(line, e)| format!("{line}: {}", init_error_text(&e, debug)))
+        });
     if outcome.is_ok() {
         // Emacs と同じく、読んだことを `*Messages*` に残す
         let _ = commands.eval(&format!(
@@ -693,7 +698,7 @@ fn load_init_file<U: Host + LoopUi>(
     }
     let failure = outcome.err().map(|error| {
         log::warn!("Could not load {}: {}", path.display(), error);
-        let error = format!("{}: {}", path.display(), error);
+        let error = format!("{}:{}", path.display(), error);
         let warning = format!("An error occurred while loading the init file: {error}");
         let _ = commands.eval(&format!(
             "(display-warning 'initialization {} 'error)",

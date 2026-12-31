@@ -15212,6 +15212,21 @@ msgid ""
 msgstr ""
 
 #: lisp/simple.scm
+msgctxt "function:comment--region-lines"
+msgid "Add, with ADD, or remove the comments of the lines of the region."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:comment-region"
+msgid "Comment each line of the region, even a line that is already a comment."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:uncomment-region"
+msgid "Remove the comment from each line of the region."
+msgstr ""
+
+#: lisp/simple.scm
 msgctxt "function:comment-set-column"
 msgid ""
 "Set the comment column to the argument, or to the current column.\n"
@@ -23039,6 +23054,10 @@ msgid "fill-prefix canceled"
 msgstr ""
 
 #: lisp/simple.scm
+msgid "The mark is not set now, so there is no region"
+msgstr ""
+
+#: lisp/simple.scm
 msgid "Comment column set to %d"
 msgstr ""
 
@@ -23244,10 +23263,6 @@ msgstr ""
 
 #: lisp/simple.scm
 msgid "No recursive edit is in progress"
-msgstr ""
-
-#: lisp/simple.scm
-msgid "The mark is not set now, so there is no region"
 msgstr ""
 
 #: lisp/simple.scm
@@ -24055,6 +24070,10 @@ msgid "Invalid boolean"
 msgstr ""
 
 #: scheme/src/parser.rs
+msgid "Unclosed comment"
+msgstr ""
+
+#: scheme/src/parser.rs
 msgid "Unexpected character: %s"
 msgstr ""
 
@@ -24431,6 +24450,14 @@ msgid ""
 "Internal helper of `comment-dwim'.\n"
 "\n"
 "(comment-dwim-op MARK COLUMN INDENT-TABS-MODE)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:comment-force-op"
+msgid ""
+"Internal helper of `comment-region' and `uncomment-region'.\n"
+"\n"
+"(comment-force-op FROM TO ADD INDENT-TABS-MODE)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

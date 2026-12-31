@@ -858,6 +858,21 @@ ARGS is ignored."
         (forward-line 1)
         (back-to-indentation))))
 
+(define (comment--region-lines add)
+  "Add, with ADD, or remove the comments of the lines of the region."
+  (unless (mark) (user-error "The mark is not set now, so there is no region"))
+  (let ((from (save-excursion (goto-char (region-beginning)) (line-beginning-position))))
+    (comment-force-op from (region-end) add indent-tabs-mode))
+  (set-deactivate-mark #t))
+
+(define-command (comment-region)
+  "Comment each line of the region, even a line that is already a comment."
+  (comment--region-lines #t))
+
+(define-command (uncomment-region)
+  "Remove the comment from each line of the region."
+  (comment--region-lines #f))
+
 (define-command (comment-set-column . args)
   "Set the comment column to the argument, or to the current column.
 ARGS is optionally the prefix argument."

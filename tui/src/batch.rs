@@ -465,19 +465,24 @@ pub fn run(args: &[String], io: Io) -> i32 {
         evaluator.set_default_directory(dir);
     }
     let keymap = Arc::new(Mutex::new(Keymap::default()));
+    // 失敗したファイルと行
+    let mut location = String::new();
     let result = CommandLoop::new(host, evaluator, keymap)
         .map(Arc::new)
         .and_then(|commands| {
             *commands.host().ui().commands.lock_recover() = Arc::downgrade(&commands);
             commands.eval("(set! noninteractive #t)")?;
-            steps.iter().try_for_each(|step| {
-                let code = match step {
-                    Step::Eval(code) => code.clone(),
-                    Step::Load(file) => std::fs::read_to_string(file).map_err(|_| {
+            steps.iter().try_for_each(|step| match step {
+                Step::Eval(code) => commands.eval(code).map(|_| ()),
+                Step::Load(file) => {
+                    let code = std::fs::read_to_string(file).map_err(|_| {
                         format!("Cannot open load file: No such file or directory, {file}")
-                    })?,
-                };
-                commands.eval(&code).map(|_| ())
+                    })?;
+                    commands.eval_file(&code).map_err(|(line, error)| {
+                        location = format!("{file}:{line}: ");
+                        error
+                    })
+                }
             })
         });
     let killed = *exit.lock_recover();
@@ -488,10 +493,10 @@ pub fn run(args: &[String], io: Io) -> i32 {
             // マクロの中のコマンドの失敗を捕まえなかったときは, Emacs と同じく, 繰り返しの数を前置きにする
             let failed = failure.lock_recover().take();
             match failed {
-                Some((done, text)) if text == error.message() => {
-                    fail(&format!("After {done} kbd macro iterations: {error}"))
-                }
-                _ => fail(&error),
+                Some((done, text)) if text == error.message() => fail(&format!(
+                    "{location}After {done} kbd macro iterations: {error}"
+                )),
+                _ => fail(&format!("{location}{error}")),
             }
         }
     }

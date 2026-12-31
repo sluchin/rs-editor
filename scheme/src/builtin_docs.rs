@@ -70,6 +70,7 @@ pub static DOCS: &[(&str, &str)] = &[
     ("command-execute", "Execute CMD as an editor command.\n\n(command-execute cmd [record-flag] [keys])\n\nUnlike Emacs, the argument SPECIAL is not supported."),
     ("commandp", "Non-nil if FUNCTION makes provisions for interactive calling.\n\n(commandp function)\n\nUnlike Emacs, the argument FOR-CALL-INTERACTIVELY is not supported."),
     ("comment-dwim-op", "Internal helper of `comment-dwim'.\n\n(comment-dwim-op MARK COLUMN INDENT-TABS-MODE)"),
+    ("comment-force-op", "Internal helper of `comment-region' and `uncomment-region'.\n\n(comment-force-op FROM TO ADD INDENT-TABS-MODE)"),
     ("comment-region-op", "Internal helper of `comment-region'.\n\n(comment-region-op FROM TO INDENT-TABS-MODE)"),
     ("copy-file", "Copy FILE to NEWNAME.  Both args must be strings.\n\n(copy-file file newname [ok-if-already-exists])\n\nUnlike Emacs, the arguments KEEP-TIME, PRESERVE-UID-GID, PRESERVE-PERMISSIONS are not supported."),
     ("current-prefix-arg", "Return the prefix argument of the current command.\n\n(current-prefix-arg)"),

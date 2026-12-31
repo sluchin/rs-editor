@@ -196,6 +196,19 @@ impl<U: Host + LoopUi> CommandLoop<U> {
         self.evaluator.eval_with(code, &self.host)
     }
 
+    /// ファイルの中身を評価します ([`Evaluator::eval_file`]).
+    ///
+    /// # Arguments
+    ///
+    /// * `code` - ファイルの中身.
+    ///
+    /// # Errors
+    ///
+    /// 読めないとき, 評価が失敗したときは, 行の番号と失敗の内容.
+    pub fn eval_file(&self, code: &str) -> Result<(), (usize, Error)> {
+        self.evaluator.eval_file(code, &self.host)
+    }
+
     /// Lisp の変数を返します (無ければ偽).
     pub fn variable(&self, name: &str) -> Value {
         self.evaluator
