@@ -170,6 +170,7 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-381 | Claude のシェルを 2 つ開いている (`M-x agent-shell-new-shell`) | 両方に指示を送る | それぞれのシェルに、自分の返事だけが出る |
 | IT-382 | エージェントのシェルで返事がある | 入力で `/` と `@` の後に `TAB` を押す。`M-x agent-shell-viewport` で `p`、`n`、`r`、`q` を押す | コマンドとファイルが補完できる。やり取りが 1 つずつ出て、返事を書ける |
 | IT-383 | 画面の下のターミナルで `claude` を起動している | ファイルで複数の行のリージョンを選び、`M-x agent-terminal-send-dwim`、続けて `M-x agent-terminal-send-file` を実行する | ファイル名、行番号、内容が、送信されずに `claude` の入力に入る。ターミナルにフォーカスが移る |
+| IT-393 | `M-x term` で `claude` を起動している (`rseditor -nw` でも) | 別のバッファで `M-x agent-terminal-send-dwim`。`*terminal*` を閉じて `rseditor -nw` でもう一度実行する | `Sent to *terminal*` と出て、送信されずに `claude` の入力に入る。閉じた後の端末版では `Start the agent with M-x term first` と出る |
 | IT-384 | 制御文字を含むファイルを開いている (`C-q C-a` で入れる) | 画面のアプリとターミナル版で表示する | `^A` が、`escape-glyph` の色で出る |
 | IT-385 | `rseditor` を開き、`claude mcp add rseditor -- rseditor --mcp` を実行している | `M-x mcp-server-start` のあと、`claude` で「`a.txt` の 2 行目を開いて」と頼む | エディタが `a.txt` を開き、2 行目に移る |
 | IT-386 | 上の続き | エディタで範囲を選び、`claude` で「選んでいる範囲を説明して」と頼む | 選んでいる文、ファイル、行が伝わる |
@@ -262,6 +263,10 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-121 | 同上 | `M-:` `(car 1)` RET | `Error:` で始まる文が出る。アプリは動き続ける |
 | IT-122 | 同上 | `M-:` `(define-command (hi) (message "hi"))` RET、`M-x` `hi` RET | `hi` が出る |
 | IT-123 | `*scratch*` | `(read-string "Name: ")` を `C-x C-e` で評価し、答えを入力 | ミニバッファで聞き、答えが返る。`C-g` で `Quit` |
+| IT-388 | `*scratch*` | `M-:` `(cdr (cons 1 2))` RET、`M-:` `(assoc 'b '((a . 1) (b . 2)))` RET | `2` と `(b . 2)` が出る |
+| IT-389 | `#\| … \|#` (入れ子も) と `#;` を書いた `a.scm` がある | `M-x load-file` で `a.scm` を読む | コメントの部分は評価されず、読み込みが成功する |
+| IT-390 | 3 行目が `(car 5)` の `bad.scm` がある | `M-x load-file` で読む。端末で `rseditor --batch -l bad.scm` を実行する | どちらのエラーにも `bad.scm:3:` が付く。`--batch` の終了コードは 255 (Emacs はファイルと行を出さない) |
+| IT-391 | 初期設定ファイルの 2 行目に `(car 5)` を書く | アプリを起動し、`C-x b` `*Warnings*` RET | 警告のファイル名の後に、行番号 `:2:` が付く |
 
 ### 4.13 編集と表示
 
@@ -283,6 +288,7 @@ rs-editor の画面 (Tauri のアプリ) を、人が実際に操作して確か
 | IT-143 | `*scratch*` | `M-x` `highlight-regexp` RET `foo` RET RET | `foo` に下線 (既定の face `hi-yellow`) が付く。`M-x` `unhighlight-regexp` で消える |
 | IT-144 | `.org` のファイルを開いた (`(require 'org)` を初期設定に書く) | 見出しで `TAB` | 見出しの下が閉じ、もう一度で開く。見出しの色が付く |
 | IT-145 | 読み取り専用のバッファ (`*Messages*`) | `C-k` | `Buffer is read-only: #<buffer *Messages*>` と出て、消えない |
+| IT-392 | `.scm` のファイルで、コメントの行を含む複数の行のリージョンを選んだ | `M-x comment-region`。もう一度選んで `M-x uncomment-region` を 2 回 | 全ての行に `;;` が付く (コメントの行にも重ねる)。外すたびに 1 段ずつ消える |
 
 ### 4.14 ファイル
 

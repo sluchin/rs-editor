@@ -813,6 +813,9 @@ Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstrin
 - [x] Scheme のインタプリタを独立させる: クレート `scheme/` (`rseditor-scheme`)。エディタの操作は `Host` の trait に頼む。核につなぐ `editor_host.rs` と `loadup.rs` は `core/src/scheme/` に置く。
 - [x] エディタの左の余白に、最後のコミットから変わった行の印を出す (`lisp/diff-hl.scm`。GNU ELPA の diff-hl に当たる。画面のアプリだけ)。`C-x v ]` / `C-x v [` で、変わった所へ移る。
 - [x] AI エージェントとの連携。(1) `auto-revert-mode` (済み): エージェントが書き換えたファイルを読み直す。(2) (済み) 下のターミナルか `M-x term` で `claude` を動かし、リージョン、ファイルのパス、エラーの行をそこへ送る (`M-x agent-terminal-send-dwim`、`agent-terminal-send-file`)。(3) (済み) rs-editor を MCP サーバにする (`M-x mcp-server-start` と `rseditor --mcp`。`open_file`、`get_buffers`、`get_selection` だけで、`eval` は公開しない。Claude Code の IDE の仕組みには合わせていない)。(4) ACP のクライアントにして、チャットのバッファを持つ (下の「ACP のクライアント」)。
+- [x] ドット対 (`(a . b)`)。`cons` の第 2 引数は何でもよい。`car`、`cdr`、`assoc`、`append`、`completing-read`、可変長の引数、`syntax-rules` で使える。エディタが用意する連想リスト (`auto-mode-alist` など) は、`(キー 値)` の形のまま。
+- [x] コメント: `#| |#` (入れ子も) と `#;` を読む。`M-x comment-region`、`uncomment-region`。`M-;` と `fill-paragraph` は、`#| |#` に対応していない。
+- [x] `load`、初期設定ファイル、`--batch -l` のエラーに、ファイルと行番号を付ける (失敗した一番外側の式が始まる行)。`eval-buffer` と `M-:` のエラーには付けない。
 - [ ] w3m のように、Web のページをエディタの中で見る機能を、Tauri の webview で作れるか検討する。
 
 Web のページの表示は、調査の結果で仕様を決める。
