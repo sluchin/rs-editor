@@ -112,6 +112,19 @@ fn test_errors_exit_with_255() {
         err,
         "Cannot open load file: No such file or directory, /none/f.scm\n"
     );
+    // 読んだファイルの失敗は, ファイルと行を前に付ける
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("bad.scm");
+    std::fs::write(&file, "(princ 1)\n(car 2)\n").unwrap();
+    let file = file.to_str().unwrap();
+    let (status, _, err) = batch(&["-l", file], "");
+    assert_eq!(
+        (status, err),
+        (
+            ERROR_STATUS,
+            format!("{file}:2: Wrong type argument: listp, 2\n")
+        )
+    );
     let (status, _, err) = batch(&["--bogus"], "");
     assert_eq!(
         (status, err.as_str()),
