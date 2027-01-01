@@ -46,6 +46,7 @@
 (define-command (comment-or-uncomment-region)
   "Comment the region, or uncomment it if it is all comments."
   (unless (mark) (user-error "The mark is not set now, so there is no region"))
+  (simple--check-mark-active)
   (comment-dwim-op (mark) comment-column indent-tabs-mode)
   (set-deactivate-mark #t))
 

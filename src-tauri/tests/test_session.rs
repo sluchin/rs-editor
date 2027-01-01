@@ -796,6 +796,16 @@ fn test_kbd_macro_query_reads_the_keyboard_and_stops_the_macro() {
     assert_eq!(session.eval("(kbd-macro--ask \"Go? \")").unwrap(), "#t");
     answer("SPC");
     assert_eq!(session.eval("(kbd-macro--ask \"Go? \")").unwrap(), "#t");
+    // IME で打つと, リストで届く. 余った文字は, 次の問いに残さない
+    let keys = ["y", "z"].map(|key| Value::String(key.into()));
+    front
+        .answers
+        .lock()
+        .unwrap()
+        .push_back(Value::List(keys.into_iter().collect()));
+    assert_eq!(session.eval("(kbd-macro--ask \"Go? \")").unwrap(), "#t");
+    answer("x");
+    assert_eq!(session.eval("(read-key)").unwrap(), "\"x\"");
     // それ以外は, 残りのマクロを捨てる
     session
         .eval("(execute-kbd-macro '(\"a\" \"b\" \"c\"))")

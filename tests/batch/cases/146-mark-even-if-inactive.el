@@ -2,8 +2,8 @@
 (transient-mark-mode 1)
 (defun try (f)
   (condition-case e
-      (progn (funcall f) (message "%S" (buffer-string)))
-    (error (message "%S / %s / %S" e (error-message-string e) (buffer-string)))))
+      (progn (funcall f) (princ (format "%S\n" (buffer-string))))
+    (error (princ (format "%S / %s / %S\n" e (error-message-string e) (buffer-string))))))
 (switch-to-buffer (get-buffer-create "t"))
 (insert "abc")
 (push-mark 1 t)
@@ -19,4 +19,19 @@
 (push-mark 1 t)
 (setq mark-even-if-inactive t)
 (try (lambda () (call-interactively 'kill-region)))
+(erase-buffer)
+;; リージョンを使う, ほかのコマンド
+(emacs-lisp-mode)
+(setq disabled-command-function nil)
+(setq mark-even-if-inactive nil)
+(dolist (command '(comment-or-uncomment-region comment-region uncomment-region upcase-region
+                   downcase-region capitalize-region indent-region fill-region
+                   sort-lines reverse-region count-words-region
+                   narrow-to-region exchange-point-and-mark))
+  (erase-buffer)
+  (insert "b\na\n")
+  (push-mark 1 t)
+  (deactivate-mark)
+  (princ (format "%s: " command))
+  (try (lambda () (call-interactively command))))
 (erase-buffer)

@@ -605,7 +605,9 @@ impl<F: Front> Host for SessionUi<F> {
             // マクロの途中で, 続けるか聞く (キーは, マクロからでなく, 画面から読む). `y` と SPC 以外は, マクロを止める
             "kbd-macro--ask" => {
                 self.send_frame();
-                let key = text(&[self.front.request("read-key", args)?], 0);
+                // IME で打った文字は, リストで届く. 答えは 1 つなので, 残りは捨てる
+                let key = self.first_key(self.front.request("read-key", args)?);
+                self.state().typed_ahead.clear();
                 let go = key == "y" || key == "SPC";
                 if !go {
                     self.stop_macro();

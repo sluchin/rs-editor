@@ -730,6 +730,8 @@ pub fn save_with(
             previous = Some(WindowState {
                 x: state.x.or(previous.as_ref().and_then(|p| p.x)),
                 y: state.y.or(previous.as_ref().and_then(|p| p.y)),
+                // 最小化もしていると, この状態がそのまま保存される
+                maximized: true,
                 ..state
             });
         }

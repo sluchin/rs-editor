@@ -223,7 +223,8 @@ printf '%s\n' one two three FOUR-B five SIX-B seven > ediff/b.txt
 git init -q repo
 printf 'one\n' > repo/r.txt
 git -C repo add r.txt
-git -C repo commit -q --no-gpg-sign -m 'Add r.txt'
+# 名前とメールを設定していない PC でも作れるように, ここで渡す
+git -C repo -c user.name=test -c user.email=test@example.com commit -q --no-gpg-sign -m 'Add r.txt'
 # 項目との対応. `% g` (IT-225) に当たらないように, ここにも a.txt の中身の語は書かない
 cat > README.md <<'README'
 # 結合試験のファイル

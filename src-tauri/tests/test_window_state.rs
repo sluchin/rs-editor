@@ -296,6 +296,7 @@ struct MockWindow {
     size: (u32, u32),
     position: (i32, i32),
     maximized: bool,
+    minimized: bool,
     areas: Vec<Area>,
     fail: bool,
     calls: std::cell::RefCell<Vec<String>>,
@@ -308,6 +309,7 @@ impl MockWindow {
             size: (2400, 1600),
             position: (100, 200),
             maximized: false,
+            minimized: false,
             areas: screen(),
             fail: false,
             calls: std::cell::RefCell::new(Vec::new()),
@@ -346,7 +348,7 @@ impl WindowOps for MockWindow {
     }
 
     fn is_minimized(&self) -> Result<bool, String> {
-        self.result(false)
+        self.result(self.minimized)
     }
 
     fn monitor_areas(&self) -> Vec<Area> {
@@ -530,6 +532,28 @@ fn test_save_maximized_without_a_settled_size() {
     assert_eq!(
         saved_after(&steps, WAYLAND),
         Some(state(1000, 600, Some(10), Some(20), true))
+    );
+}
+
+#[test]
+fn test_save_maximized_and_minimized_keeps_both_the_size_and_the_flag() {
+    let dir = tempfile::tempdir().unwrap();
+    let normal = NormalState::default();
+    let now = Instant::now();
+    normal.note(&MockWindow::new(), &fake_env(X11), now);
+    // 最大化したまま, 最小化して終わる
+    let window = MockWindow {
+        size: (1920, 1080),
+        scale: 1.0,
+        maximized: true,
+        minimized: true,
+        ..MockWindow::new()
+    };
+    let later = now + SETTLE_TIME;
+    save_with(&window, &normal, Some(dir.path()), &fake_env(X11), later);
+    assert_eq!(
+        load_window_state_from(Some(dir.path())),
+        Some(state(1200, 800, Some(100), Some(200), true))
     );
 }
 

@@ -58,6 +58,12 @@ fn test_mark_ring_and_comments() {
     assert!(fx.text().starts_with(';'), "{}", fx.text());
     eval(&fx, "(comment-or-uncomment-region)");
     assert_eq!(fx.text(), "one\ntwo\n");
+    // マークを使わない状態では使えない設定なら, 書き換えない
+    eval(&fx, "(set! mark-even-if-inactive #f)");
+    eval(&fx, "(deactivate-mark)");
+    let error = fx.app.eval("(comment-or-uncomment-region)").unwrap_err();
+    assert!(error.contains("The mark is not active now"), "{error}");
+    assert_eq!(fx.text(), "one\ntwo\n");
 }
 
 #[test]
