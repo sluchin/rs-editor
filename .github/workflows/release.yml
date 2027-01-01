@@ -75,6 +75,7 @@ jobs:
         with:
           tagName: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
           releaseName: "rseditor ${{ github.ref_name }}"
+          releaseBody: "動作確認は Linux のみです。Windows と macOS のパッケージは、ビルドだけを確かめています。"
           releaseDraft: true
           prerelease: false
           args: --target ${{ matrix.target }} ${{ github.ref_type == 'tag' && '--config src-tauri/tauri.release.conf.json' || '' }}

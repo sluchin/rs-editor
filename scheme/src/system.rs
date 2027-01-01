@@ -1655,7 +1655,10 @@ fn free_bytes(directory: &str) -> Option<u64> {
     // SAFETY: statvfs が 0 を返したら, stats は埋まっている.
     (result == 0).then(|| unsafe {
         let stats = stats.assume_init();
-        stats.f_bavail * stats.f_frsize
+        // 数の型は, OS によって違う (macOS の f_bavail は u32)
+        #[allow(clippy::unnecessary_cast)]
+        let bytes = stats.f_bavail as u64 * stats.f_frsize as u64;
+        bytes
     })
 }
 

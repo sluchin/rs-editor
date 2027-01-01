@@ -126,6 +126,8 @@ npm run tauri:build
 
 Linux では、`.deb` / `.rpm` / `.AppImage` も `target/release/bundle/` に作られます (`sudo apt install ./target/release/bundle/deb/*.deb`)。タグ (`v*.*.*`) を push すると、GitHub Actions の Release が、Linux・Windows・macOS のパッケージ (deb / rpm / AppImage / msi / exe / dmg と、Windows のポータブル版 zip) をビルドして、GitHub Releases のドラフトにアップロードします。Actions の「Release」を手動で実行すると、アップロードせずに、Artifacts からダウンロードできます。
 
+動作確認は Linux のみです。Windows と macOS のパッケージは、ビルドだけを確かめています。
+
 ### 画面 (Tauri) とエディタの核
 
 エディタの本体 (バッファ、ウィンドウ、キーの割り当てコマンド) は、Rust の核 (`core/`) と Lisp (`lisp/`) にあります。画面は核が描く内容 (frame。ウィンドウの見えている行) を出し、キーと文字を核に送るだけです (設計は `docs/core_migration.md`)。ターミナルのアプリ (`tui/`) と同じ核を使うので、キーとコマンドは画面とターミナルで同じです。
