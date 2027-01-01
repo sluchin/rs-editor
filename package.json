@@ -23,6 +23,7 @@
     "test": "vitest run",
     "test:rust": "cargo test --workspace",
     "test:batch": "tests/batch/run.sh",
+    "test:perf": "tests/perf/run.py",
     "test:org-lint": "tests/org-lint/run.sh",
     "test:c-highlight": "tests/c-highlight/run.sh",
     "test:lisp-highlight": "tests/lisp-highlight/run.sh",
