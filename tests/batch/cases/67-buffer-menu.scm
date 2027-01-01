@@ -23,6 +23,8 @@
   (with-current-buffer "bb" (set-buffer-read-only #t))
   (list-buffers)
   (switch-to-buffer "*Buffer List*")
+  ;; 見出しの行を本文に出すとき, 初めの位置は違う (rs-editor は, 最初のバッファの行). そろえてから比べる
+  (goto-char (point-min))
   (show "list")
   ;; d, k, C-d: 消す印. s: 保存の印
   (to "aa") (execute-kbd-macro (kbd "d")) (show "d")

@@ -61,6 +61,68 @@ jobs:
       - name: Build frontend
         run: npm run build
 
+  # 依存するクレートの, 脆弱性, ライセンス, 取得元を調べる (deny.toml).
+  deny:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny@0.22.3
+
+      - name: Check the dependencies
+        run: cargo deny check
+
+  # Windows と macOS でもコンパイルできるかを調べる (リリースのときに初めて気づかないように).
+  platforms:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust Cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: .
+
+      # 画面の中身は使わないので, 空のものを置く (tauri.conf.json の frontendDist が要る)
+      - name: Check
+        shell: bash
+        run: |
+          mkdir -p dist
+          touch dist/index.html
+          cargo check --workspace
+
+  # Emacs のバッチモードと, 同じ結果になるかを比べる.
+  batch:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Emacs and the system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y emacs-nox libncurses-dev
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust Cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: .
+
+      - name: Compare with Emacs
+        run: npm run test:batch
+
   # カバレッジ. フロントエンド (vitest) もバックエンド (cargo tarpaulin) も, 100% を下回ったら失敗する.
   # check と並べて実行する.
   coverage:
