@@ -16258,11 +16258,6 @@ msgid "Undo N more groups of changes from the pending undo list."
 msgstr ""
 
 #: lisp/simple.scm
-msgctxt "function:simple--drop-point-records"
-msgid "Return the undo list UL without the position records that undo made in its newest group."
-msgstr ""
-
-#: lisp/simple.scm
 msgctxt "function:undo"
 msgid ""
 "Undo some previous changes.  Repeat the command to undo more.\n"
@@ -26320,6 +26315,14 @@ msgid ""
 "(INDEX STRING), the values the user gave to fields.\n"
 "\n"
 "(shr--render HTML BASE WIDTH &optional IMAGE-ROWS VALUES)"
+msgstr ""
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:simple--drop-point-records"
+msgid ""
+"Return the undo list UL without the position records that undo made in its newest group.\n"
+"\n"
+"(simple--drop-point-records ul)"
 msgstr ""
 
 #: scheme/src/builtin_docs.rs

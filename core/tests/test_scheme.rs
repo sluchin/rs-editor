@@ -1055,7 +1055,7 @@ fn test_parser_reports_the_errors() {
 fn test_value_display_and_equality_of_nil_and_functions() {
     assert_eq!(Value::Nil.to_string(), "nil");
     assert_eq!(
-        Value::Function("car".to_string()).to_string(),
+        Value::Function("car".into()).to_string(),
         "#<procedure:car>"
     );
     assert_eq!(Value::Nil, Value::Nil);
@@ -1399,4 +1399,22 @@ fn test_project_default_root_decides_the_project_and_the_tree_root() {
     // バージョン管理のあるディレクトリなら、そのまま vc のプロジェクト
     std::fs::create_dir(dir.path().join(".git")).unwrap();
     assert_eq!(eval("(car (project-current #f \"/x\"))").unwrap(), "vc");
+}
+
+#[test]
+fn test_undo_position_records_are_dropped_from_the_newest_group() {
+    for (list, expected) in [
+        ("()", "()"),
+        // 位置の記録が無いか, 始めが区切りなら, そのまま
+        ("'((1 2) #f 5)", "((1 2) #f 5)"),
+        ("'(#f 5 5)", "(#f 5 5)"),
+        // 始めの位置と同じ位置だけを, 一番新しいまとまりから除く
+        ("'((1 2) 5 (3 4) 5 6 #f 5)", "((1 2) (3 4) 6 #f 5)"),
+        ("'(5 (1 2))", "((1 2))"),
+    ] {
+        assert_eq!(
+            eval(&format!("(simple--drop-point-records {list})")),
+            expected
+        );
+    }
 }

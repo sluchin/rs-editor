@@ -314,6 +314,10 @@ impl Pattern {
 impl Buffer {
     /// 強調する範囲 (行の中の文字の位置と, 強調の番号 (`highlights` の中). 行をまたぐ正規表現は, 行ごとに合う所だけ).
     pub fn highlighted_spans(&self, line: usize) -> Vec<(usize, usize, usize)> {
+        let none = self.highlights().is_empty() && self.range_faces().is_empty();
+        if none && self.current_match().is_none() {
+            return Vec::new();
+        }
         let text = self.line_text(line);
         let mut spans = Vec::new();
         for (i, h) in self.highlights().iter().enumerate() {
@@ -442,14 +446,27 @@ impl Buffer {
         bound: Option<usize>,
         count: usize,
     ) -> Option<usize> {
-        let haystack = self.text.to_string();
+        let haystack = self.take_haystack();
+        let found = self.search_forward_in(&haystack, pattern, bound, count);
+        self.keep_haystack(haystack);
+        found
+    }
+
+    /// [`Buffer::re_search_forward`] の本体. `haystack` は, 本文の文字列.
+    fn search_forward_in(
+        &mut self,
+        haystack: &str,
+        pattern: &Pattern,
+        bound: Option<usize>,
+        count: usize,
+    ) -> Option<usize> {
         let limit = self
             .text
             .char_to_byte(bound.unwrap_or(self.zv()).min(self.zv()));
         let mut from = self.text.char_to_byte(self.point);
         let mut last = None;
         for _ in 0..count.max(1) {
-            let found = Self::match_from(pattern, &haystack, from, limit, false)?;
+            let found = Self::match_from(pattern, haystack, from, limit, false)?;
             from = found[0]?.1;
             // 途中までしか合わなくても, 合った所は覚える (Emacs と同じ)
             self.remember(&found);
@@ -477,7 +494,20 @@ impl Buffer {
         bound: Option<usize>,
         count: usize,
     ) -> Option<usize> {
-        let haystack = self.text.to_string();
+        let haystack = self.take_haystack();
+        let found = self.search_backward_in(&haystack, pattern, bound, count);
+        self.keep_haystack(haystack);
+        found
+    }
+
+    /// [`Buffer::re_search_backward`] の本体. `haystack` は, 本文の文字列.
+    fn search_backward_in(
+        &mut self,
+        haystack: &str,
+        pattern: &Pattern,
+        bound: Option<usize>,
+        count: usize,
+    ) -> Option<usize> {
         let lower = bound.unwrap_or(0).clamp(self.begv(), self.point);
         let mut limit = self.point;
         let mut found_at = None;
@@ -485,7 +515,7 @@ impl Buffer {
             let (start, found) = (lower..=limit).rev().find_map(|pos| {
                 let byte = self.text.char_to_byte(pos);
                 let limit_byte = self.text.char_to_byte(limit);
-                Self::match_from(pattern, &haystack, byte, limit_byte, true).map(|f| (pos, f))
+                Self::match_from(pattern, haystack, byte, limit_byte, true).map(|f| (pos, f))
             })?;
             limit = start;
             self.remember(&found);
@@ -497,10 +527,12 @@ impl Buffer {
 
     /// カーソルの所から合うか (Emacs の `looking-at`). 合えば合った所を覚える.
     pub fn looking_at(&mut self, pattern: &Pattern) -> bool {
-        let haystack = self.text.to_string();
+        let haystack = self.take_haystack();
         let from = self.text.char_to_byte(self.point);
         let limit = self.text.char_to_byte(self.zv());
-        match Self::match_from(pattern, &haystack, from, limit, true) {
+        let found = Self::match_from(pattern, &haystack, from, limit, true);
+        self.keep_haystack(haystack);
+        match found {
             Some(found) => {
                 self.remember(&found);
                 true

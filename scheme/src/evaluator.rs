@@ -59,6 +59,8 @@ pub struct Evaluator {
     commands: Mutex<Vec<String>>,
     /// Lisp で割り当てたキー (割り当てた順).
     keys: Mutex<Vec<KeyBinding>>,
+    /// `keys` を変えた回数 (キーの割り当てを写す側が, 写し直すかを決める).
+    keys_revision: std::sync::atomic::AtomicUsize,
     /// 評価中は, 持ち続けるロック (評価は, 1 度に 1 つ).
     running: Mutex<()>,
     /// `provide` した機能の名前 (`require` で 2 度読まない).
@@ -176,7 +178,7 @@ impl Evaluator {
     pub fn with_files(files: &[(&str, &str)]) -> Self {
         let global = Env::new();
         for name in registry().names() {
-            global.define(name, Value::Function(name.to_string()));
+            global.define(name, Value::Function((*name).into()));
         }
         // load と require が, ファイルを探すディレクトリ
         global.define(
@@ -221,6 +223,7 @@ impl Evaluator {
             global,
             commands: Mutex::new(Vec::new()),
             keys: Mutex::new(Vec::new()),
+            keys_revision: std::sync::atomic::AtomicUsize::new(0),
             running: Mutex::new(()),
             // テスト (ERT) は, require しなくても使える
             features: Mutex::new(vec!["ert".to_string()]),
@@ -536,6 +539,13 @@ impl Evaluator {
         let mut keys = self.keys.lock_recover();
         keys.retain(|k| k.key != binding.key);
         keys.push(binding);
+        self.keys_revision
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }
+
+    /// キーを割り当てた回数を返します. 前に見たときと同じなら, [`Evaluator::key_bindings`] も同じ.
+    pub fn keys_revision(&self) -> usize {
+        self.keys_revision.load(std::sync::atomic::Ordering::SeqCst)
     }
 
     /// 大きなスタックのスレッドで, 評価します. 前の評価が終わるまで待ちます.
@@ -722,7 +732,7 @@ impl<'a> Machine<'a> {
             return Err("Too deep recursion".to_string().into());
         }
         self.depth += 1;
-        let mut result = self.eval_tail(expr.clone(), env.clone());
+        let mut result = self.eval_tail(expr, env);
         self.depth -= 1;
         if let Err(error) = &mut result {
             self.trace_failure(error, expr);
@@ -806,17 +816,21 @@ impl<'a> Machine<'a> {
     /// # Returns
     ///
     /// 値, または失敗の内容.
-    fn eval_tail(&mut self, mut expr: Value, mut env: Env) -> Result<Value, Error> {
+    fn eval_tail(&mut self, expr: &Value, env: &Env) -> Result<Value, Error> {
+        // 始めの式は, 借りたまま評価する (写すのは, 末尾の式で置き換えたときだけ)
+        let mut step = self.eval_step(expr, env);
+        let mut current: Option<(Value, Env)> = None;
         loop {
-            match self.eval_step(&expr, &env) {
+            match step {
                 Ok(Step::Done(value)) => return Ok(value),
                 Ok(Step::Tail(next, next_env)) => {
-                    expr = next;
-                    env = next_env;
+                    step = self.eval_step(&next, &next_env);
+                    current = Some((next, next_env));
                 }
                 // 末尾で置き換えた式の失敗も, 跡に残す (置き換える前の式は, `eval` が足す)
                 Err(mut error) => {
-                    self.trace_failure(&mut error, &expr);
+                    let failed = current.as_ref().map_or(expr, |(next, _)| next);
+                    self.trace_failure(&mut error, failed);
                     return Err(error);
                 }
             }
@@ -835,7 +849,7 @@ impl<'a> Machine<'a> {
     /// 値か次の末尾の式, または失敗の内容.
     fn eval_step(&mut self, expr: &Value, env: &Env) -> Result<Step, Error> {
         let items = match expr {
-            Value::List(items) if !items.is_empty() => items.clone(),
+            Value::List(items) if !items.is_empty() => items,
             // ドット対は, 式でない
             Value::Pair(_) => return Err(Error::new("invalid-function", vec![expr.clone()])),
             atom => return self.atom(atom, env).map(Step::Done),
@@ -848,17 +862,20 @@ impl<'a> Machine<'a> {
             Some(step) => Ok(step),
             None => {
                 // 呼ぶ手続きの記号が無いのは, void-function
-                if let Value::Symbol(name) = &items[0] {
-                    if env.get(name).is_none() {
+                let procedure = match &items[0] {
+                    Value::Symbol(name) => match env.get(name) {
+                        Some(procedure) => procedure,
                         // 手続きが無ければ, マクロを展開して評価する
-                        let Some(found) = self.evaluator.macro_named(name) else {
-                            return Err(Error::void_function(name));
-                        };
-                        let expansion = found.expand(name, &items[1..])?;
-                        return Ok(Step::Tail(expansion, env.clone()));
-                    }
-                }
-                let procedure = self.eval(&items[0], env)?;
+                        None => {
+                            let Some(found) = self.evaluator.macro_named(name) else {
+                                return Err(Error::void_function(name));
+                            };
+                            let expansion = found.expand(name, &items[1..])?;
+                            return Ok(Step::Tail(expansion, env.clone()));
+                        }
+                    },
+                    other => self.eval(other, env)?,
+                };
                 let args = self.eval_all(&items[1..], env)?;
                 self.apply_step(procedure, args)
             }
@@ -1394,7 +1411,7 @@ impl<'a> Machine<'a> {
             let Some((test, body)) = items.split_first() else {
                 return Err("cond expects clauses".to_string().into());
             };
-            if *test == Value::Symbol("else".to_string()) {
+            if matches!(test, Value::Symbol(name) if name == "else") {
                 return self.sequence(body, env);
             }
             let value = self.eval(test, env)?;
@@ -1459,7 +1476,7 @@ pub(crate) fn make_lambda(
     env: &Env,
 ) -> Result<Value, Error> {
     let (names, rest) = match (params, params.syntax_items()) {
-        (Value::Symbol(rest), _) => (vec![], Some(rest.clone())),
+        (Value::Symbol(rest), _) => (vec![], Some(rest.as_str().into())),
         (_, Some(items)) => {
             let mut names = Vec::new();
             let mut rest = None;
@@ -1467,10 +1484,10 @@ pub(crate) fn make_lambda(
             while let Some(item) = iter.next() {
                 match item {
                     Value::Symbol(dot) if dot == "." => match (iter.next(), iter.next()) {
-                        (Some(Value::Symbol(last)), None) => rest = Some(last.clone()),
+                        (Some(Value::Symbol(last)), None) => rest = Some(last.as_str().into()),
                         _ => return Err("Invalid parameter list".to_string().into()),
                     },
-                    Value::Symbol(param) => names.push(param.clone()),
+                    Value::Symbol(param) => names.push(param.as_str().into()),
                     _ => return Err("Invalid parameter list".to_string().into()),
                 }
             }
@@ -1483,7 +1500,7 @@ pub(crate) fn make_lambda(
         params: names,
         rest,
         body: body.to_vec(),
-        env: env.clone(),
+        env: env.capture(),
     })))
 }
 
@@ -1553,10 +1570,10 @@ fn bind(lambda: &Lambda, args: Vec<Value>) -> Result<Env, Error> {
     let mut args = args.into_iter();
     for param in &lambda.params {
         // 数は, 上で確かめた
-        env.define(param, args.next().unwrap_or(Value::Nil));
+        env.define_name(param, args.next().unwrap_or(Value::Nil));
     }
     if let Some(rest) = &lambda.rest {
-        env.define(rest, Value::List(args.collect()));
+        env.define_name(rest, Value::List(args.collect()));
     }
     Ok(env)
 }

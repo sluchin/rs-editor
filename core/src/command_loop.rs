@@ -55,6 +55,8 @@ pub struct CommandLoop<U: Host + LoopUi> {
     pending: Mutex<Vec<String>>,
     /// 今のキーを, Shift を外して引き直したか (Emacs の `this-command-keys-shift-translated`).
     shift_translated: std::sync::atomic::AtomicBool,
+    /// Lisp で割り当てたキーを写したときの, 割り当てた回数 ([`CommandLoop::sync_lisp_keys`]).
+    synced_keys: std::sync::atomic::AtomicUsize,
     /// Shift の付いた移動で始めたリージョンの, バッファの名前とマークの位置 (Shift の無い移動で外すため).
     shift_mark: Mutex<Option<(String, usize)>>,
     /// 元に戻すまとまりを 1 つにまとめている, バッファの名前とコマンドの数 (Emacs の `undo-auto-amalgamate`).
@@ -167,6 +169,7 @@ impl<U: Host + LoopUi> CommandLoop<U> {
             keymap,
             pending: Mutex::new(Vec::new()),
             shift_translated: std::sync::atomic::AtomicBool::new(false),
+            synced_keys: std::sync::atomic::AtomicUsize::new(0),
             shift_mark: Mutex::new(None),
             amalgamating: Mutex::new(None),
         })
@@ -305,7 +308,15 @@ impl<U: Host + LoopUi> CommandLoop<U> {
     }
 
     /// Lisp で割り当てたキー (`global-set-key`) を, キーの割り当てに写します.
+    /// 前に写してから割り当てが変わっていなければ, 何もしない (キーを打つたびに呼ぶため).
     pub fn sync_lisp_keys(&self) {
+        let revision = self.evaluator.keys_revision();
+        let synced = self
+            .synced_keys
+            .swap(revision, std::sync::atomic::Ordering::SeqCst);
+        if synced == revision {
+            return;
+        }
         let mut keymap = self.keymap.lock_recover();
         for binding in self.evaluator.key_bindings() {
             keymap.bind(&from_dom_keys(&binding.key), &binding.command);

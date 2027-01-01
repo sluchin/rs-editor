@@ -158,3 +158,42 @@ fn test_a_line_taller_than_the_window_is_scrolled() {
         Top { line: 0, row: 1 }
     );
 }
+
+#[test]
+fn test_rows_from_the_middle_of_a_line_match_the_whole_line() {
+    // 見える行だけを作っても, 行の全体を作ったときの, その行と同じ
+    let line = "ab\tかなx \u{1}漢字 word longer-word  \t tail \t ".repeat(3);
+    for word_wrap in [false, true] {
+        for whitespace in [false, true] {
+            let mut p = pane(100, 7);
+            p.display.word_wrap = word_wrap;
+            p.display.whitespace = whitespace;
+            let mut b = buffer(&format!("{line}\nnext"));
+            b.set_point(40);
+            let wrong = [(3, 9), (30, 60)];
+            let all = window_rows(&b, &wrong, Top::default(), &p);
+            let count = all.rows.iter().filter(|row| row.line == 0).count();
+            assert!(count > 10);
+            for row in 0..count {
+                for rows in [1, 3, 100] {
+                    let part = window_rows(&b, &wrong, Top { line: 0, row }, &Pane { rows, ..p });
+                    let end = (row + rows).min(all.rows.len());
+                    assert_eq!(part.rows, all.rows[row..end], "{row} {rows}");
+                    let cursor = all.cursor.filter(|(y, _)| (row..end).contains(y));
+                    assert_eq!(part.cursor, cursor.map(|(y, x)| (y - row, x)));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn test_a_truncated_line_shows_its_first_row() {
+    let mut p = pane(5, usize::MAX);
+    p.display.truncate_lines = true;
+    let b = buffer(&format!("{}\nb", "a".repeat(50)));
+    let shown = window_rows(&b, &[], Top::default(), &p);
+    assert_eq!(shown.rows.len(), 2);
+    assert_eq!(shown.rows[0].cells.len(), 50);
+    assert!(shown.rows[0].last);
+}

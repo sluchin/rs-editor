@@ -23,6 +23,7 @@ pub mod env;
 pub mod error;
 pub mod ert;
 pub mod evaluator;
+mod fasthash;
 pub mod filelock;
 pub mod help;
 pub mod hooks;

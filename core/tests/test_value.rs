@@ -187,10 +187,7 @@ fn equality_holds_across_variants() {
         Value::List(vec![Value::Number(1.0)].into()),
         Value::List(vec![Value::Number(1.0)].into())
     );
-    assert_eq!(
-        Value::Function("car".to_string()),
-        Value::Function("car".to_string())
-    );
+    assert_eq!(Value::Function("car".into()), Value::Function("car".into()));
 }
 
 #[test]

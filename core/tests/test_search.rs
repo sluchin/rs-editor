@@ -243,3 +243,36 @@ fn test_classes_and_syntax_sets() {
     buffer.set_point(0);
     assert!(buffer.looking_at(&pattern(r"\b")));
 }
+
+#[test]
+fn searches_see_the_edits_between_them() {
+    // 探すための文字列は, 本文と同じに書き換わる (忘れた後も, 置き換えた後も, 新しい本文を探す)
+    let mut buffer = Buffer::with_text("t", "あa1 b2 c3");
+    let pattern = Pattern::new("[a-z][0-9]", false, Dialect::Elisp).unwrap();
+    assert_eq!(buffer.re_search_forward(&pattern, None, 1), Some(3));
+    for round in 0..8 {
+        // 探す前の書き換えの数を変える (覚えておく回数を越えると, 作り直す)
+        for i in 0..round {
+            buffer.insert_at(0, "い").unwrap();
+            buffer.insert_at(1, &format!("z{i} ")).unwrap();
+            buffer.delete_region(0, 1).unwrap();
+        }
+        buffer.set_point(0);
+        let text: Vec<char> = buffer.text().chars().collect();
+        let first = text
+            .windows(2)
+            .position(|w| w[0].is_ascii_lowercase() && w[1].is_ascii_digit());
+        assert_eq!(
+            buffer.re_search_forward(&pattern, None, 1),
+            first.map(|at| at + 2)
+        );
+        buffer.set_point(first.unwrap());
+        assert!(buffer.looking_at(&pattern));
+    }
+    buffer.load("none");
+    buffer.set_point(0);
+    assert_eq!(buffer.re_search_forward(&pattern, None, 1), None);
+    buffer.load("x9");
+    buffer.set_point(2);
+    assert_eq!(buffer.re_search_backward(&pattern, None, 1), Some(0));
+}

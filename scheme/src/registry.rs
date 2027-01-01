@@ -3,7 +3,6 @@
 //! 手続きは, 名前と関数の組を, モジュールごとの `register` で 1 か所に書きます (`register!`).
 //! 名前の一覧と呼び出しの割り当ては, この表から作るので, 手続きを足すときに直す場所は, 1 つです.
 
-use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use crate::builtins;
@@ -12,6 +11,7 @@ use crate::editor_ops;
 use crate::error::Error;
 use crate::ert;
 use crate::evaluator::Machine;
+use crate::fasthash::NameMap;
 use crate::help;
 use crate::hooks;
 use crate::net;
@@ -26,7 +26,7 @@ pub type NativeFn = fn(&mut Machine, &str, Vec<Value>) -> Result<Value, Error>;
 #[derive(Default)]
 pub struct Registry {
     /// 名前ごとの関数.
-    functions: HashMap<&'static str, NativeFn>,
+    functions: NameMap<&'static str, NativeFn>,
 }
 
 impl Registry {

@@ -2182,18 +2182,6 @@ The value is what is left to undo (a list, #t or empty).  It is keyed by the len
   (set! pending-undo-list (primitive-undo n pending-undo-list))
   (if (null? pending-undo-list) (set! pending-undo-list #t)))
 
-(define (simple--drop-point-records ul)
-  "Return the undo list UL without the position records that undo made in its newest group."
-  (let scan ((rest ul) (kept '()))
-    (cond ((or (null? rest) (not (car rest))) ul)
-          ((number? (car rest))
-           (let ((position (car rest)))
-             (let drop ((tail (cdr rest)) (kept kept))
-               (cond ((or (null? tail) (not (car tail))) (append (reverse kept) tail))
-                     ((equal? (car tail) position) (drop (cdr tail) kept))
-                     (else (drop (cdr tail) (cons (car tail) kept)))))))
-          (else (scan (cdr rest) (cons (car rest) kept))))))
-
 (define-command (undo . args)
   "Undo some previous changes.  Repeat the command to undo more.
 With a number N, undo N groups of changes.  After the other commands, the
@@ -2217,15 +2205,17 @@ ARGS is optionally the prefix argument."
                      (list? pending-undo-list)
                      (simple--equiv-ref pending-undo-list))))
       (simple--undo-more (if (number? arg) (prefix-numeric-value arg) 1))
-      (let* ((ul (simple--skip-boundaries (buffer-undo-list)))
+      (let* ((all (buffer-undo-list))
+             (ul (simple--skip-boundaries all))
              (value (cond (simple--undo-in-region 'undo-in-region)
                           ((and (list? pending-undo-list)
                                 (= (length ul) (length pending-undo-list)))
                            (or (simple--equiv-ref ul) 'empty))
                           (else pending-undo-list))))
         ;; the position records made by the undo are dropped, so the key is the list without them
-        (set-buffer-undo-list (simple--drop-point-records (buffer-undo-list)))
-        (simple--equiv-set (simple--skip-boundaries (buffer-undo-list)) value))
+        (let ((kept (simple--drop-point-records all)))
+          (set-buffer-undo-list kept)
+          (simple--equiv-set (simple--skip-boundaries kept) value)))
       (message (string-append (if redo "Redo" "Undo")
                               (if simple--undo-in-region " in region" ""))))))
 

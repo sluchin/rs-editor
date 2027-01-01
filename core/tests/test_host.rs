@@ -25,7 +25,7 @@ fn converts_values_to_json_and_back() {
             Value::Number(1.5),
             Value::String("a".to_string()),
             Value::Symbol("b".to_string()),
-            Value::Function("car".to_string()),
+            Value::Function("car".into()),
         ]
         .into(),
     );

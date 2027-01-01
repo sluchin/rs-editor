@@ -40,7 +40,7 @@ fn resolve(machine: &Machine, function: Value) -> Result<(Value, Option<String>)
             Ok((function, name))
         }
         Value::Function(ref builtin) => {
-            let name = Some(builtin.clone());
+            let name = Some(builtin.to_string());
             Ok((function, name))
         }
         other => Ok((other, None)),
@@ -327,10 +327,14 @@ fn help_function_arglist(
     }
     match resolve(machine, function)? {
         (Value::Lambda(lambda), _) => {
-            let mut params: Vec<Value> = lambda.params.iter().cloned().map(Value::Symbol).collect();
+            let mut params: Vec<Value> = lambda
+                .params
+                .iter()
+                .map(|name| Value::Symbol(name.to_string()))
+                .collect();
             if let Some(rest) = &lambda.rest {
                 params.push(Value::Symbol("&rest".to_string()));
-                params.push(Value::Symbol(rest.clone()));
+                params.push(Value::Symbol(rest.to_string()));
             }
             Ok(Value::List(params.into()))
         }

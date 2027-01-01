@@ -18859,11 +18859,6 @@ msgid "Undo N more groups of changes from the pending undo list."
 msgstr "まだ戻していない履歴から, N 個のまとまりを元に戻す."
 
 #: lisp/simple.scm
-msgctxt "function:simple--drop-point-records"
-msgid "Return the undo list UL without the position records that undo made in its newest group."
-msgstr "履歴 UL の最新のまとまりから, undo が作った位置の記録を除いたものを返す."
-
-#: lisp/simple.scm
 msgctxt "function:undo"
 msgid ""
 "Undo some previous changes.  Repeat the command to undo more.\n"
@@ -30576,6 +30571,17 @@ msgstr ""
 "(INDEX STRING) のリストで, 利用者が欄に入れた値です.\n"
 "\n"
 "(shr--render HTML BASE WIDTH &optional IMAGE-ROWS VALUES)"
+
+#: scheme/src/builtin_docs.rs
+msgctxt "function:simple--drop-point-records"
+msgid ""
+"Return the undo list UL without the position records that undo made in its newest group.\n"
+"\n"
+"(simple--drop-point-records ul)"
+msgstr ""
+"履歴 UL の最新のまとまりから, undo が作った位置の記録を除いたものを返す.\n"
+"\n"
+"(simple--drop-point-records ul)"
 
 #: scheme/src/builtin_docs.rs
 msgctxt "function:spelling-clear"

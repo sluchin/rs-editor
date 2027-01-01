@@ -61,6 +61,7 @@ pub fn register(registry: &mut Registry) {
         "cons" => bi_cons,
         "list" => bi_list,
         "length" => bi_length,
+        "simple--drop-point-records" => bi_drop_point_records,
         "append" => bi_append,
         "reverse" => bi_reverse,
         "list-ref" => bi_list_ref,
@@ -190,7 +191,8 @@ pub fn call(machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value
 ///
 /// 結果, または失敗の内容.
 fn bi_plus(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
-    Ok(Value::Number(numbers(name, &args)?.iter().sum()))
+    let add = |sum: f64, v: &Value| Ok(sum + number(name, v)?);
+    args.iter().try_fold(0.0, add).map(Value::Number)
 }
 
 /// `(* ...)`: 組み込みの手続きです (動きは本体を見る).
@@ -205,7 +207,8 @@ fn bi_plus(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value
 ///
 /// 結果, または失敗の内容.
 fn bi_times(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
-    Ok(Value::Number(numbers(name, &args)?.iter().product()))
+    let multiply = |product: f64, v: &Value| Ok(product * number(name, v)?);
+    args.iter().try_fold(1.0, multiply).map(Value::Number)
 }
 
 /// `(- ...)`: 組み込みの手続きです (動きは本体を見る).
@@ -220,12 +223,15 @@ fn bi_times(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Valu
 ///
 /// 結果, または失敗の内容.
 fn bi_minus(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
-    let nums = numbers(name, &args)?;
-    match nums.split_first() {
-        None => Err("- expects at least one argument".to_string().into()),
-        Some((first, [])) => Ok(Value::Number(-first)),
-        Some((first, rest)) => Ok(Value::Number(rest.iter().fold(*first, |a, b| a - b))),
+    let Some((first, rest)) = args.split_first() else {
+        return Err("- expects at least one argument".to_string().into());
+    };
+    let first = number(name, first)?;
+    if rest.is_empty() {
+        return Ok(Value::Number(-first));
     }
+    let subtract = |left: f64, v: &Value| Ok(left - number(name, v)?);
+    rest.iter().try_fold(first, subtract).map(Value::Number)
 }
 
 /// `(/ ...)`: 組み込みの手続きです (動きは本体を見る).
@@ -262,10 +268,9 @@ fn bi_divide(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Val
 ///
 /// 結果, または失敗の内容.
 fn bi_compare(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Value, Error> {
-    let nums = numbers(name, &args)?;
-    if nums.is_empty() {
+    let Some((first, rest)) = args.split_first() else {
         return Err(format!("{} expects at least one argument", name).into());
-    }
+    };
     let holds = |a: f64, b: f64| match name {
         "=" => a == b,
         "<" => a < b,
@@ -273,7 +278,13 @@ fn bi_compare(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Va
         "<=" => a <= b,
         _ => a >= b,
     };
-    Ok(Value::Boolean(nums.windows(2).all(|w| holds(w[0], w[1]))))
+    let (mut left, mut result) = (number(name, first)?, true);
+    for v in rest {
+        let right = number(name, v)?;
+        result &= holds(left, right);
+        left = right;
+    }
+    Ok(Value::Boolean(result))
 }
 
 /// `(abs ...)`: 組み込みの手続きです (動きは本体を見る).
@@ -518,6 +529,24 @@ fn bi_length(_machine: &mut Machine, name: &str, args: Vec<Value>) -> Result<Val
         return Ok(Value::Number(text.chars().count() as f64));
     }
     Ok(Value::Number(list(name, &v)?.len() as f64))
+}
+
+/// `(simple--drop-point-records ul)`: 元に戻す履歴の一番新しいまとまりから, `undo` が作ったカーソルの位置の記録を除きます.
+/// 始めの位置の記録と, それと同じ位置の記録を除く. 多くの変更を 1 度に戻すと長くなるので, Rust で作る.
+fn bi_drop_point_records(
+    _machine: &mut Machine,
+    name: &str,
+    args: Vec<Value>,
+) -> Result<Value, Error> {
+    let [history] = fixed::<1>(name, args)?;
+    let items = list(name, &history)?;
+    let end = items.iter().take_while(|record| record.is_true()).count();
+    let (group, rest) = items.split_at(end);
+    let Some(position) = group.iter().find(|v| matches!(v, Value::Number(_))) else {
+        return Ok(history);
+    };
+    let kept = group.iter().filter(|record| *record != position);
+    Ok(Value::List(kept.chain(rest).cloned().collect()))
 }
 
 /// `(append ...)`: 組み込みの手続きです (動きは本体を見る).

@@ -560,3 +560,32 @@ fn test_line_changes_follow_the_text() {
     }
     assert_eq!(ChangeKind::from_name("other"), None);
 }
+
+#[test]
+fn forward_line_matches_moving_one_line_at_a_time() {
+    for text in ["", "a", "\n", "a\nbb\n\nccc", "a\nbb\n\nccc\n"] {
+        let len = text.chars().count();
+        for (from, to) in [(0, len), (1.min(len), len), (0, len.saturating_sub(1))] {
+            for start in from..=to {
+                for n in -6i64..=6 {
+                    let mut buffer = Buffer::with_text("t", text);
+                    buffer.narrow_to_region(from, to).unwrap();
+                    buffer.set_point(start);
+                    let mut one = buffer.clone();
+                    let left = buffer.forward_line(n);
+                    // 素朴な数え方: 1 行ずつ動き, 動けなくなったら止まる
+                    let mut expected = n;
+                    one.forward_line(0);
+                    if n > 0 {
+                        one.set_point(start);
+                    }
+                    while expected != 0 && one.forward_line(n.signum()) == 0 {
+                        expected -= n.signum();
+                    }
+                    let what = format!("{text:?} {from}..{to} from {start} by {n}");
+                    assert_eq!((left, buffer.point()), (expected, one.point()), "{what}");
+                }
+            }
+        }
+    }
+}

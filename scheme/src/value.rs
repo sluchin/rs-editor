@@ -27,7 +27,7 @@ pub enum Value {
     /// ドット対 (`cdr` がリストでないコンス). `cdr` がリストのコンスは, [`Value::List`] にする ([`Value::cons`]).
     Pair(Arc<Pair>),
     /// 組み込みの手続き (名前で引く).
-    Function(String),
+    Function(Arc<str>),
     /// `lambda` で作った手続き.
     Lambda(Arc<Lambda>),
 }
@@ -250,9 +250,9 @@ pub struct Lambda {
     /// `define` で付けた名前.
     pub name: Option<String>,
     /// 引数の名前.
-    pub params: Vec<String>,
+    pub params: Vec<Arc<str>>,
     /// 残りの引数を, リストで受ける名前 (`(a . rest)` の `rest`).
-    pub rest: Option<String>,
+    pub rest: Option<Arc<str>>,
     /// 本体.
     pub body: Vec<Value>,
     /// 作ったときの環境.

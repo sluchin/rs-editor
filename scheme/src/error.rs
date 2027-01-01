@@ -14,7 +14,11 @@ use crate::value::Value;
 ///
 /// 文字列のように扱えます (`Deref<Target = str>` と文字列との比較は, 表示する文に対して).
 #[derive(Clone)]
-pub struct Error {
+pub struct Error(Box<Details>);
+
+/// 失敗の中身 (評価の 1 段ごとに返すので, [`Error`] を小さく保つため, 箱に入れて持つ).
+#[derive(Clone)]
+struct Details {
     /// 種類 (`error`, `wrong-type-argument` など).
     kind: String,
     /// データ (`signal` の第 2 引数の要素).
@@ -24,14 +28,7 @@ pub struct Error {
     /// 表示する文 (`error-message-string` と同じ).
     message: String,
     /// 失敗した式 (内側から外側へ. `init-file-debug` のときだけ, 評価器が足す).
-    trace: Option<Box<Trace>>,
-}
-
-/// 失敗した式の並び (`Error` を小さく保つため, 箱に入れて持つ).
-#[derive(Clone, Default)]
-struct Trace {
-    /// 式を表した文字列 (内側から外側へ).
-    forms: Vec<String>,
+    trace: Vec<String>,
 }
 
 /// 呼び出しの跡に覚える式の数の上限.
@@ -141,13 +138,13 @@ impl Error {
         description: Option<&str>,
     ) -> Self {
         let message = Self::text(kind, &data, &conditions, description);
-        Self {
+        Self(Box::new(Details {
             kind: kind.to_string(),
             data,
             conditions,
             message,
-            trace: None,
-        }
+            trace: Vec::new(),
+        }))
     }
 
     /// 失敗した式を, 呼び出しの跡に足します (内側の式から順に呼ぶ). 長い跡は, 外側を足さない.
@@ -156,17 +153,14 @@ impl Error {
     ///
     /// * `form` - 式を表した文字列.
     pub fn push_trace(&mut self, form: String) {
-        let trace = self.trace.get_or_insert_with(Default::default);
-        if trace.forms.len() < MAX_TRACE {
-            trace.forms.push(form);
+        if self.0.trace.len() < MAX_TRACE {
+            self.0.trace.push(form);
         }
     }
 
     /// 呼び出しの跡 (失敗した式. 内側から外側へ).
     pub fn trace(&self) -> &[String] {
-        self.trace
-            .as_deref()
-            .map_or(&[], |trace| trace.forms.as_slice())
+        &self.0.trace
     }
 
     /// 普通のエラー (`error` の種類で, データはメッセージ 1 つ).
@@ -180,22 +174,22 @@ impl Error {
 
     /// 種類 (`error`, `wrong-type-argument` など).
     pub fn kind(&self) -> &str {
-        &self.kind
+        &self.0.kind
     }
 
     /// データ.
     pub fn data(&self) -> &[Value] {
-        &self.data
+        &self.0.data
     }
 
     /// 受ける条件 (`error-conditions`. 種類が先).
     pub fn conditions(&self) -> &[String] {
-        &self.conditions
+        &self.0.conditions
     }
 
     /// 表示する文 (`error-message-string`).
     pub fn message(&self) -> &str {
-        &self.message
+        &self.0.message
     }
 
     /// 表示する文を, 言語に訳します (エコー領域に出すとき).
@@ -211,20 +205,20 @@ impl Error {
     ///
     /// 表示する文.
     pub fn localized(&self, language: &str) -> String {
-        if let Some(text) = po::translate_message(language, &self.message) {
+        if let Some(text) = po::translate_message(language, &self.0.message) {
             return text;
         }
-        if let Some((head, tail)) = self.message.split_once(": ") {
+        if let Some((head, tail)) = self.0.message.split_once(": ") {
             if let Some(text) = po::translate_message(language, head) {
                 return format!("{text}: {tail}");
             }
         }
-        po::translate_formatted(language, &self.message).unwrap_or_else(|| self.message.clone())
+        po::translate_formatted(language, &self.0.message).unwrap_or_else(|| self.0.message.clone())
     }
 
     /// `quit` (`C-g`) か.
     pub fn is_quit(&self) -> bool {
-        self.conditions.iter().any(|c| c == "quit")
+        self.0.conditions.iter().any(|c| c == "quit")
     }
 
     /// `condition-case` の節の条件が, このエラーを受けるか. `t` は何でも, ほかは `error-conditions` にあれば.
@@ -233,13 +227,13 @@ impl Error {
     ///
     /// * `condition` - 節の条件の名前.
     pub fn matches(&self, condition: &str) -> bool {
-        condition == "t" || self.conditions.iter().any(|c| c == condition)
+        condition == "t" || self.0.conditions.iter().any(|c| c == condition)
     }
 
     /// `(種類 . データ)` のリスト (`condition-case` の変数の値).
     pub fn to_value(&self) -> Value {
-        let mut items = vec![Value::Symbol(self.kind.clone())];
-        items.extend(self.data.iter().cloned());
+        let mut items = vec![Value::Symbol(self.0.kind.clone())];
+        items.extend(self.0.data.iter().cloned());
         Value::List(items.into())
     }
 
@@ -405,19 +399,19 @@ impl Deref for Error {
     type Target = str;
 
     fn deref(&self) -> &str {
-        &self.message
+        &self.0.message
     }
 }
 
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.message)
+        f.write_str(&self.0.message)
     }
 }
 
 impl fmt::Debug for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{:?}", self.message)
+        write!(f, "{:?}", self.0.message)
     }
 }
 
@@ -435,31 +429,31 @@ impl From<&str> for Error {
 
 impl PartialEq for Error {
     fn eq(&self, other: &Self) -> bool {
-        self.kind == other.kind && self.data == other.data
+        self.0.kind == other.0.kind && self.0.data == other.0.data
     }
 }
 
 impl PartialEq<str> for Error {
     fn eq(&self, other: &str) -> bool {
-        self.message == other
+        self.0.message == other
     }
 }
 
 impl PartialEq<&str> for Error {
     fn eq(&self, other: &&str) -> bool {
-        self.message == *other
+        self.0.message == *other
     }
 }
 
 impl PartialEq<String> for Error {
     fn eq(&self, other: &String) -> bool {
-        &self.message == other
+        &self.0.message == other
     }
 }
 
 impl serde::Serialize for Error {
     /// 表示する文として書き出す.
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_str(&self.message)
+        serializer.serialize_str(&self.0.message)
     }
 }

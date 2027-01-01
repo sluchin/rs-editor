@@ -22,6 +22,9 @@ pub const TAB_WIDTH: usize = 8;
 /// マークの履歴 (Emacs の `mark-ring`) の長さの上限 (Emacs の `mark-ring-max`).
 pub const MARK_RING_MAX: usize = 16;
 
+/// 探すための文字列を, 探さずに書き換えてよい回数 (1 つの置き換えは, 消すのと入れるのの 2 回).
+const HAYSTACK_EDITS: usize = 4;
+
 /// 元に戻す履歴の 1 つ (Emacs の `buffer-undo-list` の要素に当たる).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum UndoEntry {
@@ -92,6 +95,8 @@ pub struct Buffer {
     line_changes_key: Option<(u64, String)>,
     /// 文字の大きさの段 (Emacs の `text-scale-mode-amount`. 0 は元の大きさ).
     text_scale: i32,
+    /// 探すために 1 本の文字列にした本文と, その後に書き換えた回数 (探すたびに写さない. [`Buffer::take_haystack`]).
+    haystack: Option<(String, usize)>,
     /// 範囲に付けた色 (始め, 終わり, face. `set-range-faces`). 書き換えに合わせて動く.
     range_faces: Vec<(usize, usize, String)>,
     /// バッファだけで入れている副モード (`visual-line`, `overwrite` など).
@@ -383,6 +388,7 @@ impl Buffer {
             line_changes: Vec::new(),
             line_changes_key: None,
             text_scale: 0,
+            haystack: None,
             range_faces: Vec::new(),
             minor_modes: BTreeSet::new(),
             local_display: Default::default(),
@@ -789,6 +795,7 @@ impl Buffer {
         self.read_only_text.clear();
         self.read_only_lazy.clear();
         self.invisible.clear();
+        self.haystack = None;
         self.text = Rope::from_str(text);
         self.point = 0;
         self.mark = None;
@@ -1074,6 +1081,9 @@ impl Buffer {
     ) -> Vec<(usize, usize, crate::highlight::TokenKind)> {
         let spans = self.token_spans();
         let start = self.line_start(line);
+        if spans.is_empty() {
+            return Vec::new();
+        }
         let end = start + self.line_text(line).chars().count();
         let first = spans.partition_point(|span| span.end <= start);
         spans[first..]
@@ -1587,8 +1597,11 @@ impl Buffer {
         let text = self
             .text
             .slice(start..self.line_start(line + 1).min(self.zv()));
-        let text = text.to_string();
-        text.strip_suffix('\n').unwrap_or(&text).to_string()
+        let mut text = text.to_string();
+        if text.ends_with('\n') {
+            text.pop();
+        }
+        text
     }
 
     /// 位置のある行の番号 (0 から数える).
@@ -1690,46 +1703,47 @@ impl Buffer {
     /// 動けなかった行の数 (前へ動けなかったときは負). 終わりに改行の無い行は, 動けた 1 行と数える.
     pub fn forward_line(&mut self, n: i64) -> i64 {
         if n <= 0 {
-            let mut pos = self.line_beginning_position(1);
-            let mut moved = 0;
-            while moved < -n && pos > self.begv() {
-                pos = self.line_start(self.line_of(pos - 1)).max(self.begv());
-                moved += 1;
-            }
-            self.point = pos;
-            return n + moved;
+            let line = self.line_of(self.line_beginning_position(1));
+            let moved = (n.unsigned_abs() as usize).min(line - self.first_line());
+            self.point = self.line_start(line - moved).max(self.begv());
+            return n + moved as i64;
         }
-        let mut pos = self.point;
-        let mut moved = 0;
-        while moved < n {
-            match self
-                .next_newline(pos)
-                .filter(|&newline| newline < self.zv())
-            {
-                Some(newline) => pos = newline + 1,
-                None => {
-                    // 終わりに改行の無い行に文字があれば, 1 行動いたと数える
-                    if pos < self.zv() {
-                        moved += 1;
-                    }
-                    pos = self.zv();
-                    break;
-                }
-            }
-            moved += 1;
+        let line = self.line_of(self.point);
+        let after = self.line_of(self.zv()) - line;
+        if n as usize <= after {
+            self.point = self.line_start(line + n as usize);
+            return 0;
         }
-        self.point = pos;
-        n - moved
+        // 終わりに改行の無い行に文字があれば, 1 行動いたと数える
+        let start = self.line_start(line + after).max(self.point);
+        let moved = after + usize::from(start < self.zv());
+        self.point = self.zv();
+        n - moved as i64
     }
 
-    /// 位置以降で最初の改行の位置.
-    fn next_newline(&self, pos: usize) -> Option<usize> {
-        let line = self.line_of(pos);
-        let end = self.line_start(line + 1);
-        if line + 1 < self.text.len_lines() {
-            Some(end - 1)
-        } else {
-            None
+    /// 探すための, 1 本の文字列にした本文を取り出します. 使い終えたら [`Buffer::keep_haystack`] で戻す.
+    pub(crate) fn take_haystack(&mut self) -> String {
+        match self.haystack.take() {
+            Some((text, _)) => text,
+            None => self.text.to_string(),
+        }
+    }
+
+    /// 取り出した文字列を, 次に探すときのために覚えます.
+    pub(crate) fn keep_haystack(&mut self, text: String) {
+        self.haystack = Some((text, 0));
+    }
+
+    /// 覚えている文字列も, 本文と同じに書き換えます (本文を書き換える前に呼ぶ).
+    /// 探さずに書き換えが続いたら, 忘れる (打つたびに, 長い文字列を動かさない).
+    fn edit_haystack(&mut self, from: usize, to: usize, text: &str) {
+        let Some((mut haystack, edits)) = self.haystack.take() else {
+            return;
+        };
+        if edits < HAYSTACK_EDITS {
+            let bytes = self.text.char_to_byte(from)..self.text.char_to_byte(to);
+            haystack.replace_range(bytes, text);
+            self.haystack = Some((haystack, edits + 1));
         }
     }
 
@@ -1948,6 +1962,7 @@ impl Buffer {
         self.ensure_text_writable(pos, pos)?;
         self.activate_lazy_text_read_only(pos, pos);
         self.note_change(pos, pos, text);
+        self.edit_haystack(pos, pos, text);
         self.text.insert(pos, text);
         self.deactivate_requested = true;
         self.shift_for_insert(pos, len, before_markers);
@@ -1987,6 +2002,7 @@ impl Buffer {
         self.activate_lazy_text_read_only(from, to);
         let text = self.text.slice(from..to).to_string();
         self.note_change(from, to, "");
+        self.edit_haystack(from, to, "");
         self.text.remove(from..to);
         self.deactivate_requested = true;
         self.record_point(from);
