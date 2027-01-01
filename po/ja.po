@@ -17992,6 +17992,34 @@ msgid "Leave `rectangle-mark-mode' after a command used the rectangle."
 msgstr "コマンドが矩形を使ったあとで, `rectangle-mark-mode' から出る."
 
 #: lisp/simple.scm
+msgctxt "variable:mark-even-if-inactive"
+msgid ""
+"Non-nil means you can use the mark even when inactive.\n"
+"When it is non-nil, deactivation of the mark turns off region highlighting, but commands that use\n"
+"the region behave as if the mark were still active.  When it is nil, they signal an error.\n"
+"Unlike Emacs, the function `mark' returns the mark even when this is nil."
+msgstr ""
+"偽でなければ, マークを使わない状態でも, マークを使える.\n"
+"偽でなければ, マークを使わない状態にするとリージョンの強調は消えるが, リージョンを使うコマンドは\n"
+"マークを使う状態と同じように動く. 偽なら, エラーを出す.\n"
+"Emacs と違い, 関数 `mark' は, これが偽でもマークを返す."
+
+#: lisp/simple.scm
+msgctxt "function:simple--check-mark-active"
+msgid "Signal an error if the mark is inactive and `mark-even-if-inactive' is nil."
+msgstr "マークを使わない状態で, `mark-even-if-inactive' が偽なら, エラーを出す."
+
+#: lisp/simple.scm
+msgctxt "function:region-beginning"
+msgid "Return the integer value of point or mark, whichever is smaller."
+msgstr "ポイントとマークのうち, 小さい方の整数の値を返す."
+
+#: lisp/simple.scm
+msgctxt "function:region-end"
+msgid "Return the integer value of point or mark, whichever is larger."
+msgstr "ポイントとマークのうち, 大きい方の整数の値を返す."
+
+#: lisp/simple.scm
 msgctxt "function:kill-region"
 msgid ""
 "Kill the text between point and the mark, or between the two positions FROM and TO.\n"
@@ -27463,6 +27491,10 @@ msgid "Invalid regexp"
 msgstr "正規表現が正しくありません"
 
 #: scheme/src/error.rs
+msgid "The mark is not active now"
+msgstr "マークは, 今は使わない状態です"
+
+#: scheme/src/error.rs
 msgid "No catch for tag"
 msgstr "タグに対応する catch がありません"
 
@@ -33228,16 +33260,6 @@ msgstr ""
 "\n"
 "Transient Mark モードが有効なとき, コマンドの中には, リージョンを特別に扱うものがある.\n"
 "普通, そのようなコマンドは, この関数でなく `use-region-p' を使う. `use-region-p' は, `use-empty-active-region' の値も調べるため."
-
-#: scheme/src/emacs_docs.rs
-msgctxt "function:region-beginning"
-msgid "Return the integer value of point or mark, whichever is smaller."
-msgstr "ポイントとマークのうち, 小さい方の整数の値を返す."
-
-#: scheme/src/emacs_docs.rs
-msgctxt "function:region-end"
-msgid "Return the integer value of point or mark, whichever is larger."
-msgstr "ポイントとマークのうち, 大きい方の整数の値を返す."
 
 #: scheme/src/emacs_docs.rs
 msgctxt "function:rename-file"

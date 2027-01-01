@@ -1173,6 +1173,32 @@ If the previous command was a kill, append the text to its kill."
   (set-rectangle-mark #f)
   (set-deactivate-mark #t))
 
+;; 核の region-beginning と region-end に, マークを使わない状態での確認を足す. kill-region など, リージョンを使う
+;; コマンドの全てに効く.
+
+(define mark-even-if-inactive #t
+  "Non-nil means you can use the mark even when inactive.
+When it is non-nil, deactivation of the mark turns off region highlighting, but commands that use
+the region behave as if the mark were still active.  When it is nil, they signal an error.
+Unlike Emacs, the function `mark' returns the mark even when this is nil.")
+
+(define simple--region-beginning region-beginning)
+(define simple--region-end region-end)
+
+(define (simple--check-mark-active)
+  "Signal an error if the mark is inactive and `mark-even-if-inactive' is nil."
+  (unless (or mark-even-if-inactive (region-active-p)) (signal 'mark-inactive '())))
+
+(define (region-beginning)
+  "Return the integer value of point or mark, whichever is smaller."
+  (simple--check-mark-active)
+  (simple--region-beginning))
+
+(define (region-end)
+  "Return the integer value of point or mark, whichever is larger."
+  (simple--check-mark-active)
+  (simple--region-end))
+
 (define-command (kill-region . args)
   "Kill the text between point and the mark, or between the two positions FROM and TO.
 The killed text is saved in the kill ring.

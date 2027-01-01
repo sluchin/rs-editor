@@ -15573,6 +15573,30 @@ msgid "Leave `rectangle-mark-mode' after a command used the rectangle."
 msgstr ""
 
 #: lisp/simple.scm
+msgctxt "variable:mark-even-if-inactive"
+msgid ""
+"Non-nil means you can use the mark even when inactive.\n"
+"When it is non-nil, deactivation of the mark turns off region highlighting, but commands that use\n"
+"the region behave as if the mark were still active.  When it is nil, they signal an error.\n"
+"Unlike Emacs, the function `mark' returns the mark even when this is nil."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:simple--check-mark-active"
+msgid "Signal an error if the mark is inactive and `mark-even-if-inactive' is nil."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:region-beginning"
+msgid "Return the integer value of point or mark, whichever is smaller."
+msgstr ""
+
+#: lisp/simple.scm
+msgctxt "function:region-end"
+msgid "Return the integer value of point or mark, whichever is larger."
+msgstr ""
+
+#: lisp/simple.scm
 msgctxt "function:kill-region"
 msgid ""
 "Kill the text between point and the mark, or between the two positions FROM and TO.\n"
@@ -24038,6 +24062,10 @@ msgid "Invalid regexp"
 msgstr ""
 
 #: scheme/src/error.rs
+msgid "The mark is not active now"
+msgstr ""
+
+#: scheme/src/error.rs
 msgid "No catch for tag"
 msgstr ""
 
@@ -28237,16 +28265,6 @@ msgid ""
 "mode is enabled.  Usually, such commands should use\n"
 "`use-region-p' instead of this function, because `use-region-p'\n"
 "also checks the value of `use-empty-active-region'."
-msgstr ""
-
-#: scheme/src/emacs_docs.rs
-msgctxt "function:region-beginning"
-msgid "Return the integer value of point or mark, whichever is smaller."
-msgstr ""
-
-#: scheme/src/emacs_docs.rs
-msgctxt "function:region-end"
-msgid "Return the integer value of point or mark, whichever is larger."
 msgstr ""
 
 #: scheme/src/emacs_docs.rs

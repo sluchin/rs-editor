@@ -61,6 +61,7 @@ const KINDS: &[(&str, &str, &[&str])] = &[
     ("invalid-function", "Invalid function", &["error"]),
     ("invalid-read-syntax", "Invalid read syntax", &["error"]),
     ("invalid-regexp", "Invalid regexp", &["error"]),
+    ("mark-inactive", "The mark is not active now", &["error"]),
     ("no-catch", "No catch for tag", &["error"]),
     ("scan-error", "Scan error", &["error"]),
     ("search-failed", "Search failed", &["error"]),
