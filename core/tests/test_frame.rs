@@ -74,6 +74,47 @@ fn test_frame_of_windows_and_buffers() {
 }
 
 #[test]
+fn test_rows_carry_the_faces_of_ranges_next_to_the_highlights() {
+    let mut editor = Editor::new();
+    let b = editor.current_buffer_mut();
+    b.load("abcd\nefgh\n");
+    b.add_highlight(Highlight {
+        regexp: "bc".to_string(),
+        face: "hi-yellow".to_string(),
+        group: 0,
+        fold: false,
+        js: false,
+    });
+    // 2 行にまたがる範囲と, 別の face
+    b.set_range_faces(vec![
+        (3, 7, "diff-added".to_string()),
+        (8, 9, "ediff-current".to_string()),
+    ]);
+    let window = FrameBuilder::new().build(&mut editor, "").windows.remove(0);
+    let named = |row: usize| -> Vec<(usize, usize, String)> {
+        let faces = &window.rows[row].faces;
+        faces
+            .iter()
+            .map(|(a, z, n)| (*a, *z, n.join(" ")))
+            .collect()
+    };
+    assert_eq!(
+        named(0),
+        [
+            (1, 3, "hi-yellow".to_string()),
+            (3, 4, "diff-added".to_string())
+        ]
+    );
+    assert_eq!(
+        named(1),
+        [
+            (0, 2, "diff-added".to_string()),
+            (3, 4, "ediff-current".to_string())
+        ]
+    );
+}
+
+#[test]
 fn test_rows_carry_the_faces_rectangle_and_line_marks() {
     let mut editor = Editor::new();
     let mut frames = FrameBuilder::new();

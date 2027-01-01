@@ -272,7 +272,7 @@ describe('App (描く内容)', () => {
     // 変更を当てる. 2 つのウィンドウ, 2 つのバッファ, dired, エコー領域
     sendFrame({
       windows: [
-        win({ width: 50, point: 3, rows: [row('x;; scratch')] }),
+        win({ width: 50, point: 3, rows: [row('x;; scratch')], position: '42%' }),
         win({ id: 2, left: 50, width: 50, buffer: 'd', rows: [row('  /tmp:')] }),
       ],
       selected: 2,
@@ -287,7 +287,9 @@ describe('App (描く内容)', () => {
       message: 'hello',
     })
     const lines = [...view.container.querySelectorAll('.mode-line')].map((e) => e.textContent)
-    expect(lines[0]).toContain('-:**- *scratch* [1/2]')
+    // 見えている所 (届かなければ `All`)
+    expect(lines[0]).toContain('-:**- *scratch* [1/2] 42%')
+    expect(lines[1]).toContain(' All ')
     expect(lines[1]).toContain('Dired')
     expect(lines[1]).toContain('%%')
     expect(view.container.querySelector('.window-left-of')).not.toBeNull()

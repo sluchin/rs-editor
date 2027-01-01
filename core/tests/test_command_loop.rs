@@ -92,6 +92,22 @@ fn test_printable() {
 }
 
 #[test]
+fn test_self_insert_runs_the_command_hooks_around_the_text() {
+    let commands = setup();
+    commands
+        .eval(
+            "(begin (define seen '())
+                    (add-hook 'pre-command-hook
+                              (lambda () (set! seen (cons (buffer-string) seen))))
+                    (add-hook 'post-command-hook
+                              (lambda () (set! seen (cons (buffer-string) seen)))))",
+        )
+        .unwrap();
+    commands.self_insert("日本");
+    assert_eq!(commands.eval("(reverse seen)").unwrap(), "(\"\" \"日本\")");
+}
+
+#[test]
 fn test_keys_commands_and_self_insert() {
     let mut commands = setup();
     assert!(commands.at_command_start());

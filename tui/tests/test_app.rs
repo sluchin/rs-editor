@@ -2007,6 +2007,8 @@ fn test_startup_options_and_the_init_file() {
     let fx = Fixture::new();
     fx.app.apply_startup(&rseditor_core::startup::Options {
         debug_init: true,
+        // テストする PC の site-start.scm を読まない
+        no_site_file: true,
         ..Default::default()
     });
     assert_eq!(fx.app.eval("init-file-debug").unwrap(), "#t");
@@ -2329,4 +2331,58 @@ fn test_info_follows_menu_entries() {
     fx.feed("m S e c o n d RET");
     fx.app.run();
     assert!(fx.app.eval(line).unwrap().contains("Node: Second"));
+}
+
+#[test]
+fn test_mode_line_marks_read_only_buffers() {
+    let mut fx = Fixture::new();
+    fx.press("a");
+    let shown = |fx: &Fixture, mark: &str| {
+        fx.app.draw();
+        fx.screen().iter().any(|line| line.contains(mark))
+    };
+    assert!(shown(&fx, "-:**-"));
+    fx.press("C-x C-q");
+    assert!(shown(&fx, "-:%*-"));
+    fx.app.eval("(set-buffer-modified-p #f)").unwrap();
+    assert!(shown(&fx, "-:%%-"));
+    fx.press("C-x C-q");
+    assert!(shown(&fx, "-:---"));
+}
+
+#[test]
+fn test_unhighlight_regexp_removes_the_latest_by_default() {
+    let mut fx = Fixture::new();
+    fx.feed("M-s h r a a RET M-s h r b b RET M-s h u RET");
+    fx.app.run();
+    assert_eq!(fx.app.eval("(highlighted-regexps)").unwrap(), "(\"aa\")");
+}
+
+#[test]
+fn test_tear_off_window_moves_the_window_to_a_new_frame() {
+    let mut fx = Fixture::new();
+    fx.app.eval("(get-buffer-create \"other\")").unwrap();
+    fx.press("C-x 2");
+    fx.app.eval("(switch-to-buffer \"other\")").unwrap();
+    fx.press("C-x w ^ f");
+    assert_eq!(fx.app.eval("(length frame--list)").unwrap(), "2");
+    assert_eq!(fx.app.eval("(length tab-bar--tabs)").unwrap(), "0");
+    assert_eq!(fx.app.eval("(length (window-list))").unwrap(), "1");
+    assert_eq!(fx.app.eval("(buffer-name)").unwrap(), "\"other\"");
+}
+
+#[test]
+fn test_saved_ibuffer_filters_load_without_an_init_file_unless_quick() {
+    let file = |no_init_file| {
+        let fx = Fixture::new();
+        fx.app.apply_startup(&rseditor_core::startup::Options {
+            no_init_file,
+            no_site_file: true,
+            ..Default::default()
+        });
+        fx.app.load_init(None);
+        fx.app.eval("(if ibuffer-save-file #t #f)").unwrap()
+    };
+    assert_eq!(file(false), "#t");
+    assert_eq!(file(true), "#f");
 }
