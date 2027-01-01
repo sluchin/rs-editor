@@ -489,6 +489,22 @@ fn test_modified_keys_of_terminals() {
         ("3;5~", "C-<delete>"),
         ("5~", "<prior>"),
         ("6~", "<next>"),
+        ("P", "<f1>"),
+        ("1;5Q", "C-<f2>"),
+        ("1;5R", "C-<f3>"),
+        ("1;2S", "S-<f4>"),
+        ("11~", "<f1>"),
+        ("12~", "<f2>"),
+        ("13~", "<f3>"),
+        ("14~", "<f4>"),
+        ("15;5~", "C-<f5>"),
+        ("17;5~", "C-<f6>"),
+        ("18;5~", "C-<f7>"),
+        ("19;5~", "C-<f8>"),
+        ("20;3~", "M-<f9>"),
+        ("21;5~", "C-<f10>"),
+        ("23;5~", "C-<f11>"),
+        ("24;5~", "C-<f12>"),
     ] {
         assert_eq!(
             decode_sequence(sequence).as_deref(),
@@ -496,7 +512,38 @@ fn test_modified_keys_of_terminals() {
             "{sequence}"
         );
     }
-    for unknown in ["", "Z", "99~", "1;0C"] {
+    for unknown in ["", "Z", "16~", "99~", "1;0C"] {
         assert_eq!(decode_sequence(unknown), None, "{unknown}");
+    }
+}
+
+#[test]
+fn test_keys_read_by_ncurses() {
+    use ncurses::{WchResult, KEY_F0, KEY_UP};
+    use rseditor_tui::ncurses_screen::describe;
+    for (code, key) in [
+        // RET は CR だけ. LF は C-j
+        (13, "RET"),
+        (10, "C-j"),
+        (0, "C-SPC"),
+        (8, "C-h"),
+        (9, "TAB"),
+        (27, "ESC"),
+        (127, "DEL"),
+        (0x3042, "あ"),
+    ] {
+        let read = describe(WchResult::Char(code));
+        assert_eq!(read.as_deref(), Some(key), "{code}");
+    }
+    for (code, key) in [
+        (KEY_UP, "<up>"),
+        (KEY_F0 + 1, "<f1>"),
+        (KEY_F0 + 29, "C-<f5>"),
+        (KEY_F0 + 63, "M-S-<f3>"),
+        // 使わないキーは, 空
+        (KEY_F0, ""),
+    ] {
+        let read = describe(WchResult::KeyCode(code));
+        assert_eq!(read.as_deref(), Some(key), "{code}");
     }
 }

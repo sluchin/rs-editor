@@ -806,6 +806,8 @@ It is `wide', `circle', `wave', `dots-block', `dots-round' or a list of strings.
 (define (agent-shell--setup directory)
   "Make the current buffer a shell for a session in DIRECTORY."
   (set-major-mode-name 'agent-shell-mode)
+  ;; モード行には, エージェントの名前を出す
+  (set-derived-mode 'agent-shell-mode (cadr (agent-shell--config-entry agent-shell--config)))
   (for-each (lambda (binding) (local-set-key (car binding) (cadr binding))) agent-shell--keys)
   (set-buffer-directory directory)
   (set! agent-shell--directory directory)

@@ -5,6 +5,7 @@
 pub mod commands;
 #[cfg(not(tarpaulin_include))]
 pub mod front;
+pub mod ime;
 pub mod logging;
 pub mod search;
 pub mod session;
@@ -108,6 +109,7 @@ pub fn run() {
         .manage(rs_pty::pty::PtyState::default())
         .manage(session_log::LogState::default())
         .manage(updater::PendingUpdate::default())
+        .manage(window_state::NormalState::default())
         .invoke_handler(tauri::generate_handler![
             logging::log_frontend_message,
             commands::editor_reply,
@@ -132,6 +134,7 @@ pub fn run() {
             terminal::stop_terminal_log,
             updater::download_update
         ])
+        .on_page_load(|webview, _| ime::show_preedit(webview))
         .setup(|app| {
             if let Some(window) = window_state::main_window(app) {
                 window_state::restore(&window);
@@ -139,10 +142,18 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            if let tauri::WindowEvent::CloseRequested { .. } = event {
-                if let Some(window) = window_state::main_window(window) {
-                    window_state::save(&window);
+            let Some(main) = window_state::main_window(window) else {
+                return;
+            };
+            let normal = window.state::<window_state::NormalState>();
+            match event {
+                tauri::WindowEvent::Resized(_) | tauri::WindowEvent::Moved(_)
+                    if window.label() == main.label() =>
+                {
+                    normal.note(&main, &window_state::env_var, std::time::Instant::now());
                 }
+                tauri::WindowEvent::CloseRequested { .. } => window_state::save(&main, &normal),
+                _ => {}
             }
         })
         .build(context)
@@ -158,7 +169,7 @@ pub fn run() {
             // macOS の Cmd+Q のように, ウィンドウを閉じる操作を経ずに終了する場合も保存する.
             if let tauri::RunEvent::ExitRequested { .. } = event {
                 if let Some(window) = window_state::main_window(app) {
-                    window_state::save(&window);
+                    window_state::save(&window, &app.state::<window_state::NormalState>());
                 }
             }
         });

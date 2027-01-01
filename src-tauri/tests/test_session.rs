@@ -353,6 +353,28 @@ fn test_read_key_names_and_quit() {
     assert_eq!(session.eval("(read-key \"Key: \")").unwrap_err(), "Quit");
     answer("C-g");
     assert_eq!(session.eval("(read-key \"Key: \" #t)").unwrap(), "\"C-g\"");
+    // まとめて届いた文字 (日本語の入力で確定した文字) は, 1 つずつ読む
+    let typed = |keys: &[&str]| {
+        let keys = keys.iter().map(|key| Value::String(key.to_string()));
+        front
+            .answers
+            .lock()
+            .unwrap()
+            .push_back(Value::List(keys.collect()))
+    };
+    typed(&["日", "本", "語"]);
+    assert_eq!(
+        session
+            .eval("(let* ((a (read-key)) (b (read-key)) (c (read-key))) (string-append a b c))")
+            .unwrap(),
+        "\"日本語\""
+    );
+    // 余った文字は, 次の入力には残さない
+    typed(&["は", "い"]);
+    assert_eq!(session.eval("(read-key)").unwrap(), "\"は\"");
+    key(&mut session, "C-f");
+    answer("x");
+    assert_eq!(session.eval("(read-key)").unwrap(), "\"x\"");
     // 画面に聞いたキーは, マクロに覚える
     key(&mut session, "C-x (");
     answer("SPC");

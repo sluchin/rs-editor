@@ -3,6 +3,7 @@
 //! 非公開の関数も検証するため, 結合テストではなく, `window_state` の子モジュール (`#[path]`) として組み込む.
 
 use rseditor::window_state::*;
+use std::time::{Duration, Instant};
 
 fn screen() -> Vec<Area> {
     vec![Area {
@@ -371,7 +372,13 @@ const WAYLAND: &[(&str, &str)] = &[("WAYLAND_DISPLAY", "wayland-0")];
 #[test]
 fn test_save_with_success() {
     let dir = tempfile::tempdir().unwrap();
-    save_with(&MockWindow::new(), Some(dir.path()), &fake_env(X11));
+    save_with(
+        &MockWindow::new(),
+        &NormalState::default(),
+        Some(dir.path()),
+        &fake_env(X11),
+        Instant::now(),
+    );
     // 物理ピクセルを拡大率で割って, 論理ピクセルで保存する.
     assert_eq!(
         load_window_state_from(Some(dir.path())),
@@ -386,7 +393,13 @@ fn test_save_with_wayland_keeps_previous_position() {
         Some(dir.path()),
         &state(800, 600, Some(10), Some(20), false),
     );
-    save_with(&MockWindow::new(), Some(dir.path()), &fake_env(WAYLAND));
+    save_with(
+        &MockWindow::new(),
+        &NormalState::default(),
+        Some(dir.path()),
+        &fake_env(WAYLAND),
+        Instant::now(),
+    );
     assert_eq!(
         load_window_state_from(Some(dir.path())),
         Some(state(1200, 800, Some(10), Some(20), false))
@@ -401,7 +414,13 @@ fn test_save_with_nothing_to_save_and_failure() {
         size: (10, 10),
         ..MockWindow::new()
     };
-    save_with(&tiny, Some(dir.path()), &fake_env(X11));
+    save_with(
+        &tiny,
+        &NormalState::default(),
+        Some(dir.path()),
+        &fake_env(X11),
+        Instant::now(),
+    );
     assert_eq!(load_window_state_from(Some(dir.path())), None);
 
     // ウィンドウの状態を取得できない場合も, 保存しない.
@@ -409,8 +428,129 @@ fn test_save_with_nothing_to_save_and_failure() {
         fail: true,
         ..MockWindow::new()
     };
-    save_with(&failing, Some(dir.path()), &fake_env(X11));
+    save_with(
+        &failing,
+        &NormalState::default(),
+        Some(dir.path()),
+        &fake_env(X11),
+        Instant::now(),
+    );
     assert_eq!(load_window_state_from(Some(dir.path())), None);
+}
+
+/// ウィンドウの変化 (大きさ, 位置, 最大化, 前からのミリ秒).
+type Step = ((u32, u32), (i32, i32), bool, u64);
+
+/// `steps` を順に記録した後に最大化して終了し, 保存された状態を返す.
+fn saved_after(
+    steps: &[Step],
+    vars: &'static [(&'static str, &'static str)],
+) -> Option<WindowState> {
+    let dir = tempfile::tempdir().unwrap();
+    store_window_state_to(
+        Some(dir.path()),
+        &state(900, 700, Some(10), Some(20), false),
+    );
+    let normal = NormalState::default();
+    let mut now = Instant::now();
+    let mut window = MockWindow::new();
+    for &(size, position, maximized, wait) in steps {
+        now += Duration::from_millis(wait);
+        window = MockWindow {
+            scale: 1.0,
+            size,
+            position,
+            maximized,
+            ..MockWindow::new()
+        };
+        normal.note(&window, &fake_env(vars), now);
+    }
+    window.maximized = true;
+    now += Duration::from_secs(5);
+    save_with(&window, &normal, Some(dir.path()), &fake_env(vars), now);
+    load_window_state_from(Some(dir.path()))
+}
+
+#[test]
+fn test_save_maximized_keeps_the_size_changed_in_this_session() {
+    let full = (1920, 1080);
+    let expected = Some(state(1000, 600, Some(50), Some(60), true));
+    // 最大化の印と一緒に届く
+    let steps = [
+        ((1000, 600), (50, 60), false, 0),
+        (full, (0, 0), true, 2000),
+    ];
+    assert_eq!(saved_after(&steps, X11), expected);
+    // 印が付く前に, 位置と大きさが別々に届く. 同じ状態が続けて届いても, 時刻は最初のもの
+    let steps = [
+        ((1000, 600), (50, 60), false, 0),
+        ((1000, 600), (50, 60), false, 1900),
+        ((1000, 600), (0, 0), false, 100),
+        (full, (0, 0), false, 10),
+        (full, (0, 0), true, 10),
+    ];
+    assert_eq!(saved_after(&steps, X11), expected);
+    // 印が付いたことが届かない
+    assert_eq!(saved_after(&steps[..4], X11), expected);
+}
+
+#[test]
+fn test_before_maximized_uses_the_latest_settled_state() {
+    let normal = NormalState::default();
+    let now = Instant::now();
+    normal.note(&MockWindow::new(), &fake_env(X11), now);
+    // 最大化してから何も届いていなくても, 落ち着いていれば使う
+    assert_eq!(normal.before_maximized((1920, 1080), now), None);
+    assert_eq!(
+        normal.before_maximized((1920, 1080), now + SETTLE_TIME),
+        Some(state(1200, 800, Some(100), Some(200), false))
+    );
+    assert_eq!(
+        normal.before_maximized((1200, 800), now + SETTLE_TIME),
+        None
+    );
+}
+
+#[test]
+fn test_save_maximized_without_a_settled_size() {
+    // 起動してすぐに最大化したら, 保存されていた状態を残す
+    let steps = [
+        ((1000, 600), (50, 60), false, 0),
+        ((1920, 1080), (0, 0), true, 10),
+    ];
+    assert_eq!(
+        saved_after(&steps, X11),
+        Some(state(900, 700, Some(10), Some(20), true))
+    );
+    // 位置を扱えない環境では, 位置だけは保存されていたもの
+    let steps = [
+        ((1000, 600), (0, 0), false, 0),
+        ((1920, 1080), (0, 0), true, 2000),
+    ];
+    assert_eq!(
+        saved_after(&steps, WAYLAND),
+        Some(state(1000, 600, Some(10), Some(20), true))
+    );
+}
+
+#[test]
+fn test_note_ignores_unusable_windows() {
+    let normal = NormalState::default();
+    let now = Instant::now();
+    let tiny = MockWindow {
+        size: (10, 10),
+        ..MockWindow::new()
+    };
+    normal.note(&tiny, &fake_env(X11), now);
+    let failing = MockWindow {
+        fail: true,
+        ..MockWindow::new()
+    };
+    normal.note(&failing, &fake_env(X11), now);
+    assert_eq!(
+        normal.before_maximized((1920, 1080), now + SETTLE_TIME),
+        None
+    );
 }
 
 #[test]

@@ -132,54 +132,6 @@ impl NcursesScreen {
     pub fn stop() {
         endwin();
     }
-
-    /// 1 つのキーを, Emacs の書き方にします.
-    fn describe(code: WchResult) -> Option<String> {
-        if let WchResult::KeyCode(code) = code {
-            // ファンクションキー. 修飾キーは, 12 ごとに番号が進む (xterm の terminfo)
-            // (`KEY_F` は 16 以上を受けると落ちるので, 番号を差で求める)
-            if let Some(n) = (1..=63).find(|&n| code == KEY_F0 + n) {
-                let modifiers = ["", "S-", "C-", "C-S-", "M-", "M-S-"];
-                let index = (n - 1) as usize;
-                return Some(format!("{}<f{}>", modifiers[index / 12], index % 12 + 1));
-            }
-        }
-        match code {
-            WchResult::KeyCode(code) => Some(
-                match code {
-                    KEY_UP => "<up>",
-                    KEY_DOWN => "<down>",
-                    KEY_LEFT => "<left>",
-                    KEY_RIGHT => "<right>",
-                    KEY_HOME => "<home>",
-                    KEY_END => "<end>",
-                    KEY_NPAGE => "<next>",
-                    KEY_PPAGE => "<prior>",
-                    KEY_DC => "<delete>",
-                    KEY_BACKSPACE => "DEL",
-                    KEY_ENTER => "RET",
-                    _ => return Some(String::new()),
-                }
-                .to_string(),
-            ),
-            WchResult::Char(code) => Some(match code {
-                0 => "C-SPC".to_string(),
-                9 => "TAB".to_string(),
-                13 => "RET".to_string(),
-                27 => "ESC".to_string(),
-                32 => "SPC".to_string(),
-                127 => "DEL".to_string(),
-                // Emacs の端末と同じく, `^H` は `C-h` (ヘルプ)
-                8 => "C-h".to_string(),
-                1..=26 => format!("C-{}", (code as u8 + 96) as char),
-                28 => "C-\\".to_string(),
-                29 => "C-]".to_string(),
-                30 => "C-^".to_string(),
-                31 => "C-_".to_string(),
-                _ => char::from_u32(code)?.to_string(),
-            }),
-        }
-    }
 }
 
 impl Screen for NcursesScreen {
@@ -299,7 +251,7 @@ impl Screen for NcursesScreen {
     fn read_key(&mut self) -> Option<String> {
         loop {
             let code = get_wch()?;
-            let key = Self::describe(code)?;
+            let key = describe(code)?;
             if key.is_empty() {
                 continue;
             }
@@ -327,7 +279,7 @@ impl Screen for NcursesScreen {
                         None => continue,
                     }
                 }
-                return match next.and_then(Self::describe) {
+                return match next.and_then(describe) {
                     // Meta と Control を重ねたキーは, Emacs の書き方 (`C-M-x`) にする
                     Some(next) if !next.is_empty() => Some(match next.strip_prefix("C-") {
                         Some(rest) => format!("C-M-{rest}"),
@@ -338,6 +290,62 @@ impl Screen for NcursesScreen {
             }
             return Some(key);
         }
+    }
+}
+
+/// 1 つのキーを, Emacs の書き方にします.
+///
+/// # Arguments
+///
+/// * `code` - ncurses が読んだキー.
+///
+/// # Returns
+///
+/// キー. 使わないキーなら空の文字列, 文字でない番号なら `None`.
+pub fn describe(code: WchResult) -> Option<String> {
+    if let WchResult::KeyCode(code) = code {
+        // ファンクションキー. 修飾キーは, 12 ごとに番号が進む (xterm の terminfo)
+        // (`KEY_F` は 16 以上を受けると落ちるので, 番号を差で求める)
+        if let Some(n) = (1..=63).find(|&n| code == KEY_F0 + n) {
+            let modifiers = ["", "S-", "C-", "C-S-", "M-", "M-S-"];
+            let index = (n - 1) as usize;
+            return Some(format!("{}<f{}>", modifiers[index / 12], index % 12 + 1));
+        }
+    }
+    match code {
+        WchResult::KeyCode(code) => Some(
+            match code {
+                KEY_UP => "<up>",
+                KEY_DOWN => "<down>",
+                KEY_LEFT => "<left>",
+                KEY_RIGHT => "<right>",
+                KEY_HOME => "<home>",
+                KEY_END => "<end>",
+                KEY_NPAGE => "<next>",
+                KEY_PPAGE => "<prior>",
+                KEY_DC => "<delete>",
+                KEY_BACKSPACE => "DEL",
+                KEY_ENTER => "RET",
+                _ => return Some(String::new()),
+            }
+            .to_string(),
+        ),
+        WchResult::Char(code) => Some(match code {
+            0 => "C-SPC".to_string(),
+            9 => "TAB".to_string(),
+            13 => "RET".to_string(),
+            27 => "ESC".to_string(),
+            32 => "SPC".to_string(),
+            127 => "DEL".to_string(),
+            // Emacs の端末と同じく, `^H` は `C-h` (ヘルプ)
+            8 => "C-h".to_string(),
+            1..=26 => format!("C-{}", (code as u8 + 96) as char),
+            28 => "C-\\".to_string(),
+            29 => "C-]".to_string(),
+            30 => "C-^".to_string(),
+            31 => "C-_".to_string(),
+            _ => char::from_u32(code)?.to_string(),
+        }),
     }
 }
 
@@ -363,6 +371,18 @@ pub fn decode_sequence(sequence: &str) -> Option<String> {
         ('~', Some(3)) => "delete",
         ('~', Some(5)) => "prior",
         ('~', Some(6)) => "next",
+        ('P', _) | ('~', Some(11)) => "f1",
+        ('Q', _) | ('~', Some(12)) => "f2",
+        ('R', _) | ('~', Some(13)) => "f3",
+        ('S', _) | ('~', Some(14)) => "f4",
+        ('~', Some(15)) => "f5",
+        ('~', Some(17)) => "f6",
+        ('~', Some(18)) => "f7",
+        ('~', Some(19)) => "f8",
+        ('~', Some(20)) => "f9",
+        ('~', Some(21)) => "f10",
+        ('~', Some(23)) => "f11",
+        ('~', Some(24)) => "f12",
         _ => return None,
     };
     let prefix: String = [(4, "C-"), (2, "M-"), (1, "S-")]

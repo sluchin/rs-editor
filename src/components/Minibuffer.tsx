@@ -71,8 +71,8 @@ interface MinibufferProps {
   onSubmit: (value: string) => void
   /** C-g (`abort-minibuffers`), C-] (`abort-recursive-edit`) か Escape でやめたときに呼びます. */
   onCancel: () => void
-  /** 問いに答えたキー (Emacs の書き方. `y`, `SPC`, `C-g` など). */
-  onQueryKey: (key: string) => void
+  /** 問いに答えたキー (Emacs の書き方. `y`, `SPC`, `C-g` など). 変換して確定した文字は, 1 文字ずつの列にする. */
+  onQueryKey: (key: string | string[]) => void
   /** 補完の候補の一覧が変わったときに呼びます (`*Completions*` のウィンドウに出す. 空なら閉じる. `selected` は選んでいる候補の位置). */
   onCompletions: (items: string[], selected: number | null) => void
   /** `*Completions*` のウィンドウで押された候補 (同じ候補をもう一度押したと分かるよう, 番号 `n` を付ける). */
@@ -108,6 +108,8 @@ export default function Minibuffer({
   picked,
 }: MinibufferProps) {
   const inputRef = useRef<HTMLInputElement>(null)
+  // 問いの欄で, 日本語などの変換中か
+  const composing = useRef(false)
   // Tab で補完したときの, 候補の一覧 (`[No match]` のときは null). 別の入力 (プロンプト) に移ったら, 出さない
   const inputKey = `${state.mode}:${state.mode === 'input' ? state.prompt : ''}`
   const [completion, setCompletion] = useState<{
@@ -192,15 +194,38 @@ export default function Minibuffer({
       e.preventDefault()
       onQueryKey(key)
     }
+    /**
+     * キーで送らなかった文字 (日本語の入力で確定した文字など) で答えます. 欄は空に戻します.
+     *
+     * @param field - 問いの欄.
+     * @param text - 文字.
+     */
+    const answerText = (field: HTMLInputElement, text: string) => {
+      field.value = ''
+      if (text) onQueryKey([...text].map((c) => (c === ' ' ? 'SPC' : c)))
+    }
     return (
       <div className="minibuffer">
         <span className="minibuffer-prompt">{state.prompt}</span>
         <input
           ref={inputRef}
-          className="minibuffer-input"
-          value=""
-          readOnly
+          className="minibuffer-input minibuffer-query"
+          autoComplete="off"
+          spellCheck={false}
           onKeyDown={handleQueryKey}
+          onCompositionStart={() => {
+            composing.current = true
+          }}
+          onCompositionEnd={(e) => {
+            composing.current = false
+            answerText(e.currentTarget, e.data || e.currentTarget.value)
+          }}
+          onInput={(e) => {
+            // 変換中は, 確定したときに答える
+            if ((e.nativeEvent as InputEvent).isComposing || composing.current) return
+            answerText(e.currentTarget, e.currentTarget.value)
+          }}
+          onPaste={(e) => e.preventDefault()}
         />
       </div>
     )

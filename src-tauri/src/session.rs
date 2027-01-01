@@ -211,6 +211,8 @@ struct State {
     macro_keys: VecDeque<String>,
     /// 失敗するまで繰り返すマクロのキー.
     macro_loop: Vec<String>,
+    /// 1 つのキーの問いに, まとめて届いた文字の残り (日本語の入力で確定した文字など). 今の入力の間だけ使う.
+    typed_ahead: VecDeque<String>,
     /// 今のキーが, キーボードマクロから来たものか.
     executing_macro: bool,
     /// マクロを止めているか (`C-u C-x q` の再帰編集. キーは画面から読み, マクロに覚えない).
@@ -436,6 +438,16 @@ fn click(
 }
 
 impl<F: Front> SessionUi<F> {
+    /// 1 つのキーの問いの答えから, 初めのキーを取り出します. 文字が続けて届いていれば, 残りを次の問いのために覚えます.
+    fn first_key(&self, answer: Value) -> String {
+        let Value::List(keys) = answer else {
+            return text(&[answer], 0);
+        };
+        let mut state = self.state();
+        state.typed_ahead = (0..keys.len()).map(|i| text(&keys, i)).collect();
+        state.typed_ahead.pop_front().unwrap_or_default()
+    }
+
     /// 答えを待つ間に届いた入力 (タブやウィンドウを押した) を処理して, 描きます.
     fn handle_waiting(&self, eval: &dyn Fn(&str) -> Result<String, Error>) {
         let inputs = self.front.take_waiting_inputs();
@@ -513,8 +525,14 @@ impl<F: Front> Host for SessionUi<F> {
                 let key = match from_macro {
                     Some(key) => key,
                     None => {
-                        self.send_frame();
-                        let key = text(&[self.front.request(op, args)?], 0);
+                        let ahead = self.state().typed_ahead.pop_front();
+                        let key = match ahead {
+                            Some(key) => key,
+                            None => {
+                                self.send_frame();
+                                self.first_key(self.front.request(op, args)?)
+                            }
+                        };
                         self.note_key(&key);
                         if !self.state().macro_suspended {
                             self.editor.lock_recover().kbd_macro.record(&key);
@@ -827,6 +845,8 @@ impl<F: Front> Session<F> {
 
     /// 入力を 1 つ処理して描く内容を送ります.
     pub fn handle(&mut self, input: Input) {
+        // 前の問いに余った文字は, 次の入力に残さない
+        self.host().ui().state().typed_ahead.clear();
         // 押した所へ動くのと, メニューのコマンドも, 新しい入力
         let typed = matches!(input, Input::Text { .. });
         let pointed = matches!(input, Input::Click { .. } | Input::Command { .. });

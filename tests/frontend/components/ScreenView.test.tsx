@@ -283,7 +283,13 @@ describe('ScreenView', () => {
     fireEvent.compositionStart(field)
     expect(field.className).toContain('sv-composing')
     field.value = 'にほ'
+    // 入力欄は, 変換中の文字の幅にする (窓の右端まで. 測れない jsdom では 16px)
+    Object.defineProperty(field, 'scrollWidth', { value: 12, configurable: true })
     fireEvent.input(field)
+    expect(field.style.width).toBe('12px')
+    Object.defineProperty(field, 'scrollWidth', { value: 500, configurable: true })
+    fireEvent.input(field)
+    expect(field.style.width).toBe('16px')
     expect(onInput).toHaveBeenCalledTimes(1)
     fireEvent.compositionEnd(field, { data: '' })
     expect(onInput).toHaveBeenLastCalledWith({ kind: 'text', text: 'にほ' })

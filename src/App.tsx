@@ -70,7 +70,7 @@ interface Question {
   /** 核が渡した履歴の中身 (Lisp の変数. 名前の履歴の代わりに使い, 加えない). */
   items?: readonly string[]
   /** 答える. */
-  resolve: (value: string) => void
+  resolve: (value: string | string[]) => void
   /** やめる. */
   reject: (error: Error) => void
 }
@@ -213,7 +213,7 @@ function App() {
     state: Question['state'],
     history: string,
     items?: readonly string[],
-  ): Promise<string> =>
+  ): Promise<string | string[]> =>
     new Promise((resolve, reject) => {
       // 結果を見せる問いは, 始めの入力も知らせる
       if (state.mode === 'input' && state.preview) {
@@ -484,9 +484,9 @@ function App() {
   /**
    * 1 つのキーの問いに答えます.
    *
-   * @param key - キー (Emacs の書き方).
+   * @param key - キー (Emacs の書き方). 続けて入った文字なら, その列 (核が 1 つずつ読む).
    */
-  const handleQueryKey = (key: string) => {
+  const handleQueryKey = (key: string | string[]) => {
     closeQuestion()
     ;(question as Question).resolve(key)
   }

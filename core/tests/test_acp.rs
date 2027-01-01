@@ -1538,6 +1538,18 @@ fn test_several_shells_and_agents() {
     let second = name(&commands);
     assert!(second.starts_with("Gemini @ "), "{second}");
     assert_eq!(text(&commands), "Gemini> ");
+    // モード行には, シェルごとにエージェントの名前が出る
+    assert_eq!(
+        eval(&mut commands, "(list (major-mode-name) (mode-name))"),
+        "(agent-shell-mode \"Gemini\")"
+    );
+    assert_eq!(
+        eval(
+            &mut commands,
+            &format!("(with-current-buffer \"{first}\" (mode-name))")
+        ),
+        "\"Claude\""
+    );
     tick_until_eval(&mut commands, "agent-shell--ready");
     // そのシェルの中では, そのシェルを使う
     eval(&mut commands, "(agent-shell)");

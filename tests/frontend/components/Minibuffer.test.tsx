@@ -133,6 +133,27 @@ describe('Minibuffer Component (問い)', () => {
     fireEvent.keyDown(input, { key: 'a', keyCode: 229 })
     expect(onQueryKey).toHaveBeenCalledTimes(7)
     expect(onCancel).not.toHaveBeenCalled()
+    // 変換中は知らせず, 確定したら, 1 文字ずつの列で知らせる (文字が届かなければ, 欄の中身)
+    fireEvent.compositionStart(input)
+    input.value = 'にほん'
+    fireEvent.input(input)
+    expect(onQueryKey).toHaveBeenCalledTimes(7)
+    fireEvent.compositionEnd(input, { data: '日 本' })
+    expect(onQueryKey).toHaveBeenLastCalledWith(['日', 'SPC', '本'])
+    expect(input.value).toBe('')
+    fireEvent.compositionStart(input)
+    input.value = 'に'
+    fireEvent.compositionEnd(input, { data: '' })
+    expect(onQueryKey).toHaveBeenLastCalledWith(['に'])
+    // 取り消した変換は, 知らせない
+    fireEvent.compositionStart(input)
+    fireEvent.compositionEnd(input, { data: '' })
+    expect(onQueryKey).toHaveBeenCalledTimes(9)
+    // 変換を経ずに入った文字. 貼り付けは受けない
+    input.value = 'é'
+    fireEvent.input(input)
+    expect(onQueryKey).toHaveBeenLastCalledWith(['é'])
+    expect(fireEvent.paste(input)).toBe(false)
   })
 })
 

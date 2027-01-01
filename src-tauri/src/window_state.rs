@@ -8,6 +8,8 @@
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 use tauri::{Manager, WebviewWindow};
 
 /// ウィンドウの状態を保存するファイルの名前.
@@ -22,6 +24,9 @@ pub const DEFAULT_SIZE: (u32, u32) = (800, 600);
 /// ウィンドウの左上が, 画面の端からこれだけ内側にあれば, 画面の中にあるとみなす (物理ピクセル).
 /// 画面の端ぎりぎりでは, タイトルバーを掴めないため.
 pub const VISIBLE_MARGIN: i32 = 50;
+/// 大きさと位置がこの時間変わらなければ, ユーザーが決めた通常の状態とみなす. 最大化の途中では, 最大化の印が
+/// 付く前に, 位置や大きさだけが変わった知らせが続けて届くことがあるため.
+pub const SETTLE_TIME: Duration = Duration::from_millis(500);
 
 /// ウィンドウの状態 (終了時に保存して起動時に復元する).
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
@@ -575,6 +580,100 @@ impl WindowOps for WebviewWindow {
     }
 }
 
+/// 内側の大きさを, 論理ピクセルで返します.
+///
+/// # Arguments
+///
+/// * `window` - ウィンドウ.
+///
+/// # Returns
+///
+/// (幅, 高さ). 取得に失敗した場合はエラー文字列を含む [`Err`].
+fn logical_size(window: &dyn WindowOps) -> Result<(u32, u32), String> {
+    let scale = window.scale_factor()?;
+    let (width, height) = window.inner_size()?;
+    Ok((
+        (f64::from(width) / scale).round() as u32,
+        (f64::from(height) / scale).round() as u32,
+    ))
+}
+
+/// 起動してからの, 最大化していないときのウィンドウの状態. 最大化したまま終了するときに保存する.
+#[derive(Default)]
+pub struct NormalState(Mutex<Tracker>);
+
+/// [`NormalState`] の中身.
+#[derive(Default)]
+struct Tracker {
+    /// 落ち着いた状態.
+    settled: Option<WindowState>,
+    /// 最後に届いた状態と, それになった時刻. [`SETTLE_TIME`] が過ぎるまでは, 最大化の途中かもしれない.
+    latest: Option<(WindowState, Instant)>,
+}
+
+impl NormalState {
+    /// ウィンドウの大きさか位置が変わったことを記録します.
+    ///
+    /// 取得に失敗した項目があれば, 警告をログに出して何も記録しません.
+    ///
+    /// # Arguments
+    ///
+    /// * `window` - 変わったウィンドウ.
+    /// * `env` - 環境変数を読む関数.
+    /// * `now` - 今の時刻.
+    pub fn note(&self, window: &dyn WindowOps, env: &dyn Fn(&str) -> Option<String>, now: Instant) {
+        let current = match capture_window(window, None, position_supported_by(env)) {
+            Ok(Some(state)) => state,
+            Ok(None) => return,
+            Err(e) => {
+                log::warn!("Failed to get the window state: {}", e);
+                return;
+            }
+        };
+        let mut tracker = self.0.lock().unwrap();
+        if matches!(&tracker.latest, Some((state, _)) if *state == current) {
+            return;
+        }
+        if let Some((state, since)) = tracker.latest.take() {
+            if now.duration_since(since) >= SETTLE_TIME {
+                tracker.settled = Some(state);
+            }
+        }
+        if !current.maximized {
+            tracker.latest = Some((current, now));
+        }
+    }
+
+    /// 最大化する前の状態を返します.
+    ///
+    /// # Arguments
+    ///
+    /// * `maximized_size` - 最大化している今の内側の大きさ (論理ピクセル). 最後に届いた状態がこの大きさなら,
+    ///   最大化の途中のものなので使わない.
+    /// * `now` - 今の時刻.
+    ///
+    /// # Returns
+    ///
+    /// 最大化する前の状態. 分からない場合は `None`.
+    pub fn before_maximized(
+        &self,
+        maximized_size: (u32, u32),
+        now: Instant,
+    ) -> Option<WindowState> {
+        let tracker = self.0.lock().unwrap();
+        tracker
+            .latest
+            .as_ref()
+            .filter(|(state, since)| {
+                (state.width, state.height) != maximized_size
+                    && now.duration_since(*since) >= SETTLE_TIME
+            })
+            .map(|(state, _)| state)
+            .or(tracker.settled.as_ref())
+            .cloned()
+    }
+}
+
 /// ウィンドウの今の状態から, 保存する状態を決めます.
 ///
 /// # Arguments
@@ -592,12 +691,7 @@ pub fn capture_window(
     previous: Option<&WindowState>,
     position_supported: bool,
 ) -> Result<Option<WindowState>, String> {
-    let scale = window.scale_factor()?;
-    let (width, height) = window.inner_size()?;
-    let size = (
-        (f64::from(width) / scale).round() as u32,
-        (f64::from(height) / scale).round() as u32,
-    );
+    let size = logical_size(window)?;
     let position = window.outer_position()?;
     // Wayland のままでは, 位置は常に 0,0 で意味が無いので保存しない.
     let position = position_supported.then_some(position);
@@ -612,19 +706,34 @@ pub fn capture_window(
 
 /// ウィンドウの今の状態を, 設定ディレクトリの設定ファイルに保存します.
 ///
-/// 取得に失敗した項目があれば, 警告をログに出して何も保存しません.
+/// 最大化しているときは, `normal` の状態を通常の大きさと位置として保存します. 取得に失敗した項目があれば,
+/// 警告をログに出して何も保存しません.
 ///
 /// # Arguments
 ///
 /// * `window` - 保存するウィンドウ.
+/// * `normal` - 起動してからの, 最大化していないときの状態.
 /// * `config_dir` - OS の設定ディレクトリ. 取得できなかった場合は `None`.
 /// * `env` - 環境変数を読む関数.
+/// * `now` - 今の時刻.
 pub fn save_with(
     window: &dyn WindowOps,
+    normal: &NormalState,
     config_dir: Option<&Path>,
     env: &dyn Fn(&str) -> Option<String>,
+    now: Instant,
 ) {
-    let previous = load_window_state_from(config_dir);
+    let mut previous = load_window_state_from(config_dir);
+    if let (Ok(true), Ok(size)) = (window.is_maximized(), logical_size(window)) {
+        if let Some(state) = normal.before_maximized(size, now) {
+            // 位置を扱えない環境では, 以前の位置を残す
+            previous = Some(WindowState {
+                x: state.x.or(previous.as_ref().and_then(|p| p.x)),
+                y: state.y.or(previous.as_ref().and_then(|p| p.y)),
+                ..state
+            });
+        }
+    }
     match capture_window(window, previous.as_ref(), position_supported_by(env)) {
         Ok(Some(state)) => store_window_state_to(config_dir, &state),
         Ok(None) => log::info!("No window state to save"),
@@ -674,10 +783,17 @@ pub fn restore_with(
 /// # Arguments
 ///
 /// * `window` - 保存するウィンドウ.
+/// * `normal` - 起動してからの, 最大化していないときの状態.
 // 実際のユーザーの設定ディレクトリへ書くため, カバレッジの対象外にする (処理は save_with で検証する).
 #[cfg(not(tarpaulin_include))]
-pub fn save(window: &WebviewWindow) {
-    save_with(window, dirs::config_dir().as_deref(), &env_var);
+pub fn save(window: &WebviewWindow, normal: &NormalState) {
+    save_with(
+        window,
+        normal,
+        dirs::config_dir().as_deref(),
+        &env_var,
+        Instant::now(),
+    );
 }
 
 /// ユーザーの設定ファイルに保存されているウィンドウの状態を復元します (起動時に呼ぶ).

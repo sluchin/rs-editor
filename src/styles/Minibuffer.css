@@ -36,6 +36,11 @@
   margin: 0;
 }
 
+/* 1 つのキーの問い. 変換中の文字だけを見せる */
+.minibuffer-query {
+  caret-color: transparent;
+}
+
 .minibuffer-note {
   color: #666666;
   white-space: pre;

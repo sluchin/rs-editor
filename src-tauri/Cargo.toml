@@ -29,6 +29,8 @@ rseditor-tui = { path = "../tui" }
 # クリップボードの読み取り (WebView は, キーの操作から遅れた読み取りを拒む)
 [target.'cfg(target_os = "linux")'.dependencies]
 gtk = "0.19"
+# 日本語などの変換中の文字を, 入力欄の中に出す (ime.rs). tauri が使う版に合わせる
+webkit2gtk = "3"
 
 [features]
 default = ["custom-protocol"]

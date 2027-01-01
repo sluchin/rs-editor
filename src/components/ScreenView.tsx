@@ -144,6 +144,8 @@ export default function ScreenView({
   const composing = useRef(false)
   // 変換中か (変換中の文字は, 入力欄の中に WebView が描く. 変換中は, 入力欄の背景で, 後ろの文字を隠す)
   const [composingNow, setComposingNow] = useState(false)
+  // カーソルから窓の右端までの幅 (入力欄の幅の上限)
+  const room = useRef(16)
   // ドラッグを始めた所 (行の番号と, 文字の位置)
   const anchor = useRef<[number, number] | null>(null)
   // ドラッグで, 最後に送った所 (同じ所は送り直さない) と, 動かしたか (押した所で離したときだけ, リンクをたどる)
@@ -179,7 +181,9 @@ export default function ScreenView({
       field.style.left = `${place.left - base.left}px`
       field.style.top = `${place.top - base.top}px`
       // カーソルから右端まで (変換中の文字が, 入力欄の中に収まるように)
-      field.style.width = `${Math.max(16, base.right - place.left - 8)}px`
+      room.current = Math.max(16, base.right - place.left - 8)
+      // 変換中の幅は, 文字に合わせてある
+      if (!composing.current) field.style.width = `${room.current}px`
     }
     // ツリー, ターミナル, ダイアログにフォーカスがあるときは, 取り返さない
     const elsewhere = document.activeElement?.closest(OWN_FOCUS)
@@ -388,10 +392,14 @@ export default function ScreenView({
           if (text) onInput({ kind: 'text', text })
         }}
         onInput={(event) => {
-          // 変換中は, 確定したときに送る
-          if ((event.nativeEvent as InputEvent).isComposing || composing.current) return
-          // 変換を経ずに入った文字 (キーで送らなかったもの)
           const field = event.target as HTMLTextAreaElement
+          // 変換中は, 確定したときに送る. 後ろの文字は, 変換中の文字の幅だけ隠す
+          if ((event.nativeEvent as InputEvent).isComposing || composing.current) {
+            field.style.width = '0'
+            field.style.width = `${Math.min(field.scrollWidth, room.current)}px`
+            return
+          }
+          // 変換を経ずに入った文字 (キーで送らなかったもの)
           if (field.value) onInput({ kind: 'text', text: field.value })
           field.value = ''
         }}
