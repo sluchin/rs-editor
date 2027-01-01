@@ -634,20 +634,19 @@ Emacs と同じく、組み込み (C に当たる Rust と、画面の TypeScrip
 ## Phase 18: ヘルプ (docstring と C-h f) と、ヘルプの多言語化
 
 Emacs の `C-h f` は、関数の前の `;;` のコメントでなく、docstring (引数の後の文字列) を出す。rs-editor も同じにする。
-今は、`define` と `define-command` の docstring を覚えておらず、`lisp/*.scm` の説明は、全て `;;` のコメントで書いている。
+`lisp/*.scm` の手続きも、Rust の組み込みの手続きも、docstring を持つ。
 
 - [x] `define`、`define-command` の docstring (引数の後の文字列。本体が文字列だけなら、docstring でなく値) を覚える。
       `(documentation 'name)` と、変数の docstring (Emacs の `defvar` の 3 つ目。 `documentation-property`) も。
 - [x] `define-syntax` (`syntax-rules`) と、その docstring (`(define-syntax 名前 (syntax-rules ...) "説明")`。`scheme/src/macros.rs`)。
 - [x] 組み込みの関数 (Rust) の docstring を、1 か所に書く。Emacs と違って使えない省略できる引数がある手続きは、`builtin_docs.rs` に受け付ける引数を書いた (Emacs の C の `doc: /* ... */` と DOC ファイルに当たる)。
       画面のコマンド (TypeScript) は、核に移した (`docs/core_migration.md`) ので、コマンドは全て Lisp の docstring を持つ。
-      残るのは、Rust の組み込みの手続き (`car`、`insert`、`forward-char` など)。`C-h f` で調べると、`Not documented.` と出る。
-      次の順で直す。
+      Rust の組み込みの手続き (`car`、`insert`、`forward-char` など) も、全て docstring を持つ。作りは、次のとおり。
   1. 組み込みの手続きの docstring (英語) を、1 つの表 `scheme/src/builtin_docs.rs` (名前 → 文) に置く。
      Emacs にある関数は、Emacs の docstring を `emacs -Q --batch` で書き出して作る (`tools/emacs-commands/` に足す)。rs-editor で動きが違うものは、違いを 1 行足す。
-  2. Lisp の `documentation` が、Lisp の docstring が無ければ、表の文を返す。`lisp/help-fns.scm` の `Not documented.` は、本当に docstring の無いものだけになる。
+  2. Lisp の `documentation` が、Lisp の docstring が無ければ、表の文を返す。`lisp/help-fns.scm` の `Not documented.` は、docstring の無いものだけに出る。
   3. `tools/po/update.py` が表も集め (`msgctxt` は `function:名前`)、`po/ja.po` に訳を足す。表の文も、Lisp の docstring と同じく `help-language` の訳で出る。
-  4. テスト: 組み込みの名前 (登録表 `registry()` の全ての名前) が全て表にあること (`core/tests/`)。無い名前を足すと失敗する。
+  4. テスト: 組み込みの名前 (登録表 `registry()` の全ての名前) が全て表にあること (`core/tests/test_builtin_docs.rs`)。無い名前を足すと失敗する。
 - [x] `C-h f` (describe-function. `lisp/help-fns.scm`): `*Help*` を、ほかのウィンドウに出す。定義したファイル (`symbol-file`)、割り当てたキー (`where-is-internal`),
       引数の形 (`help-function-arglist`。`(find-file &rest ARGS)`), docstring (無ければ `Not documented.`)。
       候補は、Lisp と Rust の関数 (`mapatoms`、`fboundp`)。
