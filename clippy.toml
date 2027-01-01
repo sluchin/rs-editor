@@ -1,0 +1,22 @@
+# ncurses の, 長さを確かめずに読む関数と, 書式をそのまま渡す関数 (RUSTSEC-2019-0006, RUSTSEC-2025-0108).
+# deny.toml で知らせを止めているので, 使ったら clippy で止める
+disallowed-methods = [
+  { path = "ncurses::getnstr", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::getstr", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::innstr", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::mvgetnstr", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::mvgetstr", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::mvinnstr", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::mvprintw", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::mvwgetnstr", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::mvwgetstr", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::mvwinnstr", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::mvwinstr", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::mvwprintw", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::printw", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::wgetnstr", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::wgetstr", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::winnstr", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::winstr", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+  { path = "ncurses::wprintw", reason = "RUSTSEC-2019-0006, RUSTSEC-2025-0108" },
+]

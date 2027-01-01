@@ -1,0 +1,51 @@
+# 依存するクレートの検査 (`cargo deny check`). CI の deny のジョブで, 脆弱性, ライセンス, 取得元を調べる.
+
+[graph]
+# 配るパッケージの OS
+targets = [
+  "x86_64-unknown-linux-gnu",
+  "x86_64-pc-windows-msvc",
+  "x86_64-apple-darwin",
+  "aarch64-apple-darwin",
+]
+
+[advisories]
+# 保守されていないだけの知らせは, 直接使うクレートだけを調べる (Tauri が使う gtk3 などは, こちらでは替えられない)
+unmaintained = "workspace"
+ignore = [
+  # ncurses は保守が終わり, 直した版は無い. 危ない関数 (printw, getstr, instr の仲間) は使っていない
+  # (使うと, clippy の disallowed-methods が止める)
+  "RUSTSEC-2019-0006",
+  "RUSTSEC-2025-0108",
+  # chrono は保守が終わったが, 欠陥は知られていない. 別のクレートに替えるまで
+  "RUSTSEC-2026-0543",
+]
+
+[licenses]
+# rs-editor は GPL-3.0. GPL-3.0 と一緒に配れるものだけを許す
+allow = [
+  "0BSD",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-3-Clause",
+  "CC0-1.0",
+  "GPL-3.0-or-later",
+  "ISC",
+  "MIT",
+  "MPL-2.0",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "Zlib",
+]
+private = { ignore = true }
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+# 自分のリポジトリ
+allow-git = ["https://github.com/sluchin/rs-pty"]

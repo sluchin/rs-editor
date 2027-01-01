@@ -1,6 +1,8 @@
 [package]
 name = "rseditor-tui"
 version = "0.3.0"
+# crates.io には出さない
+publish = false
 edition = "2021"
 
 [lib]
